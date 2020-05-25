@@ -18,7 +18,7 @@ alias (vintage, vintage_a);
 
 * Year dimension for the optimization
 set years               / 1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050, 2060, 2070 /;
-set yearsToCalc(years)  /                         2020, 2030, 2040, 2050, 2060, 2070 /;
+set yearsToCalc(years)  /                         2020, 2030, 2040, 2050             /;
 set yearsSel(years)
 
 

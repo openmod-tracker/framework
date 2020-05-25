@@ -15,11 +15,12 @@ positive variables
   converter_unitsTotal(nodesModel,converter_techs,years,vintage
     ) "Cumulative number of converter units in the system"
     
-  converter_activity(nodesModel,converter_techs,years,vintage,activity
+  converter_activity(timeModel,nodesModel,converter_techs,years,vintage,activity
     ) "Activation level per unit and activity as a factor between 0 and 1"
   ;
 
-* ==== collect input data from interface modules
+
+* ==== collect input data from future interface modules ====
 
 set pc_converter_capacityParam 
     /
@@ -55,14 +56,17 @@ table converter_activityParam(converter_techs,vintage,activity,commodity,pc_conv
 $include converter_activityParam.dat
 ;
 
+
 * ==== calculation of mappings ====
 
 * Map latest vintage to years for technologies with lifetime > 0
 SET converter_availTech(nodesModel,converter_techs,years,vintage);
 converter_availTech(nodesModel,converter_techs,years,vintage)
     $(vintage.val = smax(vintage_a$(vintage_a.val <= years.val
-        AND converter_techParam(converter_techs,vintage,"lifeTime") > 0), vintage_a.val))
+        AND converter_techParam(converter_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
     = yes;
+
+Display converter_availTech;
 
 * Remove optimize=0 and unitsUpperLimit=0 from available technology map in modelled years
 converter_availTech(nodesModel,converter_techs,years,vintage)
@@ -84,6 +88,14 @@ converter_usedTech(nodesModel,converter_techs,yearsToCalc,vintage)
         AND yearsToCalc.val <= smax(years$converter_availTech(nodesModel,converter_techs,years,vintage), 
                                             years.val + converter_techParam(converter_techs,vintage,"lifeTime"))
         ) = yes;
+
+* Mapping for used activities and commodities
+SET converter_usedActCom(converter_techs,vintage,activity,commodity);
+SET converter_usedAct(converter_techs,vintage,activity);
+SET converter_usedCom(converter_techs,vintage,commodity);
+option converter_usedActCom < converter_activityParam;
+option converter_usedAct < converter_usedActCom;
+option converter_usedCom < converter_usedActCom;
 
 
 * ==== definition of variables ====
@@ -110,14 +122,14 @@ equations
   Eq_converter_unitsLowerLimit(nodesModel,converter_techs,years
     ) "Lower bound for the total number of units."
      
-  Eq_converter_activityUpperLimit(nodesModel,converter_techs,years,vintage
+  Eq_converter_activityUpperLimit(timeModel,nodesModel,converter_techs,years,vintage
     ) "Upper bound for the total number of units."
-  Eq_converter_activityLowerLimit(nodesModel,converter_techs,years,vintage
+  Eq_converter_activityLowerLimit(timeModel,nodesModel,converter_techs,years,vintage
     ) "Lower bound for the total number of units."
   ;
 
 
-* ==== definition of equations ====
+* ==== equation definition ====
 
 Eq_converter_unitsBalance(nodesModelSel,converter_techs,yearsSel,vintage)
         $converter_usedTech(nodesModelSel,converter_techs,yearsSel,vintage)
@@ -165,165 +177,39 @@ Eq_converter_unitsLowerLimit(nodesModelSel,converter_techs,yearsSel)
     =g= 
     converter_capacityParam(nodesModelSel,converter_techs,yearsSel,"unitsLowerLimit");
 
-$stop
 
-
-Eq_convBase_generatorMaxGenLimit(timeModelSE,nodesModelSel,converter_techs,yearsSel,vintage)
-    $convBase_usedTech(nodesModelSel,converter_techs,yearsSel,vintage)
+Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,converter_techs,yearsSel,vintage)
+    $(converter_usedTech(nodesModelSel,converter_techs,yearsSel,vintage))
     ..
-    convBase_generation(timeModelSE,nodesModelSel,converter_techs,yearsSel,vintage)
-	+ convBase_posOpReserve(timeModelSE,nodesModelSel,converter_techs,yearsSel,vintage)
+    sum(activity$converter_usedAct(converter_techs,vintage,activity),
+        converter_activity(timeModelSel,nodesModelSel,converter_techs,yearsSel,vintage,activity)
+    )
     =l=
-    convBase_totalCapacity(nodesModelSel,converter_techs,yearsSel,vintage)
-    * ConvBase_technology(converter_techs,vintage,'EffNetto')
-    / ConvBase_technology(converter_techs,vintage,'EffBrutto')
-    * ConvBase_technology(converter_techs,vintage,'Availability')
-	;
+    converter_techParam(converter_techs,vintage,"activityUpperLimit");
 
-
-Eq_convBase_generatorMustRun(timeModelSE,nodesModelSel,converter_techs,yearsSel,vintage)
-    $convBase_generatorMustRun_map(nodesModelSel,converter_techs,yearsSel,vintage)
+    
+Eq_converter_activityLowerLimit(timeModelSel,nodesModelSel,converter_techs,yearsSel,vintage)
+    $(converter_usedTech(nodesModelSel,converter_techs,yearsSel,vintage)
+        AND converter_techParam(converter_techs,vintage,"activityLowerLimit") > 0 )
     ..
-    convBase_generation(timeModelSE,nodesModelSel,converter_techs,yearsSel,vintage)
+    sum(activity$converter_usedAct(converter_techs,vintage,activity),
+        converter_activity(timeModelSel,nodesModelSel,converter_techs,yearsSel,vintage,activity) 
+    )
     =g=
-	convBase_totalCapacity(nodesModelSel,converter_techs,yearsSel,vintage)
-	*  ConvBase_technology( converter_techs, vintage, 'MustRunFactor');    
-
-* Equation which allows the definition of a minimum FLH for each technology
-SET convBase_minimalFLH_map(nodesModel,converter_techs,years,vintage);
-convBase_minimalFLH_map(nodesModelSel,converter_techs,yearsToCalc,vintage)
-    = (convBase_usedTech(nodesModelSel,converter_techs,yearsToCalc,vintage)
-        AND ConvBase_technology(converter_techs,vintage,'minimalFLH')  > 0 );
-        
-Eq_convBase_minimalFLH(nodesModelSel,converter_techs,yearsSel,vintage)  
-    $convBase_minimalFLH_map(nodesModelSel,converter_techs,yearsSel,vintage)
-    ..
-    SUM (timeModelSE,convBase_generation(timeModelSE,nodesModelSel,converter_techs,yearsSel,vintage)
-    * TimeMIntLen(timeModelSE) )
-    * 365 / %numberOfDaysAnalyzed%
-    =g=
-    ConvBase_technology(converter_techs,vintage,'minimalFLH') 
-    * convBase_totalCapacity(nodesModelSel,converter_techs,yearsSel,vintage)
-    * ConvBase_technology(converter_techs,vintage,'EffNetto')
-    / ConvBase_technology(converter_techs,vintage,'EffBrutto');
-    
-SET convBase_Costs_map( converter_techs );
-convBase_Costs_map( converter_techs )
-    $(sum((nodesModelSel,yearsToCalc,vintage), convBase_usedTech( nodesModelSel, converter_techs, yearsToCalc,vintage))) = yes;
-    
-
-Eq_convBase_fuelConsumptionAnnualPerFuel(timeModelSE,nodesModelSel,fuels_fuelTypes,converter_techs,yearsSel)
-    $(convBase_techToFuelMap(converter_techs,fuels_fuelTypes) AND convBase_usedTechForNode(nodesModelSel, converter_techs))
-    ..
-    fuelsAACost_fuelConsumption(timeModelSE,nodesModelSel,fuels_fuelTypes,converter_techs,yearsSel)
-    =e=   
-    SUM(vintage$convBase_usedTech(nodesModelSel,converter_techs,yearsSel,vintage), 
-        convBase_generation(timeModelSE,nodesModelSel,converter_techs,yearsSel,vintage)
-        / ConvBase_technology(converter_techs,vintage,'EffNetto') ) ;
+    converter_techParam(converter_techs,vintage,"activityLowerLimit");
 
 
-$IFTHEN.useTaW "%convBase_useTaW%" == "1"
-Eq_convBase_TaWPosPC(timeModel,nodesModelSel,converter_techs,yearsSel,vintage)
-        $(timeModelSE(timeModel) AND convBase_usedTech(nodesModelSel,converter_techs,yearsSel,vintage))
-        ..
-        convBase_TaWPosPC(timeModel,nodesModelSel,converter_techs,yearsSel,vintage) 
-        =g=
-        convBase_generation(timeModel,nodesModelSel,converter_techs,yearsSel,vintage)
-        - convBase_generation(timeModel--1,nodesModelSel,converter_techs,yearsSel,vintage) 
-        ;
-
-Eq_convBase_TaWNegPC (timeModel,nodesModelSel,converter_techs,yearsSel,vintage)
-        $(timeModelSE(timeModel) AND convBase_usedTech(nodesModelSel,converter_techs,yearsSel,vintage))
-        ..
-        convBase_TaWNegPC(timeModel,nodesModelSel,converter_techs,yearsSel,vintage) 
-        =g=
-        - (convBase_generation(timeModel,nodesModelSel,converter_techs,yearsSel,vintage)
-            - convBase_generation(timeModel--1,nodesModelSel,converter_techs,yearsSel,vintage) ) 
-            ;
-$ENDIF.useTaW
-
-  
-* *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*
-* Definition of cost equations
-
-Eq_convBase_investmentCosts(yearsSel) ..
-    convBase_investmentCosts(yearsSel)
-    =e= 
-    1000 * sum(convBase_usedTech(nodesModelSel,converter_techs,years,vintage)$(years.val <= yearsSel.val 
-            AND years.val + convBase_technology(converter_techs,vintage,"AmorTime") > yearsSel.val),
-        convBase_unitsBuild(nodesModelSel,converter_techs,years,vintage)$convBase_availTech(nodesModelSel,converter_techs,years,vintage)
-            * ConvBase_technology(converter_techs,vintage,'UnitCapacity') / 1000
-            * ConvBase_technology(converter_techs,vintage,"Invest")
-            * ConvBase_annuityFactor(converter_techs,vintage)
-            * %numberOfDaysAnalyzed% / 365);
-        
-
-Eq_convBase_operationalCosts_OMVar(yearsSel) ..
-  convBase_operationalCosts_OMVar( yearsSel ) 
-	=e=
-	1000 * 
-        SUM ( (timeModelSE,convBase_usedTech(nodesModelSel,converter_techs,yearsSel,vintage)),
-                  TimeMIntLen(timeModelSE) *
-                    convBase_generation(timeModelSE,nodesModelSel,converter_techs,yearsSel,vintage)
-                    * ConvBase_technology(converter_techs,vintage,"OMVar")
-
-$IFTHEN.useTaW "%convBase_useTaW%" == "1"
-                  + 
-                  TimeMIntLen(timeModelSE) *
-                    ( convBase_TaWNegPC(timeModelSE,nodesModelSel,converter_techs,yearsSel,vintage) 
-                    + convBase_TaWPosPC(timeModelSE,nodesModelSel,converter_techs,yearsSel,vintage) )
-                    * ConvBase_technology(converter_techs,vintage,"TaWCostDueToPowerChange")
-$ENDIF.useTaW
-            )
-    ;
-    
-Eq_convBase_operationalCosts_OMFix(yearsSel) ..
-    convBase_operationalCosts_OMFix(yearsSel) 
-    =e= 
-    1000 * sum(convBase_usedTech( nodesModelSel, converter_techs,yearsSel,vintage ),
-        convBase_totalCapacity(nodesModelSel,converter_techs,yearsSel,vintage)
-        * ConvBase_technology(converter_techs,vintage,"Invest")
-        * ConvBase_technology(converter_techs,vintage,"OMFix")
-        * %numberOfDaysAnalyzed% / 365);
 
 
-Eq_convBase_decommissioningCosts(yearsSel) ..
-    convBase_decommissioningCosts(yearsSel)
-    =e=
-    1000 * sum(convBase_usedTech(nodesModelSel,converter_techs,yearsSel,vintage),
-        convBase_unitsDecom(nodesModelSel,converter_techs,yearsSel,vintage)
-            * ConvBase_technology(converter_techs,vintage,'UnitCapacity') / 1000
-            * ConvBase_technology(converter_techs,vintage,"Decom"));
-     
+* ==== model definition ====
 
-* *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*
-* Definition of model
-
-Model M_ConventionalBase_Cost
+Model M_core_converter
 /
-  Eq_convBase_operationalCosts_OMVar
-  Eq_convBase_operationalCosts_OMFix
-  Eq_convBase_investmentCosts
-  Eq_convBase_decommissioningCosts	
-/;
-
-Model M_ConventionalBase
-/
-  Eq_convBase_capacityBalance
-  Eq_convBase_capacityDecom
-  Eq_convBase_upperCapacityLimit
-  Eq_convBase_lowerCapacityLimit
-  Eq_convBase_firmCapacity
-  
-  Eq_convBase_generatorMaxGenLimit
-  Eq_convBase_generatorMustRun   
-  Eq_convBase_minimalFLH
-  Eq_convBase_fuelConsumptionAnnualPerFuel
-  
-$IFTHEN "%convBase_useTaW%" == "1"
-  Eq_convBase_TaWPosPC
-  Eq_convBase_TaWNegPC
-$ENDIF
-
-  M_ConventionalBase_Cost
+  Eq_converter_unitsBalance
+*  Eq_converter_unitsFixedDecom
+  Eq_converter_unitsFreeDecom
+  Eq_converter_unitsUpperLimit
+  Eq_converter_unitsLowerLimit
+  Eq_converter_activityUpperLimit
+  Eq_converter_activityLowerLimit
 /;
