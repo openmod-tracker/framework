@@ -1,17 +1,18 @@
 
 * ==== setup optimization ====
 yearsSel(years)$yearsToCalc(years) = yes;
-timeModelSel(timeModel)$(ord(timeModel)<9000) = yes;
+timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel("DE") = yes;
 
 if (sum(nodesModelSel, 1)>10 or sum(timeModelSel, 1)>50,
-   option limrow=0, limcol=0, solprint=silent;
+   option limrow=0, limcol=0, solprint=off;
 else
    option limrow=100000, limcol=100000;
 );
 
 miso.optfile = 1;
 $onecho > cplex.opt
+names no
 lpmethod 4
 solutiontype 2
 threads %THREADS%

@@ -3,22 +3,23 @@
 set dummy_year_ordering / 1970*2100 /;
 
 * nodesData is aggregated to nodesModel via BATINCLUDE
-set nodesData           / DE, FR, IT, AT, CH, DK /;
-set nodesModel          / DE, FR, IT, AT, CH, DK /;
+set nodesData                   / DE, FR, IT, AT, CH, DK /;
+set nodesModel                  / DE, FR, IT, AT, CH, DK /;
 set nodesModelSel(nodesModel)
 
 * timeData is aggregated to timeModel via BATINCLUDE
-set timeData            / t0001*t8760 /;
-set timeModel           / t0001*t8760 /;
+set timeData                    / t0001*t8760 /;
+set timeModel                   / t0001*t8760 /;
+set timeModelToCalc(timeModel)  / t0001*t8760 /;
 set timeModelSel(timeModel)
 
 * Year dimension for technology vintage classes
-set vintage             / 1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050 /;
+set vintage                     / 1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050 /;
 alias (vintage,vintage_a);
 
 * Year dimension for the optimization
-set years               / 1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050, 2060, 2070 /;
-set yearsToCalc(years)  /                         2020, 2030, 2040, 2050             /;
+set years                       / 1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050, 2060, 2070 /;
+set yearsToCalc(years)          /                         2020, 2030,       2050             /;
 set yearsSel(years)
 
 

@@ -86,15 +86,17 @@ $include data/accounting_indicatorBounds.dat
 ;
 
 * Make sure all required indicators end up in the model
-set activeIndicators(indicator);
-activeIndicators(indicator)
-   $( sum ((accRegions,accYears), accounting_indicatorBounds(accRegions,accYears,indicator,"obj") <> 0 ))
+set activeIndicators(accRegions,accYears,indicator);
+activeIndicators(accRegions,accYears,indicator)
+   $(accounting_indicatorBounds(accRegions,accYears,indicator,"obj") <> 0 )
    = yes;
 * TODO: add fixed/lower/upper
-activeIndicators(indicator)
-   $( sum (indicator_a$activeIndicators(indicator_a), accounting_perIndicator(indicator_a,indicator,"perIndicator") <> 0 ))
+
+activeIndicators(accRegions,accYears,indicator)
+   $( sum (indicator_a$activeIndicators(accRegions,accYears,indicator_a), accounting_perIndicator(indicator_a,indicator,"perIndicator") <> 0 ))
    = yes;
 * TODO: loop inheritance until no further changes are detected
+
 
 * Check if the objective value and optimization sense is set correctly
 scalar opti_values, opti_sense;
@@ -106,7 +108,7 @@ abort$(opti_values > 1)
     "Core_Accounting: Too many indicators specified as objective value"
 abort$(opti_sense <> -1 AND opti_sense <> 1)
     "Core_Accounting: Optimization sense has to be either -1 or 1"
-display activeIndicators;
+
 
 * ==== declaration of equations ====
 
@@ -129,7 +131,7 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
 * ==== definition of equations ====
 
 Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
-    $activeIndicators(indicator)
+    $activeIndicators(accRegions,accYears,indicator)
     ..
     accounting_indicator(accRegions,accYears,indicator)
     =e=
@@ -137,8 +139,7 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
 * == indicators ==
     sum ((nodesModelSel,yearsSel,indicator_a)
             $(accRegionMapping(nodesModelSel,accRegions) 
-                AND accYearMapping(yearsSel,accYears) 
-                AND activeIndicators(indicator_a)),
+                AND accYearMapping(yearsSel,accYears) ),
         accounting_indicator(accRegions,accYears,indicator_a)
         * accounting_perIndicator(indicator,indicator_a,"perIndicator")
         )

@@ -1,0 +1,22 @@
+--- Job checkanno.gms Start 05/28/20 17:03:55 27.1.0 r68fbe1a WEX-WEI x86 64bit/MS Windows
+--- GAMS Parameters defined
+    Input C:\Work\miso\plain\225a\checkanno.gms
+    ScrDir C:\Work\miso\plain\225b\
+    SysDir C:\GAMS\win64\27.1\
+    LogOption 4
+    Profile 0
+GAMS 27.1.0   Copyright (C) 1987-2019 GAMS Development. All rights reserved
+Licensee: Large MUD - 20 User License                    S190827/0001AI-GEN
+          Deutsches Zentrum fuer Luft- und Raumfahrt, Institut fuer TDC6621
+          License for teaching and research at degree granting institutions
+          License Admin: Yvonne Scholz, yvonne.scholz@dlr.de               
+--- Starting compilation
+--- checkanno.gms(19) 2 Mb
+--- GDXin=C:\Work\miso\plain\miso_jacobian.gdx
+--- checkanno.gms(234) 165 Mb
+--- Starting execution: elapsed 0:00:01.594
+--- checkanno.gms(210) 299 Mb
+--- Putfile results C:\Work\miso\plain\miso_jacobian_stats.csv
+*** Status: Normal completion
+--- checkanno.gms(210) 296 Mb
+--- Job checkanno.gms Stop 05/28/20 17:03:59 elapsed 0:00:04.110

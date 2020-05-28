@@ -22,7 +22,7 @@ Model miso /
 $iftheni %METHOD%==solve
 $include methods_solve.gms
 $elseifi %METHOD%==pips
-$include methods_annotation.gms
+$include methods_pips.gms
 $else
 $abort "MISO Framework: No valid method chosen"
 $endif
