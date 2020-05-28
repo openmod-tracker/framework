@@ -1,0 +1,214 @@
+
+* ==== sets and mappings for aggregations ====
+
+set accounting_accRegions / global /;
+set accRegions 
+/
+  #accounting_accRegions
+  #nodesModel
+/;
+
+set accounting_accYears / horizon /;
+set accYears 
+/
+  #accounting_accYears
+  #yearsToCalc
+/;
+
+display accRegions, accYears;
+
+sets
+accRegionMapping(nodesModel,accRegions)
+accYearMapping(years,accYears)
+  ;
+
+accRegionMapping(nodesModel,accRegions)$(SAMEAS(nodesModel,accRegions)) = yes;
+accRegionMapping(nodesModel,"global") = yes;
+accYearMapping(yearsToCalc,accYears)$(SAMEAS(yearsToCalc,accYears)) = yes;
+accYearMapping(yearsToCalc,"horizon") = yes;
+
+
+* ==== declaration of variables ====
+
+variables
+accounting_indicator(accRegions,accYears,indicator)
+accounting_objective
+  ;
+  
+
+* ==== collect input data from future interface modules ====
+$offlisting
+set pc_accounting_converterUnits 
+    /
+    perUnitBuild "Indicator coefficient per new unit"
+    perUnitDecom "Indicator coefficient per decommissioned unit"
+    perUnitTotal "Indicator coefficient per existing unit"
+    useAnnuity   "Specify if the cost should be calculated as annuities instead of absolute cost"
+    amorTime     "(Only required for annuity) The time used for the calculation of the annuity factors"
+    interest     "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
+    /;
+table accounting_converterUnits(indicator,converter_techs,vintage,pc_accounting_converterUnits)
+$include data/accounting_converterUnits.dat
+;
+
+set pc_accounting_converterActivity 
+    /
+    perActivity  "Indicator coefficient per unit activity"
+    /;
+table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc_accounting_converterActivity)
+$include data/accounting_converterActivity.dat
+;
+
+set pc_accounting_perIndicator
+    /
+    perIndicator  "Indicator coefficient per indicator used for endpoint indicators"
+    /;
+table accounting_perIndicator(indicator,indicator,pc_accounting_perIndicator)
+$include data/accounting_perIndicator.dat
+;
+$onlisting
+
+
+* ==== define input data for indicators ====
+
+set pc_accounting_indicatorBounds
+    /
+    obj       "Set the indicator to be the objective value, -1 for minimization, 1 for maximization"
+    fixed     "Fixed value for indicator"
+    lower     "Lower bound for indicator"
+    upper     "Upper bound for indicator"
+    discount  "The social dicount rate for the indicator"
+    integral  "If enabled, the indicator will be also be accounted for the years between the year slices"
+    endyear   "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
+    /;
+table accounting_indicatorBounds(accRegions,accYears,indicator,pc_accounting_indicatorBounds)
+$include data/accounting_indicatorBounds.dat
+;
+
+* Make sure all required indicators end up in the model
+set activeIndicators(indicator);
+activeIndicators(indicator)
+   $( sum ((accRegions,accYears), accounting_indicatorBounds(accRegions,accYears,indicator,"obj") <> 0 ))
+   = yes;
+* TODO: add fixed/lower/upper
+activeIndicators(indicator)
+   $( sum (indicator_a$activeIndicators(indicator_a), accounting_perIndicator(indicator_a,indicator,"perIndicator") <> 0 ))
+   = yes;
+* TODO: loop inheritance until no further changes are detected
+
+* Check if the objective value and optimization sense is set correctly
+scalar opti_values, opti_sense;
+opti_values = sum((accRegions,accYears,indicator)$(accounting_indicatorBounds(accRegions,accYears,indicator,"obj") <> 0), 1);
+opti_sense = sum((accRegions,accYears,indicator), accounting_indicatorBounds(accRegions,accYears,indicator,"obj"));
+abort$(opti_values < 1)
+    "Core_Accounting: No indicator specified as objective value"
+abort$(opti_values > 1)
+    "Core_Accounting: Too many indicators specified as objective value"
+abort$(opti_sense <> -1 AND opti_sense <> 1)
+    "Core_Accounting: Optimization sense has to be either -1 or 1"
+display activeIndicators;
+
+* ==== declaration of equations ====
+
+Equations
+Eq_accounting_indicatorCalc(accRegions,accYears,indicator
+    ) "Calculates the level of an indicator "
+Eq_accounting_useFixedBound(accRegions,accYears,indicator
+    ) "Fixes the level of an indicator "
+Eq_accounting_useLowerBound(accRegions,accYears,indicator
+    ) "Limits the lower bound for an indicator"
+Eq_accounting_useUpperBound(accRegions,accYears,indicator
+    ) "Limits the upper bound for an indicator"
+  ;
+
+Equations
+Eq_accounting_objective "Calculates the objective value based on the specified indicator"
+  ;
+
+  
+* ==== definition of equations ====
+
+Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
+    $activeIndicators(indicator)
+    ..
+    accounting_indicator(accRegions,accYears,indicator)
+    =e=
+
+* == indicators ==
+    sum ((nodesModelSel,yearsSel,indicator_a)
+            $(accRegionMapping(nodesModelSel,accRegions) 
+                AND accYearMapping(yearsSel,accYears) 
+                AND activeIndicators(indicator_a)),
+        accounting_indicator(accRegions,accYears,indicator_a)
+        * accounting_perIndicator(indicator,indicator_a,"perIndicator")
+        )
+
+* == converters ==
+    + sum ((nodesModelSel,yearsSel)
+            $(accRegionMapping(nodesModelSel,accRegions) 
+                AND accYearMapping(yearsSel,accYears)),
+        sum ((timeModelSel,converter_techs,vintage,activity)
+                    $converter_usedTechAct(nodesModelSel,converter_techs,yearsSel,vintage,activity),
+            converter_activity(timeModelSel,nodesModelSel,converter_techs,yearsSel,vintage,activity)
+            * accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") )
+        + sum ((converter_techs,vintage)
+                    $converter_availTech(nodesModelSel,converter_techs,yearsSel,vintage),
+            converter_unitsBuild(nodesModelSel,converter_techs,yearsSel,vintage)
+            * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild") )
+        + sum ((converter_techs,vintage)
+                    $converter_usedTech(nodesModelSel,converter_techs,yearsSel,vintage),
+            converter_unitsDecom(nodesModelSel,converter_techs,yearsSel,vintage)
+            * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom") )
+        + sum ((converter_techs,vintage)
+                    $converter_usedTech(nodesModelSel,converter_techs,yearsSel,vintage),
+            converter_unitsTotal(nodesModelSel,converter_techs,yearsSel,vintage)
+            * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal") )
+            
+* == storage ==
+
+* == transport ==
+
+* == sources / sinks ==
+    );
+
+
+Eq_accounting_useFixedBound(accRegions,accYears,indicator)
+    $(accounting_indicatorBounds(accRegions,accYears,indicator,"fixed") <> 0 )
+    ..
+    accounting_indicator(accRegions,accYears,indicator)
+    =e=
+    accounting_indicatorBounds(accRegions,accYears,indicator,"fixed");
+    
+Eq_accounting_useLowerBound(accRegions,accYears,indicator)
+    $(accounting_indicatorBounds(accRegions,accYears,indicator,"lower") <> 0 )
+    ..
+    accounting_indicator(accRegions,accYears,indicator)
+    =g=
+    accounting_indicatorBounds(accRegions,accYears,indicator,"lower");
+
+Eq_accounting_useUpperBound(accRegions,accYears,indicator)
+    $(accounting_indicatorBounds(accRegions,accYears,indicator,"upper") <> 0 )
+    ..
+    accounting_indicator(accRegions,accYears,indicator)
+    =l=
+    accounting_indicatorBounds(accRegions,accYears,indicator,"upper");
+
+Eq_accounting_objective
+    ..
+    accounting_objective
+    =e=
+    sum ((accRegions,accYears,indicator)
+            $(accounting_indicatorBounds(accRegions,accYears,indicator,"obj") <> 0 ),
+        accounting_indicator(accRegions,accYears,indicator) );
+
+
+* ==== model definition ====
+
+Model M_core_accounting
+/
+Eq_accounting_indicatorCalc
+Eq_accounting_useFixedBound
+Eq_accounting_useLowerBound
+Eq_accounting_useUpperBound
+Eq_accounting_objective
+/;

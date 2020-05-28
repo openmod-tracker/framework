@@ -1,7 +1,0 @@
-                     lifeTime allowDecom activityLowerLimit activityUpperLimit
-Electrolyzer . 2020        25          0                0.3               0.95
-Methanation  . 2020        25          0                0.3               0.95
-CHP          . 2020        30          0                0.2               0.80
-CCGT         . 1980        30          1                  0               0.95
-CCGT         . 2000        30          1                  0               0.95
-CCGT         . 2020        30          0                  0               0.95
