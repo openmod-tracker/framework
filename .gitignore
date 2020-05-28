@@ -8,6 +8,7 @@
 __*
 projLogFile.txt
 temp/
+*.csv
 
 # Ignore codebase folder
 modules/
