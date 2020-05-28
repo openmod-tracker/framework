@@ -1,16 +1,16 @@
 "Instance","miso_jacobian.gdx"
-"Datetime","05/28/20 17:03:55"
+"Datetime","05/28/20 17:14:06"
 "Version","0.8"
 "Annotation Check","Passed"
 "PIPS Check","Passed"
 "Variables",289131
 "Equations",446802
 "Non-zeros",1287886
-"Blocks",360
+"Blocks",90
 "Linking variables A0",35
 "Linking variables An",16
 "Global linking variables",15
-"Local linking variables per block",0.00
+"Local linking variables per block",0.01
 "Linking constraints A0",35
 "Linking constraints An",7
 "Global linking constraints",7

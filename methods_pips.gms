@@ -2,7 +2,7 @@
 * ==== global options ====
 
 $if  not set USEYEARBLOCKS        $set USEYEARBLOCKS     1
-$if  not set NUMBERTIMEBLOCKS     $set NUMBERTIMEBLOCKS  120
+$if  not set NUMBERTIMEBLOCKS     $set NUMBERTIMEBLOCKS  30
 $if  not set KEEPVENAMES          $set KEEPVENAMES       1
 $if  not set KEEPUELS             $set KEEPUELS          1
 $if  not set CHECKANNO            $set CHECKANNO         1
@@ -134,6 +134,8 @@ if (sum(nodesModelSel, 1)>10 or sum(timeModelSel, 1)>50,
 else
    option limrow=100000, limcol=100000;
 );
+
+$setenv GDXCOMPRESS 1
 
 option LP = ConvertD;
 miso.optfile = 1;

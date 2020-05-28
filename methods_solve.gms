@@ -10,6 +10,9 @@ else
    option limrow=100000, limcol=100000;
 );
 
+$setenv GDXCOMPRESS 1
+
+option LP = CPLEX;
 miso.optfile = 1;
 $onecho > cplex.opt
 names no

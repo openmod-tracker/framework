@@ -1,4 +1,4 @@
---- Job checkanno.gms Start 05/28/20 17:03:55 27.1.0 r68fbe1a WEX-WEI x86 64bit/MS Windows
+--- Job checkanno.gms Start 05/28/20 17:14:06 27.1.0 r68fbe1a WEX-WEI x86 64bit/MS Windows
 --- GAMS Parameters defined
     Input C:\Work\miso\plain\225a\checkanno.gms
     ScrDir C:\Work\miso\plain\225b\
@@ -14,9 +14,9 @@ Licensee: Large MUD - 20 User License                    S190827/0001AI-GEN
 --- checkanno.gms(19) 2 Mb
 --- GDXin=C:\Work\miso\plain\miso_jacobian.gdx
 --- checkanno.gms(234) 165 Mb
---- Starting execution: elapsed 0:00:01.594
+--- Starting execution: elapsed 0:00:01.578
 --- checkanno.gms(210) 299 Mb
 --- Putfile results C:\Work\miso\plain\miso_jacobian_stats.csv
 *** Status: Normal completion
 --- checkanno.gms(210) 296 Mb
---- Job checkanno.gms Stop 05/28/20 17:03:59 elapsed 0:00:04.110
+--- Job checkanno.gms Stop 05/28/20 17:14:10 elapsed 0:00:03.922
