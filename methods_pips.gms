@@ -164,6 +164,6 @@ $IFTHENE.splitgdx %SPLITGDX%==1
 SCALAR nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
 execute "mkdir __blocks"
 execute "mv %MainModelName%%mainMinCostStd_doConvertAppendix%%enforcePipsAppendix%.gdx __blocks%DS%."
-put_utility 'shell' / ' gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' __blocks%DS%%MainModelName%%mainMinCostStd_doConvertAppendix%%enforcePipsAppendix%.gdx';
-execute "rm __blocks%DS%%MainModelName%%mainMinCostStd_doConvertAppendix%%enforcePipsAppendix%.gdx"
+put_utility 'shell' / ' gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' __blocks/miso%GDXSUFFIX%.gdx';
+execute "rm __blocks/miso%GDXSUFFIX%.gdx"
 $ENDIF.splitgdx
