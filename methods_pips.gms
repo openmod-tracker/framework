@@ -166,4 +166,5 @@ execute "mkdir __blocks"
 execute "mv miso%GDXSUFFIX%.gdx __blocks/."
 put_utility 'shell' / ' gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' __blocks/miso%GDXSUFFIX%.gdx';
 execute "rm __blocks/miso%GDXSUFFIX%.gdx"
+execute "rm __blocks/miso%GDXSUFFIX%.map"
 $ENDIF.splitgdx
