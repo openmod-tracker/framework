@@ -1,7 +1,5 @@
 
 * ==== global settings ====
-$if not set THREADS    $set THREADS           4
-$if not set ACCURACY   $set ACCURACY          1e-8
 $if not set METHOD     $set METHOD            solve
 
 * ==== include modules ====

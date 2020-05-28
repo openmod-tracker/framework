@@ -1,4 +1,9 @@
 
+* ==== global options ====
+
+$if not set THREADS    $set THREADS           4
+$if not set ACCURACY   $set ACCURACY          1e-5
+
 * ==== setup optimization ====
 yearsSel(years)$yearsToCalc(years) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
