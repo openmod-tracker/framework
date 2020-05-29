@@ -10,7 +10,7 @@ set nodesModelSel(nodesModel)
 * timeData is aggregated to timeModel via BATINCLUDE
 set timeData                    / t0001*t8760 /;
 set timeModel                   / t0001*t8760 /;
-set timeModelToCalc(timeModel)  / t0001*t0584 /;
+set timeModelToCalc(timeModel)  / t0001*t8760 /;
 set timeModelSel(timeModel)
 
 * Year dimension for technology vintage classes
