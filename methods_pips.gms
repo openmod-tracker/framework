@@ -78,17 +78,23 @@ accouting_indicatorsFromTime(indicator)
         accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") ))
     = yes;
 
+set timeModelLinked_helper(blocks,timeModel);
+set timeModelLinked(timeModel);
+timeModelLinked_helper(blocks,timeModelToCalc)
+    $(blockAssignments_time(blocks,timeModelToCalc) XOR blockAssignments_time(blocks,timeModelToCalc--1)) = yes;
+option timeModelLinked<timeModelLinked_helper;
+
 
 * ==== annotation ====
 
-converter_activity.stage(timeModelToCalc,nodesModel,converter_techs,yearsToCalc,vintage,activity)
-        $converter_usedTechAct(nodesModel,converter_techs,yearsToCalc,vintage,activity) 
+converter_activity.stage(timeModelToCalc,nodesModel,yearsToCalc,converter_techs,vintage,activity)
+        $converter_usedTechAct(nodesModel,yearsToCalc,converter_techs,vintage,activity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_converter_activityUpperLimit.stage(timeModelToCalc,nodesModel,converter_techs,yearsToCalc,vintage)
-        $converter_usedTech(nodesModel,converter_techs,yearsToCalc,vintage) 
+Eq_converter_activityUpperLimit.stage(timeModelToCalc,nodesModel,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModel,converter_techs,yearsToCalc,vintage)
-        $converter_usedTech(nodesModel,converter_techs,yearsToCalc,vintage) 
+Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModel,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
     
 sourcesink_flow.stage(timeModelToCalc,nodesModel,yearsToCalc,commodity)    
@@ -113,8 +119,22 @@ Eq_sourcesink_useUpperSum.stage(nodesModel,yearsToCalc,commodity)
         $sourcesink_enabled(nodesModel,yearsToCalc,commodity) 
     = annot_blockLast;
  
+storage_level.stage(timeModelToCalc,nodesModel,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModel,yearsToCalc,storage_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_storage_levelLowerLimit.stage(timeModelToCalc,nodesModel,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModel,yearsToCalc,storage_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc); 
+Eq_storage_levelUpperLimit.stage(timeModelToCalc,nodesModel,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModel,yearsToCalc,storage_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc); 
+
 Eq_balance_commodites.stage(timeModelToCalc,nodesModel,yearsToCalc,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_balance_commodites.stage(timeModelToCalc,nodesModel,yearsToCalc,commodity)
+    $( balance_usedStorage(nodesModel,yearsToCalc,commodity)
+        AND timeModelLinked(timeModelToCalc) )        
+    = annot_blockLast;
     
 Eq_accounting_indicatorCalc.stage(accRegions,accYears,indicator)
         $( activeIndicators(accRegions,accYears,indicator)

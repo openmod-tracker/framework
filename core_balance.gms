@@ -6,15 +6,48 @@ Equations
     ) "Balance for each commodity used in each timestep, region, and year";
 
 
+* ==== calculation of mappings ====
+
+set balance_usedConverter(nodesModel,years,commodity);
+set balance_usedStorage(nodesModel,years,commodity);
+set balance_usedSourceSink(nodesModel,years,commodity);
+set balance_usedBalance(nodesModel,years,commodity);
+
+balance_usedConverter(nodesModel,years,commodity)
+    = sum ((converter_techs,vintage,activity)
+                $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient")
+                    AND converter_usedTech(nodesModel,years,converter_techs,vintage) ), 1);
+
+balance_usedStorage(nodesModel,years,commodity)
+    = sum ((storage_techs,vintage,activity)
+                $(storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
+                    AND storage_usedTech(nodesModel,years,storage_techs,vintage) ), 1);
+
+option balance_usedSourceSink < sourcesink_enabled;
+
+balance_usedBalance(nodesModel,years,commodity)
+    $(balance_usedConverter(nodesModel,years,commodity)
+        OR balance_usedStorage(nodesModel,years,commodity)
+        OR balance_usedSourceSink(nodesModel,years,commodity) )
+    = yes;
+
+
 * ==== definition of equations ====
-    
-Eq_balance_commodites(timeModelSel,nodesModelSel,yearsSel,commodity)
+
+Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commodity)
+    $balance_usedBalance(nodesModelSel,yearsSel,commodity)
     ..
     sum((converter_techs,vintage,activity)
             $(converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
-                AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)),
+                AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) ),
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
         * converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") )
+        
+    + sum((storage_techs,vintage)
+            $(storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
+                AND storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
+        storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity) )
         
     + sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity)
         $sourcesink_enabled(nodesModelSel,yearsSel,commodity)

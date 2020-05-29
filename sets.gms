@@ -10,7 +10,7 @@ set nodesModelSel(nodesModel)
 * timeData is aggregated to timeModel via BATINCLUDE
 set timeData                    / t0001*t8760 /;
 set timeModel                   / t0001*t8760 /;
-set timeModelToCalc(timeModel)  / t0001*t8760 /;
+set timeModelToCalc(timeModel)  / t0001*t0584 /;
 set timeModelSel(timeModel)
 
 * Year dimension for technology vintage classes
@@ -28,12 +28,14 @@ set yearsSel(years)
 set commodity_fuels      / Oil, Coal /;
 set commodity_synfuels   / H2O, H2, CH4, CO2 /;
 set commodity_demands    / Power, Heat /;
+set commodity_stored     / Power_stor, H2_stor, CH4_stor /;
 
 * merge the set contents together
 set commodity /
    #commodity_fuels
    #commodity_synfuels
    #commodity_demands
+   #commodity_stored
  /;
 
 
@@ -57,12 +59,14 @@ alias (indicator,indicator_a)
 
 set convBase_techs      / GT, CCGT, GT_CCS, CCGT_CCS, ST_Coal, ST_Coal_CCS, CHP /;
 set synFuel_techs       / Electrolyzer, Methanation /;
-set elec_stor_techs     / LiIon, PbAc, VRF /;
-set fuel_stor_techs     / H2_stor, CH4_stor  /;
+set elec_stor_techs     / LiIon, HydroRes /;
+set fuel_stor_techs     / H2Tank, CH4Tank /;
 
 set converter_techs /
   #convBase_techs
   #synFuel_techs
+  #elec_stor_techs
+  #fuel_stor_techs
 /;
 
 set storage_techs /

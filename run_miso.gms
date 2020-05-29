@@ -6,12 +6,14 @@ $if not set METHOD     $set METHOD            solve
 $include sets.gms
 
 $include core_converter.gms
+$include core_storage.gms
 $include core_sourcesink.gms
 $include core_balance.gms
 $include core_accounting.gms
 
 Model miso /
   M_core_converter
+  M_core_storage
   M_core_sourcesink
   M_core_balance
   M_core_accounting
