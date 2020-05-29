@@ -12,8 +12,8 @@ Eq_balance_commodites(timeModelSel,nodesModelSel,yearsSel,commodity)
     ..
     sum((converter_techs,vintage,activity)
             $(converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
-                AND converter_usedTech(nodesModelSel,converter_techs,yearsSel,vintage)),
-        converter_activity(timeModelSel,nodesModelSel,converter_techs,yearsSel,vintage,activity)
+                AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)),
+        converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
         * converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") )
         
     + sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity)

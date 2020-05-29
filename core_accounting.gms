@@ -149,20 +149,20 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
             $(accRegionMapping(nodesModelSel,accRegions) 
                 AND accYearMapping(yearsSel,accYears)),
         sum ((timeModelSel,converter_techs,vintage,activity)
-                    $converter_usedTechAct(nodesModelSel,converter_techs,yearsSel,vintage,activity),
-            converter_activity(timeModelSel,nodesModelSel,converter_techs,yearsSel,vintage,activity)
+                    $converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity),
+            converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
             * accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") )
         + sum ((converter_techs,vintage)
-                    $converter_availTech(nodesModelSel,converter_techs,yearsSel,vintage),
-            converter_unitsBuild(nodesModelSel,converter_techs,yearsSel,vintage)
+                    $converter_availTech(nodesModelSel,yearsSel,converter_techs,vintage),
+            converter_unitsBuild(nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild") )
         + sum ((converter_techs,vintage)
-                    $converter_usedTech(nodesModelSel,converter_techs,yearsSel,vintage),
-            converter_unitsDecom(nodesModelSel,converter_techs,yearsSel,vintage)
+                    $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
+            converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom") )
         + sum ((converter_techs,vintage)
-                    $converter_usedTech(nodesModelSel,converter_techs,yearsSel,vintage),
-            converter_unitsTotal(nodesModelSel,converter_techs,yearsSel,vintage)
+                    $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
+            converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal") )
             
 * == storage ==
