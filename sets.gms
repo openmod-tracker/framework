@@ -28,7 +28,7 @@ set yearsSel(years)
 set commodity_fuels      / Oil, Coal /;
 set commodity_synfuels   / H2O, H2, CH4, CO2 /;
 set commodity_demands    / Power, Heat /;
-set commodity_stored     / Power_stor, H2_stor, CH4_stor /;
+set commodity_stored     / LiIon_stor, HydroRes_stor, H2_stor, CH4_stor /;
 
 * merge the set contents together
 set commodity /
