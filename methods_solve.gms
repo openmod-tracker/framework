@@ -7,7 +7,7 @@ $if not set ACCURACY   $set ACCURACY          1e-5
 * ==== setup optimization ====
 yearsSel(years)$yearsToCalc(years) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
-nodesModelSel("DE") = yes;
+nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
 if (sum(nodesModelSel, 1)>10 or sum(timeModelSel, 1)>50,
    option limrow=0, limcol=0, solprint=off;
@@ -20,7 +20,7 @@ $setenv GDXCOMPRESS 1
 option LP = CPLEX;
 miso.optfile = 1;
 $onecho > cplex.opt
-names no
+* names no
 lpmethod 4
 solutiontype 2
 threads %THREADS%

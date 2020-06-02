@@ -48,7 +48,7 @@ set pc_accounting_converterUnits
     interest     "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_converterUnits(indicator,converter_techs,vintage,pc_accounting_converterUnits)
-$include data/accounting_converterUnits.dat
+$include %DATADIR%/accounting_converterUnits.dat
 ;
 
 set pc_accounting_converterActivity 
@@ -56,7 +56,7 @@ set pc_accounting_converterActivity
     perActivity  "Indicator coefficient per unit activity"
     /;
 table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc_accounting_converterActivity)
-$include data/accounting_converterActivity.dat
+$include %DATADIR%/accounting_converterActivity.dat
 ;
 
 set pc_accounting_perIndicator
@@ -64,7 +64,7 @@ set pc_accounting_perIndicator
     perIndicator  "Indicator coefficient per indicator used for endpoint indicators"
     /;
 table accounting_perIndicator(indicator,indicator,pc_accounting_perIndicator)
-$include data/accounting_perIndicator.dat
+$include %DATADIR%/accounting_perIndicator.dat
 ;
 $onlisting
 
@@ -82,7 +82,7 @@ set pc_accounting_indicatorBounds
     endyear   "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
     /;
 table accounting_indicatorBounds(accRegions,accYears,indicator,pc_accounting_indicatorBounds)
-$include data/accounting_indicatorBounds.dat
+$include %DATADIR%/accounting_indicatorBounds.dat
 ;
 
 * Make sure all required indicators end up in the model

@@ -129,6 +129,16 @@ Eq_storage_levelUpperLimit.stage(timeModelToCalc,nodesModel,yearsToCalc,storage_
         $storage_usedTechCom(nodesModel,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc); 
 
+transport_flow.stage(timeModelToCalc,nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+        $transport_usedTechCom(nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_transport_flowLowerLimit.stage(timeModelToCalc,nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+        $transport_usedTechCom(nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_transport_flowUpperLimit.stage(timeModelToCalc,nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+        $transport_usedTechCom(nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+
 Eq_balance_commodites.stage(timeModelToCalc,nodesModel,yearsToCalc,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_balance_commodites.stage(timeModelToCalc,nodesModel,yearsToCalc,commodity)
