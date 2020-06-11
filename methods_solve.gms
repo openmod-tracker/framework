@@ -1,6 +1,5 @@
 
 * ==== global options ====
-
 $if not set THREADS    $set THREADS           4
 $if not set ACCURACY   $set ACCURACY          1e-5
 
@@ -27,7 +26,7 @@ threads %THREADS%
 barepcomp %ACCURACY%
 $offecho
 
-if (opti_sense<0,
+if (opti_sense < 0,
 Solve Miso minimizing accounting_objective using LP;
 else
 Solve Miso maximizing accounting_objective using LP;

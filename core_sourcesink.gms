@@ -11,6 +11,7 @@ variables
 
 set pc_sourcesink_config
     /
+    scaleProfile            "Allows scaling of the profile types based on a variable"
     usesFixedProfile        "Fixed time series for flows from source / to sink"
     usesLowerProfile        "Lower bound time series for flows from source / to sink"
     usesUpperProfile        "Upper bound time series for flows from source / to sink"
@@ -20,7 +21,7 @@ set pc_sourcesink_config
     /;
 table sourcesink_config(nodesModel,years,commodity,pc_sourcesink_config)
 $offlisting
-$include data/sourcesink_config.dat
+$include %DATADIR%/sourcesink_config.dat
 $onlisting
 
 set pc_sourcesink_timeSeries 
@@ -31,7 +32,7 @@ set pc_sourcesink_timeSeries
     /;
 table sourcesink_timeSeries(timeModel,nodesModel,years,commodity,pc_sourcesink_timeSeries)
 $offlisting
-$include data/sourcesink_timeSeries.dat
+$include %DATADIR%/sourcesink_timeSeries.dat
 $onlisting
 
 set pc_sourcesink_annualSum
@@ -42,7 +43,7 @@ set pc_sourcesink_annualSum
     /;
 table sourcesink_annualSum(nodesModel,years,commodity,pc_sourcesink_annualSum)
 $offlisting
-$include data/sourcesink_annualSum.dat
+$include %DATADIR%/sourcesink_annualSum.dat
 $onlisting
 
 

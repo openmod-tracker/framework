@@ -31,7 +31,7 @@ set pc_storage_reservoirParam
     optimize            "Allow additional investments"
     /;
 table storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam)
-$include data/storage_reservoirParam.dat
+$include %DATADIR%/storage_reservoirParam.dat
 ;
 
 set pc_storage_techParam
@@ -43,7 +43,7 @@ set pc_storage_techParam
     levelUpperLimit     "Factor per unit for the upper limit of the storage level."
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
-$include data/storage_techParam.dat
+$include %DATADIR%/storage_techParam.dat
 ;
 
 set pc_storage_sizeParam 
@@ -51,7 +51,7 @@ set pc_storage_sizeParam
     size                "Coefficent for reservoir size per unit."
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
-$include data/storage_sizeParam.dat
+$include %DATADIR%/storage_sizeParam.dat
 ;
 $onlisting
 

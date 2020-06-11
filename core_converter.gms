@@ -31,7 +31,7 @@ set pc_converter_capacityParam
     optimize            "Allow additional investments"
     /;
 table converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam)
-$include data/converter_capacityParam.dat
+$include %DATADIR%/converter_capacityParam.dat
 ;
 
 set pc_converter_techParam 
@@ -43,7 +43,7 @@ set pc_converter_techParam
     activityUpperLimit  "Upper limit for the sum of all activity factors."
     /;
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
-$include data/converter_techParam.dat
+$include %DATADIR%/converter_techParam.dat
 ;
 
 set pc_converter_activityParam 
@@ -51,7 +51,7 @@ set pc_converter_activityParam
     coefficient         "Coefficents for commodities per activity. Negative values indicate inputs, postive values outputs."
     /;
 table converter_activityParam(converter_techs,vintage,activity,commodity,pc_converter_activityParam)
-$include data/converter_activityParam.dat
+$include %DATADIR%/converter_activityParam.dat
 ;
 $onlisting
 
@@ -103,6 +103,7 @@ converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity)
         AND converter_usedAct(converter_techs,vintage,activity)) 
     = yes;
 
+DISPLAY converter_usedTech;
 
 * ==== definition of variables ====
 
