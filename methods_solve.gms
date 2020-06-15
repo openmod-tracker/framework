@@ -19,7 +19,9 @@ $setenv GDXCOMPRESS 1
 option LP = CPLEX;
 miso.optfile = 1;
 $onecho > cplex.opt
-* names no
+names no
+$ifthen %DEBUG%=1 lpmethod 4
+predual -1
 lpmethod 4
 solutiontype 2
 threads %THREADS%

@@ -59,9 +59,17 @@ table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc
 $include %DATADIR%/accounting_converterActivity.dat
 ;
 
+set pc_accounting_sourcesinkFlow 
+    /
+    perFlow      "Indicator coefficient per commodity flow across system borders"
+    /;
+table accounting_sourcesinkFlow(indicator,years,commodity,pc_accounting_sourcesinkFlow)
+$include %DATADIR%/accounting_sourcesinkFlow.dat
+;
+
 set pc_accounting_perIndicator
     /
-    perIndicator  "Indicator coefficient per indicator used for endpoint indicators"
+    perIndicator "Indicator coefficient per indicator used for endpoint indicators"
     /;
 table accounting_perIndicator(indicator,indicator,pc_accounting_perIndicator)
 $include %DATADIR%/accounting_perIndicator.dat
@@ -164,12 +172,19 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
                     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
             converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal") )
+        )
             
 * == storage ==
 
 * == transport ==
 
 * == sources / sinks ==
+    + sum ((nodesModelSel,yearsSel)
+            $(accRegionMapping(nodesModelSel,accRegions) 
+                AND accYearMapping(yearsSel,accYears)),
+        sum ((timeModelSel,commodity)$balance_usedSourceSink(nodesModelSel,yearsSel,commodity),
+            sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity)
+            * accounting_sourcesinkFlow(indicator,yearsSel,commodity,"perFlow") )
     );
 
 

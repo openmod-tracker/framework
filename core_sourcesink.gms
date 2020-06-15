@@ -30,10 +30,14 @@ set pc_sourcesink_timeSeries
     lower          "Lower bound for flows from source / to sink"
     upper          "Upper bound for flows from source / to sink"
     /;
-table sourcesink_timeSeries(timeModel,nodesModel,years,commodity,pc_sourcesink_timeSeries)
+table sourcesink_timeSeries_x(nodesModel,years,commodity,pc_sourcesink_timeSeries,timeModel)
 $offlisting
-$include %DATADIR%/sourcesink_timeSeries.dat
+$include data_yssp/sourcesink_timeSeries.dat
 $onlisting
+
+parameter sourcesink_timeSeries(timeModel,nodesModel,years,commodity,pc_sourcesink_timeSeries);
+option sourcesink_timeSeries < sourcesink_timeSeries_x;
+
 
 set pc_sourcesink_annualSum
     /

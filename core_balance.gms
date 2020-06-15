@@ -57,18 +57,18 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel(nodesModelToCa
 *                AND storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
 *        storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
 *        - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity) )
-*
-*    + sum((nodesModel_a,transport_techs,vintage)
-*            $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
-*                AND transport_usedTechCom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
-*                AND nodesModel_a(nodesModelToCalc)),
-*        transport_flow(timeModelSel,nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity))
-*
-*    - sum((nodesModel_a,transport_techs,vintage)
-*            $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
-*                AND transport_usedTechCom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
-*                AND nodesModel_a(nodesModelToCalc)),
-*        transport_flow(timeModelSel,nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity))
+
+    + sum((nodesModel_a,transport_techs,vintage)
+            $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
+                AND transport_usedTechCom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
+                AND nodesModel_a(nodesModelToCalc)),
+        transport_flow(timeModelSel,nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity))
+
+    - sum((nodesModel_a,transport_techs,vintage)
+            $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
+                AND transport_usedTechCom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
+                AND nodesModel_a(nodesModelToCalc)),
+        transport_flow(timeModelSel,nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity))
 
     + sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity)
         $sourcesink_enabled(nodesModelSel,yearsSel,commodity)
