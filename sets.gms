@@ -59,4 +59,4 @@ $include %DATADIR%/set_transport_techs.dat
 
 
 * ==== activities ====
-set activity / act1, act2, Powergen /
+set activity / act1, act2, Powergen, Charge, Discharge /
