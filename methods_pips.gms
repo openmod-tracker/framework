@@ -151,13 +151,11 @@ Eq_accounting_indicatorCalc.stage(accRegions,accYears,indicator)
             AND accouting_indicatorsFromTime(indicator) )
     = annot_blockLast;
 
-    
 
 * ==== write jacobian ====
-
 yearsSel(years)$yearsToCalc(years) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
-nodesModelSel("DE") = yes;
+nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
 if (sum(nodesModelSel, 1)>10 or sum(timeModelSel, 1)>50,
    option limrow=0, limcol=0, solprint=off;
