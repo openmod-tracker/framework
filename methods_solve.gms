@@ -17,7 +17,9 @@ else
 $setenv GDXCOMPRESS 1
 
 option LP = CPLEX;
+option reslim = 259200;
 miso.optfile = 1;
+
 $onecho > cplex.opt
 names no
 $ifthen %DEBUG%=1 lpmethod 4
@@ -29,7 +31,7 @@ barepcomp %ACCURACY%
 $offecho
 
 if (opti_sense < 0,
-Solve Miso minimizing accounting_objective using LP;
+solve miso minimizing accounting_objective using lp;
 else
-Solve Miso maximizing accounting_objective using LP;
+solve miso maximizing accounting_objective using lp;
 );
