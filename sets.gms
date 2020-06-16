@@ -16,7 +16,7 @@ alias (nodesModel,nodesModel_a)
 * timeData is aggregated to timeModel via BATINCLUDE
 set timeModel                                    / t0001*t8760 /;
 $IFE %DEBUG%<>1 set timeModelToCalc(timeModel)   / t0001*t8760 /;
-$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0001*t0004 /;
+$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0001*t0008 /;
 set timeModelSel(timeModel)
 
 * Year dimension for technology vintage classes

@@ -52,11 +52,11 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel(nodesModelToCa
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
         * converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") )
 
-*    + sum((storage_techs,vintage)
-*            $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
-*                AND storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
-*        storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-*        - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity) )
+    + sum((storage_techs,vintage)
+            $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
+                AND storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
+        storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity) )
 
     + sum((nodesModel_a,transport_techs,vintage)
             $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
