@@ -57,6 +57,9 @@ set transport_techs /
 $include %DATADIR%/set_transport_techs.dat
 /;
 
+set sourcesink_techs /
+$include %DATADIR%/set_sourcesink_techs.dat
+/;
 
 * ==== activities ====
 set activity / act1, act2, Powergen, Charge, Discharge /

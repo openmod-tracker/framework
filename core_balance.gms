@@ -46,18 +46,21 @@ balance_usedBalance(nodesModel,years,commodity)
 Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel(nodesModelToCalc),yearsSel,commodity)
     $balance_usedBalance(nodesModelSel,yearsSel,commodity)
     ..
+*converter
     sum((converter_techs,vintage,activity)
             $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
                 AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) ),
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
         * converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") )
 
+* storages
     + sum((storage_techs,vintage)
             $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
                 AND storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
         storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
         - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity) )
 
+* transport
     + sum((nodesModel_a,transport_techs,vintage)
             $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
                 AND transport_usedTechCom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
@@ -70,8 +73,11 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel(nodesModelToCa
                 AND nodesModel_a(nodesModelToCalc)),
         transport_flow(timeModelSel,nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity))
 
-    + sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity)
-        $sourcesink_enabled(nodesModelSel,yearsSel,commodity)
+* sourcesink
+    + sum((sourcesink_techs)
+            $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
+        sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity))
+        
     =e=
     0;
 

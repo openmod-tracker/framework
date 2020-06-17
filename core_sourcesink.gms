@@ -2,7 +2,7 @@
 * ==== declaration of variables ====
 
 variables
-  sourcesink_flow(timeModel,nodesModel,years,commodity
+  sourcesink_flow(timeModel,nodesModel,years,sourcesink_techs,commodity
     ) "Flows from sources across the system border"
   ;
 
@@ -19,7 +19,7 @@ set pc_sourcesink_config
     usesLowerSum            "Lower bound annual sum for flows from source / to sink"
     usesUpperSum            "Upper bound annual sum for flows from source / to sink"
     /;
-table sourcesink_config(nodesModel,years,commodity,pc_sourcesink_config)
+table sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config)
 $offlisting
 $include %DATADIR%/sourcesink_config.dat
 $onlisting
@@ -30,14 +30,13 @@ set pc_sourcesink_timeSeries
     lower          "Lower bound for flows from source / to sink"
     upper          "Upper bound for flows from source / to sink"
     /;
-table sourcesink_timeSeries_x(nodesModel,years,commodity,pc_sourcesink_timeSeries,timeModel)
+table sourcesink_timeSeries_x(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel)
 $offlisting
 $include data_yssp/sourcesink_timeSeries.dat
 $onlisting
 
-parameter sourcesink_timeSeries(timeModel,nodesModel,years,commodity,pc_sourcesink_timeSeries);
+parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
 option sourcesink_timeSeries < sourcesink_timeSeries_x;
-
 
 set pc_sourcesink_annualSum
     /
@@ -45,7 +44,7 @@ set pc_sourcesink_annualSum
     lower          "Lower bound annual sum for flows from source / to sink"
     upper          "Upper bound annual sum for flows from source / to sink"
     /;
-table sourcesink_annualSum(nodesModel,years,commodity,pc_sourcesink_annualSum)
+table sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
 $offlisting
 $include %DATADIR%/sourcesink_annualSum.dat
 $onlisting
@@ -53,7 +52,7 @@ $onlisting
 
 * ==== calculation of mappings ====
 
-parameter sourcesink_enabled(nodesModel,years,commodity);
+parameter sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
 
 * ==== declaration of variables ====
@@ -63,82 +62,82 @@ option sourcesink_enabled < sourcesink_config;
 * ==== declaration of equations ====
 
 equations
-Eq_sourcesink_useFixedProfile(timeModel,nodesModel,years,commodity
+Eq_sourcesink_useFixedProfile(timeModel,nodesModel,years,sourcesink_techs,commodity
     ) "Fixes the flows from sources / to sinks at each timestep"
-Eq_sourcesink_useUpperProfile(timeModel,nodesModel,years,commodity
+Eq_sourcesink_useUpperProfile(timeModel,nodesModel,years,sourcesink_techs,commodity
     ) "Limits the upper bound from sources / to sinks at each timestep"
-Eq_sourcesink_useLowerProfile(timeModel,nodesModel,years,commodity
+Eq_sourcesink_useLowerProfile(timeModel,nodesModel,years,sourcesink_techs,commodity
     ) "Limits the lower bound from sources / to sinks at each timestep"
-Eq_sourcesink_useFixedSum(nodesModel,years,commodity
+Eq_sourcesink_useFixedSum(nodesModel,years,sourcesink_techs,commodity
     ) "Fixes the annual sum from sources / to sinks"
-Eq_sourcesink_useLowerSum(nodesModel,years,commodity
+Eq_sourcesink_useLowerSum(nodesModel,years,sourcesink_techs,commodity
     ) "Limits the lower sum from sources / to sinks"
-Eq_sourcesink_useUpperSum(nodesModel,years,commodity
+Eq_sourcesink_useUpperSum(nodesModel,years,sourcesink_techs,commodity
     ) "Limits the upper sum from sources / to sinks"
   ;
 
 
 * ==== equation definition ====
 
-Eq_sourcesink_useFixedProfile(timeModelSel,nodesModelSel,yearsSel,commodity)
-    $( sourcesink_enabled(nodesModelSel,yearsSel,commodity)
-        AND sourcesink_config(nodesModelSel,yearsSel,commodity,"usesFixedProfile") = 1 ) 
+Eq_sourcesink_useFixedProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
+    $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesFixedProfile") = 1 ) 
     ..
-    sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity)
+    sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
     =e=
-    sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,commodity,"fixed")
+    sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"fixed")
     ;
 
-Eq_sourcesink_useLowerProfile(timeModelSel,nodesModelSel,yearsSel,commodity)
-    $( sourcesink_enabled(nodesModelSel,yearsSel,commodity)
-        AND sourcesink_config(nodesModelSel,yearsSel,commodity,"usesLowerProfile") = 1 
-        AND sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,commodity,"lower") > -INF )
+Eq_sourcesink_useLowerProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
+    $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesLowerProfile") = 1 
+        AND sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"lower") > -INF )
     ..
-    sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity)
+    sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
     =g=
-    sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,commodity,"lower")
+    sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"lower")
     ;
 
-Eq_sourcesink_useUpperProfile(timeModelSel,nodesModelSel,yearsSel,commodity)
-    $( sourcesink_enabled(nodesModelSel,yearsSel,commodity)
-        AND sourcesink_config(nodesModelSel,yearsSel,commodity,"usesUpperProfile") = 1 
-        AND sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,commodity,"upper") < INF )
+Eq_sourcesink_useUpperProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
+    $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesUpperProfile") = 1 
+        AND sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper") < INF )
     ..
-    sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity)
+    sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
     =g=
-    sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,commodity,"upper")
+    sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper")
     ;
     
-Eq_sourcesink_useFixedSum(nodesModelSel,yearsSel,commodity)
-    $( sourcesink_enabled(nodesModelSel,yearsSel,commodity)
-        AND sourcesink_config(nodesModelSel,yearsSel,commodity,"usesFixedSum") = 1 )
+Eq_sourcesink_useFixedSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+    $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesFixedSum") = 1 )
     ..
     sum(timeModelSel,
-        sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity))
+        sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity))
     =e=
-    sourcesink_annualSum(nodesModelSel,yearsSel,commodity,"fixed")
+    sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"fixed")
     ;
     
-Eq_sourcesink_useLowerSum(nodesModelSel,yearsSel,commodity)
-    $( sourcesink_enabled(nodesModelSel,yearsSel,commodity)
-        AND sourcesink_config(nodesModelSel,yearsSel,commodity,"usesLowerSum") = 1
-        AND sourcesink_annualSum(nodesModelSel,yearsSel,commodity,"lower") > -INF )
+Eq_sourcesink_useLowerSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+    $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesLowerSum") = 1
+        AND sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"lower") > -INF )
     ..
     sum(timeModelSel,
-        sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity))
+        sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity))
     =g=
-    sourcesink_annualSum(nodesModelSel,yearsSel,commodity,"lower")
+    sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"lower")
     ;
 
-Eq_sourcesink_useUpperSum(nodesModelSel,yearsSel,commodity)
-    $( sourcesink_enabled(nodesModelSel,yearsSel,commodity)
-        AND sourcesink_config(nodesModelSel,yearsSel,commodity,"usesUpperSum") = 1
-        AND sourcesink_annualSum(nodesModelSel,yearsSel,commodity,"upper") < INF )
+Eq_sourcesink_useUpperSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+    $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesUpperSum") = 1
+        AND sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper") < INF )
     ..
     sum(timeModelSel,
-        sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity))
+        sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity))
     =l=
-    sourcesink_annualSum(nodesModelSel,yearsSel,commodity,"upper")
+    sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper")
     ;
     
 * ==== model definition ====

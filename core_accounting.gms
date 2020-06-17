@@ -63,7 +63,7 @@ set pc_accounting_sourcesinkFlow
     /
     perFlow      "Indicator coefficient per commodity flow across system borders"
     /;
-table accounting_sourcesinkFlow(indicator,years,commodity,pc_accounting_sourcesinkFlow)
+table accounting_sourcesinkFlow(indicator,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
 $include %DATADIR%/accounting_sourcesinkFlow.dat
 ;
 
@@ -182,9 +182,10 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
     + sum ((nodesModelSel,yearsSel)
             $(accRegionMapping(nodesModelSel,accRegions) 
                 AND accYearMapping(yearsSel,accYears)),
-        sum ((timeModelSel,commodity)$balance_usedSourceSink(nodesModelSel,yearsSel,commodity),
-            sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,commodity)
-            * accounting_sourcesinkFlow(indicator,yearsSel,commodity,"perFlow") )
+        sum ((timeModelSel,sourcesink_techs,commodity)
+                $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
+            sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
+            * accounting_sourcesinkFlow(indicator,yearsSel,sourcesink_techs,commodity,"perFlow") )
     );
 
 
