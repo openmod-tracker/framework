@@ -4,14 +4,15 @@
 variables
   sourcesink_flow(timeModel,nodesModel,years,sourcesink_techs,commodity
     ) "Flows from sources across the system border"
-  ;
+  sourcesink_rescaleFactor(nodesModel,years,sourcesink_techs,commodity
+    ) "Scaling factor for the profile"  ;
 
 
 * ==== collect input data from future interface modules ====
 
 set pc_sourcesink_config
     /
-    scaleProfile            "Allows scaling of the profile types based on a variable"
+    rescaleProfile          "Allows rescaling of the profiles with a variable value"
     usesFixedProfile        "Fixed time series for flows from source / to sink"
     usesLowerProfile        "Lower bound time series for flows from source / to sink"
     usesUpperProfile        "Upper bound time series for flows from source / to sink"
@@ -38,6 +39,12 @@ $onlisting
 parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
 option sourcesink_timeSeries < sourcesink_timeSeries_x;
 
+parameter sourcesink_timeSeries_peak(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
+sourcesink_timeSeries_peak(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
+    $(sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") <> 1)
+    = smax(timeModel,
+            sourcesink_timeSeries_x(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel) );
+
 set pc_sourcesink_annualSum
     /
     fixed          "Fixed annual sum for flows from source / to sink"
@@ -55,8 +62,12 @@ $onlisting
 parameter sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
 
+
 * ==== declaration of variables ====
 
+sourcesink_rescaleFactor.fx(nodesModel,yearsToCalc,sourcesink_techs,commodity)
+    $(sourcesink_config(nodesModel,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") <> 1)
+    = 1;
 
 
 * ==== declaration of equations ====
@@ -85,7 +96,8 @@ Eq_sourcesink_useFixedProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_tec
     ..
     sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
     =e=
-    sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"fixed")
+    sourcesink_rescaleFactor(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+    * sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"fixed")
     ;
 
 Eq_sourcesink_useLowerProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
@@ -95,7 +107,8 @@ Eq_sourcesink_useLowerProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_tec
     ..
     sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
     =g=
-    sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"lower")
+    sourcesink_rescaleFactor(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+    * sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"lower")
     ;
 
 Eq_sourcesink_useUpperProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
@@ -104,8 +117,9 @@ Eq_sourcesink_useUpperProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_tec
         AND sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper") < INF )
     ..
     sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
-    =g=
-    sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper")
+    =l=
+    sourcesink_rescaleFactor(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+    * sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper")
     ;
     
 Eq_sourcesink_useFixedSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)

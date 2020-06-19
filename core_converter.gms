@@ -103,8 +103,6 @@ converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity)
         AND converter_usedAct(converter_techs,vintage,activity)) 
     = yes;
 
-DISPLAY converter_usedTech;
-
 * ==== definition of variables ====
 
 * Initialise Variables for UnitBuild and UnitDecom (necessary for pathOpt fixing)

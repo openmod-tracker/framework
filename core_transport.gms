@@ -34,6 +34,15 @@ table transport_linesParam(nodesModel,nodesModel,years,transport_techs,pc_transp
 $include %DATADIR%/transport_linesParam.dat
 ;
 
+* $offlisting
+* set pc_transport_distanceParam
+*     /
+*     length              "Terrain specific length between two regions"
+*     /;
+* table transport_distanceParam(nodesModel,nodesModel,distanceType)
+* $include %DATADIR%/transport_distanceParam.dat
+* ;
+
 set pc_transport_techParam
     /
     lifeTime            "Technical lifetime of the unit for calculating decommissioning.",
@@ -48,7 +57,8 @@ $include %DATADIR%/transport_techParam.dat
 
 set pc_transport_sizeParam 
     /
-    size                "Capacity size and commodity per line."
+    size                "Capacity size and commodity per line.",
+    losses              "Relative losses per distance"
     /;
 table transport_sizeParam(transport_techs,vintage,commodity,pc_transport_sizeParam)
 $include %DATADIR%/transport_sizeParam.dat
@@ -77,8 +87,6 @@ transport_availTech(nodesModel,nodesModel_a,years,transport_techs,vintage)
                OR transport_linesParam(nodesModel,nodesModel_a,years,transport_techs,"linesUpperLimit") = 0 ) )
     = no;
 
-DISPLAY transport_availTech;
-
 * Remove installed=0 from available technology map in non-modelled years
 transport_availTech(nodesModel,nodesModel_a,years,transport_techs,vintage)
     $( ( NOT yearsToCalc(years))
@@ -103,7 +111,6 @@ transport_usedTechCom(nodesModel,nodesModel_a,years,transport_techs,vintage,comm
         AND transport_usedCom(transport_techs,vintage,commodity)) 
     = yes;
     
-DISPLAY transport_availTech, transport_usedTech, transport_usedTechCom;
 
 * ==== definition of variables ====
 

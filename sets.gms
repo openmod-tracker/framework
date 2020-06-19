@@ -43,6 +43,10 @@ $include %DATADIR%/set_indicators.dat
 alias (indicator,indicator_a)
 
 
+* ==== distance types ====
+set distanceTypes / land, sea /;
+
+
 * ==== technologies ====
 
 set converter_techs /

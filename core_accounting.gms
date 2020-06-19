@@ -15,8 +15,6 @@ set accYears
   #yearsToCalc
 /;
 
-display accRegions, accYears;
-
 sets
 accRegionMapping(nodesModel,accRegions)
 accYearMapping(years,accYears)
@@ -62,6 +60,7 @@ $include %DATADIR%/accounting_converterActivity.dat
 set pc_accounting_sourcesinkFlow 
     /
     perFlow      "Indicator coefficient per commodity flow across system borders"
+    perPeak      "Indicator coefficient per peak (only applied to rescalable profiles)"
     /;
 table accounting_sourcesinkFlow(indicator,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
 $include %DATADIR%/accounting_sourcesinkFlow.dat
@@ -186,6 +185,11 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
             * accounting_sourcesinkFlow(indicator,yearsSel,sourcesink_techs,commodity,"perFlow") )
+        + sum ((sourcesink_techs,commodity)
+                $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
+            sourcesink_rescaleFactor(nodesModelSel,yearsSel,sourcesink_techs,commodity)
+            * sourcesink_timeSeries_peak(nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper")
+            * accounting_sourcesinkFlow(indicator,yearsSel,sourcesink_techs,commodity,"perPeak") )
     );
 
 

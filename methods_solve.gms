@@ -21,8 +21,8 @@ option reslim = 259200;
 miso.optfile = 1;
 
 $onecho > cplex.opt
-names no
-$ifthen %DEBUG%=1 lpmethod 4
+$ife %DEBUG%=0 names no
+lpmethod 4
 predual -1
 lpmethod 4
 solutiontype 2
