@@ -74,9 +74,11 @@ $onorder
 
 SET accouting_indicatorsFromTime(indicator);
 accouting_indicatorsFromTime(indicator)
-    $( sum ((converter_techs,vintage,activity), 
-        accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") ))
-    = yes;
+    $( sum ((converter_techs,vintage,activity) 
+                $accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity"), 1 ) > 0
+      OR sum ((yearsToCalc,sourcesink_techs,commodity) 
+                $accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow"), 1 ) > 0
+    ) = yes;
 
 set timeModelLinked_helper(blocks,timeModel);
 set timeModelLinked(timeModel);
@@ -97,26 +99,26 @@ Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModel,yearsToCalc,con
         $converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
     
-sourcesink_flow.stage(timeModelToCalc,nodesModel,yearsToCalc,commodity)    
-        $sourcesink_enabled(nodesModel,yearsToCalc,commodity) 
+sourcesink_flow.stage(timeModelToCalc,nodesModel,yearsToCalc,sourcesink_techs,commodity)    
+        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useFixedProfile.stage(timeModelToCalc,nodesModel,yearsToCalc,commodity)
-        $sourcesink_enabled(nodesModel,yearsToCalc,commodity) 
+Eq_sourcesink_useFixedProfile.stage(timeModelToCalc,nodesModel,yearsToCalc,sourcesink_techs,commodity)
+        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useLowerProfile.stage(timeModelToCalc,nodesModel,yearsToCalc,commodity)
-        $sourcesink_enabled(nodesModel,yearsToCalc,commodity) 
+Eq_sourcesink_useLowerProfile.stage(timeModelToCalc,nodesModel,yearsToCalc,sourcesink_techs,commodity)
+        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useUpperProfile.stage(timeModelToCalc,nodesModel,yearsToCalc,commodity)        
-        $sourcesink_enabled(nodesModel,yearsToCalc,commodity) 
+Eq_sourcesink_useUpperProfile.stage(timeModelToCalc,nodesModel,yearsToCalc,sourcesink_techs,commodity)        
+        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useFixedSum.stage(nodesModel,yearsToCalc,commodity)
-        $sourcesink_enabled(nodesModel,yearsToCalc,commodity) 
+Eq_sourcesink_useFixedSum.stage(nodesModel,yearsToCalc,sourcesink_techs,commodity)
+        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockLast;
-Eq_sourcesink_useLowerSum.stage(nodesModel,yearsToCalc,commodity)
-        $sourcesink_enabled(nodesModel,yearsToCalc,commodity) 
+Eq_sourcesink_useLowerSum.stage(nodesModel,yearsToCalc,sourcesink_techs,commodity)
+        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockLast;
-Eq_sourcesink_useUpperSum.stage(nodesModel,yearsToCalc,commodity)        
-        $sourcesink_enabled(nodesModel,yearsToCalc,commodity) 
+Eq_sourcesink_useUpperSum.stage(nodesModel,yearsToCalc,sourcesink_techs,commodity)        
+        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockLast;
  
 storage_level.stage(timeModelToCalc,nodesModel,yearsToCalc,storage_techs,vintage,commodity)
