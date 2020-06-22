@@ -47,6 +47,7 @@ set pc_transport_techParam
     /
     lifeTime            "Technical lifetime of the unit for calculating decommissioning.",
     freeDecom           "Allow decommissioning of the unit before the end of the technical life time.",
+    symmetricNetwork    "Allow lines to be used bidirectional",
     mipLines            "Model the lines of the technology as integer values.",
     flowLowerLimit      "Lower limit for the flow factor per line.",
     flowUpperLimit      "Upper limit for the flow factor per line."
@@ -145,78 +146,93 @@ equations
 
 * ==== equation definition ====
 
-Eq_transport_linesBalance(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage)
-    $transport_usedTech(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage)
+Eq_transport_linesBalance(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage)
+    $( transport_usedTech(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage)
+        AND nodesModelSel(nodesModel) AND nodesModelSel(nodesModel_a) )
     ..
-    transport_linesTotal(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage) 
+    transport_linesTotal(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage) 
     =e=
      sum(years$(years.val <= yearsSel.val ), 
-        (  transport_linesBuild(nodesModelSel,nodesModelSel,years,transport_techs,vintage)
-                $transport_availTech(nodesModelSel,nodesModelSel,years,transport_techs,vintage)
-         - transport_linesDecom(nodesModelSel,nodesModelSel,years,transport_techs,vintage)
-                $transport_usedTech(nodesModelSel,nodesModelSel,years,transport_techs,vintage)
+        (  transport_linesBuild(nodesModel,nodesModel_a,years,transport_techs,vintage)
+                $transport_availTech(nodesModel,nodesModel_a,years,transport_techs,vintage)
+         - transport_linesDecom(nodesModel,nodesModel_a,years,transport_techs,vintage)
+                $transport_usedTech(nodesModel,nodesModel,years,transport_techs,vintage)
           ));
 
-Eq_transport_linesFixedDecom(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage)
-    $( transport_usedTech(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage)
+Eq_transport_linesFixedDecom(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage)
+    $( transport_usedTech(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage)
+        AND nodesModelSel(nodesModel) AND nodesModelSel(nodesModel_a)
         AND NOT transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
     ..
     sum(years$(years.val <= yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')), 
-        transport_linesBuild(nodesModelSel,nodesModelSel,years,transport_techs,vintage)
-            $transport_availTech(nodesModelSel,nodesModelSel,years,transport_techs,vintage)) 
+        transport_linesBuild(nodesModel,nodesModel_a,years,transport_techs,vintage)
+            $transport_availTech(nodesModel,nodesModel_a,years,transport_techs,vintage)) 
     =e=
     sum(years$(years.val <= yearsSel.val), 
-        transport_linesDecom(nodesModelSel,nodesModelSel,years,transport_techs,vintage)
-            $transport_usedTech(nodesModelSel,nodesModelSel,years,transport_techs,vintage));
+        transport_linesDecom(nodesModel,nodesModel_a,years,transport_techs,vintage)
+            $transport_usedTech(nodesModel,nodesModel_a,years,transport_techs,vintage));
 
-Eq_transport_linesFreeDecom(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage)
-    $( transport_usedTech(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage)
+Eq_transport_linesFreeDecom(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage)
+    $( transport_usedTech(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage)
+        AND nodesModelSel(nodesModel) AND nodesModelSel(nodesModel_a)
         AND transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
     ..
     sum(years$(years.val <= yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')), 
-        transport_linesBuild(nodesModelSel,nodesModelSel,years,transport_techs,vintage)
-            $transport_availTech(nodesModelSel,nodesModelSel,years,transport_techs,vintage)) 
+        transport_linesBuild(nodesModel,nodesModel_a,years,transport_techs,vintage)
+            $transport_availTech(nodesModel,nodesModel_a,years,transport_techs,vintage)) 
     =l=
     sum(years$(years.val <= yearsSel.val), 
-        transport_linesDecom(nodesModelSel,nodesModelSel,years,transport_techs,vintage)
-            $transport_usedTech(nodesModelSel,nodesModelSel,years,transport_techs,vintage));
+        transport_linesDecom(nodesModel,nodesModel_a,years,transport_techs,vintage)
+            $transport_usedTech(nodesModel,nodesModel_a,years,transport_techs,vintage));
 
-Eq_transport_linesLowerLimit(nodesModelSel,nodesModelSel,yearsSel,transport_techs)
-    $(transport_linesParam(nodesModelSel,nodesModelSel,yearsSel,transport_techs,'linesLowerLimit') > 0)
+Eq_transport_linesLowerLimit(nodesModel,nodesModel_a,yearsSel,transport_techs)
+    $(transport_linesParam(nodesModel,nodesModel_a,yearsSel,transport_techs,'linesLowerLimit') > 0
+        AND nodesModelSel(nodesModel) AND nodesModelSel(nodesModel_a) )
     ..
-    sum(vintage$transport_usedTech(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage),
-        transport_linesTotal(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage))
+    sum(vintage$transport_usedTech(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage),
+        transport_linesTotal(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage))
     =g= 
-    transport_linesParam(nodesModelSel,nodesModelSel,yearsSel,transport_techs,"linesLowerLimit");
+    transport_linesParam(nodesModel,nodesModel_a,yearsSel,transport_techs,"linesLowerLimit");
     
-Eq_transport_linesUpperLimit(nodesModelSel,nodesModelSel,yearsSel,transport_techs)
-    $(transport_linesParam(nodesModelSel,nodesModelSel,yearsSel,transport_techs,'linesUpperLimit') >= 0)
+Eq_transport_linesUpperLimit(nodesModel,nodesModel_a,yearsSel,transport_techs)
+    $(transport_linesParam(nodesModel,nodesModel_a,yearsSel,transport_techs,'linesUpperLimit') >= 0
+        AND nodesModelSel(nodesModel) AND nodesModelSel(nodesModel_a) )
     ..
-    sum(vintage$transport_usedTech(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage),
-        transport_linesTotal(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage))
+    sum(vintage$transport_usedTech(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage),
+        transport_linesTotal(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage))
     =l= 
-    transport_linesParam(nodesModelSel,nodesModelSel,yearsSel,transport_techs,"linesUpperLimit");
+    transport_linesParam(nodesModel,nodesModel_a,yearsSel,transport_techs,"linesUpperLimit");
 
 
-Eq_transport_flowLowerLimit(timeModelSel,nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
-    $(transport_usedTechCom(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
-        AND transport_techParam(transport_techs,vintage,"flowLowerLimit") > 0 )
+Eq_transport_flowLowerLimit(timeModelSel,nodesModel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
+    $( ( transport_usedTechCom(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
+        OR ( transport_usedTechCom(nodesModel_a,nodesModel,yearsSel,transport_techs,vintage,commodity)
+            AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
+        AND nodesModelSel(nodesModel) AND nodesModelSel(nodesModel_a) )
     ..
-    transport_flow(timeModelSel,nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
+    transport_flow(timeModelSel,nodesModel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
     =g=
     transport_techParam(transport_techs,vintage,"flowLowerLimit")
     * transport_sizeParam(transport_techs,vintage,commodity,"size")
-    * transport_linesTotal(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage);
+    * ( transport_linesTotal(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage)
+        + transport_techParam(transport_techs,vintage,"symmetricNetwork")
+            * transport_linesTotal(nodesModel_a,nodesModel,yearsSel,transport_techs,vintage) );
 
-Eq_transport_flowUpperLimit(timeModelSel,nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
-    $(transport_usedTechCom(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage,commodity))
+
+Eq_transport_flowUpperLimit(timeModelSel,nodesModel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
+    $( ( transport_usedTechCom(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
+        OR ( transport_usedTechCom(nodesModel_a,nodesModel,yearsSel,transport_techs,vintage,commodity)
+            AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
+        AND nodesModelSel(nodesModel) AND nodesModelSel(nodesModel_a) )
     ..
-    transport_flow(timeModelSel,nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
+    transport_flow(timeModelSel,nodesModel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_sizeParam(transport_techs,vintage,commodity,"size")
-    * transport_linesTotal(nodesModelSel,nodesModelSel,yearsSel,transport_techs,vintage);
-
+    * ( transport_linesTotal(nodesModel,nodesModel_a,yearsSel,transport_techs,vintage)
+        + transport_techParam(transport_techs,vintage,"symmetricNetwork")
+            * transport_linesTotal(nodesModel_a,nodesModel,yearsSel,transport_techs,vintage) );
+    
 
 * ==== model definition ====
 

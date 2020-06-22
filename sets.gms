@@ -8,7 +8,8 @@ $include %DATADIR%/set_nodesModel.dat
 /;
 $IFE %DEBUG%<>1 set nodesModelToCalc(nodesModel) / #nodesModel /;
 $IFE %DEBUG%=1  set nodesModelToCalc(nodesModel);
-$IFE %DEBUG%=1  nodesModelToCalc(nodesModel)$(ORD(nodesModel) < 3) = yes;
+*$IFE %DEBUG%=1  nodesModelToCalc(nodesModel)$(ORD(nodesModel) < 3) = yes;
+$IFE %DEBUG%=1  nodesModelToCalc(nodesModel) = yes;
 set nodesModelSel(nodesModel)
 
 alias (nodesModel,nodesModel_a)
@@ -66,4 +67,4 @@ $include %DATADIR%/set_sourcesink_techs.dat
 /;
 
 * ==== activities ====
-set activity / act1, act2, Powergen, Charge, Discharge /
+set activity / Powergen, Powercons, Charge, Discharge /
