@@ -1,8 +1,7 @@
 
 * ==== global options ====
 
-$if  not set USEYEARBLOCKS        $set USEYEARBLOCKS     1
-$if  not set NUMBERTIMEBLOCKS     $set NUMBERTIMEBLOCKS  30
+$if  not set TIMEBLOCKS           $set TIMEBLOCKS       30
 $if  not set KEEPVENAMES          $set KEEPVENAMES       1
 $if  not set KEEPUELS             $set KEEPUELS          1
 $if  not set CHECKANNO            $set CHECKANNO         1
@@ -24,12 +23,12 @@ SET yearsBlockMappingHelper(yearsBlocks, yearsHelper, years) / ( #yearsBlocks . 
 SET yearsBlockMapping(yearsBlocks, years);
 option yearsBlockMapping<yearsBlockMappingHelper;
 
-$EVAL numberTimeBlocksEval ceil(%numberTimeBlocks%)
-$EVAL timeModelBlockSize card(timeModel)/%numberTimeBlocks%
+$EVAL numberTimeBlocksEval ceil(%timeBlocks%)
+$EVAL timeModelBlockSize card(timeModel)/%timeBlocks%
 SET timeModelBlocks / tmB1*tmB%numberTimeBlocksEval% /;
 SET timeBlockMapping(timeModelBlocks, timeModel);
 timeBlockMapping(timeModelBlocks, timeModel)$(ORD(timeModelBlocks) 
-    = CEIL(ORD(timeModel) * %numberTimeBlocks% / CARD(timeModel))) = yes;
+    = CEIL(ORD(timeModel) * %timeBlocks% / CARD(timeModel))) = yes;
     
 $EVALGLOBAL lastBlock %numberTimeBlocksEval%*%numberYearBlocksEval%
 SET blocks / bl1*bl%lastBlock% /;
@@ -89,65 +88,79 @@ option timeModelLinked<timeModelLinked_helper;
 
 * ==== annotation ====
 
-converter_activity.stage(timeModelToCalc,nodesModel,yearsToCalc,converter_techs,vintage,activity)
-        $converter_usedTechAct(nodesModel,yearsToCalc,converter_techs,vintage,activity) 
+converter_activity.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_converter_activityUpperLimit.stage(timeModelToCalc,nodesModel,yearsToCalc,converter_techs,vintage)
-        $converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage) 
+Eq_converter_activityUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModel,yearsToCalc,converter_techs,vintage)
-        $converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage) 
+Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-    
-sourcesink_flow.stage(timeModelToCalc,nodesModel,yearsToCalc,sourcesink_techs,commodity)    
-        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
+
+
+sourcesink_flow.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)    
+        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useFixedProfile.stage(timeModelToCalc,nodesModel,yearsToCalc,sourcesink_techs,commodity)
-        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
+Eq_sourcesink_useFixedProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useLowerProfile.stage(timeModelToCalc,nodesModel,yearsToCalc,sourcesink_techs,commodity)
-        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
+Eq_sourcesink_useLowerProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useUpperProfile.stage(timeModelToCalc,nodesModel,yearsToCalc,sourcesink_techs,commodity)        
-        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
+Eq_sourcesink_useUpperProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)        
+        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useFixedSum.stage(nodesModel,yearsToCalc,sourcesink_techs,commodity)
-        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
+Eq_sourcesink_useFixedSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockLast;
-Eq_sourcesink_useLowerSum.stage(nodesModel,yearsToCalc,sourcesink_techs,commodity)
-        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
+Eq_sourcesink_useLowerSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockLast;
-Eq_sourcesink_useUpperSum.stage(nodesModel,yearsToCalc,sourcesink_techs,commodity)        
-        $sourcesink_enabled(nodesModel,yearsToCalc,sourcesink_techs,commodity) 
+Eq_sourcesink_useUpperSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)        
+        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockLast;
- 
-storage_level.stage(timeModelToCalc,nodesModel,yearsToCalc,storage_techs,vintage,commodity)
-        $storage_usedTechCom(nodesModel,yearsToCalc,storage_techs,vintage,commodity)
+
+
+storage_level.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_storage_levelLowerLimit.stage(timeModelToCalc,nodesModel,yearsToCalc,storage_techs,vintage,commodity)
-        $storage_usedTechCom(nodesModel,yearsToCalc,storage_techs,vintage,commodity)
+Eq_storage_levelLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc); 
-Eq_storage_levelUpperLimit.stage(timeModelToCalc,nodesModel,yearsToCalc,storage_techs,vintage,commodity)
-        $storage_usedTechCom(nodesModel,yearsToCalc,storage_techs,vintage,commodity)
+Eq_storage_levelUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc); 
+
 
 transport_flow.stage(timeModelToCalc,nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
-        $transport_usedTechCom(nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+    $( ( transport_usedTechCom(nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+        OR ( transport_usedTechCom(nodesModel_a,nodesModel,yearsToCalc,transport_techs,vintage,commodity)
+            AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
+        AND nodesModelToCalc(nodesModel) AND nodesModelToCalc(nodesModel_a) )
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_transport_flowLowerLimit.stage(timeModelToCalc,nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
-        $transport_usedTechCom(nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+    $( ( transport_usedTechCom(nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+        OR ( transport_usedTechCom(nodesModel_a,nodesModel,yearsToCalc,transport_techs,vintage,commodity)
+            AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
+        AND nodesModelToCalc(nodesModel) AND nodesModelToCalc(nodesModel_a) )
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_transport_flowUpperLimit.stage(timeModelToCalc,nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
-        $transport_usedTechCom(nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+    $( ( transport_usedTechCom(nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+        OR ( transport_usedTechCom(nodesModel_a,nodesModel,yearsToCalc,transport_techs,vintage,commodity)
+            AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
+        AND nodesModelToCalc(nodesModel) AND nodesModelToCalc(nodesModel_a) )
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 
-Eq_balance_commodites.stage(timeModelToCalc,nodesModel,yearsToCalc,commodity)
+
+Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_balance_commodites.stage(timeModelToCalc,nodesModel,yearsToCalc,commodity)
-    $( balance_usedStorage(nodesModel,yearsToCalc,commodity)
+Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
+    $( balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
         AND timeModelLinked(timeModelToCalc) )        
     = annot_blockLast;
-    
+
+
 Eq_accounting_indicatorCalc.stage(accRegions,accYears,indicator)
         $( activeIndicators(accRegions,accYears,indicator)
             AND accouting_indicatorsFromTime(indicator) )

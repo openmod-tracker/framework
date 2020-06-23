@@ -43,7 +43,7 @@ balance_usedBalance(nodesModel,years,commodity)
 
 * ==== definition of equations ====
 
-Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel(nodesModelToCalc),yearsSel,commodity)
+Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commodity)
     $balance_usedBalance(nodesModelSel,yearsSel,commodity)
     ..
 *converter
@@ -62,28 +62,27 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel(nodesModelToCa
 
 * transport
     + sum((nodesModel_a,transport_techs,vintage)
-            $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
-                AND ( transport_usedTechCom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
+            $(( transport_usedTechCom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
                     OR ( transport_usedTechCom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
                         AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
-                AND nodesModel_a(nodesModelSel) ),
+                AND nodesModelToCalc(nodesModel_a) ),
         transport_flow(timeModelSel,nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity))
 
     - sum((nodesModel_a,transport_techs,vintage)
-            $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
-                AND ( transport_usedTechCom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
+            $(( transport_usedTechCom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
                     OR ( transport_usedTechCom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
                         AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
-                AND nodesModel_a(nodesModelSel) ),
+                AND nodesModelToCalc(nodesModel_a) ),
         transport_flow(timeModelSel,nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity))
 
 * sourcesink
     + sum((sourcesink_techs)
             $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
         sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity))
-        
     =e=
     0;
+
+
 
 
 * ==== model definition ====
