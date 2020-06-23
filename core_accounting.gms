@@ -117,9 +117,27 @@ abort$(opti_sense <> -1 AND opti_sense <> 1)
     "Core_Accounting: Optimization sense has to be either -1 or 1"
 
 
+* Calculation of annuities
+abort$(sum((indicator,converter_techs,vintage)
+        $(accounting_converterUnits(indicator,converter_techs,vintage,"useAnnuity") = 1
+        AND accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") < 1), 1) > 0 )
+    "Core_Accounting: Technologies use annuities but have no amortisation time"
+
+parameter accounting_annuityFactor_converter(indicator,converter_techs,vintage);
+accounting_annuityFactor_converter(indicator,converter_techs,vintage) 
+    = 1;
+accounting_annuityFactor_converter(indicator,converter_techs,vintage)
+    $accounting_converterUnits(indicator,converter_techs,vintage,"useAnnuity")
+    = accounting_converterUnits(indicator,converter_techs,vintage,"interest")
+        * (1 + accounting_converterUnits(indicator,converter_techs,vintage,"interest"))
+        ** accounting_converterUnits(indicator,converter_techs,vintage,"amorTime")
+    / ((1 + accounting_converterUnits(indicator,converter_techs,vintage,"interest"))
+        ** accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") - 1);
+
+
 * ==== declaration of equations ====
 
-Equations
+equations
 Eq_accounting_indicatorCalc(accRegions,accYears,indicator
     ) "Calculates the level of an indicator "
 Eq_accounting_useFixedBound(accRegions,accYears,indicator
@@ -128,9 +146,6 @@ Eq_accounting_useLowerBound(accRegions,accYears,indicator
     ) "Limits the lower bound for an indicator"
 Eq_accounting_useUpperBound(accRegions,accYears,indicator
     ) "Limits the upper bound for an indicator"
-  ;
-
-Equations
 Eq_accounting_objective "Calculates the objective value based on the specified indicator"
   ;
 
@@ -162,7 +177,8 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
         + sum ((converter_techs,vintage)
                     $converter_availTech(nodesModelSel,yearsSel,converter_techs,vintage),
             converter_unitsBuild(nodesModelSel,yearsSel,converter_techs,vintage)
-            * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild") )
+            * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild") 
+            * accounting_annuityFactor_converter(indicator,converter_techs,vintage) )
         + sum ((converter_techs,vintage)
                     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
             converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)

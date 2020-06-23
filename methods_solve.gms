@@ -37,3 +37,32 @@ solve miso minimizing accounting_objective using lp;
 else
 solve miso maximizing accounting_objective using lp;
 );
+
+
+* ==== debugging postCalc ====
+
+Parameter timeseries_elec(timeModel,nodesModel,years,techs,commodity);
+timeseries_elec(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
+    = 
+    sum((vintage,activity,converter_techs(techs))
+            $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
+                AND converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) ),
+        converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        * converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") )
+    + sum((sourcesink_techs(techs))
+            $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) ),
+        sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) )
+    ;
+
+Parameter timeseries_dummy(timeModel,nodesModel,years,techs,commodity);
+timeseries_dummy(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
+    = 
+    sum((vintage,activity,converter_techs(techs))
+            $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
+                AND converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) ),
+        converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        * converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") )
+    ;
+
+    
+execute_unload "results_miso.gdx" timeseries_elec, timeseries_dummy;

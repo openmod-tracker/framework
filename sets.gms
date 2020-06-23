@@ -49,21 +49,35 @@ set distanceTypes / land, sea /;
 
 * ==== technologies ====
 
-set converter_techs /
+$onMulti
+set techs /
 $include %DATADIR%/set_converter_techs.dat
 /;
-
-set storage_techs /
+set techs /
 $include %DATADIR%/set_storage_techs.dat
 /;
-
-set transport_techs /
+set techs /
 $include %DATADIR%/set_transport_techs.dat
 /;
+set techs /
+$include %DATADIR%/set_sourcesink_techs.dat
+/;
+$offMulti
 
+
+set converter_techs(techs) /
+$include %DATADIR%/set_converter_techs.dat
+/;
+set storage_techs(techs) /
+$include %DATADIR%/set_storage_techs.dat
+/;
+set transport_techs(techs) /
+$include %DATADIR%/set_transport_techs.dat
+/;
 set sourcesink_techs /
 $include %DATADIR%/set_sourcesink_techs.dat
 /;
+
 
 * ==== activities ====
 set activity / Powergen, Powercons, Charge, Discharge /
