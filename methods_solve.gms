@@ -8,11 +8,11 @@ yearsSel(years)$yearsToCalc(years) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
-*if (sum(nodesModelSel, 1)>10 or sum(timeModelSel, 1)>50,
-*   option limrow=0, limcol=0, solprint=off;
-*else
+if (sum(nodesModelSel, 1)>10 or sum(timeModelSel, 1)>50,
+   option limrow=0, limcol=0, solprint=off;
+else
    option limrow=100000, limcol=100000;
-*);
+);
 
 $setenv GDXCOMPRESS 1
 
@@ -20,15 +20,17 @@ option LP = CPLEX;
 option reslim = 259200;
 miso.optfile = 1;
 
-$onecho > cplex.opt
-$ife %DEBUG%=0 names no
-lpmethod 4
-predual -1
-lpmethod 4
-solutiontype 2
-threads %THREADS%
-barepcomp %ACCURACY%
-$offecho
+file opt / cplex.opt /;
+put opt;
+$ife %DEBUG%=0 put "names no" /;
+put "lpmethod 4" /;
+put "predual -1" /;
+put "lpmethod 4" /;
+put "solutiontype 2" /;
+put "threads %THREADS%" /;
+put "barepcomp %ACCURACY%" /;
+$if set cpumask put "cpumask %cpumask%" /;
+putclose;
 
 if (opti_sense < 0,
 solve miso minimizing accounting_objective using lp;

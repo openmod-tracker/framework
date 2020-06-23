@@ -8,8 +8,7 @@ $include %DATADIR%/set_nodesModel.dat
 /;
 $IFE %DEBUG%<>1 set nodesModelToCalc(nodesModel) / #nodesModel /;
 $IFE %DEBUG%=1  set nodesModelToCalc(nodesModel);
-*$IFE %DEBUG%=1  nodesModelToCalc(nodesModel)$(ORD(nodesModel) < 3) = yes;
-$IFE %DEBUG%=1  nodesModelToCalc(nodesModel) = yes;
+$IFE %DEBUG%=1  nodesModelToCalc(nodesModel)$(ORD(nodesModel) < 10) = yes;
 set nodesModelSel(nodesModel)
 
 alias (nodesModel,nodesModel_a)
@@ -17,7 +16,7 @@ alias (nodesModel,nodesModel_a)
 * timeData is aggregated to timeModel via BATINCLUDE
 set timeModel                                    / t0001*t8760 /;
 $IFE %DEBUG%<>1 set timeModelToCalc(timeModel)   / t0001*t8760 /;
-$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0001*t0008 /;
+$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0001*t0016 /;
 set timeModelSel(timeModel)
 
 * Year dimension for technology vintage classes
