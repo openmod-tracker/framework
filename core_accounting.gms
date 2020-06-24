@@ -57,6 +57,21 @@ table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc
 $include %DATADIR%/accounting_converterActivity.dat
 ;
 
+$offlisting
+set pc_accounting_storageUnits 
+    /
+    perUnitBuild "Indicator coefficient per new unit"
+    perUnitDecom "Indicator coefficient per decommissioned unit"
+    perUnitTotal "Indicator coefficient per existing unit"
+    useAnnuity   "Specify if the cost should be calculated as annuities instead of absolute cost"
+    amorTime     "(Only required for annuity) The time used for the calculation of the annuity factors"
+    interest     "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
+    /;
+table accounting_storageUnits(indicator,storage_techs,vintage,pc_accounting_storageUnits)
+$include %DATADIR%/accounting_storageUnits.dat
+;
+
+
 set pc_accounting_sourcesinkFlow 
     /
     perFlow      "Indicator coefficient per commodity flow across system borders"
@@ -134,6 +149,23 @@ accounting_annuityFactor_converter(indicator,converter_techs,vintage)
     / ((1 + accounting_converterUnits(indicator,converter_techs,vintage,"interest"))
         ** accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") - 1);
 
+abort$(sum((indicator,storage_techs,vintage)
+        $(accounting_storageUnits(indicator,storage_techs,vintage,"useAnnuity") = 1
+        AND accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") < 1), 1) > 0 )
+    "Core_Accounting: Technologies use annuities but have no amortisation time"
+
+parameter accounting_annuityFactor_storage(indicator,storage_techs,vintage);
+accounting_annuityFactor_storage(indicator,storage_techs,vintage) 
+    = 1;
+accounting_annuityFactor_storage(indicator,storage_techs,vintage)
+    $accounting_storageUnits(indicator,storage_techs,vintage,"useAnnuity")
+    = accounting_storageUnits(indicator,storage_techs,vintage,"interest")
+        * (1 + accounting_storageUnits(indicator,storage_techs,vintage,"interest"))
+        ** accounting_storageUnits(indicator,storage_techs,vintage,"amorTime")
+    / ((1 + accounting_storageUnits(indicator,storage_techs,vintage,"interest"))
+        ** accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") - 1);
+
+
 
 * ==== declaration of equations ====
 
@@ -159,9 +191,7 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
     =e=
 
 * == indicators ==
-    sum ((nodesModelSel,yearsSel,indicator_a)
-            $(accRegionMapping(nodesModelSel,accRegions) 
-                AND accYearMapping(yearsSel,accYears) ),
+    sum ((indicator_a),
         accounting_indicator(accRegions,accYears,indicator_a)
         * accounting_perIndicator(indicator,indicator_a,"perIndicator")
         )
@@ -174,6 +204,7 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
                     $converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity),
             converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
             * accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") )
+
         + sum ((converter_techs,vintage)
                     $converter_availTech(nodesModelSel,yearsSel,converter_techs,vintage),
             converter_unitsBuild(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -190,6 +221,24 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
         )
             
 * == storage ==
+    + sum ((nodesModelSel,yearsSel)
+            $(accRegionMapping(nodesModelSel,accRegions) 
+                AND accYearMapping(yearsSel,accYears)),
+        sum ((storage_techs,vintage)
+                    $storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage),
+            storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
+            * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitBuild") 
+            * accounting_annuityFactor_storage(indicator,storage_techs,vintage) )
+        + sum ((storage_techs,vintage)
+                    $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage),
+            storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
+            * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitDecom") )
+        + sum ((storage_techs,vintage)
+                    $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage),
+            storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
+            * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitTotal") )
+        )
+
 
 * == transport ==
 
