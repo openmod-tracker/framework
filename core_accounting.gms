@@ -258,7 +258,8 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
         + sum ((sourcesink_techs,commodity)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_rescaleFactor(nodesModelSel,yearsSel,sourcesink_techs,commodity)
-            * sourcesink_timeSeries_peak(nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper")
+* normalization should be done when reading in the time series
+*            * sourcesink_timeSeries_peak(nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper")
             * accounting_sourcesinkFlow(indicator,yearsSel,sourcesink_techs,commodity,"perPeak") )
     );
 
