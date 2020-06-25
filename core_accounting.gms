@@ -20,8 +20,8 @@ accRegionMapping(nodesModel,accRegions)
 accYearMapping(years,accYears)
   ;
 
-accRegionMapping(nodesModel,accRegions)$(SAMEAS(nodesModel,accRegions)) = yes;
-accRegionMapping(nodesModel,"global") = yes;
+accRegionMapping(nodesModelToCalc,accRegions)$(SAMEAS(nodesModelToCalc,accRegions)) = yes;
+accRegionMapping(nodesModelToCalc,"global") = yes;
 accYearMapping(yearsToCalc,accYears)$(SAMEAS(yearsToCalc,accYears)) = yes;
 accYearMapping(yearsToCalc,"horizon") = yes;
 
@@ -95,13 +95,16 @@ $onlisting
 
 set pc_accounting_indicatorBounds
     /
-    obj       "Set the indicator to be the objective value, -1 for minimization, 1 for maximization"
-    fixed     "Fixed value for indicator"
-    lower     "Lower bound for indicator"
-    upper     "Upper bound for indicator"
-    discount  "The social dicount rate for the indicator"
-    integral  "If enabled, the indicator will be also be accounted for the years between the year slices"
-    endyear   "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
+    obj         "Set the indicator to be the objective value, -1 for minimization, 1 for maximization"
+    useFixed    "Use a fixed value for the indicator"
+    fixedValue  "Value to be fixed for the indicator"
+    useLower    "Use a lower bound for the indicator"
+    lowerValue  "Value of the lower bound for the indicator"
+    useUpper    "Use an upper bound for the indicator"
+    upperValue  "Value of the upper bound for the indicator"
+    discount    "The social dicount rate for the indicator"
+    integral    "If enabled, the indicator will be also be accounted for the years between the year slices"
+    endyear     "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
     /;
 table accounting_indicatorBounds(accRegions,accYears,indicator,pc_accounting_indicatorBounds)
 $include %DATADIR%/accounting_indicatorBounds.dat
@@ -110,9 +113,11 @@ $include %DATADIR%/accounting_indicatorBounds.dat
 * Make sure all required indicators end up in the model
 set activeIndicators(accRegions,accYears,indicator);
 activeIndicators(accRegions,accYears,indicator)
-   $(accounting_indicatorBounds(accRegions,accYears,indicator,"obj") <> 0 )
+   $(accounting_indicatorBounds(accRegions,accYears,indicator,"obj") <> 0 
+      OR accounting_indicatorBounds(accRegions,accYears,indicator,"useFixed") <> 0
+      OR accounting_indicatorBounds(accRegions,accYears,indicator,"useLower") <> 0
+      OR accounting_indicatorBounds(accRegions,accYears,indicator,"useUpper") <> 0 )
    = yes;
-* TODO: add fixed/lower/upper
 
 activeIndicators(accRegions,accYears,indicator)
    $( sum (indicator_a$activeIndicators(accRegions,accYears,indicator_a), accounting_perIndicator(indicator_a,indicator,"perIndicator") <> 0 ))
@@ -136,7 +141,7 @@ abort$(opti_sense <> -1 AND opti_sense <> 1)
 abort$(sum((indicator,converter_techs,vintage)
         $(accounting_converterUnits(indicator,converter_techs,vintage,"useAnnuity") = 1
         AND accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") < 1), 1) > 0 )
-    "Core_Accounting: Technologies use annuities but have no amortisation time"
+    "Core_Accounting: Some converter technologies use annuities but have no amortisation time"
 
 parameter accounting_annuityFactor_converter(indicator,converter_techs,vintage);
 accounting_annuityFactor_converter(indicator,converter_techs,vintage) 
@@ -152,7 +157,7 @@ accounting_annuityFactor_converter(indicator,converter_techs,vintage)
 abort$(sum((indicator,storage_techs,vintage)
         $(accounting_storageUnits(indicator,storage_techs,vintage,"useAnnuity") = 1
         AND accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") < 1), 1) > 0 )
-    "Core_Accounting: Technologies use annuities but have no amortisation time"
+    "Core_Accounting: Some storage technologies use annuities but have no amortisation time"
 
 parameter accounting_annuityFactor_storage(indicator,storage_techs,vintage);
 accounting_annuityFactor_storage(indicator,storage_techs,vintage) 
@@ -181,7 +186,7 @@ Eq_accounting_useUpperBound(accRegions,accYears,indicator
 Eq_accounting_objective "Calculates the objective value based on the specified indicator"
   ;
 
-  
+
 * ==== definition of equations ====
 
 Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
@@ -219,7 +224,7 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
             converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal") )
         )
-            
+
 * == storage ==
     + sum ((nodesModelSel,yearsSel)
             $(accRegionMapping(nodesModelSel,accRegions) 
@@ -259,25 +264,25 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
 
 
 Eq_accounting_useFixedBound(accRegions,accYears,indicator)
-    $(accounting_indicatorBounds(accRegions,accYears,indicator,"fixed") <> 0 )
+    $(accounting_indicatorBounds(accRegions,accYears,indicator,"useFixed") <> 0 )
     ..
     accounting_indicator(accRegions,accYears,indicator)
     =e=
-    accounting_indicatorBounds(accRegions,accYears,indicator,"fixed");
-    
+    accounting_indicatorBounds(accRegions,accYears,indicator,"fixedValue");
+
 Eq_accounting_useLowerBound(accRegions,accYears,indicator)
-    $(accounting_indicatorBounds(accRegions,accYears,indicator,"lower") <> 0 )
+    $(accounting_indicatorBounds(accRegions,accYears,indicator,"useLower") <> 0 )
     ..
     accounting_indicator(accRegions,accYears,indicator)
     =g=
-    accounting_indicatorBounds(accRegions,accYears,indicator,"lower");
+    accounting_indicatorBounds(accRegions,accYears,indicator,"lowerValue");
 
 Eq_accounting_useUpperBound(accRegions,accYears,indicator)
-    $(accounting_indicatorBounds(accRegions,accYears,indicator,"upper") <> 0 )
+    $(accounting_indicatorBounds(accRegions,accYears,indicator,"useUpper") <> 0 )
     ..
     accounting_indicator(accRegions,accYears,indicator)
     =l=
-    accounting_indicatorBounds(accRegions,accYears,indicator,"upper");
+    accounting_indicatorBounds(accRegions,accYears,indicator,"upperValue");
 
 Eq_accounting_objective
     ..

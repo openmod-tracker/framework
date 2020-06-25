@@ -41,7 +41,7 @@ option sourcesink_timeSeries < sourcesink_timeSeries_x;
 
 parameter sourcesink_timeSeries_peak(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
 sourcesink_timeSeries_peak(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
-    $(sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") <> 1)
+    $(sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") = 1)
     = smax(timeModel,
             sourcesink_timeSeries_x(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel) );
 
