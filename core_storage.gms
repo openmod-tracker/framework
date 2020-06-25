@@ -49,6 +49,7 @@ $include %DATADIR%/storage_techParam.dat
 set pc_storage_sizeParam 
     / 
     size                "Coefficent for reservoir size per unit."
+    selfdischarge       "Rate of self discharge per time step."
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
 $include %DATADIR%/storage_sizeParam.dat
