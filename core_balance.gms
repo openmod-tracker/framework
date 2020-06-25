@@ -58,7 +58,8 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
             $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
                 AND storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
         storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-        - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity) )
+        - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")) )
 
 * transport
     + sum((nodesModel_a,transport_techs,vintage)
