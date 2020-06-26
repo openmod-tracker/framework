@@ -38,12 +38,12 @@ accounting_objective
 $offlisting
 set pc_accounting_converterUnits 
     /
-    perUnitBuild "Indicator coefficient per new unit"
-    perUnitDecom "Indicator coefficient per decommissioned unit"
-    perUnitTotal "Indicator coefficient per existing unit"
-    useAnnuity   "Specify if the cost should be calculated as annuities instead of absolute cost"
-    amorTime     "(Only required for annuity) The time used for the calculation of the annuity factors"
-    interest     "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
+    perUnitBuild        "Indicator coefficient per new unit"
+    perUnitDecom        "Indicator coefficient per decommissioned unit"
+    perUnitTotal        "Indicator coefficient per existing unit"
+    useAnnuity          "Specify if the cost should be calculated as annuities instead of absolute cost"
+    amorTime            "(Only required for annuity) The time used for the calculation of the annuity factors"
+    interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_converterUnits(indicator,converter_techs,vintage,pc_accounting_converterUnits)
 $include %DATADIR%/accounting_converterUnits.dat
@@ -51,7 +51,7 @@ $include %DATADIR%/accounting_converterUnits.dat
 
 set pc_accounting_converterActivity 
     /
-    perActivity  "Indicator coefficient per unit activity"
+    perActivity         "Indicator coefficient per unit activity"
     /;
 table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc_accounting_converterActivity)
 $include %DATADIR%/accounting_converterActivity.dat
@@ -60,22 +60,52 @@ $include %DATADIR%/accounting_converterActivity.dat
 $offlisting
 set pc_accounting_storageUnits 
     /
-    perUnitBuild "Indicator coefficient per new unit"
-    perUnitDecom "Indicator coefficient per decommissioned unit"
-    perUnitTotal "Indicator coefficient per existing unit"
-    useAnnuity   "Specify if the cost should be calculated as annuities instead of absolute cost"
-    amorTime     "(Only required for annuity) The time used for the calculation of the annuity factors"
-    interest     "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
+    perUnitBuild        "Indicator coefficient per new unit"
+    perUnitDecom        "Indicator coefficient per decommissioned unit"
+    perUnitTotal        "Indicator coefficient per existing unit"
+    useAnnuity          "Specify if the cost should be calculated as annuities instead of absolute cost"
+    amorTime            "(Only required for annuity) The time used for the calculation of the annuity factors"
+    interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_storageUnits(indicator,storage_techs,vintage,pc_accounting_storageUnits)
 $include %DATADIR%/accounting_storageUnits.dat
 ;
 
 
+$offlisting
+set pc_accounting_transportLines 
+    /
+    perLineBuild        "Indicator coefficient per new line"
+    perLineDecom        "Indicator coefficient per decommissioned line"
+    perLineTotal        "Indicator coefficient per existing line"
+    useAnnuity          "Specify if the cost should be calculated as annuities instead of absolute cost"
+    amorTime            "(Only required for annuity) The time used for the calculation of the annuity factors"
+    interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
+    /;
+table accounting_transportLines(indicator,transport_techs,vintage,pc_accounting_transportLines)
+$include %DATADIR%/accounting_transportLines.dat
+;
+
+
+$offlisting
+set pc_accounting_transportDistance 
+    /
+    perDistanceBuild    "Indicator coefficient per new line"
+    perDistanceDecom    "Indicator coefficient per decommissioned line"
+    perDistanceTotal    "Indicator coefficient per existing line"
+    useAnnuity          "Specify if the cost should be calculated as annuities instead of absolute cost"
+    amorTime            "(Only required for annuity) The time used for the calculation of the annuity factors"
+    interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
+    /;
+table accounting_transportDistance(indicator,transport_techs,vintage,distanceType,pc_accounting_transportDistance)
+$include %DATADIR%/accounting_transportDistance.dat
+;
+
+
 set pc_accounting_sourcesinkFlow 
     /
-    perFlow      "Indicator coefficient per commodity flow across system borders"
-    perPeak      "Indicator coefficient per peak (only applied to rescalable profiles)"
+    perFlow             "Indicator coefficient per commodity flow across system borders"
+    perPeak             "Indicator coefficient per peak (only applied to rescalable profiles)"
     /;
 table accounting_sourcesinkFlow(indicator,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
 $include %DATADIR%/accounting_sourcesinkFlow.dat
@@ -83,7 +113,7 @@ $include %DATADIR%/accounting_sourcesinkFlow.dat
 
 set pc_accounting_perIndicator
     /
-    perIndicator "Indicator coefficient per indicator used for endpoint indicators"
+    perIndicator        "Indicator coefficient per indicator used for endpoint indicators"
     /;
 table accounting_perIndicator(indicator,indicator,pc_accounting_perIndicator)
 $include %DATADIR%/accounting_perIndicator.dat
@@ -91,20 +121,22 @@ $include %DATADIR%/accounting_perIndicator.dat
 $onlisting
 
 
+
+
 * ==== define input data for indicators ====
 
 set pc_accounting_indicatorBounds
     /
-    obj         "Set the indicator to be the objective value, -1 for minimization, 1 for maximization"
-    useFixed    "Use a fixed value for the indicator"
-    fixedValue  "Value to be fixed for the indicator"
-    useLower    "Use a lower bound for the indicator"
-    lowerValue  "Value of the lower bound for the indicator"
-    useUpper    "Use an upper bound for the indicator"
-    upperValue  "Value of the upper bound for the indicator"
-    discount    "The social dicount rate for the indicator"
-    integral    "If enabled, the indicator will be also be accounted for the years between the year slices"
-    endyear     "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
+    obj                 "Set the indicator to be the objective value, -1 for minimization, 1 for maximization"
+    useFixed            "Use a fixed value for the indicator"
+    fixedValue          "Value to be fixed for the indicator"
+    useLower            "Use a lower bound for the indicator"
+    lowerValue          "Value of the lower bound for the indicator"
+    useUpper            "Use an upper bound for the indicator"
+    upperValue          "Value of the upper bound for the indicator"
+    discount            "The social dicount rate for the indicator"
+    integral            "If enabled, the indicator will be also be accounted for the years between the year slices"
+    endyear             "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
     /;
 table accounting_indicatorBounds(accRegions,accYears,indicator,pc_accounting_indicatorBounds)
 $include %DATADIR%/accounting_indicatorBounds.dat
@@ -136,42 +168,8 @@ abort$(opti_values > 1)
 abort$(opti_sense <> -1 AND opti_sense <> 1)
     "Core_Accounting: Optimization sense has to be either -1 or 1"
 
-
-* Calculation of annuities
-abort$(sum((indicator,converter_techs,vintage)
-        $(accounting_converterUnits(indicator,converter_techs,vintage,"useAnnuity") = 1
-        AND accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") < 1), 1) > 0 )
-    "Core_Accounting: Some converter technologies use annuities but have no amortisation time"
-
-parameter accounting_annuityFactor_converter(indicator,converter_techs,vintage);
-accounting_annuityFactor_converter(indicator,converter_techs,vintage) 
-    = 1;
-accounting_annuityFactor_converter(indicator,converter_techs,vintage)
-    $accounting_converterUnits(indicator,converter_techs,vintage,"useAnnuity")
-    = accounting_converterUnits(indicator,converter_techs,vintage,"interest")
-        * (1 + accounting_converterUnits(indicator,converter_techs,vintage,"interest"))
-        ** accounting_converterUnits(indicator,converter_techs,vintage,"amorTime")
-    / ((1 + accounting_converterUnits(indicator,converter_techs,vintage,"interest"))
-        ** accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") - 1);
-
-abort$(sum((indicator,storage_techs,vintage)
-        $(accounting_storageUnits(indicator,storage_techs,vintage,"useAnnuity") = 1
-        AND accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") < 1), 1) > 0 )
-    "Core_Accounting: Some storage technologies use annuities but have no amortisation time"
-
-parameter accounting_annuityFactor_storage(indicator,storage_techs,vintage);
-accounting_annuityFactor_storage(indicator,storage_techs,vintage) 
-    = 1;
-accounting_annuityFactor_storage(indicator,storage_techs,vintage)
-    $accounting_storageUnits(indicator,storage_techs,vintage,"useAnnuity")
-    = accounting_storageUnits(indicator,storage_techs,vintage,"interest")
-        * (1 + accounting_storageUnits(indicator,storage_techs,vintage,"interest"))
-        ** accounting_storageUnits(indicator,storage_techs,vintage,"amorTime")
-    / ((1 + accounting_storageUnits(indicator,storage_techs,vintage,"interest"))
-        ** accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") - 1);
-
-
-
+$include core_accounting_annuities.gms
+        
 * ==== declaration of equations ====
 
 equations
@@ -199,7 +197,7 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
     sum ((indicator_a),
         accounting_indicator(accRegions,accYears,indicator_a)
         * accounting_perIndicator(indicator,indicator_a,"perIndicator")
-        )
+    )
 
 * == converters ==
     + sum ((nodesModelSel,yearsSel)
@@ -215,15 +213,17 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
             converter_unitsBuild(nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild") 
             * accounting_annuityFactor_converter(indicator,converter_techs,vintage) )
+            
         + sum ((converter_techs,vintage)
                     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
             converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom") )
+            
         + sum ((converter_techs,vintage)
                     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
             converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal") )
-        )
+    )
 
 * == storage ==
     + sum ((nodesModelSel,yearsSel)
@@ -234,18 +234,81 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
             storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
             * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitBuild") 
             * accounting_annuityFactor_storage(indicator,storage_techs,vintage) )
+            
         + sum ((storage_techs,vintage)
                     $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage),
             storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
             * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitDecom") )
+            
         + sum ((storage_techs,vintage)
                     $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage),
             storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
             * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitTotal") )
-        )
+    )
 
 
 * == transport ==
+
+* TODO decide if we need a separation of line / distance costs
+* TODO integrate line / distance sums
+    + sum ((nodesModelSel,yearsSel)
+            $(accRegionMapping(nodesModelSel,accRegions) 
+                AND accYearMapping(yearsSel,accYears)),
+        sum ((transport_techs,vintage,nodesModel_a)
+                    $(transport_availTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                        OR transport_availTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
+            0.5 * ( transport_linesBuild(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                    + transport_linesBuild(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) )
+            * accounting_transportLines(indicator,transport_techs,vintage,"perLineBuild") 
+            * accounting_annuityFactor_transportLines(indicator,transport_techs,vintage) )
+            
+        + sum ((transport_techs,vintage,nodesModel_a)
+                    $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                        OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
+            0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                    + transport_linesDecom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) )
+            * accounting_transportLines(indicator,transport_techs,vintage,"perLineDecom") )
+            
+        + sum ((transport_techs,vintage,nodesModel_a)
+                    $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                        OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
+            0.5 * ( transport_linesTotal(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                    + transport_linesTotal(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) )
+            * accounting_transportLines(indicator,transport_techs,vintage,"perLineTotal") )
+    )
+        
+    + sum ((nodesModelSel,yearsSel)
+            $(accRegionMapping(nodesModelSel,accRegions) 
+                AND accYearMapping(yearsSel,accYears)),
+        sum ((transport_techs,vintage,nodesModel_a,distanceType)
+                    $(transport_availTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                        OR transport_availTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
+            0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                        * transport_distanceParam(nodesModelSel,nodesModel_a,distanceType,"distance")
+                    + transport_linesDecom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) 
+                        * transport_distanceParam(nodesModel_a,nodesModelSel,distanceType,"distance") )
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") 
+            * accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,distanceType) )
+            
+        + sum ((transport_techs,vintage,nodesModel_a,distanceType)
+                    $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                        OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
+            0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                        * transport_distanceParam(nodesModelSel,nodesModel_a,distanceType,"distance")
+                    + transport_linesDecom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) 
+                        * transport_distanceParam(nodesModel_a,nodesModelSel,distanceType,"distance") )
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceDecom") )
+            
+        + sum ((transport_techs,vintage,nodesModel_a,distanceType)
+                    $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                        OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
+            0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
+                        * transport_distanceParam(nodesModelSel,nodesModel_a,distanceType,"distance")
+                    + transport_linesDecom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) 
+                        * transport_distanceParam(nodesModel_a,nodesModelSel,distanceType,"distance") )
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal") )
+    )
+
 
 * == sources / sinks ==
     + sum ((nodesModelSel,yearsSel)
@@ -255,11 +318,10 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
             * accounting_sourcesinkFlow(indicator,yearsSel,sourcesink_techs,commodity,"perFlow") )
+            
         + sum ((sourcesink_techs,commodity)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_rescaleFactor(nodesModelSel,yearsSel,sourcesink_techs,commodity)
-* normalization should be done when reading in the time series
-*            * sourcesink_timeSeries_peak(nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper")
             * accounting_sourcesinkFlow(indicator,yearsSel,sourcesink_techs,commodity,"perPeak") )
     );
 

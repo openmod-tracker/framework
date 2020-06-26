@@ -67,14 +67,24 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
                     OR ( transport_usedTechCom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
                         AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
                 AND nodesModelToCalc(nodesModel_a) ),
-        transport_flow(timeModelSel,nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity))
+        transport_flow(timeModelSel,nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
+        * ( 1 - transport_sizeParam(transport_techs,vintage,commodity,"losses")
+              - sum(distanceType,
+                    transport_lossParam(transport_techs,vintage,distanceType,"losses")
+                    * transport_distanceParam(nodesModelSel,nodesModel_a,distanceType,"distance")) ))
 
     - sum((nodesModel_a,transport_techs,vintage)
             $(( transport_usedTechCom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
                     OR ( transport_usedTechCom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
                         AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
                 AND nodesModelToCalc(nodesModel_a) ),
-        transport_flow(timeModelSel,nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity))
+        transport_flow(timeModelSel,nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity) )
+
+* NOTE: losses should only be calculated on import (positive sum)
+*        * ( 1 - transport_sizeParam(transport_techs,vintage,commodity,"losses")
+*              - sum(distanceType,
+*                    transport_lossParam(transport_techs,vintage,distanceType,"losses")
+*                    * transport_distanceParam(nodesModelSel,nodesModel_a,distanceType,"distance")) ))
 
 * sourcesink
     + sum((sourcesink_techs)

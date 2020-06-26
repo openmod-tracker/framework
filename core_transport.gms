@@ -34,15 +34,6 @@ table transport_linesParam(nodesModel,nodesModel,years,transport_techs,pc_transp
 $include %DATADIR%/transport_linesParam.dat
 ;
 
-* $offlisting
-* set pc_transport_distanceParam
-*     /
-*     length              "Terrain specific length between two regions"
-*     /;
-* table transport_distanceParam(nodesModel,nodesModel,distanceType)
-* $include %DATADIR%/transport_distanceParam.dat
-* ;
-
 set pc_transport_techParam
     /
     lifeTime            "Technical lifetime of the unit for calculating decommissioning.",
@@ -56,14 +47,31 @@ table transport_techParam(transport_techs,vintage,pc_transport_techParam)
 $include %DATADIR%/transport_techParam.dat
 ;
 
+set pc_transport_distanceParam
+    /
+    distance            "Physical distance between two regions"
+    /;
+table transport_distanceParam(nodesModel,nodesModel,distanceType,pc_transport_distanceParam)
+$include %DATADIR%/transport_distanceParam.dat
+;
+
 set pc_transport_sizeParam 
     /
-    size                "Capacity size and commodity per line.",
-    losses              "Relative losses per distance"
+    size                "Capacity size and commodity per line."
+    losses              "Fixed losses per line independent of distance."
     /;
 table transport_sizeParam(transport_techs,vintage,commodity,pc_transport_sizeParam)
 $include %DATADIR%/transport_sizeParam.dat
 ;
+
+set pc_transport_lossParam 
+    /
+    losses              "Specific losses per line and distance type."
+    /;
+table transport_lossParam(transport_techs,vintage,distanceType,pc_transport_lossParam)
+$include %DATADIR%/transport_lossParam.dat
+;
+
 $onlisting
 
 

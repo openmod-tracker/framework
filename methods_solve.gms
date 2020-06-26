@@ -54,15 +54,16 @@ timeseries_elec(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
         sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) )
     ;
 
-Parameter timeseries_dummy(timeModel,nodesModel,years,techs,commodity);
-timeseries_dummy(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
-    = 
-    sum((vintage,activity,converter_techs(techs))
-            $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
-                AND converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) ),
-        converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
-        * converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") )
-    ;
 
-    
-execute_unload "results_miso.gdx" timeseries_elec, timeseries_dummy;
+Parameter line_losses(nodesModel,nodesModel,transport_techs,vintage);
+line_losses(nodesModel,nodesModel_a,transport_techs,vintage)
+    $( sum((yearsToCalc,commodity)
+                $(transport_usedTechCom(nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
+                    OR ( transport_usedTechCom(nodesModel_a,nodesModel,yearsToCalc,transport_techs,vintage,commodity)
+                        AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) ), 1) > 0
+        AND nodesModelToCalc(nodesModel) AND nodesModelToCalc(nodesModel_a))
+    = ( 1 - sum(distanceType,
+                    transport_lossParam(transport_techs,vintage,distanceType,"losses")
+                    * transport_distanceParam(nodesModel,nodesModel_a,distanceType,"distance")) )
+
+execute_unload "results_miso.gdx" timeseries_elec, line_losses;

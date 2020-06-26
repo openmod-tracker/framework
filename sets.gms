@@ -44,7 +44,7 @@ alias (indicator,indicator_a)
 
 
 * ==== distance types ====
-set distanceTypes / land, sea /;
+set distanceType / land, sea /;
 
 
 * ==== technologies ====
