@@ -254,7 +254,7 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
     + sum ((nodesModelSel,yearsSel)
             $(accRegionMapping(nodesModelSel,accRegions) 
                 AND accYearMapping(yearsSel,accYears)),
-        sum ((transport_techs,vintage,nodesModel_a)
+        sum ((nodesModel_a,transport_techs,vintage)
                     $(transport_availTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
                         OR transport_availTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
             0.5 * ( transport_linesBuild(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
@@ -262,14 +262,14 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
             * accounting_transportLines(indicator,transport_techs,vintage,"perLineBuild") 
             * accounting_annuityFactor_transportLines(indicator,transport_techs,vintage) )
             
-        + sum ((transport_techs,vintage,nodesModel_a)
+        + sum ((nodesModel_a,transport_techs,vintage)
                     $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
                         OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
             0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
                     + transport_linesDecom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) )
             * accounting_transportLines(indicator,transport_techs,vintage,"perLineDecom") )
             
-        + sum ((transport_techs,vintage,nodesModel_a)
+        + sum ((nodesModel_a,transport_techs,vintage)
                     $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
                         OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
             0.5 * ( transport_linesTotal(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
@@ -280,7 +280,7 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
     + sum ((nodesModelSel,yearsSel)
             $(accRegionMapping(nodesModelSel,accRegions) 
                 AND accYearMapping(yearsSel,accYears)),
-        sum ((transport_techs,vintage,nodesModel_a,distanceType)
+        sum ((nodesModel_a,transport_techs,vintage,distanceType)
                     $(transport_availTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
                         OR transport_availTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
             0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
@@ -290,7 +290,7 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
             * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") 
             * accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,distanceType) )
             
-        + sum ((transport_techs,vintage,nodesModel_a,distanceType)
+        + sum ((nodesModel_a,transport_techs,vintage,distanceType)
                     $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
                         OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
             0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
@@ -299,7 +299,7 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
                         * transport_distanceParam(nodesModel_a,nodesModelSel,distanceType,"distance") )
             * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceDecom") )
             
-        + sum ((transport_techs,vintage,nodesModel_a,distanceType)
+        + sum ((nodesModel_a,transport_techs,vintage,distanceType)
                     $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
                         OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
             0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
@@ -318,7 +318,7 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
             * accounting_sourcesinkFlow(indicator,yearsSel,sourcesink_techs,commodity,"perFlow") )
-            
+
         + sum ((sourcesink_techs,commodity)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_rescaleFactor(nodesModelSel,yearsSel,sourcesink_techs,commodity)

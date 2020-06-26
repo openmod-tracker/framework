@@ -8,7 +8,7 @@ $include %DATADIR%/set_nodesModel.dat
 /;
 $IFE %DEBUG%<>1 set nodesModelToCalc(nodesModel) / #nodesModel /;
 $IFE %DEBUG%=1  set nodesModelToCalc(nodesModel);
-$IFE %DEBUG%=1  nodesModelToCalc(nodesModel)$(ORD(nodesModel) < 900) = yes;
+$IFE %DEBUG%=1  nodesModelToCalc(nodesModel)$(ORD(nodesModel) < 9) = yes;
 set nodesModelSel(nodesModel)
 
 alias (nodesModel,nodesModel_a)
