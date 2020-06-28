@@ -6,9 +6,12 @@ set dummy_year_ordering          / 1970*2100 /;
 set nodesModel / 
 $include %DATADIR%/set_nodesModel.dat
 /;
-$IFE %DEBUG%<>1 set nodesModelToCalc(nodesModel) / #nodesModel /;
-$IFE %DEBUG%=1  set nodesModelToCalc(nodesModel);
-$IFE %DEBUG%=1  nodesModelToCalc(nodesModel)$(ORD(nodesModel) < 9) = yes;
+set nodesModelToCalc(nodesModel) / 
+$include %DATADIR%/set_nodesSel.dat
+/;
+*$IFE %DEBUG%<>1 set nodesModelToCalc(nodesModel) / #nodesModel /;
+*$IFE %DEBUG%=1  set nodesModelToCalc(nodesModel);
+*$IFE %DEBUG%=1  nodesModelToCalc(nodesModel)$(ORD(nodesModel) < 9) = yes;
 set nodesModelSel(nodesModel)
 
 alias (nodesModel,nodesModel_a)
