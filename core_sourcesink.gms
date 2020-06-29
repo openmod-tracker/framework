@@ -33,7 +33,7 @@ set pc_sourcesink_timeSeries
     /;
 table sourcesink_timeSeries_x(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel)
 $offlisting
-$include data_yssp/sourcesink_timeSeries.dat
+$include %DATADIR%/sourcesink_timeSeries.dat
 $onlisting
 
 parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
@@ -70,8 +70,6 @@ sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity)
 sourcesink_rescaleFactor.fx(nodesModel,yearsToCalc,sourcesink_techs,commodity)
     $(sourcesink_config(nodesModel,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") <> 1)
     = 1;
-
-Execute_Unload "debug.gdx" sourcesink_enabled;
 
 * ==== declaration of equations ====
 

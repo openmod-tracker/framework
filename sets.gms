@@ -7,7 +7,7 @@ set nodesModel /
 $include %DATADIR%/set_nodesModel.dat
 /;
 set nodesModelToCalc(nodesModel) / 
-$include %DATADIR%/set_nodesSel.dat
+$include %DATADIR%/set_nodesModelSel.dat
 /;
 *$IFE %DEBUG%<>1 set nodesModelToCalc(nodesModel) / #nodesModel /;
 *$IFE %DEBUG%=1  set nodesModelToCalc(nodesModel);
@@ -83,4 +83,6 @@ $include %DATADIR%/set_sourcesink_techs.dat
 
 
 * ==== activities ====
-set activity / Powergen, Powercons, Charge, Discharge /
+set activity / 
+$include %DATADIR%/set_activities.dat
+/;

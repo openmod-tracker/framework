@@ -22,6 +22,7 @@ positive variables
 
 * ==== collect input data from future interface modules ====
 $offlisting
+$onEmpty
 set pc_transport_linesParam
     /
     linesBuild          "Exogenous given lines to be built in a given year",
@@ -71,7 +72,7 @@ set pc_transport_lossParam
 table transport_lossParam(transport_techs,vintage,distanceType,pc_transport_lossParam)
 $include %DATADIR%/transport_lossParam.dat
 ;
-
+$offEmpty
 $onlisting
 
 

@@ -63,8 +63,8 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
 
 * transport
     + sum((nodesModel_a,transport_techs,vintage)
-            $(( transport_usedTechCom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
-                    OR ( transport_usedTechCom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
+            $(( transport_usedTechCom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
+                    OR ( transport_usedTechCom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
                         AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
                 AND nodesModelToCalc(nodesModel_a) ),
         transport_flow(timeModelSel,nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)

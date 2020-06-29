@@ -40,6 +40,8 @@ accounting_objective
 
 * ==== collect input data from future interface modules ====
 $offlisting
+$onEmpty
+
 set pc_accounting_converterUnits 
     /
     perUnitBuild        "Indicator coefficient per new unit"
@@ -122,6 +124,8 @@ set pc_accounting_perIndicator
 table accounting_perIndicator(indicator,indicator,pc_accounting_perIndicator)
 $include %DATADIR%/accounting_perIndicator.dat
 ;
+
+$offEmpty
 $onlisting
 
 
