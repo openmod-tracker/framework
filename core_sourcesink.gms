@@ -61,7 +61,9 @@ $onlisting
 
 parameter sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
-
+sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity)
+    $( NOT nodesModelToCalc(nodesModel))
+    = no;
 
 * ==== declaration of variables ====
 
@@ -69,6 +71,7 @@ sourcesink_rescaleFactor.fx(nodesModel,yearsToCalc,sourcesink_techs,commodity)
     $(sourcesink_config(nodesModel,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") <> 1)
     = 1;
 
+Execute_Unload "debug.gdx" sourcesink_enabled;
 
 * ==== declaration of equations ====
 

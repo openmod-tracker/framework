@@ -12,18 +12,22 @@ set accounting_accYears / horizon /;
 set accYears 
 /
   #accounting_accYears
-  #yearsToCalc
+  #years
 /;
 
-sets
-accRegionMapping(nodesModel,accRegions)
-accYearMapping(years,accYears)
-  ;
+set accRegionsMapping(nodesModel,accRegions);
+set accYearsMapping(years,accYears);
 
-accRegionMapping(nodesModelToCalc,accRegions)$(SAMEAS(nodesModelToCalc,accRegions)) = yes;
-accRegionMapping(nodesModelToCalc,"global") = yes;
-accYearMapping(yearsToCalc,accYears)$(SAMEAS(yearsToCalc,accYears)) = yes;
-accYearMapping(yearsToCalc,"horizon") = yes;
+accRegionsMapping(nodesModelToCalc,accRegions)$(SAMEAS(nodesModelToCalc,accRegions)) = yes;
+accRegionsMapping(nodesModelToCalc,"global") = yes;
+
+accYearsMapping(yearsToCalc,accYears)$(SAMEAS(yearsToCalc,accYears)) = yes;
+accYearsMapping(yearsToCalc,"horizon") = yes;
+
+set accRegionsSel(accRegions);
+set accYearsSel(accYears);
+option accRegionsSel < accRegionsMapping;
+option accYearsSel < accYearsMapping;
 
 
 * ==== declaration of variables ====
@@ -187,22 +191,22 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
 
 * ==== definition of equations ====
 
-Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
-    $activeIndicators(accRegions,accYears,indicator)
+Eq_accounting_indicatorCalc(accRegionsSel,accYearsSel,indicator)
+    $activeIndicators(accRegionsSel,accYearsSel,indicator)
     ..
-    accounting_indicator(accRegions,accYears,indicator)
+    accounting_indicator(accRegionsSel,accYearsSel,indicator)
     =e=
 
 * == indicators ==
     sum ((indicator_a),
-        accounting_indicator(accRegions,accYears,indicator_a)
+        accounting_indicator(accRegionsSel,accYearsSel,indicator_a)
         * accounting_perIndicator(indicator,indicator_a,"perIndicator")
     )
 
 * == converters ==
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionMapping(nodesModelSel,accRegions) 
-                AND accYearMapping(yearsSel,accYears)),
+            $(accRegionsMapping(nodesModelSel,accRegionsSel) 
+                AND accYearsMapping(yearsSel,accYearsSel)),
         sum ((timeModelSel,converter_techs,vintage,activity)
                     $converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity),
             converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
@@ -227,8 +231,8 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
 
 * == storage ==
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionMapping(nodesModelSel,accRegions) 
-                AND accYearMapping(yearsSel,accYears)),
+            $(accRegionsMapping(nodesModelSel,accRegionsSel) 
+                AND accYearsMapping(yearsSel,accYearsSel)),
         sum ((storage_techs,vintage)
                     $storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage),
             storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
@@ -252,8 +256,8 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
 * TODO decide if we need a separation of line / distance costs
 * TODO integrate line / distance sums
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionMapping(nodesModelSel,accRegions) 
-                AND accYearMapping(yearsSel,accYears)),
+            $(accRegionsMapping(nodesModelSel,accRegionsSel) 
+                AND accYearsMapping(yearsSel,accYearsSel)),
         sum ((nodesModel_a,transport_techs,vintage)
                     $(transport_availTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
                         OR transport_availTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
@@ -278,8 +282,8 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
     )
         
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionMapping(nodesModelSel,accRegions) 
-                AND accYearMapping(yearsSel,accYears)),
+            $(accRegionsMapping(nodesModelSel,accRegionsSel) 
+                AND accYearsMapping(yearsSel,accYearsSel)),
         sum ((nodesModel_a,transport_techs,vintage,distanceType)
                     $(transport_availTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
                         OR transport_availTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
@@ -312,8 +316,8 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
 
 * == sources / sinks ==
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionMapping(nodesModelSel,accRegions) 
-                AND accYearMapping(yearsSel,accYears)),
+            $(accRegionsMapping(nodesModelSel,accRegionsSel) 
+                AND accYearsMapping(yearsSel,accYearsSel)),
         sum ((timeModelSel,sourcesink_techs,commodity)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
@@ -326,34 +330,34 @@ Eq_accounting_indicatorCalc(accRegions,accYears,indicator)
     );
 
 
-Eq_accounting_useFixedBound(accRegions,accYears,indicator)
-    $(accounting_indicatorBounds(accRegions,accYears,indicator,"useFixed") <> 0 )
+Eq_accounting_useFixedBound(accRegionsSel,accYearsSel,indicator)
+    $(accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"useFixed") <> 0 )
     ..
-    accounting_indicator(accRegions,accYears,indicator)
+    accounting_indicator(accRegionsSel,accYearsSel,indicator)
     =e=
-    accounting_indicatorBounds(accRegions,accYears,indicator,"fixedValue");
+    accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"fixedValue");
 
-Eq_accounting_useLowerBound(accRegions,accYears,indicator)
-    $(accounting_indicatorBounds(accRegions,accYears,indicator,"useLower") <> 0 )
+Eq_accounting_useLowerBound(accRegionsSel,accYearsSel,indicator)
+    $(accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"useLower") <> 0 )
     ..
-    accounting_indicator(accRegions,accYears,indicator)
+    accounting_indicator(accRegionsSel,accYearsSel,indicator)
     =g=
-    accounting_indicatorBounds(accRegions,accYears,indicator,"lowerValue");
+    accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"lowerValue");
 
-Eq_accounting_useUpperBound(accRegions,accYears,indicator)
-    $(accounting_indicatorBounds(accRegions,accYears,indicator,"useUpper") <> 0 )
+Eq_accounting_useUpperBound(accRegionsSel,accYearsSel,indicator)
+    $(accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"useUpper") <> 0 )
     ..
-    accounting_indicator(accRegions,accYears,indicator)
+    accounting_indicator(accRegionsSel,accYearsSel,indicator)
     =l=
-    accounting_indicatorBounds(accRegions,accYears,indicator,"upperValue");
+    accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"upperValue");
 
 Eq_accounting_objective
     ..
     accounting_objective
     =e=
-    sum ((accRegions,accYears,indicator)
-            $(accounting_indicatorBounds(accRegions,accYears,indicator,"obj") <> 0 ),
-        accounting_indicator(accRegions,accYears,indicator) );
+    sum ((accRegionsSel,accYearsSel,indicator)
+            $(accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"obj") <> 0 ),
+        accounting_indicator(accRegionsSel,accYearsSel,indicator) );
 
 
 * ==== model definition ====
