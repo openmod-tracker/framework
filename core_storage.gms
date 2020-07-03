@@ -21,7 +21,8 @@ positive variables
 
 
 * ==== collect input data from future interface modules ====
-$offlisting
+$onEmpty
+$offListing
 set pc_storage_reservoirParam 
     /
     unitsBuild          "Exogenous given units to be built in a given year", 
@@ -54,8 +55,8 @@ set pc_storage_sizeParam
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
 $include %DATADIR%/storage_sizeParam.dat
 ;
-$onlisting
-
+$onListing
+$offEmpty
 
 * ==== calculation of mappings ====
 
