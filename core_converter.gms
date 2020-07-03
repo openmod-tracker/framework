@@ -65,18 +65,13 @@ converter_availTech(nodesModel,years,converter_techs,vintage)
         AND converter_techParam(converter_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
     = yes;
 
-* Remove optimize=0 and unitsUpperLimit=0 from available technology map in modelled years
+* Remove optimize=0 if not unitsLowerLimit>0 and unitsUpperLimit=0 from available technology map in modelled years
 converter_availTech(nodesModel,years,converter_techs,vintage)
     $(yearsToCalc(years) 
-        AND (     converter_capacityParam(nodesModel,years,converter_techs,"optimize") = 0
-               OR converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit") = 0 ) )
+        AND ( ( converter_capacityParam(nodesModel,years,converter_techs,"optimize") = 0
+                    AND NOT converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit") > 0 )
+                OR converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit") = 0 ) )
     = no;
-
-* Add unitsLowerLimit>0 from available technology map in modelled years
-converter_availTech(nodesModel,years,converter_techs,vintage)
-    $(yearsToCalc(years) 
-        AND converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit") > 0 )
-    = yes;
 
 * Remove installed=0 from available technology map in non-modelled years
 converter_availTech(nodesModel,years,converter_techs,vintage)
