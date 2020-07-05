@@ -11,12 +11,13 @@ accounting_annuityFactor_converter(indicator,converter_techs,vintage) = 1;
 
 accounting_annuityFactor_converter(indicator,converter_techs,vintage)
     $accounting_converterUnits(indicator,converter_techs,vintage,"useAnnuity")
-    = accounting_converterUnits(indicator,converter_techs,vintage,"interest")
+    = 
+    round(
+      accounting_converterUnits(indicator,converter_techs,vintage,"interest")
         * (1 + accounting_converterUnits(indicator,converter_techs,vintage,"interest"))
         ** accounting_converterUnits(indicator,converter_techs,vintage,"amorTime")
-    / ((1 + accounting_converterUnits(indicator,converter_techs,vintage,"interest"))
-        ** accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") - 1);
-
+      / ((1 + accounting_converterUnits(indicator,converter_techs,vintage,"interest"))
+        ** accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") - 1) , 4);
 
 
 abort$(sum((indicator,storage_techs,vintage)
@@ -29,12 +30,13 @@ accounting_annuityFactor_storage(indicator,storage_techs,vintage) = 1;
 
 accounting_annuityFactor_storage(indicator,storage_techs,vintage)
     $accounting_storageUnits(indicator,storage_techs,vintage,"useAnnuity")
-    = accounting_storageUnits(indicator,storage_techs,vintage,"interest")
+    = 
+    round(
+      accounting_storageUnits(indicator,storage_techs,vintage,"interest")
         * (1 + accounting_storageUnits(indicator,storage_techs,vintage,"interest"))
         ** accounting_storageUnits(indicator,storage_techs,vintage,"amorTime")
-    / ((1 + accounting_storageUnits(indicator,storage_techs,vintage,"interest"))
-        ** accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") - 1);
-
+      / ((1 + accounting_storageUnits(indicator,storage_techs,vintage,"interest"))
+        ** accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") - 1) , 4);
 
 
 abort$(sum((indicator,transport_techs,vintage)
@@ -47,11 +49,13 @@ accounting_annuityFactor_transportLines(indicator,transport_techs,vintage) = 1;
     
 accounting_annuityFactor_transportLines(indicator,transport_techs,vintage)
     $accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity")
-    = accounting_transportLines(indicator,transport_techs,vintage,"interest")
+    = 
+    round(
+      accounting_transportLines(indicator,transport_techs,vintage,"interest")
         * (1 + accounting_transportLines(indicator,transport_techs,vintage,"interest"))
         ** accounting_transportLines(indicator,transport_techs,vintage,"amorTime")
-    / ((1 + accounting_transportLines(indicator,transport_techs,vintage,"interest"))
-        ** accounting_transportLines(indicator,transport_techs,vintage,"amorTime") - 1);
+      / ((1 + accounting_transportLines(indicator,transport_techs,vintage,"interest"))
+        ** accounting_transportLines(indicator,transport_techs,vintage,"amorTime") - 1) , 4);
 
 
 
@@ -65,9 +69,11 @@ accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,dis
     
 accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,distanceType)
     $accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"useAnnuity")
-    = accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"interest")
+    = 
+    round(
+      accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"interest")
         * (1 + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"interest"))
         ** accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime")
-    / ((1 + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"interest"))
-        ** accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") - 1);
+      / ((1 + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"interest"))
+        ** accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") - 1) , 4);
        
