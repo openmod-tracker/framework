@@ -1,17 +1,17 @@
 
 * ==== global options ====
 $if not set THREADS    $set THREADS           4
-$if not set ACCURACY   $set ACCURACY          1e-5
+$if not set ACCURACY   $set ACCURACY          1e-8
 
 * ==== setup optimization ====
 yearsSel(years)$yearsToCalc(years) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
-if (sum(nodesModelSel, 1)>10 or sum(timeModelSel, 1)>50,
-   option limrow=0, limcol=0, solprint=off;
-else
+if ((sum(nodesModelSel, 1)<11 and sum(timeModelSel, 1)<25) or %debug%,
    option limrow=100000, limcol=100000;
+else
+   option limrow=0, limcol=0, solprint=off;
 );
 
 $setenv GDXCOMPRESS 1
@@ -23,7 +23,6 @@ miso.optfile = 1;
 file opt / cplex.opt /;
 put opt;
 $ife %DEBUG%=0 put "names no" /;
-put "lpmethod 4" /;
 put "predual -1" /;
 put "lpmethod 4" /;
 put "solutiontype 2" /;
@@ -41,8 +40,8 @@ solve miso maximizing accounting_objective using lp;
 
 * ==== debugging postCalc ====
 
-Parameter timeseries_elec(timeModel,nodesModel,years,techs,commodity);
-timeseries_elec(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
+Parameter timeseries_act(timeModel,nodesModel,years,techs,commodity);
+timeseries_act(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
     = 
     sum((vintage,activity,converter_techs(techs))
             $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
@@ -53,6 +52,42 @@ timeseries_elec(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
             $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) ),
         sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) )
     ;
+
+Set capType / "build", "decom", "total" /;
+
+Parameter converter_ratedInput(converter_techs,vintage,commodity);
+converter_ratedInput(converter_techs,vintage,commodity)
+    $(converter_techParam(converter_techs,vintage,"lifeTime") > 0)
+    = smin(activity$converter_usedAct(converter_techs,vintage,activity), 
+            converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient"));
+converter_ratedInput(converter_techs,vintage,commodity)
+    $(converter_ratedInput(converter_techs,vintage,commodity) > 0)
+    = 0;
+
+Parameter converter_ratedOutput(converter_techs,vintage,commodity);
+converter_ratedOutput(converter_techs,vintage,commodity)
+    $(converter_techParam(converter_techs,vintage,"lifeTime") > 0)
+    = smax(activity$converter_usedAct(converter_techs,vintage,activity), 
+            converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient"));
+converter_ratedOutput(converter_techs,vintage,commodity)
+    $(converter_ratedOutput(converter_techs,vintage,commodity) < 0)
+    = 0;
+
+Parameter converter_caps(nodesModel,years,converter_techs,vintage,commodity,capType);
+converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,vintage,commodity,"build")
+    $(converter_ratedOutput(converter_techs,vintage,commodity) > 0)
+    = converter_unitsBuild.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    * converter_ratedOutput(converter_techs,vintage,commodity);
+
+converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,vintage,commodity,"decom")
+    $(converter_ratedOutput(converter_techs,vintage,commodity) > 0)
+    = converter_unitsDecom.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    * converter_ratedOutput(converter_techs,vintage,commodity);
+
+converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,vintage,commodity,"total")
+    $(converter_ratedOutput(converter_techs,vintage,commodity) > 0)
+    = converter_unitsTotal.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    * converter_ratedOutput(converter_techs,vintage,commodity);
 
 
 Parameter line_losses(nodesModel,nodesModel,transport_techs,vintage);
@@ -66,4 +101,4 @@ line_losses(nodesModel,nodesModel_a,transport_techs,vintage)
                     transport_lossParam(transport_techs,vintage,distanceType,"losses")
                     * transport_distanceParam(nodesModel,nodesModel_a,distanceType,"distance")) )
 
-execute_unload "results_miso.gdx" timeseries_elec, line_losses;
+execute_unload "results_miso.gdx" timeseries_act, line_losses;

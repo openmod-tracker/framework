@@ -36,10 +36,10 @@ variables
 accounting_indicator(accRegions,accYears,indicator)
 accounting_objective
   ;
-  
+
 
 * ==== collect input data from future interface modules ====
-$offlisting
+$offListing
 $onEmpty
 
 set pc_accounting_converterUnits 
@@ -55,6 +55,7 @@ table accounting_converterUnits(indicator,converter_techs,vintage,pc_accounting_
 $include %DATADIR%/accounting_converterUnits.dat
 ;
 
+
 set pc_accounting_converterActivity 
     /
     perActivity         "Indicator coefficient per unit activity"
@@ -63,7 +64,7 @@ table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc
 $include %DATADIR%/accounting_converterActivity.dat
 ;
 
-$offlisting
+
 set pc_accounting_storageUnits 
     /
     perUnitBuild        "Indicator coefficient per new unit"
@@ -78,7 +79,6 @@ $include %DATADIR%/accounting_storageUnits.dat
 ;
 
 
-$offlisting
 set pc_accounting_transportLines 
     /
     perLineBuild        "Indicator coefficient per new line"
@@ -93,7 +93,6 @@ $include %DATADIR%/accounting_transportLines.dat
 ;
 
 
-$offlisting
 set pc_accounting_transportDistance 
     /
     perDistanceBuild    "Indicator coefficient per new line"
@@ -117,6 +116,7 @@ table accounting_sourcesinkFlow(indicator,years,sourcesink_techs,commodity,pc_ac
 $include %DATADIR%/accounting_sourcesinkFlow.dat
 ;
 
+
 set pc_accounting_perIndicator
     /
     perIndicator        "Indicator coefficient per indicator used for endpoint indicators"
@@ -125,13 +125,6 @@ table accounting_perIndicator(indicator,indicator,pc_accounting_perIndicator)
 $include %DATADIR%/accounting_perIndicator.dat
 ;
 
-$offEmpty
-$onlisting
-
-
-
-
-* ==== define input data for indicators ====
 
 set pc_accounting_indicatorBounds
     /
@@ -149,6 +142,11 @@ set pc_accounting_indicatorBounds
 table accounting_indicatorBounds(accRegions,accYears,indicator,pc_accounting_indicatorBounds)
 $include %DATADIR%/accounting_indicatorBounds.dat
 ;
+
+$offEmpty
+$onListing
+
+
 
 * Make sure all required indicators end up in the model
 set activeIndicators(accRegions,accYears,indicator);
@@ -177,7 +175,8 @@ abort$(opti_sense <> -1 AND opti_sense <> 1)
     "Core_Accounting: Optimization sense has to be either -1 or 1"
 
 $include core_accounting_annuities.gms
-        
+
+
 * ==== declaration of equations ====
 
 equations
