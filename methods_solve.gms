@@ -89,16 +89,4 @@ converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,vintage,commodity,"t
     = converter_unitsTotal.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
     * converter_ratedOutput(converter_techs,vintage,commodity);
 
-
-Parameter line_losses(nodesModel,nodesModel,transport_techs,vintage);
-line_losses(nodesModel,nodesModel_a,transport_techs,vintage)
-    $( sum((yearsToCalc,commodity)
-                $(transport_usedTechCom(nodesModel,nodesModel_a,yearsToCalc,transport_techs,vintage,commodity)
-                    OR ( transport_usedTechCom(nodesModel_a,nodesModel,yearsToCalc,transport_techs,vintage,commodity)
-                        AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) ), 1) > 0
-        AND nodesModelToCalc(nodesModel) AND nodesModelToCalc(nodesModel_a))
-    = ( 1 - sum(distanceType,
-                    transport_lossParam(transport_techs,vintage,distanceType,"losses")
-                    * transport_distanceParam(nodesModel,nodesModel_a,distanceType,"distance")) )
-
-execute_unload "results_miso.gdx" timeseries_act, line_losses;
+execute_unload "results_miso.gdx" timeseries_act;

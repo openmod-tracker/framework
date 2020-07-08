@@ -260,59 +260,71 @@ Eq_accounting_indicatorCalc(accRegionsSel,accYearsSel,indicator)
 * TODO integrate line / distance sums
     + sum ((nodesModelSel,yearsSel)
             $(accRegionsMapping(nodesModelSel,accRegionsSel) 
-                AND accYearsMapping(yearsSel,accYearsSel)),
-        sum ((nodesModel_a,transport_techs,vintage)
-                    $(transport_availTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                        OR transport_availTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
-            0.5 * ( transport_linesBuild(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                    + transport_linesBuild(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) )
+                and accYearsMapping(yearsSel,accYearsSel)),
+        sum ((linksModel,transport_techs,vintage)
+                    $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
+                        and linksModelToCalc(linksModel)
+                        and ( transport_linkStartEnd(linksModel,nodesModelSel,"start")
+                            or transport_linkStartEnd(linksModel,nodesModelSel,"end")) ),
+            0.5 * ( transport_linesBuild(linksModel,yearsSel,transport_techs,vintage)
+                    + transport_linesBuild(linksModel,yearsSel,transport_techs,vintage) )
             * accounting_transportLines(indicator,transport_techs,vintage,"perLineBuild") 
             * accounting_annuityFactor_transportLines(indicator,transport_techs,vintage) )
             
-        + sum ((nodesModel_a,transport_techs,vintage)
-                    $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                        OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
-            0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                    + transport_linesDecom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) )
+        + sum ((linksModel,transport_techs,vintage)
+                    $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
+                        and linksModelToCalc(linksModel)
+                        and ( transport_linkStartEnd(linksModel,nodesModelSel,"start")
+                            or transport_linkStartEnd(linksModel,nodesModelSel,"end")) ),
+            0.5 * ( transport_linesDecom(linksModel,yearsSel,transport_techs,vintage)
+                    + transport_linesDecom(linksModel,yearsSel,transport_techs,vintage) )
             * accounting_transportLines(indicator,transport_techs,vintage,"perLineDecom") )
             
-        + sum ((nodesModel_a,transport_techs,vintage)
-                    $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                        OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
-            0.5 * ( transport_linesTotal(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                    + transport_linesTotal(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) )
+        + sum ((linksModel,transport_techs,vintage)
+                    $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
+                        and linksModelToCalc(linksModel)
+                        and ( transport_linkStartEnd(linksModel,nodesModelSel,"start")
+                            or transport_linkStartEnd(linksModel,nodesModelSel,"end")) ),
+            0.5 * ( transport_linesTotal(linksModel,yearsSel,transport_techs,vintage)
+                    + transport_linesTotal(linksModel,yearsSel,transport_techs,vintage) )
             * accounting_transportLines(indicator,transport_techs,vintage,"perLineTotal") )
     )
-        
+
     + sum ((nodesModelSel,yearsSel)
             $(accRegionsMapping(nodesModelSel,accRegionsSel) 
-                AND accYearsMapping(yearsSel,accYearsSel)),
-        sum ((nodesModel_a,transport_techs,vintage,distanceType)
-                    $(transport_availTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                        OR transport_availTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
-            0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                        * transport_distanceParam(nodesModelSel,nodesModel_a,distanceType,"distance")
-                    + transport_linesDecom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) 
-                        * transport_distanceParam(nodesModel_a,nodesModelSel,distanceType,"distance") )
+                and accYearsMapping(yearsSel,accYearsSel)),
+        sum ((linksModel,transport_techs,vintage,distanceType)
+                    $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
+                        and linksModelToCalc(linksModel)
+                        and ( transport_linkStartEnd(linksModel,nodesModelSel,"start")
+                            or transport_linkStartEnd(linksModel,nodesModelSel,"end")) ),
+            0.5 * ( transport_linesDecom(linksModel,yearsSel,transport_techs,vintage)
+                        * transport_distanceParam(linksModel,distanceType,"distance")
+                    + transport_linesDecom(linksModel,yearsSel,transport_techs,vintage) 
+                        * transport_distanceParam(linksModel,distanceType,"distance") )
             * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") 
             * accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,distanceType) )
             
-        + sum ((nodesModel_a,transport_techs,vintage,distanceType)
-                    $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                        OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
-            0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                        * transport_distanceParam(nodesModelSel,nodesModel_a,distanceType,"distance")
-                    + transport_linesDecom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) 
-                        * transport_distanceParam(nodesModel_a,nodesModelSel,distanceType,"distance") )
+        + sum ((linksModel,transport_techs,vintage,distanceType)
+                    $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
+                        and linksModelToCalc(linksModel)
+                        and ( transport_linkStartEnd(linksModel,nodesModelSel,"start")
+                            or transport_linkStartEnd(linksModel,nodesModelSel,"end")) ),
+            0.5 * ( transport_linesDecom(linksModel,yearsSel,transport_techs,vintage)
+                        * transport_distanceParam(linksModel,distanceType,"distance")
+                    + transport_linesDecom(linksModel,yearsSel,transport_techs,vintage) 
+                        * transport_distanceParam(linksModel,distanceType,"distance") )
             * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceDecom") )
             
-        + sum ((nodesModel_a,transport_techs,vintage,distanceType)
-                    $(transport_usedTech(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                        OR transport_usedTech(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage)),
-            0.5 * ( transport_linesDecom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage)
-                        * transport_distanceParam(nodesModelSel,nodesModel_a,distanceType,"distance")
-                    + transport_linesDecom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage) 
-                        * transport_distanceParam(nodesModel_a,nodesModelSel,distanceType,"distance") )
+        + sum ((linksModel,transport_techs,vintage,distanceType)
+                    $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
+                        and linksModelToCalc(linksModel)
+                        and ( transport_linkStartEnd(linksModel,nodesModelSel,"start")
+                            or transport_linkStartEnd(linksModel,nodesModelSel,"end")) ),
+            0.5 * ( transport_linesDecom(linksModel,yearsSel,transport_techs,vintage)
+                        * transport_distanceParam(linksModel,distanceType,"distance")
+                    + transport_linesDecom(linksModel,yearsSel,transport_techs,vintage) 
+                        * transport_distanceParam(linksModel,distanceType,"distance") )
             * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal") )
     )
 

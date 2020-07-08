@@ -1,8 +1,8 @@
 
 $onEmpty
+$offListing
 
-* ==== base dimensions ====
-
+* ==== model years ====
 set dummy_year_ordering          / 1960*2150 /;
 
 * Year dimension for technology vintage classes
@@ -21,6 +21,7 @@ $include %DATADIR%/set_yearsSel.dat
 set yearsSel(years)
 
 
+* ==== model regions ====
 * nodesData is aggregated to nodesModel via BATINCLUDE
 set nodesModel / 
 $include %DATADIR%/set_nodesModel.dat
@@ -32,6 +33,7 @@ set nodesModelSel(nodesModel)
 alias (nodesModel,nodesModel_a)
 
 
+* ==== model time steps ====
 * timeData is aggregated to timeModel via BATINCLUDE
 set timeModel                                    / t0001*t8760 /;
 $IFE %DEBUG%<>1 set timeModelToCalc(timeModel)   / t0001*t8760 /;
@@ -49,8 +51,19 @@ $include %DATADIR%/set_commodities.dat
 set indicator /
 $include %DATADIR%/set_indicators.dat
 /;
-
 alias (indicator,indicator_a)
+
+
+* ==== activities ====
+set activity / 
+$include %DATADIR%/set_activities.dat
+/;
+
+
+* ==== transport links ====
+set linksModel / 
+$include %DATADIR%/set_linksModel.dat
+/;
 
 
 * ==== distance types ====
@@ -58,7 +71,6 @@ set distanceType / land, sea /;
 
 
 * ==== technologies ====
-
 $onMulti
 set techs /
 $include %DATADIR%/set_converter_techs.dat
@@ -89,9 +101,5 @@ $include %DATADIR%/set_sourcesink_techs.dat
 /;
 
 
-* ==== activities ====
-set activity / 
-$include %DATADIR%/set_activities.dat
-/;
-
+$onListing
 $offEmpty

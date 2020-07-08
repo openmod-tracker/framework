@@ -25,10 +25,10 @@ balance_usedStorage(nodesModel,years,commodity)
                 AND storage_usedTech(nodesModel,years,storage_techs,vintage) ), 1);
 
 balance_usedTransport(nodesModel,years,commodity)
-    = sum ((transport_techs,vintage,activity)
+    = sum ((linksModel,transport_techs,vintage)
             $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
-                AND (    sum(nodesModel_a, transport_usedTech(nodesModel,nodesModel_a,years,transport_techs,vintage))
-                      OR sum(nodesModel_a, transport_usedTech(nodesModel_a,nodesModel,years,transport_techs,vintage)) )
+                AND (    transport_linkStartEnd(linksModel,nodesModel,"start")
+                      OR transport_linkStartEnd(linksModel,nodesModel,"end") )
                 ), 1);
 
 option balance_usedSourceSink < sourcesink_enabled;
@@ -36,7 +36,7 @@ option balance_usedSourceSink < sourcesink_enabled;
 balance_usedBalance(nodesModel,years,commodity)
     $(balance_usedConverter(nodesModel,years,commodity)
         OR balance_usedStorage(nodesModel,years,commodity)
-        OR balance_usedTransport(nodesModel,years,commodity)
+*        OR balance_usedTransport(nodesModel,years,commodity)
         OR balance_usedSourceSink(nodesModel,years,commodity) )
     = yes;
 
@@ -62,29 +62,27 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
             * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")) )
 
 * transport
-    + sum((nodesModel_a,transport_techs,vintage)
-            $(( transport_usedTechCom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
-                    OR ( transport_usedTechCom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
-                        AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
-                AND nodesModelToCalc(nodesModel_a) ),
-        transport_flow(timeModelSel,nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
+    + sum((linksModel,transport_techs,vintage)
+            $(transport_usedTechCom(linksModel,yearsSel,transport_techs,vintage,commodity)
+                AND linksModelToCalc(linksModel)),
+        (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage,commodity)
+                $(transport_linkStartEnd(linksModel,nodesModelSel,"end"))
+          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage,commodity) 
+                $(transport_linkStartEnd(linksModel,nodesModelSel,"start")
+                    AND NOT transport_techParam(transport_techs,vintage,"flowUnidirectional")))
         * ( 1 - transport_sizeParam(transport_techs,vintage,commodity,"losses")
               - sum(distanceType,
                     transport_lossParam(transport_techs,vintage,distanceType,"losses")
-                    * transport_distanceParam(nodesModelSel,nodesModel_a,distanceType,"distance")) ))
+                    * transport_distanceParam(linksModel,distanceType,"distance"))) )
 
-    - sum((nodesModel_a,transport_techs,vintage)
-            $(( transport_usedTechCom(nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity)
-                    OR ( transport_usedTechCom(nodesModel_a,nodesModelSel,yearsSel,transport_techs,vintage,commodity)
-                        AND transport_techParam(transport_techs,vintage,"symmetricNetwork") = 1 ) )
-                AND nodesModelToCalc(nodesModel_a) ),
-        transport_flow(timeModelSel,nodesModelSel,nodesModel_a,yearsSel,transport_techs,vintage,commodity) )
-
-* NOTE: losses should only be calculated on import (positive sum)
-*        * ( 1 - transport_sizeParam(transport_techs,vintage,commodity,"losses")
-*              - sum(distanceType,
-*                    transport_lossParam(transport_techs,vintage,distanceType,"losses")
-*                    * transport_distanceParam(nodesModelSel,nodesModel_a,distanceType,"distance")) ))
+    - sum((linksModel,transport_techs,vintage)
+            $(transport_usedTechCom(linksModel,yearsSel,transport_techs,vintage,commodity)
+                AND linksModelToCalc(linksModel)),
+        (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage,commodity)
+                $(transport_linkStartEnd(linksModel,nodesModelSel,"start"))
+          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage,commodity) 
+                $(transport_linkStartEnd(linksModel,nodesModelSel,"end")
+                    AND NOT transport_techParam(transport_techs,vintage,"flowUnidirectional"))) )
 
 * sourcesink
     + sum((sourcesink_techs)
