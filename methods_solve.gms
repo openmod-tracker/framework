@@ -8,7 +8,7 @@ yearsSel(years)$yearsToCalc(years) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
-if ((sum(nodesModelSel, 1)<11 and sum(timeModelSel, 1)<25) or %debug%,
+if ((sum(nodesModelSel, 1)<11 and sum(timeModelSel, 1)<25),
    option limrow=100000, limcol=100000;
 else
    option limrow=0, limcol=0, solprint=off;
@@ -18,7 +18,7 @@ $setenv GDXCOMPRESS 1
 
 option LP = CPLEX;
 option reslim = 259200;
-miso.optfile = 1;
+* miso.optfile = 1;
 
 file opt / cplex.opt /;
 put opt;

@@ -27,10 +27,10 @@ Model miso /
 /;
 
 
-$iftheni %METHOD%==solve
+$iftheni.method %METHOD%==solve
 $include methods_solve.gms
-$elseifi %METHOD%==pips
+$elseifi.method %METHOD%==pips
 $include methods_pips.gms
-$else
+$else.method
 $abort "MISO Framework: No valid method chosen"
-$endif
+$endif.method

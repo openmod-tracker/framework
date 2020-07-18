@@ -22,6 +22,7 @@ positive variables
 
 * ==== collect input data from future interface modules ====
 $offlisting
+$onEmpty
 set pc_converter_capacityParam 
     /
     unitsBuild          "Exogenous given units to be built in a given year", 
@@ -53,7 +54,8 @@ set pc_converter_activityParam
 table converter_activityParam(converter_techs,vintage,activity,commodity,pc_converter_activityParam)
 $include %DATADIR%/converter_activityParam.dat
 ;
-$onlisting
+$offEmpty
+$onListing
 
 
 * ==== calculation of mappings ====

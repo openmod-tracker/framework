@@ -27,8 +27,8 @@ balance_usedStorage(nodesModel,years,commodity)
 balance_usedTransport(nodesModel,years,commodity)
     = sum ((linksModel,transport_techs,vintage)
             $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
-                AND (    transport_linkStartEnd(linksModel,nodesModel,"start")
-                      OR transport_linkStartEnd(linksModel,nodesModel,"end") )
+                AND (    transport_linkStartEnd(nodesModel,linksModel,"start")
+                      OR transport_linkStartEnd(nodesModel,linksModel,"end") )
                 ), 1);
 
 option balance_usedSourceSink < sourcesink_enabled;
@@ -63,26 +63,26 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
 
 * transport
     + sum((linksModel,transport_techs,vintage)
-            $(transport_usedTechCom(linksModel,yearsSel,transport_techs,vintage,commodity)
+            $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
                 AND linksModelToCalc(linksModel)),
-        (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage,commodity)
-                $(transport_linkStartEnd(linksModel,nodesModelSel,"end"))
-          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage,commodity) 
-                $(transport_linkStartEnd(linksModel,nodesModelSel,"start")
-                    AND NOT transport_techParam(transport_techs,vintage,"flowUnidirectional")))
-        * ( 1 - transport_sizeParam(transport_techs,vintage,commodity,"losses")
+        (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                $(transport_incidenceModel(nodesModelSel,linksModel) > 0)
+          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage) 
+                $(transport_incidenceModel(nodesModelSel,linksModel) < 0) )
+        * transport_sizeParam(transport_techs,vintage,commodity,"size")
+        * ( 1 - transport_sizeParam(transport_techs,vintage,commodity,"fixedLoss")
               - sum(distanceType,
-                    transport_lossParam(transport_techs,vintage,distanceType,"losses")
+                    transport_lossParam(transport_techs,vintage,distanceType,"specLoss")
                     * transport_distanceParam(linksModel,distanceType,"distance"))) )
 
     - sum((linksModel,transport_techs,vintage)
-            $(transport_usedTechCom(linksModel,yearsSel,transport_techs,vintage,commodity)
+            $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
                 AND linksModelToCalc(linksModel)),
-        (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage,commodity)
-                $(transport_linkStartEnd(linksModel,nodesModelSel,"start"))
-          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage,commodity) 
-                $(transport_linkStartEnd(linksModel,nodesModelSel,"end")
-                    AND NOT transport_techParam(transport_techs,vintage,"flowUnidirectional"))) )
+        (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                $(transport_incidenceModel(nodesModelSel,linksModel) < 0)
+          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage) 
+                $(transport_incidenceModel(nodesModelSel,linksModel) > 0) )
+        * transport_sizeParam(transport_techs,vintage,commodity,"size"))
 
 * sourcesink
     + sum((sourcesink_techs)

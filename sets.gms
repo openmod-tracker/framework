@@ -2,6 +2,28 @@
 $onEmpty
 $offListing
 
+
+* ==== model time steps ====
+* timeData is aggregated to timeModel via BATINCLUDE
+set timeModel                                    / t0001*t8760 /;
+$IFE %DEBUG%<>1 set timeModelToCalc(timeModel)   / t0001*t8760 /;
+$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0001*t0008 /;
+set timeModelSel(timeModel)
+
+
+* ==== model regions ====
+* nodesData is aggregated to nodesModel via BATINCLUDE
+set nodesModel / 
+$include %DATADIR%/set_nodesModel.dat
+/;
+alias (nodesModel,nodesModel_a)
+set nodesModelToCalc(nodesModel) / 
+$include %DATADIR%/set_nodesModelSel.dat
+/;
+set nodesModelSel(nodesModel)
+alias (nodesModelSel,nodesModelSel_a)
+
+
 * ==== model years ====
 set dummy_year_ordering          / 1960*2150 /;
 
@@ -21,24 +43,29 @@ $include %DATADIR%/set_yearsSel.dat
 set yearsSel(years)
 
 
-* ==== model regions ====
-* nodesData is aggregated to nodesModel via BATINCLUDE
-set nodesModel / 
-$include %DATADIR%/set_nodesModel.dat
+* ==== activities ====
+set activity /
+$include %DATADIR%/set_activities.dat
 /;
-set nodesModelToCalc(nodesModel) / 
-$include %DATADIR%/set_nodesModelSel.dat
-/;
-set nodesModelSel(nodesModel)
-alias (nodesModel,nodesModel_a)
 
 
-* ==== model time steps ====
-* timeData is aggregated to timeModel via BATINCLUDE
-set timeModel                                    / t0001*t8760 /;
-$IFE %DEBUG%<>1 set timeModelToCalc(timeModel)   / t0001*t8760 /;
-$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0001*t0008 /;
-set timeModelSel(timeModel)
+* ==== grid segments ====
+set gridSegments /
+$include %DATADIR%/set_gridSegments.dat
+/;
+
+* ==== transport links ====
+set linksModel /
+$include %DATADIR%/set_linksModel.dat
+/;
+alias (linksModel, linksModel_a)
+
+$eval maxcycle CARD(linksModel)
+set cycles / c1*c%maxcycle% /;
+
+
+* ==== distance types ====
+set distanceType / land, sea /;
 
 
 * ==== commodities ====
@@ -52,22 +79,6 @@ set indicator /
 $include %DATADIR%/set_indicators.dat
 /;
 alias (indicator,indicator_a)
-
-
-* ==== activities ====
-set activity / 
-$include %DATADIR%/set_activities.dat
-/;
-
-
-* ==== transport links ====
-set linksModel / 
-$include %DATADIR%/set_linksModel.dat
-/;
-
-
-* ==== distance types ====
-set distanceType / land, sea /;
 
 
 * ==== technologies ====

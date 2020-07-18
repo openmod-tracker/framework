@@ -5,10 +5,13 @@ variables
   sourcesink_flow(timeModel,nodesModel,years,sourcesink_techs,commodity
     ) "Flows from sources across the system border"
   sourcesink_rescaleFactor(nodesModel,years,sourcesink_techs,commodity
-    ) "Scaling factor for the profile"  ;
+    ) "Scaling factor for the profile"
+;
 
 
 * ==== collect input data from future interface modules ====
+$offListing
+$onEmpty
 
 set pc_sourcesink_config
     /
@@ -21,9 +24,8 @@ set pc_sourcesink_config
     usesUpperSum            "Upper bound annual sum for flows from source / to sink"
     /;
 table sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config)
-$offlisting
 $include %DATADIR%/sourcesink_config.dat
-$onlisting
+;
 
 set pc_sourcesink_timeSeries 
     /
@@ -32,9 +34,8 @@ set pc_sourcesink_timeSeries
     upper          "Upper bound for flows from source / to sink"
     /;
 table sourcesink_timeSeries_x(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel)
-$offlisting
 $include %DATADIR%/sourcesink_timeSeries.dat
-$onlisting
+;
 
 parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
 option sourcesink_timeSeries < sourcesink_timeSeries_x;
@@ -52,14 +53,16 @@ set pc_sourcesink_annualSum
     upper          "Upper bound annual sum for flows from source / to sink"
     /;
 table sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
-$offlisting
 $include %DATADIR%/sourcesink_annualSum.dat
-$onlisting
+;
+
+$offEmpty
+$onListing
 
 
 * ==== calculation of mappings ====
 
-parameter sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
+set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
 sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity)
     $( NOT nodesModelToCalc(nodesModel))
