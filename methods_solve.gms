@@ -43,6 +43,7 @@ putclose;
 $elseifi.solver %solver%==gurobi
 file opt / gurobi.opt /;
 put opt;
+$ife %debug%=0 put "names no" /;
 put "method 2" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
