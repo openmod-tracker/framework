@@ -44,7 +44,7 @@ $elseifi.solver %solver%==gurobi
 file opt / gurobi.opt /;
 put opt;
 put "method 2" /;
-$ife %crossover%=0 put "solutiontype 2" /;
+$ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
 put "barconvtol %ACCURACY%" /;
 putclose;
