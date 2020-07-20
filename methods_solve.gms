@@ -1,7 +1,12 @@
 
 * ==== global options ====
-$if not set THREADS    $set THREADS           4
-$if not set ACCURACY   $set ACCURACY          1e-8
+
+$if not set solver     $set solver            cplex
+$if not set optfile    $set optfile           1
+$if not set crossover  $set crossover         0
+$if not set threads    $set threads           4
+$if not set accuracy   $set accuracy          1e-8
+
 
 * ==== setup optimization ====
 yearsSel(years)$yearsToCalc(years) = yes;
@@ -16,20 +21,47 @@ else
 
 $setenv GDXCOMPRESS 1
 
-option LP = CPLEX;
+option LP = %solver%;
 option reslim = 259200;
-* miso.optfile = 1;
+miso.optfile = %optfile%;
 
+
+* ==== configure optionfiles ====
+
+$iftheni.solver %solver%==cplex
 file opt / cplex.opt /;
 put opt;
-$ife %DEBUG%=0 put "names no" /;
+$ife %debug%=0 put "names no" /;
 put "predual -1" /;
 put "lpmethod 4" /;
-put "solutiontype 2" /;
+$ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp %ACCURACY%" /;
 $if set cpumask put "cpumask %cpumask%" /;
 putclose;
+
+$elseifi.solver %solver%==gurobi
+file opt / gurobi.opt /;
+put opt;
+put "method 2" /;
+$ife %crossover%=0 put "solutiontype 2" /;
+put "threads %THREADS%" /;
+put "barconvtol %ACCURACY%" /;
+putclose;
+
+$elseifi.solver %solver%==convert
+file opt / convert.opt /;
+put opt;
+put "CplexLP miso.lp" /;
+putclose;
+
+$else.solver
+$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, Convert"
+
+$endif.solver
+
+
+* ==== solve the problem ====
 
 if (opti_sense < 0,
 solve miso minimizing accounting_objective using lp;
@@ -38,6 +70,7 @@ solve miso maximizing accounting_objective using lp;
 );
 
 
+* TODO: outsource results to a seperate file with an option to deactivate
 * ==== debugging postCalc ====
 
 Parameter timeseries_act(timeModel,nodesModel,years,techs,commodity);

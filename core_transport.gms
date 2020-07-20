@@ -1,5 +1,5 @@
 
-$if not set opfmethod  $setglobal opfmethod         kirchhoff 
+$if not set opfmethod  $setglobal opfmethod         angle 
 
 
 $iftheni.opfmethod %opfmethod%==kirchhoff
