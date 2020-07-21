@@ -1,12 +1,19 @@
 
 * ==== sets and mappings for aggregations ====
 
-set accounting_accRegions / global /;
-set accRegions 
+set accounting_accNodes / global /;
+set accNodesData
 /
-  #accounting_accRegions
+  #accounting_accNodes
+  #nodesData
+/;
+
+set accNodesModel
+/
+  #accounting_accNodes
   #nodesModel
 /;
+
 
 set accounting_accYears / horizon /;
 set accYears 
@@ -15,25 +22,26 @@ set accYears
   #years
 /;
 
-set accRegionsMapping(nodesModel,accRegions);
+set accRegionsMapping(nodesModel,accNodesModel);
 set accYearsMapping(years,accYears);
 
-accRegionsMapping(nodesModelToCalc,accRegions)$(SAMEAS(nodesModelToCalc,accRegions)) = yes;
-accRegionsMapping(nodesModelToCalc,"global") = yes;
+* TODO: load mapping from data for additional accounting regions
+accRegionsMapping(nodesModelToCalc,accNodesModel)$(SAMEAS(nodesModelToCalc,accNodesModel)) = yes;
+accRegionsMapping(nodesModel,"global") = yes;
 
 accYearsMapping(yearsToCalc,accYears)$(SAMEAS(yearsToCalc,accYears)) = yes;
 accYearsMapping(yearsToCalc,"horizon") = yes;
 
-set accRegionsSel(accRegions);
+set accNodesModelSel(accNodesModel);
 set accYearsSel(accYears);
-option accRegionsSel < accRegionsMapping;
+option accNodesModelSel < accRegionsMapping;
 option accYearsSel < accYearsMapping;
 
 
 * ==== declaration of variables ====
 
 variables
-accounting_indicator(accRegions,accYears,indicator)
+accounting_indicator(accNodesModel,accYears,indicator)
 accounting_objective
   ;
 
@@ -139,34 +147,47 @@ set pc_accounting_indicatorBounds
     integral            "If enabled, the indicator will be also be accounted for the years between the year slices"
     endyear             "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
     /;
-table accounting_indicatorBounds(accRegions,accYears,indicator,pc_accounting_indicatorBounds)
+table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
 $include %DATADIR%/accounting_indicatorBounds.dat
 ;
+parameter accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds);
+
+* TODO: separate between sums and smax for bool values
+
+accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
+    $( sum (nodesModel$sameas(accNodesModel,nodesModel), 1) > 0) 
+    = sum ((accNodesData,nodesData,nodesModel)
+            $(aggregateNodesModel(nodesData,nodesModel) and sameas(accNodesModel,nodesModel) and sameas(accNodesData,nodesData)), 
+        accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
+
+accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
+    $( sum (accounting_accNodes$sameas(accNodesModel,accounting_accNodes), 1) > 0) 
+    = sum (accNodesData$sameas(accNodesData,accNodesModel), 
+        accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 
 $offEmpty
 $onListing
 
 
-
 * Make sure all required indicators end up in the model
-set activeIndicators(accRegions,accYears,indicator);
-activeIndicators(accRegions,accYears,indicator)
-   $(accounting_indicatorBounds(accRegions,accYears,indicator,"obj") <> 0 
-      OR accounting_indicatorBounds(accRegions,accYears,indicator,"useFixed") <> 0
-      OR accounting_indicatorBounds(accRegions,accYears,indicator,"useLower") <> 0
-      OR accounting_indicatorBounds(accRegions,accYears,indicator,"useUpper") <> 0 )
+set activeIndicators(accNodesModel,accYears,indicator);
+activeIndicators(accNodesModel,accYears,indicator)
+   $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0 
+      OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0
+      OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0
+      OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
    = yes;
 
-activeIndicators(accRegions,accYears,indicator)
-   $( sum (indicator_a$activeIndicators(accRegions,accYears,indicator_a), accounting_perIndicator(indicator_a,indicator,"perIndicator") <> 0 ))
+activeIndicators(accNodesModel,accYears,indicator)
+   $( sum (indicator_a$activeIndicators(accNodesModel,accYears,indicator_a), accounting_perIndicator(indicator_a,indicator,"perIndicator") <> 0 ))
    = yes;
 * TODO: loop inheritance until no further changes are detected
 
 
 * Check if the objective value and optimization sense is set correctly
 scalar opti_values, opti_sense;
-opti_values = sum((accRegions,accYears,indicator)$(accounting_indicatorBounds(accRegions,accYears,indicator,"obj") <> 0), 1);
-opti_sense = sum((accRegions,accYears,indicator), accounting_indicatorBounds(accRegions,accYears,indicator,"obj"));
+opti_values = sum((accNodesModel,accYears,indicator)$(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0), 1);
+opti_sense = sum((accNodesModel,accYears,indicator), accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj"));
 abort$(opti_values < 1)
     "Core_Accounting: No indicator specified as objective value"
 abort$(opti_values > 1)
@@ -180,13 +201,13 @@ $include %modeldir%/core_accounting_annuities.gms
 * ==== declaration of equations ====
 
 equations
-Eq_accounting_indicatorCalc(accRegions,accYears,indicator
+Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator
     ) "Calculates the level of an indicator "
-Eq_accounting_useFixedBound(accRegions,accYears,indicator
+Eq_accounting_useFixedBound(accNodesModel,accYears,indicator
     ) "Fixes the level of an indicator "
-Eq_accounting_useLowerBound(accRegions,accYears,indicator
+Eq_accounting_useLowerBound(accNodesModel,accYears,indicator
     ) "Limits the lower bound for an indicator"
-Eq_accounting_useUpperBound(accRegions,accYears,indicator
+Eq_accounting_useUpperBound(accNodesModel,accYears,indicator
     ) "Limits the upper bound for an indicator"
 Eq_accounting_objective "Calculates the objective value based on the specified indicator"
   ;
@@ -194,21 +215,21 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
 
 * ==== definition of equations ====
 
-Eq_accounting_indicatorCalc(accRegionsSel,accYearsSel,indicator)
-    $activeIndicators(accRegionsSel,accYearsSel,indicator)
+Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
+    $activeIndicators(accNodesModelSel,accYearsSel,indicator)
     ..
-    accounting_indicator(accRegionsSel,accYearsSel,indicator)
+    accounting_indicator(accNodesModelSel,accYearsSel,indicator)
     =e=
 
 * == indicators ==
     sum ((indicator_a),
-        accounting_indicator(accRegionsSel,accYearsSel,indicator_a)
+        accounting_indicator(accNodesModelSel,accYearsSel,indicator_a)
         * accounting_perIndicator(indicator,indicator_a,"perIndicator")
     )
 
 * == converters ==
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionsMapping(nodesModelSel,accRegionsSel) 
+            $(accRegionsMapping(nodesModelSel,accNodesModelSel) 
                 AND accYearsMapping(yearsSel,accYearsSel)),
         sum ((timeModelSel,converter_techs,vintage,activity)
                     $converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity),
@@ -234,7 +255,7 @@ Eq_accounting_indicatorCalc(accRegionsSel,accYearsSel,indicator)
 
 * == storage ==
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionsMapping(nodesModelSel,accRegionsSel) 
+            $(accRegionsMapping(nodesModelSel,accNodesModelSel) 
                 AND accYearsMapping(yearsSel,accYearsSel)),
         sum ((storage_techs,vintage)
                     $storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage),
@@ -259,7 +280,7 @@ Eq_accounting_indicatorCalc(accRegionsSel,accYearsSel,indicator)
 * TODO decide if we need a separation of line / distance costs
 * TODO integrate line / distance sums
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionsMapping(nodesModelSel,accRegionsSel) 
+            $(accRegionsMapping(nodesModelSel,accNodesModelSel) 
                 and accYearsMapping(yearsSel,accYearsSel)),
         sum ((linksModel,transport_techs,vintage)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
@@ -291,7 +312,7 @@ Eq_accounting_indicatorCalc(accRegionsSel,accYearsSel,indicator)
     )
 
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionsMapping(nodesModelSel,accRegionsSel) 
+            $(accRegionsMapping(nodesModelSel,accNodesModelSel) 
                 and accYearsMapping(yearsSel,accYearsSel)),
         sum ((linksModel,transport_techs,vintage,distanceType)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
@@ -331,7 +352,7 @@ Eq_accounting_indicatorCalc(accRegionsSel,accYearsSel,indicator)
 
 * == sources / sinks ==
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionsMapping(nodesModelSel,accRegionsSel) 
+            $(accRegionsMapping(nodesModelSel,accNodesModelSel) 
                 AND accYearsMapping(yearsSel,accYearsSel)),
         sum ((timeModelSel,sourcesink_techs,commodity)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
@@ -345,34 +366,34 @@ Eq_accounting_indicatorCalc(accRegionsSel,accYearsSel,indicator)
     );
 
 
-Eq_accounting_useFixedBound(accRegionsSel,accYearsSel,indicator)
-    $(accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"useFixed") <> 0 )
+Eq_accounting_useFixedBound(accNodesModelSel,accYearsSel,indicator)
+    $(accounting_indicatorBounds(accNodesModelSel,accYearsSel,indicator,"useFixed") <> 0 )
     ..
-    accounting_indicator(accRegionsSel,accYearsSel,indicator)
+    accounting_indicator(accNodesModelSel,accYearsSel,indicator)
     =e=
-    accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"fixedValue");
+    accounting_indicatorBounds(accNodesModelSel,accYearsSel,indicator,"fixedValue");
 
-Eq_accounting_useLowerBound(accRegionsSel,accYearsSel,indicator)
-    $(accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"useLower") <> 0 )
+Eq_accounting_useLowerBound(accNodesModelSel,accYearsSel,indicator)
+    $(accounting_indicatorBounds(accNodesModelSel,accYearsSel,indicator,"useLower") <> 0 )
     ..
-    accounting_indicator(accRegionsSel,accYearsSel,indicator)
+    accounting_indicator(accNodesModelSel,accYearsSel,indicator)
     =g=
-    accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"lowerValue");
+    accounting_indicatorBounds(accNodesModelSel,accYearsSel,indicator,"lowerValue");
 
-Eq_accounting_useUpperBound(accRegionsSel,accYearsSel,indicator)
-    $(accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"useUpper") <> 0 )
+Eq_accounting_useUpperBound(accNodesModelSel,accYearsSel,indicator)
+    $(accounting_indicatorBounds(accNodesModelSel,accYearsSel,indicator,"useUpper") <> 0 )
     ..
-    accounting_indicator(accRegionsSel,accYearsSel,indicator)
+    accounting_indicator(accNodesModelSel,accYearsSel,indicator)
     =l=
-    accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"upperValue");
+    accounting_indicatorBounds(accNodesModelSel,accYearsSel,indicator,"upperValue");
 
 Eq_accounting_objective
     ..
     accounting_objective
     =e=
-    sum ((accRegionsSel,accYearsSel,indicator)
-            $(accounting_indicatorBounds(accRegionsSel,accYearsSel,indicator,"obj") <> 0 ),
-        accounting_indicator(accRegionsSel,accYearsSel,indicator) );
+    sum ((accNodesModelSel,accYearsSel,indicator)
+            $(accounting_indicatorBounds(accNodesModelSel,accYearsSel,indicator,"obj") <> 0 ),
+        accounting_indicator(accNodesModelSel,accYearsSel,indicator) );
 
 
 * ==== model definition ====

@@ -31,9 +31,14 @@ set pc_storage_reservoirParam
     unitsDelta          "Maximum allowed delta of units per year",
     optimize            "Allow additional investments"
     /;
-table storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam)
+table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $include %DATADIR%/storage_reservoirParam.dat
 ;
+
+parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam);
+$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam) storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam) sum
+$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"optimize")                storage_reservoirParamIn(nodesData,years,storage_techs,"optimize")                smax
+
 
 set pc_storage_techParam
     /

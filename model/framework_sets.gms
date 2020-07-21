@@ -12,16 +12,28 @@ set timeModelSel(timeModel)
 
 
 * ==== model regions ====
-* nodesData is aggregated to nodesModel via BATINCLUDE
+
+set nodesData / 
+$include %DATADIR%/set_nodesData.dat
+/;
+
 set nodesModel / 
 $include %DATADIR%/set_nodesModel.dat
 /;
 alias (nodesModel,nodesModel_a)
+
 set nodesModelToCalc(nodesModel) / 
 $include %DATADIR%/set_nodesModelSel.dat
 /;
+
 set nodesModelSel(nodesModel)
 alias (nodesModelSel,nodesModelSel_a)
+
+set aggregateNodesModel(nodesData,nodesModel) / 
+$include %DATADIR%/map_aggregateNodesModel.dat
+/;
+
+
 
 
 * ==== model years ====

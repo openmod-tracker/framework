@@ -31,9 +31,14 @@ set pc_converter_capacityParam
     unitsDelta          "Maximum allowed delta of units per year",
     optimize            "Allow additional investments"
     /;
-table converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam)
+table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
 $include %DATADIR%/converter_capacityParam.dat
 ;
+
+parameter converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam);
+$batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam) converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam) sum
+$batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,"optimize")                 converter_capacityParamIn(nodesData,years,converter_techs,"optimize")                 smax
+
 
 set pc_converter_techParam 
     /
@@ -172,7 +177,8 @@ Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel,converter_techs,vintage)
         converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)$converter_usedTech(nodesModelSel,years,converter_techs,vintage));
     
 Eq_converter_unitsUpperLimit(nodesModelSel,yearsSel,converter_techs)
-    $(converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsUpperLimit') >= 0)
+    $(converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsUpperLimit') >= 0
+        and converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsUpperLimit') < +INF)
     ..
     sum(vintage$converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
         converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage))

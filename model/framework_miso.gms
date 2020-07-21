@@ -1,21 +1,23 @@
 
 * ==== global settings ====
-$if not set DATADIR         $set DATADIR           data
-$if not set METHOD          $set METHOD            solve
-$if not set DEBUG           $set DEBUG             0
-$if not set USE_STORAGE     $set USE_STORAGE       1
-$if not set USE_TRANSPORT   $set USE_TRANSPORT     1
+$if not set method          $set method            solve
+$if not set debug           $set debug             0
 
 
-* ==== include modules ====
+* ==== include framework modules ====
 $include %modeldir%/framework_sets.gms
 
+$setglobal aggregateNodes %modeldir%/bat_aggregateNodes.gms
+
+
+* ==== include core modules ====
 $include %modeldir%/core_converter.gms
 $include %modeldir%/core_storage.gms
 $include %modeldir%/core_transport.gms
 $include %modeldir%/core_sourcesink.gms
 $include %modeldir%/core_balance.gms
 $include %modeldir%/core_accounting.gms
+
 
 Model miso /
   M_core_converter
@@ -27,10 +29,10 @@ Model miso /
 /;
 
 
-$iftheni.method %METHOD%==solve
+$iftheni.method %method%==solve
 $include %modeldir%/methods_solve.gms
 
-$elseifi.method %METHOD%==pips
+$elseifi.method %method%==pips
 $include %modeldir%/methods_pips.gms
 
 $else.method

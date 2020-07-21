@@ -1,7 +1,6 @@
 
 $if not set opfmethod  $setglobal opfmethod         angle 
 
-
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $log Core_transport: Using Kirchhoff DC optimal power flow
 $elseifi.opfmethod %opfmethod%==angle
@@ -11,6 +10,7 @@ $log Core_transport: Using DC transport instead of DC optimal power flow
 $else.opfmethod
 $abort Core_transport: No valid DC optimal power flow method
 $endif.opfmethod
+
 
 * ==== declaration of variables ====
 
@@ -90,11 +90,15 @@ set pc_transport_linkStartEnd
     start               "Region where the link connection starts"
     end                 "Region where the link connection ends"
     /;
-table transport_linkStartEnd_x(linksModel,nodesModel,pc_transport_linkStartEnd)
+table transport_linkStartEndLoad(linksModel,nodesData,pc_transport_linkStartEnd)
 $include %DATADIR%/transport_linkStartEnd.dat
 ;
+parameter transport_linkStartEndIn(nodesData,linksModel,pc_transport_linkStartEnd);
+option transport_linkStartEndIn < transport_linkStartEndLoad;
+
 parameter transport_linkStartEnd(nodesModel,linksModel,pc_transport_linkStartEnd);
-option transport_linkStartEnd < transport_linkStartEnd_x;
+$batinclude %aggregateNodes% transport_linkStartEnd(nodesModel,linksModel,pc_transport_linkStartEnd) transport_linkStartEndIn(nodesData,linksModel,pc_transport_linkStartEnd) sum
+
 
 set pc_transport_distanceParam
     /
@@ -157,26 +161,29 @@ checkLinkEnd(linksModel)
     = ( sum (nodesModel$(transport_linkStartEnd(nodesModel,linksModel,"end") = 1), 1) <> 1 );
 abort$sum(linksModel$(checkLinkStart(linksModel) or checkLinkEnd(linksModel)), 1) "One or more links do not have exactly one starting and one ending node";
 
-* Mapping for links to calculate
-set linksModelToCalc(linksModel);
-linksModelToCalc(linksModel)
-    $(sum (nodesModel$(transport_linkStartEnd(nodesModel,linksModel,"start") = 1 and nodesModelToCalc(nodesModel)), 1) = 1
-        AND sum (nodesModel$(transport_linkStartEnd(nodesModel,linksModel,"end") = 1 and nodesModelToCalc(nodesModel)), 1) = 1 )
-    = yes;
-
 
 * generate incidence matrix for linksModel based on nodeModel order
 parameter transport_incidenceModel(nodesModel,linksModel);
-transport_incidenceModel(nodesModelToCalc,linksModelToCalc)
-    $(transport_linkStartEnd(nodesModelToCalc,linksModelToCalc,"start")
-        or transport_linkStartEnd(nodesModelToCalc,linksModelToCalc,"end"))
+transport_incidenceModel(nodesModelToCalc,linksModel)
+    $(transport_linkStartEnd(nodesModelToCalc,linksModel,"start")
+        or transport_linkStartEnd(nodesModelToCalc,linksModel,"end"))
     = yes;
 
-transport_incidenceModel(nodesModel,linksModelToCalc)
-    $(transport_incidenceModel(nodesModel,linksModelToCalc) <> 0) = 1;
+transport_incidenceModel(nodesModel,linksModel)
+    $(transport_incidenceModel(nodesModel,linksModel) <> 0) = 1;
 
-transport_incidenceModel(nodesModel,linksModelToCalc)
-    $(smin(nodesModel_a$(transport_incidenceModel(nodesModel_a,linksModelToCalc) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
+transport_incidenceModel(nodesModel,linksModel)
+    $(smin(nodesModel_a$(transport_incidenceModel(nodesModel_a,linksModel) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
+
+
+* Mapping for links to calculate
+set linksModelToCalc(linksModel);
+linksModelToCalc(linksModel)
+    $( sum (nodesModel
+            $(transport_incidenceModel(nodesModel,linksModel) 
+                and nodesModelToCalc(nodesModel)), 1 ) = 2 )
+    = yes;
+
 
 * TODO: calculate nodes which were fliped for unidirectional lines
 
@@ -206,7 +213,6 @@ transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSe
                                         and transport_incidenceModel(nodesModelToCalc,linksModelToCalc) <> 0), 1) > 0)
     = transport_incidenceModel(nodesModelToCalc,linksModelToCalc);
 
-display transport_incidenceModel, transport_incidenceSegments;
 
 * Calculate line reactance for DC optimal power flow
 parameter transport_dcopf_Xtech(linksModel,years,transport_techs,vintage,gridSegments) ;

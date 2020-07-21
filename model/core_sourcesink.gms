@@ -23,9 +23,12 @@ set pc_sourcesink_config
     usesLowerSum            "Lower bound annual sum for flows from source / to sink"
     usesUpperSum            "Upper bound annual sum for flows from source / to sink"
     /;
-table sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config)
+table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config)
 $include %DATADIR%/sourcesink_config.dat
 ;
+parameter sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config);
+$batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config) sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config) smax
+
 
 set pc_sourcesink_timeSeries 
     /
@@ -33,18 +36,15 @@ set pc_sourcesink_timeSeries
     lower          "Lower bound for flows from source / to sink"
     upper          "Upper bound for flows from source / to sink"
     /;
-table sourcesink_timeSeries_x(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel)
+table sourcesink_timeSeriesLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel)
 $include %DATADIR%/sourcesink_timeSeries.dat
 ;
+parameter sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
+option sourcesink_timeSeriesIn < sourcesink_timeSeriesLoad;
 
 parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
-option sourcesink_timeSeries < sourcesink_timeSeries_x;
+$batinclude %aggregateNodes% sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries) sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries) sum
 
-parameter sourcesink_timeSeries_peak(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
-sourcesink_timeSeries_peak(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
-    $(sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") = 1)
-    = smax(timeModel,
-            sourcesink_timeSeries_x(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel) );
 
 set pc_sourcesink_annualSum
     /
@@ -52,9 +52,11 @@ set pc_sourcesink_annualSum
     lower          "Lower bound annual sum for flows from source / to sink"
     upper          "Upper bound annual sum for flows from source / to sink"
     /;
-table sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
+table sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
 $include %DATADIR%/sourcesink_annualSum.dat
 ;
+parameter sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum);
+$batinclude %aggregateNodes% sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sum
 
 $offEmpty
 $onListing
