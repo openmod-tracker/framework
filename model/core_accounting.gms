@@ -174,7 +174,7 @@ abort$(opti_values > 1)
 abort$(opti_sense <> -1 AND opti_sense <> 1)
     "Core_Accounting: Optimization sense has to be either -1 or 1"
 
-$include core_accounting_annuities.gms
+$include %modeldir%/core_accounting_annuities.gms
 
 
 * ==== declaration of equations ====
