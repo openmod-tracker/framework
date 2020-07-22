@@ -153,13 +153,16 @@ transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
 
 
 * Ensure each link has exactly one starting and one ending node
+* TODO: debug this check for links after aggregation (should always have a new nodesModel and never leave loose ends...)
+$ontext
 set checkLinkStart(linksModel);
 checkLinkStart(linksModel)
     = ( sum (nodesModel$(transport_linkStartEnd(nodesModel,linksModel,"start") = 1), 1) <> 1 );
 set checkLinkEnd(linksModel);
 checkLinkEnd(linksModel)
     = ( sum (nodesModel$(transport_linkStartEnd(nodesModel,linksModel,"end") = 1), 1) <> 1 );
-abort$sum(linksModel$(checkLinkStart(linksModel) or checkLinkEnd(linksModel)), 1) "One or more links do not have exactly one starting and one ending node";
+abort$sum(linksModel$(checkLinkStart(linksModel) xor checkLinkEnd(linksModel)), 1) "One or more links do not have exactly one starting and one ending node";
+$offtext
 
 
 * generate incidence matrix for linksModel based on nodeModel order
