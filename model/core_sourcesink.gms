@@ -39,6 +39,8 @@ set pc_sourcesink_timeSeries
 table sourcesink_timeSeriesLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel)
 $include %DATADIR%/sourcesink_timeSeries.dat
 ;
+
+$onListing
 parameter sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
 option sourcesink_timeSeriesIn < sourcesink_timeSeriesLoad;
 
@@ -46,7 +48,7 @@ option sourcesink_timeSeriesIn < sourcesink_timeSeriesLoad;
 
 parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
 $batinclude %aggregateNodes% sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries) sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries) smax
-
+$offListing
 
 set pc_sourcesink_annualSum
     /

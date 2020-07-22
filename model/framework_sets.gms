@@ -34,8 +34,6 @@ $include %DATADIR%/map_aggregateNodesModel.dat
 /;
 
 
-
-
 * ==== model years ====
 set dummy_year_ordering          / 1960*2150 /;
 
