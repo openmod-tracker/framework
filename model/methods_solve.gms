@@ -32,7 +32,6 @@ $iftheni.solver %solver%==cplex
 file opt / cplex.opt /;
 put opt;
 $ife %debug%=0 put "names no" /;
-put "predual -1" /;
 put "lpmethod 4" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
