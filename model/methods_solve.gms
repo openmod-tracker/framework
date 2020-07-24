@@ -49,6 +49,16 @@ put "threads %THREADS%" /;
 put "barconvtol %ACCURACY%" /;
 putclose;
 
+$elseifi.solver %solver%==xpress
+file opt / xpress.opt /;
+put opt;
+$ife %debug%=0 put "names no" /;
+put "algorithm barrier" /;
+$ife %crossover%=0 put "crossover 0" /;
+put "threads %THREADS%" /;
+put "optimalityTol %ACCURACY%" /;
+putclose;
+
 $elseifi.solver %solver%==convert
 file opt / convert.opt /;
 put opt;
