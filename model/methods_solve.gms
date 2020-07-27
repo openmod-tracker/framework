@@ -32,6 +32,8 @@ $iftheni.solver %solver%==cplex
 file opt / cplex.opt /;
 put opt;
 $ife %debug%=0 put "names no" /;
+put "predual -1" /;
+put "scaind -1" /;
 put "lpmethod 4" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
@@ -52,7 +54,6 @@ putclose;
 $elseifi.solver %solver%==xpress
 file opt / xpress.opt /;
 put opt;
-$ife %debug%=0 put "names no" /;
 put "algorithm barrier" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
