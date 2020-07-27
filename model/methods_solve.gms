@@ -80,6 +80,9 @@ else
 solve miso maximizing accounting_objective using lp;
 );
 
+Put_utility 'log' / 'Model status ' miso.modelstat:0:0;
+Put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
+
 
 * TODO: outsource results to a seperate file with an option to deactivate
 * ==== debugging postCalc ====
