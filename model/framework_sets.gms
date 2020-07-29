@@ -64,11 +64,15 @@ set gridSegments /
 $include %DATADIR%/set_gridSegments.dat
 /;
 
+
 * ==== transport links ====
-set linksModel /
-$include %DATADIR%/set_linksModel.dat
+set linksData /
+$include %DATADIR%/set_linksData.dat
 /;
-alias (linksModel, linksModel_a)
+alias (linksData, linksData_a)
+
+$eval maxlinks CARD(linksData)
+set linksModel / link1*link%maxlinks% /;
 
 $eval maxcycle CARD(linksModel)
 set cycles / c1*c%maxcycle% /;

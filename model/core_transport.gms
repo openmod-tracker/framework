@@ -1,5 +1,6 @@
 
-$if not set opfmethod  $setglobal opfmethod         angle 
+$if not set opfmethod        $setglobal opfmethod         angle 
+$if not set aggregatelinks   $setglobal aggregatelinks    1 
 
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $log Core_transport: Using Kirchhoff DC optimal power flow
@@ -50,7 +51,7 @@ set pc_transport_linesParam
     linesDelta          "Maximum allowed delta of lines per year",
     optimize            "Allow additional investments"
     /;
-table transport_linesParam(linksModel,years,transport_techs,pc_transport_linesParam)
+table transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam)
 $include %DATADIR%/transport_linesParam.dat
 ;
 
@@ -90,21 +91,18 @@ set pc_transport_linkStartEnd
     start               "Region where the link connection starts"
     end                 "Region where the link connection ends"
     /;
-table transport_linkStartEndLoad(linksModel,nodesData,pc_transport_linkStartEnd)
+table transport_linkStartEndLoad(linksData,nodesData,pc_transport_linkStartEnd)
 $include %DATADIR%/transport_linkStartEnd.dat
 ;
-parameter transport_linkStartEndIn(nodesData,linksModel,pc_transport_linkStartEnd);
+parameter transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd);
 option transport_linkStartEndIn < transport_linkStartEndLoad;
-
-parameter transport_linkStartEnd(nodesModel,linksModel,pc_transport_linkStartEnd);
-$batinclude %aggregateNodes% transport_linkStartEnd(nodesModel,linksModel,pc_transport_linkStartEnd) transport_linkStartEndIn(nodesData,linksModel,pc_transport_linkStartEnd) sum
 
 
 set pc_transport_distanceParam
     /
     distance            "Physical distance between two regions"
     /;
-table transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam)
+table transport_distanceParamIn(linksData,distanceType,pc_transport_distanceParam)
 $include %DATADIR%/transport_distanceParam.dat
 ;
 
@@ -112,89 +110,146 @@ set pc_transport_gridSegments
     /
     useDCopf            "Use DC optimal power flow for the grid segment with all contained link and transport technology combinations"
     /;
-table transport_gridSegments_x(gridSegments,linksModel,transport_techs,pc_transport_gridSegments)
+table transport_gridSegmentsLoad(gridSegments,linksData,transport_techs,pc_transport_gridSegments)
 $include %DATADIR%/transport_gridSegments.dat
 ;
-parameter transport_gridSegments(linksModel,transport_techs,gridSegments,pc_transport_gridSegments);
-option transport_gridSegments < transport_gridSegments_x;
+parameter transport_gridSegmentsIn(linksData,transport_techs,gridSegments,pc_transport_gridSegments);
+option transport_gridSegmentsIn < transport_gridSegmentsLoad;
+
 $offEmpty
 $onListing
+
+
+* ==== spatial aggregation ====
+
+parameter transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd);
+$batinclude %aggregateNodes% transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd) transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd) sum
+
+set check_linkStartEnd(linksData);
+check_linkStartEnd(linksData)
+    $( sum(nodesModel$transport_linkStartEnd(nodesModel,linksData,"start"), 1) <> 1
+        or sum(nodesModel$transport_linkStartEnd(nodesModel,linksData,"start"), 1) <> 1 )
+    = yes;
+
+abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Core_Transport: One or more links do not have exactly one starting and one ending node"
+
+
+* generate incidence matrix for linksData based on nodesData order
+parameter transport_incidenceData(nodesModel,linksData);
+transport_incidenceData(nodesModel,linksData)
+    $( nodesModelToCalc(nodesModel)
+        and (transport_linkStartEnd(nodesModel,linksData,"start")
+                xor transport_linkStartEnd(nodesModel,linksData,"end")) )
+    = yes;
+
+transport_incidenceData(nodesModel,linksData)
+    $(smin(nodesModel_a$(transport_incidenceData(nodesModel_a,linksData) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
+
+
+$ifthene.aggregateLinks %aggregatelinks%=1
+
+set map_linksDataToNodes(linksData,nodesModel,nodesModel);
+map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+    $( nodesModelToCalc(nodesModel)
+        and nodesModelToCalc(nodesModel_a)
+        and transport_incidenceData(nodesModel,linksData) = 1
+        and transport_incidenceData(nodesModel_a,linksData) = -1 )
+    = yes;
+
+* TODO: Check if we can improve performance for this assignment
+set map_linksModelToNodes(linksModel,nodesModel,nodesModel);
+map_linksModelToNodes(linksModel,nodesModel,nodesModel_a)
+    $( nodesModelToCalc(nodesModel)
+        and nodesModelToCalc(nodesModel_a)
+        and smin(linksData$( transport_incidenceData(nodesModel,linksData) = 1
+                        and transport_incidenceData(nodesModel_a,linksData) = -1 ), ord(linksData) ) = ord(linksModel) )
+    = yes;
+    
+set links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel);
+links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel_a)
+    $(map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+        and map_linksModelToNodes(linksModel,nodesModel,nodesModel_a))
+    = yes;
+
+set links_aggregate(linksModel,linksData);
+option links_aggregate < links_aggregateTemp;
+
+$else.aggregateLinks
+set links_aggregate(linksModel,linksData);
+links_aggregate(linksModel,linksData)
+    $(ord(linksModel) = ord(linksData))
+    = yes;
+
+$endif.aggregateLinks
+
+parameter transport_incidenceModel(nodesModel,linksModel);
+transport_incidenceModel(nodesModelToCalc,linksModel)
+    = sum(linksData$links_aggregate(linksModel,linksData),
+            transport_incidenceData(nodesModelToCalc,linksData));
+
+transport_incidenceModel(nodesModelToCalc,linksModel)
+    $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0)
+    = -1;
+
+transport_incidenceModel(nodesModelToCalc,linksModel)
+    $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0)
+    = 1;
+
+set linksModelToCalc(linksModel);
+option linksModelToCalc < transport_incidenceModel
+
+parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_linesParam);
+transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,pc_transport_linesParam)
+    = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,pc_transport_linesParam))
+
+parameter transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam);
+transport_distanceParam(linksModelToCalc,distanceType,pc_transport_distanceParam)
+    = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_distanceParamIn(linksData,distanceType,pc_transport_distanceParam))
+        / sum(linksData$links_aggregate(linksModelToCalc,linksData), 1)
+
+parameter transport_gridSegments(linksModel,transport_techs,gridSegments,pc_transport_gridSegments);
+transport_gridSegments(linksModelToCalc,transport_techs,gridSegments,pc_transport_gridSegments)
+    = smax(linksData$links_aggregate(linksModelToCalc,linksData), transport_gridSegmentsIn(linksData,transport_techs,gridSegments,pc_transport_gridSegments))
 
 
 * ==== calculation of mappings ====
 
 * Map latest vintage to years for technologies with lifetime > 0
 set transport_availTech(linksModel,years,transport_techs,vintage);
-transport_availTech(linksModel,years,transport_techs,vintage)
+transport_availTech(linksModelToCalc,years,transport_techs,vintage)
     $(vintage.val = smax(vintage_a$(vintage_a.val <= years.val
         AND transport_techParam(transport_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
     = yes;
 
 * Remove optimize=0 and linesUpperLimit=0 from available technology map in modelled years
-transport_availTech(linksModel,years,transport_techs,vintage)
+transport_availTech(linksModelToCalc,years,transport_techs,vintage)
     $(yearsToCalc(years) 
-        AND (     transport_linesParam(linksModel,years,transport_techs,"optimize") = 0
-               OR transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit") = 0 ) )
+        AND (     transport_linesParam(linksModelToCalc,years,transport_techs,"optimize") = 0
+               OR transport_linesParam(linksModelToCalc,years,transport_techs,"linesUpperLimit") = 0 ) )
     = no;
 
 * Remove installed=0 from available technology map in non-modelled years
-transport_availTech(linksModel,years,transport_techs,vintage)
+transport_availTech(linksModelToCalc,years,transport_techs,vintage)
     $( ( NOT yearsToCalc(years))
-        AND transport_linesParam(linksModel,years,transport_techs,"linesBuild") = 0 )
+        AND transport_linesParam(linksModelToCalc,years,transport_techs,"linesBuild") = 0 )
     = no;
 
 * Mapping for used technologies (available technologies during allowed lifetime)
 set transport_usedTech(linksModel,years,transport_techs,vintage);
-transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
+transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
     $(vintage.val <= yearsToCalc.val
-        AND yearsToCalc.val <= smax(years$transport_availTech(linksModel,years,transport_techs,vintage), 
+        AND yearsToCalc.val <= smax(years$transport_availTech(linksModelToCalc,years,transport_techs,vintage), 
                                             years.val + transport_techParam(transport_techs,vintage,"lifeTime"))
         ) = yes;
 
 
-* Ensure each link has exactly one starting and one ending node
-* TODO: debug this check for links after aggregation (should always have a new nodesModel and never leave loose ends...)
-$ontext
-set checkLinkStart(linksModel);
-checkLinkStart(linksModel)
-    = ( sum (nodesModel$(transport_linkStartEnd(nodesModel,linksModel,"start") = 1), 1) <> 1 );
-set checkLinkEnd(linksModel);
-checkLinkEnd(linksModel)
-    = ( sum (nodesModel$(transport_linkStartEnd(nodesModel,linksModel,"end") = 1), 1) <> 1 );
-abort$sum(linksModel$(checkLinkStart(linksModel) xor checkLinkEnd(linksModel)), 1) "One or more links do not have exactly one starting and one ending node";
-$offtext
-
-
-* generate incidence matrix for linksModel based on nodeModel order
-parameter transport_incidenceModel(nodesModel,linksModel);
-transport_incidenceModel(nodesModelToCalc,linksModel)
-    $(transport_linkStartEnd(nodesModelToCalc,linksModel,"start")
-        or transport_linkStartEnd(nodesModelToCalc,linksModel,"end"))
-    = yes;
-
-transport_incidenceModel(nodesModel,linksModel)
-    $(transport_incidenceModel(nodesModel,linksModel) <> 0) = 1;
-
-transport_incidenceModel(nodesModel,linksModel)
-    $(smin(nodesModel_a$(transport_incidenceModel(nodesModel_a,linksModel) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
-
-
-* Mapping for links to calculate
-set linksModelToCalc(linksModel);
-linksModelToCalc(linksModel)
-    $( sum (nodesModel
-            $(transport_incidenceModel(nodesModel,linksModel) 
-                and nodesModelToCalc(nodesModel)), 1 ) = 2 )
-    = yes;
-
-
-* TODO: calculate nodes which were fliped for unidirectional lines
+* TODO: calculate nodes which were fliped for unidirectional lines - unidrectional lines also have to be aggregated seperately
 
 
 * Mapping for grid segments using DC optimal power flow
 set gridSegments_dcopf(linksModel,transport_techs,gridSegments);
-gridSegments_dcopf(linksModel,transport_techs,gridSegments)
-    $transport_gridSegments(linksModel,transport_techs,gridSegments,"useDCopf")
+gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)
+    $transport_gridSegments(linksModelToCalc,transport_techs,gridSegments,"useDCopf")
 $iftheni.opfmethod %opfmethod%==disable
     = no;
 $else.opfmethod
@@ -204,12 +259,12 @@ $endif.opfmethod
 * Ensure each grid segment uses exactly one commodity
 parameter checkGridSegmentCommodities(gridSegments);
 checkGridSegmentCommodities(gridSegments)
-    = sum (commodity$(sum((linksModel,transport_techs,vintage)
+    = sum (commodity$(sum((linksModelToCalc,transport_techs,vintage)
                             $( transport_sizeParam(transport_techs,vintage,commodity,"size") > 0
-                                and gridSegments_dcopf(linksModel,transport_techs,gridSegments)) , 1) > 0), 1);
+                                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)) , 1) > 0), 1);
 
 
-parameter transport_incidenceSegments(nodesModel,linksModel,yearsToCalc,gridSegments);
+parameter transport_incidenceSegments(nodesModel,linksModel,years,gridSegments);
 transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments)
     $(sum((transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
                                         and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)

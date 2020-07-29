@@ -27,16 +27,14 @@ balance_usedStorage(nodesModel,years,commodity)
 balance_usedTransport(nodesModel,years,commodity)
     = sum ((linksModel,transport_techs,vintage)
             $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
-                AND (    transport_linkStartEnd(nodesModel,linksModel,"start")
-                      OR transport_linkStartEnd(nodesModel,linksModel,"end") )
-                ), 1);
+                AND transport_incidenceModel(nodesModel,linksModel) <> 0), 1);
 
 option balance_usedSourceSink < sourcesink_enabled;
 
 balance_usedBalance(nodesModel,years,commodity)
     $(balance_usedConverter(nodesModel,years,commodity)
         OR balance_usedStorage(nodesModel,years,commodity)
-*        OR balance_usedTransport(nodesModel,years,commodity)
+        OR balance_usedTransport(nodesModel,years,commodity)
         OR balance_usedSourceSink(nodesModel,years,commodity) )
     = yes;
 

@@ -16,6 +16,7 @@ $onEmpty
 set pc_sourcesink_config
     /
     rescaleProfile          "Allows rescaling of the profiles with a variable value"
+    rescaleWeight           "Weighting factor for profiles to rescale during aggregation"
     usesFixedProfile        "Fixed time series for flows from source / to sink"
     usesLowerProfile        "Lower bound time series for flows from source / to sink"
     usesUpperProfile        "Upper bound time series for flows from source / to sink"
@@ -26,8 +27,20 @@ set pc_sourcesink_config
 table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config)
 $include %DATADIR%/sourcesink_config.dat
 ;
+
+set check_aggrRelAbs(nodesModel,years,sourcesink_techs,commodity);
+check_aggrRelAbs(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    $(smin(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+                    sourcesink_configIn(nodesData,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile"))
+        <> smax(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+                    sourcesink_configIn(nodesData,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile")) )
+    = yes;
+
+abort$(sum(check_aggrRelAbs(nodesModel,years,sourcesink_techs,commodity), 1) > 0) "Core sourcesink: Aggregating relative and absolute profiles is not supported"
+
 parameter sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config);
 $batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config) sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config) smax
+$batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleWeight") sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,"rescaleWeight") sum
 
 
 set pc_sourcesink_timeSeries 
@@ -40,15 +53,9 @@ table sourcesink_timeSeriesLoad(nodesData,years,sourcesink_techs,commodity,pc_so
 $include %DATADIR%/sourcesink_timeSeries.dat
 ;
 
-$onListing
 parameter sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
 option sourcesink_timeSeriesIn < sourcesink_timeSeriesLoad;
 
-* TODO: add in weighting sum factors for averaging time series
-
-parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
-$batinclude %aggregateNodes% sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries) sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries) smax
-$offListing
 
 set pc_sourcesink_annualSum
     /
@@ -64,6 +71,30 @@ $batinclude %aggregateNodes% sourcesink_annualSum(nodesModel,years,sourcesink_te
 
 $offEmpty
 $onListing
+
+
+* ==== aggregation of time series ====
+
+parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
+
+* sum up absolute time series
+sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
+    $( nodesModelToCalc(nodesModel) and sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleProfile") <> 1)
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModel), sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries));
+
+* weighted average relative time series    
+sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
+    $( nodesModelToCalc(nodesModel) 
+        and sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleProfile") = 1
+        and sum(nodesData$aggregateNodesModel(nodesData,nodesModel), 
+                    sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleWeight")) > 0 )
+    = round(
+    sum(nodesData$aggregateNodesModel(nodesData,nodesModel), 
+            sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries) 
+            * sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleWeight") )
+    / sum(nodesData$aggregateNodesModel(nodesData,nodesModel), 
+            sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleWeight"))
+    , 4 );
 
 
 * ==== calculation of mappings ====
