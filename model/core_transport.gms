@@ -1,6 +1,6 @@
 
-$if not set opfmethod        $setglobal opfmethod         angle 
-$if not set aggregatelinks   $setglobal aggregatelinks    1 
+$if not set opfmethod        $setglobal opfmethod         kirchhoff 
+$if not set aggregatelinks   $setglobal aggregatelinks    1
 
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $log Core_transport: Using Kirchhoff DC optimal power flow
