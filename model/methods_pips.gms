@@ -171,8 +171,8 @@ Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodi
     = annot_blockLast;
 
 
-Eq_accounting_indicatorCalc.stage(accRegions,accYears,indicator)
-        $( activeIndicators(accRegions,accYears,indicator)
+Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
+        $( activeIndicators(accNodesModel,accYears,indicator)
             AND accouting_indicatorsFromTime(indicator) )
     = annot_blockLast;
 
@@ -208,7 +208,7 @@ solve Miso maximizing accounting_objective using LP;
 $ifthene.checkanno %CHECKANNO%==1 
 scalar maxStages; maxStages = sum(blocksToCalc, 1) + 2;
 $offlisting
-$include 'methods_checkanno.gms'
+$include %modeldir%/methods_checkanno.gms
 $onlisting
 put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=miso%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
 $endif.checkanno
