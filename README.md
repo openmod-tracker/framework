@@ -1,6 +1,11 @@
-# REMix 2.0 aka MISO
-As of July 2020 , this repository contains the codebase for the prototype of the new REMix 
+# REMix-MISO
+As of July 2020 , this repository contains the codebase for the prototype of the new REMix-OptiMo successor
+
+For the documentation of REMix-MISO see https://miso.pages.gitlab.dlr.de/docs/
+
+
 ## Model structure
+
 ### General idea 
 - Core code contains variables, parameters, equations forming the basic building blocks 
 - Case-driven content can be interfaced to this basis 
@@ -37,9 +42,3 @@ Apart from the ones mentioned above:
 - *sets.gms* enlists all the sets i.e. nodes, years, commodities,indicators technologies etc.
 - *pips.gms* implements the annotation
 - *run_miso.gms* is the file that brings all the parts together for execution
-
-
-
-
-
-
