@@ -22,6 +22,7 @@ else
 $setenv GDXCOMPRESS 1
 
 option LP = %solver%;
+option MIP = %solver%;
 option reslim = 259200;
 option optcr = 1e-2;
 miso.optfile = %optfile%;
@@ -40,7 +41,6 @@ $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp %ACCURACY%" /;
 $if set cpumask put "cpumask %cpumask%" /;
-put "CPXPARAM_MIP_Tolerances_MIPGap %ACCURACY%" /;
 putclose;
 
 $elseifi.solver %solver%==gurobi
