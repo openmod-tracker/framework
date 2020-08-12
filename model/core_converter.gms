@@ -61,6 +61,15 @@ $offEmpty
 $onListing
 
 
+* ==== parameter modifications ====
+converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit")
+    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
+    = floor(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit"));
+converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
+    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
+    = ceil(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit"));
+
+
 * ==== calculation of mappings ====
 
 * Map latest vintage to years for technologies with lifetime > 0
@@ -108,15 +117,6 @@ converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity)
     $(converter_usedTech(nodesModel,years,converter_techs,vintage)
         AND converter_usedAct(converter_techs,vintage,activity)) 
     = yes;
-
-
-* floor and ceil constraints for MIP investments
-converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit")
-    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
-    = floor(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit"));
-converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
-    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
-    = ceil(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit"));
 
 
 * ==== definition of variables ====

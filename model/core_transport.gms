@@ -210,14 +210,13 @@ transport_gridSegments(linksModelToCalc,transport_techs,gridSegments,pc_transpor
     = smax(linksData$links_aggregate(linksModelToCalc,linksData), transport_gridSegmentsIn(linksData,transport_techs,gridSegments,pc_transport_gridSegments));
 
 
-* floor and ceil constraints for MIP investments
+* ==== parameter modifications ====
 transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesLowerLimit")
     $sum(vintage, transport_techParam(transport_techs,vintage,"mipLines"))
     = floor(transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesLowerLimit"));
 transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
     $sum(vintage, transport_techParam(transport_techs,vintage,"mipLines"))
     = ceil(transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit"));
-
 
 
 * ==== calculation of mappings ====
