@@ -13,7 +13,7 @@ yearsSel(years)$yearsToCalc(years) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
-if ((sum(nodesModelSel, 1)<11 and sum(timeModelSel, 1)<25),
+if ((sum(nodesModelSel, 1)<40 and sum(timeModelSel, 1)<25),
    option limrow=100000, limcol=100000;
 else
    option limrow=0, limcol=0, solprint=off;
@@ -75,9 +75,9 @@ $endif.solver
 * ==== solve the problem ====
 
 if (opti_sense < 0,
-solve miso minimizing accounting_objective using lp;
+solve miso minimizing accounting_objective using mip;
 else
-solve miso maximizing accounting_objective using lp;
+solve miso maximizing accounting_objective using mip;
 );
 
 Put_utility 'log' / 'Model status ' miso.modelstat:0:0;
