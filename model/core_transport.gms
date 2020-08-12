@@ -16,10 +16,8 @@ $endif.opfmethod
 * ==== declaration of variables ====
 
 integer variables
-  transport_linesBuild_MIP(linksModel,years,transport_techs,vintage
-    ) "Integer number of transport lines built"
-  transport_linesDecom_MIP(linksModel,years,transport_techs,vintage
-    ) "Integer number of transport lines decommissioned"
+  transport_linesTotal_MIP(linksModel,years,transport_techs,vintage
+    ) "Total integer number of active transport lines in the system"
 
 positive variables
   transport_linesBuild(linksModel,years,transport_techs,vintage
@@ -200,16 +198,26 @@ option linksModelToCalc < transport_incidenceModel
 
 parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_linesParam);
 transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,pc_transport_linesParam)
-    = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,pc_transport_linesParam))
+    = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,pc_transport_linesParam));
 
 parameter transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam);
 transport_distanceParam(linksModelToCalc,distanceType,pc_transport_distanceParam)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_distanceParamIn(linksData,distanceType,pc_transport_distanceParam))
-        / sum(linksData$links_aggregate(linksModelToCalc,linksData), 1)
+        / sum(linksData$links_aggregate(linksModelToCalc,linksData), 1);
 
 parameter transport_gridSegments(linksModel,transport_techs,gridSegments,pc_transport_gridSegments);
 transport_gridSegments(linksModelToCalc,transport_techs,gridSegments,pc_transport_gridSegments)
-    = smax(linksData$links_aggregate(linksModelToCalc,linksData), transport_gridSegmentsIn(linksData,transport_techs,gridSegments,pc_transport_gridSegments))
+    = smax(linksData$links_aggregate(linksModelToCalc,linksData), transport_gridSegmentsIn(linksData,transport_techs,gridSegments,pc_transport_gridSegments));
+
+
+* floor and ceil constraints for MIP investments
+transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesLowerLimit")
+    $sum(vintage, transport_techParam(transport_techs,vintage,"mipLines"))
+    = floor(transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesLowerLimit"));
+transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
+    $sum(vintage, transport_techParam(transport_techs,vintage,"mipLines"))
+    = ceil(transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit"));
+
 
 
 * ==== calculation of mappings ====
@@ -317,11 +325,6 @@ embeddedCode Python:
     gams.set("transport_Cmat", C_mat)
 endEmbeddedCode transport_Cmat
 
-$elseifi.opfmethod %opfmethod%==angle
-
-* transport_dcopf_voltageAngle.fx(timeModelToCalc,"node1",yearsToCalc,gridSegments)
-*    = 0;
-    
 $endif.opfmethod
 
 
@@ -332,8 +335,17 @@ transport_linesBuild.l(linksModel,years,transport_techs,vintage) = 0;
 transport_linesBuild.l(linksModel,years,transport_techs,vintage)
         $transport_availTech(linksModel,years,transport_techs,vintage)
     = transport_linesParam(linksModel,years,transport_techs,"linesBuild");
+transport_linesBuild.l(linksModel,years,transport_techs,vintage)
+        $(transport_availTech(linksModel,years,transport_techs,vintage)
+            and transport_techParam(transport_techs,vintage,"mipLines"))
+    = floor(transport_linesParam(linksModel,years,transport_techs,"linesBuild"));
 transport_linesDecom.l(linksModel,years,transport_techs,vintage) = 0;
 
+transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
+        $(transport_usedTech(linksModel,years,transport_techs,vintage)
+            and transport_techParam(transport_techs,vintage,"mipLines"))
+    = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
+    
 * Fix all flow against if only flowUnidirectional is allowed 
 * TODO: check if links was flipped during calculation of incidence matrix
 transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
@@ -355,6 +367,8 @@ equations
     ) "Upper bound for the total number of lines."
   Eq_transport_linesLowerLimit(linksModel,years,transport_techs
     ) "Lower bound for the total number of lines."
+  Eq_transport_linesTotalMIP(linksModel,years,transport_techs,vintage
+    ) "Fixes the total number of lines to the corresponding integer variable"
 
   Eq_transport_flowAlongUpperLimit(timeModel,linksModel,years,transport_techs,vintage
     ) "Upper bound for the flow along the lines."
@@ -423,6 +437,15 @@ Eq_transport_linesUpperLimit(linksModelToCalc,yearsSel,transport_techs)
     =l=
     transport_linesParam(linksModelToCalc,yearsSel,transport_techs,"linesUpperLimit");
 
+Eq_transport_linesTotalMIP(linksModelToCalc,yearsSel,transport_techs,vintage)
+    $(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+        and transport_techParam(transport_techs,vintage,"mipLines"))
+    ..
+    transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+    =e=
+    transport_linesTotal_MIP(linksModelToCalc,yearsSel,transport_techs,vintage);
+    
+
 Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
     ..
@@ -478,6 +501,7 @@ Model M_core_transport
   Eq_transport_linesFreeDecom
   Eq_transport_linesLowerLimit
   Eq_transport_linesUpperLimit
+  Eq_transport_linesTotalMIP
   Eq_transport_flowAlongUpperLimit
   Eq_transport_flowAgainstUpperLimit
 $iftheni.opfmethod %opfmethod%==kirchhoff
