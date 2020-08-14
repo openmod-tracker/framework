@@ -2,12 +2,13 @@
 * ==== global options ====
 
 $if  not set TIMEBLOCKS           $set TIMEBLOCKS       30
-$if  not set KEEPVENAMES          $set KEEPVENAMES       1
-$if  not set KEEPUELS             $set KEEPUELS          1
 $if  not set CHECKANNO            $set CHECKANNO         1
 $if  not set SPLITGDX             $set SPLITGDX          0
+$if  not set GDXSUFFIX            $set GDXSUFFIX         
+$if  not set KEEPVENAMES          $set KEEPVENAMES       1
+$if  not set KEEPUELS             $set KEEPUELS          1
+$if  not set BLOCKDIR             $set BLOCKDIR          __blocks
 
-$setglobal GDXSUFFIX
 $ife %KEEPVENAMES%==1 $setglobal GDXSUFFIX %GDXSUFFIX%_jacobian
 $ife %KEEPVENAMES%==0 $setglobal GDXSUFFIX %GDXSUFFIX%_noVEnames
 $ife %KEEPUELS%==0    $setglobal GDXSUFFIX %GDXSUFFIX%_noUELs
@@ -215,9 +216,10 @@ $endif.checkanno
 
 $ifthene.splitgdx %SPLITGDX%==1 
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
-execute "mkdir __blocks"
-execute "mv miso%GDXSUFFIX%.gdx __blocks/."
-put_utility 'shell' / ' gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' __blocks/miso%GDXSUFFIX%.gdx';
-execute "rm __blocks/miso%GDXSUFFIX%.gdx"
-execute "rm __blocks/miso%GDXSUFFIX%.map"
+execute "mkdir -p %BLOCKDIR%"
+execute "mv miso%GDXSUFFIX%.gdx %BLOCKDIR%/."
+put_utility 'shell' / ' gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/miso%GDXSUFFIX%.gdx';
+put_utility 'shell' / ' find %BLOCKDIR% -regex .*[0-9]+.gdx -exec gdxcopy -v7c -Replace {} \;';
+execute "rm %BLOCKDIR%/miso%GDXSUFFIX%.gdx"
+execute "rm %BLOCKDIR%/miso%GDXSUFFIX%.map"
 $endif.splitgdx
