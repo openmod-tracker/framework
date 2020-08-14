@@ -197,7 +197,7 @@ miso.optfile = 1;
 
 file opt / "%gams.optdir%/convertd.opt" /;
 put opt;
-put "jacobian %GDXNAME%%GDXSUFFIX%.gdx" /;
+put "jacobian %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx" /;
 putclose;
 
 if (opti_sense<0,
