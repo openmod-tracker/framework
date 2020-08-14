@@ -255,7 +255,7 @@ Model M_core_converter
   Eq_converter_unitsFreeDecom
   Eq_converter_unitsUpperLimit
   Eq_converter_unitsLowerLimit
-  Eq_converter_unitsTotalMIP$converter_enableMIP
+  Eq_converter_unitsTotalMIP
   Eq_converter_activityUpperLimit
   Eq_converter_activityLowerLimit
 /;
