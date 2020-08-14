@@ -104,6 +104,9 @@ storage_usedTechCom(nodesModel,years,storage_techs,vintage,commodity)
 
 
 * ==== parameter modifications ====
+scalar storage_enableMIP;
+storage_enableMIP = sum(storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)$storage_techParam(storage_techs,vintage,"mipUnits"), 1 );
+
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
         $sum(vintage, storage_techParam(storage_techs,vintage,"mipUnits"))
     = floor(storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit"));
@@ -243,7 +246,7 @@ Model M_core_storage
   Eq_storage_unitsFreeDecom
   Eq_storage_unitsLowerLimit
   Eq_storage_unitsUpperLimit
-  Eq_storage_unitsTotalMIP
+  Eq_storage_unitsTotalMIP$storage_enableMIP
   Eq_storage_levelLowerLimit
   Eq_storage_levelUpperLimit
 /;

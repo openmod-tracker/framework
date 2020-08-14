@@ -211,6 +211,9 @@ transport_gridSegments(linksModelToCalc,transport_techs,gridSegments,pc_transpor
 
 
 * ==== parameter modifications ====
+scalar transport_enableMIP;
+transport_enableMIP = sum(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)$transport_techParam(transport_techs,vintage,"mipUnits"), 1 );
+
 transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesLowerLimit")
     $sum(vintage, transport_techParam(transport_techs,vintage,"mipLines"))
     = floor(transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesLowerLimit"));
@@ -500,7 +503,7 @@ Model M_core_transport
   Eq_transport_linesFreeDecom
   Eq_transport_linesLowerLimit
   Eq_transport_linesUpperLimit
-  Eq_transport_linesTotalMIP
+  Eq_transport_linesTotalMIP$transport_enableMIP
   Eq_transport_flowAlongUpperLimit
   Eq_transport_flowAgainstUpperLimit
 $iftheni.opfmethod %opfmethod%==kirchhoff

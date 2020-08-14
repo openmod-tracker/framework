@@ -62,6 +62,9 @@ $onListing
 
 
 * ==== parameter modifications ====
+scalar converter_enableMIP;
+converter_enableMIP = sum(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)$converter_techParam(converter_techs,vintage,"mipUnits"), 1 );
+
 converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit")
     $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
     = floor(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit"));
@@ -252,7 +255,7 @@ Model M_core_converter
   Eq_converter_unitsFreeDecom
   Eq_converter_unitsUpperLimit
   Eq_converter_unitsLowerLimit
-  Eq_converter_unitsTotalMIP
+  Eq_converter_unitsTotalMIP$converter_enableMIP
   Eq_converter_activityUpperLimit
   Eq_converter_activityLowerLimit
 /;
