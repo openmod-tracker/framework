@@ -195,7 +195,7 @@ $setenv GDXCOMPRESS 1
 option MIP = ConvertD;
 miso.optfile = 1;
 
-file opt / %gams.optdir%/convertd.opt /;
+file opt / "%gams.optdir%/convertd.opt" /;
 put opt;
 put "jacobian %GDXNAME%%GDXSUFFIX%.gdx" /;
 putclose;
