@@ -104,15 +104,15 @@ storage_usedTechCom(nodesModel,years,storage_techs,vintage,commodity)
 
 
 * ==== parameter modifications ====
-scalar storage_enableMIP;
-storage_enableMIP = sum(storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)$storage_techParam(storage_techs,vintage,"mipUnits"), 1 );
-
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
         $sum(vintage, storage_techParam(storage_techs,vintage,"mipUnits"))
     = floor(storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit"));
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
         $sum(vintage, storage_techParam(storage_techs,vintage,"mipUnits"))
     = ceil(storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit"));
+
+scalar storage_enableMIP;
+storage_enableMIP = sum(storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)$storage_techParam(storage_techs,vintage,"mipUnits"), 1 );
 
 
 * ==== definition of variables ====

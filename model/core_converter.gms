@@ -62,9 +62,6 @@ $onListing
 
 
 * ==== parameter modifications ====
-scalar converter_enableMIP;
-converter_enableMIP = sum(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)$converter_techParam(converter_techs,vintage,"mipUnits"), 1 );
-
 converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit")
     $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
     = floor(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit"));
@@ -120,6 +117,9 @@ converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity)
     $(converter_usedTech(nodesModel,years,converter_techs,vintage)
         AND converter_usedAct(converter_techs,vintage,activity)) 
     = yes;
+
+scalar converter_enableMIP;
+converter_enableMIP = sum(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)$converter_techParam(converter_techs,vintage,"mipUnits"), 1 );
 
 
 * ==== definition of variables ====
