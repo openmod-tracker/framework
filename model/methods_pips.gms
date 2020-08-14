@@ -4,11 +4,12 @@
 $if  not set TIMEBLOCKS           $set TIMEBLOCKS       30
 $if  not set CHECKANNO            $set CHECKANNO         1
 $if  not set SPLITGDX             $set SPLITGDX          0
-$if  not set GDXSUFFIX            $set GDXSUFFIX         
+$if  not set GDXNAME              $set GDXNAME           miso         
 $if  not set KEEPVENAMES          $set KEEPVENAMES       1
 $if  not set KEEPUELS             $set KEEPUELS          1
 $if  not set BLOCKDIR             $set BLOCKDIR          __blocks
 
+$setglobal GDXSUFFIX
 $ife %KEEPVENAMES%==1 $setglobal GDXSUFFIX %GDXSUFFIX%_jacobian
 $ife %KEEPVENAMES%==0 $setglobal GDXSUFFIX %GDXSUFFIX%_noVEnames
 $ife %KEEPUELS%==0    $setglobal GDXSUFFIX %GDXSUFFIX%_noUELs
@@ -194,13 +195,13 @@ $setenv GDXCOMPRESS 1
 option MIP = ConvertD;
 miso.optfile = 1;
 $onecho > convertd.opt
-jacobian miso%GDXSUFFIX%.gdx
+jacobian %GDXNAME%%GDXSUFFIX%.gdx
 $offecho
 
 if (opti_sense<0,
-solve Miso minimizing accounting_objective using MIP;
+solve miso minimizing accounting_objective using MIP;
 else
-solve Miso maximizing accounting_objective using MIP;
+solve miso maximizing accounting_objective using MIP;
 );
 
 
@@ -211,15 +212,15 @@ scalar maxStages; maxStages = sum(blocksToCalc, 1) + 2;
 $offlisting
 $include %modeldir%/methods_checkanno.gms
 $onlisting
-put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=miso%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
+put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=%GDXNAME%%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
 $endif.checkanno
 
 $ifthene.splitgdx %SPLITGDX%==1 
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
 execute "mkdir -p %BLOCKDIR%"
-execute "mv miso%GDXSUFFIX%.gdx %BLOCKDIR%/."
-put_utility 'shell' / ' gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/miso%GDXSUFFIX%.gdx';
+execute "mv %GDXNAME%%GDXSUFFIX%.gdx %BLOCKDIR%/."
+put_utility 'shell' / ' gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
 put_utility 'shell' / ' find %BLOCKDIR% -regex .*[0-9]+.gdx -exec gdxcopy -v7c -Replace {} \;';
-execute "rm %BLOCKDIR%/miso%GDXSUFFIX%.gdx"
-execute "rm %BLOCKDIR%/miso%GDXSUFFIX%.map"
+execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
+execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
 $endif.splitgdx
