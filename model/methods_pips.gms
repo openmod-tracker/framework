@@ -194,9 +194,11 @@ $setenv GDXCOMPRESS 1
 
 option MIP = ConvertD;
 miso.optfile = 1;
-$onecho > convertd.opt
-jacobian %GDXNAME%%GDXSUFFIX%.gdx
-$offecho
+
+file opt / convertd.opt /;
+put opt;
+put "jacobian %GDXNAME%%GDXSUFFIX%.gdx" /;
+putclose;
 
 if (opti_sense<0,
 solve miso minimizing accounting_objective using MIP;
