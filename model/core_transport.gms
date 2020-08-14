@@ -327,7 +327,7 @@ endEmbeddedCode transport_Cmat
 $endif.opfmethod
 
 scalar transport_enableMIP;
-transport_enableMIP = sum(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)$transport_techParam(transport_techs,vintage,"mipUnits"), 1 );
+transport_enableMIP = sum(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)$transport_techParam(transport_techs,vintage,"mipLines"), 1 );
 
 
 * ==== definition of variables ====
