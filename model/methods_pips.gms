@@ -198,9 +198,9 @@ jacobian miso%GDXSUFFIX%.gdx
 $offecho
 
 if (opti_sense<0,
-solve Miso minimizing accounting_objective using LP;
+solve Miso minimizing accounting_objective using MIP;
 else
-solve Miso maximizing accounting_objective using LP;
+solve Miso maximizing accounting_objective using MIP;
 );
 
 
