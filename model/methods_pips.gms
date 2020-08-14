@@ -191,7 +191,7 @@ else
 
 $setenv GDXCOMPRESS 1
 
-option LP = ConvertD;
+option MIP = ConvertD;
 miso.optfile = 1;
 $onecho > convertd.opt
 jacobian miso%GDXSUFFIX%.gdx
