@@ -289,11 +289,13 @@ transport_dcopf_Xtech(linksModelToCalc,yearsToCalc,transport_techs,vintage,gridS
                     * transport_lossParam(transport_techs,vintage,distanceType,"specReactance")));
 ;
 
+
 $iftheni.opfmethod %opfmethod%==kirchhoff
 
 * Generate cycles based on the network for the Kirchhoff approach
 parameter transport_Cmat(cycles,linksModel,years,gridSegments);
 
+if( sum(gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments), 1) > 0, 
 embeddedCode Python:
     import numpy as np
     import pandas as pd
@@ -323,6 +325,7 @@ embeddedCode Python:
 
     gams.set("transport_Cmat", C_mat)
 endEmbeddedCode transport_Cmat
+);
 
 $endif.opfmethod
 

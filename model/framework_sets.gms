@@ -13,10 +13,6 @@ set timeModelSel(timeModel)
 
 * ==== model regions ====
 
-set nodesData / 
-$include %DATADIR%/set_nodesData.dat
-/;
-
 set nodesModel / 
 $include %DATADIR%/set_nodesModel.dat
 /;
@@ -28,6 +24,10 @@ $include %DATADIR%/set_nodesModelSel.dat
 
 set nodesModelSel(nodesModel)
 alias (nodesModelSel,nodesModelSel_a)
+
+set nodesData / 
+$include %DATADIR%/set_nodesData.dat
+/;
 
 set aggregateNodesModel(nodesData,nodesModel) / 
 $include %DATADIR%/map_aggregateNodesModel.dat
