@@ -217,7 +217,7 @@ scalar maxStages; maxStages = sum(blocksToCalc, 1) + 2;
 $offlisting
 $include %modeldir%/methods_checkanno.gms
 $onlisting
-put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=%GDXNAME%%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
+put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=%BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
 $endif.checkanno
 
 $ifthene.splitgdx %SPLITGDX%==1 
