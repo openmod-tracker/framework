@@ -197,7 +197,7 @@ miso.optfile = 1;
 
 execute "mkdir -p %BLOCKDIR%"
 
-file opt / "%gams.optdir%/convertd.opt" /;
+file opt / "%gams.optdir%convertd.opt" /;
 put opt;
 put "jacobian %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx" /;
 putclose;
@@ -208,7 +208,7 @@ else
 solve miso maximizing accounting_objective using MIP;
 );
 
-execute "rm %gams.optdir%/convertd.opt"
+execute "rm %gams.optdir%convertd.opt"
 
 * ==== write check and split jacobian ====
 
