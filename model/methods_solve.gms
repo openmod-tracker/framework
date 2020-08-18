@@ -62,10 +62,16 @@ put "threads %THREADS%" /;
 put "optimalityTol %ACCURACY%" /;
 putclose;
 
-$elseifi.solver %solver%==convert
+$elseifi.solver %solver%==convertLP
 file opt / convert.opt /;
 put opt;
 put "CplexLP miso.lp" /;
+putclose;
+
+$elseifi.solver %solver%==convertMPS
+file opt / convert.opt /;
+put opt;
+put "CplexMPS miso.mps" /;
 putclose;
 
 $else.solver
