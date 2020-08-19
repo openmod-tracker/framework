@@ -178,10 +178,18 @@ activeIndicators(accNodesModel,accYears,indicator)
       OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
    = yes;
 
-activeIndicators(accNodesModel,accYears,indicator)
-   $( sum (indicator_a$activeIndicators(accNodesModel,accYears,indicator_a), accounting_perIndicator(indicator_a,indicator,"perIndicator") <> 0 ))
-   = yes;
-* TODO: loop inheritance until no further changes are detected
+* inherit indicators requirements for derived indicators
+scalar numIndicators_pre / 0 /;
+scalar numIndicators_post / 1 /;
+
+while ( numIndicators_pre < numIndicators_post,
+    numIndicators_pre = sum(activeIndicators(accNodesModel,accYears,indicator), 1);
+    activeIndicators(accNodesModel,accYears,indicator)
+        $( sum (indicator_a$activeIndicators(accNodesModel,accYears,indicator_a), accounting_perIndicator(indicator_a,indicator,"perIndicator") <> 0 ))
+        = yes;
+    numIndicators_post = sum(activeIndicators(accNodesModel,accYears,indicator), 1);
+    display numIndicators_pre, numIndicators_post;
+);
 
 
 * Check if the objective value and optimization sense is set correctly
@@ -315,9 +323,9 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
                         and linksModelToCalc(linksModel)
                         and transport_incidenceModel(nodesModelSel,linksModel) <> 0 ),
-            0.5 * ( transport_linesDecom(linksModel,yearsSel,transport_techs,vintage)
+            0.5 * ( transport_linesBuild(linksModel,yearsSel,transport_techs,vintage)
                         * transport_distanceParam(linksModel,distanceType,"distance")
-                    + transport_linesDecom(linksModel,yearsSel,transport_techs,vintage) 
+                    + transport_linesBuild(linksModel,yearsSel,transport_techs,vintage) 
                         * transport_distanceParam(linksModel,distanceType,"distance") )
             * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") 
             * accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,distanceType) )
@@ -336,9 +344,9 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
                     $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
                         and linksModelToCalc(linksModel)
                         and transport_incidenceModel(nodesModelSel,linksModel) <> 0 ),
-            0.5 * ( transport_linesDecom(linksModel,yearsSel,transport_techs,vintage)
+            0.5 * ( transport_linesTotal(linksModel,yearsSel,transport_techs,vintage)
                         * transport_distanceParam(linksModel,distanceType,"distance")
-                    + transport_linesDecom(linksModel,yearsSel,transport_techs,vintage) 
+                    + transport_linesTotal(linksModel,yearsSel,transport_techs,vintage) 
                         * transport_distanceParam(linksModel,distanceType,"distance") )
             * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal") )
     )
