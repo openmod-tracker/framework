@@ -120,16 +120,16 @@ $onListing
 
 * ==== spatial aggregation ====
 
-parameter transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd);
-$batinclude %aggregateNodes% transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd) transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd) sum
-
 set check_linkStartEnd(linksData);
 check_linkStartEnd(linksData)
-    $( sum(nodesModel$transport_linkStartEnd(nodesModel,linksData,"start"), 1) <> 1
-        or sum(nodesModel$transport_linkStartEnd(nodesModel,linksData,"start"), 1) <> 1 )
+    $( sum(nodesData$transport_linkStartEndIn(nodesData,linksData,"start"), 1) <> 1
+        or sum(nodesData$transport_linkStartEndIn(nodesData,linksData,"end"), 1) <> 1 )
     = yes;
 
 abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Core_Transport: One or more links do not have exactly one starting and one ending node"
+
+parameter transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd);
+$batinclude %aggregateNodes% transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd) transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd) sum
 
 
 * generate incidence matrix for linksData based on nodesData order
