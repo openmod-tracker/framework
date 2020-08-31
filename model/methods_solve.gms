@@ -6,6 +6,7 @@ $if not set optfile    $set optfile           1
 $if not set crossover  $set crossover         0
 $if not set threads    $set threads           4
 $if not set accuracy   $set accuracy          1e-8
+$if not set postcalc   $set postcalc          0
 
 
 * ==== setup optimization ====
@@ -86,57 +87,4 @@ solve miso maximizing accounting_objective using mip;
 Put_utility 'log' / 'Model status ' miso.modelstat:0:0;
 Put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
 
-
-* TODO: outsource results to a seperate file with an option to deactivate
-* ==== debugging postCalc ====
-
-Parameter timeseries_act(timeModel,nodesModel,years,techs,commodity);
-timeseries_act(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
-    = 
-    sum((vintage,activity,converter_techs(techs))
-            $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
-                AND converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) ),
-        converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
-        * converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") )
-    + sum((sourcesink_techs(techs))
-            $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) ),
-        sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) )
-    ;
-
-Set capType / "build", "decom", "total" /;
-
-Parameter converter_ratedInput(converter_techs,vintage,commodity);
-converter_ratedInput(converter_techs,vintage,commodity)
-    $(converter_techParam(converter_techs,vintage,"lifeTime") > 0)
-    = smin(activity$converter_usedAct(converter_techs,vintage,activity), 
-            converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient"));
-converter_ratedInput(converter_techs,vintage,commodity)
-    $(converter_ratedInput(converter_techs,vintage,commodity) > 0)
-    = 0;
-
-Parameter converter_ratedOutput(converter_techs,vintage,commodity);
-converter_ratedOutput(converter_techs,vintage,commodity)
-    $(converter_techParam(converter_techs,vintage,"lifeTime") > 0)
-    = smax(activity$converter_usedAct(converter_techs,vintage,activity), 
-            converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient"));
-converter_ratedOutput(converter_techs,vintage,commodity)
-    $(converter_ratedOutput(converter_techs,vintage,commodity) < 0)
-    = 0;
-
-Parameter converter_caps(nodesModel,years,converter_techs,vintage,commodity,capType);
-converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,vintage,commodity,"build")
-    $(converter_ratedOutput(converter_techs,vintage,commodity) > 0)
-    = converter_unitsBuild.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    * converter_ratedOutput(converter_techs,vintage,commodity);
-
-converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,vintage,commodity,"decom")
-    $(converter_ratedOutput(converter_techs,vintage,commodity) > 0)
-    = converter_unitsDecom.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    * converter_ratedOutput(converter_techs,vintage,commodity);
-
-converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,vintage,commodity,"total")
-    $(converter_ratedOutput(converter_techs,vintage,commodity) > 0)
-    = converter_unitsTotal.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    * converter_ratedOutput(converter_techs,vintage,commodity);
-
-execute_unload "results_miso.gdx" timeseries_act;
+$ife %postcalc% $include %modeldir%/methods_postcalc.gms

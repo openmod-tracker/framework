@@ -11,31 +11,35 @@ set accNodesData
 set accNodesModel
 /
   #accounting_accNodes
-  #nodesModel
+  #nodesModelToCalc
 /;
-
+alias(accNodesModel,accNodesModel_a);
 
 set accounting_accYears / horizon /;
 set accYears 
 /
   #accounting_accYears
-  #years
+  #yearsToCalc
 /;
+alias(accYears,accYears_a);
 
-set accRegionsMapping(nodesModel,accNodesModel);
-set accYearsMapping(years,accYears);
+set map_accModelRegions(nodesModel,accNodesModel);
+set map_accModelYears(years,accYears);
+set map_accAccYears(accYears,accYears);
 
 * TODO: load mapping from data for additional accounting regions
-accRegionsMapping(nodesModelToCalc,accNodesModel)$(SAMEAS(nodesModelToCalc,accNodesModel)) = yes;
-accRegionsMapping(nodesModel,"global") = yes;
+map_accModelRegions(nodesModelToCalc,accNodesModel)$(SAMEAS(nodesModelToCalc,accNodesModel)) = yes;
+map_accModelRegions(nodesModel,"global") = yes;
 
-accYearsMapping(yearsToCalc,accYears)$(SAMEAS(yearsToCalc,accYears)) = yes;
-accYearsMapping(yearsToCalc,"horizon") = yes;
+map_accModelYears(yearsToCalc,accYears)$(SAMEAS(yearsToCalc,accYears)) = yes;
+map_accModelYears(yearsToCalc,"horizon") = yes;
+map_accAccYears(accYears,accYears_a)$(SAMEAS(accYears,accYears_a)) = yes;
+map_accAccYears(accYears,"horizon") = yes;
 
 set accNodesModelSel(accNodesModel);
 set accYearsSel(accYears);
-option accNodesModelSel < accRegionsMapping;
-option accYearsSel < accYearsMapping;
+option accNodesModelSel < map_accModelRegions;
+option accYearsSel < map_accModelYears;
 
 
 * ==== declaration of variables ====
@@ -129,7 +133,7 @@ set pc_accounting_perIndicator
     /
     perIndicator        "Indicator coefficient per indicator used for endpoint indicators"
     /;
-table accounting_perIndicator(indicator,indicator,pc_accounting_perIndicator)
+table accounting_perIndicator(indicator,indicator,accYears,pc_accounting_perIndicator)
 $include %DATADIR%/accounting_perIndicator.dat
 ;
 
@@ -181,16 +185,23 @@ activeIndicators(accNodesModel,accYears,indicator)
 * inherit indicators requirements for derived indicators
 scalar numIndicators_pre / 0 /;
 scalar numIndicators_post / 1 /;
+set indicatorPerIndicator(indicator,indicator);
+option indicatorPerIndicator < accounting_perIndicator;
 
 while ( numIndicators_pre < numIndicators_post,
     numIndicators_pre = sum(activeIndicators(accNodesModel,accYears,indicator), 1);
+    
     activeIndicators(accNodesModel,accYears,indicator)
-        $( sum (indicator_a$activeIndicators(accNodesModel,accYears,indicator_a), accounting_perIndicator(indicator_a,indicator,"perIndicator") <> 0 ))
+        $(sum((indicator_a, accYears_a)
+                $(activeIndicators(accNodesModel,accYears_a,indicator_a)
+                    AND accounting_perIndicator(indicator_a,indicator,accYears_a,"perIndicator") <> 0), 1))
         = yes;
+    
     numIndicators_post = sum(activeIndicators(accNodesModel,accYears,indicator), 1);
     display numIndicators_pre, numIndicators_post;
 );
 
+execute_unload "debug_indicator.gdx" activeIndicators;
 
 * Check if the objective value and optimization sense is set correctly
 scalar opti_values, opti_sense;
@@ -230,15 +241,16 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
     =e=
 
 * == indicators ==
-    sum ((indicator_a),
-        accounting_indicator(accNodesModelSel,accYearsSel,indicator_a)
-        * accounting_perIndicator(indicator,indicator_a,"perIndicator")
-    )
+    sum ((accYears_a,indicator_a)
+            $(map_accAccYears(accYears_a,accYearsSel)),
+        accounting_indicator(accNodesModelSel,accYears_a,indicator_a)
+        * accounting_perIndicator(indicator,indicator_a,accYears_a,"perIndicator"))
 
 * == converters ==
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionsMapping(nodesModelSel,accNodesModelSel) 
-                AND accYearsMapping(yearsSel,accYearsSel)),
+            $( sameas(yearsSel, yearsSel)
+                AND map_accModelRegions(nodesModelSel,accNodesModelSel) 
+                AND map_accModelYears(yearsSel,accYearsSel)),
         sum ((timeModelSel,converter_techs,vintage,activity)
                     $converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity),
             converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
@@ -263,8 +275,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
 
 * == storage ==
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionsMapping(nodesModelSel,accNodesModelSel) 
-                AND accYearsMapping(yearsSel,accYearsSel)),
+            $(map_accModelRegions(nodesModelSel,accNodesModelSel) 
+                AND map_accModelYears(yearsSel,accYearsSel)),
         sum ((storage_techs,vintage)
                     $storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage),
             storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
@@ -288,8 +300,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
 * TODO decide if we need a separation of line / distance costs
 * TODO integrate line / distance sums
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionsMapping(nodesModelSel,accNodesModelSel) 
-                and accYearsMapping(yearsSel,accYearsSel)),
+            $(map_accModelRegions(nodesModelSel,accNodesModelSel) 
+                and map_accModelYears(yearsSel,accYearsSel)),
         sum ((linksModel,transport_techs,vintage)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
                         and linksModelToCalc(linksModel)
@@ -317,8 +329,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
     )
 
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionsMapping(nodesModelSel,accNodesModelSel) 
-                and accYearsMapping(yearsSel,accYearsSel)),
+            $(map_accModelRegions(nodesModelSel,accNodesModelSel) 
+                and map_accModelYears(yearsSel,accYearsSel)),
         sum ((linksModel,transport_techs,vintage,distanceType)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
                         and linksModelToCalc(linksModel)
@@ -354,8 +366,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
 
 * == sources / sinks ==
     + sum ((nodesModelSel,yearsSel)
-            $(accRegionsMapping(nodesModelSel,accNodesModelSel) 
-                AND accYearsMapping(yearsSel,accYearsSel)),
+            $(map_accModelRegions(nodesModelSel,accNodesModelSel) 
+                AND map_accModelYears(yearsSel,accYearsSel)),
         sum ((timeModelSel,sourcesink_techs,commodity)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
