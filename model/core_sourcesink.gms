@@ -82,6 +82,8 @@ sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_s
     $( nodesModelToCalc(nodesModel) and sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleProfile") <> 1)
     = sum(nodesData$aggregateNodesModel(nodesData,nodesModel), sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries));
 
+* TODO: warn if ts get dropped because of missing weighting factors
+
 * weighted average relative time series    
 sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
     $( nodesModelToCalc(nodesModel) 
