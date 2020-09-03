@@ -1,18 +1,18 @@
 
 * ==== global options ====
 
-$if  not set TIMEBLOCKS           $set TIMEBLOCKS       30
-$if  not set CHECKANNO            $set CHECKANNO         1
-$if  not set SPLITGDX             $set SPLITGDX          0
-$if  not set GDXNAME              $set GDXNAME           miso         
-$if  not set KEEPVENAMES          $set KEEPVENAMES       1
-$if  not set KEEPUELS             $set KEEPUELS          1
-$if  not set BLOCKDIR             $set BLOCKDIR          __blocks
+$if  not set timeblocks           $set timeblocks       30
+$if  not set checkanno            $set checkanno         1
+$if  not set splitgdx             $set splitgdx          0
+$if  not set gdxname              $set gdxname           miso         
+$if  not set keepvenames          $set keepvenames       1
+$if  not set keepuels             $set keepuels          1
+$if  not set blockdir             $set blockdir          __blocks
 
-$setglobal GDXSUFFIX
-$ife %KEEPVENAMES%==1 $setglobal GDXSUFFIX %GDXSUFFIX%_jacobian
-$ife %KEEPVENAMES%==0 $setglobal GDXSUFFIX %GDXSUFFIX%_noVEnames
-$ife %KEEPUELS%==0    $setglobal GDXSUFFIX %GDXSUFFIX%_noUELs
+$setglobal gdxsuffix
+$ife %keepvenames%==1 $setglobal gdxsuffix %gdxsuffix%_jacobian
+$ife %keepvenames%==0 $setglobal gdxsuffix %gdxsuffix%_noVEnames
+$ife %keepuels%==0    $setglobal gdxsuffix %gdxsuffix%_noUELs
 
 
 * ==== block mappings ====

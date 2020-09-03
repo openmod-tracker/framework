@@ -51,6 +51,7 @@ set yearsToCalc(years) /
 $include %DATADIR%/set_yearsSel.dat
 /;
 set yearsSel(years)
+alias (years,years_a);
 
 
 * ==== activities ====
@@ -71,10 +72,10 @@ $include %DATADIR%/set_linksData.dat
 /;
 alias (linksData, linksData_a)
 
-$eval maxlinks CARD(linksData)
+$eval maxlinks card(linksData)
 set linksModel / link1*link%maxlinks% /;
 
-$eval maxcycle CARD(linksModel)
+$eval maxcycle card(linksModel)
 set cycles / c1*c%maxcycle% /;
 
 
