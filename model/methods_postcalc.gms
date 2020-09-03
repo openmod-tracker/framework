@@ -1,4 +1,8 @@
 
+* ==== global options ====
+
+$if not set resultfile $set resultfile        results_miso
+
 * ==== results postcalc ====
 
 * converter capacity information
@@ -272,4 +276,4 @@ indicator_accounting(accNodesModelSel,accYearsSel,indicator)
     
     
     
-execute_unload "results_miso.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting;
+execute_unload "%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting;

@@ -9,7 +9,6 @@ $if not set accuracy   $set accuracy          1e-8
 $if not set pathopt    $set pathopt           foresight
 $if not set postcalc   $set postcalc          0
 
-
 * ==== setup optimization ====
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
    option limrow=100000, limcol=100000;
