@@ -4,7 +4,7 @@
 * converter capacity information
 set capType / "build", "decom", "total" /;
 
-parameter converter_ratedInput(converter_techs,vintage,commodity);
+parameter converter_ratedInput(techs,vintage,commodity);
 converter_ratedInput(converter_techs,vintage,commodity)
     $(converter_techParam(converter_techs,vintage,"lifeTime") > 0)
     = smin(activity$converter_usedAct(converter_techs,vintage,activity), 
@@ -13,7 +13,7 @@ converter_ratedInput(converter_techs,vintage,commodity)
     $(converter_ratedInput(converter_techs,vintage,commodity) > 0)
     = 0;
 
-parameter converter_ratedOutput(converter_techs,vintage,commodity);
+parameter converter_ratedOutput(techs,vintage,commodity);
 converter_ratedOutput(converter_techs,vintage,commodity)
     $(converter_techParam(converter_techs,vintage,"lifeTime") > 0)
     = smax(activity$converter_usedAct(converter_techs,vintage,activity), 
@@ -22,7 +22,7 @@ converter_ratedOutput(converter_techs,vintage,commodity)
     $(converter_ratedOutput(converter_techs,vintage,commodity) < 0)
     = 0;
 
-parameter converter_caps(nodesModel,years,converter_techs,commodity,capType);
+parameter converter_caps(nodesModel,years,techs,commodity,capType);
 converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,commodity,"build")
     = sum(vintage
             $(converter_ratedOutput(converter_techs,vintage,commodity) > 0),
@@ -42,7 +42,9 @@ converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,commodity,"total")
         * converter_ratedOutput(converter_techs,vintage,commodity));
 
 
+
 * Write timeseries information
+
 Parameter commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity);
 commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
     $balance_usedBalance(nodesModelToCalc,yearsToCalc,commodity)
@@ -90,6 +92,39 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
             $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity),
         sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity))
     ;
+
+
+
+* annual commodity sums
+
+set balance_type / "netto", "brutto", "positive", "negative", "flh" /
+
+Parameter commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,balance_type);
+
+commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"netto")
+    = sum(timeModelToCalc,
+        commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity));
+        
+commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"positive")
+    = sum(timeModelToCalc
+            $(commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity) > 0),
+        commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity));
+        
+commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"negative")
+    = sum(timeModelToCalc
+            $(commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity) < 0),
+        commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity));
+        
+commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"brutto")
+    = commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"positive")
+        - commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"negative");
+
+commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"flh")
+    $(commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"brutto") > 0
+        and converter_caps(nodesModelToCalc,yearsToCalc,techs,commodity,"total") > 0 )
+    = commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"brutto")
+        / converter_caps(nodesModelToCalc,yearsToCalc,techs,commodity,"total");
+
 
 
 * Write accounting information
@@ -234,4 +269,7 @@ indicator_accounting(accNodesModelSel,accYearsSel,indicator)
             * accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perPeak") )
     );
     
-execute_unload "results_miso.gdx" converter_caps, commodity_balance, indicator_accounting;
+    
+    
+    
+execute_unload "results_miso.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting;
