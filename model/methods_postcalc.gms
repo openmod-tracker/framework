@@ -273,7 +273,11 @@ indicator_accounting(accNodesModelSel,accYearsSel,indicator)
             * accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perPeak") )
     );
     
-    
+
+* round parameters to reduce size of gdx
+commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
+    $balance_usedBalance(nodesModelToCalc,yearsToCalc,commodity)
+    = round(commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity), 3);
     
     
 execute_unload "%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting;
