@@ -97,6 +97,16 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
         sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity))
     ;
 
+Parameter marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity);
+marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    $( ( Eq_sourcesink_useLowerProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+        + Eq_sourcesink_useUpperProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+        + Eq_sourcesink_useFixedProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) ) <> Eps )
+    =
+    ( Eq_sourcesink_useLowerProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+     + Eq_sourcesink_useUpperProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+     + Eq_sourcesink_useFixedProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) )
+    ;
 
 
 * annual commodity sums
@@ -130,6 +140,16 @@ commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"flh")
         / converter_caps(nodesModelToCalc,yearsToCalc,techs,commodity,"total");
 
 
+Parameter marginals_sourcesink_sum(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity);
+marginals_sourcesink_sum(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    $( ( Eq_sourcesink_useLowerSum.m(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+        + Eq_sourcesink_useUpperSum.m(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+        + Eq_sourcesink_useFixedSum.m(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) ) <> Eps )
+    =
+    ( Eq_sourcesink_useLowerSum.m(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    + Eq_sourcesink_useUpperSum.m(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    + Eq_sourcesink_useFixedSum.m(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) )
+    ;
 
 * Write accounting information
 parameter indicator_accounting(accNodesModel,accYears,indicator);
@@ -274,10 +294,13 @@ indicator_accounting(accNodesModelSel,accYearsSel,indicator)
     );
     
 
-* round parameters to reduce size of gdx
+* round time series to reduce size of gdx
 commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
     $balance_usedBalance(nodesModelToCalc,yearsToCalc,commodity)
     = round(commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity), 3);
     
+marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
     
-execute_unload "%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting;
+execute_unload "%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, marginals_sourcesink_sum, marginals_sourcesink_profile;

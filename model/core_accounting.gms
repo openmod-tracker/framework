@@ -227,7 +227,7 @@ accounting_indicator.l(accNodesModel,accYears,indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     = 0;
     
-Execute_unload "debug_indicators.gdx" map_accAccRegions, map_accAccYears, accounting_indicator, accounting_perIndicator, activeIndicators;
+* Execute_unload "debug_indicators.gdx" map_accAccRegions, map_accAccYears, accounting_indicator, accounting_perIndicator, activeIndicators;
 
 
 * ==== declaration of equations ====
