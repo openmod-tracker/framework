@@ -24,16 +24,19 @@ set accYears
 alias(accYears,accYears_a);
 
 set map_accModelRegions(nodesModel,accNodesModel);
+set map_accAccRegions(accNodesModel,accNodesModel);
 set map_accModelYears(years,accYears);
 set map_accAccYears(accYears,accYears);
 
 * TODO: load mapping from data for additional accounting regions
-map_accModelRegions(nodesModelToCalc,accNodesModel)$(SAMEAS(nodesModelToCalc,accNodesModel)) = yes;
+map_accModelRegions(nodesModelToCalc,accNodesModel)$(sameas(nodesModelToCalc,accNodesModel)) = yes;
 map_accModelRegions(nodesModel,"global") = yes;
+map_accAccRegions(accNodesModel,accNodesModel_a)$(sameas(accNodesModel,accNodesModel_a)) = yes;
+map_accAccRegions(accNodesModel,"global") = yes;
 
-map_accModelYears(yearsToCalc,accYears)$(SAMEAS(yearsToCalc,accYears)) = yes;
+map_accModelYears(yearsToCalc,accYears)$(sameas(yearsToCalc,accYears)) = yes;
 map_accModelYears(yearsToCalc,"horizon") = yes;
-map_accAccYears(accYears,accYears_a)$(SAMEAS(accYears,accYears_a)) = yes;
+map_accAccYears(accYears,accYears_a)$(sameas(accYears,accYears_a)) = yes;
 map_accAccYears(accYears,"horizon") = yes;
 
 set accNodesModelSel(accNodesModel);
@@ -193,16 +196,16 @@ while ( numIndicators_pre < numIndicators_post,
     numIndicators_pre = sum(activeIndicators(accNodesModel,accYears,indicator), 1);
     
     activeIndicators(accNodesModel,accYears,indicator)
-        $(sum((indicator_a, accYears_a)
-                $(activeIndicators(accNodesModel,accYears_a,indicator_a)
-                    AND accounting_perIndicator(indicator_a,indicator,accYears_a,"perIndicator") <> 0), 1))
+        $(sum((accNodesModel_a,accYears_a,indicator_a)
+                $( accounting_perIndicator(indicator_a,indicator,accYears_a,"perIndicator") <> 0
+                    and map_accAccRegions(accNodesModel_a,accNodesModel) 
+                    and map_accAccYears(accYears_a,accYears)), 1))
         = yes;
-    
+        
     numIndicators_post = sum(activeIndicators(accNodesModel,accYears,indicator), 1);
     display numIndicators_pre, numIndicators_post;
 );
 
-execute_unload "debug_indicator.gdx" activeIndicators;
 
 * Check if the objective value and optimization sense is set correctly
 scalar opti_values, opti_sense;
@@ -223,6 +226,8 @@ $include %modeldir%/core_accounting_annuities.gms
 accounting_indicator.l(accNodesModel,accYears,indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     = 0;
+    
+Execute_unload "debug_indicators.gdx" map_accAccRegions, map_accAccYears, accounting_indicator, accounting_perIndicator, activeIndicators;
 
 
 * ==== declaration of equations ====
