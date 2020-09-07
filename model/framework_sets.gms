@@ -51,8 +51,8 @@ set yearsToCalc(years) /
 $include %DATADIR%/set_yearsSel.dat
 /;
 set yearsSel(years)
+set yearsToFix(years);
 alias (years,years_a);
-
 
 * ==== activities ====
 set activity /

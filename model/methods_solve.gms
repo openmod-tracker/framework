@@ -78,7 +78,6 @@ $endif.solver
 $eval numYearsToCalc card(yearsToCalc)
 set optiframe / of1 * of%numYearsToCalc% /;
 set optiframeToCalc(optiframe);
-set yearsToFix(years);
 
 $iftheni.pathopt %pathopt%==foresight
 set map_optiframe(optiframe,years) / of1 . #yearsToCalc /;
@@ -98,9 +97,11 @@ loop ( optiframeToCalc,
     yearsSel(years) = no;
     yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
     yearsToFix(years)$(yearsToCalc(years) and years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+    accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
     
+    display accYearsToFix;
     
 * Fix decision for years previously optimized in case of myopic or foresight 
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
@@ -115,8 +116,10 @@ loop ( optiframeToCalc,
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
     transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
         = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-        
-        
+    
+    accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
+        = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
+    
 * Optimize and log values
     if (opti_sense < 0,
     solve miso minimizing accounting_objective using mip;

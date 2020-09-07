@@ -38,6 +38,7 @@ map_accAccYears(accYears,"horizon") = yes;
 
 set accNodesModelSel(accNodesModel);
 set accYearsSel(accYears);
+set accYearsToFix(accYears);
 option accNodesModelSel < map_accModelRegions;
 option accYearsSel < map_accModelYears;
 
@@ -217,6 +218,13 @@ abort$(opti_sense <> -1 AND opti_sense <> 1)
 $include %modeldir%/core_accounting_annuities.gms
 
 
+* ==== definition of variables ====
+
+accounting_indicator.l(accNodesModel,accYears,indicator)
+    $activeIndicators(accNodesModel,accYears,indicator)
+    = 0;
+
+
 * ==== declaration of equations ====
 
 equations
@@ -235,14 +243,15 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
 * ==== definition of equations ====
 
 Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
-    $activeIndicators(accNodesModelSel,accYearsSel,indicator)
+    $(activeIndicators(accNodesModelSel,accYearsSel,indicator)
+        and not accYearsToFix(accYearsSel))
     ..
     accounting_indicator(accNodesModelSel,accYearsSel,indicator)
     =e=
 
 * == indicators ==
     sum ((accYears_a,indicator_a)
-            $(map_accAccYears(accYears_a,accYearsSel)),
+            $map_accAccYears(accYears_a,accYearsSel),
         accounting_indicator(accNodesModelSel,accYears_a,indicator_a)
         * accounting_perIndicator(indicator,indicator_a,accYears_a,"perIndicator"))
 
