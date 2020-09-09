@@ -1,4 +1,3 @@
-
 * ==== global options ====
 
 $if not set solver     $set solver            cplex
@@ -67,7 +66,7 @@ put "CplexMPS miso.mps" /;
 putclose;
 
 $else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, Convert"
+$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert"
 
 $endif.solver
 
