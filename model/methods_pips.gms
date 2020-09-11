@@ -202,6 +202,14 @@ put opt;
 put "jacobian %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx" /;
 putclose;
 
+* Always calculate all yearsToCalc
+yearsSel(years) = no;
+yearsSel(years)$yearsToCalc(years) = yes;
+yearsToFix(years)$(yearsToCalc(years) and years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
+timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
+nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
+
 if (opti_sense<0,
 solve miso minimizing accounting_objective using MIP;
 else
