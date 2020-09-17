@@ -233,7 +233,7 @@ $endif.checkanno
 
 $ifthene.splitgdx %SPLITGDX%==1 
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
-put_utility 'shell' / ' gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
+put_utility 'shell' / 'gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
 * execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
 * execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
 $endif.splitgdx
