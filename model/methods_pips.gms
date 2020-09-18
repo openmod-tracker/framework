@@ -199,9 +199,8 @@ $setenv GDXCOMPRESS 1
 option MIP = ConvertD;
 miso.optfile = 1;
 
-execute "mkdir -p %BLOCKDIR%"
-
 $onVerbatim
+execute "mkdir -p %BLOCKDIR%"
 file opt / "%gams.optdir%convertd.opt" /;
 put opt;
 put "jacobian %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx" /;
@@ -222,8 +221,6 @@ else
 solve miso maximizing accounting_objective using MIP;
 );
 
-execute "rm %gams.optdir%convertd.opt"
-
 * ==== write check and split jacobian ====
 
 $ifthene.checkanno %CHECKANNO%==1 
@@ -236,7 +233,9 @@ $endif.checkanno
 
 $ifthene.splitgdx %SPLITGDX%==1 
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
+$onVerbatim
 put_utility 'shell' / 'gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
 * execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
 * execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
+$offVerbatim
 $endif.splitgdx
