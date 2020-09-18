@@ -200,12 +200,10 @@ miso.optfile = 1;
 
 execute "mkdir -p %BLOCKDIR%"
 
-$onVerbatim
 file opt / "%gams.optdir%convertd.opt" /;
 put opt;
 put "jacobian %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx" /;
 putclose;
-$offVerbatim
 
 * Always calculate all yearsToCalc
 yearsSel(years) = no;
