@@ -1,6 +1,7 @@
 
 * ==== global options ====
 
+$onVerbatim
 $if  not set timeblocks           $set timeblocks       30
 $if  not set checkanno            $set checkanno         1
 $if  not set splitgdx             $set splitgdx          0
@@ -16,7 +17,7 @@ $ife %keepuels%==0    $setglobal gdxsuffix %gdxsuffix%_noUELs
 
 $setEnv GDXCONVERT v7
 $setEnv GDXCOMPRESS 1
-
+$offVerbatim
 
 * ==== block mappings ====
 
@@ -200,10 +201,12 @@ miso.optfile = 1;
 
 execute "mkdir -p %BLOCKDIR%"
 
+$onVerbatim
 file opt / "%gams.optdir%convertd.opt" /;
 put opt;
 put "jacobian %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx" /;
 putclose;
+$offVerbatim
 
 * Always calculate all yearsToCalc
 yearsSel(years) = no;
