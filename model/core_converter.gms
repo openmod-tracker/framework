@@ -140,6 +140,16 @@ converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipUnits") = 1 )
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
     
+$ifthene.boundvars %boundvars%=1
+converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit");
+converter_unitsTotal.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit");
+converter_activity.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+    = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
+        * converter_techParam(converter_techs,vintage,"activityUpperLimit");
+$endif.boundvars
+
 
 * ==== declaration of equations ====
     
