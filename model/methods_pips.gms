@@ -198,6 +198,7 @@ $setenv GDXCOMPRESS 1
 
 option MIP = ConvertD;
 miso.optfile = 1;
+miso.holdFixed = 1;
 
 $onVerbatim
 $ifi "%system.fileSys%"=="MNST" execute "mkdir %BLOCKDIR%"
@@ -215,6 +216,23 @@ yearsToFix(years)$(yearsToCalc(years) and years.val < smin(years_a$yearsSel(year
 accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
+
+* Fix variables before yearsToCalc
+converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+    = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+    = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+
+accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
+    = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 if (opti_sense<0,
 solve miso minimizing accounting_objective using MIP;
