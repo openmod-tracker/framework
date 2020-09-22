@@ -19,7 +19,7 @@ set accounting_accYears / horizon /;
 set accYears 
 /
   #accounting_accYears
-  #yearsToCalc
+  #years
 /;
 alias(accYears,accYears_a);
 
