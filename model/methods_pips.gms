@@ -200,7 +200,8 @@ option MIP = ConvertD;
 miso.optfile = 1;
 
 $onVerbatim
-execute "mkdir -p %BLOCKDIR%"
+$ifi "%system.fileSys%"=="MNST" execute "mkdir %BLOCKDIR%"
+$ifi "%system.fileSys%"=="UNIX" execute "mkdir -p %BLOCKDIR%"
 file opt / "%gams.optdir%convertd.opt" /;
 put opt;
 put "jacobian %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx" /;
