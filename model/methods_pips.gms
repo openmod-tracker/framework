@@ -201,7 +201,7 @@ miso.optfile = 1;
 miso.holdFixed = 1;
 
 $onVerbatim
-$ifi "%system.fileSys%"=="MNST" execute "mkdir %BLOCKDIR%"
+$ifi "%system.fileSys%"=="MSNT" execute "mkdir %BLOCKDIR%"
 $ifi "%system.fileSys%"=="UNIX" execute "mkdir -p %BLOCKDIR%"
 file opt / "%gams.optdir%convertd.opt" /;
 put opt;
