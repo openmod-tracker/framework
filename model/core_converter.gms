@@ -142,10 +142,16 @@ converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)
     
 $ifthene.boundvars %boundvars%=1
 converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $( converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") >= 0
+        and converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < inf)
     = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit");
 converter_unitsTotal.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $( converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") >= 0
+        and converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < inf)
     = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit");
 converter_activity.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+    $( converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") >= 0
+        and converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < inf)
     = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
         * converter_techParam(converter_techs,vintage,"activityUpperLimit");
 $endif.boundvars
