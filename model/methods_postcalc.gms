@@ -151,12 +151,11 @@ marginals_sourcesink_sum(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity
     + Eq_sourcesink_useFixedSum.m(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) )
     ;
 
-* Write accounting information
+
+* Write accounting information (also non-active indicators)
 parameter indicator_accounting(accNodesModel,accYears,indicator);
 indicator_accounting(accNodesModelSel,accYearsSel,indicator)
-    $activeIndicators(accNodesModelSel,accYearsSel,indicator)
     =
-
 * == indicators ==
     sum ((accYears_a,indicator_a)
             $(map_accAccYears(accYears_a,accYearsSel)),
@@ -292,9 +291,23 @@ indicator_accounting(accNodesModelSel,accYearsSel,indicator)
             sourcesink_rescaleFactor.l(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
             * accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perPeak") )
     );
-    
 
-* round time series to reduce size of gdx
+
+* ==== get marginals from indicator bounds ====
+
+Parameter marginals_indicator_bounds(accNodesModel,accYears,indicator);
+marginals_indicator_bounds(accNodesModelSel,accYearsSel,indicator)
+    $( ( Eq_accounting_useLowerBound.m(accNodesModelSel,accYearsSel,indicator)
+        + Eq_accounting_useUpperBound.m(accNodesModelSel,accYearsSel,indicator)
+        + Eq_accounting_useFixedBound.m(accNodesModelSel,accYearsSel,indicator) ) <> Eps )
+    =
+    ( Eq_accounting_useLowerBound.m(accNodesModelSel,accYearsSel,indicator)
+    + Eq_accounting_useUpperBound.m(accNodesModelSel,accYearsSel,indicator)
+    + Eq_accounting_useFixedBound.m(accNodesModelSel,accYearsSel,indicator) )
+    ;
+
+
+* ==== round time series to reduce size of gdx ====
 commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
     $balance_usedBalance(nodesModelToCalc,yearsToCalc,commodity)
     = round(commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity), 3);
@@ -303,4 +316,4 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
     
-execute_unload "%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, marginals_sourcesink_sum, marginals_sourcesink_profile;
+execute_unload "%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, marginals_sourcesink_sum, marginals_sourcesink_profile, marginals_indicator_bounds;
