@@ -91,8 +91,6 @@ accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
                     and map_accModelYears(yearsToCalc,accYears)), 1 ) > 0
     ) = yes;
 
-Execute_unload "debug_indTime" accouting_indicatorsFromTime;
-
 set timeModelLinked_helper(blocks,timeModel);
 set timeModelLinked(timeModel);
 timeModelLinked_helper(blocks,timeModelToCalc)
