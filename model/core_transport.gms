@@ -351,6 +351,28 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
             and transport_techParam(transport_techs,vintage,"mipLines"))
     = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
     
+
+$ifthene.boundvars %boundvars%=1
+transport_linesBuild.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+    $( transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
+    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit");
+transport_linesTotal.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+    $( transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
+    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit");
+transport_flowAlong.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
+    $( transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
+    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
+        * transport_techParam(transport_techs,vintage,"flowUpperLimit");
+transport_flowAgainst.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
+    $( transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
+    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
+        * transport_techParam(transport_techs,vintage,"flowUpperLimit");
+$endif.boundvars
+
 * Fix all flow against if only flowUnidirectional is allowed 
 * TODO: check if links was flipped during calculation of incidence matrix
 transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
