@@ -1,8 +1,10 @@
 
 * ==== global settings ====
-$if not set datadir         $set datadir           data
-$if not set modeldir        $set modeldir          model
-$if not set boundvars       $setglobal boundvars   1
+$if not set datadir         $set datadir               data
+$if not set modeldir        $set modeldir              model
+
+$if not set upperBound      $setglobal upperBound      inf
+$if not set upperIndicator  $setglobal upperIndicator  inf
 
 $setglobal datadir %gams.workdir%/%datadir%
 $setglobal modeldir %gams.workdir%/%modeldir%

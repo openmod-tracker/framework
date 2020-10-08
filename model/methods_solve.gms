@@ -95,7 +95,7 @@ option optiframeToCalc < map_optiframe;
 loop ( optiframeToCalc,
     yearsSel(years) = no;
     yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
-    yearsToFix(years)$(yearsToCalc(years) and years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+    yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
@@ -119,7 +119,7 @@ loop ( optiframeToCalc,
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
-    miso.holdFixed = 1;
+* miso.holdFixed = 1;
     
 * Optimize and log values
     if (opti_sense < 0,

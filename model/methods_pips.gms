@@ -2,7 +2,7 @@
 * ==== global options ====
 
 $onVerbatim
-$if  not set timeblocks           $set timeblocks       30
+$if  not set timeblocks           $set timeblocks     2190
 $if  not set checkanno            $set checkanno         1
 $if  not set splitgdx             $set splitgdx          0
 $if  not set gdxname              $set gdxname           miso         
@@ -218,7 +218,7 @@ $offVerbatim
 * Always calculate all yearsToCalc
 yearsSel(years) = no;
 yearsSel(years)$yearsToCalc(years) = yes;
-yearsToFix(years)$(yearsToCalc(years) and years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
 accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
@@ -239,6 +239,8 @@ transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
 
 accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
     = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
+
+* miso.holdFixed = 1;
 
 if (opti_sense<0,
 solve miso minimizing accounting_objective using MIP;

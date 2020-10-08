@@ -133,7 +133,7 @@ storage_unitsTotal.up(nodesModel,years,storage_techs,vintage)
             and storage_techParam(storage_techs,vintage,"mipUnits"))
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
 
-$ifthene.boundvars %boundvars%=1
+
 storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
     $( storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") >= 0
         and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") < inf)
@@ -148,7 +148,7 @@ storage_level.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vint
     = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit")
         * storage_techParam(storage_techs,vintage,"levelUpperLimit")
         * storage_sizeParam(storage_techs,vintage,commodity,"size");
-$endif.boundvars
+
 
 
 * ==== declaration of equations ====
