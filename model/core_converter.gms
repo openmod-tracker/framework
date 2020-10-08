@@ -143,6 +143,7 @@ converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 
 
+* Ideally we set the upper bound on unitsUpperLimit and inherit it from there
 $ifthene.upperBound %upperBound%<inf
 $log Core_converter: Upper bound of %upperBound% active!
 converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)

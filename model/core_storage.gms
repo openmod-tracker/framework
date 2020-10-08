@@ -134,6 +134,22 @@ storage_unitsTotal.up(nodesModel,years,storage_techs,vintage)
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
 
 
+* Ideally we set the upper bound on unitsUpperLimit and inherit it from there
+$ifthene.upperBound %upperBound%<inf
+$log Core_storage: Upper bound of %upperBound% active!
+storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+    = %upperBound%;
+storage_unitsDecom.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+    = %upperBound%;
+storage_unitsTotal.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+    = %upperBound%;
+storage_level.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    = %upperBound%
+        * storage_techParam(storage_techs,vintage,"levelUpperLimit")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size");
+$endif.upperBound
+
+
 storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
     $( storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") >= 0
         and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") < inf)

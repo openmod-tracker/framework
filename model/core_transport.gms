@@ -352,6 +352,24 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
     = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
 
 
+* Ideally we set the upper bound on unitsUpperLimit and inherit it from there
+$ifthene.upperBound %upperBound%<inf
+$log Core_transport: Upper bound of %upperBound% active!
+transport_linesBuild.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+    = %upperBound%;
+transport_linesDecom.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+    = %upperBound%;
+transport_linesTotal.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+    = %upperBound%;
+transport_flowAlong.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
+    = %upperBound%
+        * transport_techParam(transport_techs,vintage,"flowUpperLimit");
+transport_flowAgainst.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
+    = %upperBound%
+        * transport_techParam(transport_techs,vintage,"flowUpperLimit");
+$endif.upperBound
+
+
 transport_linesBuild.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
     $( transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
         and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
