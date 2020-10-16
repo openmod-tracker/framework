@@ -28,15 +28,16 @@ table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesi
 $include %DATADIR%/sourcesink_config.dat
 ;
 
-set check_aggrRelAbs(nodesModel,years,sourcesink_techs,commodity);
-check_aggrRelAbs(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-    $(smin(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-                    sourcesink_configIn(nodesData,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile"))
-        <> smax(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-                    sourcesink_configIn(nodesData,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile")) )
-    = yes;
-
-abort$(sum(check_aggrRelAbs(nodesModel,years,sourcesink_techs,commodity), 1) > 0) "Core sourcesink: Aggregating relative and absolute profiles is not supported"
+* set check_aggrRelAbs(nodesModel,years,sourcesink_techs,commodity);
+* check_aggrRelAbs(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+*     $(smin(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+*                     sourcesink_configIn(nodesData,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile"))
+*         <> smax(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+*                     sourcesink_configIn(nodesData,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile")) )
+*     = yes;
+* 
+* display check_aggrRelAbs
+* abort$(sum(check_aggrRelAbs(nodesModel,years,sourcesink_techs,commodity), 1) > 0) "Core sourcesink: Aggregating relative and absolute profiles is not supported"
 
 parameter sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config);
 $batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config) sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config) smax
