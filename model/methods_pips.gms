@@ -9,6 +9,8 @@ $if  not set gdxname              $set gdxname           miso
 $if  not set keepvenames          $set keepvenames       1
 $if  not set keepuels             $set keepuels          1
 $if  not set blockdir             $set blockdir          __blocks
+$if  not set writelp              $set writelp           0
+$if  not set writemps             $set writemps          0
 
 $setglobal gdxsuffix
 $ife %keepvenames%==1 $setglobal gdxsuffix %gdxsuffix%_jacobian
