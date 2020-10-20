@@ -212,6 +212,8 @@ $ifi "%system.fileSys%"=="UNIX" execute "mkdir -p %BLOCKDIR%"
 file opt / "%gams.optdir%convertd.opt" /;
 put opt;
 put "jacobian %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx" /;
+$ife %WRITELP%==1 put "cplexLP %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.lp" /;
+$ife %WRITEMPS%==1 put "cplexMPS %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.mps" /;
 putclose;
 $offVerbatim
 
