@@ -21,6 +21,7 @@ alias (nodesModel,nodesModel_a)
 set nodesModelToCalc(nodesModel) / 
 $include %DATADIR%/set_nodesModelSel.dat
 /;
+alias (nodesModelToCalc,nodesModelToCalc_a)
 
 set nodesModelSel(nodesModel)
 alias (nodesModelSel,nodesModelSel_a)
