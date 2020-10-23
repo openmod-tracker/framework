@@ -98,17 +98,6 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
     ;
 
 
-Parameter marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity);
-marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-    $( ( Eq_sourcesink_useLowerProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        + Eq_sourcesink_useUpperProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        + Eq_sourcesink_useFixedProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) ) <> Eps )
-    =
-    ( Eq_sourcesink_useLowerProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-     + Eq_sourcesink_useUpperProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-     + Eq_sourcesink_useFixedProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) )
-    ;
-
 
 * annual commodity sums
 
@@ -153,52 +142,70 @@ marginals_sourcesink_sum(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity
     ;
 
 
-* Write network information
-parameter transport_n2n_flows(timeModel,nodesModel,nodesModel_a,years,transport_techs,commodity);
-transport_n2n_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity)
-    = sum((linksModel,vintage)
-            $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
-                AND linksModelToCalc(linksModel)
-                AND (( transport_incidenceModel(nodesModelToCalc,linksModel) > 0 
-                        and transport_incidenceModel(nodesModelToCalc_a,linksModel) < 0 )
-                    OR ( transport_incidenceModel(nodesModelToCalc,linksModel) < 0
-                        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0 ))
-                ),
-        (   transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
-                $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0)
-          + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) 
-                $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0) )
-        * transport_sizeParam(transport_techs,vintage,commodity,"size")
-        * ( 1 - transport_sizeParam(transport_techs,vintage,commodity,"fixedLoss")
-              - sum(distanceType,
-                    transport_lossParam(transport_techs,vintage,distanceType,"specLoss")
-                    * transport_distanceParam(linksModel,distanceType,"distance"))) );
+* ==== transport link information ====
 
-parameter transport_n2n_flows_annual(nodesModel,nodesModel_a,years,transport_techs,commodity,balance_type);
-transport_n2n_flows_annual(nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity,"netto")
+parameter transport_line_caps(nodesModel,nodesModel_a,linksModel,years,transport_techs,commodity,capType);
+transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"build")
+    $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0
+        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
+    = sum(vintage,
+        transport_linesBuild.l(linksModel,yearsToCalc,transport_techs,vintage)
+        * transport_sizeParam(transport_techs,vintage,commodity,"size"));
+
+transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"decom")
+    $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0
+        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
+    = sum(vintage,
+        transport_linesDecom.l(linksModel,yearsToCalc,transport_techs,vintage)
+        * transport_sizeParam(transport_techs,vintage,commodity,"size"));
+
+transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"total")
+    $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0
+        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
+    = sum(vintage,
+        transport_linesTotal.l(linksModel,yearsToCalc,transport_techs,vintage)
+        * transport_sizeParam(transport_techs,vintage,commodity,"size"));
+        
+
+parameter transport_line_flows(timeModel,nodesModel,nodesModel_a,linksModel,years,transport_techs,commodity);
+transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
+    $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0
+        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
+    = sum(vintage,
+        ( transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
+            - transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) )
+        * transport_sizeParam(transport_techs,vintage,commodity,"size"));
+
+
+parameter transport_line_flows_annual(nodesModel,nodesModel_a,linksModel,years,transport_techs,commodity,balance_type);
+transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"netto")
     = sum(timeModelToCalc,
-        transport_n2n_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity));
+        transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity));
 
-transport_n2n_flows_annual(nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity,"positive")
+transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"positive")
     = sum(timeModelToCalc
-            $(transport_n2n_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity) > 0),
-        transport_n2n_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity));
+            $(transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity) > 0),
+        transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity));
 
-transport_n2n_flows_annual(nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity,"negative")
+transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"negative")
     = sum(timeModelToCalc
-            $(transport_n2n_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity) > 0),
-        transport_n2n_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity));
+            $(transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity) < 0),
+        transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity));
 
-transport_n2n_flows_annual(nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity,"brutto")
-    = transport_n2n_flows_annual(nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity,"positive")
-        - transport_n2n_flows_annual(nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity,"negative");
+transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"brutto")
+    = transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"positive")
+        - transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"negative");
 
-transport_n2n_flows_annual(nodesModelToCalc,nodesModelToCalc_a,yearsToCalc,transport_techs,commodity,"flh")
-    = 0;
+transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"flh")
+    $(transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"brutto") > 0
+        and transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"total") > 0)
+    = transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"brutto")
+        / transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"total")
 
 
-* Write accounting information (also non-active indicators)
-parameter indicator_accounting(accNodesModel,accYears,indicator);
+
+* ==== accounting information (active/non-active indicators) ====
+Parameter indicator_accounting(accNodesModel,accYears,indicator);
 indicator_accounting(accNodesModelSel,accYearsSel,indicator)
     =
 * == indicators ==
@@ -254,7 +261,6 @@ indicator_accounting(accNodesModelSel,accYearsSel,indicator)
             storage_unitsTotal.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
             * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitTotal") )
     )
-
 
 * == transport ==
     + sum ((nodesModelToCalc,yearsToCalc)
@@ -321,7 +327,6 @@ indicator_accounting(accNodesModelSel,accYearsSel,indicator)
             * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal") )
     )
 
-
 * == sources / sinks ==
     + sum ((nodesModelToCalc,yearsToCalc)
             $(map_accModelRegions(nodesModelToCalc,accNodesModelSel) 
@@ -338,7 +343,18 @@ indicator_accounting(accNodesModelSel,accYearsSel,indicator)
     );
 
 
-* ==== get marginals from indicator bounds ====
+* ==== get marginals ====
+
+Parameter marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity);
+marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    $( ( Eq_sourcesink_useLowerProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+        + Eq_sourcesink_useUpperProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+        + Eq_sourcesink_useFixedProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) ) <> Eps )
+    =
+    ( Eq_sourcesink_useLowerProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+     + Eq_sourcesink_useUpperProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+     + Eq_sourcesink_useFixedProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) )
+    ;
 
 Parameter marginals_indicator_bounds(accNodesModel,accYears,indicator);
 marginals_indicator_bounds(accNodesModelSel,accYearsSel,indicator)
@@ -357,8 +373,11 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
     $balance_usedBalance(nodesModelToCalc,yearsToCalc,commodity)
     = round(commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity), 3);
     
+transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
+    = round(transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 3);
+    
 marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
     
-execute_unload "%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, transport_n2n_flows, transport_n2n_flows_annual, marginals_sourcesink_sum, marginals_sourcesink_profile, marginals_indicator_bounds;
+execute_unload "%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, transport_line_caps, transport_line_flows, transport_line_flows_annual, marginals_sourcesink_sum, marginals_sourcesink_profile, marginals_indicator_bounds;
