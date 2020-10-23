@@ -370,10 +370,11 @@ marginals_indicator_bounds(accNodesModelSel,accYearsSel,indicator)
 
 * ==== round time series to reduce size of gdx ====
 commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
-    $balance_usedBalance(nodesModelToCalc,yearsToCalc,commodity)
+    $commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
     = round(commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity), 3);
     
 transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
+    $transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
     = round(transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 3);
     
 marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
