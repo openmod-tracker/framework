@@ -200,7 +200,69 @@ transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,years
     $(transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"brutto") > 0
         and transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"total") > 0)
     = transport_line_flows_annual(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"brutto")
-        / transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"total")
+        / transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity,"total");
+
+
+
+* ==== storage information ====
+
+parameter storage_caps(nodesModel,years,storage_techs,commodity,capType);
+storage_caps(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"build")
+    $balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
+    = sum(vintage,
+        storage_unitsBuild.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+        * storage_sizeParam(storage_techs,vintage,commodity,"size"));
+
+storage_caps(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"decom")
+    $balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
+    = sum(vintage,
+        storage_unitsDecom.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+        * storage_sizeParam(storage_techs,vintage,commodity,"size"));
+
+storage_caps(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"total")
+    $balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
+    = sum(vintage,
+        storage_unitsTotal.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+        * storage_sizeParam(storage_techs,vintage,commodity,"size"));
+
+parameter storage_flows(timeModel,nodesModel,years,storage_techs,commodity);
+storage_flows(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,commodity)
+    $balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
+    = sum(vintage,
+        storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        - storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")) );
+
+parameter storage_level_out(timeModel,nodesModel,years,storage_techs,commodity);
+storage_level_out(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,commodity)
+    $balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
+    = sum(vintage,
+        storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity));
+
+parameter storage_flows_annual(nodesModel,years,storage_techs,commodity,balance_type);
+storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"netto")
+    = sum(timeModelToCalc,
+        storage_flows(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,commodity));
+
+storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"positive")
+    = sum(timeModelToCalc
+            $(storage_flows(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,commodity) > 0),
+        storage_flows(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,commodity));
+
+storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"negative")
+    = sum(timeModelToCalc
+            $(storage_flows(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,commodity) < 0),
+        storage_flows(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,commodity));
+
+storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"brutto")
+    = storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"positive")
+        + storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"negative");
+
+storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"flh")
+    $(storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"brutto") > 0
+        and storage_caps(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"total") > 0)
+    = storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"brutto")
+        / storage_caps(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"total");
 
 
 
@@ -366,7 +428,7 @@ indicator_accounting(accNodesModelSel,accYearsSel,indicator)
 
 * ==== get marginals ====
 
-Parameter marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity);
+parameter marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity);
 marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( ( Eq_sourcesink_useLowerProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         + Eq_sourcesink_useUpperProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
@@ -377,7 +439,7 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
      + Eq_sourcesink_useFixedProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) )
     ;
 
-Parameter marginals_indicator_bounds(accNodesModel,accYears,indicator);
+parameter marginals_indicator_bounds(accNodesModel,accYears,indicator);
 marginals_indicator_bounds(accNodesModelSel,accYearsSel,indicator)
     $( ( Eq_accounting_useLowerBound.m(accNodesModelSel,accYearsSel,indicator)
         + Eq_accounting_useUpperBound.m(accNodesModelSel,accYearsSel,indicator)
@@ -402,4 +464,4 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
     
-execute_unload "%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, transport_line_caps, transport_line_flows, transport_line_flows_annual, marginals_sourcesink_sum, marginals_sourcesink_profile, marginals_indicator_bounds;
+execute_unload "%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_sum, marginals_sourcesink_profile, marginals_indicator_bounds;
