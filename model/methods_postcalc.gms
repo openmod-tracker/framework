@@ -64,9 +64,9 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
     + sum((storage_techs(techs),vintage)
             $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
                 AND storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage) ),
-        storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-        - storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")) )
+        storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge"))
+        - storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity) )
 
 * transport
     + sum((linksModel,transport_techs(techs),vintage)
@@ -229,9 +229,9 @@ parameter storage_flows(timeModel,nodesModel,years,storage_techs,commodity);
 storage_flows(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,commodity)
     $balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
     = sum(vintage,
-        storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-        - storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")) );
+        storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")) 
+        - storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity) );
 
 parameter storage_level_out(timeModel,nodesModel,years,storage_techs,commodity);
 storage_level_out(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,commodity)
