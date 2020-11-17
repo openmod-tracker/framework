@@ -1,17 +1,25 @@
 
 * ==== global options ====
 
-$if  not set TIMEBLOCKS           $set TIMEBLOCKS       30
-$if  not set KEEPVENAMES          $set KEEPVENAMES       1
-$if  not set KEEPUELS             $set KEEPUELS          1
-$if  not set CHECKANNO            $set CHECKANNO         1
-$if  not set SPLITGDX             $set SPLITGDX          0
+$onVerbatim
+$if  not set timeblocks           $set timeblocks     2190
+$if  not set checkanno            $set checkanno         1
+$if  not set splitgdx             $set splitgdx          0
+$if  not set gdxname              $set gdxname           miso         
+$if  not set keepvenames          $set keepvenames       1
+$if  not set keepuels             $set keepuels          1
+$if  not set blockdir             $set blockdir          __blocks
+$if  not set writelp              $set writelp           0
+$if  not set writemps             $set writemps          0
 
-$setglobal GDXSUFFIX
-$ife %KEEPVENAMES%==1 $setglobal GDXSUFFIX %GDXSUFFIX%_jacobian
-$ife %KEEPVENAMES%==0 $setglobal GDXSUFFIX %GDXSUFFIX%_noVEnames
-$ife %KEEPUELS%==0    $setglobal GDXSUFFIX %GDXSUFFIX%_noUELs
+$setglobal gdxsuffix
+$ife %keepvenames%==1 $setglobal gdxsuffix %gdxsuffix%_jacobian
+$ife %keepvenames%==0 $setglobal gdxsuffix %gdxsuffix%_noVEnames
+$ife %keepuels%==0    $setglobal gdxsuffix %gdxsuffix%_noUELs
 
+$setEnv GDXCONVERT v7
+$setEnv GDXCOMPRESS 1
+$offVerbatim
 
 * ==== block mappings ====
 
@@ -71,12 +79,18 @@ $onorder
 
 * ==== annotation helpers ====
 
-set accouting_indicatorsFromTime(indicator);
-accouting_indicatorsFromTime(indicator)
-    $( sum ((converter_techs,vintage,activity) 
-                $accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity"), 1 ) > 0
-      OR sum ((yearsToCalc,sourcesink_techs,commodity) 
-                $accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow"), 1 ) > 0
+set accouting_indicatorsFromTime(accNodesModel,accYears,indicator);
+accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
+    $( sum ((nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+                $(accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")
+                    and converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+                    and map_accModelRegions(nodesModelToCalc,accNodesModel)
+                    and map_accModelYears(yearsToCalc,accYears)), 1 ) > 0
+      OR sum ((nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
+                $(accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow")
+                    and sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+                    and map_accModelRegions(nodesModelToCalc,accNodesModel)
+                    and map_accModelYears(yearsToCalc,accYears)), 1 ) > 0
     ) = yes;
 
 set timeModelLinked_helper(blocks,timeModel);
@@ -171,9 +185,9 @@ Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodi
     = annot_blockLast;
 
 
-Eq_accounting_indicatorCalc.stage(accRegions,accYears,indicator)
-        $( activeIndicators(accRegions,accYears,indicator)
-            AND accouting_indicatorsFromTime(indicator) )
+Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
+        $( activeIndicators(accNodesModel,accYears,indicator)
+            AND accouting_indicatorsFromTime(accNodesModel,accYears,indicator) )
     = annot_blockLast;
 
 
@@ -182,42 +196,77 @@ yearsSel(years)$yearsToCalc(years) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
-if (sum(nodesModelSel, 1)>10 or sum(timeModelSel, 1)>50,
+if (sum(nodesModelSel, 1)>40 or sum(timeModelSel, 1)>50,
    option limrow=0, limcol=0, solprint=off;
 else
-   option limrow=100000, limcol=100000;
+   option limrow=100000, limcol=100000, solprint=on;
 );
 
 $setenv GDXCOMPRESS 1
 
-option LP = ConvertD;
+option MIP = ConvertD;
 miso.optfile = 1;
-$onecho > convertd.opt
-jacobian miso%GDXSUFFIX%.gdx
-$offecho
+miso.holdFixed = 1;
+
+$onVerbatim
+$ifi "%system.fileSys%"=="MSNT" execute "mkdir %BLOCKDIR%"
+$ifi "%system.fileSys%"=="UNIX" execute "mkdir -p %BLOCKDIR%"
+file opt / "%gams.optdir%convertd.opt" /;
+put opt;
+put "jacobian %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx" /;
+$ife %WRITELP%==1 put "cplexLP %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.lp" /;
+$ife %WRITEMPS%==1 put "cplexMPS %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.mps" /;
+putclose;
+$offVerbatim
+
+* Always calculate all yearsToCalc
+yearsSel(years) = no;
+yearsSel(years)$yearsToCalc(years) = yes;
+yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
+timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
+nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
+
+* Fix variables before yearsToCalc
+converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+    = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+    = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+
+accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
+    = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
+
+* miso.holdFixed = 1;
 
 if (opti_sense<0,
-solve Miso minimizing accounting_objective using LP;
+solve miso minimizing accounting_objective using MIP;
 else
-solve Miso maximizing accounting_objective using LP;
+solve miso maximizing accounting_objective using MIP;
 );
-
 
 * ==== write check and split jacobian ====
 
 $ifthene.checkanno %CHECKANNO%==1 
 scalar maxStages; maxStages = sum(blocksToCalc, 1) + 2;
 $offlisting
-$include 'methods_checkanno.gms'
+$include %modeldir%/methods_checkanno.gms
 $onlisting
-put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=miso%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
+put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=%BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
 $endif.checkanno
 
 $ifthene.splitgdx %SPLITGDX%==1 
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
-execute "mkdir __blocks"
-execute "mv miso%GDXSUFFIX%.gdx __blocks/."
-put_utility 'shell' / ' gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' __blocks/miso%GDXSUFFIX%.gdx';
-execute "rm __blocks/miso%GDXSUFFIX%.gdx"
-execute "rm __blocks/miso%GDXSUFFIX%.map"
+$onVerbatim
+put_utility 'shell' / 'gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
+* execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
+* execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
+$offVerbatim
 $endif.splitgdx

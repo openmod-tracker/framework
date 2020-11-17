@@ -2,10 +2,8 @@
 * ==== declaration of variables ====
 
 integer variables
-  converter_unitsBuild_MIP(nodesModel,years,converter_techs,vintage
-    ) "Integer number of converter units built" 
-  converter_unitsDecom_MIP(nodesModel,years,converter_techs,vintage
-    ) "Integer number of converter units decommissioned"
+  converter_unitsTotal_MIP(nodesModel,years,converter_techs,vintage
+    ) "Total integer number of active converter units in the system"
 
 positive variables
   converter_unitsBuild(nodesModel,years,converter_techs,vintage
@@ -63,6 +61,15 @@ $offEmpty
 $onListing
 
 
+* ==== parameter modifications ====
+converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit")
+    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
+    = floor(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit"));
+converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
+    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
+    = ceil(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit"));
+
+
 * ==== calculation of mappings ====
 
 * Map latest vintage to years for technologies with lifetime > 0
@@ -111,14 +118,59 @@ converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity)
         AND converter_usedAct(converter_techs,vintage,activity)) 
     = yes;
 
+scalar converter_enableMIP;
+converter_enableMIP = sum(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)$converter_techParam(converter_techs,vintage,"mipUnits"), 1 );
+
+
 * ==== definition of variables ====
+
+
 
 * Initialise Variables for UnitBuild and UnitDecom (necessary for pathOpt fixing)
 converter_unitsBuild.l(nodesModel,years,converter_techs,vintage) = 0;
 converter_unitsBuild.l(nodesModel,years,converter_techs,vintage)
         $converter_availTech(nodesModel,years,converter_techs,vintage)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild");
+converter_unitsBuild.l(nodesModel,years,converter_techs,vintage)
+        $(converter_availTech(nodesModel,years,converter_techs,vintage)
+            and converter_techParam(converter_techs,vintage,"mipUnits") = 1 )
+    = floor(converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild"));
 converter_unitsDecom.l(nodesModel,years,converter_techs,vintage) = 0;
+
+converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)
+    $(converter_usedTech(nodesModel,years,converter_techs,vintage)
+        and converter_techParam(converter_techs,vintage,"mipUnits") = 1 )
+    = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
+
+
+* Ideally we set the upper bound on unitsUpperLimit and inherit it from there
+$ifthene.upperBound %upperBound%<inf
+$log Core_converter: Upper bound of %upperBound% active!
+converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = %upperBound%;
+converter_unitsDecom.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = %upperBound%;
+converter_unitsTotal.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = %upperBound%;
+converter_activity.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+    = %upperBound%;
+$endif.upperBound
+
+
+converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $( converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") >= 0
+        and converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < inf)
+    = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit");
+converter_unitsTotal.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $( converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") >= 0
+        and converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < inf)
+    = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit");
+converter_activity.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+    $( converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") >= 0
+        and converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < inf)
+    = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
+        * converter_techParam(converter_techs,vintage,"activityUpperLimit");
+
 
 
 * ==== declaration of equations ====
@@ -134,6 +186,8 @@ equations
     ) "Upper bound for the total number of units."
   Eq_converter_unitsLowerLimit(nodesModel,years,converter_techs
     ) "Lower bound for the total number of units."
+  Eq_converter_unitsTotalMIP(nodesModel,years,converter_techs,vintage
+    ) "Fixes the total number of units to the corresponding integer variable"
      
   Eq_converter_activityUpperLimit(timeModel,nodesModel,years,converter_techs,vintage
     ) "Upper bound for the total number of units."
@@ -158,7 +212,7 @@ Eq_converter_unitsBalance(nodesModelSel,yearsSel,converter_techs,vintage)
 
 Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-        AND NOT converter_techParam(converter_techs,vintage,"freeDecom") = 1 )
+        and not converter_techParam(converter_techs,vintage,"freeDecom") = 1 )
     ..
     sum(years$(years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')), 
         converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)$converter_availTech(nodesModelSel,years,converter_techs,vintage)) 
@@ -168,14 +222,14 @@ Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel,converter_techs,vintage)
 
 Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-        AND converter_techParam(converter_techs,vintage,"freeDecom") = 1 )
+        and converter_techParam(converter_techs,vintage,"freeDecom") = 1 )
     ..
     sum(years$(years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')), 
         converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)$converter_availTech(nodesModelSel,years,converter_techs,vintage)) 
     =l=
     sum(years$(years.val <= yearsSel.val), 
         converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)$converter_usedTech(nodesModelSel,years,converter_techs,vintage));
-    
+
 Eq_converter_unitsUpperLimit(nodesModelSel,yearsSel,converter_techs)
     $(converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsUpperLimit') >= 0
         and converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsUpperLimit') < +INF)
@@ -192,7 +246,15 @@ Eq_converter_unitsLowerLimit(nodesModelSel,yearsSel,converter_techs)
         converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage))
     =g= 
     converter_capacityParam(nodesModelSel,yearsSel,converter_techs,"unitsLowerLimit");
-
+    
+Eq_converter_unitsTotalMIP(nodesModelSel,yearsSel,converter_techs,vintage)
+    $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+        and converter_techParam(converter_techs,vintage,"mipUnits") = 1 )
+    ..
+    converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
+    =e=
+    converter_unitsTotal_MIP(nodesModelSel,yearsSel,converter_techs,vintage);
+    
 
 Eq_converter_activityLowerLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -225,6 +287,7 @@ Model M_core_converter
   Eq_converter_unitsFreeDecom
   Eq_converter_unitsUpperLimit
   Eq_converter_unitsLowerLimit
+  Eq_converter_unitsTotalMIP
   Eq_converter_activityUpperLimit
   Eq_converter_activityLowerLimit
 /;
