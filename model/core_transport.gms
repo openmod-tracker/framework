@@ -397,9 +397,6 @@ transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
     = 0;
 
 
-
-Execute_Unload "debug_transport.gdx" transport_linesParam, linksModelToCalc, transport_flowAlong, transport_techParam;
-
 * ==== declaration of equations ====
 
 equations
