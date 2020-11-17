@@ -56,19 +56,19 @@ set yearsToFix(years);
 alias (years,years_a);
 
 * ==== activities ====
-set activity /
+set activity(*) /
 $include %DATADIR%/set_activities.dat
 /;
 
 
 * ==== grid segments ====
-set gridSegments /
+set gridSegments(*) /
 $include %DATADIR%/set_gridSegments.dat
 /;
 
 
 * ==== transport links ====
-set linksData /
+set linksData(*) /
 $include %DATADIR%/set_linksData.dat
 /;
 alias (linksData, linksData_a)
@@ -85,13 +85,13 @@ set distanceType / land, sea /;
 
 
 * ==== commodities ====
-set commodity /
+set commodity(*) /
 $include %DATADIR%/set_commodities.dat
 /;
 
 
 * ==== indicators ====
-set indicator /
+set indicator(*) /
 $include %DATADIR%/set_indicators.dat
 /;
 alias (indicator,indicator_a)
@@ -99,16 +99,16 @@ alias (indicator,indicator_a)
 
 * ==== technologies ====
 $onMulti
-set techs /
+set techs(*) /
 $include %DATADIR%/set_converter_techs.dat
 /;
-set techs /
+set techs(*) /
 $include %DATADIR%/set_storage_techs.dat
 /;
-set techs /
+set techs(*) /
 $include %DATADIR%/set_transport_techs.dat
 /;
-set techs /
+set techs(*) /
 $include %DATADIR%/set_sourcesink_techs.dat
 /;
 $offMulti
@@ -123,7 +123,7 @@ $include %DATADIR%/set_storage_techs.dat
 set transport_techs(techs) /
 $include %DATADIR%/set_transport_techs.dat
 /;
-set sourcesink_techs /
+set sourcesink_techs(techs) /
 $include %DATADIR%/set_sourcesink_techs.dat
 /;
 
