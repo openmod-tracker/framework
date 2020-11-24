@@ -101,34 +101,34 @@ Order=1,2,3,4,5
 Decim=7
 PlaneRownr=-1
 
-[RP:METHODS_SOLVE_RESILIENCE]
-1=
-
 [RP:FRAMEWORK_SETS]
-1=
-
-[RP:FRAMEWORK_MISO]
 1=
 
 [RP:METHODS_SOLVE_RES2]
 1=
 
-[RP:CORE_TRANSPORT]
+[RP:METHODS_POSTCALC]
 1=
 
-[RP:METHODS_POSTCALC]
+[RP:METHODS_SOLVE_RESILIENCE]
 1=
 
 [RP:CORE_CONVERTER]
 1=
 
+[RP:CORE_TRANSPORT]
+1=
+
+[RP:FRAMEWORK_MISO]
+1=
+
 [MRUFILES]
-1=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\core_converter.gms
-2=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_3\miso-plain\model\core_converter.gms
-3=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_2\miso-plain\model\core_converter.gms
-4=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy\miso-plain\model\core_converter.gms
-5=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\methods_postcalc.gms
-6=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_3\miso-plain\model\core_transport.gms
-7=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy\miso-plain\results_miso_allt_30n_00_strgdx_negbal_2.gdx
-8=C:\Users\yeli_ma\Desktop\Resilience\MISO\Results_gdx\yssp_disp_at_488n_gridexp_01.gdx
-9=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_3\miso-plain\model\methods_solve_res2.gms
+1=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\framework_miso.gms
+2=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\core_transport.gms
+3=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\core_converter.gms
+4=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_3\miso-plain\model\core_transport.gms
+5=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_3\miso-plain\model\core_converter.gms
+6=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\methods_solve_resilience.gms
+7=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_2\miso-plain\model\core_converter.gms
+8=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy\miso-plain\model\core_converter.gms
+9=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\methods_postcalc.gms
