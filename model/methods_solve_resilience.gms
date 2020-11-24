@@ -92,27 +92,37 @@ $endif.pathopt
 *inherit in optimframeToCalc the optiframe elements within map_optiframe
 option optiframeToCalc < map_optiframe;
 
-*time frame for rolling horizon
+***** for resilience
+set timestepEvent(timeModel) /
+$include %DATADIR%/set_timestepEvent.dat
+/;
+loop(timeModel,
+     timeofEvent =timeofEvent+1;
+     break$timestepEvent(timeModel);
 
-set optiframeRolHzn(timeModel);
-*parameter  storage_level_prev_step(timeModel,nodesModel,years,storage_techs,vintage,commodity);
+);
+display timeofEvent;
+$eval numtimeStepsToCalc card(timeModelToCalc)
+if (timeofEvent>=numtimeStepsToCalc,
+    abort "The time of extreme event is out of the temporal scope" ;
+);
 
 set optiframeSlices /timebeforeEvent, timeafterEvent/;
-
-
+set maptimeSlice(optiframeSlice,timeModelToCalc);
+maptimeSlice(optiframeSlice,timeModelToCalc)$ (ord(optiframeSlice)=1 and ord(timeModelToCalc)< timeofEvent) = yes;
+maptimeSlice(optiframeSlice,timeModelToCalc)$ (ord(optiframeSlice)=2 and ord(timeModelToCalc)>= timeofEvent) = yes;
 
 loop ( optiframeToCalc,
     yearsSel(years) = no;
     yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
     yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
-*timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
-    optiframeRolHzn(timeModel)$timeModelToCalc(timeModel) = yes;
-
+    timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
     display accYearsToFix;
 
+*Step 1: normal run for whole year
 
 * Fix decision for years previously optimized in case of myopic or foresight
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
@@ -127,58 +137,8 @@ loop ( optiframeToCalc,
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
     transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-
-    loop(optiframeRolHzn,
-     timeModelSel(timeModel)=no;
-     timeModelSel(optiframeRolHzn)=yes;
-     display timeModelSel;
-    timestepToFix(timeModel)=no;
-     timestepToFix(timeModelToCalc)$(sameas(optiframeRolHzn,timeModelToCalc+1)) = yes;
-     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
+    accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
             = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
-
-*TODO: fix storages
-*yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
-*        storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
-*        = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
-
-*storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-*        - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-*            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")) )
-
-
-     storage_level.fx(timestepToFix,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-          =storage_level.l(timestepToFix,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
-
-*        storage_unitsTotal.fx(nodesModelSel,yearsSel,storage_techs,vintage)
-*         $((storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsUpperLimit') >= 0)
-*         AND (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsLowerLimit') > 0))
-*         = storage_unitsTotal.l(nodesModelSel,yearsSel,storage_techs,vintage))
-
-
-*        if( optiframeRolHzn.first,
-*        storage_level_prev_step(optiframeRolHzn,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-*                 $((storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-*         AND (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsUpperLimit') >= 0)
-*         AND (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsLowerLimit') > 0))
-*                         = (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsUpperLimit')
-*                         * storage_techParam(storage_techs,vintage,"levelUpperLimit")
-*                         * storage_sizeParam(storage_techs,vintage,commodity,"size"));
-*         else
-*         storage_level_prev_step(optiframeRolHzn,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-*                 $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-*                 = sum(timestepToFix, storage_level.l(timestepToFix,nodesModelSel,yearsSel,storage_techs,vintage,commodity));
-*         );
-
-
-
-
-*        storage_level.l(timeModelToCalc-1$(sameas(timeModelSel,timeModelToCalc)),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-*            =storage_level.l(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
-*ToDO: CO2 limit over all timesteps
-
-
-
 
 * miso.holdFixed = 1;
 
@@ -191,7 +151,44 @@ loop ( optiframeToCalc,
 
          put_utility 'log' / 'Model status ' miso.modelstat:0:0;
          put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
-    );
+
+*Step 2: for resilience analysis post extreme event
+
+* Fix decision for year selected and optimized
+    converter_unitsBuild.fx(nodesModelToCalc,yearsSel,converter_techs,vintage)
+        = converter_unitsBuild.l(nodesModelToCalc,yearsSel,converter_techs,vintage);
+    converter_unitsDecom.fx(nodesModelToCalc,yearsSel,converter_techs,vintage)
+        = converter_unitsDecom.l(nodesModelToCalc,yearsSel,converter_techs,vintage);
+    storage_unitsBuild.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)
+        = storage_unitsBuild.l(nodesModelToCalc,yearsSel,storage_techs,vintage);
+    storage_unitsDecom.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)
+        = storage_unitsDecom.l(nodesModelToCalc,yearsSel,storage_techs,vintage);
+    transport_linesBuild.fx(linksModelToCalc,yearsSel,transport_techs,vintage)
+        = transport_linesBuild.l(linksModelToCalc,yearsSel,transport_techs,vintage);
+    transport_linesDecom.fx(linksModelToCalc,yearsSel,transport_techs,vintage)
+        = transport_linesDecom.l(linksModelToCalc,yearsSel,transport_techs,vintage);
+*fixing accounting indicators until before the event : Check if required
+    timeModelSel(timeModel)=no;
+    timeModelSel(timeModelToCalc)$(maptimeSlice("timebeforeEvent",timeModelToCalc))=yes;
+    accounting_indicator.fx(accNodesModel,yearsSel,indicator)
+        = accounting_indicator.l(accNodesModel,yearsSel,indicator);
+*fixing storage level for all timesteps before event
+    storage_level.fx(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+          =storage_level.l(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
+*changing timeModelSel to time since event until end of year
+    timeModelSel(timeModel)= no;
+    timeModelSel(timeModelToCalc)$(maptimeSlice("timeafterEvent",timeModelToCalc))=yes;
+
+*------- Optimize for resilience and log values---
+         if (opti_sense < 0,
+         solve miso_resilience minimizing accounting_objective using mip;
+         else
+         solve miso_resilience maximizing accounting_objective using mip;
+         );
+
+         put_utility 'log' / 'Model status ' miso.modelstat:0:0;
+         put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
+
 
 );
 
