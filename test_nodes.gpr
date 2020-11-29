@@ -113,22 +113,25 @@ PlaneRownr=-1
 [RP:METHODS_SOLVE_RESILIENCE]
 1=
 
-[RP:CORE_CONVERTER]
+[RP:FRAMEWORK_MISO]
 1=
 
 [RP:CORE_TRANSPORT]
 1=
 
-[RP:FRAMEWORK_MISO]
+[RP:CORE_CONVERTER]
+1=
+
+[RP:RUN_MISO]
 1=
 
 [MRUFILES]
-1=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\framework_miso.gms
-2=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\core_transport.gms
-3=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\core_converter.gms
-4=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_3\miso-plain\model\core_transport.gms
-5=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_3\miso-plain\model\core_converter.gms
-6=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\methods_solve_resilience.gms
-7=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_2\miso-plain\model\core_converter.gms
-8=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy\miso-plain\model\core_converter.gms
-9=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\methods_postcalc.gms
+1=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.gms
+2=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\core_converter.gms
+3=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\core_transport.gms
+4=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\framework_miso.gms
+5=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\methods_solve_resilience.gms
+6=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_3\miso-plain\model\core_transport.gms
+7=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_3\miso-plain\model\core_converter.gms
+8=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_2\miso-plain\model\core_converter.gms
+9=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy\miso-plain\model\core_converter.gms
