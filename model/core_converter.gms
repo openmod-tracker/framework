@@ -300,7 +300,7 @@ Eq_converter_activityLowerLimit_resilience(timeModelSel,nodesModelSel,yearsSel,c
     =g=
     converter_techParam(converter_techs,vintage,"activityLowerLimit")
     * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
-    * converter_functionalityParam(timeModelSel,nodesModelSel,yearsSel,converter_techs);
+    * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel);
 
 Eq_converter_activityUpperLimit_resilience(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage))
@@ -311,7 +311,7 @@ Eq_converter_activityUpperLimit_resilience(timeModelSel,nodesModelSel,yearsSel,c
     =l=
     converter_techParam(converter_techs,vintage,"activityUpperLimit")
     * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
-    * converter_functionalityParam(timeModelSel,nodesModelSel,yearsSel,converter_techs);
+    * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel);
 
 *===============================================
 

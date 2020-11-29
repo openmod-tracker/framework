@@ -531,7 +531,7 @@ Eq_transport_flowAlongUpperLimit_resilience(timeModelSel,linksModelToCalc,yearsS
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-    * transport_linesFunctionalityParam(timeModelSel,linksModelToCalc,yearsSel,transport_techs);
+    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel);
 
 Eq_transport_flowAgainstUpperLimit_resilience(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -540,7 +540,7 @@ Eq_transport_flowAgainstUpperLimit_resilience(timeModelSel,linksModelToCalc,year
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-    * transport_linesFunctionalityParam(timeModelSel,linksModelToCalc,yearsSel,transport_techs);
+    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel);
 
 *=======================================================================
 
