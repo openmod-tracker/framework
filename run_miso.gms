@@ -1,6 +1,6 @@
 
 * ==== global settings ====
-$if not set datadir         $set datadir               data
+$if not set datadir         $set datadir               data_yssp_disp
 $if not set modeldir        $set modeldir              model
 
 $if not set upperBound      $setglobal upperBound      inf

@@ -8,21 +8,23 @@ PlaneDim=3
 RowDim=1
 Squeeze=1
 SqTrail0=0
-Order=3,5,4,1,2
-Decim=7
-PlaneRownr=8
-PlaneFilter1=2030
-PlaneFilter2=Elec
-PlaneFilter3=Slackgen
-
-[GDXDISP: commodity_balance_annual Par 5]
-PlaneDim=0
-RowDim=4
-Squeeze=1
-SqTrail0=0
-Order=1,2,4,5,3
+Order=3,2,1,5,4
 Decim=7
 PlaneRownr=-1
+PlaneFilter1=2030
+PlaneFilter2=t0001
+PlaneFilter3=N0005
+
+[GDXDISP: commodity_balance_annual Par 5]
+PlaneDim=2
+RowDim=2
+Squeeze=1
+SqTrail0=0
+Order=4,5,1,2,3
+Decim=7
+PlaneRownr=-1
+PlaneFilter1=Elec
+PlaneFilter2=brutto
 
 [GDXDISP: level_of_storage Par 5]
 PlaneDim=0
@@ -33,24 +35,18 @@ Order=1,2,3,4,5
 Decim=7
 PlaneRownr=-1
 
-[OPENWINDOW_1]
-MAXIM=1
-TOP=50
-LEFT=50
-HEIGHT=400
-WIDTH=400
-
 [GDXDISP: converter_caps Par 5]
 PlaneDim=3
-RowDim=2
+RowDim=1
 Squeeze=1
 SqTrail0=0
-Order=2,3,4,1,5
+Order=2,5,4,1,3
 Decim=7
-PlaneRownr=7
+PlaneRownr=-1
 PlaneFilter1=2030
-PlaneFilter2=PumpedStorage
-PlaneFilter3=Stored_PumpStor
+PlaneFilter2=build
+PlaneFilter3=Elec
+PlaneFilter4=LiIonBattery
 
 [GDXDISP: indicator_accounting Par 3]
 PlaneDim=1
@@ -110,15 +106,6 @@ PlaneRownr=-1
 [RP:METHODS_POSTCALC]
 1=
 
-[RP:METHODS_SOLVE_RESILIENCE]
-1=
-
-[RP:FRAMEWORK_MISO]
-1=
-
-[RP:RUN_MISO]
-1=
-
 [FILE1]
 1=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\core_transport.gms
 
@@ -135,13 +122,79 @@ IGNORECASE=1
 [RP:CORE_TRANSPORT]
 1=
 
+[GDXDISP: transport_line_flows Par 7]
+PlaneDim=0
+RowDim=7
+Squeeze=1
+SqTrail0=0
+Order=1,2,3,4,5,6,7
+Decim=7
+PlaneRownr=-1
+
+[GDXDISP: marginals_indicator_bounds Par 3]
+PlaneDim=0
+RowDim=3
+Squeeze=1
+SqTrail0=0
+Order=1,2,3
+Decim=7
+PlaneRownr=-1
+
+[GDXDISP: marginals_sourcesink_profile Par 5]
+PlaneDim=0
+RowDim=5
+Squeeze=1
+SqTrail0=0
+Order=1,2,3,4,5
+Decim=7
+PlaneRownr=-1
+
+[RP:METHODS_SOLVE]
+1=
+
+[GDXDISP: transport_line_flows_annual Par 7]
+PlaneDim=0
+RowDim=7
+Squeeze=1
+SqTrail0=0
+Order=1,2,3,4,5,6,7
+Decim=7
+PlaneRownr=-1
+
+[RP:METHODS_SOLVE_RESILIENCE]
+1=
+
+[RP:FRAMEWORK_MISO]
+1=
+
+[GDXDISP: marginals_sourcesink_sum Par 4]
+PlaneDim=0
+RowDim=4
+Squeeze=1
+SqTrail0=0
+Order=1,2,3,4
+Decim=7
+PlaneRownr=-1
+
+[RP:RUN_MISO]
+1=
+
 [MRUFILES]
-1=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy\miso-plain\model\core_transport.gms
-2=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\core_converter.gms
-3=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\core_transport.gms
-4=Z:\yeli_ma\MISO\miso-plain\run_miso.lst
-5=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.gms
-6=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\framework_miso.gms
-7=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\methods_solve_resilience.gms
-8=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_3\miso-plain\model\core_transport.gms
-9=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso_git\museko_copy_3\miso-plain\model\core_converter.gms
+1=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\results_miso_at_30n_sl_Li_ren_noCO2lim.gdx
+2=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\framework_miso.gms
+3=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\methods_solve_resilience.gms
+4=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\framework_miso.~gm
+
+[OPENWINDOW_1]
+FILE0=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\results_miso.gdx
+FILE1=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\results_miso_at_30n_sl_Li_ren.gdx
+FILE2=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\results_miso_at_30n_sl_Li_ren_CO2_5.gdx
+FILE3=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.gms
+FILE4=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.log
+FILE5=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.lst
+FILE6=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\results_miso_at_30n_sl_Li_ren_CO2_5.gdx
+MAXIM=1
+TOP=42
+LEFT=164
+HEIGHT=400
+WIDTH=400
