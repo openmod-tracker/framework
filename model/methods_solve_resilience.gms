@@ -29,10 +29,11 @@ miso.optfile = %optfile%;
 $iftheni.solver %solver%==cplex
 file opt / cplex.opt /;
 put opt;
-$ife %debug%=0 put "names no" /;
+*$ife %debug%=0 put "names no" /;
 put "predual -1" /;
 put "scaind -1" /;
 put "lpmethod 4" /;
+put "rerun no" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp %ACCURACY%" /;
@@ -96,18 +97,22 @@ option optiframeToCalc < map_optiframe;
 set timestepEvent(timeModel) /
 $include %DATADIR%/set_timestepEvent.dat
 /;
-loop(timeModel,
-     timeofEvent =timeofEvent+1;
+
+scalar timeofEvent;
+timeofEvent = 0;
+
+loop (timeModel,
+     timeofEvent = timeofEvent + 1;
      break$timestepEvent(timeModel);
 
 );
 display timeofEvent;
-$eval numtimeStepsToCalc card(timeModelToCalc)
-if (timeofEvent>=numtimeStepsToCalc,
+
+if (timeofEvent >= card(timeModelToCalc),
     abort "The time of extreme event is out of the temporal scope" ;
 );
 
-set optiframeSlices /timebeforeEvent, timeafterEvent/;
+set optiframeSlice /timebeforeEvent, timeafterEvent/;
 set maptimeSlice(optiframeSlice,timeModelToCalc);
 maptimeSlice(optiframeSlice,timeModelToCalc)$ (ord(optiframeSlice)=1 and ord(timeModelToCalc)< timeofEvent) = yes;
 maptimeSlice(optiframeSlice,timeModelToCalc)$ (ord(optiframeSlice)=2 and ord(timeModelToCalc)>= timeofEvent) = yes;
@@ -170,8 +175,8 @@ loop ( optiframeToCalc,
 *fixing accounting indicators until before the event : Check if required
     timeModelSel(timeModel)=no;
     timeModelSel(timeModelToCalc)$(maptimeSlice("timebeforeEvent",timeModelToCalc))=yes;
-    accounting_indicator.fx(accNodesModel,yearsSel,indicator)
-        = accounting_indicator.l(accNodesModel,yearsSel,indicator);
+    accounting_indicator.fx(accNodesModel,accYearsSel,indicator)
+        = accounting_indicator.l(accNodesModel,accYearsSel,indicator);
 *fixing storage level for all timesteps before event
     storage_level.fx(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
           =storage_level.l(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity);

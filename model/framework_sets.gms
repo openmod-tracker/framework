@@ -13,12 +13,12 @@ set timeModelSel(timeModel)
 
 * ==== model regions ====
 
-set nodesModel / 
+set nodesModel /
 $include %DATADIR%/set_nodesModel.dat
 /;
 alias (nodesModel,nodesModel_a)
 
-set nodesModelToCalc(nodesModel) / 
+set nodesModelToCalc(nodesModel) /
 $include %DATADIR%/set_nodesModelSel.dat
 /;
 alias (nodesModelToCalc,nodesModelToCalc_a)
@@ -26,11 +26,11 @@ alias (nodesModelToCalc,nodesModelToCalc_a)
 set nodesModelSel(nodesModel)
 alias (nodesModelSel,nodesModelSel_a)
 
-set nodesData / 
+set nodesData /
 $include %DATADIR%/set_nodesData.dat
 /;
 
-set aggregateNodesModel(nodesData,nodesModel) / 
+set aggregateNodesModel(nodesData,nodesModel) /
 $include %DATADIR%/map_aggregateNodesModel.dat
 /;
 
@@ -39,7 +39,7 @@ $include %DATADIR%/map_aggregateNodesModel.dat
 set dummy_year_ordering          / 1960*2150 /;
 
 * Year dimension for technology vintage classes
-set vintage / 
+set vintage /
 $include %DATADIR%/set_years.dat
 /;
 alias (vintage,vintage_a);
