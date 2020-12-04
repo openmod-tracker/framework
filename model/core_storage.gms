@@ -30,7 +30,8 @@ set pc_storage_reservoirParam
     optimize            "Allow additional investments"
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
-$include %DATADIR%/storage_reservoirParam.dat
+$if exist %DATADIR%/storage_reservoirParam.dat $include %DATADIR%/storage_reservoirParam.dat
+$if not exist %DATADIR%/storage_reservoirParam.dat $log "No bounds for storage units included"
 ;
 
 parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam);
@@ -47,7 +48,8 @@ set pc_storage_techParam
     levelUpperLimit     "Factor per unit for the upper limit of the storage level."
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
-$include %DATADIR%/storage_techParam.dat
+$if exist %DATADIR%/storage_techParam.dat $include %DATADIR%/storage_techParam.dat
+$if not exist %DATADIR%/storage_techParam.dat $log "No technology parameters for storage units included"
 ;
 
 set pc_storage_sizeParam 
@@ -56,8 +58,10 @@ set pc_storage_sizeParam
     selfdischarge       "Rate of self discharge per time step."
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
-$include %DATADIR%/storage_sizeParam.dat
+$if exist %DATADIR%/storage_sizeParam.dat $include %DATADIR%/storage_sizeParam.dat
+$if not exist %DATADIR%/storage_sizeParam.dat $log "No reservoir capacities and losses for storage units included"
 ;
+
 $onListing
 $offEmpty
 

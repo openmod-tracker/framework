@@ -30,7 +30,8 @@ set pc_converter_capacityParam
     optimize            "Allow additional investments"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
-$include %DATADIR%/converter_capacityParam.dat
+$if exist %DATADIR%/converter_capacityParam.dat $include %DATADIR%/converter_capacityParam.dat
+$if not exist %DATADIR%/converter_capacityParam.dat $log "No bounds for converter units included"
 ;
 
 parameter converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam);
@@ -47,15 +48,18 @@ set pc_converter_techParam
     activityUpperLimit  "Upper limit for the sum of all activity factors."
     /;
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
-$include %DATADIR%/converter_techParam.dat
+$if exist %DATADIR%/converter_techParam.dat $include %DATADIR%/converter_techParam.dat
+$if not exist %DATADIR%/converter_techParam.dat $log "No technology parameters for converter units included"
 ;
+
 
 set pc_converter_activityParam 
     / 
     coefficient         "Coefficents for commodities per activity. Negative values indicate inputs, postive values outputs."
     /;
 table converter_activityParam(converter_techs,vintage,activity,commodity,pc_converter_activityParam)
-$include %DATADIR%/converter_activityParam.dat
+$if exist %DATADIR%/converter_activityParam.dat $include %DATADIR%/converter_activityParam.dat
+$if not exist %DATADIR%/converter_activityParam.dat $log "No activities for converter units included"
 ;
 $offEmpty
 $onListing

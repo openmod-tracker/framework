@@ -68,7 +68,8 @@ set pc_accounting_converterUnits
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_converterUnits(indicator,converter_techs,vintage,pc_accounting_converterUnits)
-$include %DATADIR%/accounting_converterUnits.dat
+$if exist %DATADIR%/accounting_converterUnits.dat $include %DATADIR%/accounting_converterUnits.dat
+$if not exist %DATADIR%/accounting_converterUnits.dat $log "No accounting for converter units included"
 ;
 
 
@@ -77,7 +78,8 @@ set pc_accounting_converterActivity
     perActivity         "Indicator coefficient per unit activity"
     /;
 table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc_accounting_converterActivity)
-$include %DATADIR%/accounting_converterActivity.dat
+$if exist %DATADIR%/accounting_converterActivity.dat $include %DATADIR%/accounting_converterActivity.dat
+$if not exist %DATADIR%/accounting_converterActivity.dat $log "No accounting for converter activities included"
 ;
 
 
@@ -91,7 +93,8 @@ set pc_accounting_storageUnits
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_storageUnits(indicator,storage_techs,vintage,pc_accounting_storageUnits)
-$include %DATADIR%/accounting_storageUnits.dat
+$if exist %DATADIR%/accounting_storageUnits.dat $include %DATADIR%/accounting_storageUnits.dat
+$if not exist %DATADIR%/accounting_storageUnits.dat $log "No accounting for storage units included"
 ;
 
 
@@ -105,7 +108,8 @@ set pc_accounting_transportLines
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_transportLines(indicator,transport_techs,vintage,pc_accounting_transportLines)
-$include %DATADIR%/accounting_transportLines.dat
+$if exist %DATADIR%/accounting_transportLines.dat $include %DATADIR%/accounting_transportLines.dat
+$if not exist %DATADIR%/accounting_transportLines.dat $log "No accounting for transport lines included"
 ;
 
 
@@ -119,7 +123,8 @@ set pc_accounting_transportDistance
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_transportDistance(indicator,transport_techs,vintage,distanceType,pc_accounting_transportDistance)
-$include %DATADIR%/accounting_transportDistance.dat
+$if exist %DATADIR%/accounting_transportDistance.dat $include %DATADIR%/accounting_transportDistance.dat
+$if not exist %DATADIR%/accounting_transportDistance.dat $log "No accounting for transport distances included"
 ;
 
 
@@ -129,7 +134,8 @@ set pc_accounting_sourcesinkFlow
     perPeak             "Indicator coefficient per peak (only applied to rescalable profiles)"
     /;
 table accounting_sourcesinkFlow(indicator,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
-$include %DATADIR%/accounting_sourcesinkFlow.dat
+$if exist %DATADIR%/accounting_sourcesinkFlow.dat $include %DATADIR%/accounting_sourcesinkFlow.dat
+$if not exist %DATADIR%/accounting_sourcesinkFlow.dat $log "No accounting for sourcesink flows included"
 ;
 
 
@@ -138,7 +144,8 @@ set pc_accounting_perIndicator
     perIndicator        "Indicator coefficient per indicator used for endpoint indicators"
     /;
 table accounting_perIndicator(indicator,indicator,accYears,pc_accounting_perIndicator)
-$include %DATADIR%/accounting_perIndicator.dat
+$if exist %DATADIR%/accounting_perIndicator.dat $include %DATADIR%/accounting_perIndicator.dat
+$if not exist %DATADIR%/accounting_perIndicator.dat $log "No accounting for indicator based indicators included"
 ;
 
 
@@ -156,8 +163,10 @@ set pc_accounting_indicatorBounds
     endyear             "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
     /;
 table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
-$include %DATADIR%/accounting_indicatorBounds.dat
+$if exist %DATADIR%/accounting_indicatorBounds.dat $include %DATADIR%/accounting_indicatorBounds.dat
+$if not exist %DATADIR%/accounting_indicatorBounds.dat $log "No bounds for indicator included - no objective function set!"
 ;
+
 parameter accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds);
 
 * TODO: separate between sums and smax for bool values
