@@ -50,8 +50,10 @@ set pc_transport_linesParam
     optimize            "Allow additional investments"
     /;
 table transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam)
-$if exist %DATADIR%/transport_linesParam.dat $include %DATADIR%/transport_linesParam.dat
-$if not exist %DATADIR%/transport_linesParam.dat $log "No bounds for transport lines included"
+$ondelim
+$if exist %gams.scrDir%/transport_linesParam.csv $include %gams.scrDir%/transport_linesParam.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_linesParam.csv $log "No bounds for transport lines included"
 ;
 
 set pc_transport_techParam
@@ -64,8 +66,10 @@ set pc_transport_techParam
     flowUpperLimit      "Upper limit for the flow factor per line."
     /;
 table transport_techParam(transport_techs,vintage,pc_transport_techParam)
-$if exist %DATADIR%/transport_techParam.dat $include %DATADIR%/transport_techParam.dat
-$if not exist %DATADIR%/transport_techParam.dat $log "No technology parameters for transport lines included"
+$ondelim
+$if exist %gams.scrDir%/transport_techParam.csv $include %gams.scrDir%/transport_techParam.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_techParam.csv $log "No technology parameters for transport lines included"
 ;
 
 set pc_transport_sizeParam 
@@ -74,8 +78,10 @@ set pc_transport_sizeParam
     fixedLoss           "Fixed loss per line independent of line lenght."
     /;
 table transport_sizeParam(transport_techs,vintage,commodity,pc_transport_sizeParam)
-$if exist %DATADIR%/transport_sizeParam.dat $include %DATADIR%/transport_sizeParam.dat
-$if not exist %DATADIR%/transport_sizeParam.dat $log "No rated power for transport lines included"
+$ondelim
+$if exist %gams.scrDir%/transport_sizeParam.csv $include %gams.scrDir%/transport_sizeParam.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_sizeParam.csv $log "No rated power for transport lines included"
 ;
 
 
@@ -85,8 +91,10 @@ set pc_transport_lossParam
     specReactance       "Lenght specific reactance per technology and distance type."
     /;
 table transport_lossParam(transport_techs,vintage,distanceType,pc_transport_lossParam)
-$if exist %DATADIR%/transport_lossParam.dat $include %DATADIR%/transport_lossParam.dat
-$if not exist %DATADIR%/transport_lossParam.dat $log "No losses per distance for transport lines included"
+$ondelim
+$if exist %gams.scrDir%/transport_lossParam.csv $include %gams.scrDir%/transport_lossParam.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_lossParam.csv $log "No losses per distance for transport lines included"
 ;
 
 set pc_transport_linkStartEnd
@@ -95,8 +103,10 @@ set pc_transport_linkStartEnd
     end                 "Region where the link connection ends"
     /;
 table transport_linkStartEndLoad(linksData,nodesData,pc_transport_linkStartEnd)
-$if exist %DATADIR%/transport_linkStartEnd.dat $include %DATADIR%/transport_linkStartEnd.dat
-$if not exist %DATADIR%/transport_linkStartEnd.dat $log "No start-end mapping for transport lines included - this deactivates all transport lines!"
+$ondelim
+$if exist %gams.scrDir%/transport_linkStartEnd.csv $include %gams.scrDir%/transport_linkStartEnd.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_linkStartEnd.csv $log "No start-end mapping for transport lines included - this deactivates all transport lines!"
 ;
 parameter transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd);
 option transport_linkStartEndIn < transport_linkStartEndLoad;
@@ -107,8 +117,10 @@ set pc_transport_distanceParam
     distance            "Physical distance between two regions"
     /;
 table transport_distanceParamIn(linksData,distanceType,pc_transport_distanceParam)
-$if exist %DATADIR%/transport_distanceParam.dat $include %DATADIR%/transport_distanceParam.dat
-$if not exist %DATADIR%/transport_distanceParam.dat $log "No distances for transport lines included"
+$ondelim
+$if exist %gams.scrDir%/transport_distanceParam.csv $include %gams.scrDir%/transport_distanceParam.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_distanceParam.csv $log "No distances for transport lines included"
 ;
 
 
@@ -117,8 +129,10 @@ set pc_transport_gridSegments
     useDCopf            "Use DC optimal power flow for the grid segment with all contained link and transport technology combinations"
     /;
 table transport_gridSegmentsLoad(gridSegments,linksData,transport_techs,pc_transport_gridSegments)
-$if exist %DATADIR%/transport_gridSegments.dat $include %DATADIR%/transport_gridSegments.dat
-$if not exist %DATADIR%/transport_gridSegments.dat $log "No grid segements for transport lines included"
+$ondelim
+$if exist %gams.scrDir%/transport_gridSegments.csv $include %gams.scrDir%/transport_gridSegments.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_gridSegments.csv $log "No grid segements for transport lines included"
 ;
 parameter transport_gridSegmentsIn(linksData,transport_techs,gridSegments,pc_transport_gridSegments);
 option transport_gridSegmentsIn < transport_gridSegmentsLoad;

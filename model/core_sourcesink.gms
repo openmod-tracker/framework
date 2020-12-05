@@ -25,8 +25,10 @@ set pc_sourcesink_config
     usesUpperSum            "Upper bound annual sum for flows from source / to sink"
     /;
 table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config)
-$if exist %DATADIR%/sourcesink_config.dat $include %DATADIR%/sourcesink_config.dat
-$if not exist %DATADIR%/sourcesink_config.dat $log "No config for sources and sinks included"
+$ondelim
+$if exist %gams.scrDir%/sourcesink_config.csv $include %gams.scrDir%/sourcesink_config.csv
+$offdelim
+$if not exist %gams.scrDir%/sourcesink_config.csv $log "No config for sources and sinks included"
 ;
 
 * set check_aggrRelAbs(nodesModel,years,sourcesink_techs,commodity);
@@ -52,8 +54,10 @@ set pc_sourcesink_timeSeries
     upper          "Upper bound for flows from source / to sink"
     /;
 table sourcesink_timeSeriesLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel)
-$if exist %DATADIR%/sourcesink_timeSeries.dat $include %DATADIR%/sourcesink_timeSeries.dat
-$if not exist %DATADIR%/sourcesink_timeSeries.dat $log "No time series for sources and sinks included"
+$ondelim
+$if exist %gams.scrDir%/sourcesink_timeSeries.csv $include %gams.scrDir%/sourcesink_timeSeries.csv
+$offdelim
+$if not exist %gams.scrDir%/sourcesink_timeSeries.csv $log "No time series for sources and sinks included"
 ;
 
 parameter sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
@@ -67,8 +71,10 @@ set pc_sourcesink_annualSum
     upper          "Upper bound annual sum for flows from source / to sink"
     /;
 table sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
-$if exist %DATADIR%/sourcesink_annualSum.dat $include %DATADIR%/sourcesink_annualSum.dat
-$if not exist %DATADIR%/sourcesink_annualSum.dat $log "No annual sums for sources and sinks included"
+$ondelim
+$if exist %gams.scrDir%/sourcesink_annualSum.csv $include %gams.scrDir%/sourcesink_annualSum.csv
+$offdelim
+$if not exist %gams.scrDir%/sourcesink_annualSum.csv $log "No annual sums for sources and sinks included"
 ;
 parameter sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum);
 $batinclude %aggregateNodes% sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sum
