@@ -7,7 +7,8 @@ $onEmbeddedCode  Python:
     from pathlib import Path
     
     def read_dat(file):
-        df = pd.DataFrame()
+        if os.stat(file).st_size == 0:
+            return None
         
         skiplines = []
         with open(file) as f:
@@ -61,29 +62,35 @@ $onEmbeddedCode  Python:
     for file, path_list in paths_per_file.items():
         gams.printLog("Inheriting data for file {}".format(file))
         
-        if not (file.startswith("set_") or file.startswith("map_")):
-            df_list = [ read_dat(path) for path in  path_list ]
+        if not (file.startswith("set_")):
+            df_list = [ read_dat(path) for path in path_list ]
+            df_list = [ df for df in df_list if df is not None ]
             df = merge_dfs(df_list)
         else:
             df = read_dat(path_list[0])
+        
+        if df is not None:
+            if len(df.index) == 0 and len(df.columns) == 0:
+                continue
+            
+            elif len(df.index) > 0 and len(df.columns) == 0:
+                setlist = df.index.tolist()
+                if isinstance(setlist[0], tuple):
+                    setlist = [ " . ".join(i) for i in setlist]
+                with open(scr_dir + "/" + file.replace(".dat", ".csv"), 'w') as outData:
+                    for element in setlist:
+                        outData.write(str(element) + "\n")
+                        
+            elif len(df.index) == 0: # Special case for sets with only 1 entry
+                setlist = df.columns.tolist()
+                if isinstance(setlist[0], tuple):
+                    setlist = [ " . ".join(i) for i in setlist]
+                with open(scr_dir + "/" + file.replace(".dat", ".csv"), 'w') as outData:
+                    for element in setlist:
+                        outData.write(str(element) + "\n")
+                        
+            else:
+                df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format='%.4f')
 
-        if len(df.index) > 0 and len(df.columns) == 0:
-            setlist = df.index.tolist()
-            if isinstance(setlist[0], tuple):
-                setlist = [ " . ".join(i) for i in setlist]
-            with open(scr_dir + "/" + file.replace(".dat", ".csv"), 'w') as outData:
-                for element in setlist:
-                    outData.write(str(element) + "\n")
-
-        elif len(df.index) == 0: # Special case for sets with only 1 entry
-            setlist = df.columns.tolist()
-            if isinstance(setlist[0], tuple):
-                setlist = [ " . ".join(i) for i in setlist]
-            with open(scr_dir + "/" + file.replace(".dat", ".csv"), 'w') as outData:
-                for element in setlist:
-                    outData.write(str(element) + "\n")
-
-        else:
-            df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format='%.3f')
 $offEmbeddedCode
 ;
