@@ -42,7 +42,16 @@ table converter_functionalityParamIn(nodesData,years,converter_techs,timeModel)
 $include %DATADIR%/converter_functionalityParam.dat
 ;
 parameter converter_functionalityParam(nodesModel,years,converter_techs,timeModel);
-$batinclude %aggregateNodes% converter_functionalityParam(nodesModel,years,converter_techs,timeModel) converter_functionalityParamIn(nodesData,years,converter_techs,timeModel) smin
+converter_functionalityParam(nodesModel,years,converter_techs,timeModel) = 1.0;
+
+parameter converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel);
+$batinclude %aggregateNodes% converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) converter_functionalityParamIn(nodesData,years,converter_techs,timeModel) smin
+
+converter_functionalityParam(nodesModel,years,converter_techs,timeModel)
+   $(converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel)< 1
+   AND converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) > 0)
+         = converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel);
+
 
 *================================================
 set pc_converter_techParam

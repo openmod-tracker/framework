@@ -29,7 +29,7 @@ miso.optfile = %optfile%;
 $iftheni.solver %solver%==cplex
 file opt / cplex.opt /;
 put opt;
-$ife %debug%=0 put "names no" /;
+*$ife %debug%=0 put "names no" /;
 put "predual -1" /;
 put "scaind -1" /;
 put "rerun no" /;

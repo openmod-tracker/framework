@@ -116,7 +116,20 @@ set optiframeSlice /timebeforeEvent, timeafterEvent/;
 set maptimeSlice(optiframeSlice,timeModelToCalc);
 maptimeSlice(optiframeSlice,timeModelToCalc)$ (ord(optiframeSlice)=1 and ord(timeModelToCalc)< timeofEvent) = yes;
 maptimeSlice(optiframeSlice,timeModelToCalc)$ (ord(optiframeSlice)=2 and ord(timeModelToCalc)>= timeofEvent) = yes;
+set timestepToFix(timeModel);
+timestepToFix(timeModel) = no;
+timesteptoFix(timeModelToCalc)$(ord(timeModelToCalc)+1 = timeofEvent) = yes;
 
+scalar timestepsTotal;
+timestepsTotal = card(timeModelToCalc);
+scalar timestepsPostEvent;
+
+
+*====define set of coverters without slack
+set converter_techs_real(converter_techs);
+converter_techs_real(converter_techs) = yes;
+converter_techs_real('Slackgen') = no;
+*=====
 loop ( optiframeToCalc,
     yearsSel(years) = no;
     yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
@@ -160,8 +173,10 @@ loop ( optiframeToCalc,
 *Step 2: for resilience analysis post extreme event
 
 * Fix decision for year selected and optimized
-    converter_unitsBuild.fx(nodesModelToCalc,yearsSel,converter_techs,vintage)
-        = converter_unitsBuild.l(nodesModelToCalc,yearsSel,converter_techs,vintage);
+    converter_unitsBuild.fx(nodesModelToCalc,yearsSel,converter_techs_real,vintage)
+        = converter_unitsBuild.l(nodesModelToCalc,yearsSel,converter_techs_real,vintage);
+*    converter_unitsBuild.fx(nodesModelToCalc,yearsSel,"Slackgen",vintage)
+*        = 10.0;
     converter_unitsDecom.fx(nodesModelToCalc,yearsSel,converter_techs,vintage)
         = converter_unitsDecom.l(nodesModelToCalc,yearsSel,converter_techs,vintage);
     storage_unitsBuild.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)
@@ -172,17 +187,26 @@ loop ( optiframeToCalc,
         = transport_linesBuild.l(linksModelToCalc,yearsSel,transport_techs,vintage);
     transport_linesDecom.fx(linksModelToCalc,yearsSel,transport_techs,vintage)
         = transport_linesDecom.l(linksModelToCalc,yearsSel,transport_techs,vintage);
+*fixing storage level for last timestep equal to that of time step just before event
+    storage_level.fx(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+         $(ord(timeModelToCalc) = card(timeModelToCalc))
+           = sum(timestepToFix,
+                 storage_level.l(timestepToFix,nodesModelSel,yearsSel,storage_techs,vintage,commodity));
+
 *fixing accounting indicators until before the event : Check if required
-    timeModelSel(timeModel)=no;
-    timeModelSel(timeModelToCalc)$(maptimeSlice("timebeforeEvent",timeModelToCalc))=yes;
-    accounting_indicator.fx(accNodesModel,accYearsSel,indicator)
-        = accounting_indicator.l(accNodesModel,accYearsSel,indicator);
-*fixing storage level for all timesteps before event
-    storage_level.fx(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-          =storage_level.l(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
+*    timeModelSel(timeModel)=no;
+*    timeModelSel(timeModelToCalc)$(maptimeSlice("timebeforeEvent",timeModelToCalc))=yes;
+*accounting_indicator.fx(accNodesModel,accYearsSel,indicator)
+*        = accounting_indicator.l(accNodesModel,accYearsSel,indicator);
+
 *changing timeModelSel to time since event until end of year
     timeModelSel(timeModel)= no;
     timeModelSel(timeModelToCalc)$(maptimeSlice("timeafterEvent",timeModelToCalc))=yes;
+    timestepsPostEvent = card(timeModelSel);
+    accounting_indicator.up("global",accYearsSel,"CO2")
+       = accounting_indicator.l("global",accYearsSel,"CO2")
+            * timestepsPostEvent / timestepsTotal;
+
 
 *------- Optimize for resilience and log values---
          if (opti_sense < 0,
