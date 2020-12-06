@@ -184,5 +184,77 @@ $offdelim
 $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for source and sink technologies included."
 /;
 
+
+* ==== sets and mappings for aggregations ====
+
+set accNodes(*) /
+$ondelim
+$if exist %gams.scrDir%/set_accNodes.csv $include %gams.scrDir%/set_accNodes.csv
+$offdelim
+$if not exist %gams.scrDir%/set_accNodes.csv $log "No set elements for accounting nodes included."
+/;
+
+set accNodesStd / global /;
+set accYearsStd / horizon /;
+
+set accNodesData
+/
+  #accNodes
+  #accNodesStd
+  #nodesData
+/;
+
+set accNodesModel
+/
+  #accNodes
+  #accNodesStd
+  #nodesModelToCalc
+/;
+alias(accNodesModel,accNodesModel_a);
+
+set accYears 
+/
+  #accYearsStd
+  #years
+/;
+alias(accYears,accYears_a);
+
+set map_accModelRegions(nodesModel,accNodesModel);
+set map_accAccRegions(accNodesModel,accNodesModel);
+set map_accModelYears(years,accYears);
+set map_accAccYears(accYears,accYears);
+
+
+set map_accNodesLoad(nodesData,accNodes) / 
+$ondelim
+$if exist %gams.scrDir%/map_accNodes.csv $include %gams.scrDir%/map_accNodes.csv
+$offdelim
+$if not exist %gams.scrDir%/map_accNodes.csv $log "No set elements for nodesData to nodesAcc mapping included."
+/;
+$offdelim
 $onListing
 $offEmpty
+
+map_accModelRegions(nodesModelToCalc,accNodesModel)
+    $sum((nodesData,accNodes)$(sameas(accNodesModel,accNodes)
+                                and map_accNodesLoad(nodesData,accNodes)
+                                and aggregateNodesModel(nodesData,nodesModelToCalc)), 1) 
+    = yes;
+
+
+map_accModelRegions(nodesModelToCalc,accNodesModel)$(sameas(nodesModelToCalc,accNodesModel)) = yes;
+map_accModelRegions(nodesModel,"global") = yes;
+map_accAccRegions(accNodesModel,accNodesModel_a)$(sameas(accNodesModel,accNodesModel_a)) = yes;
+map_accAccRegions(accNodesModel,"global") = yes;
+
+map_accModelYears(yearsToCalc,accYears)$(sameas(yearsToCalc,accYears)) = yes;
+map_accModelYears(yearsToCalc,"horizon") = yes;
+map_accAccYears(accYears,accYears_a)$(sameas(accYears,accYears_a)) = yes;
+map_accAccYears(accYears,"horizon") = yes;
+
+
+set accNodesModelSel(accNodesModel);
+set accYearsSel(accYears);
+set accYearsToFix(accYears);
+option accNodesModelSel < map_accModelRegions;
+option accYearsSel < map_accModelYears;

@@ -1,51 +1,4 @@
 
-* ==== sets and mappings for aggregations ====
-
-set accounting_accNodes / global /;
-set accNodesData
-/
-  #accounting_accNodes
-  #nodesData
-/;
-
-set accNodesModel
-/
-  #accounting_accNodes
-  #nodesModelToCalc
-/;
-alias(accNodesModel,accNodesModel_a);
-
-set accounting_accYears / horizon /;
-set accYears 
-/
-  #accounting_accYears
-  #years
-/;
-alias(accYears,accYears_a);
-
-set map_accModelRegions(nodesModel,accNodesModel);
-set map_accAccRegions(accNodesModel,accNodesModel);
-set map_accModelYears(years,accYears);
-set map_accAccYears(accYears,accYears);
-
-* TODO: load mapping from data for additional accounting regions
-map_accModelRegions(nodesModelToCalc,accNodesModel)$(sameas(nodesModelToCalc,accNodesModel)) = yes;
-map_accModelRegions(nodesModel,"global") = yes;
-map_accAccRegions(accNodesModel,accNodesModel_a)$(sameas(accNodesModel,accNodesModel_a)) = yes;
-map_accAccRegions(accNodesModel,"global") = yes;
-
-map_accModelYears(yearsToCalc,accYears)$(sameas(yearsToCalc,accYears)) = yes;
-map_accModelYears(yearsToCalc,"horizon") = yes;
-map_accAccYears(accYears,accYears_a)$(sameas(accYears,accYears_a)) = yes;
-map_accAccYears(accYears,"horizon") = yes;
-
-set accNodesModelSel(accNodesModel);
-set accYearsSel(accYears);
-set accYearsToFix(accYears);
-option accNodesModelSel < map_accModelRegions;
-option accYearsSel < map_accModelYears;
-
-
 * ==== declaration of variables ====
 
 variables
@@ -194,7 +147,7 @@ accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indica
         accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 
 accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
-    $( sum (accounting_accNodes$sameas(accNodesModel,accounting_accNodes), 1) > 0) 
+    $( sum (accNodesStd$sameas(accNodesModel,accNodesStd), 1) > 0) 
     = sum (accNodesData$sameas(accNodesData,accNodesModel), 
         accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 

@@ -56,19 +56,19 @@ $offdelim
 $if not exist %gams.scrDir%/converter_techParam.csv $log "No technology parameters for converter units included"
 ;
 
-set pc_converter_activity_timeSeriesLoad
+set pc_converter_activityProfile
     /
     lower               "Lower profile for converter activity"
     upper               "Upper profile for converter activity"
     /;
-table converter_activity_timeSeriesLoad(nodesData,converter_techs,vintage,pc_converter_activity_timeSeriesLoad,timeModel)
+table converter_activityProfileLoad(nodesData,converter_techs,vintage,pc_converter_activityProfile,timeModel)
 $ondelim
-$if exist %gams.scrDir%/converter_activity_timeSeriesLoad.csv $include %gams.scrDir%/converter_activity_timeSeriesLoad.csv
+$if exist %gams.scrDir%/converter_activityProfile.csv $include %gams.scrDir%/converter_activityProfile.csv
 $offdelim
-$if not exist %gams.scrDir%/converter_activity_timeSeriesLoad.csv $log "No time series for converter activity limits included."
+$if not exist %gams.scrDir%/converter_activityProfile.csv $log "No time series for converter activity limits included."
 ;
-parameter converter_activity_timeSeriesIn(timeModel,nodesData,converter_techs,vintage,pc_converter_activity_timeSeriesLoad);
-option converter_activity_timeSeriesIn < converter_activity_timeSeriesLoad;
+parameter converter_activityProfileIn(timeModel,nodesData,converter_techs,vintage,pc_converter_activityProfile);
+option converter_activityProfileIn < converter_activityProfileLoad;
 
 
 set pc_converter_activityParam 
@@ -86,16 +86,28 @@ $onListing
 
 
 * ==== aggregation of time series ====
-parameter converter_activity_timeSeries(timeModel,nodesModel,years,converter_techs,vintage,pc_converter_activity_timeSeriesLoad);
-converter_activity_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activity_timeSeriesLoad)
+* weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
+parameter converter_activityProfile(timeModel,nodesModel,years,converter_techs,vintage,pc_converter_activityProfile);
+converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile)
     $( sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-                    converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")) > 0 )
+                    converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")) > 0 
+       and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+                    converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")) < inf )
     = round(
     sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-            converter_activity_timeSeriesIn(timeModelToCalc,nodesData,converter_techs,vintage,pc_converter_activity_timeSeriesLoad) 
+            converter_activityProfileIn(timeModelToCalc,nodesData,converter_techs,vintage,pc_converter_activityProfile) 
             * converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") )
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
             converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit"))
+    , 4 );
+
+converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile)
+    $( sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+                    converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")) = inf )
+    = round(
+    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+            converter_activityProfileIn(timeModelToCalc,nodesData,converter_techs,vintage,pc_converter_activityProfile))
+    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 1)
     , 4 );
 
 
@@ -103,12 +115,12 @@ converter_activity_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,conve
 
 set converter_activity_hasUpperProfile(nodesModel,years,converter_techs,vintage);
 converter_activity_hasUpperProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    $sum(timeModelToCalc$converter_activity_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"upper"), 1)
+    $sum(timeModelToCalc$converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"upper"), 1)
     = yes;
 
 set converter_activity_hasLowerProfile(nodesModel,years,converter_techs,vintage);
 converter_activity_hasLowerProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    $sum(timeModelToCalc$converter_activity_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"lower"), 1)
+    $sum(timeModelToCalc$converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"lower"), 1)
     = yes;
 
 parameter converter_activity_upperProfile(timeModel,nodesModel,years,converter_techs,vintage);
@@ -116,14 +128,14 @@ converter_activity_upperProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,con
     = converter_techParam(converter_techs,vintage,"activityUpperLimit");
 converter_activity_upperProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
     $converter_activity_hasUpperProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    = converter_activity_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"upper");
+    = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"upper");
 
 parameter converter_activity_lowerProfile(timeModel,nodesModel,years,converter_techs,vintage);
 converter_activity_lowerProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
     = converter_techParam(converter_techs,vintage,"activityLowerLimit");
 converter_activity_lowerProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
     $converter_activity_hasLowerProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    = converter_activity_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"lower");
+    = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"lower");
 
 
 * ==== floor mip converter units to integer values ====
