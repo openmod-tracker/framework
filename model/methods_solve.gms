@@ -4,7 +4,7 @@ $if not set solver     $set solver            cplex
 $if not set optfile    $set optfile           1
 $if not set crossover  $set crossover         0
 $if not set threads    $set threads           4
-$if not set accuracy   $set accuracy          1e-8
+$if not set accuracy   $set accuracy          1e-6
 $if not set pathopt    $set pathopt           foresight
 $if not set postcalc   $set postcalc          0
 
