@@ -352,42 +352,44 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
     = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
 
 
-* Ideally we set the upper bound on unitsUpperLimit and inherit it from there
+* For PIPS-IPM we need to set a default upperBound on all variables to enable better convergence
 $ifthene.upperBound %upperBound%<inf
 $log Core_transport: Upper bound of %upperBound% active!
+
+transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
+    $( sum(vintage$transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage), 1)
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") > %upperBound% )
+    = %upperBound%;
+
 transport_linesBuild.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    = %upperBound%;
+    $( transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
+    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit");
 transport_linesDecom.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    = %upperBound%;
+    $( transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
+    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit");
 transport_linesTotal.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    = %upperBound%;
+    $( transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
+    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit");
 transport_flowAlong.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    = %upperBound%
+    $( transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
+    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
         * transport_techParam(transport_techs,vintage,"flowUpperLimit");
 transport_flowAgainst.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    = %upperBound%
+    $( transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
+    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
         * transport_techParam(transport_techs,vintage,"flowUpperLimit");
 $endif.upperBound
 
-
-transport_linesBuild.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $( transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
-    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit");
-transport_linesTotal.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $( transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
-    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit");
-transport_flowAlong.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $( transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
-    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
-        * transport_techParam(transport_techs,vintage,"flowUpperLimit");
-transport_flowAgainst.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $( transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
-    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
-        * transport_techParam(transport_techs,vintage,"flowUpperLimit");
 
 * Fix all flow against if only flowUnidirectional is allowed 
 * TODO: check if links was flipped during calculation of incidence matrix
