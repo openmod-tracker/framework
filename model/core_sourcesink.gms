@@ -75,28 +75,29 @@ $onListing
 
 
 * ==== aggregation of time series ====
-
+set sourcesink_usedtimeSeries(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
+option sourcesink_usedtimeSeries < sourcesink_timeSeriesIn
 parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
 
 * sum up absolute time series
-sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
-    $( nodesModelToCalc(nodesModel) and sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleProfile") <> 1)
-    = sum(nodesData$aggregateNodesModel(nodesData,nodesModel), sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries));
-
-* TODO: warn if ts get dropped because of missing weighting factors
+sourcesink_timeSeries(timeModel,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
+    $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                        and sourcesink_usedtimeSeries(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1)
+        and sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") <> 1 )
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            sourcesink_timeSeriesIn(timeModel,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries));
 
 * weighted average relative time series    
-sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
-    $( nodesModelToCalc(nodesModel) 
-        and sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleProfile") = 1
-        and sum(nodesData$aggregateNodesModel(nodesData,nodesModel), 
-                    sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleWeight")) > 0 )
+sourcesink_timeSeries(timeModel,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
+    $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                        and sourcesink_usedtimeSeries(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1)
+        and sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") = 1 )
     = round(
-    sum(nodesData$aggregateNodesModel(nodesData,nodesModel), 
-            sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries) 
-            * sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleWeight") )
-    / sum(nodesData$aggregateNodesModel(nodesData,nodesModel), 
-            sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleWeight"))
+    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            sourcesink_timeSeriesIn(timeModel,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
+            * sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleWeight") )
+    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleWeight"))
     , 4 );
 
 
@@ -113,10 +114,12 @@ sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity)
 
 $ifthene.upperBound %upperBound%<inf
 $log Core_sourcesink: Upper bound of %upperBound% active!
+
 sourcesink_flow.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = %upperBound%;
 sourcesink_rescaleFactor.up(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = %upperBound%;
+
 $endif.upperBound
 
 sourcesink_rescaleFactor.fx(nodesModel,yearsToCalc,sourcesink_techs,commodity)

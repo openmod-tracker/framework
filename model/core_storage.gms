@@ -134,36 +134,38 @@ storage_unitsTotal.up(nodesModel,years,storage_techs,vintage)
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
 
 
-* Ideally we set the upper bound on unitsUpperLimit and inherit it from there
+* For PIPS-IPM we need to set a default upperBound on all variables to enable better convergence
 $ifthene.upperBound %upperBound%<inf
 $log Core_storage: Upper bound of %upperBound% active!
-storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+
+storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit")
+    $( sum(vintage$storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage), 1 )
+        and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") > %upperBound% )
     = %upperBound%;
+
+storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+    $( storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+        and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") >= 0
+        and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") < inf)
+    = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit");
 storage_unitsDecom.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-    = %upperBound%;
-storage_unitsTotal.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-    = %upperBound%;
-storage_level.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-    = %upperBound%
-        * storage_techParam(storage_techs,vintage,"levelUpperLimit")
-        * storage_sizeParam(storage_techs,vintage,commodity,"size");
-$endif.upperBound
-
-
-storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-    $( storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") >= 0
+    $( storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+        and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") >= 0
         and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") < inf)
     = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit");
 storage_unitsTotal.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-    $( storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") >= 0
+    $( storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+        and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") >= 0
         and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") < inf)
     = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit");
 storage_level.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-    $( storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") >= 0
+    $( storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+        and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") >= 0
         and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") < inf)
     = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit")
         * storage_techParam(storage_techs,vintage,"levelUpperLimit")
         * storage_sizeParam(storage_techs,vintage,commodity,"size");
+$endif.upperBound
 
 
 
