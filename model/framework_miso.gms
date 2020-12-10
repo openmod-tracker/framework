@@ -3,11 +3,11 @@
 $if not set method          $set method            solve
 $if not set debug           $set debug             0
 
+$setglobal aggregateNodes %modeldir%/bat_aggregateNodes.gms
+
 
 * ==== include framework modules ====
 $include %modeldir%/framework_sets.gms
-
-$setglobal aggregateNodes %modeldir%/bat_aggregateNodes.gms
 
 
 * ==== include core modules ====
