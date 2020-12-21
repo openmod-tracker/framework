@@ -173,13 +173,6 @@ Order=1,2,3,4
 Decim=7
 PlaneRownr=-1
 
-[OPENWINDOW_1]
-MAXIM=1
-TOP=42
-LEFT=164
-HEIGHT=400
-WIDTH=400
-
 [RP:RUN_MISO]
 1=
 
@@ -190,9 +183,17 @@ WIDTH=400
 1=Z:\yeli_ma\MISO\miso-plain\model\methods_solve_resilience.gms
 2=Z:\yeli_ma\MISO\miso-plain\run_miso.gms
 3=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\methods_solve_resilience.gms
-4=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.gms
-5=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.log
-6=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.lst
-7=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\results_miso_at_30n_sl_Li_ren_noCO2lim.gdx
-8=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\framework_miso.gms
-9=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\framework_miso.~gm
+4=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.log
+5=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.lst
+6=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\results_miso_at_30n_sl_Li_ren_noCO2lim.gdx
+7=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\framework_miso.gms
+8=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\model\framework_miso.~gm
+
+[OPENWINDOW_1]
+FILE0=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.gms
+FILE1=C:\Users\yeli_ma\Desktop\Resilience\MISO\miso-plain\run_miso.gms
+MAXIM=1
+TOP=42
+LEFT=164
+HEIGHT=400
+WIDTH=400

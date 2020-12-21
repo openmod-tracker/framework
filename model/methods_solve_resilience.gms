@@ -203,9 +203,9 @@ loop ( optiframeToCalc,
     timeModelSel(timeModel)= no;
     timeModelSel(timeModelToCalc)$(maptimeSlice("timeafterEvent",timeModelToCalc))=yes;
     timestepsPostEvent = card(timeModelSel);
-    accounting_indicator.up("global",accYearsSel,"CO2")
-       = accounting_indicator.l("global",accYearsSel,"CO2")
-            * timestepsPostEvent / timestepsTotal;
+*    accounting_indicator.up("global",accYearsSel,"CO2")
+*       = accounting_indicator.l("global",accYearsSel,"CO2")
+*            * timestepsPostEvent / timestepsTotal;
 
 
 *------- Optimize for resilience and log values---
