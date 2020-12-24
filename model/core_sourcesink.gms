@@ -99,7 +99,8 @@ sourcesink_timeSeries(timeModel,nodesModelToCalc,yearsToCalc,sourcesink_techs,co
 * weighted average relative time series    
 sourcesink_timeSeries(timeModel,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
     $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc) 
-                        and sourcesink_usedtimeSeries(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1)
+                        and sourcesink_usedtimeSeries(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)),
+                sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleWeight")) > 0
         and sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") = 1 )
     = round(
     sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 

@@ -177,14 +177,18 @@ map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
         and transport_incidenceData(nodesModel_a,linksData) = -1 )
     = yes;
 
-* TODO: Check if we can improve performance for this assignment
+
+* first calculate the min ordinate for each node node combination then assign the corresponding link model
+parameter linkOrdNodesNodes(nodesModel,nodesModel);
+linkOrdNodesNodes(nodesModel,nodesModel_a)
+    $sum(linksData$map_linksDataToNodes(linksData,nodesModel,nodesModel_a), 1)
+    = smin(linksData$map_linksDataToNodes(linksData,nodesModel,nodesModel_a), ord(linksData));
+
 set map_linksModelToNodes(linksModel,nodesModel,nodesModel);
 map_linksModelToNodes(linksModel,nodesModel,nodesModel_a)
-    $( nodesModelToCalc(nodesModel)
-        and nodesModelToCalc(nodesModel_a)
-        and smin(linksData$( transport_incidenceData(nodesModel,linksData) = 1
-                        and transport_incidenceData(nodesModel_a,linksData) = -1 ), ord(linksData) ) = ord(linksModel) )
+    $(ord(linksModel) = linkOrdNodesNodes(nodesModel,nodesModel_a))
     = yes;
+
     
 set links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel);
 links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel_a)

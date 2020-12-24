@@ -33,6 +33,8 @@ $ife %debug%=0 put "names no" /;
 put "predual -1" /;
 put "scaind -1" /;
 put "lpmethod 4" /;
+put "epgap 1e-4" /;
+put "barepcomp 1e-6" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp %ACCURACY%" /;
