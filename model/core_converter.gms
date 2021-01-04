@@ -116,9 +116,75 @@ $if not exist %gams.scrDir%/converter_coefficientProfile.csv $log "No time depen
 ;
 $offEmpty
 $onListing
+
 parameter converter_coefficientProfileIn(timeModel,nodesData,years,converter_techs,vintage,activity,commodity);
 option converter_coefficientProfileIn < converter_coefficientProfileLoad;
 
+* ==== aggregation of time series ====
+* weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
+parameter converter_activityProfile(timeModel,nodesModel,years,converter_techs,vintage,pc_converter_activityProfile);
+converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile)
+    $( sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+                    converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")) > 0 
+       and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+                    converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")) < inf )
+    = round(
+    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+            converter_activityProfileIn(timeModelToCalc,nodesData,converter_techs,vintage,pc_converter_activityProfile) 
+            * converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") )
+    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+            converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit"))
+    , 4 );
+
+converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile)
+    $( sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+                    converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")) = inf )
+    = round(
+    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+            converter_activityProfileIn(timeModelToCalc,nodesData,converter_techs,vintage,pc_converter_activityProfile))
+    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 1)
+    , 4 );
+
+
+* ==== parameter modifications ====
+
+set converter_activity_hasUpperProfile(nodesModel,years,converter_techs,vintage);
+converter_activity_hasUpperProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $sum(timeModelToCalc$converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"upper"), 1)
+    = yes;
+
+set converter_activity_hasLowerProfile(nodesModel,years,converter_techs,vintage);
+converter_activity_hasLowerProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $sum(timeModelToCalc$converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"lower"), 1)
+    = yes;
+
+parameter converter_activity_upperProfile(timeModel,nodesModel,years,converter_techs,vintage);
+converter_activity_upperProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = converter_techParam(converter_techs,vintage,"activityUpperLimit");
+converter_activity_upperProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $converter_activity_hasUpperProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"upper");
+
+parameter converter_activity_lowerProfile(timeModel,nodesModel,years,converter_techs,vintage);
+converter_activity_lowerProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = converter_techParam(converter_techs,vintage,"activityLowerLimit");
+converter_activity_lowerProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $converter_activity_hasLowerProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"lower");
+
+
+* ==== floor mip converter units to integer values ====
+converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit")
+    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
+    = floor(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit"));
+converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
+    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
+    = ceil(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit"));
+
+* ==== activate MIP units for MIP dispatch technologies ====
+converter_techParam(converter_techs,vintage,"mipUnits")
+    $converter_techParam(converter_techs,vintage,"mipDispatch")
+    = 1;
 
 * ==== calculation of mappings ====
 
@@ -292,7 +358,6 @@ converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipUnits") = 1 )
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 	
-converter_unitsOnline_MIP.l(timeModel,nodesModel,years,converter_techs,vintage) = 0;
 converter_unitsOnline_MIP.up(timeModel,nodesModel,years,converter_techs,vintage)
     $(converter_usedTech(nodesModel,years,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 )
@@ -320,9 +385,12 @@ equations
   Eq_converter_activityUpperLimit(timeModel,nodesModel,years,converter_techs,vintage
     ) "Upper limit on the activity."
   Eq_converter_activityLowerLimit(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Lower limit on the activity."
+    ) "Lower bound for the total number of units."
   Eq_converter_activityFixedLimit(timeModel,nodesModel,years,converter_techs,vintage
     ) "Fixed activity."
+
+  Eq_converter_activityUpperLimitMIPDispatch(timeModel,nodesModel,years,converter_techs,vintage
+    ) "Additional constraint on upper activity limit when unit online status is being tracked"
   ;
 
 
@@ -426,13 +494,12 @@ Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
     )
     =l=
-<<<<<<< HEAD
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper")
-    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
+    * (converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)$(converter_techParam(converter_techs,vintage,"mipDispatch") = 0)
 $iftheni.functionality %method%==solve_resilience
     * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel)
 $endif.functionality
-    ;
+    + converter_unitsOnline_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)$(converter_techParam(converter_techs,vintage,"mipDispatch") = 1));
 
 Eq_converter_activityFixedLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -450,11 +517,16 @@ $iftheni.functionality %method%==solve_resilience
 $endif.functionality
     ;
 
-=======
+Eq_converter_activityUpperLimitMIPDispatch(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+    $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+        and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 )
+    ..
+    sum(activity$converter_usedAct(converter_techs,vintage,activity),
+        converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+    )
+    =l=
     converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-    * (converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)$(converter_techParam(converter_techs,vintage,"mipDispatch") = 0)
-	+ converter_unitsOnline_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)$(converter_techParam(converter_techs,vintage,"mipDispatch") = 1));
->>>>>>> 44c2284 (Initial commit introducing the foundation for advanced dispatch modeling)
+    * converter_unitsOnline_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
 
 * ==== model definition ====
 
@@ -470,4 +542,5 @@ Model M_core_converter
   Eq_converter_activityUpperLimit
   Eq_converter_activityLowerLimit
   Eq_converter_activityFixedLimit
+  Eq_converter_activityUpperLimitMIPDispatch
 /;
