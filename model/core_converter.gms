@@ -4,6 +4,8 @@
 integer variables
   converter_unitsTotal_MIP(nodesModel,years,converter_techs,vintage
     ) "Total integer number of active converter units in the system"
+  converter_unitsOnline_MIP(timeModel,nodesModel,years,converter_techs,vintage
+    ) "Number of active converter units in the system"
 
 positive variables
   converter_unitsBuild(nodesModel,years,converter_techs,vintage
@@ -66,6 +68,7 @@ set pc_converter_techParam
     lifeTime            "Technical lifetime of the unit for calculating decommissioning.",
     freeDecom           "Allow decommissioning of the unit before the end of the technical life time.",
     mipUnits            "Model the units of the technology as integer values.",
+	mipDispatch         "Track online state of units as integer values.",
     activityLowerLimit  "Lower limit for the sum of all activity factors.",
     activityUpperLimit  "Upper limit for the sum of all activity factors."
     /;
@@ -288,6 +291,12 @@ converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)
     $(converter_usedTech(nodesModel,years,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipUnits") = 1 )
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
+	
+converter_unitsOnline_MIP.l(timeModel,nodesModel,years,converter_techs,vintage) = 0;
+converter_unitsOnline_MIP.up(timeModel,nodesModel,years,converter_techs,vintage)
+    $(converter_usedTech(nodesModel,years,converter_techs,vintage)
+        and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 )
+    = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 
 
 * ==== declaration of equations ====
@@ -388,8 +397,7 @@ Eq_converter_unitsTotalMIP(nodesModelSel,yearsSel,converter_techs,vintage)
     ..
     converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
     =e=
-    converter_unitsTotal_MIP(nodesModelSel,yearsSel,converter_techs,vintage);
-
+    converter_unitsTotal_MIP(nodesModelSel,yearsSel,converter_techs,vintage);    
 
 Eq_converter_activityLowerLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -418,6 +426,7 @@ Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
     )
     =l=
+<<<<<<< HEAD
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper")
     * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
 $iftheni.functionality %method%==solve_resilience
@@ -441,6 +450,11 @@ $iftheni.functionality %method%==solve_resilience
 $endif.functionality
     ;
 
+=======
+    converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+    * (converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)$(converter_techParam(converter_techs,vintage,"mipDispatch") = 0)
+	+ converter_unitsOnline_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)$(converter_techParam(converter_techs,vintage,"mipDispatch") = 1));
+>>>>>>> 44c2284 (Initial commit introducing the foundation for advanced dispatch modeling)
 
 * ==== model definition ====
 
