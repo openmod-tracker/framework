@@ -119,6 +119,7 @@ $if not exist %gams.scrDir%/accounting_perIndicator.csv $log "No accounting for 
 set pc_accounting_indicatorBounds
     /
     obj                 "Set the indicator to be the objective value, -1 for minimization, 1 for maximization"
+    isVariable          "Allows to declare an indicator as a free variable instead of an indirect variable"
     useFixed            "Use a fixed value for the indicator"
     fixedValue          "Value to be fixed for the indicator"
     useLower            "Use a lower bound for the indicator"
@@ -162,6 +163,12 @@ activeIndicators(accNodesModel,accYears,indicator)
       OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0
       OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0
       OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
+   = yes;
+
+set variableIndicators(accNodesModel,accYears,indicator);
+variableIndicators(accNodesModel,accYears,indicator)
+   $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") = 0 
+      AND accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))
    = yes;
 
 * inherit indicators requirements for derived indicators
@@ -226,7 +233,8 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
 * ==== definition of equations ====
 
 Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
-    $(activeIndicators(accNodesModelSel,accYearsSel,indicator)
+    $(( activeIndicators(accNodesModelSel,accYearsSel,indicator)
+        and not variableIndicators(accNodesModelSel,accYearsSel,indicator) )
         and not accYearsToFix(accYearsSel))
     ..
     accounting_indicator(accNodesModelSel,accYearsSel,indicator)
