@@ -55,7 +55,9 @@ set pc_converter_techParam
 	mipDispatch         "Track online state of units as integer values.",
     activityLowerLimit  "Lower limit for the sum of all activity factors.",
     activityUpperLimit  "Upper limit for the sum of all activity factors.",
-	startupLimit		"Number of startup allowed per unit."
+	startupLimit		"Number of startup allowed per unit.",
+	minUptime			"Minimum number of simulation intervals a unit is required to remain online after startup.",
+	minDowntime			"Minimum number of simulation intervals a unit is required to remain offline after shutdown."
     /;
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
 $ondelim
@@ -301,6 +303,10 @@ equations
     ) "Variable tracking the number of unit shutdowns"
   Eq_converter_limitStartups(nodesModel,years,converter_techs,vintage
     ) "Limit the number of startups cyccles a unit can perform."
+  Eq_converter_minUptime(timeModel,nodesModel,years,converter_techs,vintage
+    ) "Require recently started units to remain online for their respective minimum uptime."
+  Eq_converter_minDowntime(timeModel,nodesModel,years,converter_techs,vintage
+    ) "Require recently shut down units to remain offline for their respective minimum downtime."
   ;
 
 
@@ -440,6 +446,25 @@ Eq_converter_limitStartups(nodesModelSel,yearsSel,converter_techs,vintage)
 	converter_techParam(converter_techs,vintage,"startupLimit")
 	* converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
 
+alias(timeModelToCalc,ttc);
+Eq_converter_minUptime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
+	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+        and converter_techParam(converter_techs,vintage,"mipDispatch") = 1
+		and converter_techParam(converter_techs,vintage,"minUptime") > 0)
+    ..
+    sum(ttc$(ord(ttc) >= ord(timeModelToCalc) - converter_techParam(converter_techs,vintage,"minUptime") and ord(ttc) <= ord(timeModelToCalc)-1), converter_unitStartups(ttc,nodesModelSel,yearsSel,converter_techs,vintage))
+	=l=
+	converter_unitsOnline_MIP(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
+
+Eq_converter_minDowntime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
+	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+        and converter_techParam(converter_techs,vintage,"mipDispatch") = 1
+		and converter_techParam(converter_techs,vintage,"minDowntime") > 0)
+    ..
+    sum(ttc$(ord(ttc) >= ord(timeModelToCalc) - converter_techParam(converter_techs,vintage,"minDowntime") and ord(ttc) <= ord(timeModelToCalc)-1), converter_unitShutdowns(ttc,nodesModelSel,yearsSel,converter_techs,vintage))
+	=l=
+	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) - converter_unitsOnline_MIP(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
+
 * ==== model definition ====
 
 Model M_core_converter
@@ -458,4 +483,6 @@ Model M_core_converter
   Eq_converter_activityStartups
   Eq_converter_activityShutdowns
   Eq_converter_limitStartups
+  Eq_converter_minUptime
+  Eq_converter_minDowntime
 /;
