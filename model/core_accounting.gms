@@ -240,10 +240,11 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
     accounting_indicator(accNodesModelSel,accYearsSel,indicator)
     =e=
 
-* == indicators ==
-    sum ((accYears_a,indicator_a)
-            $map_accAccYears(accYears_a,accYearsSel),
-        accounting_indicator(accNodesModelSel,accYears_a,indicator_a)
+* == indicators == 
+    sum ((accNodesModel_a,accYears_a,indicator_a)
+            $( map_accAccRegions(accNodesModel_a,accNodesModelSel) 
+                and map_accAccYears(accYears_a,accYearsSel)),
+        accounting_indicator(accNodesModel_a,accYears_a,indicator_a)
         * accounting_perIndicator(indicator,indicator_a,accYears_a,"perIndicator"))
 
 * == converters ==
