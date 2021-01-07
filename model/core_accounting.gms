@@ -153,8 +153,6 @@ accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indica
 $offEmpty
 $onListing
 
-Execute_unload "debug_indicators_1.gdx" accounting_indicatorBounds, accounting_indicatorBoundsIn;
-
 
 * Make sure all required indicators end up in the model
 set activeIndicators(accNodesModel,accYears,indicator);
@@ -211,8 +209,6 @@ $include %modeldir%/core_accounting_annuities.gms
 accounting_indicator.l(accNodesModel,accYears,indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     = 0;
-    
-Execute_unload "debug_indicators.gdx" map_accAccRegions, map_accAccYears, accounting_indicatorBounds, accounting_indicator, accounting_perIndicator, activeIndicators;
 
 
 * ==== declaration of equations ====
