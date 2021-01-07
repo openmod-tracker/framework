@@ -138,8 +138,11 @@ $if not exist %gams.scrDir%/accounting_indicatorBounds.csv $log "No bounds for i
 ;
 
 parameter accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds);
-
 * TODO: separate between sums and smax for bool values
+
+accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
+    = sum (accNodesData$sameas(accNodesModel,accNodesData), 
+        accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 
 accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
     $( sum (nodesModel$sameas(accNodesModel,nodesModel), 1) > 0) 
@@ -147,13 +150,10 @@ accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indica
             $(aggregateNodesModel(nodesData,nodesModel) and sameas(accNodesModel,nodesModel) and sameas(accNodesData,nodesData)), 
         accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 
-accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
-    $( sum (accNodesStd$sameas(accNodesModel,accNodesStd), 1) > 0) 
-    = sum (accNodesData$sameas(accNodesData,accNodesModel), 
-        accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
-
 $offEmpty
 $onListing
+
+Execute_unload "debug_indicators_1.gdx" accounting_indicatorBounds, accounting_indicatorBoundsIn;
 
 
 * Make sure all required indicators end up in the model
@@ -212,7 +212,7 @@ accounting_indicator.l(accNodesModel,accYears,indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     = 0;
     
-* Execute_unload "debug_indicators.gdx" map_accAccRegions, map_accAccYears, accounting_indicator, accounting_perIndicator, activeIndicators;
+Execute_unload "debug_indicators.gdx" map_accAccRegions, map_accAccYears, accounting_indicatorBounds, accounting_indicator, accounting_perIndicator, activeIndicators;
 
 
 * ==== declaration of equations ====

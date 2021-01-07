@@ -258,5 +258,3 @@ set accYearsSel(accYears);
 set accYearsToFix(accYears);
 option accNodesModelSel < map_accModelRegions;
 option accYearsSel < map_accModelYears;
-
-Execute_Unload "debug_acc.gdx" map_accAccRegions, map_accAccYears
