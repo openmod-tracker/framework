@@ -1,0 +1,43 @@
+integer variables
+	converter_reservoirThreshold_MIP(timeModel,nodesModel,years,converter_techs,vintage,activity,commodity
+    ) "Reservoir threshold for this activity and commodity is met"
+  
+  Eq_converter_reservoirMinRequirement(timeModel,nodesModel,years,converter_techs,vintage,activity,commodity
+    ) "Set intermediate availability of activity if reservor criterion is met."
+  Eq_converter_reservoirMinRequirement_enableActivity(timeModel,nodesModel,years,converter_techs,vintage,activity,commodity
+    ) "Enable activity if reservoir requirement is one."
+	
+
+alias(vintage, stor_vin);
+Eq_converter_reservoirMinRequirement(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity)
+	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+		and (converter_activityParam(converter_techs,vintage,activity,commodity,"minReservoirLevel") > 0))
+    ..
+    converter_reservoirThreshold_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity)
+	=g=
+	(converter_activityParam(converter_techs,vintage,activity,commodity,"minReservoirLevel") * 
+	sum((storage_techs, stor_vin), storage_sizeParam(storage_techs,stor_vin,commodity,"size") * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,stor_vin))
+	- sum((storage_techs, stor_vin), storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,stor_vin,commodity)))
+	/ sum((storage_techs, stor_vin), storage_sizeParam(storage_techs,stor_vin,commodity,"size") * storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"unitsUpperLimit"));
+	
+Eq_converter_reservoirMinRequirement_enableActivity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity)
+	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+		and (converter_activityParam(converter_techs,vintage,activity,commodity,"minReservoirLevel") > 0))
+	..
+	converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+	=l=
+	converter_capacityParam(nodesModelSel,yearsSel,converter_techs,"unitsUpperLimit")
+	* (1 - converter_reservoirThreshold_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity);)
+	
+	set pc_converter_activityParam 
+    / 
+    coefficient         "Coefficents for commodities per activity. Negative values indicate inputs, postive values outputs."
+	minLoad				"Minimum required total unit load to gain access to this activity."
+	maxLoad				"Maximum allowed total unit load to gain access to this activity."
+	minReservoirLevel	"Minimum required reservoir level of given commodity to access this activity"
+    /;
+	
+	converter_techParam(converter_techs,vintage,"mipDispatch")
+	$((converter_techParam(converter_techs,vintage,"hasPartialLoadAct")) = 1
+		or smax((activity,commodity), converter_activityParam(converter_techs,vintage,activity,commodity,"minReservoirLevel")) <> 0)
+    = 1;

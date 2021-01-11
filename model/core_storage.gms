@@ -15,8 +15,9 @@ positive variables
     
   storage_level(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Storage level per unit and commodity"
+  storage_selfdischarge(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Amount of stored commodities lost due to self discharge"
   ;
-
 
 * ==== collect input data from future interface modules ====
 $onEmpty
@@ -59,7 +60,8 @@ $if not exist %gams.scrDir%/storage_techParam.csv $log "No technology parameters
 set pc_storage_sizeParam 
     / 
     size                "Coefficent for reservoir size per unit."
-    selfdischarge       "Rate of self discharge per time step."
+    selfdischarge       "Rate of self discharge per time step relative to the current state of charge."
+    selfdischargeAbs    "Absolute rate of self discharge per time step."
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
 $onDelim
@@ -163,6 +165,8 @@ equations
     ) "Upper bound for the total number of units."
   Eq_storage_levelLowerLimit(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Lower bound for the total number of units."
+  Eq_storage_selfdischarge(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Stored commodities lost due to self discharge."
   ;
 
 
@@ -260,6 +264,15 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
 
+Eq_storage_selfdischarge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    and ((storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge") <> 0) or (storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs") <> 0)))
+    ..
+    storage_selfdischarge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =e=
+    storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
+    + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs");
 
 * ==== model definition ====
 
@@ -274,4 +287,5 @@ Model M_core_storage
   Eq_storage_unitsTotalMIP
   Eq_storage_levelLowerLimit
   Eq_storage_levelUpperLimit
+  Eq_storage_selfdischarge
 /;

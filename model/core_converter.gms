@@ -108,7 +108,7 @@ option converter_activityProfileIn < converter_activityProfileLoad;
 set pc_converter_coefficient
     / 
     coefficient         "Coefficents for commodities per activity. Negative values indicate inputs, postive values outputs."
-	minLoad				"Minimal required total unit load to gain access to this activity."
+	minLoad				"Minimum required total unit load to gain access to this activity."
 	maxLoad				"Maximum allowed total unit load to gain access to this activity."
     /;
 table converter_coefficient(converter_techs,vintage,activity,commodity,pc_converter_coefficient)
@@ -196,6 +196,7 @@ converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpper
 * ==== activate MIP units for MIP dispatch technologies ====
 converter_techParam(converter_techs,vintage,"hasPartialLoadAct") = (smax((activity,commodity), converter_activityParam(converter_techs,vintage,activity,commodity,"minLoad")) <> 0)
 	or (smax((activity,commodity), converter_activityParam(converter_techs,vintage,activity,commodity,"maxLoad")) <> 0);
+
 converter_techParam(converter_techs,vintage,"mipDispatch")
 	$(converter_techParam(converter_techs,vintage,"hasPartialLoadAct") = 1)
     = 1;
@@ -673,7 +674,7 @@ Eq_converter_partLoadMaxRequirement(timeModelSel,nodesModelSel,yearsSel,converte
 	+ (converter_unitsOnline_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
 		- sum(activity$(converter_activityRequirements(converter_techs,vintage,activity,"maxLoad") > 0),
 				converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)))
-		* converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage); 
+        * converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage); 
 
 * ==== model definition ====
 
