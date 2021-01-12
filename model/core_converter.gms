@@ -432,8 +432,10 @@ equations
     ) "Require recently started units to remain online for their respective minimum uptime."
   Eq_converter_minDowntime(timeModel,nodesModel,years,converter_techs,vintage
     ) "Require recently shut down units to remain offline for their respective minimum downtime."
-  Eq_converter_partLoadUpperLimit(timeModel,nodesModel,years,converter_techs,vintage,activity
-    ) "Limit activity coefficient of a specific mode according to the number of units in this mode."
+  Eq_converter_partLoadMinRequirementActivityLimit(timeModel,nodesModel,years,converter_techs,vintage,activity
+    ) "Limit activity coefficients of activities with a given load requirement or stricter to the number of units in such modes."
+  Eq_converter_partLoadMaxRequirementActivityLimit(timeModel,nodesModel,years,converter_techs,vintage,activity
+    ) "Limit activity coefficients of activities with a given load requirement or stricter to the number of units in such modes."
   Eq_converter_partLoadMinRequirement(timeModel,nodesModel,years,converter_techs,vintage
     ) "Limit the number of units using an activity with minimum load requirement according to the overall load."
   Eq_converter_partLoadMaxRequirement(timeModel,nodesModel,years,converter_techs,vintage
@@ -640,16 +642,29 @@ Eq_converter_minDowntime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,co
 	=l=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) - converter_unitsOnline_MIP(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
-* this is equation is meant to count the units using a particular activity if it has requirements which need to be tracked through other equations
-Eq_converter_partLoadUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+* this is equation is meant to cause the units to activate particular mode counters to gain access to the corresponding activities
+alias(activity, act);
+Eq_converter_partLoadMinRequirementActivityLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
 	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-        and converter_techParam(converter_techs,vintage,"hasPartialLoadAct") = 1) 
+        and converter_activityRequirements(converter_techs,vintage,activity,"minLoad") > 0) 
     ..
-    converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+    sum(act$(converter_activityRequirements(converter_techs,vintage,act,"minLoad") >= converter_activityRequirements(converter_techs,vintage,activity,"minLoad")),
+    converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,act))
 	=l=
-	(converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)$(converter_activityRequirements(converter_techs,vintage,activity,"maxLoad") = 0)
-		+ converter_activityRequirements(converter_techs,vintage,activity,"maxLoad"))
-    * converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity);
+	converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+    * sum(act$(converter_activityRequirements(converter_techs,vintage,act,"minLoad") >= converter_activityRequirements(converter_techs,vintage,activity,"minLoad")),
+    converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,act));
+
+Eq_converter_partLoadMaxRequirementActivityLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+        and converter_activityRequirements(converter_techs,vintage,activity,"maxLoad") > 0) 
+    ..
+    sum(act$(converter_activityRequirements(converter_techs,vintage,act,"maxLoad") <= converter_activityRequirements(converter_techs,vintage,activity,"maxLoad")),
+    converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,act))
+	=l=
+	converter_activityRequirements(converter_techs,vintage,activity,"maxLoad")
+    * sum(act$(converter_activityRequirements(converter_techs,vintage,act,"maxLoad") <= converter_activityRequirements(converter_techs,vintage,activity,"maxLoad")),
+    converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,act));
 
 * this is equation imposes a lower limit on the activity coefficients based on the minimum unit load requirement for a particular activity
 Eq_converter_partLoadMinRequirement(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
@@ -698,7 +713,8 @@ Model M_core_converter
   Eq_converter_limitStartups
   Eq_converter_minUptime
   Eq_converter_minDowntime
-  Eq_converter_partLoadUpperLimit
+  Eq_converter_partLoadMinRequirementActivityLimit
+  Eq_converter_partLoadMaxRequirementActivityLimit
   Eq_converter_partLoadMinRequirement
   Eq_converter_partLoadMaxRequirement
 /;
