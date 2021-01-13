@@ -85,31 +85,34 @@ $offEmpty
 $onListing
 
 
+
+
 * ==== aggregation of time series ====
 * weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
 parameter converter_activityProfile(timeModel,nodesModel,years,converter_techs,vintage,pc_converter_activityProfile);
 converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile)
     $( sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-                    converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")) > 0 
+                    converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) > 0 
        and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-                    converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")) < inf )
+                    converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) < inf )
     = round(
-    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_activityProfileIn(timeModelToCalc,nodesData,converter_techs,vintage,pc_converter_activityProfile) 
-            * converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") )
+            * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") )
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-            converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit"))
+            converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
     , 4 );
 
 converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile)
     $( sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-                    converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")) = inf )
+                    converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) = inf )
     = round(
     sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
             converter_activityProfileIn(timeModelToCalc,nodesData,converter_techs,vintage,pc_converter_activityProfile))
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 1)
     , 4 );
 
+Execute_unload "debug_ts.gdx" converter_activityProfileIn, converter_activityProfile;
 
 * ==== parameter modifications ====
 
