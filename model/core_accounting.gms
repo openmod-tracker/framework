@@ -1,51 +1,4 @@
 
-* ==== sets and mappings for aggregations ====
-
-set accounting_accNodes / global /;
-set accNodesData
-/
-  #accounting_accNodes
-  #nodesData
-/;
-
-set accNodesModel
-/
-  #accounting_accNodes
-  #nodesModelToCalc
-/;
-alias(accNodesModel,accNodesModel_a);
-
-set accounting_accYears / horizon /;
-set accYears 
-/
-  #accounting_accYears
-  #years
-/;
-alias(accYears,accYears_a);
-
-set map_accModelRegions(nodesModel,accNodesModel);
-set map_accAccRegions(accNodesModel,accNodesModel);
-set map_accModelYears(years,accYears);
-set map_accAccYears(accYears,accYears);
-
-* TODO: load mapping from data for additional accounting regions
-map_accModelRegions(nodesModelToCalc,accNodesModel)$(sameas(nodesModelToCalc,accNodesModel)) = yes;
-map_accModelRegions(nodesModel,"global") = yes;
-map_accAccRegions(accNodesModel,accNodesModel_a)$(sameas(accNodesModel,accNodesModel_a)) = yes;
-map_accAccRegions(accNodesModel,"global") = yes;
-
-map_accModelYears(yearsToCalc,accYears)$(sameas(yearsToCalc,accYears)) = yes;
-map_accModelYears(yearsToCalc,"horizon") = yes;
-map_accAccYears(accYears,accYears_a)$(sameas(accYears,accYears_a)) = yes;
-map_accAccYears(accYears,"horizon") = yes;
-
-set accNodesModelSel(accNodesModel);
-set accYearsSel(accYears);
-set accYearsToFix(accYears);
-option accNodesModelSel < map_accModelRegions;
-option accYearsSel < map_accModelYears;
-
-
 * ==== declaration of variables ====
 
 variables
@@ -68,7 +21,10 @@ set pc_accounting_converterUnits
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_converterUnits(indicator,converter_techs,vintage,pc_accounting_converterUnits)
-$include %DATADIR%/accounting_converterUnits.dat
+$ondelim
+$if exist %gams.scrDir%/accounting_converterUnits.csv $include %gams.scrDir%/accounting_converterUnits.csv
+$offdelim
+$if not exist %gams.scrDir%/accounting_converterUnits.csv $log "No accounting for converter units included"
 ;
 
 
@@ -77,7 +33,10 @@ set pc_accounting_converterActivity
     perActivity         "Indicator coefficient per unit activity"
     /;
 table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc_accounting_converterActivity)
-$include %DATADIR%/accounting_converterActivity.dat
+$ondelim
+$if exist %gams.scrDir%/accounting_converterActivity.csv $include %gams.scrDir%/accounting_converterActivity.csv
+$offdelim
+$if not exist %gams.scrDir%/accounting_converterActivity.csv $log "No accounting for converter activities included"
 ;
 
 
@@ -91,7 +50,10 @@ set pc_accounting_storageUnits
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_storageUnits(indicator,storage_techs,vintage,pc_accounting_storageUnits)
-$include %DATADIR%/accounting_storageUnits.dat
+$ondelim
+$if exist %gams.scrDir%/accounting_storageUnits.csv $include %gams.scrDir%/accounting_storageUnits.csv
+$offdelim
+$if not exist %gams.scrDir%/accounting_storageUnits.csv $log "No accounting for storage units included"
 ;
 
 
@@ -105,7 +67,10 @@ set pc_accounting_transportLines
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_transportLines(indicator,transport_techs,vintage,pc_accounting_transportLines)
-$include %DATADIR%/accounting_transportLines.dat
+$ondelim
+$if exist %gams.scrDir%/accounting_transportLines.csv $include %gams.scrDir%/accounting_transportLines.csv
+$offdelim
+$if not exist %gams.scrDir%/accounting_transportLines.csv $log "No accounting for transport lines included"
 ;
 
 
@@ -119,7 +84,10 @@ set pc_accounting_transportDistance
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_transportDistance(indicator,transport_techs,vintage,distanceType,pc_accounting_transportDistance)
-$include %DATADIR%/accounting_transportDistance.dat
+$ondelim
+$if exist %gams.scrDir%/accounting_transportDistance.csv $include %gams.scrDir%/accounting_transportDistance.csv
+$offdelim
+$if not exist %gams.scrDir%/accounting_transportDistance.csv $log "No accounting for transport distances included"
 ;
 
 
@@ -129,7 +97,10 @@ set pc_accounting_sourcesinkFlow
     perPeak             "Indicator coefficient per peak (only applied to rescalable profiles)"
     /;
 table accounting_sourcesinkFlow(indicator,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
-$include %DATADIR%/accounting_sourcesinkFlow.dat
+$ondelim
+$if exist %gams.scrDir%/accounting_sourcesinkFlow.csv $include %gams.scrDir%/accounting_sourcesinkFlow.csv
+$offdelim
+$if not exist %gams.scrDir%/accounting_sourcesinkFlow.csv $log "No accounting for sourcesink flows included"
 ;
 
 
@@ -138,13 +109,17 @@ set pc_accounting_perIndicator
     perIndicator        "Indicator coefficient per indicator used for endpoint indicators"
     /;
 table accounting_perIndicator(indicator,indicator,accYears,pc_accounting_perIndicator)
-$include %DATADIR%/accounting_perIndicator.dat
+$ondelim
+$if exist %gams.scrDir%/accounting_perIndicator.csv $include %gams.scrDir%/accounting_perIndicator.csv
+$offdelim
+$if not exist %gams.scrDir%/accounting_perIndicator.csv $log "No accounting for indicator based indicators included"
 ;
 
 
 set pc_accounting_indicatorBounds
     /
     obj                 "Set the indicator to be the objective value, -1 for minimization, 1 for maximization"
+    isVariable          "Allows to declare an indicator as a free variable instead of an indirect variable"
     useFixed            "Use a fixed value for the indicator"
     fixedValue          "Value to be fixed for the indicator"
     useLower            "Use a lower bound for the indicator"
@@ -156,21 +131,23 @@ set pc_accounting_indicatorBounds
     endyear             "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
     /;
 table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
-$include %DATADIR%/accounting_indicatorBounds.dat
+$ondelim
+$if exist %gams.scrDir%/accounting_indicatorBounds.csv $include %gams.scrDir%/accounting_indicatorBounds.csv
+$offdelim
+$if not exist %gams.scrDir%/accounting_indicatorBounds.csv $log "No bounds for indicator included - no objective function set!"
 ;
-parameter accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds);
 
+parameter accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds);
 * TODO: separate between sums and smax for bool values
+
+accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
+    = sum (accNodesData$sameas(accNodesModel,accNodesData), 
+        accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 
 accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
     $( sum (nodesModel$sameas(accNodesModel,nodesModel), 1) > 0) 
     = sum ((accNodesData,nodesData,nodesModel)
             $(aggregateNodesModel(nodesData,nodesModel) and sameas(accNodesModel,nodesModel) and sameas(accNodesData,nodesData)), 
-        accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
-
-accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
-    $( sum (accounting_accNodes$sameas(accNodesModel,accounting_accNodes), 1) > 0) 
-    = sum (accNodesData$sameas(accNodesData,accNodesModel), 
         accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 
 $offEmpty
@@ -184,6 +161,12 @@ activeIndicators(accNodesModel,accYears,indicator)
       OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0
       OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0
       OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
+   = yes;
+
+set variableIndicators(accNodesModel,accYears,indicator);
+variableIndicators(accNodesModel,accYears,indicator)
+   $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") = 0 
+      AND accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))
    = yes;
 
 * inherit indicators requirements for derived indicators
@@ -226,8 +209,6 @@ $include %modeldir%/core_accounting_annuities.gms
 accounting_indicator.l(accNodesModel,accYears,indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     = 0;
-    
-* Execute_unload "debug_indicators.gdx" map_accAccRegions, map_accAccYears, accounting_indicator, accounting_perIndicator, activeIndicators;
 
 
 * ==== declaration of equations ====
@@ -248,16 +229,18 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
 * ==== definition of equations ====
 
 Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
-    $(activeIndicators(accNodesModelSel,accYearsSel,indicator)
+    $(( activeIndicators(accNodesModelSel,accYearsSel,indicator)
+        and not variableIndicators(accNodesModelSel,accYearsSel,indicator) )
         and not accYearsToFix(accYearsSel))
     ..
     accounting_indicator(accNodesModelSel,accYearsSel,indicator)
     =e=
 
-* == indicators ==
-    sum ((accYears_a,indicator_a)
-            $map_accAccYears(accYears_a,accYearsSel),
-        accounting_indicator(accNodesModelSel,accYears_a,indicator_a)
+* == indicators == 
+    sum ((accNodesModel_a,accYears_a,indicator_a)
+            $( map_accAccRegions(accNodesModel_a,accNodesModelSel) 
+                and map_accAccYears(accYears_a,accYearsSel)),
+        accounting_indicator(accNodesModel_a,accYears_a,indicator_a)
         * accounting_perIndicator(indicator,indicator_a,accYears_a,"perIndicator"))
 
 * == converters ==

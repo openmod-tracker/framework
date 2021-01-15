@@ -265,15 +265,23 @@ storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"flh")
         / storage_caps(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"total");
 
 
+* ==== accounting information (active/non-active indicators) ====
+Parameter indicator_accounting(accNodesModel,accYears,indicator);
+indicator_accounting(accNodesModelSel,accYearsSel,indicator)
+    = accounting_indicator.l(accNodesModelSel,accYearsSel,indicator);
 
+
+$ontext
 * ==== accounting information (active/non-active indicators) ====
 Parameter indicator_accounting(accNodesModel,accYears,indicator);
 indicator_accounting(accNodesModelSel,accYearsSel,indicator)
     =
+    
 * == indicators ==
-    sum ((accYears_a,indicator_a)
-            $map_accAccYears(accYears_a,accYearsSel),
-        accounting_indicator.l(accNodesModelSel,accYears_a,indicator_a)
+    sum ((accNodesModel_a, accYears_a,indicator_a)
+            $( map_accAccRegions(accNodesModel_a,accNodesModelSel) 
+                and map_accAccYears(accYears_a,accYearsSel)),
+        accounting_indicator.l(accNodesModel_a,accYears_a,indicator_a)
         * accounting_perIndicator(indicator,indicator_a,accYears_a,"perIndicator"))
 
 * == converters ==
@@ -424,7 +432,7 @@ indicator_accounting(accNodesModelSel,accYearsSel,indicator)
             sourcesink_rescaleFactor.l(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
             * accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perPeak") )
     );
-
+$offtext
 
 * ==== get marginals ====
 

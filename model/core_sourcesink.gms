@@ -25,7 +25,10 @@ set pc_sourcesink_config
     usesUpperSum            "Upper bound annual sum for flows from source / to sink"
     /;
 table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config)
-$include %DATADIR%/sourcesink_config.dat
+$ondelim
+$if exist %gams.scrDir%/sourcesink_config.csv $include %gams.scrDir%/sourcesink_config.csv
+$offdelim
+$if not exist %gams.scrDir%/sourcesink_config.csv $log "No config for sources and sinks included"
 ;
 
 * set check_aggrRelAbs(nodesModel,years,sourcesink_techs,commodity);
@@ -51,7 +54,10 @@ set pc_sourcesink_timeSeries
     upper          "Upper bound for flows from source / to sink"
     /;
 table sourcesink_timeSeriesLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel)
-$include %DATADIR%/sourcesink_timeSeries.dat
+$ondelim
+$if exist %gams.scrDir%/sourcesink_timeSeries.csv $include %gams.scrDir%/sourcesink_timeSeries.csv
+$offdelim
+$if not exist %gams.scrDir%/sourcesink_timeSeries.csv $log "No time series for sources and sinks included"
 ;
 
 parameter sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
@@ -65,7 +71,10 @@ set pc_sourcesink_annualSum
     upper          "Upper bound annual sum for flows from source / to sink"
     /;
 table sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
-$include %DATADIR%/sourcesink_annualSum.dat
+$ondelim
+$if exist %gams.scrDir%/sourcesink_annualSum.csv $include %gams.scrDir%/sourcesink_annualSum.csv
+$offdelim
+$if not exist %gams.scrDir%/sourcesink_annualSum.csv $log "No annual sums for sources and sinks included"
 ;
 parameter sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum);
 $batinclude %aggregateNodes% sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sum
@@ -81,24 +90,23 @@ parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,comm
 
 * sum up absolute time series
 sourcesink_timeSeries(timeModel,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
-    $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+    $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc) 
                         and sourcesink_usedtimeSeries(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1)
         and sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") <> 1 )
-    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
             sourcesink_timeSeriesIn(timeModel,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries));
 
-* weighted average relative time series
+* weighted average relative time series    
 sourcesink_timeSeries(timeModel,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
-    $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
-                        and sourcesink_usedtimeSeries(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1)
-        and sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") = 1
-         and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-                    sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleWeight")) > 0 )
+    $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc) 
+                        and sourcesink_usedtimeSeries(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)),
+                sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleWeight")) > 0
+        and sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") = 1 )
     = round(
-    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            sourcesink_timeSeriesIn(timeModel,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
+    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+            sourcesink_timeSeriesIn(timeModel,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries) 
             * sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleWeight") )
-    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
             sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"rescaleWeight"))
     , 4 );
 

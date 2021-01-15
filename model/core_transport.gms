@@ -50,7 +50,10 @@ set pc_transport_linesParam
     optimize            "Allow additional investments"
     /;
 table transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam)
-$include %DATADIR%/transport_linesParam.dat
+$ondelim
+$if exist %gams.scrDir%/transport_linesParam.csv $include %gams.scrDir%/transport_linesParam.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_linesParam.csv $log "No bounds for transport lines included"
 ;
 
 *========functionality data for resilience========
@@ -69,25 +72,35 @@ set pc_transport_techParam
     flowUpperLimit      "Upper limit for the flow factor per line."
     /;
 table transport_techParam(transport_techs,vintage,pc_transport_techParam)
-$include %DATADIR%/transport_techParam.dat
+$ondelim
+$if exist %gams.scrDir%/transport_techParam.csv $include %gams.scrDir%/transport_techParam.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_techParam.csv $log "No technology parameters for transport lines included"
 ;
 
 set pc_transport_sizeParam
     /
-    size                "Capacity size and commodity per line."
+    size                "Rated capacity and commodity per line."
     fixedLoss           "Fixed loss per line independent of line lenght."
     /;
 table transport_sizeParam(transport_techs,vintage,commodity,pc_transport_sizeParam)
-$include %DATADIR%/transport_sizeParam.dat
+$ondelim
+$if exist %gams.scrDir%/transport_sizeParam.csv $include %gams.scrDir%/transport_sizeParam.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_sizeParam.csv $log "No rated power for transport lines included"
 ;
 
-set pc_transport_lossParam
+
+set pc_transport_lossParam 
     /
     specLoss            "Lenght specific loss per technology and distance type."
     specReactance       "Lenght specific reactance per technology and distance type."
     /;
 table transport_lossParam(transport_techs,vintage,distanceType,pc_transport_lossParam)
-$include %DATADIR%/transport_lossParam.dat
+$ondelim
+$if exist %gams.scrDir%/transport_lossParam.csv $include %gams.scrDir%/transport_lossParam.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_lossParam.csv $log "No losses per distance for transport lines included"
 ;
 
 set pc_transport_linkStartEnd
@@ -96,7 +109,10 @@ set pc_transport_linkStartEnd
     end                 "Region where the link connection ends"
     /;
 table transport_linkStartEndLoad(linksData,nodesData,pc_transport_linkStartEnd)
-$include %DATADIR%/transport_linkStartEnd.dat
+$ondelim
+$if exist %gams.scrDir%/transport_linkStartEnd.csv $include %gams.scrDir%/transport_linkStartEnd.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_linkStartEnd.csv $log "No start-end mapping for transport lines included - this deactivates all transport lines!"
 ;
 parameter transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd);
 option transport_linkStartEndIn < transport_linkStartEndLoad;
@@ -107,15 +123,22 @@ set pc_transport_distanceParam
     distance            "Physical distance between two regions"
     /;
 table transport_distanceParamIn(linksData,distanceType,pc_transport_distanceParam)
-$include %DATADIR%/transport_distanceParam.dat
+$ondelim
+$if exist %gams.scrDir%/transport_distanceParam.csv $include %gams.scrDir%/transport_distanceParam.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_distanceParam.csv $log "No distances for transport lines included"
 ;
+
 
 set pc_transport_gridSegments
     /
     useDCopf            "Use DC optimal power flow for the grid segment with all contained link and transport technology combinations"
     /;
 table transport_gridSegmentsLoad(gridSegments,linksData,transport_techs,pc_transport_gridSegments)
-$include %DATADIR%/transport_gridSegments.dat
+$ondelim
+$if exist %gams.scrDir%/transport_gridSegments.csv $include %gams.scrDir%/transport_gridSegments.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_gridSegments.csv $log "No grid segements for transport lines included"
 ;
 parameter transport_gridSegmentsIn(linksData,transport_techs,gridSegments,pc_transport_gridSegments);
 option transport_gridSegmentsIn < transport_gridSegmentsLoad;
@@ -160,15 +183,19 @@ map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
         and transport_incidenceData(nodesModel_a,linksData) = -1 )
     = yes;
 
-* TODO: Check if we can improve performance for this assignment
+
+* first calculate the min ordinate for each node node combination then assign the corresponding link model
+parameter linkOrdNodesNodes(nodesModel,nodesModel);
+linkOrdNodesNodes(nodesModel,nodesModel_a)
+    $sum(linksData$map_linksDataToNodes(linksData,nodesModel,nodesModel_a), 1)
+    = smin(linksData$map_linksDataToNodes(linksData,nodesModel,nodesModel_a), ord(linksData));
+
 set map_linksModelToNodes(linksModel,nodesModel,nodesModel);
 map_linksModelToNodes(linksModel,nodesModel,nodesModel_a)
-    $( nodesModelToCalc(nodesModel)
-        and nodesModelToCalc(nodesModel_a)
-        and smin(linksData$( transport_incidenceData(nodesModel,linksData) = 1
-                        and transport_incidenceData(nodesModel_a,linksData) = -1 ), ord(linksData) ) = ord(linksModel) )
+    $(ord(linksModel) = linkOrdNodesNodes(nodesModel,nodesModel_a))
     = yes;
 
+    
 set links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel);
 links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel_a)
     $(map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
@@ -403,6 +430,7 @@ transport_flowAgainst.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_
     = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
         * transport_techParam(transport_techs,vintage,"flowUpperLimit");
 $endif.upperBound
+
 
 
 * Fix all flow against if only flowUnidirectional is allowed
