@@ -85,8 +85,6 @@ $offEmpty
 $onListing
 
 
-
-
 * ==== aggregation of time series ====
 * weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
 parameter converter_activityProfile(timeModel,nodesModel,years,converter_techs,vintage,pc_converter_activityProfile);
@@ -107,12 +105,14 @@ converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter
     $( sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
                     converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) = inf )
     = round(
-    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+    sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                    and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf), 
             converter_activityProfileIn(timeModelToCalc,nodesData,converter_techs,vintage,pc_converter_activityProfile))
-    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 1)
+    / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                    and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ), 
+            1)
     , 4 );
 
-Execute_unload "debug_ts.gdx" converter_activityProfileIn, converter_activityProfile;
 
 * ==== parameter modifications ====
 
