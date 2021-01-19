@@ -6,7 +6,7 @@ $if not set crossover  $set crossover         0
 $if not set threads    $set threads           4
 $if not set accuracy   $set accuracy          1e-6
 $if not set pathopt    $set pathopt           foresight
-$if not set postcalc   $set postcalc          0
+$if not set postcalc   $set postcalc          1
 
 * ==== setup optimization ====
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
@@ -32,6 +32,7 @@ put opt;
 $ife %debug%=0 put "names no" /;
 put "predual -1" /;
 put "scaind -1" /;
+put "rerun no" /;
 put "lpmethod 4" /;
 put "epgap 1e-4" /;
 put "barepcomp 1e-6" /;

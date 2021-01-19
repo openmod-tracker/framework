@@ -4,6 +4,8 @@
 *.opt
 *.lst
 *.log
+*.~gm
+*.gpr
 
 # Ignore all folders except model and testing
 /*
