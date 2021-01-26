@@ -209,6 +209,21 @@ $include %modeldir%/core_accounting_annuities.gms
 accounting_indicator.l(accNodesModel,accYears,indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     = 0;
+    
+    
+* For PIPS-IPM we need to set a default pipsIndicatorBound on all variables to enable better convergence
+$ifthene.pipsIndicatorBound %pipsIndicatorBound%<inf
+$log Core_accounting: Upper bound of %pipsIndicatorBound% active!
+
+accounting_indicator.up(accNodesModel,accYears,indicator)
+    $activeIndicators(accNodesModel,accYears,indicator)
+    = %pipsIndicatorBound%;
+
+accounting_indicator.lo(accNodesModel,accYears,indicator)
+    $activeIndicators(accNodesModel,accYears,indicator)
+    = - %pipsIndicatorBound%;
+
+$endif.pipsIndicatorBound
 
 
 * ==== declaration of equations ====
