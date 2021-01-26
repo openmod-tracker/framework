@@ -222,14 +222,14 @@ converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 
 
-* For PIPS-IPM we need to set a default upperBound on all variables to enable better convergence
-$ifthene.upperBound %upperBound%<inf
-$log Core_converter: Upper bound of %upperBound% active!
+* For PIPS-IPM we need to set a default pipsUnitBound on all variables to enable better convergence
+$ifthene.pipsUnitBound %pipsUnitBound%<inf
+$log Core_converter: Upper bound of %pipsUnitBound% active!
 
 converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
     $( sum(vintage$converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage), 1)
-        and converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") > %upperBound% )
-    = %upperBound%;
+        and converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") > %pipsUnitBound% )
+    = %pipsUnitBound%;
 
 converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
     $( converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
@@ -252,7 +252,7 @@ converter_activity.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_tec
         and converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < inf)
     = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
         * converter_techParam(converter_techs,vintage,"activityUpperLimit");   
-$endif.upperBound
+$endif.pipsUnitBound
 
 
 * ==== declaration of equations ====

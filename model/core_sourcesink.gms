@@ -4,6 +4,8 @@
 variables
   sourcesink_flow(timeModel,nodesModel,years,sourcesink_techs,commodity
     ) "Flows from sources across the system border"
+;
+positive variables
   sourcesink_rescaleFactor(nodesModel,years,sourcesink_techs,commodity
     ) "Scaling factor for the profile"
 ;
@@ -122,15 +124,17 @@ sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity)
 
 * ==== declaration of variables ====
 
-$ifthene.upperBound %upperBound%<inf
-$log Core_sourcesink: Upper bound of %upperBound% active!
+$ifthene.pipsUnitBound %pipsUnitBound%<inf
+$log Core_sourcesink: Upper bound of %pipsUnitBound% active!
 
 sourcesink_flow.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-    = %upperBound%;
+    = %pipsUnitBound%;
+sourcesink_flow.lo(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    = - %pipsUnitBound%;
 sourcesink_rescaleFactor.up(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-    = %upperBound%;
+    = %pipsUnitBound%;
 
-$endif.upperBound
+$endif.pipsUnitBound
 
 sourcesink_rescaleFactor.fx(nodesModel,yearsToCalc,sourcesink_techs,commodity)
     $(sourcesink_config(nodesModel,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile") <> 1)

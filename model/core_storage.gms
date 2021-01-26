@@ -144,14 +144,14 @@ storage_unitsTotal.up(nodesModel,years,storage_techs,vintage)
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
 
 
-* For PIPS-IPM we need to set a default upperBound on all variables to enable better convergence
-$ifthene.upperBound %upperBound%<inf
-$log Core_storage: Upper bound of %upperBound% active!
+* For PIPS-IPM we need to set a default pipsUnitBound on all variables to enable better convergence
+$ifthene.pipsUnitBound %pipsUnitBound%<inf
+$log Core_storage: Upper bound of %pipsUnitBound% active!
 
 storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit")
     $( sum(vintage$storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage), 1 )
-        and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") > %upperBound% )
-    = %upperBound%;
+        and storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") > %pipsUnitBound% )
+    = %pipsUnitBound%;
 
 storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
     $( storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
@@ -175,7 +175,7 @@ storage_level.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vint
     = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"unitsUpperLimit")
         * storage_techParam(storage_techs,vintage,"levelUpperLimit")
         * storage_sizeParam(storage_techs,vintage,commodity,"size");
-$endif.upperBound
+$endif.pipsUnitBound
 
 
 
