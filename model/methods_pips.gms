@@ -2,10 +2,10 @@
 * ==== global options ====
 
 $onVerbatim
-$if  not set timeblocks           $set timeblocks     2190
+$if  not set timeblocks           $set timeblocks        2190
 $if  not set checkanno            $set checkanno         1
 $if  not set splitgdx             $set splitgdx          0
-$if  not set gdxname              $set gdxname           miso         
+$if  not set gdxname              $set gdxname           miso
 $if  not set keepvenames          $set keepvenames       1
 $if  not set keepuels             $set keepuels          1
 $if  not set blockdir             $set blockdir          __blocks
@@ -262,11 +262,11 @@ $onlisting
 put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=%BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
 $endif.checkanno
 
-$ifthene.splitgdx %SPLITGDX%==1 
+$ifthene.splitgdx %SPLITGDX%==1
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
 $onVerbatim
 put_utility 'shell' / 'gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
-* execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
-* execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
+execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
+execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
 $offVerbatim
 $endif.splitgdx

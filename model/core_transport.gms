@@ -379,14 +379,14 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
     = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
 
 
-* For PIPS-IPM we need to set a default upperBound on all variables to enable better convergence
-$ifthene.upperBound %upperBound%<inf
-$log Core_transport: Upper bound of %upperBound% active!
+* For PIPS-IPM we need to set a default pipsUnitBound on all variables to enable better convergence
+$ifthene.pipsUnitBound %pipsUnitBound%<inf
+$log Core_transport: Upper bound of %pipsUnitBound% active!
 
 transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
     $( sum(vintage$transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage), 1)
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") > %upperBound% )
-    = %upperBound%;
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") > %pipsUnitBound% )
+    = %pipsUnitBound%;
 
 transport_linesBuild.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
     $( transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
@@ -415,7 +415,7 @@ transport_flowAgainst.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_
         and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
     = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
         * transport_techParam(transport_techs,vintage,"flowUpperLimit");
-$endif.upperBound
+$endif.pipsUnitBound
 
 
 * Fix all flow against if only flowUnidirectional is allowed 

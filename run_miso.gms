@@ -3,7 +3,7 @@
 $if not set datadir         $set datadir               data
 $if not set modeldir        $set modeldir              model
 
-$if not set upperBound      $setglobal upperBound      inf
+$if not set pipsUnitBound      $setglobal pipsUnitBound      inf
 $if not set upperIndicator  $setglobal upperIndicator  inf
 
 $if not dexist %datadir% $abort "Error: Data directory %datadir% not found!"
