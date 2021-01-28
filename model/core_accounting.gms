@@ -216,11 +216,13 @@ $ifthene.pipsIndicatorBound %pipsIndicatorBound%<inf
 $log Core_accounting: Upper bound of %pipsIndicatorBound% active!
 
 accounting_indicator.up(accNodesModel,accYears,indicator)
-    $activeIndicators(accNodesModel,accYears,indicator)
+    $(activeIndicators(accNodesModel,accYears,indicator)
+        and variableIndicators(accNodesModelSel,accYearsSel,indicator) )
     = %pipsIndicatorBound%;
 
 accounting_indicator.lo(accNodesModel,accYears,indicator)
-    $activeIndicators(accNodesModel,accYears,indicator)
+    $(activeIndicators(accNodesModel,accYears,indicator)
+        and variableIndicators(accNodesModelSel,accYearsSel,indicator) )
     = - %pipsIndicatorBound%;
 
 $endif.pipsIndicatorBound
