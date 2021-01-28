@@ -1,10 +1,10 @@
 
 * ==== global settings ====
-$if not set datadir         $set datadir               data
-$if not set modeldir        $set modeldir              model
+$if not set datadir             $set datadir                   data
+$if not set modeldir            $set modeldir                  model
 
-$if not set pipsUnitBound      $setglobal pipsUnitBound      inf
-$if not set upperIndicator  $setglobal upperIndicator  inf
+$if not set pipsUnitBound       $setglobal pipsUnitBound       inf
+$if not set pipsIndicatorBound  $setglobal pipsIndicatorBound  inf
 
 $if not dexist %datadir% $abort "Error: Data directory %datadir% not found!"
 
