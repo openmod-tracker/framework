@@ -339,7 +339,7 @@ Eq_storage_eRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,stora
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =g=
-    storage_techParam(storage_techs,vintage,"maxERate")
+    - storage_techParam(storage_techs,vintage,"maxERate")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
     
