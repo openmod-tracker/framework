@@ -16,6 +16,9 @@ positive variables
     
   storage_level(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Storage level per unit and commodity"
+  storage_charge(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Commodity charged into the system (Influx)"
+    
   storage_selfdischarge(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Amount of stored commodities lost due to self discharge"
   storage_unitsRemaining(nodesModel,years,yearBuilt,storage_techs,vintage
@@ -52,7 +55,9 @@ set pc_storage_techParam
     mipUnits            "Model the units of the technology as integer values.",
     levelLowerLimit     "Factor per unit for the lower limit of the storage level.",
     levelUpperLimit     "Factor per unit for the upper limit of the storage level.",
-    capacityDecay       "Yearly reduction of upper limit due to storage unit decay."
+    capacityDecayYear   "Yearly reduction of upper limit due to storage unit decay.",
+    maxCRate            "Maximum charging rate in unit capacities per hour.",
+    maxERate            "Maximum discharging rate in unit capacities per hour."
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
 $ondelim
@@ -211,6 +216,12 @@ equations
     ) "Currently available units must have been built at some point in time."
   Eq_storage_remainingUnitsUpperLimit(nodesModel,years,yearBuilt,storage_techs,vintage
     ) "There cannot be more units from a certain year than the amount built in that year."
+  Eq_storage_charge(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Positive change in state of charge is influx."
+  Eq_storage_cRateLimit(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Limit charging rate based on unit capacity."
+  Eq_storage_eRateLimit(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Limit discharging rate based on unit capacity."
   ;
 
 
@@ -282,6 +293,7 @@ Eq_storage_levelLowerLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
 
+alias(years, yearsCom);
 Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity))
     ..
@@ -289,17 +301,15 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     =l=
     storage_techParam(storage_techs,vintage,"levelUpperLimit")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
-    * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
-    - (sum(years$(years.val < yearsSel.val),
-        (yearsSel.val - years.val)
-        * storage_techParam(storage_techs,vintage,"capacityDecay")
-        * storage_sizeParam(storage_techs,vintage,commodity,"size")
-        * storage_unitsRemaining(nodesModelSel,yearsSel,years,storage_techs,vintage)))
-        $(storage_techParam(storage_techs,vintage,"capacityDecay") > 0);
-
+    * (storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
+            $(storage_techParam(storage_techs,vintage,"capacityDecayYear") = 0)
+       + sum(yearsCom$(yearsCom.val <= yearsSel.val),
+            storage_unitsRemaining(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
+            * (1 - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))));
+      
 Eq_storage_remainingUnitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
-        AND storage_techParam(storage_techs,vintage,"capacityDecay") > 0 )
+        AND storage_techParam(storage_techs,vintage,"capacityDecayYear") > 0 )
     ..
     storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
@@ -307,7 +317,7 @@ Eq_storage_remainingUnitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
     
 Eq_storage_remainingUnitsUpperLimit(nodesModelSel,yearsSel,yearBuilt,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
-        AND storage_techParam(storage_techs,vintage,"capacityDecay") > 0 )
+        AND storage_techParam(storage_techs,vintage,"capacityDecayYear") > 0 )
     ..
     storage_unitsRemaining(nodesModelSel,yearsSel,yearBuilt,storage_techs,vintage)
     =l=
@@ -322,7 +332,36 @@ Eq_storage_selfdischarge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,st
     storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
     + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs");
+    
+Eq_storage_charge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity))
+    ..
+    storage_charge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =g=
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
 
+Eq_storage_cRateLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_techParam(storage_techs,vintage,"maxCRate") > 0)
+    ..
+    storage_charge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =l=
+    storage_techParam(storage_techs,vintage,"maxCRate")
+    * storage_sizeParam(storage_techs,vintage,commodity,"size")
+    * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
+    
+Eq_storage_eRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_techParam(storage_techs,vintage,"maxERate") > 0)
+    ..
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =g=
+    storage_techParam(storage_techs,vintage,"maxERate")
+    * storage_sizeParam(storage_techs,vintage,commodity,"size")
+    * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
+    
 * ==== model definition ====
 
 Model M_core_storage
@@ -338,4 +377,7 @@ Model M_core_storage
   Eq_storage_selfdischarge
   Eq_storage_remainingUnitsBalance
   Eq_storage_remainingUnitsUpperLimit
+  Eq_storage_charge
+  Eq_storage_cRateLimit
+  Eq_storage_eRateLimit
 /;
