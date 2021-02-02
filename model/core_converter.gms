@@ -57,6 +57,7 @@ set pc_converter_techParam
 	mipDispatch         "Track online state of units as integer values.",
     activityLowerLimit  "Lower limit for the sum of all activity factors.",
     activityUpperLimit  "Upper limit for the sum of all activity factors.",
+    activityRampLimit   "Maximum change of total activity per unit and timestep.",
 	startupLimit		"Number of startup allowed per unit.",
 	minUptime			"Minimum number of simulation intervals a unit is required to remain online after startup.",
 	minDowntime			"Minimum number of simulation intervals a unit is required to remain offline after shutdown.",
@@ -350,6 +351,8 @@ equations
     ) "Enforce sufficient activity coefficients of activities with a given load requirement or less strict to the number of units in such modes."
   Eq_converter_noOnlineIdle(timeModel,nodesModel,years,converter_techs,vintage
     ) "Prevent the circumvention of requirements by keeping units online without using any modes."
+  Eq_converter_rampLimit(timeModel,nodesModel,years,converter_techs,vintage
+    ) "Restrict ramping up of unit activity"
   ;
 
 
@@ -514,7 +517,7 @@ Eq_converter_minDowntime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,co
 	=l=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) - converter_unitsOnline_MIP(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
-* this is equation is meant to cause the units to activate particular mode counters to gain access to the corresponding activities
+* this equation is meant to cause the units to activate particular mode counters to gain access to the corresponding activities
 * activities are allowed to be used on units with stricter activity requirements but not the other way around
 alias(activity, act);
 Eq_converter_activityUpperLimitPartLoadMinReq(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
@@ -569,6 +572,17 @@ Eq_converter_noOnlineIdle(timeModelSel,nodesModelSel,yearsSel,converter_techs,vi
     =l=
     sum(activity$converter_usedAct(converter_techs,vintage,activity), converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity));
 
+Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
+	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+        and converter_techParam(converter_techs,vintage,"activityRampLimit") > 0)
+    ..
+    sum(activity$converter_usedAct(converter_techs,vintage,activity), converter_activity(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+                                    -converter_activity(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage,activity))
+	=l=
+	(converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)$(converter_techParam(converter_techs,vintage,"mipDispatch") = 1)
+    + converter_unitsOnline_MIP(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage)$(converter_techParam(converter_techs,vintage,"mipDispatch") = 0))
+    * converter_techParam(converter_techs,vintage,"activityRampLimit");
+
 * ==== model definition ====
 
 Model M_core_converter
@@ -593,4 +607,5 @@ Model M_core_converter
   Eq_converter_activityUpperLimitPartLoadMaxReq
   Eq_converter_activityLowerLimitPartLoadMinReq
   Eq_converter_noOnlineIdle
+  Eq_converter_rampLimit
 /;
