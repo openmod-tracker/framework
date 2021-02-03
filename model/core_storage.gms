@@ -282,11 +282,11 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     =l=
     storage_techParam(storage_techs,vintage,"levelUpperLimit")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
-    * (storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
-            $(storage_techParam(storage_techs,vintage,"capacityDecayYear") = 0)
-       + sum(yearsCom$(yearsCom.val <= yearsSel.val),
-            storage_unitsRemaining(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
-            * (1 - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))));
+    * (storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)$(storage_techParam(storage_techs,vintage,"capacityDecayYear") = 0)
+     + sum(yearsCom$(yearsCom.val <= yearsSel.val),
+           storage_unitsRemaining(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
+           * (1 - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))
+          )$(storage_techParam(storage_techs,vintage,"capacityDecayYear") > 0));
       
 Eq_storage_remainingUnitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
