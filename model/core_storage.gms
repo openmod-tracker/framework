@@ -1,3 +1,11 @@
+* ==== declaration storage unit decay states ====
+set decay_states(*) /
+$ondelim
+$if exist %gams.scrDir%/set_decay_states.csv $include %gams.scrDir%/set_decay_states.csv
+$offdelim
+$if not exist %gams.scrDir%/set_decay_states.csv $log "No set elements for decay states included."
+/;
+
 
 * ==== declaration of variables ====
 
@@ -5,7 +13,7 @@ integer variables
   storage_unitsTotal_MIP(nodesModel,years,storage_techs,vintage
     ) "Total integer number of active storage units in the system"
 
-alias(years, yearBuilt);
+alias(years, yearsCom);
 positive variables
   storage_unitsBuild(nodesModel,years,storage_techs,vintage
     ) "Number of storage units built" 
@@ -21,8 +29,12 @@ positive variables
     
   storage_selfdischarge(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Amount of stored commodities lost due to self discharge"
-  storage_unitsRemaining(nodesModel,years,yearBuilt,storage_techs,vintage
+  storage_unitsRemaining(nodesModel,years,yearsCom,storage_techs,vintage
     ) "Units remaining from a particular year"
+  storage_unitsPerDecayStateActive(nodesModel,years,converter_techs,vintage,decay_states
+    ) "Number of active units having been used up to a certain number of cycles."
+  storage_unitsPerDecayStateDecom(nodesModel,years,converter_techs,vintage,decay_states
+    ) "Number of decommissioned units having been used up to a certain number of cycles."
   ;
 
 * ==== collect input data from future interface modules ====
@@ -56,6 +68,7 @@ set pc_storage_techParam
     levelLowerLimit     "Factor per unit for the lower limit of the storage level.",
     levelUpperLimit     "Factor per unit for the upper limit of the storage level.",
     capacityDecayYear   "Yearly reduction of upper limit due to storage unit decay.",
+    useChargeDecay      "Indicate whether the storage unit has charge based decay states.",
     maxCRate            "Maximum charging rate in unit capacities per hour.",
     maxERate            "Maximum discharging rate in unit capacities per hour."
     /;
@@ -68,7 +81,7 @@ $if not exist %gams.scrDir%/storage_techParam.csv $log "No technology parameters
 
 set pc_storage_sizeParam 
     / 
-    size                "Coefficent for reservoir size per unit."
+    size                "Coefficient for reservoir size per unit."
     selfdischarge       "Rate of self discharge per time step relative to the current state of charge."
     selfdischargeAbs    "Absolute rate of self discharge per time step."
     /;
@@ -77,6 +90,18 @@ $onDelim
 $if exist %gams.scrDir%/storage_sizeParam.csv $include %gams.scrDir%/storage_sizeParam.csv
 $offDelim
 $if not exist %gams.scrDir%/storage_sizeParam.csv $log "No reservoir capacities and losses for storage units included"
+;
+
+set pc_storage_decayParam 
+    / 
+    remainingCapacity   "Coefficient of remaining reservoir capacity per unit in given decay state."
+    maxFullCycles       "maximum number of full charge cycles a unit can remain in the given state."
+    /;
+table storage_decayParam(storage_techs,vintage,decay_states,pc_storage_decayParam)
+$ondelim
+$if exist %gams.scrDir%/storage_decayParam.csv $include %gams.scrDir%/storage_decayParam.csv
+$offdelim
+$if not exist %gams.scrDir%/storage_decayParam.csv $log "No reservoir decay states included"
 ;
 
 $onListing
@@ -178,7 +203,7 @@ equations
     ) "Stored commodities lost due to self discharge."
   Eq_storage_remainingUnitsBalance(nodesModel,years,storage_techs,vintage
     ) "Currently available units must have been built at some point in time."
-  Eq_storage_remainingUnitsUpperLimit(nodesModel,years,yearBuilt,storage_techs,vintage
+  Eq_storage_remainingUnitsUpperLimit(nodesModel,years,yearsCom,storage_techs,vintage
     ) "There cannot be more units from a certain year than the amount built in that year."
   Eq_storage_charge(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Positive change in state of charge is influx."
@@ -273,7 +298,6 @@ Eq_storage_levelLowerLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
 
-alias(years, yearsCom);
 Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
         and storage_techParam(storage_techs,vintage,"levelUpperLimit") >= 0)
@@ -296,13 +320,13 @@ Eq_storage_remainingUnitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
     sum(years, storage_unitsRemaining(nodesModelSel,yearsSel,years,storage_techs,vintage));
     
-Eq_storage_remainingUnitsUpperLimit(nodesModelSel,yearsSel,yearBuilt,storage_techs,vintage)
+Eq_storage_remainingUnitsUpperLimit(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
         AND storage_techParam(storage_techs,vintage,"capacityDecayYear") > 0 )
     ..
-    storage_unitsRemaining(nodesModelSel,yearsSel,yearBuilt,storage_techs,vintage)
+    storage_unitsRemaining(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
     =l=
-    storage_unitsBuild(nodesModelSel,yearBuilt,storage_techs,vintage)$(yearBuilt.val <= yearsSel.val);
+    storage_unitsBuild(nodesModelSel,yearsCom,storage_techs,vintage)$(yearsCom.val <= yearsSel.val);
 
 Eq_storage_selfdischarge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
