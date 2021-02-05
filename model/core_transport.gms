@@ -47,7 +47,8 @@ set pc_transport_linesParam
     linesLowerLimit     "Lower limit on total lines for all vintage classes",
     linesUpperLimit     "Upper limit on total number of lines of all vintage classes",
     linesDelta          "Maximum allowed delta of lines per year",
-    optimize            "Allow additional investments"
+    optimize            "Allow additional investments",
+    circuits            "Number of electrical circuits used for DC-opf reactance calculation"
     /;
 table transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam)
 $ondelim
@@ -236,6 +237,19 @@ parameter transport_gridSegments(linksModel,transport_techs,gridSegments,pc_tran
 transport_gridSegments(linksModelToCalc,transport_techs,gridSegments,pc_transport_gridSegments)
     = smax(linksData$links_aggregate(linksModelToCalc,linksData), transport_gridSegmentsIn(linksData,transport_techs,gridSegments,pc_transport_gridSegments));
 
+parameter transport_dcopf_Xtech(linksModel,years,transport_techs,vintage,gridSegments);
+transport_dcopf_Xtech(linksModelToCalc,yearsToCalc,transport_techs,vintage,gridSegments)
+    $(transport_gridSegments(linksModelToCalc,transport_techs,gridSegments,"useDCopf")
+        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"circuits") > 0 
+        and sum(distanceType, transport_lossParam(transport_techs,vintage,distanceType,"specReactance")) > 0 )
+    = round(1 / sum(linksData
+                $links_aggregate(linksModelToCalc,linksData),
+            1 / ( sum(distanceType,
+                        transport_distanceParamIn(linksData,distanceType,"distance")
+                        * transport_lossParam(transport_techs,vintage,distanceType,"specReactance"))
+                    / transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"circuits"))
+        ), 4);
+
 
 * ==== parameter modifications ====
 transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesLowerLimit")
@@ -305,16 +319,6 @@ transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSe
                                         and transport_incidenceModel(nodesModelToCalc,linksModelToCalc) <> 0), 1) > 0)
     = transport_incidenceModel(nodesModelToCalc,linksModelToCalc);
 
-
-* Calculate line reactance for DC optimal power flow
-parameter transport_dcopf_Xtech(linksModel,years,transport_techs,vintage,gridSegments) ;
-transport_dcopf_Xtech(linksModelToCalc,yearsToCalc,transport_techs,vintage,gridSegments)
-    $(gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)
-        and transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage))
-    = sum (distanceType,
-                (transport_distanceParam(linksModelToCalc,distanceType,"distance")
-                    * transport_lossParam(transport_techs,vintage,distanceType,"specReactance")));
-;
 
 
 $iftheni.opfmethod %opfmethod%==kirchhoff
