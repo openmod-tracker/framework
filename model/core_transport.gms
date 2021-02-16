@@ -225,8 +225,8 @@ set linksModelToCalc(linksModel);
 option linksModelToCalc < transport_incidenceModel
 
 parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_linesParam);
-transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,pc_transport_linesParam)
-    = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,pc_transport_linesParam));
+transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)
+    = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
 
 parameter transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam);
 transport_distanceParam(linksModelToCalc,distanceType,pc_transport_distanceParam)
@@ -262,27 +262,24 @@ transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLim
 
 * ==== calculation of mappings ====
 
-* Map latest vintage to years for technologies with lifetime > 0
-set transport_availTech(linksModel,years,transport_techs,vintage);
-transport_availTech(linksModelToCalc,years,transport_techs,vintage)
+* Technologies with a lifeTime > 0 are available
+SET transport_availTech(linksModel,years,transport_techs,vintage);
+transport_availTech(linksModel,years,transport_techs,vintage)
     $(vintage.val = smax(vintage_a$(vintage_a.val <= years.val
         AND transport_techParam(transport_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
     = yes;
 
-* Remove optimize=0 and linesUpperLimit=0 from available technology map in modelled years
+* Technologies to optimize become unavailable if they have an unitsUpperLimit of 0
 transport_availTech(linksModelToCalc,years,transport_techs,vintage)
-    $(yearsToCalc(years) 
-        AND (     transport_linesParam(linksModelToCalc,years,transport_techs,"optimize") = 0
-               OR transport_linesParam(linksModelToCalc,years,transport_techs,"linesUpperLimit") = 0 ) )
+    $(yearsToCalc(years) AND transport_linesParam(linksModelToCalc,years,transport_techs,"linesUpperLimit") = 0 )
     = no;
 
-* Remove installed=0 from available technology map in non-modelled years
+* Technologies already built become unavailable if they have an unitsBuild of 0
 transport_availTech(linksModelToCalc,years,transport_techs,vintage)
-    $( ( NOT yearsToCalc(years))
-        AND transport_linesParam(linksModelToCalc,years,transport_techs,"linesBuild") = 0 )
+    $( ( NOT yearsToCalc(years)) AND transport_linesParam(linksModelToCalc,years,transport_techs,"linesBuild") = 0 )
     = no;
 
-* Mapping for used technologies (available technologies during allowed lifetime)
+* Used technologies are available technologies over their technical lifeTime
 set transport_usedTech(linksModel,years,transport_techs,vintage);
 transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
     $(vintage.val <= yearsToCalc.val
@@ -291,8 +288,7 @@ transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
         ) = yes;
 
 
-* TODO: calculate nodes which were fliped for unidirectional lines - unidrectional lines also have to be aggregated seperately
-
+* TODO: calculate nodes which were fliped for unidirectional lines - unidirectional lines also have to be aggregated seperately
 
 * Mapping for grid segments using DC optimal power flow
 set gridSegments_dcopf(linksModel,transport_techs,gridSegments);
@@ -381,6 +377,9 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
         $(transport_usedTech(linksModel,years,transport_techs,vintage)
             and transport_techParam(transport_techs,vintage,"mipLines"))
     = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
+
+
+display transport_availTech, transport_linesParam, transport_linesBuild.l;
 
 
 * For PIPS-IPM we need to set a default pipsUnitBound on all variables to enable better convergence

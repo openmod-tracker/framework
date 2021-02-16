@@ -73,34 +73,31 @@ $offEmpty
 
 * ==== calculation of mappings ====
 
-* Map latest vintage to years for technologies with lifetime > 0
-set storage_availTech(nodesModel,years,storage_techs,vintage);
+* Technologies with a lifeTime > 0 are available
+SET storage_availTech(nodesModel,years,storage_techs,vintage);
 storage_availTech(nodesModel,years,storage_techs,vintage)
     $(vintage.val = smax(vintage_a$(vintage_a.val <= years.val
-        and storage_techParam(storage_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
+        AND storage_techParam(storage_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
     = yes;
 
-* Remove optimize=0 and unitsUpperLimit=0 from available technology map in modelled years
+* Technologies to optimize become unavailable if they have an unitsUpperLimit of 0
 storage_availTech(nodesModel,years,storage_techs,vintage)
-    $(yearsToCalc(years) 
-        and (     storage_reservoirParam(nodesModel,years,storage_techs,"optimize") = 0
-               or storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit") = 0 ) )
+    $(yearsToCalc(years) AND storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit") = 0 )
     = no;
-    
-* Remove installed=0 from available technology map in non-modelled years
-storage_availTech(nodesModel,years,storage_techs,vintage)
-    $( ( not yearsToCalc(years))
-        and storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild") = 0 )
-    = no;
-    
 
-* Mapping for used technologies (available technologies during allowed lifetime)
+* Technologies already built become unavailable if they have an unitsBuild of 0
+storage_availTech(nodesModel,years,storage_techs,vintage)
+    $( ( NOT yearsToCalc(years)) AND storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild") = 0 )
+    = no;
+
+* Used technologies are available technologies over their technical lifeTime
 set storage_usedTech(nodesModel,years,storage_techs,vintage);
 storage_usedTech(nodesModel,yearsToCalc,storage_techs,vintage)
     $(vintage.val <= yearsToCalc.val
         and yearsToCalc.val <= smax(years$storage_availTech(nodesModel,years,storage_techs,vintage), 
                                             years.val + storage_techParam(storage_techs,vintage,"lifeTime"))
         ) = yes;
+
 
 * Mapping for used commodities
 set storage_usedCom(storage_techs,vintage,commodity);

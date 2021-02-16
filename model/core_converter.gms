@@ -153,29 +153,24 @@ converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpper
 
 * ==== calculation of mappings ====
 
-* Map latest vintage to years for technologies with lifetime > 0
+* Technologies with a lifeTime > 0 are available
 SET converter_availTech(nodesModel,years,converter_techs,vintage);
 converter_availTech(nodesModel,years,converter_techs,vintage)
     $(vintage.val = smax(vintage_a$(vintage_a.val <= years.val
         AND converter_techParam(converter_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
     = yes;
 
-* Remove optimize=0 if not unitsLowerLimit>0 and unitsUpperLimit=0 from available technology map in modelled years
+* Technologies to optimize become unavailable if they have an unitsUpperLimit of 0
 converter_availTech(nodesModel,years,converter_techs,vintage)
-    $(yearsToCalc(years) 
-        AND ( ( converter_capacityParam(nodesModel,years,converter_techs,"optimize") = 0
-                    AND NOT converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit") > 0 )
-                OR converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit") = 0 ) )
+    $(yearsToCalc(years) AND converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit") = 0 )
     = no;
 
-* Remove installed=0 from available technology map in non-modelled years
+* Technologies already built become unavailable if they have an unitsBuild of 0
 converter_availTech(nodesModel,years,converter_techs,vintage)
-    $( ( NOT yearsToCalc(years))
-        AND converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild") = 0 )
+    $( ( NOT yearsToCalc(years)) AND converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild") = 0 )
     = no;
-    
 
-* Mapping for used technologies (available technologies during allowed lifetime)
+* Used technologies are available technologies over their technical lifeTime
 SET converter_usedTech(nodesModel,years,converter_techs,vintage);
 converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage)
     $(vintage.val <= yearsToCalc.val
