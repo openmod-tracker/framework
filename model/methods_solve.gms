@@ -5,6 +5,7 @@ $if not set optfile    $set optfile           1
 $if not set crossover  $set crossover         0
 $if not set threads    $set threads           4
 $if not set accuracy   $set accuracy          1e-6
+$if not set names      $set names             0
 $if not set rerun      $set rerun             0
 $if not set pathopt    $set pathopt           foresight
 $if not set postcalc   $set postcalc          1
@@ -30,7 +31,7 @@ miso.optfile = %optfile%;
 $iftheni.solver %solver%==cplex
 file opt / cplex.opt /;
 put opt;
-$ife %debug%=0 put "names no" /;
+$ife %debug%=0 and %names%=0 put "names no" /;
 put "predual -1" /;
 put "scaind -1" /;
 $ife %rerun%=0 put "rerun no" /;
@@ -46,7 +47,7 @@ putclose;
 $elseifi.solver %solver%==gurobi
 file opt / gurobi.opt /;
 put opt;
-$ife %debug%=0 put "names no" /;
+$ife %debug%=0 and %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
 put "method 2" /;
 put "mipgap 1e-3" /;
