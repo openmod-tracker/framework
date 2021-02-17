@@ -5,6 +5,7 @@ $if not set optfile    $set optfile           1
 $if not set crossover  $set crossover         0
 $if not set threads    $set threads           4
 $if not set accuracy   $set accuracy          1e-6
+$if not set rerun      $set rerun             0
 $if not set pathopt    $set pathopt           foresight
 $if not set postcalc   $set postcalc          1
 
@@ -32,7 +33,7 @@ put opt;
 $ife %debug%=0 put "names no" /;
 put "predual -1" /;
 put "scaind -1" /;
-put "rerun no" /;
+$ife %rerun%=0 put "rerun no" /;
 put "lpmethod 4" /;
 put "startalg 4" /;
 put "epgap 1e-3" /;
@@ -46,6 +47,7 @@ $elseifi.solver %solver%==gurobi
 file opt / gurobi.opt /;
 put opt;
 $ife %debug%=0 put "names no" /;
+$ife %rerun%=1 put "rerun 1" /;
 put "method 2" /;
 put "mipgap 1e-3" /;
 $ife %crossover%=0 put "crossover 0" /;
