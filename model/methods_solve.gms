@@ -31,7 +31,7 @@ miso.optfile = %optfile%;
 $iftheni.solver %solver%==cplex
 file opt / cplex.opt /;
 put opt;
-$ife %debug%=0 and %names%=0 put "names no" /;
+$ife %debug%=0 $ife %names%=0 put "names no" /;
 put "predual -1" /;
 put "scaind -1" /;
 $ife %rerun%=0 put "rerun no" /;
@@ -47,7 +47,7 @@ putclose;
 $elseifi.solver %solver%==gurobi
 file opt / gurobi.opt /;
 put opt;
-$ife %debug%=0 and %names%=0 put "names no" /;
+$ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
 put "method 2" /;
 put "mipgap 1e-3" /;
