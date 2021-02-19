@@ -1,3 +1,4 @@
+
 * ==== global options ====
 
 $if not set solver     $set solver            cplex
@@ -128,9 +129,9 @@ loop ( optiframeToCalc,
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
-* miso.holdFixed = 1;
-    
 * Optimize and log values
+*   miso.holdFixed = 1;
+    
     if (opti_sense < 0,
     solve miso minimizing accounting_objective using mip;
     else
@@ -141,6 +142,5 @@ loop ( optiframeToCalc,
     put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
 
 );
-
 
 $ife %postcalc% $include %modeldir%/methods_postcalc.gms

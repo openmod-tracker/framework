@@ -116,15 +116,6 @@ Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCa
 sourcesink_flow.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)    
         $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useFixedProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useLowerProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useUpperProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)        
-        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_sourcesink_useFixedSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockLast;
