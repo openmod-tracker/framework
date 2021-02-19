@@ -189,7 +189,7 @@ if (nb_link_equs_local_pb > 2000,
 );
 
 * Write the annotation key indicators to csv, use the jacFileName
-File results / %fn%_stats.csv /;
+File results / '%fp%%fn%_stats.csv' /;
 results.pc = 5;
 put results;
 put 'Instance', '%jacFileName%' /;
