@@ -259,7 +259,8 @@ Eq_storage_unitsTotalMIP(nodesModelSel,yearsSel,storage_techs,vintage)
 
 
 Eq_storage_levelLowerLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity))
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        and storage_techParam(storage_techs,vintage,"levelLowerLimit") > 0)
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =g=
@@ -268,7 +269,8 @@ Eq_storage_levelLowerLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
 
 Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity))
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        and storage_techParam(storage_techs,vintage,"levelUpperLimit") >= 0)
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =l=

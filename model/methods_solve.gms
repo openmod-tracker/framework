@@ -128,9 +128,10 @@ loop ( optiframeToCalc,
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
-* miso.holdFixed = 1;
     
 * Optimize and log values
+*    miso.holdFixed = 1;
+
     if (opti_sense < 0,
     solve miso minimizing accounting_objective using mip;
     else
