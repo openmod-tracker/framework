@@ -434,16 +434,11 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
             $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity),
         sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         * accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow") )
-
-    + sum ((sourcesink_techs(techs),commodity)
-            $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity),
-        sourcesink_rescaleFactor.l(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        * accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perPeak") )
     ;
     
 
 * ==== get marginals ====
-
+$ontext - disabled for testing reduction of linear dependencies
 parameter marginals_sourcesink_profile(timeModel,nodesModel,years,sourcesink_techs,commodity);
 marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( ( Eq_sourcesink_useLowerProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
@@ -465,12 +460,17 @@ marginals_indicator_bounds(accNodesModelSel,accYearsSel,indicator)
     + Eq_accounting_useUpperBound.m(accNodesModelSel,accYearsSel,indicator)
     + Eq_accounting_useFixedBound.m(accNodesModelSel,accYearsSel,indicator) )
     ;
-
+$offtext
 
 * ==== R2A postcalc information ====
 
 parameter r2a_spec_cost_converter(indicator,nodesModel,years,techs,commodity);
 r2a_spec_cost_converter(indicator,nodesModelToCalc,yearsToCalc,techs,commodity)
+    $sum((converter_techs(techs),vintage,activity)$(
+                    accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
+                    or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
+                    or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
+                    or accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")), 1)
     =
     sum ((converter_techs(techs),vintage)
                 $(converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
@@ -516,9 +516,9 @@ transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksMo
     $transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
     = round(transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 3);
     
-marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-    $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-    = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
+* marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+*     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+*     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
 
-
-execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_sum, marginals_sourcesink_profile, marginals_indicator_bounds, r2a_spec_cost_converter, r2a_spec_cost_fuel;
+* marginals_sourcesink_profile, marginals_indicator_bounds
+execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_sum, r2a_spec_cost_converter, r2a_spec_cost_fuel;
