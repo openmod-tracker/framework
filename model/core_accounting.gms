@@ -269,8 +269,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
 
 * == converters ==
     + sum ((nodesModelSel,yearsSel)
-            $( map_accModelRegions(nodesModelSel,accNodesModelSel) 
-                AND map_accModelYears(yearsSel,accYearsSel)),
+            $( sameas(nodesModelSel,accNodesModelSel) 
+                and sameas(yearsSel,accYearsSel)),
         sum ((converter_techs,vintage)
                     $(converter_availTech(nodesModelSel,yearsSel,converter_techs,vintage)
                         and accounting_converterUnits(indicator,converter_techs,vintage,"useAnnuity") = 0),
@@ -302,8 +302,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
 
 * == storage ==
     + sum ((nodesModelSel,yearsSel)
-            $(map_accModelRegions(nodesModelSel,accNodesModelSel) 
-                AND map_accModelYears(yearsSel,accYearsSel)),
+            $(sameas(nodesModelSel,accNodesModelSel) 
+                and sameas(yearsSel,accYearsSel)),
                 
         sum ((storage_techs,vintage)
                     $(storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
@@ -332,8 +332,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
 
 * == transport ==
     + sum ((nodesModelSel,yearsSel)
-            $(map_accModelRegions(nodesModelSel,accNodesModelSel) 
-                and map_accModelYears(yearsSel,accYearsSel)),
+            $(sameas(nodesModelSel,accNodesModelSel) 
+                and sameas(yearsSel,accYearsSel)),
 
         sum ((linksModel,transport_techs,vintage)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
@@ -405,8 +405,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
 
 * == sources / sinks ==
     + sum ((nodesModelSel,yearsSel)
-            $(map_accModelRegions(nodesModelSel,accNodesModelSel) 
-                AND map_accModelYears(yearsSel,accYearsSel)),
+            $(sameas(nodesModelSel,accNodesModelSel) 
+                AND sameas(yearsSel,accYearsSel)),
         sum ((timeModelSel,sourcesink_techs,commodity)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
