@@ -107,8 +107,6 @@ loop ( optiframeToCalc,
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
     
-    display accYearsToFix;
-    
 * Fix decision for years previously optimized in case of myopic or foresight 
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);

@@ -299,8 +299,8 @@ storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"flh")
 
 * ==== accounting information (active/non-active indicators) ====
 Parameter indicator_accounting(accNodesModel,accYears,indicator);
-indicator_accounting(accNodesModelSel,accYearsSel,indicator)
-    = accounting_indicator.l(accNodesModelSel,accYearsSel,indicator);
+indicator_accounting(accNodesModel,accYears,indicator)
+    = accounting_indicator.l(accNodesModel,accYears,indicator);
 
 * Detailed accounting includes indicators per model node and technology
 Parameter indicator_accounting_detailed(indicator,nodesModel,years,techs);
@@ -456,14 +456,14 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     ;
 
 parameter marginals_indicator_bounds(accNodesModel,accYears,indicator);
-marginals_indicator_bounds(accNodesModelSel,accYearsSel,indicator)
-    $( ( Eq_accounting_useLowerBound.m(accNodesModelSel,accYearsSel,indicator)
-        + Eq_accounting_useUpperBound.m(accNodesModelSel,accYearsSel,indicator)
-        + Eq_accounting_useFixedBound.m(accNodesModelSel,accYearsSel,indicator) ) <> Eps )
+marginals_indicator_bounds(accNodesModel,accYears,indicator)
+    $( ( Eq_accounting_useLowerBound.m(accNodesModel,accYears,indicator)
+        + Eq_accounting_useUpperBound.m(accNodesModel,accYears,indicator)
+        + Eq_accounting_useFixedBound.m(accNodesModel,accYears,indicator) ) <> Eps )
     =
-    ( Eq_accounting_useLowerBound.m(accNodesModelSel,accYearsSel,indicator)
-    + Eq_accounting_useUpperBound.m(accNodesModelSel,accYearsSel,indicator)
-    + Eq_accounting_useFixedBound.m(accNodesModelSel,accYearsSel,indicator) )
+    ( Eq_accounting_useLowerBound.m(accNodesModel,accYears,indicator)
+    + Eq_accounting_useUpperBound.m(accNodesModel,accYears,indicator)
+    + Eq_accounting_useFixedBound.m(accNodesModel,accYears,indicator) )
     ;
 
 
