@@ -84,13 +84,13 @@ accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
     $( sum ((nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
                 $(accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")
                     and converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
-                    and map_accModelRegions(nodesModelToCalc,accNodesModel)
-                    and map_accModelYears(yearsToCalc,accYears)), 1 ) > 0
+                    and sameas(nodesModelToCalc,accNodesModel)
+                    and sameas(yearsToCalc,accYears)), 1 ) > 0
       OR sum ((nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
                 $(accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow")
                     and sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-                    and map_accModelRegions(nodesModelToCalc,accNodesModel)
-                    and map_accModelYears(yearsToCalc,accYears)), 1 ) > 0
+                    and sameas(nodesModelToCalc,accNodesModel)
+                    and sameas(yearsToCalc,accYears)), 1 ) > 0
     ) = yes;
 
 set timeModelLinked_helper(blocks,timeModel);
