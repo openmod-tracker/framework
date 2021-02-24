@@ -219,13 +219,12 @@ set accYears
 /;
 alias(accYears,accYears_a);
 
-set map_accModelRegions(nodesModel,accNodesModel);
-set map_accAccRegions(accNodesModel,accNodesModel);
-set map_accModelYears(years,accYears);
-set map_accAccYears(accYears,accYears);
 
+set accYearsToFix(accYears);
+set map_accRegions(accNodesModel,accNodesModel);
+set map_accYears(accYears,accYears);
 
-set map_accNodesLoad(nodesData,accNodes) / 
+set map_accNodesLoad(nodesData,accNodesModel) / 
 $ondelim
 $if exist %gams.scrDir%/map_accNodes.csv $include %gams.scrDir%/map_accNodes.csv
 $offdelim
@@ -235,26 +234,13 @@ $offdelim
 $onListing
 $offEmpty
 
-map_accModelRegions(nodesModelToCalc,accNodesModel)
-    $sum((nodesData,accNodes)$(sameas(accNodesModel,accNodes)
-                                and map_accNodesLoad(nodesData,accNodes)
-                                and aggregateNodesModel(nodesData,nodesModelToCalc)), 1) 
+map_accRegions(accNodesModel_a,accNodesModel)
+    $sum((nodesData, nodesModelToCalc)
+            $( sameas(nodesModelToCalc,accNodesModel_a)
+                and map_accNodesLoad(nodesData,accNodesModel)
+                and aggregateNodesModel(nodesData,nodesModelToCalc)), 1)
     = yes;
 
+map_accRegions(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
+map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1)  = yes;
 
-map_accModelRegions(nodesModelToCalc,accNodesModel)$(sameas(nodesModelToCalc,accNodesModel)) = yes;
-map_accModelRegions(nodesModelToCalc,"global") = yes;
-map_accAccRegions(accNodesModel,accNodesModel_a)$(sameas(accNodesModel,accNodesModel_a)) = yes;
-map_accAccRegions(accNodesModel,"global")$(sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1)) = yes;
-
-map_accModelYears(yearsToCalc,accYears)$(sameas(yearsToCalc,accYears)) = yes;
-map_accModelYears(yearsToCalc,"horizon") = yes;
-map_accAccYears(accYears,accYears_a)$(sameas(accYears,accYears_a)) = yes;
-map_accAccYears(accYears,"horizon")$(sum(yearsToCalc$sameas(accYears,yearsToCalc), 1)) = yes;
-
-
-set accNodesModelSel(accNodesModel);
-set accYearsSel(accYears);
-set accYearsToFix(accYears);
-option accNodesModelSel < map_accModelRegions;
-option accYearsSel < map_accModelYears;

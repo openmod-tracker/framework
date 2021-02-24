@@ -33,10 +33,10 @@ $iftheni.solver %solver%==cplex
 file opt / cplex.opt /;
 put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
+$ife %debug%=0 put "lpmethod 4" /;
 put "predual -1" /;
 put "scaind -1" /;
 $ife %rerun%=0 put "rerun no" /;
-put "lpmethod 4" /;
 put "startalg 4" /;
 put "epgap 1e-3" /;
 $ife %crossover%=0 put "solutiontype 2" /;
@@ -108,8 +108,6 @@ loop ( optiframeToCalc,
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
     
-    display accYearsToFix;
-    
 * Fix decision for years previously optimized in case of myopic or foresight 
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
@@ -129,9 +127,10 @@ loop ( optiframeToCalc,
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
+
 * Optimize and log values
-    miso.holdFixed = 1;
-    
+*    miso.holdFixed = 1;
+
     if (opti_sense < 0,
     solve miso minimizing accounting_objective using mip;
     else
