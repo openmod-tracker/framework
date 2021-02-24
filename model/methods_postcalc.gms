@@ -520,5 +520,5 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
 
+execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_sum, marginals_sourcesink_profile, marginals_indicator_bounds, r2a_spec_cost_converter, r2a_spec_cost_fuel, converter_unitsOnline_MIP, converter_unitsUsingActivity_MIP, converter_activity, converter_techParam, converter_activityRequirements;
 
-execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_sum, marginals_sourcesink_profile, marginals_indicator_bounds, r2a_spec_cost_converter, r2a_spec_cost_fuel;
