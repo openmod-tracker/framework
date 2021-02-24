@@ -379,9 +379,6 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
     = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
 
 
-display transport_availTech, transport_linesParam, transport_linesBuild.l;
-
-
 * For PIPS-IPM we need to set a default pipsUnitBound on all variables to enable better convergence
 $ifthene.pipsUnitBound %pipsUnitBound%<inf
 $log Core_transport: Upper bound of %pipsUnitBound% active!

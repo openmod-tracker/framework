@@ -158,15 +158,15 @@ $onListing
 set activeIndicators(accNodesModel,accYears,indicator);
 activeIndicators(accNodesModel,accYears,indicator)
    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0 
-      OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0
-      OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0
-      OR accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
+      or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0
+      or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0
+      or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
    = yes;
 
 set variableIndicators(accNodesModel,accYears,indicator);
 variableIndicators(accNodesModel,accYears,indicator)
    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") = 0 
-      AND accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))
+      and accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))
    = yes;
 
 * inherit indicators requirements for derived indicators
@@ -198,7 +198,7 @@ abort$(opti_values < 1)
     "Core_Accounting: No indicator specified as objective value"
 abort$(opti_values > 1)
     "Core_Accounting: Too many indicators specified as objective value"
-abort$(opti_sense <> -1 AND opti_sense <> 1)
+abort$(opti_sense <> -1 and opti_sense <> 1)
     "Core_Accounting: Optimization sense has to be either -1 or 1"
 
 $include %modeldir%/core_accounting_annuities.gms
@@ -206,6 +206,7 @@ $include %modeldir%/core_accounting_annuities.gms
 
 * ==== definition of variables ====
 
+* set the variable levels to be fixed for years before the optimization years
 accounting_indicator.l(accNodesModel,accYears,indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     = 0;
@@ -262,8 +263,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
 
 * == converters ==
     + sum ((nodesModelSel,yearsSel)
-            $( map_accModelRegions(nodesModelSel,accNodesModelSel) 
-                AND map_accModelYears(yearsSel,accYearsSel)),
+            $( sameas(nodesModelSel,accNodesModelSel) 
+                and sameas(yearsSel,accYearsSel)),
         sum ((converter_techs,vintage)
                     $(converter_availTech(nodesModelSel,yearsSel,converter_techs,vintage)
                         and accounting_converterUnits(indicator,converter_techs,vintage,"useAnnuity") = 0),
@@ -295,8 +296,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
 
 * == storage ==
     + sum ((nodesModelSel,yearsSel)
-            $(map_accModelRegions(nodesModelSel,accNodesModelSel) 
-                AND map_accModelYears(yearsSel,accYearsSel)),
+            $(sameas(nodesModelSel,accNodesModelSel) 
+                and sameas(yearsSel,accYearsSel)),
                 
         sum ((storage_techs,vintage)
                     $(storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
@@ -325,8 +326,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
 
 * == transport ==
     + sum ((nodesModelSel,yearsSel)
-            $(map_accModelRegions(nodesModelSel,accNodesModelSel) 
-                and map_accModelYears(yearsSel,accYearsSel)),
+            $(sameas(nodesModelSel,accNodesModelSel) 
+                and sameas(yearsSel,accYearsSel)),
 
         sum ((linksModel,transport_techs,vintage)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
@@ -398,8 +399,8 @@ Eq_accounting_indicatorCalc(accNodesModelSel,accYearsSel,indicator)
 
 * == sources / sinks ==
     + sum ((nodesModelSel,yearsSel)
-            $(map_accModelRegions(nodesModelSel,accNodesModelSel) 
-                AND map_accModelYears(yearsSel,accYearsSel)),
+            $(sameas(nodesModelSel,accNodesModelSel) 
+                and sameas(yearsSel,accYearsSel)),
         sum ((timeModelSel,sourcesink_techs,commodity)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
