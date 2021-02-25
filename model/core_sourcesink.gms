@@ -69,25 +69,25 @@ $onListing
 
 
 * ==== aggregation of time series ====
-set sourcesink_usedtimeSeries(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
-option sourcesink_usedtimeSeries < sourcesink_timeSeriesIn
-parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
+set sourcesink_usesTimeSeriesIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
+option sourcesink_usesTimeSeriesIn < sourcesink_timeSeriesIn
 
-* sum up absolute time series
-sourcesink_timeSeries(timeModel,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
-    $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc) 
-                        and sourcesink_usedtimeSeries(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1))
-    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-            sourcesink_timeSeriesIn(timeModel,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries));
-
-
-* ==== calculation of mappings ====
+set sourcesink_usesTimeSeries(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
+sourcesink_usesTimeSeries(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
+    $sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc) 
+                        and sourcesink_usesTimeSeriesIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1)
+    = yes;
 
 set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
-option sourcesink_enabled < sourcesink_config;
-sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity)
-    $( NOT nodesModelToCalc(nodesModel))
-    = no;
+option sourcesink_enabled < sourcesink_usesTimeSeries;
+
+* sum up absolute time series
+parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
+sourcesink_timeSeries(timeModel,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
+    $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc) 
+                        and sourcesink_usesTimeSeriesIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1))
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+            sourcesink_timeSeriesIn(timeModel,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries));
 
 
 * ==== declaration of variables ====

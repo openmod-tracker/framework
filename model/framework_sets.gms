@@ -7,7 +7,7 @@ $offListing
 * timeData is aggregated to timeModel via BATINCLUDE
 set timeModel                                    / t0001*t8760 /;
 $IFE %DEBUG%<>1 set timeModelToCalc(timeModel)   / t0001*t8760 /;
-$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0001*t0008 /;
+$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0008*t0016 /;
 set timeModelSel(timeModel)
 
 
