@@ -35,8 +35,8 @@ $eval numberTimeBlocksEval ceil(%timeBlocks%)
 $eval timeModelBlockSize card(timeModel)/%timeBlocks%
 set timeModelBlocks / tmB1*tmB%numberTimeBlocksEval% /;
 set timeBlockMapping(timeModelBlocks, timeModel);
-timeBlockMapping(timeModelBlocks, timeModel)$(ORD(timeModelBlocks) 
-    = CEIL(ORD(timeModel) * %timeBlocks% / CARD(timeModel))) = yes;
+timeBlockMapping(timeModelBlocks, timeModel)$(ord(timeModelBlocks) 
+    = ceil(ord(timeModel) * %timeBlocks% / card(timeModel))) = yes;
 
 $eval lastBlock %numberTimeBlocksEval%*%numberYearBlocksEval%
 set blocks / bl1*bl%lastBlock% /;
@@ -55,7 +55,7 @@ set blockAssignments(blocks,years,timeModel);
 option blockAssignments < blockAssignmentsHelper;
 
 blockAssignments(blocks,years,timeModel)
-    $(NOT yearsToCalc(years) OR NOT timeModelToCalc(timeModel)) 
+    $(not yearsToCalc(years) or not timeModelToCalc(timeModel)) 
     = no;
 option blocksToCalc < blockAssignments;
 
@@ -86,7 +86,7 @@ accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
                     and converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
                     and sameas(nodesModelToCalc,accNodesModel)
                     and sameas(yearsToCalc,accYears)), 1 ) > 0
-      OR sum ((nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
+      or sum ((nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
                 $(accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow")
                     and sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
                     and sameas(nodesModelToCalc,accNodesModel)
@@ -96,7 +96,7 @@ accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
 set timeModelLinked_helper(blocks,timeModel);
 set timeModelLinked(timeModel);
 timeModelLinked_helper(blocks,timeModelToCalc)
-    $(blockAssignments_time(blocks,timeModelToCalc) XOR blockAssignments_time(blocks,timeModelToCalc--1)) = yes;
+    $(blockAssignments_time(blocks,timeModelToCalc) xor blockAssignments_time(blocks,timeModelToCalc--1)) = yes;
 option timeModelLinked<timeModelLinked_helper;
 
 
@@ -114,15 +114,6 @@ Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCa
 
 
 sourcesink_flow.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)    
-        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useFixedProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useLowerProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useUpperProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)        
         $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_sourcesink_useFixedSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
@@ -181,13 +172,15 @@ Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodi
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
     $( balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
-        AND timeModelLinked(timeModelToCalc) )        
+        and timeModelLinked(timeModelToCalc) )        
     = annot_blockLast;
 
 
 Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
         $( activeIndicators(accNodesModel,accYears,indicator)
-            AND accouting_indicatorsFromTime(accNodesModel,accYears,indicator) )
+            and accouting_indicatorsFromTime(accNodesModel,accYears,indicator) 
+            and sum(nodesModelToCalc$(sameas(nodesModelToCalc, accNodesModel)), 1)
+            and sum(yearsToCalc$(sameas(yearsToCalc, accYears)), 1))
     = annot_blockLast;
 
 
@@ -256,9 +249,9 @@ solve miso maximizing accounting_objective using MIP;
 
 $ifthene.checkanno %CHECKANNO%==1 
 scalar maxStages; maxStages = sum(blocksToCalc, 1) + 2;
-$offlisting
+$offListing
 $include %modeldir%/methods_checkanno.gms
-$onlisting
+$onListing
 put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=%BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
 $endif.checkanno
 

@@ -51,9 +51,9 @@ set pc_transport_linesParam
     circuits            "Number of electrical circuits used for DC-opf reactance calculation"
     /;
 table transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/transport_linesParam.csv $include %gams.scrDir%/transport_linesParam.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/transport_linesParam.csv $log "No bounds for transport lines included"
 ;
 
@@ -67,9 +67,9 @@ set pc_transport_techParam
     flowUpperLimit      "Upper limit for the flow factor per line."
     /;
 table transport_techParam(transport_techs,vintage,pc_transport_techParam)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/transport_techParam.csv $include %gams.scrDir%/transport_techParam.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/transport_techParam.csv $log "No technology parameters for transport lines included"
 ;
 
@@ -79,9 +79,9 @@ set pc_transport_sizeParam
     fixedLoss           "Fixed loss per line independent of line lenght."
     /;
 table transport_sizeParam(transport_techs,vintage,commodity,pc_transport_sizeParam)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/transport_sizeParam.csv $include %gams.scrDir%/transport_sizeParam.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/transport_sizeParam.csv $log "No rated power for transport lines included"
 ;
 
@@ -92,9 +92,9 @@ set pc_transport_lossParam
     specReactance       "Lenght specific reactance per technology and distance type."
     /;
 table transport_lossParam(transport_techs,vintage,distanceType,pc_transport_lossParam)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/transport_lossParam.csv $include %gams.scrDir%/transport_lossParam.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/transport_lossParam.csv $log "No losses per distance for transport lines included"
 ;
 
@@ -104,9 +104,9 @@ set pc_transport_linkStartEnd
     end                 "Region where the link connection ends"
     /;
 table transport_linkStartEndLoad(linksData,nodesData,pc_transport_linkStartEnd)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/transport_linkStartEnd.csv $include %gams.scrDir%/transport_linkStartEnd.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/transport_linkStartEnd.csv $log "No start-end mapping for transport lines included - this deactivates all transport lines!"
 ;
 parameter transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd);
@@ -118,9 +118,9 @@ set pc_transport_distanceParam
     distance            "Physical distance between two regions"
     /;
 table transport_distanceParamIn(linksData,distanceType,pc_transport_distanceParam)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/transport_distanceParam.csv $include %gams.scrDir%/transport_distanceParam.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/transport_distanceParam.csv $log "No distances for transport lines included"
 ;
 
@@ -130,9 +130,9 @@ set pc_transport_gridSegments
     useDCopf            "Use DC optimal power flow for the grid segment with all contained link and transport technology combinations"
     /;
 table transport_gridSegmentsLoad(gridSegments,linksData,transport_techs,pc_transport_gridSegments)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/transport_gridSegments.csv $include %gams.scrDir%/transport_gridSegments.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/transport_gridSegments.csv $log "No grid segements for transport lines included"
 ;
 parameter transport_gridSegmentsIn(linksData,transport_techs,gridSegments,pc_transport_gridSegments);
@@ -266,24 +266,24 @@ transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLim
 SET transport_availTech(linksModel,years,transport_techs,vintage);
 transport_availTech(linksModel,years,transport_techs,vintage)
     $(vintage.val = smax(vintage_a$(vintage_a.val <= years.val
-        AND transport_techParam(transport_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
+        and transport_techParam(transport_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
     = yes;
 
 * Technologies to optimize become unavailable if they have an unitsUpperLimit of 0
 transport_availTech(linksModelToCalc,years,transport_techs,vintage)
-    $(yearsToCalc(years) AND transport_linesParam(linksModelToCalc,years,transport_techs,"linesUpperLimit") = 0 )
+    $(yearsToCalc(years) and transport_linesParam(linksModelToCalc,years,transport_techs,"linesUpperLimit") = 0 )
     = no;
 
 * Technologies already built become unavailable if they have an unitsBuild of 0
 transport_availTech(linksModelToCalc,years,transport_techs,vintage)
-    $( ( NOT yearsToCalc(years)) AND transport_linesParam(linksModelToCalc,years,transport_techs,"linesBuild") = 0 )
+    $( ( not yearsToCalc(years)) and transport_linesParam(linksModelToCalc,years,transport_techs,"linesBuild") = 0 )
     = no;
 
 * Used technologies are available technologies over their technical lifeTime
 set transport_usedTech(linksModel,years,transport_techs,vintage);
 transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
     $(vintage.val <= yearsToCalc.val
-        AND yearsToCalc.val <= smax(years$transport_availTech(linksModelToCalc,years,transport_techs,vintage), 
+        and yearsToCalc.val <= smax(years$transport_availTech(linksModelToCalc,years,transport_techs,vintage), 
                                             years.val + transport_techParam(transport_techs,vintage,"lifeTime"))
         ) = yes;
 
@@ -422,7 +422,7 @@ $endif.pipsUnitBound
 * TODO: check if links was flipped during calculation of incidence matrix
 transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
     $( transport_usedTech(linksModel,years,transport_techs,vintage)
-        AND transport_techParam(transport_techs,vintage,"flowUnidirectional") )
+        and transport_techParam(transport_techs,vintage,"flowUnidirectional") )
     = 0;
 
 
@@ -439,6 +439,8 @@ equations
     ) "Upper bound for the total number of lines."
   Eq_transport_linesLowerLimit(linksModel,years,transport_techs
     ) "Lower bound for the total number of lines."
+  Eq_transport_linesFixedLimit(linksModel,years,transport_techs
+    ) "Fixed bound for the total number of lines."
   Eq_transport_linesTotalMIP(linksModel,years,transport_techs,vintage
     ) "Fixes the total number of lines to the corresponding integer variable"
 
@@ -470,7 +472,7 @@ Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
 
 Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
     $( transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-        AND NOT transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
+        and not transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
     ..
     sum(years$(years.val <= yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')), 
         transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
@@ -482,7 +484,7 @@ Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
 
 Eq_transport_linesFreeDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
     $( transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-        AND transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
+        and transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
     ..
     sum(years$(years.val <= yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')), 
         transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
@@ -494,7 +496,9 @@ Eq_transport_linesFreeDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
 
 
 Eq_transport_linesLowerLimit(linksModelToCalc,yearsSel,transport_techs)
-    $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit') > 0 )
+    $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit') > 0 
+        and transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit')
+            <> transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit'))
     ..
     sum(vintage$transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage),
         transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage))
@@ -502,11 +506,23 @@ Eq_transport_linesLowerLimit(linksModelToCalc,yearsSel,transport_techs)
     transport_linesParam(linksModelToCalc,yearsSel,transport_techs,"linesLowerLimit");
 
 Eq_transport_linesUpperLimit(linksModelToCalc,yearsSel,transport_techs)
-    $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') >= 0 )
+    $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') >= 0 
+        and transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') < +INF
+        and transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit')
+            <> transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit'))
     ..
     sum(vintage$transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage),
         transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage))
     =l=
+    transport_linesParam(linksModelToCalc,yearsSel,transport_techs,"linesUpperLimit");
+    
+Eq_transport_linesFixedLimit(linksModelToCalc,yearsSel,transport_techs)
+    $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit') 
+        = transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') )
+    ..
+    sum(vintage$transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage),
+        transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage))
+    =e=
     transport_linesParam(linksModelToCalc,yearsSel,transport_techs,"linesUpperLimit");
 
 Eq_transport_linesTotalMIP(linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -573,6 +589,7 @@ Model M_core_transport
   Eq_transport_linesFreeDecom
   Eq_transport_linesLowerLimit
   Eq_transport_linesUpperLimit
+  Eq_transport_linesFixedLimit
   Eq_transport_linesTotalMIP
   Eq_transport_flowAlongUpperLimit
   Eq_transport_flowAgainstUpperLimit

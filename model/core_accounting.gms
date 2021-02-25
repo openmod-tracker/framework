@@ -21,9 +21,9 @@ set pc_accounting_converterUnits
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_converterUnits(indicator,converter_techs,vintage,pc_accounting_converterUnits)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_converterUnits.csv $include %gams.scrDir%/accounting_converterUnits.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_converterUnits.csv $log "No accounting for converter units included"
 ;
 
@@ -33,9 +33,9 @@ set pc_accounting_converterActivity
     perActivity         "Indicator coefficient per unit activity"
     /;
 table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc_accounting_converterActivity)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_converterActivity.csv $include %gams.scrDir%/accounting_converterActivity.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_converterActivity.csv $log "No accounting for converter activities included"
 ;
 
@@ -50,9 +50,9 @@ set pc_accounting_storageUnits
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_storageUnits(indicator,storage_techs,vintage,pc_accounting_storageUnits)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_storageUnits.csv $include %gams.scrDir%/accounting_storageUnits.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_storageUnits.csv $log "No accounting for storage units included"
 ;
 
@@ -67,9 +67,9 @@ set pc_accounting_transportLines
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_transportLines(indicator,transport_techs,vintage,pc_accounting_transportLines)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_transportLines.csv $include %gams.scrDir%/accounting_transportLines.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_transportLines.csv $log "No accounting for transport lines included"
 ;
 
@@ -84,9 +84,9 @@ set pc_accounting_transportDistance
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_transportDistance(indicator,transport_techs,vintage,distanceType,pc_accounting_transportDistance)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_transportDistance.csv $include %gams.scrDir%/accounting_transportDistance.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_transportDistance.csv $log "No accounting for transport distances included"
 ;
 
@@ -97,9 +97,9 @@ set pc_accounting_sourcesinkFlow
     perPeak             "Indicator coefficient per peak (only applied to rescalable profiles)"
     /;
 table accounting_sourcesinkFlow(indicator,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_sourcesinkFlow.csv $include %gams.scrDir%/accounting_sourcesinkFlow.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_sourcesinkFlow.csv $log "No accounting for sourcesink flows included"
 ;
 
@@ -109,9 +109,9 @@ set pc_accounting_perIndicator
     perIndicator        "Indicator coefficient per indicator used for endpoint indicators"
     /;
 table accounting_perIndicator(indicator,indicator,accYears,pc_accounting_perIndicator)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_perIndicator.csv $include %gams.scrDir%/accounting_perIndicator.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_perIndicator.csv $log "No accounting for indicator based indicators included"
 ;
 
@@ -131,9 +131,9 @@ set pc_accounting_indicatorBounds
     endyear             "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
     /;
 table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_indicatorBounds.csv $include %gams.scrDir%/accounting_indicatorBounds.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_indicatorBounds.csv $log "No bounds for indicator included - no objective function set!"
 ;
 
@@ -245,17 +245,24 @@ accounting_indicator.lo(accNodesModel,accYears,indicator)
 $endif.pipsIndicatorBound
 
 
+accounting_indicator.lo(accNodesModel,accYears,indicator)
+    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0 )
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"lowerValue");
+
+accounting_indicator.up(accNodesModel,accYears,indicator)
+    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"upperValue");
+
+accounting_indicator.fx(accNodesModel,accYears,indicator)
+    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0 )
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"fixedValue");
+
+
 * ==== declaration of equations ====
 
 equations
 Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator
     ) "Calculates the level of an indicator "
-Eq_accounting_useFixedBound(accNodesModel,accYears,indicator
-    ) "Fixes the level of an indicator "
-Eq_accounting_useLowerBound(accNodesModel,accYears,indicator
-    ) "Limits the lower bound for an indicator"
-Eq_accounting_useUpperBound(accNodesModel,accYears,indicator
-    ) "Limits the upper bound for an indicator"
 Eq_accounting_objective "Calculates the objective value based on the specified indicator"
   ;
 
@@ -338,7 +345,6 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
     + sum ((nodesModelSel,yearsSel)
             $(sameas(nodesModelSel,accNodesModel) 
                 and sameas(yearsSel,accYears)),
-                
         sum ((storage_techs,vintage)
                     $(storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
                         and accounting_storageUnits(indicator,storage_techs,vintage,"useAnnuity") = 0),
@@ -368,7 +374,6 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
     + sum ((nodesModelSel,yearsSel)
             $(sameas(nodesModelSel,accNodesModel) 
                 and sameas(yearsSel,accYears)),
-
         sum ((linksModel,transport_techs,vintage)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
                         and linksModelToCalc(linksModel)
@@ -445,34 +450,8 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
             * accounting_sourcesinkFlow(indicator,yearsSel,sourcesink_techs,commodity,"perFlow") )
-
-        + sum ((sourcesink_techs,commodity)
-                $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
-            sourcesink_rescaleFactor(nodesModelSel,yearsSel,sourcesink_techs,commodity)
-            * accounting_sourcesinkFlow(indicator,yearsSel,sourcesink_techs,commodity,"perPeak") )
     );
 
-
-Eq_accounting_useFixedBound(accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0 )
-    ..
-    accounting_indicator(accNodesModel,accYears,indicator)
-    =e=
-    accounting_indicatorBounds(accNodesModel,accYears,indicator,"fixedValue");
-
-Eq_accounting_useLowerBound(accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0 )
-    ..
-    accounting_indicator(accNodesModel,accYears,indicator)
-    =g=
-    accounting_indicatorBounds(accNodesModel,accYears,indicator,"lowerValue");
-
-Eq_accounting_useUpperBound(accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
-    ..
-    accounting_indicator(accNodesModel,accYears,indicator)
-    =l=
-    accounting_indicatorBounds(accNodesModel,accYears,indicator,"upperValue");
 
 Eq_accounting_objective
     ..
@@ -488,8 +467,5 @@ Eq_accounting_objective
 Model M_core_accounting
 /
 Eq_accounting_indicatorCalc
-Eq_accounting_useFixedBound
-Eq_accounting_useLowerBound
-Eq_accounting_useUpperBound
 Eq_accounting_objective
 /;
