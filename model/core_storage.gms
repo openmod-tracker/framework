@@ -74,7 +74,7 @@ $offEmpty
 * ==== calculation of mappings ====
 
 * Technologies with a lifeTime > 0 are available
-SET storage_availTech(nodesModel,years,storage_techs,vintage);
+set storage_availTech(nodesModel,years,storage_techs,vintage);
 storage_availTech(nodesModel,years,storage_techs,vintage)
     $(vintage.val = smax(vintage_a$(vintage_a.val <= years.val
         and storage_techParam(storage_techs,vintage_a,"lifeTime") > 0), vintage_a.val))

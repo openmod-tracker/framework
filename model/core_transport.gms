@@ -263,7 +263,7 @@ transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLim
 * ==== calculation of mappings ====
 
 * Technologies with a lifeTime > 0 are available
-SET transport_availTech(linksModel,years,transport_techs,vintage);
+set transport_availTech(linksModel,years,transport_techs,vintage);
 transport_availTech(linksModel,years,transport_techs,vintage)
     $(vintage.val = smax(vintage_a$(vintage_a.val <= years.val
         and transport_techParam(transport_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
