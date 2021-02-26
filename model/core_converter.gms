@@ -270,9 +270,11 @@ equations
     ) "Fixes the total number of units to the corresponding integer variable"
      
   Eq_converter_activityUpperLimit(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Upper bound for the total number of units."
+    ) "Upper limit on the activity."
   Eq_converter_activityLowerLimit(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Lower bound for the total number of units."
+    ) "Lower limit on the activity."
+  Eq_converter_activityFixedLimit(timeModel,nodesModel,years,converter_techs,vintage
+    ) "Fixed activity."
   ;
 
 
@@ -351,7 +353,9 @@ Eq_converter_unitsTotalMIP(nodesModelSel,yearsSel,converter_techs,vintage)
 
 Eq_converter_activityLowerLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-        and converter_activity_lowerProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage) > 0)
+        and converter_activity_lowerProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage) > 0
+        and converter_activity_lowerProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+             <> converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage))
     ..
     sum(activity$converter_usedAct(converter_techs,vintage,activity),
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity) 
@@ -362,12 +366,26 @@ Eq_converter_activityLowerLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
 
 Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-        and converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage) >= 0)
+        and converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage) >= 0
+        and converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+             <> converter_activity_lowerProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage))
     ..
     sum(activity$converter_usedAct(converter_techs,vintage,activity),
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
     )
     =l=
+    converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
+
+Eq_converter_activityFixedLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+    $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+        and converter_activity_lowerProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+             = converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage))
+    ..
+    sum(activity$converter_usedAct(converter_techs,vintage,activity),
+        converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+    )
+    =e=
     converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
 
@@ -385,4 +403,5 @@ Model M_core_converter
   Eq_converter_unitsTotalMIP
   Eq_converter_activityUpperLimit
   Eq_converter_activityLowerLimit
+  Eq_converter_activityFixedLimit
 /;
