@@ -77,10 +77,6 @@ sourcesink_usesTimeSeries(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodit
                         and sourcesink_usesTimeSeriesIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1)
     = yes;
 
-set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
-option sourcesink_enabled < sourcesink_usesTimeSeries;
-
-
 * sum up absolute time series
 parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
 sourcesink_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
@@ -88,6 +84,9 @@ sourcesink_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_te
                         and sourcesink_usesTimeSeriesIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1))
     = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
             sourcesink_timeSeriesIn(timeModelToCalc,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries));
+
+set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
+option sourcesink_enabled < sourcesink_config;
 
 
 * ==== declaration of variables ====
