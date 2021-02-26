@@ -438,7 +438,6 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
     
 
 * ==== get marginals ====
-$ontext - disabled for testing reduction of linear dependencies
 parameter marginals_sourcesink_profile(timeModel,nodesModel,years,sourcesink_techs,commodity);
 marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( ( Eq_sourcesink_useLowerProfile.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
@@ -460,7 +459,7 @@ marginals_indicator_bounds(accNodesModel,accYears,indicator)
     + Eq_accounting_useUpperBound.m(accNodesModel,accYears,indicator)
     + Eq_accounting_useFixedBound.m(accNodesModel,accYears,indicator) )
     ;
-$offtext
+    
 
 * ==== R2A postcalc information ====
 
@@ -516,9 +515,8 @@ transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksMo
     $transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
     = round(transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 3);
     
-* marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-*     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-*     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
+marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
 
-* marginals_sourcesink_profile, marginals_indicator_bounds
-execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_sum, r2a_spec_cost_converter, r2a_spec_cost_fuel;
+execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_sum, marginals_sourcesink_profile, marginals_indicator_bounds, r2a_spec_cost_converter, r2a_spec_cost_fuel;
