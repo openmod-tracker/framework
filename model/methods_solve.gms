@@ -30,7 +30,7 @@ miso.optfile = %optfile%;
 * ==== configure optionfiles ====
 
 $iftheni.solver %solver%==cplex
-file opt / %gams.optdir%cplex.opt /;
+file opt / "%gams.optdir%cplex.opt" /;
 put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %debug%=0 put "lpmethod 4" /;
@@ -46,7 +46,7 @@ $if set cpumask put "cpumask %cpumask%" /;
 putclose;
 
 $elseifi.solver %solver%==gurobi
-file opt / %gams.optdir%gurobi.opt /;
+file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
@@ -58,7 +58,7 @@ put "barconvtol %ACCURACY%" /;
 putclose;
 
 $elseifi.solver %solver%==xpress
-file opt / %gams.optdir%xpress.opt /;
+file opt / "%gams.optdir%xpress.opt" /;
 put opt;
 put "algorithm barrier" /;
 $ife %crossover%=0 put "crossover 0" /;
@@ -67,7 +67,7 @@ put "optimalityTol %ACCURACY%" /;
 putclose;
 
 $elseifi.solver %solver%==convert
-file opt / %gams.optdir%convert.opt /;
+file opt / "%gams.optdir%convert.opt" /;
 put opt;
 put "CplexLP miso.lp" /;
 put "CplexMPS miso.mps" /;
