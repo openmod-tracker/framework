@@ -1,7 +1,9 @@
 
 * ==== global settings ====
+$onVerbatim
 $if not set method          $set method            solve
 $if not set debug           $set debug             0
+$offVerbatim
 
 $setglobal aggregateNodes %modeldir%/bat_aggregateNodes.gms
 
@@ -28,14 +30,19 @@ Model miso /
   M_core_accounting
 /;
 
-
+$onVerbatim
 $iftheni.method %method%==solve
+$offVerbatim
 $include %modeldir%/methods_solve.gms
 
+$onVerbatim
 $elseifi.method %method%==pips
+$offVerbatim
 $include %modeldir%/methods_pips.gms
 
+$onVerbatim
 $else.method
 $abort "MISO Framework: No valid method chosen"
 
 $endif.method
+$offVerbatim
