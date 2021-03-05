@@ -1,6 +1,6 @@
 
 * ==== global options ====
-
+$onVerbatim
 $if not set solver     $set solver            cplex
 $if not set optfile    $set optfile           1
 $if not set crossover  $set crossover         0
@@ -96,7 +96,7 @@ map_optiframe(optiframe, years)$(ord(optiframe) = 1 and years.val = smax(years_a
 $else.pathopt
 $abort "No valid pathopt mode specified. Use either foresight, myopic or target"
 $endif.pathopt
-
+$offVerbatim
 
 option optiframeToCalc < map_optiframe;
 
@@ -142,4 +142,6 @@ loop ( optiframeToCalc,
 
 );
 
+$onVerbatim
 $ife %postcalc% $include %modeldir%/methods_postcalc.gms
+$offVerbatim

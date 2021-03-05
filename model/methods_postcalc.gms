@@ -1,11 +1,11 @@
 
-* ==== global options ====
-
+$onVerbatim
 $if not set resultdir  $set resultdir         results
 $if not set resultfile $set resultfile        miso
 
 $if not dexist %resultdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %resultdir%"
 $if not dexist %resultdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %resultdir%"
+$offVerbatim
 
 
 * ==== results postcalc ====
