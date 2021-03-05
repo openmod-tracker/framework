@@ -476,14 +476,14 @@ r2a_spec_cost_converter(indicator,nodesModelToCalc,yearsToCalc,techs,commodity)
     + sum ((converter_techs(techs),vintage)
                 $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
                     and converter_ratedOutput(converter_techs,vintage,commodity)),
-        + accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
+        accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
         / converter_ratedOutput(techs,vintage,commodity))
         
     + sum ((timeModelToCalc,converter_techs(techs),vintage,activity)
                 $(converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
                     and converter_ratedOutput(converter_techs,vintage,commodity)),
-        converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
-        * accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") )
+        accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") 
+        / converter_ratedOutput(techs,vintage,commodity))
     ;
 
 parameter r2a_spec_cost_fuel(indicator,nodesModel,years,techs,commodity);
@@ -493,6 +493,45 @@ r2a_spec_cost_fuel(indicator,nodesModelToCalc,yearsToCalc,techs,commodity)
             $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity),
         accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow") )
     ;
+
+
+parameter converter_activity_upperProfile(timeModel,nodesModel,years,converter_techs,vintage);
+converter_activity_upperProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = converter_techParam(converter_techs,vintage,"activityUpperLimit");
+converter_activity_upperProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,"upper")
+    = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"upper");
+
+parameter converter_activity_lowerProfile(timeModel,nodesModel,years,converter_techs,vintage);
+converter_activity_lowerProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = converter_techParam(converter_techs,vintage,"activityLowerLimit");
+converter_activity_lowerProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,"lower")
+    = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"lower");
+
+
+parameter r2a_converter_efficiencies(techs,vintage,activity,commodity,commodity_a);
+r2a_converter_efficiencies(converter_techs,vintage,activity,commodity,commodity_a)
+    $(converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") < 0
+        and converter_activityParam(converter_techs,vintage,activity,commodity_a,"coefficient") > 0)
+    =
+    - converter_activityParam(converter_techs,vintage,activity,commodity_a,"coefficient")
+    / converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient")
+    ;
+
+parameter r2a_converter_avail_factor(nodesModel,years,techs,vintage);
+r2a_converter_avail_factor(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        and not converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,"upper"))
+    = 
+    converter_techParam(converter_techs,vintage,"activityUpperLimit");
+
+parameter r2a_converter_avail_profile(timeModel,nodesModel,years,techs,vintage);
+r2a_converter_avail_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        and converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,"upper"))
+    =
+    converter_activity_upperProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage);
 
 
 * ==== round time series to reduce size of gdx ====
@@ -509,4 +548,4 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
 
-execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_profile, marginals_sourcesink_sum, marginals_indicator_bounds, r2a_spec_cost_converter, r2a_spec_cost_fuel;
+execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_profile, marginals_sourcesink_sum, marginals_indicator_bounds, r2a_spec_cost_converter, r2a_spec_cost_fuel, r2a_converter_efficiencies, r2a_converter_avail_factor, r2a_converter_avail_profile;

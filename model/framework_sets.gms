@@ -130,6 +130,7 @@ $if exist %gams.scrDir%/set_commodities.csv $include %gams.scrDir%/set_commoditi
 $offdelim
 $if not exist %gams.scrDir%/set_commodities.csv $log "No set elements for commodities included."
 /;
+alias (commodity,commodity_a)
 
 * ==== indicators ====
 set indicator(*) /
