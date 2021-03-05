@@ -143,5 +143,9 @@ loop ( optiframeToCalc,
 );
 
 $onVerbatim
-$ife %postcalc% $include %modeldir%/methods_postcalc.gms
+$ifthene.postcalc %postcalc% 
+$offVerbatim
+$include %modeldir%/methods_postcalc.gms
+$onVerbatim
+$endif.postcalc
 $offVerbatim
