@@ -519,8 +519,9 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage);
 
-
+$onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
+$offVerbatim
 Eq_transport_dcopf_cycleFlows(timeModelSel,yearsSel,cycles,gridSegments)
     $(sum((linksModelToCalc,transport_techs)$gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments), 1) > 0)
     ..
@@ -532,8 +533,10 @@ Eq_transport_dcopf_cycleFlows(timeModelSel,yearsSel,cycles,gridSegments)
             - transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)) )
     =e=
     0;
-
+    
+$onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
+$offVerbatim
 Eq_transport_dcopf_angleFlows(timeModelSel,linksModelToCalc,yearsSel,gridSegments)
     $(sum(transport_techs$gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments), 1) > 0)
     ..
@@ -545,8 +548,9 @@ Eq_transport_dcopf_angleFlows(timeModelSel,linksModelToCalc,yearsSel,gridSegment
     sum ( nodesModelSel,
         - transport_incidenceModel(nodesModelSel,linksModelToCalc)
         * transport_dcopf_voltageAngle(timeModelSel,nodesModelSel,yearsSel,gridSegments));
-        
+$onVerbatim
 $endif.opfmethod
+$offVerbatim
 
 
 * ==== model definition ====
@@ -562,9 +566,15 @@ Model M_core_transport
   Eq_transport_linesTotalMIP
   Eq_transport_flowAlongUpperLimit
   Eq_transport_flowAgainstUpperLimit
+$onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
+$offVerbatim
   Eq_transport_dcopf_cycleFlows
+$onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
+$offVerbatim
   Eq_transport_dcopf_angleFlows
+$onVerbatim
 $endif.opfmethod
+$offVerbatim
 /;
