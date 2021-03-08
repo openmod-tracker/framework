@@ -1,6 +1,8 @@
 
-* ==== global options ====
 $onVerbatim
+$iftheni.method %method%==solve
+
+* ==== global options ====
 $if not set solver     $set solver            cplex
 $if not set optfile    $set optfile           1
 $if not set crossover  $set crossover         0
@@ -9,7 +11,6 @@ $if not set accuracy   $set accuracy          1e-6
 $if not set names      $set names             0
 $if not set rerun      $set rerun             0
 $if not set pathopt    $set pathopt           foresight
-$if not set postcalc   $set postcalc          1
 
 * ==== setup optimization ====
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
@@ -143,9 +144,5 @@ loop ( optiframeToCalc,
 );
 
 $onVerbatim
-$ifthene.postcalc %postcalc% 
-$offVerbatim
-$include %modeldir%/methods_postcalc.gms
-$onVerbatim
-$endif.postcalc
+$endif.method
 $offVerbatim

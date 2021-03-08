@@ -1,16 +1,17 @@
 
-* ==== global options ====
-
 $onVerbatim
-$if  not set timeblocks           $set timeblocks        2190
-$if  not set checkanno            $set checkanno         1
-$if  not set splitgdx             $set splitgdx          0
-$if  not set gdxname              $set gdxname           miso
-$if  not set keepvenames          $set keepvenames       1
-$if  not set keepuels             $set keepuels          1
-$if  not set blockdir             $set blockdir          __blocks
-$if  not set writelp              $set writelp           0
-$if  not set writemps             $set writemps          0
+$iftheni.method %method%==pips
+
+* ==== global options ====
+$if not set timeblocks  $set timeblocks  2190
+$if not set checkanno   $set checkanno   1
+$if not set splitgdx    $set splitgdx    0
+$if not set gdxname     $set gdxname     miso
+$if not set keepvenames $set keepvenames 1
+$if not set keepuels    $set keepuels    1
+$if not set blockdir    $set blockdir    __blocks
+$if not set writelp     $set writelp     0
+$if not set writemps    $set writemps    0
 
 $setglobal gdxsuffix
 $ife %keepvenames%==1 $setglobal gdxsuffix %gdxsuffix%_jacobian
@@ -155,21 +156,26 @@ Eq_transport_flowAgainstUpperLimit.stage(timeModelToCalc,linksModelToCalc,yearsT
     $transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 
-
+$onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
+$offVerbatim
 Eq_transport_dcopf_cycleFlows.stage(timeModelToCalc,yearsToCalc,cycles,gridSegments)
    $sum((linksModelToCalc,transport_techs), gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments))
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-
+    
+$onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
+$offVerbatim
 transport_dcopf_voltageAngle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,gridSegments)
     $sum(linksModelToCalc, transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments))
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_transport_dcopf_angleFlows.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,gridSegments)
     $sum(transport_techs, gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments))
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+    
+$onVerbatim
 $endif.opfmethod
-
+$offVerbatim
 
 Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
@@ -250,6 +256,7 @@ solve miso maximizing accounting_objective using MIP;
 
 * ==== write check and split jacobian ====
 
+$onVerbatim
 $ifthene.checkanno %CHECKANNO%==1 
 scalar maxStages; maxStages = sum(blocksToCalc, 1) + 2;
 $offlisting
@@ -260,9 +267,10 @@ $endif.checkanno
 
 $ifthene.splitgdx %SPLITGDX%==1
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
-$onVerbatim
 put_utility 'shell' / 'gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
 execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
 execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
-$offVerbatim
 $endif.splitgdx
+
+$endif.method
+$offVerbatim

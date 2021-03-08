@@ -1,5 +1,7 @@
 
 $onVerbatim
+$ifthene.postcalc %postcalc% 
+
 $if not set resultdir  $set resultdir         results
 $if not set resultfile $set resultfile        miso
 
@@ -549,3 +551,7 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
 
 execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_profile, marginals_sourcesink_sum, marginals_indicator_bounds, r2a_spec_cost_converter, r2a_spec_cost_fuel, r2a_converter_efficiencies, r2a_converter_avail_factor, r2a_converter_avail_profile;
+
+$onVerbatim
+$endif.postcalc
+$offVerbatim

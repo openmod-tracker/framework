@@ -2,6 +2,7 @@
 * ==== global settings ====
 $onVerbatim
 $if not set method          $set method            solve
+$if not set postcalc        $set postcalc          1
 $if not set debug           $set debug             0
 $offVerbatim
 
@@ -30,19 +31,17 @@ Model miso /
   M_core_accounting
 /;
 
+
+* ==== include all method files ====
 $onVerbatim
 $iftheni.method %method%==solve
-$offVerbatim
-$include %modeldir%/methods_solve.gms
-
-$onVerbatim
+$log "Solving the MISO model"
 $elseifi.method %method%==pips
-$offVerbatim
-$include %modeldir%/methods_pips.gms
-
-$onVerbatim
+$log "Building annotated gdx file for PIPS-IPM++"
 $else.method
 $abort "MISO Framework: No valid method chosen"
-
 $endif.method
-$offVerbatim
+
+$include %modeldir%/methods_pips.gms
+$include %modeldir%/methods_solve.gms
+$include %modeldir%/methods_postcalc.gms
