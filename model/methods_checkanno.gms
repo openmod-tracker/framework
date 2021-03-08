@@ -1,7 +1,7 @@
+
 $onVerbatim
 $iftheni.method %method%==pips
 
-$onVerbatim
 File checkfile / '%gams.scrDir%checkanno.gms' /; put checkfile;
 $offVerbatim
 $onputV
@@ -241,4 +241,6 @@ $endif.skipStats
 $offput
 putclose;
 
+$onVerbatim
 $endif.method
+$offVerbatim
