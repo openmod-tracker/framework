@@ -2,7 +2,7 @@
 * pandas based data inheritance reading in the dat files, merging them and writing csv files in the scrdir
 
 $onVerbatim
-$ifthen.doInheritance "%system.FE%"<>"dmp"
+$iftheni.doInheritance not "%system.FE%"==".dmp"
 $offVerbatim
 
 $onEmbeddedCode  Python:
