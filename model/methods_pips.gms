@@ -257,7 +257,7 @@ solve miso maximizing accounting_objective using MIP;
 * ==== write check and split jacobian ====
 
 $onVerbatim
-$ifthene.checkanno %CHECKANNO%==1 
+$ifthene.checkanno %CHECKANNO%==1
 scalar maxStages; maxStages = sum(blocksToCalc, 1) + 2;
 $offVerbatim
 $offlisting
@@ -269,6 +269,7 @@ $endif.checkanno
 
 $ifthene.splitgdx %SPLITGDX%==1
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
+put_utility 'shell' / 'ulimit -S -n ' nbBlocks:0:0;
 put_utility 'shell' / 'gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
 execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
 execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
