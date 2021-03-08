@@ -92,17 +92,6 @@ option sourcesink_enabled < sourcesink_config;
 
 * ==== declaration of variables ====
 
-$ifthene.pipsUnitBound %pipsUnitBound%<inf
-$log Core_sourcesink: Upper bound of %pipsUnitBound% active!
-
-sourcesink_flow.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-    = %pipsUnitBound%;
-sourcesink_flow.lo(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-    = - %pipsUnitBound%;
-
-$endif.pipsUnitBound
-
-
 sourcesink_flow.lo(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         AND sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"usesLowerProfile") = 1
