@@ -41,6 +41,7 @@ $log "Building annotated gdx file for PIPS-IPM++"
 $else.method
 $abort "MISO Framework: No valid method chosen"
 $endif.method
+$offVerbatim
 
 $include %modeldir%/methods_pips.gms
 $include %modeldir%/methods_solve.gms
