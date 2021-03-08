@@ -33,6 +33,8 @@ Model miso /
 
 
 * ==== include all method files ====
+
+* check if the method is valid
 $onVerbatim
 $iftheni.method %method%==solve
 $log "Solving the MISO model"
@@ -43,7 +45,14 @@ $abort "MISO Framework: No valid method chosen"
 $endif.method
 $offVerbatim
 
+* if method is pips write the checkanno tool
 $include %modeldir%/methods_checkanno.gms
+
+* if method is pips generate the annotated gdx file
 $include %modeldir%/methods_pips.gms
+
+* if method is solve run the model with commerical solvers
 $include %modeldir%/methods_solve.gms
+
+* if postcalc is one write the results gdx
 $include %modeldir%/methods_postcalc.gms

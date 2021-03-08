@@ -97,7 +97,7 @@ accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
 set timeModelLinked_helper(blocks,timeModel);
 set timeModelLinked(timeModel);
 timeModelLinked_helper(blocks,timeModelToCalc)
-    $(blockAssignments_time(blocks,timeModelToCalc) XOR blockAssignments_time(blocks,timeModelToCalc--1)) = yes;
+    $(blockAssignments_time(blocks,timeModelToCalc) xor blockAssignments_time(blocks,timeModelToCalc--1)) = yes;
 option timeModelLinked<timeModelLinked_helper;
 
 
@@ -265,8 +265,8 @@ $endif.checkanno
 
 $ifthene.splitgdx %SPLITGDX%==1
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
-put_utility 'shell' / 'ulimit -S -n ' nbBlocks:0:0;
-put_utility 'shell' / 'gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
+scalar nbFiles; nbFiles = nbBlocks + 100;
+put_utility 'shell' / 'ulimit -S -n ' nbFiles:0:0 '; gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
 execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
 execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
 $endif.splitgdx

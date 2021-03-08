@@ -1,4 +1,5 @@
 
+$onVerbatim
 $if not set opfmethod        $setglobal opfmethod         kirchhoff 
 $if not set aggregatelinks   $setglobal aggregatelinks    1
 
@@ -11,7 +12,7 @@ $log Core_transport: Using DC transport instead of DC optimal power flow
 $else.opfmethod
 $abort Core_transport: No valid DC optimal power flow method
 $endif.opfmethod
-
+$offVerbatim
 
 * ==== declaration of variables ====
 
@@ -167,8 +168,9 @@ transport_incidenceData(nodesModel,linksData)
 transport_incidenceData(nodesModel,linksData)
     $(smin(nodesModel_a$(transport_incidenceData(nodesModel_a,linksData) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
 
-
+$onVerbatim
 $ifthene.aggregateLinks %aggregatelinks%=1
+$offVerbatim
 
 set map_linksDataToNodes(linksData,nodesModel,nodesModel);
 map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
@@ -200,13 +202,17 @@ links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel_a)
 set links_aggregate(linksModel,linksData);
 option links_aggregate < links_aggregateTemp;
 
+$onVerbatim
 $else.aggregateLinks
+$offVerbatim
 set links_aggregate(linksModel,linksData);
 links_aggregate(linksModel,linksData)
     $(ord(linksModel) = ord(linksData))
     = yes;
 
+$onVerbatim
 $endif.aggregateLinks
+$offVerbatim
 
 parameter transport_incidenceModel(nodesModel,linksModel);
 transport_incidenceModel(nodesModelToCalc,linksModel)
@@ -316,8 +322,9 @@ transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSe
     = transport_incidenceModel(nodesModelToCalc,linksModelToCalc);
 
 
-
+$onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
+$offVerbatim
 
 * Generate cycles based on the network for the Kirchhoff approach
 parameter transport_Cmat(cycles,linksModel,years,gridSegments);
@@ -353,8 +360,9 @@ embeddedCode Python:
     gams.set("transport_Cmat", C_mat)
 endEmbeddedCode transport_Cmat
 );
-
+$onVerbatim
 $endif.opfmethod
+$offVerbatim
 
 scalar transport_enableMIP;
 transport_enableMIP = sum(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)$transport_techParam(transport_techs,vintage,"mipLines"), 1 );
@@ -377,45 +385,6 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
         $(transport_usedTech(linksModel,years,transport_techs,vintage)
             and transport_techParam(transport_techs,vintage,"mipLines"))
     = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
-
-
-* For PIPS-IPM we need to set a default pipsUnitBound on all variables to enable better convergence
-$ifthene.pipsUnitBound %pipsUnitBound%<inf
-$log Core_transport: Upper bound of %pipsUnitBound% active!
-
-transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
-    $( sum(vintage$transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage), 1)
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") > %pipsUnitBound% )
-    = %pipsUnitBound%;
-
-transport_linesBuild.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $( transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
-    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit");
-transport_linesDecom.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $( transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
-    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit");
-transport_linesTotal.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $( transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
-    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit");
-transport_flowAlong.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $( transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
-    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
-        * transport_techParam(transport_techs,vintage,"flowUpperLimit");
-transport_flowAgainst.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $( transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") >= 0
-        and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit") < inf )
-    = transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesUpperLimit")
-        * transport_techParam(transport_techs,vintage,"flowUpperLimit");
-$endif.pipsUnitBound
 
 
 * Fix all flow against if only flowUnidirectional is allowed 
