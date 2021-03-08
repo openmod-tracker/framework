@@ -43,6 +43,7 @@ $abort "MISO Framework: No valid method chosen"
 $endif.method
 $offVerbatim
 
+$include %modeldir%/methods_checkanno.gms
 $include %modeldir%/methods_pips.gms
 $include %modeldir%/methods_solve.gms
 $include %modeldir%/methods_postcalc.gms

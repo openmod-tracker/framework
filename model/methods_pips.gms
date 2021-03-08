@@ -254,16 +254,12 @@ else
 solve miso maximizing accounting_objective using MIP;
 );
 
-* ==== write check and split jacobian ====
+
+* ==== check and split jacobian ====
 
 $onVerbatim
 $ifthene.checkanno %CHECKANNO%==1
 scalar maxStages; maxStages = sum(blocksToCalc, 1) + 2;
-$offVerbatim
-$offlisting
-$include %modeldir%/methods_checkanno.gms
-$onlisting
-$onVerbatim
 put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=%BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
 $endif.checkanno
 
