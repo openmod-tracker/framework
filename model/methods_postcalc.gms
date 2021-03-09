@@ -19,7 +19,7 @@ parameter converter_ratedInput(techs,vintage,commodity);
 converter_ratedInput(converter_techs,vintage,commodity)
     $(converter_techParam(converter_techs,vintage,"lifeTime") > 0)
     = smin(activity$converter_usedAct(converter_techs,vintage,activity), 
-            converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient"));
+            converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient"));
 converter_ratedInput(converter_techs,vintage,commodity)
     $(converter_ratedInput(converter_techs,vintage,commodity) > 0)
     = 0;
@@ -28,7 +28,7 @@ parameter converter_ratedOutput(techs,vintage,commodity);
 converter_ratedOutput(converter_techs,vintage,commodity)
     $(converter_techParam(converter_techs,vintage,"lifeTime") > 0)
     = smax(activity$converter_usedAct(converter_techs,vintage,activity), 
-            converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient"));
+            converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient"));
 converter_ratedOutput(converter_techs,vintage,commodity)
     $(converter_ratedOutput(converter_techs,vintage,commodity) < 0)
     = 0;
@@ -57,14 +57,14 @@ converter_caps(nodesModelToCalc,years,converter_techs,commodity,"total")
 
 converter_caps(nodesModelToCalc,years,converter_techs,commodity,"lowerLimit")
     $(converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsLowerLimit") > 0
-        and sum((vintage,activity)$(converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") > 0), 1))
+        and sum((vintage,activity)$(converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") > 0), 1))
     = smin(vintage$(converter_ratedOutput(converter_techs,vintage,commodity) > 0),
             converter_ratedOutput(converter_techs,vintage,commodity))
     * converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsLowerLimit");
 
 converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,commodity,"upperLimit")
     $(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < INF
-        and sum((vintage,activity)$(converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") > 0), 1))
+        and sum((vintage,activity)$(converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") > 0), 1))
     = smax(vintage$(converter_ratedOutput(converter_techs,vintage,commodity) > 0),
             converter_ratedOutput(converter_techs,vintage,commodity))
     * converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit");
@@ -78,10 +78,10 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
     =
 *converter
     sum((vintage,activity,converter_techs(techs))
-            $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
+            $( converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") <> 0
                 AND converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) ),
         converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
-        * converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") )
+        * converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") )
 
 * storages
     + sum((storage_techs(techs),vintage)
@@ -496,29 +496,13 @@ r2a_spec_cost_fuel(indicator,nodesModelToCalc,yearsToCalc,techs,commodity)
         accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow") )
     ;
 
-
-parameter converter_activity_upperProfile(timeModel,nodesModel,years,converter_techs,vintage);
-converter_activity_upperProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    = converter_techParam(converter_techs,vintage,"activityUpperLimit");
-converter_activity_upperProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    $converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,"upper")
-    = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"upper");
-
-parameter converter_activity_lowerProfile(timeModel,nodesModel,years,converter_techs,vintage);
-converter_activity_lowerProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    = converter_techParam(converter_techs,vintage,"activityLowerLimit");
-converter_activity_lowerProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    $converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,"lower")
-    = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"lower");
-
-
 parameter r2a_converter_efficiencies(techs,vintage,activity,commodity,commodity_a);
 r2a_converter_efficiencies(converter_techs,vintage,activity,commodity,commodity_a)
-    $(converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") < 0
-        and converter_activityParam(converter_techs,vintage,activity,commodity_a,"coefficient") > 0)
+    $(converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") < 0
+        and converter_coefficient(converter_techs,vintage,activity,commodity_a,"coefficient") > 0)
     =
-    - converter_activityParam(converter_techs,vintage,activity,commodity_a,"coefficient")
-    / converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient")
+    - converter_coefficient(converter_techs,vintage,activity,commodity_a,"coefficient")
+    / converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient")
     ;
 
 parameter r2a_converter_avail_factor(nodesModel,years,techs,vintage);
@@ -533,7 +517,7 @@ r2a_converter_avail_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,convert
     $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         and converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,"upper"))
     =
-    converter_activity_upperProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage);
+    converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"upper");
 
 
 * ==== round time series to reduce size of gdx ====

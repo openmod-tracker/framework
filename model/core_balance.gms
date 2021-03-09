@@ -16,7 +16,7 @@ set balance_usedBalance(nodesModel,years,commodity);
 
 balance_usedConverter(nodesModel,years,commodity)
     = sum ((converter_techs,vintage,activity)
-            $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
+            $( converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") <> 0
                 AND converter_usedTech(nodesModel,years,converter_techs,vintage) ), 1);
 
 balance_usedStorage(nodesModel,years,commodity)
@@ -46,10 +46,10 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
     ..
 *converter
     sum((converter_techs,vintage,activity)
-            $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
+            $( converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") <> 0
                 AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) ),
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-        * converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") )
+        * converter_coefficientProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity) )
 
 * storages
     + sum((storage_techs,vintage)
