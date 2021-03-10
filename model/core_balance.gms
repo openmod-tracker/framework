@@ -26,7 +26,7 @@ balance_usedStorage(nodesModel,years,commodity)
 
 balance_usedTransport(nodesModel,years,commodity)
     = sum ((linksModel,transport_techs,vintage)
-            $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
+            $(transport_coefficient(transport_techs,vintage,commodity,"coefficient") <> 0
                 AND transport_incidenceModel(nodesModel,linksModel) <> 0), 1);
 
 option balance_usedSourceSink < sourcesink_enabled;
@@ -67,11 +67,7 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
                 $(transport_incidenceModel(nodesModelSel,linksModel) > 0)
           + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage) 
                 $(transport_incidenceModel(nodesModelSel,linksModel) < 0) )
-        * transport_sizeParam(transport_techs,vintage,commodity,"size")
-        * ( 1 - transport_sizeParam(transport_techs,vintage,commodity,"fixedLoss")
-              - sum(distanceType,
-                    transport_lossParam(transport_techs,vintage,distanceType,"specLoss")
-                    * transport_distanceParam(linksModel,distanceType,"distance"))) )
+        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"))
 
     - sum((linksModel,transport_techs,vintage)
             $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
@@ -80,7 +76,19 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
                 $(transport_incidenceModel(nodesModelSel,linksModel) < 0)
           + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage) 
                 $(transport_incidenceModel(nodesModelSel,linksModel) > 0) )
-        * transport_sizeParam(transport_techs,vintage,commodity,"size"))
+        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"))
+        
+    + 0.5 * sum((linksModel,transport_techs,vintage)
+            $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
+                AND linksModelToCalc(linksModel)),
+        (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                $(transport_incidenceModel(nodesModelSel,linksModel) <> 0)
+          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage) 
+                $(transport_incidenceModel(nodesModelSel,linksModel) <> 0) )
+        * ( transport_coefPerFlow(transport_techs,vintage,commodity,"coefPerFlow")
+            + sum(distanceType,
+                transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
+                * transport_distanceParam(linksModel,distanceType,"distance"))))
 
 * sourcesink
     + sum((sourcesink_techs)

@@ -74,18 +74,50 @@ $offdelim
 $if not exist %gams.scrDir%/transport_techParam.csv $log "No technology parameters for transport lines included"
 ;
 
-set pc_transport_sizeParam 
+* set pc_transport_sizeParam 
+*     /
+*     size                "Rated capacity and commodity per line."
+*     fixedLoss           "Fixed loss per line independent of line lenght."
+*     /;
+* table transport_sizeParam(transport_techs,vintage,commodity,pc_transport_sizeParam)
+* $ondelim
+* $if exist %gams.scrDir%/transport_sizeParam.csv $include %gams.scrDir%/transport_sizeParam.csv
+* $offdelim
+* $if not exist %gams.scrDir%/transport_sizeParam.csv $log "No rated power for transport lines included"
+* ;
+
+set pc_transport_coefficient
     /
-    size                "Rated capacity and commodity per line."
-    fixedLoss           "Fixed loss per line independent of line lenght."
+    coefficient         "Coefficient for maximum commodity flow per line."
     /;
-table transport_sizeParam(transport_techs,vintage,commodity,pc_transport_sizeParam)
+table transport_coefficient(transport_techs,vintage,commodity,pc_transport_coefficient)
 $ondelim
-$if exist %gams.scrDir%/transport_sizeParam.csv $include %gams.scrDir%/transport_sizeParam.csv
+$if exist %gams.scrDir%/transport_coefficient.csv $include %gams.scrDir%/transport_coefficient.csv
 $offdelim
-$if not exist %gams.scrDir%/transport_sizeParam.csv $log "No rated power for transport lines included"
+$if not exist %gams.scrDir%/transport_coefficient.csv $log "No coefficients for maximum commodity flow included"
 ;
 
+set pc_transport_coefPerFlow
+    /
+    coefPerFlow         "Coefficients for losses and gains per flow."
+    /;
+table transport_coefPerFlow(transport_techs,vintage,commodity,pc_transport_coefPerFlow)
+$ondelim
+$if exist %gams.scrDir%/transport_coefPerFlow.csv $include %gams.scrDir%/transport_coefPerFlow.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_coefPerFlow.csv $log "No coefficients for losses and gains per flow included"
+;
+
+set pc_transport_coefPerDistance
+    /
+    coefPerDistance     "Coefficients for losses and gains per flow times distance."
+    /;
+table transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,pc_transport_coefPerDistance)
+$ondelim
+$if exist %gams.scrDir%/transport_coefPerDistance.csv $include %gams.scrDir%/transport_coefPerDistance.csv
+$offdelim
+$if not exist %gams.scrDir%/transport_coefPerDistance.csv $log "No coefficients for losses and gains per flow times distance included"
+;
 
 set pc_transport_lossParam 
     /
@@ -310,7 +342,7 @@ $endif.opfmethod
 parameter checkGridSegmentCommodities(gridSegments);
 checkGridSegmentCommodities(gridSegments)
     = sum (commodity$(sum((linksModelToCalc,transport_techs,vintage)
-                            $( transport_sizeParam(transport_techs,vintage,commodity,"size") > 0
+                            $( transport_coefficient(transport_techs,vintage,commodity,"coefficient") > 0
                                 and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)) , 1) > 0), 1);
 
 

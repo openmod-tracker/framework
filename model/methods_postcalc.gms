@@ -99,11 +99,7 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
                 $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0)
           + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) 
                 $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0) )
-        * transport_sizeParam(transport_techs,vintage,commodity,"size")
-        * ( 1 - transport_sizeParam(transport_techs,vintage,commodity,"fixedLoss")
-              - sum(distanceType,
-                    transport_lossParam(transport_techs,vintage,distanceType,"specLoss")
-                    * transport_distanceParam(linksModel,distanceType,"distance"))) )
+        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"))
 
     - sum((linksModel,transport_techs(techs),vintage)
             $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
@@ -112,7 +108,19 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
                 $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0)
           + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) 
                 $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0) )
-        * transport_sizeParam(transport_techs,vintage,commodity,"size"))
+        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"))
+        
+    + 0.5 * sum((linksModel,transport_techs(techs),vintage)
+            $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
+                AND linksModelToCalc(linksModel)),
+        (   transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
+                $(transport_incidenceModel(nodesModelToCalc,linksModel) <> 0)
+          + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) 
+                $(transport_incidenceModel(nodesModelToCalc,linksModel) <> 0) )
+        * ( transport_coefPerFlow(transport_techs,vintage,commodity,"coefPerFlow")
+            + sum(distanceType,
+                transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
+                * transport_distanceParam(linksModel,distanceType,"distance"))))
 
 * sourcesink
     + sum(sourcesink_techs(techs)
@@ -162,7 +170,7 @@ transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transpo
         and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
     = sum(vintage,
         transport_linesBuild.l(linksModel,years,transport_techs,vintage)
-        * transport_sizeParam(transport_techs,vintage,commodity,"size"));
+        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
 
 transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs,commodity,"decom")
     $(sum(vintage$transport_linesDecom.l(linksModel,years,transport_techs,vintage), 1)
@@ -170,7 +178,7 @@ transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transpo
         and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
     = sum(vintage,
         transport_linesDecom.l(linksModel,years,transport_techs,vintage)
-        * transport_sizeParam(transport_techs,vintage,commodity,"size"));
+        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
 
 transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs,commodity,"total")
     $(sum(vintage$transport_linesTotal.l(linksModel,years,transport_techs,vintage), 1)
@@ -178,7 +186,7 @@ transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transpo
         and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
     = sum(vintage,
         transport_linesTotal.l(linksModel,years,transport_techs,vintage)
-        * transport_sizeParam(transport_techs,vintage,commodity,"size"));
+        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
         
         
 * TODO: Extend reporting by lower / upper rated bounds
@@ -192,7 +200,7 @@ transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksMo
     = sum(vintage,
         ( transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
             - transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) )
-        * transport_sizeParam(transport_techs,vintage,commodity,"size"));
+        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
 
 
 parameter transport_line_flows_annual(nodesModel,nodesModel_a,linksModel,years,transport_techs,commodity,balance_type);
