@@ -482,7 +482,7 @@ Eq_converter_minUptime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,conv
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1
 		and converter_techParam(converter_techs,vintage,"minUptime") > 0)
     ..
-    sum(ttc$(ord(ttc) >= ord(timeModelToCalc) - converter_techParam(converter_techs,vintage,"minUptime") and ord(ttc) <= ord(timeModelToCalc)-1), converter_unitStartups(ttc,nodesModelSel,yearsSel,converter_techs,vintage))
+    sum(ttc$(ord(ttc) >= ord(timeModelToCalc) - converter_techParam(converter_techs,vintage,"minUptime") + 1 and ord(ttc) <= ord(timeModelToCalc)), converter_unitStartups(ttc,nodesModelSel,yearsSel,converter_techs,vintage))
 	=l=
 	converter_unitsOnline_MIP(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
@@ -491,7 +491,7 @@ Eq_converter_minDowntime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,co
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1
 		and converter_techParam(converter_techs,vintage,"minDowntime") > 0)
     ..
-    sum(ttc$(ord(ttc) >= ord(timeModelToCalc) - converter_techParam(converter_techs,vintage,"minDowntime") and ord(ttc) <= ord(timeModelToCalc)-1), converter_unitShutdowns(ttc,nodesModelSel,yearsSel,converter_techs,vintage))
+    sum(ttc$(ord(ttc) >= ord(timeModelToCalc) - converter_techParam(converter_techs,vintage,"minDowntime") + 1 and ord(ttc) <= ord(timeModelToCalc)), converter_unitShutdowns(ttc,nodesModelSel,yearsSel,converter_techs,vintage))
 	=l=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) - converter_unitsOnline_MIP(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
