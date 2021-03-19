@@ -60,6 +60,7 @@ set pc_converter_activityProfile
     /
     lower               "Lower profile for converter activity"
     upper               "Upper profile for converter activity"
+    fixed               "Fixed profile for converter activity"
     /;
 table converter_activityProfileLoad(nodesData,converter_techs,vintage,pc_converter_activityProfile,timeModel)
 $ondelim
@@ -193,6 +194,15 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
             1)
     , 4 );
 
+* for fixed profiles overwrite upper and lower profile
+converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"lower")
+    $converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,"fixed")
+    = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"fixed");
+    
+converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"upper")
+    $converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,"fixed")
+    = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"fixed");
+    
 
 * weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
 parameter converter_coefficientProfile(timeModel,nodesModel,years,converter_techs,vintage,activity,commodity);

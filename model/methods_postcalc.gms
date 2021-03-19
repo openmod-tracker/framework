@@ -295,7 +295,7 @@ storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"flh")
         / storage_caps(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"total");
 
 
-* ==== accounting information (active/non-active indicators) ====
+* ==== accounting information (active indicators) ====
 Parameter indicator_accounting(accNodesModel,accYears,indicator);
 indicator_accounting(accNodesModel,accYears,indicator)
     = accounting_indicator.l(accNodesModel,accYears,indicator);
