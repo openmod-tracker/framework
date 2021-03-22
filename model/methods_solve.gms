@@ -70,8 +70,8 @@ putclose;
 $elseifi.solver %solver%==convert
 file opt / "%gams.optdir%convert.opt" /;
 put opt;
-put "CplexLP miso.lp" /;
-put "CplexMPS miso.mps" /;
+put "CplexLP %gams.optdir%miso.lp" /;
+put "CplexMPS %gams.optdir%miso.mps" /;
 putclose;
 
 $else.solver
