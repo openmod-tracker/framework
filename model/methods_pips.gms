@@ -211,13 +211,13 @@ miso.optfile = 1;
 miso.holdFixed = 1;
 
 $onVerbatim
-$ifi "%system.fileSys%"=="MSNT" execute "mkdir %BLOCKDIR%"
-$ifi "%system.fileSys%"=="UNIX" execute "mkdir -p %BLOCKDIR%"
+$if not dexist %blockdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %blockdir%"
+$if not dexist %blockdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %blockdir%"
 file opt / "%gams.optdir%convertd.opt" /;
 put opt;
-put "jacobian %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx" /;
-$ife %WRITELP%==1 put "cplexLP %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.lp" /;
-$ife %WRITEMPS%==1 put "cplexMPS %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.mps" /;
+put "jacobian %blockdir%/%gdxname%%gdxsuffix%.gdx" /;
+$ife %WRITELP%==1 put "cplexLP %blockdir%/%gdxname%%gdxsuffix%.lp" /;
+$ife %WRITEMPS%==1 put "cplexMPS %blockdir%/%gdxname%%gdxsuffix%.mps" /;
 putclose;
 $offVerbatim
 

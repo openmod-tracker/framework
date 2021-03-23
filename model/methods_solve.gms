@@ -2,6 +2,10 @@
 $onVerbatim
 $iftheni.method %method%==solve
 
+$if not dexist %gams.optdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %gams.optdir%"
+$if not dexist %gams.optdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %gams.optdir%"
+
+
 * ==== global options ====
 $if not set solver     $set solver            cplex
 $if not set optfile    $set optfile           1
@@ -11,6 +15,7 @@ $if not set accuracy   $set accuracy          1e-6
 $if not set names      $set names             0
 $if not set rerun      $set rerun             0
 $if not set pathopt    $set pathopt           foresight
+
 
 * ==== setup optimization ====
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
