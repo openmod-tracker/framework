@@ -1,0 +1,5 @@
+test-miso:
+    stage: test
+
+    script:
+      - gams run_miso.gms --datadir=testing/ieee_dcopf
