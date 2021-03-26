@@ -1,5 +1,8 @@
 test-miso:
-    stage: test
-
-    script:
-      - gams run_miso.gms --datadir=testing/ieee_dcopf
+  stage: test
+  script:
+    - pytest test_miso.py --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
