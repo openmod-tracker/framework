@@ -286,7 +286,7 @@ transport_dcopf_Xtech(linksModelToCalc,yearsToCalc,transport_techs,vintage,gridS
                         transport_distanceParamIn(linksData,distanceType,"distance")
                         * transport_lossParam(transport_techs,vintage,distanceType,"specReactance"))
                     / transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"circuits"))
-        ), 4);
+        ), 6);
 
 
 * ==== parameter modifications ====

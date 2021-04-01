@@ -463,6 +463,40 @@ marginals_indicator_bounds(accNodesModel,accYears,indicator)
 
 * ==== R2A postcalc information ====
 
+parameter r2a_annuity_cost_converter(indicator,nodesModel,years,techs,commodity);
+r2a_annuity_cost_converter(indicator,nodesModelToCalc,yearsToCalc,techs,commodity)
+    $sum((converter_techs(techs),vintage,activity)$(
+                    accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
+                    or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
+                    or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
+                    or accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")), 1)
+    =
+    sum ((converter_techs(techs),vintage)
+                $(converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+                    and converter_ratedOutput(converter_techs,vintage,commodity)),
+        accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
+        * accounting_annuityFactor_converter(indicator,converter_techs,vintage)
+        / converter_ratedOutput(techs,vintage,commodity))
+
+    + sum ((converter_techs(techs),vintage)
+                $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+                    and converter_ratedOutput(converter_techs,vintage,commodity)),
+        accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
+        / converter_ratedOutput(techs,vintage,commodity))
+        
+    + sum ((converter_techs(techs),vintage)
+                $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+                    and converter_ratedOutput(converter_techs,vintage,commodity)),
+        accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
+        / converter_ratedOutput(techs,vintage,commodity))
+        
+    + sum ((timeModelToCalc,converter_techs(techs),vintage,activity)
+                $(converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+                    and converter_ratedOutput(converter_techs,vintage,commodity)),
+        accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") 
+        / converter_ratedOutput(techs,vintage,commodity))
+    ;
+
 parameter r2a_spec_cost_converter(indicator,nodesModel,years,techs,commodity);
 r2a_spec_cost_converter(indicator,nodesModelToCalc,yearsToCalc,techs,commodity)
     $sum((converter_techs(techs),vintage,activity)$(
@@ -532,17 +566,17 @@ r2a_converter_avail_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,convert
 
 commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
     $commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
-    = round(commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity), 3);
-    
+    = round(commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity), 6);
+
 transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
     $transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
-    = round(transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 3);
-    
+    = round(transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 6);
+
 marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-    = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 3);
+    = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
 
-execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_profile, marginals_sourcesink_sum, marginals_indicator_bounds, r2a_spec_cost_converter, r2a_spec_cost_fuel, r2a_converter_efficiencies, r2a_converter_avail_factor, r2a_converter_avail_profile;
+execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_profile, marginals_sourcesink_sum, marginals_indicator_bounds, r2a_annuity_cost_converter, r2a_spec_cost_converter, r2a_spec_cost_fuel, r2a_converter_efficiencies, r2a_converter_avail_factor, r2a_converter_avail_profile;
 
 $onVerbatim
 $endif.postcalc

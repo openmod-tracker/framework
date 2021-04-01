@@ -15,7 +15,7 @@ accounting_annuityFactor_converter(indicator,converter_techs,vintage)
         * (1 + accounting_converterUnits(indicator,converter_techs,vintage,"interest"))
         ** accounting_converterUnits(indicator,converter_techs,vintage,"amorTime")
       / ((1 + accounting_converterUnits(indicator,converter_techs,vintage,"interest"))
-        ** accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") - 1) , 3);
+        ** accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") - 1) , 6);
 
 
 abort$(sum((indicator,storage_techs,vintage)
@@ -32,7 +32,7 @@ accounting_annuityFactor_storage(indicator,storage_techs,vintage)
         * (1 + accounting_storageUnits(indicator,storage_techs,vintage,"interest"))
         ** accounting_storageUnits(indicator,storage_techs,vintage,"amorTime")
       / ((1 + accounting_storageUnits(indicator,storage_techs,vintage,"interest"))
-        ** accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") - 1) , 3);
+        ** accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") - 1) , 6);
 
 
 abort$(sum((indicator,transport_techs,vintage)
@@ -49,7 +49,7 @@ accounting_annuityFactor_transportLines(indicator,transport_techs,vintage)
         * (1 + accounting_transportLines(indicator,transport_techs,vintage,"interest"))
         ** accounting_transportLines(indicator,transport_techs,vintage,"amorTime")
       / ((1 + accounting_transportLines(indicator,transport_techs,vintage,"interest"))
-        ** accounting_transportLines(indicator,transport_techs,vintage,"amorTime") - 1) , 3);
+        ** accounting_transportLines(indicator,transport_techs,vintage,"amorTime") - 1) , 6);
 
 
 
@@ -69,5 +69,5 @@ accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,dis
         * (1 + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"interest"))
         ** accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime")
       / ((1 + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"interest"))
-        ** accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") - 1) , 3);
+        ** accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") - 1) , 6);
        
