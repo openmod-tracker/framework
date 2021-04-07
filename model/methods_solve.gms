@@ -29,7 +29,7 @@ miso.optfile = %optfile%;
 $iftheni.solver %solver%==cplex
 file opt / cplex.opt /;
 put opt;
-$ife %debug%=0 put "names no" /;
+*$ife %debug%=0 put "names no" /;
 put "predual -1" /;
 put "scaind -1" /;
 put "rerun no" /;
@@ -102,28 +102,28 @@ loop ( optiframeToCalc,
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
-    
+
     display accYearsToFix;
-    
-* Fix decision for years previously optimized in case of myopic or foresight 
-    converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+
+* Fix decision for years previously optimized in case of myopic or foresight
+    converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
-    converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+    converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
-    storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
-    storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
-    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-    
+
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 * miso.holdFixed = 1;
-    
+
 * Optimize and log values
     if (opti_sense < 0,
     solve miso minimizing accounting_objective using mip;

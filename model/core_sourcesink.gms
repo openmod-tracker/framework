@@ -35,12 +35,12 @@ $if not exist %gams.scrDir%/sourcesink_config.csv $log "No config for sources an
 
 * set check_aggrRelAbs(nodesModel,years,sourcesink_techs,commodity);
 * check_aggrRelAbs(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-*     $(smin(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+*     $(smin(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
 *                     sourcesink_configIn(nodesData,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile"))
-*         <> smax(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+*         <> smax(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
 *                     sourcesink_configIn(nodesData,yearsToCalc,sourcesink_techs,commodity,"rescaleProfile")) )
 *     = yes;
-* 
+*
 * display check_aggrRelAbs
 * abort$(sum(check_aggrRelAbs(nodesModel,years,sourcesink_techs,commodity), 1) > 0) "Core sourcesink: Aggregating relative and absolute profiles is not supported"
 
@@ -49,7 +49,7 @@ $batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs
 $batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs,commodity,"rescaleWeight") sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,"rescaleWeight") sum
 
 
-set pc_sourcesink_timeSeries 
+set pc_sourcesink_timeSeries
     /
     fixed          "Fixed value for flows from source / to sink"
     lower          "Lower bound for flows from source / to sink"
@@ -164,7 +164,7 @@ Eq_sourcesink_useUpperSum(nodesModel,years,sourcesink_techs,commodity
 
 Eq_sourcesink_useFixedProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
-        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesFixedProfile") = 1 ) 
+        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesFixedProfile") = 1 )
     ..
     sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
     =e=
@@ -174,7 +174,7 @@ Eq_sourcesink_useFixedProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_tec
 
 Eq_sourcesink_useLowerProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
-        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesLowerProfile") = 1 
+        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesLowerProfile") = 1
         AND sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"lower") > -INF )
     ..
     sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
@@ -185,7 +185,7 @@ Eq_sourcesink_useLowerProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_tec
 
 Eq_sourcesink_useUpperProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
-        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesUpperProfile") = 1 
+        AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesUpperProfile") = 1
         AND sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper") < INF )
     ..
     sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
@@ -193,7 +193,7 @@ Eq_sourcesink_useUpperProfile(timeModelSel,nodesModelSel,yearsSel,sourcesink_tec
     sourcesink_rescaleFactor(nodesModelSel,yearsSel,sourcesink_techs,commodity)
     * sourcesink_timeSeries(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper")
     ;
-    
+
 Eq_sourcesink_useFixedSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
         AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesFixedSum") = 1 )
@@ -203,7 +203,7 @@ Eq_sourcesink_useFixedSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)
     =e=
     sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"fixed")
     ;
-    
+
 Eq_sourcesink_useLowerSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
         AND sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesLowerSum") = 1
@@ -225,7 +225,7 @@ Eq_sourcesink_useUpperSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)
     =l=
     sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper")
     ;
-    
+
 * ==== model definition ====
 
 Model M_core_sourcesink
