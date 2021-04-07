@@ -244,7 +244,6 @@ map_accRegions(accNodesModel_a,accNodesModel)
 map_accRegions(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
 map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1)  = yes;
 
-<<<<<<< HEAD
 map_accModelRegions(nodesModelToCalc,accNodesModel)$(sameas(nodesModelToCalc,accNodesModel)) = yes;
 map_accModelRegions(nodesModelToCalc,"global") = yes;
 map_accAccRegions(accNodesModel,accNodesModel_a)$(sameas(accNodesModel,accNodesModel_a)) = yes;
@@ -261,5 +260,3 @@ set accYearsSel(accYears);
 set accYearsToFix(accYears);
 option accNodesModelSel < map_accModelRegions;
 option accYearsSel < map_accModelYears;
-=======
->>>>>>> e34da4363615c9f6c9178dcd5dd4aff3cf359021
