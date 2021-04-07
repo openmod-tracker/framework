@@ -41,6 +41,8 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,"optimize")                 converter_capacityParamIn(nodesData,years,converter_techs,"optimize")                 smax
 
 *====functionality parameter for resilience======
+$iftheni.functionality %method%==solve_resilience
+
 table converter_functionalityParamIn(nodesData,years,converter_techs,timeModel)
 $include %DATADIR%/converter_functionalityParam.dat
 ;
@@ -51,10 +53,11 @@ parameter converter_functionalityParam_dummy(nodesModel,years,converter_techs,ti
 $batinclude %aggregateNodes% converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) converter_functionalityParamIn(nodesData,years,converter_techs,timeModel) smin
 
 converter_functionalityParam(nodesModel,years,converter_techs,timeModel)
-   $(converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel)< 1
+   $(converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) < 1
    AND converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) > 0)
          = converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel);
 
+$endif.functionality
 
 *================================================
 set pc_converter_techParam
@@ -291,10 +294,6 @@ equations
     ) "Upper bound for the total number of units."
   Eq_converter_activityLowerLimit(timeModel,nodesModel,years,converter_techs,vintage
     ) "Lower bound for the total number of units."
-  Eq_converter_activityUpperLimit_resilience(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Upper bound for the total number of units with limited functionality after extreme event."
-  Eq_converter_activityLowerLimit_resilience(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Lower bound for the total number of units with limited functionality after extreme event."
   ;
 
 
@@ -366,7 +365,11 @@ Eq_converter_activityLowerLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =g=
     converter_activity_lowerProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
+    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
+$iftheni.functionality %method%==solve_resilience
+    * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel)
+$endif.functionality
+;
 
 Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage))
@@ -376,35 +379,11 @@ Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =l=
     converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
-
-*======equations with functionality=========
-
-Eq_converter_activityLowerLimit_resilience(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-    $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-        AND converter_techParam(converter_techs,vintage,"activityLowerLimit") > 0 )
-    ..
-    sum(activity$converter_usedAct(converter_techs,vintage,activity),
-        converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-    )
-    =g=
-    converter_techParam(converter_techs,vintage,"activityLowerLimit")
     * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
-    * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel);
-
-Eq_converter_activityUpperLimit_resilience(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-    $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage))
-    ..
-    sum(activity$converter_usedAct(converter_techs,vintage,activity),
-        converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-    )
-    =l=
-    converter_techParam(converter_techs,vintage,"activityUpperLimit")
-    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
-    * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel);
-
-*===============================================
-
+$iftheni.functionality %method%==solve_resilience
+    * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel)
+$endif.functionality
+;
 
 * ==== model definition ====
 
@@ -418,18 +397,4 @@ Model M_core_converter
   Eq_converter_unitsTotalMIP
   Eq_converter_activityUpperLimit
   Eq_converter_activityLowerLimit
-/;
-
-* ==== model definition for resilience analysis ====
-
-Model M_core_converter_resilience
-/
-  Eq_converter_unitsBalance
-  Eq_converter_unitsFixedDecom
-  Eq_converter_unitsFreeDecom
-  Eq_converter_unitsUpperLimit
-  Eq_converter_unitsLowerLimit
-  Eq_converter_unitsTotalMIP
-  Eq_converter_activityUpperLimit_resilience
-  Eq_converter_activityLowerLimit_resilience
 /;

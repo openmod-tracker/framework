@@ -210,9 +210,9 @@ loop ( optiframeToCalc,
 
 *------- Optimize for resilience and log values---
          if (opti_sense < 0,
-         solve miso_resilience minimizing accounting_objective using mip;
+         solve miso minimizing accounting_objective using mip;
          else
-         solve miso_resilience maximizing accounting_objective using mip;
+         solve miso maximizing accounting_objective using mip;
          );
 
          put_utility 'log' / 'Model status ' miso.modelstat:0:0;

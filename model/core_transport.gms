@@ -57,9 +57,11 @@ $if not exist %gams.scrDir%/transport_linesParam.csv $log "No bounds for transpo
 ;
 
 *========functionality data for resilience========
+$iftheni.functionality %method%==solve_resilience
 table transport_linesFunctionalityParamIn(linksData,years,transport_techs,timeModel)
 $include %DATADIR%/transport_linesFunctionalityParam.dat
 ;
+$endif.functionality
 *=================================================
 
 set pc_transport_techParam
@@ -234,11 +236,19 @@ transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,pc_transport_l
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,pc_transport_linesParam));
 
 *===========functionality parameter for resilience=======
-
+$iftheni.functionality %method%==solve_resilience
 parameter transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel);
-transport_linesFunctionalityParam(linksModelToCalc,yearsToCalc,transport_techs,timeModel)
-    = smin(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesFunctionalityParamIn(linksData,yearsToCalc,transport_techs,timeModel));
+transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel) = 1.0;
 
+parameter transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel);
+transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel)
+    = smin(linksData$links_aggregate(linksModel,linksData), transport_linesFunctionalityParamIn(linksData,years,transport_techs,timeModel));
+    
+transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel)
+    $(transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel) < 1
+    AND transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel) > 0)
+        = transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel);
+$endif.functionality
 *========================================================
 
 parameter transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam);
@@ -461,10 +471,6 @@ equations
     ) "Upper bound for the flow along the lines."
   Eq_transport_flowAgainstUpperLimit(timeModel,linksModel,years,transport_techs,vintage
     ) "Upper bound for the  total flow."
-  Eq_transport_flowAlongUpperLimit_resilience(timeModel,linksModel,years,transport_techs,vintage
-    ) "Upper bound for the flow along the lines with limited functionality after extreme event."
-  Eq_transport_flowAgainstUpperLimit_resilience(timeModel,linksModel,years,transport_techs,vintage
-    ) "Upper bound for the total flow with limited functionality after extreme event."
   Eq_transport_dcopf_angleFlows(timeModel,linksModel,years,gridSegments
     )
   Eq_transport_dcopf_cycleFlows(timeModel,years,cycles,gridSegments
@@ -542,7 +548,11 @@ Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transpor
     transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
-    * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage);
+    * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+$iftheni.functionality %method%==solve_resilience
+    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel)
+$endif.functionality
+;
 
 Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -550,33 +560,11 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
     transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
-    * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage);
-
-*===========including functionality parameter for resilience analysis====
-
-Eq_transport_flowAlongUpperLimit_resilience(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
-    $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-    ..
-    transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
-    =l=
-    transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel);
-
-Eq_transport_flowAgainstUpperLimit_resilience(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
-    $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-    ..
-    transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
-    =l=
-    transport_techParam(transport_techs,vintage,"flowUpperLimit")
-    * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel);
-
-*=======================================================================
-
-
-
-
+$iftheni.functionality %method%==solve_resilience
+    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel)
+$endif.functionality
+;
 
 
 $iftheni.opfmethod %opfmethod%==kirchhoff
@@ -620,23 +608,6 @@ Model M_core_transport
   Eq_transport_linesTotalMIP
   Eq_transport_flowAlongUpperLimit
   Eq_transport_flowAgainstUpperLimit
-$iftheni.opfmethod %opfmethod%==kirchhoff
-  Eq_transport_dcopf_cycleFlows
-$elseifi.opfmethod %opfmethod%==angle
-  Eq_transport_dcopf_angleFlows
-$endif.opfmethod
-/;
-
-Model M_core_transport_resilience
-/
-  Eq_transport_linesBalance
-  Eq_transport_linesFixedDecom
-  Eq_transport_linesFreeDecom
-  Eq_transport_linesLowerLimit
-  Eq_transport_linesUpperLimit
-  Eq_transport_linesTotalMIP
-  Eq_transport_flowAlongUpperLimit_resilience
-  Eq_transport_flowAgainstUpperLimit_resilience
 $iftheni.opfmethod %opfmethod%==kirchhoff
   Eq_transport_dcopf_cycleFlows
 $elseifi.opfmethod %opfmethod%==angle

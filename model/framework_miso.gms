@@ -28,16 +28,6 @@ Model miso /
   M_core_accounting
 /;
 
-*-------model with equations for resilience analysis
-Model miso_resilience /
-  M_core_converter_resilience
-  M_core_storage
-  M_core_transport_resilience
-  M_core_sourcesink
-  M_core_balance
-  M_core_accounting
-/;
-
 
 $iftheni.method %method%==solve
 $include %modeldir%/methods_solve.gms
