@@ -2,20 +2,7 @@ $onVerbatim
 File checkfile / '%gams.scrDir%checkanno.gms' /; put checkfile;
 $offVerbatim
 $onputV
-
-$ontext
-- Introduced versions for annotation statistics and time stamp
-
-Annotation statistics
-- 0.1 Individual entries per linking variable / constraint.
-- 0.2 Individual stages per linking variable / constraint.
-- 0.3 Individual stages per linking variable / constraint with maximal spacing of 10 blocks.
-- 0.4 PIPS check implemented. Reimplemented calculation of min / max stage.
-- 0.5 Fixed bug which reported wrong annotation as "Passed".
-- 0.6 Added counting of linking constraints and variables in A0.
-- 0.7 Fix negative local linking constraints. Added writeDebug option. 
-- 0.8 Updated counting of local / global constraints.
-$offtext
+* == start of script ==
 
 $if not set jacFileName $abort --jacFileName missing
 $if not set maxStages   $set maxStages 1000
@@ -41,7 +28,7 @@ $LOADDC e
 free     Variable x(j) Variables ;
 $LOADDC x
 
-Parameter A(i,j) Jacobian ;
+parameter A(i,j) Jacobian ;
 $LOADDC A
 
 Set ANl(i,j) Non-linear Jacobian indicator / /;
@@ -70,7 +57,7 @@ Set e_link_An(i); e_link_An(i) = e.stage(i)=maxVarStage+1;
 
 Set x_stages_used_in_equ(i,s);
 Set x_stages_used_in_equ_helper(j,i,s);
-x_stages_used_in_equ_helper(j,i,s)$(A_ji_nz(j,i) AND x_stage(j,s)) = yes;
+x_stages_used_in_equ_helper(j,i,s)$(A_ji_nz(j,i) and x_stage(j,s)) = yes;
 Option x_stages_used_in_equ < x_stages_used_in_equ_helper;
 Option clear=x_stages_used_in_equ_helper;
 
@@ -78,16 +65,16 @@ Set x_stages_used_in_equ_check(i,s)
 Option x_stages_used_in_equ_check < x_stages_used_in_equ;
 x_stages_used_in_equ_check(i,s_1) = no;
 
-Parameter maxStage(i), minStage(i),  badAnnotation /0/, badPIPS /0/;
+parameter maxStage(i), minStage(i),  badAnnotation /0/, badPIPS /0/;
 maxStage(i) = smax(x_stages_used_in_equ_check(i,s), s.val);
 minStage(i) = smin(x_stages_used_in_equ_check(i,s), s.val);
 
 Option clear=x_stages_used_in_equ_check;
-x_stages_used_in_equ(i,s)$(NOT e_link_An(i)) = no;
+x_stages_used_in_equ(i,s)$(not e_link_An(i)) = no;
 
 Set e_stages_used_in_var(j,s);
 Set e_stages_used_in_var_helper(j,i,s);
-e_stages_used_in_var_helper(j,i,s)$(A_ji_nz(j,i) AND x_link(j) AND e_stage(i,s)) = yes;
+e_stages_used_in_var_helper(j,i,s)$(A_ji_nz(j,i) and x_link(j) and e_stage(i,s)) = yes;
 Option e_stages_used_in_var < e_stages_used_in_var_helper;
 Option clear=e_stages_used_in_var_helper;
 
@@ -148,46 +135,56 @@ Scalar vars; vars = card(j);
 Scalar equs; equs = card(i);
 Scalar nnz;  nnz  = sum(A_ji_nz(j,i), 1);
 
-Parameter e_link_count(i);  e_link_count(i) = sum(x_stages_used_in_equ(i,s) $(e_link_An(i) AND s.val>1), 1);
-Parameter e_link_range(i);  e_link_range(i) = smax(x_stages_used_in_equ(i,s)$(e_link_An(i) AND s.val>1), s.val)
-                                            - smin(x_stages_used_in_equ(i,s)$(e_link_An(i) AND s.val>1), s.val);
-Set       e_link_x1(i);     e_link_x1(i)    = sum(x_stages_used_in_equ(i,s) $(e_link_An(i) AND s.val=1), 1) > 0;
+parameter e_link_count(i);  e_link_count(i) = sum(x_stages_used_in_equ(i,s) $(e_link_An(i) and s.val>1), 1);
+parameter e_link_range(i);  e_link_range(i) = smax(x_stages_used_in_equ(i,s)$(e_link_An(i) and s.val>1), s.val)
+                                            - smin(x_stages_used_in_equ(i,s)$(e_link_An(i) and s.val>1), s.val);
+Set       e_link_x1(i);     e_link_x1(i)    = sum(x_stages_used_in_equ(i,s) $(e_link_An(i) and s.val=1), 1) > 0;
 
-Set       e_link_global(i); e_link_global(i)$(e_link_An(i) AND (e_link_count(i) > 4 OR e_link_range(i) > 9)) = yes;
-Set       e_link_local(i);  e_link_local(i) $(e_link_An(i) AND NOT e_link_global(i)) = yes;
+Set       e_link_global(i); e_link_global(i)$(e_link_An(i) and (e_link_count(i) > 4 or e_link_range(i) > 9)) = yes;
+Set       e_link_local(i);  e_link_local(i) $(e_link_An(i) and not e_link_global(i)) = yes;
+Set       e_twolink_all(i); e_twolink_all(i)$(e_link_An(i) and (e_link_count(i) < 3)) = yes;
+Set       e_twolink_seq(i); e_twolink_seq(i)$(e_link_An(i) and (e_link_count(i) < 3 and e_link_range(i) < 3)) = yes;
 
 Set       x_link_A0(j);     x_link_A0(j)    = smax(e_stages_used_in_var(j,s)$(x_link(j)), s.val) = 1;
 Set       x_link_An(j);     x_link_An(j)    = smax(e_stages_used_in_var(j,s)$(x_link(j)), s.val) > 1;
-Parameter x_link_count(j);  x_link_count(j) = sum(e_stages_used_in_var(j,s) $(x_link(j) AND s.val>1 AND s.val<maxVarStage+1), 1);
-Parameter x_link_range(j);  x_link_range(j) = smax(e_stages_used_in_var(j,s)$(x_link(j) AND s.val>1 AND s.val<maxVarStage+1), s.val) 
-                                            - smin(e_stages_used_in_var(j,s)$(x_link(j) AND s.val>1 AND s.val<maxVarStage+1), s.val);
-Set       x_link_e1_en(j);  x_link_e1_en(j) = sum(e_stages_used_in_var(j,s) $(x_link(j) AND (s.val=1 OR s.val=maxVarStage+1)), 1) > 0;
+parameter x_link_count(j);  x_link_count(j) = sum(e_stages_used_in_var(j,s) $(x_link(j) and s.val>1 and s.val<maxVarStage+1), 1);
+parameter x_link_range(j);  x_link_range(j) = smax(e_stages_used_in_var(j,s)$(x_link(j) and s.val>1 and s.val<maxVarStage+1), s.val) 
+                                            - smin(e_stages_used_in_var(j,s)$(x_link(j) and s.val>1 and s.val<maxVarStage+1), s.val);
+Set       x_link_e1_en(j);  x_link_e1_en(j) = sum(e_stages_used_in_var(j,s) $(x_link(j) and (s.val=1 or s.val=maxVarStage+1)), 1) > 0;
 
-Set       x_link_global(j); x_link_global(j)$(x_link_An(j) AND (x_link_count(j) > 4 OR x_link_range(j) > 9)) = yes;
-Set       x_link_local(j);  x_link_local(j) $(x_link_An(j) AND NOT x_link_global(j)) = yes;
+Set       x_link_global(j); x_link_global(j)$(x_link_An(j) and (x_link_count(j) > 4 or x_link_range(j) > 9)) = yes;
+Set       x_link_local(j);  x_link_local(j) $(x_link_An(j) and not x_link_global(j)) = yes;
+Set       x_twolink_all(j); x_twolink_all(j)$(x_link_An(j) and (x_link_count(j) < 3)) = yes;
+Set       x_twolink_seq(j); x_twolink_seq(j)$(x_link_An(j) and (x_link_count(j) < 3 and x_link_range(j) < 3)) = yes;
 
+Scalar nb_link_vars_A0;         nb_link_vars_A0       = sum(x_link_A0(j), 1);
+Scalar nb_link_vars_An;         nb_link_vars_An       = sum(x_link_An(j), 1);
+Scalar nb_link_vars_global;     nb_link_vars_global   = sum(x_link_An(j)$x_link_global(j), 1);
+Scalar nb_link_vars_local;      nb_link_vars_local    = sum(x_link_An(j)$x_link_local(j), 1);
+Scalar nb_link_vars_local_pb;   nb_link_vars_local_pb = sum(x_link_An(j)$x_link_local(j), 1) / blocks;
+Scalar nb_twolink_vars_all;     nb_twolink_vars_all   = sum(x_link_An(j)$x_twolink_all(j), 1);
+Scalar nb_twolink_vars_seq;     nb_twolink_vars_seq   = sum(x_link_An(j)$x_twolink_seq(j), 1);
 
-Scalar nb_link_vars_A0;         nb_link_vars_A0     = sum(x_link_A0(j), 1);
-Scalar nb_link_vars_An;         nb_link_vars_An     = sum(x_link_An(j), 1);
-Scalar nb_link_vars_global;     nb_link_vars_global = sum(x_link_An(j)$x_link_global(j), 1);
-Scalar nb_link_vars_local;      nb_link_vars_local  = sum(x_link_An(j)$x_link_local(j), 1) / blocks;
+Scalar nb_link_equs_A0;         nb_link_equs_A0       = sum(e_link_A0(i), 1);
+Scalar nb_link_equs_An;         nb_link_equs_An       = sum(e_link_An(i), 1);
+Scalar nb_link_equs_global;     nb_link_equs_global   = sum(e_link_An(i)$e_link_global(i), 1);
+Scalar nb_link_equs_local;      nb_link_equs_local    = sum(e_link_An(i)$e_link_local(i), 1);
+Scalar nb_link_equs_local_pb;   nb_link_equs_local_pb = sum(e_link_An(i)$e_link_local(i), 1) / blocks;
+Scalar nb_twolink_equs_all;     nb_twolink_equs_all   = sum(e_link_An(i)$e_twolink_all(i), 1);
+Scalar nb_twolink_equs_seq;     nb_twolink_equs_seq   = sum(e_link_An(i)$e_twolink_seq(i), 1);
 
-Scalar nb_link_equs_A0;         nb_link_equs_A0     = sum(e_link_A0(i), 1);
-Scalar nb_link_equs_An;         nb_link_equs_An     = sum(e_link_An(i), 1);
-Scalar nb_link_equs_global;     nb_link_equs_global = sum(e_link_An(i)$e_link_global(i), 1);
-Scalar nb_link_equs_local;      nb_link_equs_local  = sum(e_link_An(i)$e_link_local(i), 1) / blocks;
 
 * Compare the annotation statistics with PIPS requirements
-if (nb_link_vars_global + nb_link_equs_global>20000,
+if (nb_link_vars_global + nb_link_equs_global > 20000,
   put_utility 'log' / 'Too many global elements. (' nb_link_vars_global:0:0 ' global linking variables and ' nb_link_equs_global:0:0 ' global linking constraints)';
   badPIPS = badPIPS+1;
 );
-if (nb_link_vars_local>2000,
-  put_utility 'log' / 'Too many local linking variables. (' nb_link_vars_local:0:0 ' local linking variables per block)';
+if (nb_link_vars_local_pb > 2000,
+  put_utility 'log' / 'Too many local linking variables. (' nb_link_vars_local_pb:0:0 ' local linking variables per block)';
   badPIPS = badPIPS+1;
 );
-if (nb_link_equs_local>2000,
-  put_utility 'log' / 'Too many local linking constraints. (' nb_link_equs_local:0:0 ' local linking constraints per block)';
+if (nb_link_equs_local_pb > 2000,
+  put_utility 'log' / 'Too many local linking constraints. (' nb_link_equs_local_pb:0:0 ' local linking constraints per block)';
   badPIPS = badPIPS+1;
 );
 
@@ -197,7 +194,7 @@ results.pc = 5;
 put results;
 put 'Instance', '%jacFileName%' /;
 put 'Datetime', '%system.date% %system.time%'  /;
-put 'Version', '0.8' /;
+put 'Version', '0.9' /;
 
 $ifthen.skipCheck not set skipCheck
   if (badAnnotation,
@@ -223,18 +220,20 @@ put 'Blocks',                               blocks:0:0 /;
 put 'Linking variables A0',                 nb_link_vars_A0:0:0 /;
 put 'Linking variables An',                 nb_link_vars_An:0:0 /;
 put 'Global linking variables',             nb_link_vars_global:0:0 /;
-put 'Local linking variables per block',    nb_link_vars_local /;
+put 'Local linking variables',              nb_link_vars_local:0:0 /;
+put 'Theoretical twolink variables',        nb_twolink_vars_all:0:0 /;
+put 'Consecutive twolink variables',        nb_twolink_vars_seq:0:0 /;
 
 put 'Linking constraints A0',               nb_link_equs_A0:0:0 /;
 put 'Linking constraints An',               nb_link_equs_An:0:0 /;
 put 'Global linking constraints',           nb_link_equs_global:0:0 /;
-put 'Local linking constraints per block',  nb_link_equs_local /;
+put 'Local linking constraints',            nb_link_equs_local:0:0 /;
+put 'Theoretical twolink constraints',      nb_twolink_equs_all:0:0 /;
+put 'Consecutive twolink constraints',      nb_twolink_equs_seq:0:0 /;
 putclose;
-
-$if set writeDebug Execute_Unload '%fn%_debug.gdx' x_link_A0, x_link_global, e_link_A0, e_link_global;
 
 $endif.skipStats
 
-
+* == end of script ==
 $offput
 putclose;

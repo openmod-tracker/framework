@@ -17,25 +17,25 @@ set balance_usedBalance(nodesModel,years,commodity);
 balance_usedConverter(nodesModel,years,commodity)
     = sum ((converter_techs,vintage,activity)
             $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
-                AND converter_usedTech(nodesModel,years,converter_techs,vintage) ), 1);
+                and converter_usedTech(nodesModel,years,converter_techs,vintage) ), 1);
 
 balance_usedStorage(nodesModel,years,commodity)
     = sum ((storage_techs,vintage,activity)
             $(storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
-                AND storage_usedTech(nodesModel,years,storage_techs,vintage) ), 1);
+                and storage_usedTech(nodesModel,years,storage_techs,vintage) ), 1);
 
 balance_usedTransport(nodesModel,years,commodity)
     = sum ((linksModel,transport_techs,vintage)
             $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
-                AND transport_incidenceModel(nodesModel,linksModel) <> 0), 1);
+                and transport_incidenceModel(nodesModel,linksModel) <> 0), 1);
 
 option balance_usedSourceSink < sourcesink_enabled;
 
 balance_usedBalance(nodesModel,years,commodity)
     $(balance_usedConverter(nodesModel,years,commodity)
-        OR balance_usedStorage(nodesModel,years,commodity)
-        OR balance_usedTransport(nodesModel,years,commodity)
-        OR balance_usedSourceSink(nodesModel,years,commodity) )
+        or balance_usedStorage(nodesModel,years,commodity)
+        or balance_usedTransport(nodesModel,years,commodity)
+        or balance_usedSourceSink(nodesModel,years,commodity) )
     = yes;
 
 
@@ -47,14 +47,14 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
 *converter
     sum((converter_techs,vintage,activity)
             $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
-                AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) ),
+                and converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) ),
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
         * converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") )
 
 * storages
     + sum((storage_techs,vintage)
             $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
-                AND storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
+                and storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
         storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
             * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")) 
         - storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity))
@@ -62,7 +62,7 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
 * transport
     + sum((linksModel,transport_techs,vintage)
             $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
-                AND linksModelToCalc(linksModel)),
+                and linksModelToCalc(linksModel)),
         (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
                 $(transport_incidenceModel(nodesModelSel,linksModel) > 0)
           + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage) 
@@ -75,7 +75,7 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
 
     - sum((linksModel,transport_techs,vintage)
             $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
-                AND linksModelToCalc(linksModel)),
+                and linksModelToCalc(linksModel)),
         (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
                 $(transport_incidenceModel(nodesModelSel,linksModel) < 0)
           + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage) 

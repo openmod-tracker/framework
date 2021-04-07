@@ -5,6 +5,8 @@ $if not set optfile    $set optfile           1
 $if not set crossover  $set crossover         0
 $if not set threads    $set threads           4
 $if not set accuracy   $set accuracy          1e-6
+$if not set names      $set names             0
+$if not set rerun      $set rerun             0
 $if not set pathopt    $set pathopt           foresight
 $if not set postcalc   $set postcalc          1
 
@@ -29,13 +31,13 @@ miso.optfile = %optfile%;
 $iftheni.solver %solver%==cplex
 file opt / cplex.opt /;
 put opt;
-*$ife %debug%=0 put "names no" /;
+$ife %debug%=0 $ife %names%=0 put "names no" /;
 put "predual -1" /;
 put "scaind -1" /;
-put "rerun no" /;
+$ife %rerun%=0 put "rerun no" /;
 put "lpmethod 4" /;
-put "epgap 1e-4" /;
-put "barepcomp 1e-6" /;
+put "startalg 4" /;
+put "epgap 1e-3" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp %ACCURACY%" /;
@@ -45,8 +47,10 @@ putclose;
 $elseifi.solver %solver%==gurobi
 file opt / gurobi.opt /;
 put opt;
-$ife %debug%=0 put "names no" /;
+$ife %debug%=0 $ife %names%=0 put "names no" /;
+$ife %rerun%=1 put "rerun 1" /;
 put "method 2" /;
+put "mipgap 1e-3" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
 put "barconvtol %ACCURACY%" /;
@@ -102,18 +106,18 @@ loop ( optiframeToCalc,
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
-
-    display accYearsToFix;
-
-* Fix decision for years previously optimized in case of myopic or foresight
+    
+* Fix decision for years previously optimized in case of myopic or foresight 
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
     converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+
     storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
     storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+
     transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
     transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
@@ -122,9 +126,9 @@ loop ( optiframeToCalc,
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
-* miso.holdFixed = 1;
-
 * Optimize and log values
+*    miso.holdFixed = 1;
+
     if (opti_sense < 0,
     solve miso minimizing accounting_objective using mip;
     else
