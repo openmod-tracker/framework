@@ -1,7 +1,7 @@
 test-miso:
   stage: test
   script:
-    - pytest test_miso.py --junitxml=report.xml
+    - pytest test_miso_next.py --junitxml=report.xml
   artifacts:
     when: always
     reports:
