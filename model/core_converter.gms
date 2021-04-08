@@ -7,12 +7,12 @@ integer variables
 
 positive variables
   converter_unitsBuild(nodesModel,years,converter_techs,vintage
-    ) "Number of converter units built" 
+    ) "Number of converter units built"
   converter_unitsDecom(nodesModel,years,converter_techs,vintage
     ) "Number of converter units decommissioned"
   converter_unitsTotal(nodesModel,years,converter_techs,vintage
     ) "Total number of active converter units in the system"
-    
+
   converter_activity(timeModel,nodesModel,years,converter_techs,vintage,activity
     ) "Activation level per unit and activity as a factor. 1 corresponds to 1 unit under full load."
   ;
@@ -21,11 +21,11 @@ positive variables
 * ==== collect input data from future interface modules ====
 $offListing
 $onEmpty
-set pc_converter_capacityParam 
+set pc_converter_capacityParam
     /
-    unitsBuild          "Exogenous given units to be built in a given year", 
-    unitsLowerLimit     "Lower limit on total units for all vintage classes", 
-    unitsUpperLimit     "Upper limit on total number of units of all vintage classes", 
+    unitsBuild          "Exogenous given units to be built in a given year",
+    unitsLowerLimit     "Lower limit on total units for all vintage classes",
+    unitsUpperLimit     "Upper limit on total number of units of all vintage classes",
     unitsDelta          "Maximum allowed delta of units per year",
     optimize            "Allow additional investments"
     /;
@@ -41,7 +41,27 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,"optimize")                 converter_capacityParamIn(nodesData,years,converter_techs,"optimize")                 smax
 
 
-set pc_converter_techParam 
+* ==== functionality parameter for resilience ======
+$iftheni.functionality %method%==solve_resilience
+
+table converter_functionalityParamIn(nodesData,years,converter_techs,timeModel)
+$include %DATADIR%/converter_functionalityParam.dat
+;
+parameter converter_functionalityParam(nodesModel,years,converter_techs,timeModel);
+converter_functionalityParam(nodesModel,years,converter_techs,timeModel) = 1.0;
+
+parameter converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel);
+$batinclude %aggregateNodes% converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) converter_functionalityParamIn(nodesData,years,converter_techs,timeModel) smin
+
+converter_functionalityParam(nodesModel,years,converter_techs,timeModel)
+   $(converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) < 1
+   AND converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) > 0)
+         = converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel);
+
+$endif.functionality
+
+
+set pc_converter_techParam
     /
     lifeTime            "Technical lifetime of the unit for calculating decommissioning.",
     freeDecom           "Allow decommissioning of the unit before the end of the technical life time.",
@@ -192,7 +212,7 @@ option converter_usedCom < converter_usedActCom;
 set converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity);
 converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity)
     $(converter_usedTech(nodesModel,years,converter_techs,vintage)
-        and converter_usedAct(converter_techs,vintage,activity)) 
+        and converter_usedAct(converter_techs,vintage,activity))
     = yes;
 
 scalar converter_enableMIP;
@@ -252,7 +272,7 @@ $endif.pipsUnitBound
 
 
 * ==== declaration of equations ====
-    
+
 equations
   Eq_converter_unitsBalance(nodesModel,years,converter_techs,vintage
     ) "Ensures the units balance over the planning period."
@@ -266,7 +286,7 @@ equations
     ) "Lower bound for the total number of units."
   Eq_converter_unitsTotalMIP(nodesModel,years,converter_techs,vintage
     ) "Fixes the total number of units to the corresponding integer variable"
-     
+
   Eq_converter_activityUpperLimit(timeModel,nodesModel,years,converter_techs,vintage
     ) "Upper bound for the total number of units."
   Eq_converter_activityLowerLimit(timeModel,nodesModel,years,converter_techs,vintage
@@ -279,9 +299,9 @@ equations
 Eq_converter_unitsBalance(nodesModelSel,yearsSel,converter_techs,vintage)
     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
     ..
-    converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) 
-    =e= 
-     sum(years$(years.val <= yearsSel.val ), 
+    converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
+    =e=
+     sum(years$(years.val <= yearsSel.val ),
         (  converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)
                 $converter_availTech(nodesModelSel,years,converter_techs,vintage)
          - converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)
@@ -292,20 +312,20 @@ Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and not converter_techParam(converter_techs,vintage,"freeDecom") = 1 )
     ..
-    sum(years$(years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')), 
-        converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)$converter_availTech(nodesModelSel,years,converter_techs,vintage)) 
+    sum(years$(years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
+        converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)$converter_availTech(nodesModelSel,years,converter_techs,vintage))
     =e=
-    sum(years$(years.val <= yearsSel.val), 
+    sum(years$(years.val <= yearsSel.val),
         converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)$converter_usedTech(nodesModelSel,years,converter_techs,vintage));
 
 Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"freeDecom") = 1 )
     ..
-    sum(years$(years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')), 
-        converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)$converter_availTech(nodesModelSel,years,converter_techs,vintage)) 
+    sum(years$(years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
+        converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)$converter_availTech(nodesModelSel,years,converter_techs,vintage))
     =l=
-    sum(years$(years.val <= yearsSel.val), 
+    sum(years$(years.val <= yearsSel.val),
         converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)$converter_usedTech(nodesModelSel,years,converter_techs,vintage));
 
 Eq_converter_unitsUpperLimit(nodesModelSel,yearsSel,converter_techs)
@@ -314,7 +334,7 @@ Eq_converter_unitsUpperLimit(nodesModelSel,yearsSel,converter_techs)
     ..
     sum(vintage$converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
         converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage))
-    =l= 
+    =l=
     converter_capacityParam(nodesModelSel,yearsSel,converter_techs,"unitsUpperLimit");
 
 Eq_converter_unitsLowerLimit(nodesModelSel,yearsSel,converter_techs)
@@ -322,9 +342,9 @@ Eq_converter_unitsLowerLimit(nodesModelSel,yearsSel,converter_techs)
     ..
     sum(vintage$converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
         converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage))
-    =g= 
+    =g=
     converter_capacityParam(nodesModelSel,yearsSel,converter_techs,"unitsLowerLimit");
-    
+
 Eq_converter_unitsTotalMIP(nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipUnits") = 1 )
@@ -332,18 +352,22 @@ Eq_converter_unitsTotalMIP(nodesModelSel,yearsSel,converter_techs,vintage)
     converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
     =e=
     converter_unitsTotal_MIP(nodesModelSel,yearsSel,converter_techs,vintage);
-    
+
 
 Eq_converter_activityLowerLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_activity_lowerProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage) > 0)
     ..
     sum(activity$converter_usedAct(converter_techs,vintage,activity),
-        converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity) 
+        converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
     )
     =g=
     converter_activity_lowerProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
+    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
+$iftheni.functionality %method%==solve_resilience
+    * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel)
+$endif.functionality
+;
 
 Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -354,8 +378,11 @@ Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =l=
     converter_activity_upperProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
-
+    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
+$iftheni.functionality %method%==solve_resilience
+    * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel)
+$endif.functionality
+;
 
 * ==== model definition ====
 

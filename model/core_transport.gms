@@ -1,5 +1,5 @@
 
-$if not set opfmethod        $setglobal opfmethod         kirchhoff 
+$if not set opfmethod        $setglobal opfmethod         kirchhoff
 $if not set aggregatelinks   $setglobal aggregatelinks    1
 
 $iftheni.opfmethod %opfmethod%==kirchhoff
@@ -57,6 +57,15 @@ $offDelim
 $if not exist %gams.scrDir%/transport_linesParam.csv $log "No bounds for transport lines included"
 ;
 
+
+* ======== functionality data for resilience ========
+$iftheni.functionality %method%==solve_resilience
+table transport_linesFunctionalityParamIn(linksData,years,transport_techs,timeModel)
+$include %DATADIR%/transport_linesFunctionalityParam.dat
+;
+$endif.functionality
+
+
 set pc_transport_techParam
     /
     lifeTime            "Technical lifetime of the unit for calculating decommissioning.",
@@ -73,7 +82,7 @@ $offDelim
 $if not exist %gams.scrDir%/transport_techParam.csv $log "No technology parameters for transport lines included"
 ;
 
-set pc_transport_sizeParam 
+set pc_transport_sizeParam
     /
     size                "Rated capacity and commodity per line."
     fixedLoss           "Fixed loss per line independent of line lenght."
@@ -228,6 +237,23 @@ parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_lin
 transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
 
+
+* =========== functionality parameter for resilience =======
+$iftheni.functionality %method%==solve_resilience
+parameter transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel);
+transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel) = 1.0;
+
+parameter transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel);
+transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel)
+    = smin(linksData$links_aggregate(linksModel,linksData), transport_linesFunctionalityParamIn(linksData,years,transport_techs,timeModel));
+    
+transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel)
+    $(transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel) < 1
+    AND transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel) > 0)
+        = transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel);
+$endif.functionality
+
+
 parameter transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam);
 transport_distanceParam(linksModelToCalc,distanceType,pc_transport_distanceParam)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_distanceParamIn(linksData,distanceType,pc_transport_distanceParam))
@@ -283,7 +309,7 @@ transport_availTech(linksModelToCalc,years,transport_techs,vintage)
 set transport_usedTech(linksModel,years,transport_techs,vintage);
 transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
     $(vintage.val <= yearsToCalc.val
-        and yearsToCalc.val <= smax(years$transport_availTech(linksModelToCalc,years,transport_techs,vintage), 
+        and yearsToCalc.val <= smax(years$transport_availTech(linksModelToCalc,years,transport_techs,vintage),
                                             years.val + transport_techParam(transport_techs,vintage,"lifeTime"))
         ) = yes;
 
@@ -322,20 +348,20 @@ $iftheni.opfmethod %opfmethod%==kirchhoff
 * Generate cycles based on the network for the Kirchhoff approach
 parameter transport_Cmat(cycles,linksModel,years,gridSegments);
 
-if( sum(gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments), 1) > 0, 
+if( sum(gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments), 1) > 0,
 embeddedCode Python:
     import numpy as np
     import pandas as pd
     import networkx as nx
     idx = pd.IndexSlice
-    
+
     inc = gams.get("transport_incidenceSegments")
     df = pd.DataFrame(inc)
     df.index = pd.MultiIndex.from_tuples(df[0]).swaplevel(i=0, j=1)
     df = df[1].reset_index().replace({-1:"start", 1:"end"})
     df = df.set_index(["level_2", "level_3", "level_0", 1]).unstack()
     df.columns = df.columns.get_level_values(1)
-    
+
     C_mat = []
     for year in (list(set(df.index.get_level_values(0)))):
         for seg in (list(set(df.index.get_level_values(1)))):
@@ -343,7 +369,7 @@ embeddedCode Python:
             network = nx.from_pandas_edgelist(df_seg, source="start", target="end")
             network_d = nx.from_pandas_edgelist(df_seg, source="start", target="end", create_using=nx.DiGraph)
             cycles = list(nx.minimum_cycle_basis(network)) # We want the least amount of edges
-        
+
             for i, c in enumerate(cycles):
                 c_o = nx.find_cycle(network_d.subgraph(c), orientation="ignore")
                 for j in c_o:
@@ -418,7 +444,8 @@ transport_flowAgainst.up(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_
 $endif.pipsUnitBound
 
 
-* Fix all flow against if only flowUnidirectional is allowed 
+
+* Fix all flow against if only flowUnidirectional is allowed
 * TODO: check if links was flipped during calculation of incidence matrix
 transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
     $( transport_usedTech(linksModel,years,transport_techs,vintage)
@@ -448,7 +475,6 @@ equations
     ) "Upper bound for the flow along the lines."
   Eq_transport_flowAgainstUpperLimit(timeModel,linksModel,years,transport_techs,vintage
     ) "Upper bound for the  total flow."
-  
   Eq_transport_dcopf_angleFlows(timeModel,linksModel,years,gridSegments
     )
   Eq_transport_dcopf_cycleFlows(timeModel,years,cycles,gridSegments
@@ -461,9 +487,9 @@ equations
 Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
     ..
-    transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage) 
+    transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
     =e=
-     sum(years$(years.val <= yearsSel.val ), 
+     sum(years$(years.val <= yearsSel.val ),
         (  transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
                 $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
          - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
@@ -474,11 +500,11 @@ Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
     $( transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
         and not transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
     ..
-    sum(years$(years.val <= yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')), 
+    sum(years$(years.val <= yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
         transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
-            $transport_availTech(linksModelToCalc,years,transport_techs,vintage)) 
+            $transport_availTech(linksModelToCalc,years,transport_techs,vintage))
     =e=
-    sum(years$(years.val <= yearsSel.val), 
+    sum(years$(years.val <= yearsSel.val),
         transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
             $transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
 
@@ -486,11 +512,11 @@ Eq_transport_linesFreeDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
     $( transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
         and transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
     ..
-    sum(years$(years.val <= yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')), 
+    sum(years$(years.val <= yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
         transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
-            $transport_availTech(linksModelToCalc,years,transport_techs,vintage)) 
+            $transport_availTech(linksModelToCalc,years,transport_techs,vintage))
     =l=
-    sum(years$(years.val <= yearsSel.val), 
+    sum(years$(years.val <= yearsSel.val),
         transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
             $transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
 
@@ -532,7 +558,7 @@ Eq_transport_linesTotalMIP(linksModelToCalc,yearsSel,transport_techs,vintage)
     transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
     =e=
     transport_linesTotal_MIP(linksModelToCalc,yearsSel,transport_techs,vintage);
-    
+
 
 Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -540,7 +566,11 @@ Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transpor
     transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
-    * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage);
+    * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+$iftheni.functionality %method%==solve_resilience
+    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel)
+$endif.functionality
+;
 
 Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -548,7 +578,11 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
     transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
-    * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage);
+    * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+$iftheni.functionality %method%==solve_resilience
+    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel)
+$endif.functionality
+;
 
 
 $iftheni.opfmethod %opfmethod%==kirchhoff
@@ -576,7 +610,7 @@ Eq_transport_dcopf_angleFlows(timeModelSel,linksModelToCalc,yearsSel,gridSegment
     sum ( nodesModelSel,
         - transport_incidenceModel(nodesModelSel,linksModelToCalc)
         * transport_dcopf_voltageAngle(timeModelSel,nodesModelSel,yearsSel,gridSegments));
-        
+
 $endif.opfmethod
 
 

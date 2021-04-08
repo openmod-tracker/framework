@@ -32,6 +32,9 @@ Model miso /
 $iftheni.method %method%==solve
 $include %modeldir%/methods_solve.gms
 
+$elseifi.method %method%==solve_resilience
+$include %modeldir%/methods_solve_resilience.gms
+
 $elseifi.method %method%==pips
 $include %modeldir%/methods_pips.gms
 

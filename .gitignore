@@ -6,6 +6,7 @@
 *.log
 *.~gm
 *.gpr
+*.lxi
 
 # Ignore all folders except model and testing
 /*
