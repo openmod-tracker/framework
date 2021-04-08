@@ -40,7 +40,8 @@ parameter converter_capacityParam(nodesModel,years,converter_techs,pc_converter_
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam) converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam) sum
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,"optimize")                 converter_capacityParamIn(nodesData,years,converter_techs,"optimize")                 smax
 
-*====functionality parameter for resilience======
+
+* ==== functionality parameter for resilience ======
 $iftheni.functionality %method%==solve_resilience
 
 table converter_functionalityParamIn(nodesData,years,converter_techs,timeModel)
@@ -59,7 +60,7 @@ converter_functionalityParam(nodesModel,years,converter_techs,timeModel)
 
 $endif.functionality
 
-*================================================
+
 set pc_converter_techParam
     /
     lifeTime            "Technical lifetime of the unit for calculating decommissioning.",

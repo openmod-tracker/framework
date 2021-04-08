@@ -90,10 +90,10 @@ $else.pathopt
 $abort "No valid pathopt mode specified. Use either foresight, myopic or target"
 $endif.pathopt
 
-*inherit in optimframeToCalc the optiframe elements within map_optiframe
+* inherit in optimframeToCalc the optiframe elements within map_optiframe
 option optiframeToCalc < map_optiframe;
 
-***** for resilience
+* for resilience
 set timestepEvent(timeModel) /
 $include %DATADIR%/set_timestepEvent.dat
 /;
@@ -125,11 +125,10 @@ timestepsTotal = card(timeModelToCalc);
 scalar timestepsPostEvent;
 
 
-*====define set of coverters without slack
+* ==== define set of converters without slack ====
 set converter_techs_real(converter_techs);
 converter_techs_real(converter_techs) = yes;
-converter_techs_real('Slackgen') = no;
-*=====
+
 loop ( optiframeToCalc,
     yearsSel(years) = no;
     yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
@@ -140,7 +139,7 @@ loop ( optiframeToCalc,
 
     display accYearsToFix;
 
-*Step 1: normal run for whole year
+* ===== Step 1: normal run for whole year ======
 
 * Fix decision for years previously optimized in case of myopic or foresight
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
@@ -158,8 +157,6 @@ loop ( optiframeToCalc,
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
             = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
-* miso.holdFixed = 1;
-
 * Optimize and log values
          if (opti_sense < 0,
          solve miso minimizing accounting_objective using mip;
@@ -170,13 +167,12 @@ loop ( optiframeToCalc,
          put_utility 'log' / 'Model status ' miso.modelstat:0:0;
          put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
 
-*Step 2: for resilience analysis post extreme event
+
+* ===== Step 2: for resilience analysis post extreme event =====
 
 * Fix decision for year selected and optimized
     converter_unitsBuild.fx(nodesModelToCalc,yearsSel,converter_techs_real,vintage)
         = converter_unitsBuild.l(nodesModelToCalc,yearsSel,converter_techs_real,vintage);
-*    converter_unitsBuild.fx(nodesModelToCalc,yearsSel,"Slackgen",vintage)
-*        = 10.0;
     converter_unitsDecom.fx(nodesModelToCalc,yearsSel,converter_techs,vintage)
         = converter_unitsDecom.l(nodesModelToCalc,yearsSel,converter_techs,vintage);
     storage_unitsBuild.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)
@@ -187,28 +183,20 @@ loop ( optiframeToCalc,
         = transport_linesBuild.l(linksModelToCalc,yearsSel,transport_techs,vintage);
     transport_linesDecom.fx(linksModelToCalc,yearsSel,transport_techs,vintage)
         = transport_linesDecom.l(linksModelToCalc,yearsSel,transport_techs,vintage);
-*fixing storage level for last timestep equal to that of time step just before event
+
+* fixing storage level for last timestep equal to that of time step just before event
     storage_level.fx(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
          $(ord(timeModelToCalc) = card(timeModelToCalc))
            = sum(timestepToFix,
                  storage_level.l(timestepToFix,nodesModelSel,yearsSel,storage_techs,vintage,commodity));
 
-*fixing accounting indicators until before the event : Check if required
-*    timeModelSel(timeModel)=no;
-*    timeModelSel(timeModelToCalc)$(maptimeSlice("timebeforeEvent",timeModelToCalc))=yes;
-*accounting_indicator.fx(accNodesModel,accYearsSel,indicator)
-*        = accounting_indicator.l(accNodesModel,accYearsSel,indicator);
-
-*changing timeModelSel to time since event until end of year
+* changing timeModelSel to time since event until end of year
     timeModelSel(timeModel)= no;
     timeModelSel(timeModelToCalc)$(maptimeSlice("timeafterEvent",timeModelToCalc))=yes;
     timestepsPostEvent = card(timeModelSel);
-*    accounting_indicator.up("global",accYearsSel,"CO2")
-*       = accounting_indicator.l("global",accYearsSel,"CO2")
-*            * timestepsPostEvent / timestepsTotal;
 
 
-*------- Optimize for resilience and log values---
+* ===== Optimize for resilience and log values =====
          if (opti_sense < 0,
          solve miso minimizing accounting_objective using mip;
          else

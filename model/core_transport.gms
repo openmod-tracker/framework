@@ -57,13 +57,14 @@ $offDelim
 $if not exist %gams.scrDir%/transport_linesParam.csv $log "No bounds for transport lines included"
 ;
 
-*========functionality data for resilience========
+
+* ======== functionality data for resilience ========
 $iftheni.functionality %method%==solve_resilience
 table transport_linesFunctionalityParamIn(linksData,years,transport_techs,timeModel)
 $include %DATADIR%/transport_linesFunctionalityParam.dat
 ;
 $endif.functionality
-*=================================================
+
 
 set pc_transport_techParam
     /
@@ -236,7 +237,8 @@ parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_lin
 transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
 
-*===========functionality parameter for resilience=======
+
+* =========== functionality parameter for resilience =======
 $iftheni.functionality %method%==solve_resilience
 parameter transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel);
 transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel) = 1.0;
@@ -250,7 +252,7 @@ transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel)
     AND transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel) > 0)
         = transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel);
 $endif.functionality
-*========================================================
+
 
 parameter transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam);
 transport_distanceParam(linksModelToCalc,distanceType,pc_transport_distanceParam)
