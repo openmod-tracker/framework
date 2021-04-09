@@ -82,8 +82,9 @@ parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,comm
 sourcesink_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
     $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc) 
                         and sourcesink_usesTimeSeriesIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1))
-    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-            sourcesink_timeSeriesIn(timeModelToCalc,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries));
+    = round(
+    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+            sourcesink_timeSeriesIn(timeModelToCalc,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 6);
 
 set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
