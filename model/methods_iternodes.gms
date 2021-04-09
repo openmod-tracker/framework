@@ -10,6 +10,7 @@ $if not set solver     $set solver            cplex
 $if not set optfile    $set optfile           1
 $if not set crossover  $set crossover         0
 $if not set threads    $set threads           4
+$if not set submits    $set submits           8
 $if not set accuracy   $set accuracy          1e-6
 $if not set names      $set names             0
 $if not set rerun      $set rerun             0
@@ -39,7 +40,7 @@ file opt / "%gams.optdir%cplex.opt" /;
 put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %rerun%=0 put "rerun no" /;
-put "threads 1" /;
+put "threads %threads%" /;
 put "lpmethod 4" /;
 put "barepcomp %ACCURACY%" /;
 $if set cpumask put "cpumask %cpumask%" /;
@@ -110,7 +111,7 @@ loop ( optiframeToCalc,
     repeat
         submit = 0;
         loop(nodesModel$(nodesModelToCalc(nodesModel) and h(nodesModel) = 0 and sol(nodesModel) = 0),
-            if ((sum(nodesModel_a$h(nodesModel_a), 1) < %threads% and submit < 4),
+            if ((sum(nodesModel_a$h(nodesModel_a), 1) < %submits% and submit < 2),
                 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
         
                 if (opti_sense < 0,
