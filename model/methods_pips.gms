@@ -1,16 +1,17 @@
 
-* ==== global options ====
-
 $onVerbatim
-$if  not set timeblocks           $set timeblocks        2190
-$if  not set checkanno            $set checkanno         1
-$if  not set splitgdx             $set splitgdx          0
-$if  not set gdxname              $set gdxname           miso
-$if  not set keepvenames          $set keepvenames       1
-$if  not set keepuels             $set keepuels          1
-$if  not set blockdir             $set blockdir          __blocks
-$if  not set writelp              $set writelp           0
-$if  not set writemps             $set writemps          0
+$iftheni.method %method%==pips
+
+* ==== global options ====
+$if not set timeblocks  $set timeblocks  2190
+$if not set checkanno   $set checkanno   1
+$if not set splitgdx    $set splitgdx    0
+$if not set gdxname     $set gdxname     miso
+$if not set keepvenames $set keepvenames 1
+$if not set keepuels    $set keepuels    1
+$if not set blockdir    $set blockdir    __blocks
+$if not set writelp     $set writelp     0
+$if not set writemps    $set writemps    0
 
 $setglobal gdxsuffix
 $ife %keepvenames%==1 $setglobal gdxsuffix %gdxsuffix%_jacobian
@@ -111,18 +112,12 @@ Eq_converter_activityUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCa
 Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_activityFixedLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
 
 
 sourcesink_flow.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)    
-        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useFixedProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useLowerProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_sourcesink_useUpperProfile.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)        
         $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_sourcesink_useFixedSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
@@ -161,21 +156,26 @@ Eq_transport_flowAgainstUpperLimit.stage(timeModelToCalc,linksModelToCalc,yearsT
     $transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 
-
+$onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
+$offVerbatim
 Eq_transport_dcopf_cycleFlows.stage(timeModelToCalc,yearsToCalc,cycles,gridSegments)
    $sum((linksModelToCalc,transport_techs), gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments))
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-
+    
+$onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
+$offVerbatim
 transport_dcopf_voltageAngle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,gridSegments)
     $sum(linksModelToCalc, transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments))
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_transport_dcopf_angleFlows.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,gridSegments)
     $sum(transport_techs, gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments))
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+    
+$onVerbatim
 $endif.opfmethod
-
+$offVerbatim
 
 Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
@@ -211,13 +211,13 @@ miso.optfile = 1;
 miso.holdFixed = 1;
 
 $onVerbatim
-$ifi "%system.fileSys%"=="MSNT" execute "mkdir %BLOCKDIR%"
-$ifi "%system.fileSys%"=="UNIX" execute "mkdir -p %BLOCKDIR%"
+$if not dexist %blockdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %blockdir%"
+$if not dexist %blockdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %blockdir%"
 file opt / "%gams.optdir%convertd.opt" /;
 put opt;
-put "jacobian %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx" /;
-$ife %WRITELP%==1 put "cplexLP %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.lp" /;
-$ife %WRITEMPS%==1 put "cplexMPS %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.mps" /;
+put "jacobian %blockdir%/%gdxname%%gdxsuffix%.gdx" /;
+$ife %WRITELP%==1 put "cplexLP %blockdir%/%gdxname%%gdxsuffix%.lp" /;
+$ife %WRITEMPS%==1 put "cplexMPS %blockdir%/%gdxname%%gdxsuffix%.mps" /;
 putclose;
 $offVerbatim
 
@@ -254,21 +254,22 @@ else
 solve miso maximizing accounting_objective using MIP;
 );
 
-* ==== write check and split jacobian ====
 
-$ifthene.checkanno %CHECKANNO%==1 
+* ==== check and split jacobian ====
+
+$onVerbatim
+$ifthene.checkanno %CHECKANNO%==1
 scalar maxStages; maxStages = sum(blocksToCalc, 1) + 2;
-$offListing
-$include %modeldir%/methods_checkanno.gms
-$onListing
 put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=%BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
 $endif.checkanno
 
 $ifthene.splitgdx %SPLITGDX%==1
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
-$onVerbatim
-put_utility 'shell' / 'gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
+scalar nbFiles; nbFiles = nbBlocks + 100;
+put_utility 'shell' / 'ulimit -S -n ' nbFiles:0:0 '; gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
 execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
 execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
-$offVerbatim
 $endif.splitgdx
+
+$endif.method
+$offVerbatim

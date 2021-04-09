@@ -1,12 +1,17 @@
-* ==== global options ====
 
+$onVerbatim
+$iftheni.method %method%==resilience
+
+$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %gams.optdir%"
+$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %gams.optdir%"
+
+* ==== global options ====
 $if not set solver     $set solver            cplex
 $if not set optfile    $set optfile           1
 $if not set crossover  $set crossover         0
 $if not set threads    $set threads           4
-$if not set accuracy   $set accuracy          1e-8
+$if not set accuracy   $set accuracy          1e-6
 $if not set pathopt    $set pathopt           foresight
-$if not set postcalc   $set postcalc          1
 
 * ==== setup optimization ====
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
@@ -89,6 +94,7 @@ map_optiframe(optiframe, years)$(ord(optiframe) = 1 and years.val = smax(years_a
 $else.pathopt
 $abort "No valid pathopt mode specified. Use either foresight, myopic or target"
 $endif.pathopt
+$offVerbatim
 
 * inherit in optimframeToCalc the optiframe elements within map_optiframe
 option optiframeToCalc < map_optiframe;
@@ -209,5 +215,6 @@ loop ( optiframeToCalc,
 
 );
 
-
-$ife %postcalc% $include %modeldir%/methods_postcalc.gms
+$onVerbatim
+$endif.method
+$offVerbatim
