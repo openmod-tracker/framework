@@ -36,8 +36,8 @@ $eval numberTimeBlocksEval ceil(%timeBlocks%)
 $eval timeModelBlockSize card(timeModel)/%timeBlocks%
 set timeModelBlocks / tmB1*tmB%numberTimeBlocksEval% /;
 set timeBlockMapping(timeModelBlocks, timeModel);
-timeBlockMapping(timeModelBlocks, timeModel)$(ORD(timeModelBlocks) 
-    = CEIL(ORD(timeModel) * %timeBlocks% / CARD(timeModel))) = yes;
+timeBlockMapping(timeModelBlocks, timeModel)$(ord(timeModelBlocks) 
+    = ceil(ord(timeModel) * %timeBlocks% / card(timeModel))) = yes;
 
 $eval lastBlock %numberTimeBlocksEval%*%numberYearBlocksEval%
 set blocks / bl1*bl%lastBlock% /;
@@ -56,7 +56,7 @@ set blockAssignments(blocks,years,timeModel);
 option blockAssignments < blockAssignmentsHelper;
 
 blockAssignments(blocks,years,timeModel)
-    $(NOT yearsToCalc(years) OR NOT timeModelToCalc(timeModel)) 
+    $(not yearsToCalc(years) or not timeModelToCalc(timeModel)) 
     = no;
 option blocksToCalc < blockAssignments;
 
@@ -87,7 +87,7 @@ accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
                     and converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
                     and sameas(nodesModelToCalc,accNodesModel)
                     and sameas(yearsToCalc,accYears)), 1 ) > 0
-      OR sum ((nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
+      or sum ((nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
                 $(accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow")
                     and sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
                     and sameas(nodesModelToCalc,accNodesModel)

@@ -3,7 +3,7 @@
 
 abort$(sum((indicator,converter_techs,vintage)
         $(accounting_converterUnits(indicator,converter_techs,vintage,"useAnnuity") = 1
-        AND accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") < 1), 1) > 0 )
+        and accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") < 1), 1) > 0 )
     "Core_Accounting: Some converter technologies use annuities but have no amortisation time"
 
 parameter accounting_annuityFactor_converter(indicator,converter_techs,vintage);
@@ -20,7 +20,7 @@ accounting_annuityFactor_converter(indicator,converter_techs,vintage)
 
 abort$(sum((indicator,storage_techs,vintage)
         $(accounting_storageUnits(indicator,storage_techs,vintage,"useAnnuity") = 1
-        AND accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") < 1), 1) > 0 )
+        and accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") < 1), 1) > 0 )
     "Core_Accounting: Some storage technologies use annuities but have no amortisation time"
 
 parameter accounting_annuityFactor_storage(indicator,storage_techs,vintage);
@@ -37,7 +37,7 @@ accounting_annuityFactor_storage(indicator,storage_techs,vintage)
 
 abort$(sum((indicator,transport_techs,vintage)
         $(accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 1
-        AND accounting_transportLines(indicator,transport_techs,vintage,"amorTime") < 1), 1) > 0 )
+        and accounting_transportLines(indicator,transport_techs,vintage,"amorTime") < 1), 1) > 0 )
     "Core_Accounting: Some transport line technologies use annuities but have no amortisation time"
 
 parameter accounting_annuityFactor_transportLines(indicator,transport_techs,vintage);
@@ -55,7 +55,7 @@ accounting_annuityFactor_transportLines(indicator,transport_techs,vintage)
 
 abort$(sum((indicator,transport_techs,vintage,distanceType)
         $(accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"useAnnuity") = 1
-        AND accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") < 1), 1) > 0 )
+        and accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") < 1), 1) > 0 )
     "Core_Accounting: Some transport distance technologies use annuities but have no amortisation time"
 
 parameter accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,distanceType);

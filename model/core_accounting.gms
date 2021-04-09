@@ -21,9 +21,9 @@ set pc_accounting_converterUnits
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_converterUnits(indicator,converter_techs,vintage,pc_accounting_converterUnits)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_converterUnits.csv $include %gams.scrDir%/accounting_converterUnits.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_converterUnits.csv $log "No accounting for converter units included"
 ;
 
@@ -33,9 +33,9 @@ set pc_accounting_converterActivity
     perActivity         "Indicator coefficient per unit activity"
     /;
 table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc_accounting_converterActivity)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_converterActivity.csv $include %gams.scrDir%/accounting_converterActivity.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_converterActivity.csv $log "No accounting for converter activities included"
 ;
 
@@ -50,9 +50,9 @@ set pc_accounting_storageUnits
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_storageUnits(indicator,storage_techs,vintage,pc_accounting_storageUnits)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_storageUnits.csv $include %gams.scrDir%/accounting_storageUnits.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_storageUnits.csv $log "No accounting for storage units included"
 ;
 
@@ -67,9 +67,9 @@ set pc_accounting_transportLines
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_transportLines(indicator,transport_techs,vintage,pc_accounting_transportLines)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_transportLines.csv $include %gams.scrDir%/accounting_transportLines.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_transportLines.csv $log "No accounting for transport lines included"
 ;
 
@@ -84,9 +84,9 @@ set pc_accounting_transportDistance
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
     /;
 table accounting_transportDistance(indicator,transport_techs,vintage,distanceType,pc_accounting_transportDistance)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_transportDistance.csv $include %gams.scrDir%/accounting_transportDistance.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_transportDistance.csv $log "No accounting for transport distances included"
 ;
 
@@ -97,9 +97,9 @@ set pc_accounting_sourcesinkFlow
     perPeak             "Indicator coefficient per peak (only applied to rescalable profiles)"
     /;
 table accounting_sourcesinkFlow(indicator,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_sourcesinkFlow.csv $include %gams.scrDir%/accounting_sourcesinkFlow.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_sourcesinkFlow.csv $log "No accounting for sourcesink flows included"
 ;
 
@@ -109,9 +109,9 @@ set pc_accounting_perIndicator
     perIndicator        "Indicator coefficient per indicator used for endpoint indicators"
     /;
 table accounting_perIndicator(indicator,indicator,accYears,pc_accounting_perIndicator)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_perIndicator.csv $include %gams.scrDir%/accounting_perIndicator.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_perIndicator.csv $log "No accounting for indicator based indicators included"
 ;
 
@@ -131,9 +131,9 @@ set pc_accounting_indicatorBounds
     endyear             "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
     /;
 table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
-$ondelim
+$onDelim
 $if exist %gams.scrDir%/accounting_indicatorBounds.csv $include %gams.scrDir%/accounting_indicatorBounds.csv
-$offdelim
+$offDelim
 $if not exist %gams.scrDir%/accounting_indicatorBounds.csv $log "No bounds for indicator included - no objective function set!"
 ;
 
@@ -226,6 +226,19 @@ $include %modeldir%/core_accounting_annuities.gms
 accounting_indicator.l(accNodesModel,accYears,indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     = 0;
+
+accounting_indicator.lo(accNodesModel,accYears,indicator)
+    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0 )
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"lowerValue");
+
+accounting_indicator.up(accNodesModel,accYears,indicator)
+    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"upperValue");
+
+accounting_indicator.fx(accNodesModel,accYears,indicator)
+    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0 )
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"fixedValue");
+
 
 accounting_indicator.lo(accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0 )

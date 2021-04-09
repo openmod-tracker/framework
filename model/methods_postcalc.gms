@@ -86,7 +86,7 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
 * storages
     + sum((storage_techs(techs),vintage)
             $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
-                AND storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage) ),
+                and storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage) ),
         storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
             * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge"))
         - storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity) )
@@ -94,7 +94,7 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
 * transport
     + sum((linksModel,transport_techs(techs),vintage)
             $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
-                AND linksModelToCalc(linksModel)),
+                and linksModelToCalc(linksModel)),
         (   transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
                 $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0)
           + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) 
@@ -103,7 +103,7 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
 
     - sum((linksModel,transport_techs(techs),vintage)
             $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
-                AND linksModelToCalc(linksModel)),
+                and linksModelToCalc(linksModel)),
         (   transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
                 $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0)
           + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) 
@@ -295,13 +295,14 @@ storage_flows_annual(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"flh")
         / storage_caps(nodesModelToCalc,yearsToCalc,storage_techs,commodity,"total");
 
 
-* ==== accounting information (active indicators) ====
-Parameter indicator_accounting(accNodesModel,accYears,indicator);
+
+* ==== accounting information (active/non-active indicators) ====
+parameter indicator_accounting(accNodesModel,accYears,indicator);
 indicator_accounting(accNodesModel,accYears,indicator)
     = accounting_indicator.l(accNodesModel,accYears,indicator);
 
 * Detailed accounting includes indicators per model node and technology
-Parameter indicator_accounting_detailed(indicator,nodesModel,years,techs);
+parameter indicator_accounting_detailed(indicator,nodesModel,years,techs);
 indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
     =
 
@@ -457,8 +458,6 @@ marginals_indicator_bounds(accNodesModel,accYears,indicator)
     $( accounting_indicator.m(accNodesModel,accYears,indicator) <> 0 )
     =
     accounting_indicator.m(accNodesModel,accYears,indicator);
-
-
 
 
 * ==== R2A postcalc information ====

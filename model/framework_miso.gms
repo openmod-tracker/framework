@@ -32,12 +32,12 @@ Model miso /
 /;
 
 
-* ==== include all method files ====
-
 * check if the method is valid
 $onVerbatim
 $iftheni.method %method%==solve
 $log "Solving the MISO model"
+$iftheni.method %method%==resilience
+$log "Solving the MISO model for resilience analysis"
 $elseifi.method %method%==pips
 $log "Building annotated gdx file for PIPS-IPM++"
 $else.method
@@ -45,14 +45,19 @@ $abort "MISO Framework: No valid method chosen"
 $endif.method
 $offVerbatim
 
+* ==== include all method files ====
+
 * if method is pips write the checkanno tool
 $include %modeldir%/methods_checkanno.gms
 
 * if method is pips generate the annotated gdx file
 $include %modeldir%/methods_pips.gms
 
-* if method is solve run the model with commerical solvers
+* if method is solve run the model with commercial solvers
 $include %modeldir%/methods_solve.gms
+
+* if method is solve_resilience run the model once without and one with functionality time series
+$include %modeldir%/methods_resilience.gms
 
 * if postcalc is one write the results gdx
 $include %modeldir%/methods_postcalc.gms
