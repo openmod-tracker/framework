@@ -36,7 +36,7 @@ Model miso /
 $onVerbatim
 $iftheni.method %method%==solve
 $log "Solving the MISO model"
-$iftheni.method %method%==resilience
+$elseifi.method %method%==resilience
 $log "Solving the MISO model for resilience analysis"
 $elseifi.method %method%==pips
 $log "Building annotated gdx file for PIPS-IPM++"

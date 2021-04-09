@@ -132,10 +132,6 @@ loop ( optiframeToCalc,
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
-<<<<<<< HEAD
-
-=======
->>>>>>> master
 * Optimize and log values
 *    miso.holdFixed = 1;
 

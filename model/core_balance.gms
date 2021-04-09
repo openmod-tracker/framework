@@ -3,7 +3,7 @@
 
 Equations
   Eq_balance_commodites(timeModel,nodesModel,years,commodity
-    ) "Balance for each commodity used in each timestep, region, and year";
+    ) "Balance for each commodity used in each time step, region, and year";
 
 
 * ==== calculation of mappings ====
@@ -16,13 +16,8 @@ set balance_usedBalance(nodesModel,years,commodity);
 
 balance_usedConverter(nodesModel,years,commodity)
     = sum ((converter_techs,vintage,activity)
-<<<<<<< HEAD
             $( converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") <> 0
-                AND converter_usedTech(nodesModel,years,converter_techs,vintage) ), 1);
-=======
-            $( converter_activityParam(converter_techs,vintage,activity,commodity,"coefficient") <> 0
                 and converter_usedTech(nodesModel,years,converter_techs,vintage) ), 1);
->>>>>>> master
 
 balance_usedStorage(nodesModel,years,commodity)
     = sum ((storage_techs,vintage,activity)
@@ -31,13 +26,8 @@ balance_usedStorage(nodesModel,years,commodity)
 
 balance_usedTransport(nodesModel,years,commodity)
     = sum ((linksModel,transport_techs,vintage)
-<<<<<<< HEAD
             $(transport_coefficient(transport_techs,vintage,commodity,"coefficient") <> 0
-                AND transport_incidenceModel(nodesModel,linksModel) <> 0), 1);
-=======
-            $(transport_sizeParam(transport_techs,vintage,commodity,"size") <> 0
                 and transport_incidenceModel(nodesModel,linksModel) <> 0), 1);
->>>>>>> master
 
 option balance_usedSourceSink < sourcesink_enabled;
 
