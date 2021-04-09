@@ -107,20 +107,10 @@ loop ( optiframeToCalc,
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
-* Loop through all nodesToCalc
-*    loop(nodesModel$nodesModelToCalc(nodesModel),
-*        nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
-*        
-*        if (opti_sense < 0,
-*        solve miso minimizing accounting_objective using mip;
-*        else
-*        solve miso maximizing accounting_objective using mip;
-*        );
-    
     repeat
         submit = 0;
-        loop(nodesModel$(nodesModelToCalc(nodesModel) and h(nodesModel) <> 0 and sol(nodesModel) = 0),
-            if ((sum(nodesModel_a$h(nodesModel_a), 1) < 8 and submit < 4),
+        loop(nodesModel$(nodesModelToCalc(nodesModel) and h(nodesModel) = 0 and sol(nodesModel) = 0),
+            if ((sum(nodesModel_a$h(nodesModel_a), 1) < %threads% and submit < 4),
                 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
         
                 if (opti_sense < 0,
