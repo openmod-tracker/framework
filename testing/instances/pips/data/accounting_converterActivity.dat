@@ -1,0 +1,24 @@
+                                           perActivity
+OMVar . BioPower . 2030 . Powergen               0.002
+OMVar . CCGT . 2030 . Powergen                   0.002
+OMVar . ExportToGermany . 2030 . Powergen        0.000
+OMVar . GT_NGas . 2030 . Powergen                0.001
+OMVar . HydroRunOfRiver . 2030 . Powergen        0.000
+OMVar . LiIonBattery . 2030 . Charge             0.000
+OMVar . LiIonBattery . 2030 . Discharge          0.000
+OMVar . LiIonBattery . 2040 . Charge             0.000
+OMVar . LiIonBattery . 2040 . Discharge          0.000
+OMVar . LiIonBattery . 2050 . Charge             0.000
+OMVar . LiIonBattery . 2050 . Discharge          0.000
+OMVar . Photovoltaic . 2030 . Powergen           0.000
+OMVar . PumpedStorage . 2030 . Charge            0.002
+OMVar . PumpedStorage . 2030 . Discharge         0.002
+OMVar . PumpedStorage . 2040 . Charge            0.002
+OMVar . PumpedStorage . 2040 . Discharge         0.002
+OMVar . PumpedStorage . 2050 . Charge            0.002
+OMVar . PumpedStorage . 2050 . Discharge         0.002
+OMVar . ST_Coal . 2030 . Powergen                0.002
+OMVar . ST_Lignite . 2030 . Powergen             0.002
+OMVar . ST_Nuclear . 2030 . Powergen             0.004
+OMVar . WindOffshore . 2030 . Powergen           0.008
+OMVar . WindOnshore . 2030 . Powergen            0.016

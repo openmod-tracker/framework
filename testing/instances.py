@@ -5,11 +5,11 @@ from subprocess import run, PIPE
 
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:
-        test_path = './testing/'
-        tc_list = []
-        for sub in os.listdir(test_path):
-            if os.path.isdir(test_path + sub) and not sub.startswith('_'):
-                tc_list.append(test_path + sub)
+        test_path = './testing/instances/'
+        tc_list = [os.path.join(root, cur_dir)
+             for root, dirs, files in os.walk(test_path)
+             for cur_dir in dirs
+             if not (cur_dir.startswith('_') or cur_dir == 'data')]
         metafunc.parametrize('testcase_path', tc_list)
 
 class ModelRun:
@@ -58,7 +58,7 @@ class ModelRun:
             assert not ("Data are different" in run_gdxdiff.stdout)
 
 
-#@pytest.mark.parametrize("testcase_path", ['testing/pips', 'testing/ieee_dcopf'])
+#@pytest.mark.parametrize("testcase_path", ['testing/instances/pips', 'testing/instances/ieee_dcopf'])
 def testcase(testcase_path):
     curTC = ModelRun(testcase_path)
     curTC.exec()
