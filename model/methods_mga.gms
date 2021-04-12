@@ -27,7 +27,7 @@ $setenv GDXCOMPRESS 1
 
 option LP = %solver%;
 option MIP = %solver%;
-option MIQP = %solver%;
+option MIQCP = %solver%;
 option reslim = 259200;
 option optcr = 1e-2;
 miso.optfile = %optfile%;
@@ -187,7 +187,7 @@ model miso_mga
     /;
 
 miso_mga.optfile = %optfile%;
-solve miso_mga maximizing mga_objective using miqp;
+solve miso_mga maximizing mga_objective using miqcp;
 
 mga_indicators(mga_alt,accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
@@ -201,7 +201,7 @@ mga_actAlt(mga_alt)
 display mga_actAlt, mga_indicators;
 
 
-solve miso_mga maximizing mga_objective using miqp;
+solve miso_mga maximizing mga_objective using miqcp;
 
 mga_indicators(mga_alt,accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
