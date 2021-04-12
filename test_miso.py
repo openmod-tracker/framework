@@ -15,7 +15,7 @@ def pytest_generate_tests(metafunc):
 class ModelRun:
     def __init__(self, data_path: str):
         self.data_path = data_path
-        self.additional_miso_parameters = {"datadir" : data_path + '/data/', "resultdir": data_path, "resultfile": "check"}
+        self.miso_parameters = {"datadir" : data_path + '/data/', "resultdir": data_path, "resultfile": "check"}
         self.config_file = None
         self.trusted_result_file = None
     def exec(self):
@@ -41,17 +41,21 @@ class ModelRun:
                 config = json.load(json_file)
                 # read runtime parameters
                 for key, val in config['miso_parameters'].items():
-                    self.additional_miso_parameters[key] = val
+                    self.miso_parameters[key] = val
     def run_model(self):
         miso_call = ['gams', 'run_miso.gms'] # '--datadir={}'.format(self.data_path + '/data/'), '--resultdir={}'.format(self.data_path), '--resultfile=check'
-        for key, val in self.additional_miso_parameters.items():
+        for key, val in self.miso_parameters.items():
             miso_call.append('--{}={}'.format(key, val))
         run_gams = run(miso_call)
         assert run_gams.returncode == 0
     def compare_results(self):
         if self.trusted_result_file is not None:
             run_gdxdiff = run(['gdxdiff', 'valid.gdx', 'check.gdx'], cwd=self.data_path, stdout=PIPE, universal_newlines=True)
-            assert "No differences found" in run_gdxdiff.stdout
+            text_file = open('{}/gdiffout.txt'.format(self.data_path), "w")
+            n = text_file.write(run_gdxdiff.stdout)
+            text_file.close()
+            assert not ("Symbol not found in file 2" in run_gdxdiff.stdout)
+            assert not ("Data are different" in run_gdxdiff.stdout)
 
 
 #@pytest.mark.parametrize("testcase_path", ['testing/pips', 'testing/ieee_dcopf'])
