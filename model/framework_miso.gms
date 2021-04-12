@@ -38,6 +38,8 @@ $iftheni.method %method%==solve
 $log "Solving the MISO model"
 $elseifi.method %method%==resilience
 $log "Solving the MISO model for resilience analysis"
+$elseifi.method %method%==mga
+$log "Solving the MISO model and generating alternatives (MGA)"
 $elseifi.method %method%==pips
 $log "Building annotated gdx file for PIPS-IPM++"
 $else.method
@@ -56,8 +58,11 @@ $include %modeldir%/methods_pips.gms
 * if method is solve run the model with commercial solvers
 $include %modeldir%/methods_solve.gms
 
-* if method is solve_resilience run the model once without and one with functionality time series
+* if method is resilience run the model once without and one with functionality time series
 $include %modeldir%/methods_resilience.gms
+
+* if method is mga solve the model once and afterwards maximize the distance metric of indicators
+$include %modeldir%/methods_mga.gms
 
 * if postcalc is one write the results gdx
 $include %modeldir%/methods_postcalc.gms
