@@ -6,8 +6,10 @@ $offListing
 * ==== model time steps ====
 * timeData is aggregated to timeModel via BATINCLUDE
 set timeModel                                    / t0001*t8760 /;
+$onVerbatim
 $IFE %DEBUG%<>1 set timeModelToCalc(timeModel)   / t0001*t8760 /;
 $IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0008*t0016 /;
+$offVerbatim
 set timeModelSel(timeModel)
 
 
@@ -128,6 +130,7 @@ $if exist %gams.scrDir%/set_commodities.csv $include %gams.scrDir%/set_commoditi
 $offDelim
 $if not exist %gams.scrDir%/set_commodities.csv $log "No set elements for commodities included."
 /;
+alias (commodity,commodity_a)
 
 * ==== indicators ====
 set indicator(*) /
@@ -243,4 +246,3 @@ map_accRegions(accNodesModel_a,accNodesModel)
 
 map_accRegions(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
 map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1)  = yes;
-

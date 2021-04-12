@@ -43,7 +43,7 @@ class ModelRun:
                 for key, val in config['miso_parameters'].items():
                     self.miso_parameters[key] = val
     def run_model(self):
-        miso_call = ['gams', 'run_miso.gms'] # '--datadir={}'.format(self.data_path + '/data/'), '--resultdir={}'.format(self.data_path), '--resultfile=check'
+        miso_call = ['gams', 'run_miso.gms']
         for key, val in self.miso_parameters.items():
             miso_call.append('--{}={}'.format(key, val))
         run_gams = run(miso_call)

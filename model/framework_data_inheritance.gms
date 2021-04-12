@@ -1,6 +1,10 @@
 
 * pandas based data inheritance reading in the dat files, merging them and writing csv files in the scrdir
 
+$onVerbatim
+$iftheni.doInheritance not "%system.FE%"==".dmp"
+$offVerbatim
+
 $onEmbeddedCode  Python:
     import glob, os
     import pandas as pd
@@ -94,3 +98,7 @@ $onEmbeddedCode  Python:
 
 $offEmbeddedCode
 ;
+
+$onVerbatim
+$endif.doInheritance
+$offVerbatim

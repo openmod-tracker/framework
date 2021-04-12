@@ -226,23 +226,18 @@ $include %modeldir%/core_accounting_annuities.gms
 accounting_indicator.l(accNodesModel,accYears,indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     = 0;
-    
-
-* For PIPS-IPM we need to set a default pipsIndicatorBound on all variables to enable better convergence
-$ifthene.pipsIndicatorBound %pipsIndicatorBound%<inf
-$log Core_accounting: Upper bound of %pipsIndicatorBound% active!
-
-accounting_indicator.up(accNodesModel,accYears,indicator)
-    $(activeIndicators(accNodesModel,accYears,indicator)
-        and variableIndicators(accNodesModel,accYears,indicator) )
-    = %pipsIndicatorBound%;
 
 accounting_indicator.lo(accNodesModel,accYears,indicator)
-    $(activeIndicators(accNodesModel,accYears,indicator)
-        and variableIndicators(accNodesModel,accYears,indicator) )
-    = - %pipsIndicatorBound%;
+    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0 )
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"lowerValue");
 
-$endif.pipsIndicatorBound
+accounting_indicator.up(accNodesModel,accYears,indicator)
+    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"upperValue");
+
+accounting_indicator.fx(accNodesModel,accYears,indicator)
+    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0 )
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"fixedValue");
 
 
 accounting_indicator.lo(accNodesModel,accYears,indicator)
@@ -263,12 +258,6 @@ accounting_indicator.fx(accNodesModel,accYears,indicator)
 equations
 Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator
     ) "Calculates the level of an indicator "
-Eq_accounting_useFixedBound(accNodesModel,accYears,indicator
-    ) "Fixes the level of an indicator "
-Eq_accounting_useLowerBound(accNodesModel,accYears,indicator
-    ) "Limits the lower bound for an indicator"
-Eq_accounting_useUpperBound(accNodesModel,accYears,indicator
-    ) "Limits the upper bound for an indicator"
 Eq_accounting_objective "Calculates the objective value based on the specified indicator"
   ;
 
@@ -459,27 +448,6 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
     );
 
 
-Eq_accounting_useFixedBound(accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0 )
-    ..
-    accounting_indicator(accNodesModel,accYears,indicator)
-    =e=
-    accounting_indicatorBounds(accNodesModel,accYears,indicator,"fixedValue");
-
-Eq_accounting_useLowerBound(accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0 )
-    ..
-    accounting_indicator(accNodesModel,accYears,indicator)
-    =g=
-    accounting_indicatorBounds(accNodesModel,accYears,indicator,"lowerValue");
-
-Eq_accounting_useUpperBound(accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
-    ..
-    accounting_indicator(accNodesModel,accYears,indicator)
-    =l=
-    accounting_indicatorBounds(accNodesModel,accYears,indicator,"upperValue");
-
 Eq_accounting_objective
     ..
     accounting_objective
@@ -494,8 +462,5 @@ Eq_accounting_objective
 Model M_core_accounting
 /
 Eq_accounting_indicatorCalc
-Eq_accounting_useFixedBound
-Eq_accounting_useLowerBound
-Eq_accounting_useUpperBound
 Eq_accounting_objective
 /;
