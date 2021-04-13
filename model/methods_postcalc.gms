@@ -532,6 +532,12 @@ r2a_spec_cost_fuel(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs(techs
     accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow")
     ;
 
+parameter r2a_spec_cost_indicator(indicator_a,indicator,nodesModel,accYears);
+r2a_spec_cost_indicator(indicator_a,indicator,nodesModelToCalc,accYears)
+    $((accounting_perIndicator(indicator_a,indicator,accYears,"perIndicator") + accounting_indicator.m("global",accYears,indicator)) <> 0)
+    =
+    accounting_perIndicator(indicator_a,indicator,accYears,"perIndicator") + accounting_indicator.m("global",accYears,indicator);
+
 parameter r2a_converter_efficiencies(techs,vintage,activity,commodity,commodity_a);
 r2a_converter_efficiencies(converter_techs(techs),vintage,activity,commodity,commodity_a)
     $(converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") < 0
@@ -570,7 +576,7 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
 
-execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_profile, marginals_sourcesink_sum, marginals_indicator_bounds, r2a_annuity_cost_converter, r2a_spec_cost_converter, r2a_spec_cost_fuel, r2a_converter_efficiencies, r2a_converter_avail_factor, r2a_converter_avail_profile;
+execute_unload "%resultdir%/%resultfile%.gdx" converter_caps, commodity_balance, commodity_balance_annual, indicator_accounting, indicator_accounting_detailed, transport_line_caps, transport_line_flows, transport_line_flows_annual, storage_caps, storage_flows, storage_level_out, storage_flows_annual, marginals_sourcesink_profile, marginals_sourcesink_sum, marginals_indicator_bounds, r2a_annuity_cost_converter, r2a_spec_cost_converter, r2a_spec_cost_fuel, r2a_converter_efficiencies, r2a_converter_avail_factor, r2a_converter_avail_profile, r2a_spec_cost_indicator;
 
 $onVerbatim
 $endif.postcalc
