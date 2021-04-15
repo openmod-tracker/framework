@@ -532,11 +532,11 @@ r2a_spec_cost_fuel(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs(techs
     accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow")
     ;
 
-parameter r2a_spec_cost_indicator(indicator_a,indicator,accNodesModel,accYears);
-r2a_spec_cost_indicator(indicator_a,indicator,accNodesModel,accYears)
-    $((accounting_perIndicator(indicator_a,indicator,accYears,"perIndicator") + accounting_indicator.m(accNodesModel,accYears,indicator)) <> 0)
+parameter r2a_spec_cost_indicator(indicator,indicator_a,accNodesModel,accYears);
+r2a_spec_cost_indicator(indicator,indicator_a,accNodesModel,accYears)
+    $((accounting_perIndicator(indicator,indicator_a,accYears,"perIndicator") - accounting_indicator.m(accNodesModel,accYears,indicator_a)) <> 0)
     =
-    accounting_perIndicator(indicator_a,indicator,accYears,"perIndicator") + accounting_indicator.m(accNodesModel,accYears,indicator);
+    accounting_perIndicator(indicator,indicator_a,accYears,"perIndicator") - accounting_indicator.m(accNodesModel,accYears,indicator_a);
 
 parameter r2a_converter_efficiencies(techs,vintage,activity,commodity,commodity_a);
 r2a_converter_efficiencies(converter_techs(techs),vintage,activity,commodity,commodity_a)
