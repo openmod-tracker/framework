@@ -180,7 +180,6 @@ converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity)
         and converter_usedAct(converter_techs,vintage,activity))
     = yes;
 
-
 * ==== aggregation of time series ====
 
 * derive upper and lower profiles then aggregate
@@ -319,52 +318,6 @@ converter_activityRequirements(converter_techs,vintage,activity,"maxLoad") = smi
 converter_techParam(converter_techs,vintage,"mipUnits")
     $converter_techParam(converter_techs,vintage,"mipDispatch")
     = 1;
-
-* ==== calculation of mappings ====
-
-* Technologies with a lifeTime > 0 are available
-SET converter_availTech(nodesModel,years,converter_techs,vintage);
-converter_availTech(nodesModel,years,converter_techs,vintage)
-    $(vintage.val = smax(vintage_a$(vintage_a.val <= years.val
-        AND converter_techParam(converter_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
-    = yes;
-
-* Technologies to optimize become unavailable if they have an unitsUpperLimit of 0
-converter_availTech(nodesModel,years,converter_techs,vintage)
-    $(yearsToCalc(years) AND converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit") = 0 )
-    = no;
-
-* Technologies already built become unavailable if they have an unitsBuild of 0
-converter_availTech(nodesModel,years,converter_techs,vintage)
-    $( ( NOT yearsToCalc(years)) AND converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild") = 0 )
-    = no;
-
-* Used technologies are available technologies over their technical lifeTime
-SET converter_usedTech(nodesModel,years,converter_techs,vintage);
-converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage)
-    $(vintage.val <= yearsToCalc.val
-        AND yearsToCalc.val <= smax(years$converter_availTech(nodesModel,years,converter_techs,vintage), 
-                                            years.val + converter_techParam(converter_techs,vintage,"lifeTime"))
-        ) = yes;
-
-* Mapping for used activities and commodities
-SET converter_usedActCom(converter_techs,vintage,activity,commodity);
-option converter_usedActCom < converter_coefficient;
-
-SET converter_usedAct(converter_techs,vintage,activity);
-option converter_usedAct < converter_usedActCom;
-
-SET converter_usedCom(converter_techs,vintage,commodity);
-option converter_usedCom < converter_usedActCom;
-
-SET converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity);
-converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity)
-    $(converter_usedTech(nodesModel,years,converter_techs,vintage)
-        AND converter_usedAct(converter_techs,vintage,activity)) 
-    = yes;
-
-scalar converter_enableMIP;
-converter_enableMIP = sum(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)$converter_techParam(converter_techs,vintage,"mipUnits"), 1 );
 
 * ==== definition of variables ====
 
