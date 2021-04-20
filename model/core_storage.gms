@@ -409,7 +409,7 @@ Eq_storage_chargeBasedDecayDecom(nodesModelSel,yearsSel,storage_techs,vintage)
 Eq_storage_chargeBasedDecayKeep(nodesModelSel,yearsSel,storage_techs,vintage)
     $(storage_techParam(storage_techs,vintage,"useChargeDecay"))
     ..
-    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)-storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
+    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage) - storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
     sum(decay_states$storage_usedDecay(storage_techs,vintage,decay_states),
         storage_unitsPerDecayStateKeep(nodesModelSel,yearsSel,storage_techs,vintage,decay_states));
@@ -419,7 +419,7 @@ Eq_storage_chargeBasedDecayDecomStates(nodesModelSel,yearsSel(years),storage_tec
     ..
     storage_unitsPerDecayStateDecom(nodesModelSel,years,storage_techs,vintage,decay_states)
     =l=
-    storage_unitsPerDecayStateKeep(nodesModelSel,years-1,storage_techs,vintage,decay_states)+storage_unitsBuild(nodesModelSel,years-1,storage_techs,vintage)
+    storage_unitsPerDecayStateKeep(nodesModelSel,years-1,storage_techs,vintage,decay_states)+storage_unitsBuild(nodesModelSel,years-1,storage_techs,vintage);
     
 * ==== model definition ====
 
@@ -443,5 +443,5 @@ Model M_core_storage
   Eq_storage_chargeBasedDecayStates
   Eq_storage_chargeBasedDecayDecom
   Eq_storage_chargeBasedDecayKeep
-* Eq_storage_chargeBasedDecayDecomStates
+
 /;
