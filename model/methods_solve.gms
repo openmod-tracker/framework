@@ -40,7 +40,6 @@ put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %debug%=0 put "lpmethod 4" /;
 put "predual -1" /;
-put "scaind -1" /;
 $ife %rerun%=0 put "rerun no" /;
 put "startalg 4" /;
 put "epgap 1e-3" /;
