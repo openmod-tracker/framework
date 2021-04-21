@@ -8,7 +8,7 @@ $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%
 * ==== global options ====
 $if not set solver        $set solver            cplex
 $if not set optfile       $set optfile           1
-$if not set crossover     $set crossover         0
+$if not set crossover     $set crossover         1
 $if not set threads       $set threads           4
 $if not set accuracy      $set accuracy          1e-6
 $if not set names         $set names             0
@@ -38,14 +38,14 @@ miso.optfile = %optfile%;
 $iftheni.solver %solver%==cplex
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
-* $ife %debug%=0 $ife %names%=0 put "names no" /;
-* put "lpmethod 4" /;
-* put "rerun no" /;
-* put "optimalitytarget 3" /;
-* put "solutiontype 2" /;
-* put "threads %THREADS%" /;
-* put "barepcomp %ACCURACY%" /;
-* $if set cpumask put "cpumask %cpumask%" /;
+$ife %debug%=0 $ife %names%=0 put "names no" /;
+put "lpmethod 4" /;
+put "rerun no" /;
+put "optimalitytarget 3" /;
+put "solutiontype 2" /;
+put "threads %THREADS%" /;
+put "barepcomp %ACCURACY%" /;
+$if set cpumask put "cpumask %cpumask%" /;
 putclose;
 
 $elseifi.solver %solver%==gurobi
@@ -55,7 +55,7 @@ $ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
 put "method 2" /;
 put "mipgap 1e-3" /;
-$ife %crossover%=0 put "crossover 0" /;
+put "nonConvex 2" /;
 put "threads %THREADS%" /;
 put "barconvtol %ACCURACY%" /;
 putclose;
@@ -191,7 +191,7 @@ model miso_mga
     + Eq_mga_obj 
     /;
 
-* miso_mga.optfile = %optfile%;
+miso_mga.optfile = %optfile%;
 solve miso_mga maximizing mga_objective using qcp;
 
 mga_indicatorPoints(mga_alt,accNodesModel,accYears,indicator)
