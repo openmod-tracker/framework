@@ -52,7 +52,7 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 
 
 * ==== functionality parameter for resilience ======
-$iftheni.functionality %method%==solve_resilience
+$iftheni.functionality %method%==resilience
 
 table converter_functionalityParamIn(nodesData,years,converter_techs,timeModel)
 $include %DATADIR%/converter_functionalityParam.dat
@@ -526,7 +526,7 @@ Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vin
 	converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
 	=e=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
-$iftheni.functionality %method%==solve_resilience
+$iftheni.functionality %method%==resilience
     * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel)
 $endif.functionality
     ;
@@ -538,7 +538,7 @@ Eq_converter_unitsOnlineUC(timeModelSel,nodesModelSel,yearsSel,converter_techs,v
 	converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
 	=l=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
-$iftheni.functionality %method%==solve_resilience
+$iftheni.functionality %method%==resilience
     * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel)
 $endif.functionality
     ;

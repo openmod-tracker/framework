@@ -60,7 +60,7 @@ $if not exist %gams.scrDir%/transport_linesParam.csv $log "No bounds for transpo
 
 
 * ======== functionality data for resilience ========
-$iftheni.functionality %method%==solve_resilience
+$iftheni.functionality %method%==resilience
 table transport_linesFunctionalityParamIn(linksData,years,transport_techs,timeModel)
 $include %DATADIR%/transport_linesFunctionalityParam.dat
 ;
@@ -298,7 +298,7 @@ transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesPa
 
 
 * ==== functionality parameter for resilience =====
-$iftheni.functionality %method%==solve_resilience
+$iftheni.functionality %method%==resilience
 parameter transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel);
 transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel) = 1.0;
 
@@ -589,7 +589,7 @@ Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transpor
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-$iftheni.functionality %method%==solve_resilience
+$iftheni.functionality %method%==resilience
     * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel)
 $endif.functionality
 ;
@@ -601,7 +601,7 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-$iftheni.functionality %method%==solve_resilience
+$iftheni.functionality %method%==resilience
     * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel)
 $endif.functionality
 ;
