@@ -544,14 +544,14 @@ r2a_converter_efficiencies(converter_techs(techs),vintage,activity,commodity,com
 parameter r2a_converter_avail_factor(nodesModel,years,techs,vintage);
 r2a_converter_avail_factor(nodesModelToCalc,yearsToCalc,converter_techs(techs),vintage)
     $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        and not converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,"upper"))
+        and not converter_activity_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,"upper"))
     = 
     converter_techParam(converter_techs,vintage,"activityUpperLimit");
 
 parameter r2a_converter_avail_profile(timeModel,nodesModel,years,techs,vintage);
 r2a_converter_avail_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs(techs),vintage)
     $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        and converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,"upper"))
+        and converter_activity_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,"upper"))
     =
     converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"upper");
 
