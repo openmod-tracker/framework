@@ -300,7 +300,6 @@ transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesPa
 * ==== functionality parameter for resilience =====
 $iftheni.functionality %method%==resilience
 parameter transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel);
-transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel) = 1.0;
 
 parameter transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel);
 transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel)

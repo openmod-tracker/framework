@@ -147,6 +147,7 @@ loop ( optiframeToCalc,
 
 * ===== Step 1: normal run for whole year ======
 converter_functionalityParam(nodesModel,years,converter_techs,timeModel) = 0.0;
+transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel) = 0.0;
 
 * Fix decision for years previously optimized in case of myopic or foresight
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
