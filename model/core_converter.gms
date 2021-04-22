@@ -53,21 +53,13 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 
 * ==== functionality parameter for resilience ======
 $iftheni.functionality %method%==resilience
+parameter converter_functionalityParam(nodesModel,years,converter_techs,timeModel);
 
 table converter_functionalityParamIn(nodesData,years,converter_techs,timeModel)
 $include %DATADIR%/converter_functionalityParam.dat
 ;
-parameter converter_functionalityParam(nodesModel,years,converter_techs,timeModel);
-converter_functionalityParam(nodesModel,years,converter_techs,timeModel) = 1.0;
-
 parameter converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel);
-$batinclude %aggregateNodes% converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) converter_functionalityParamIn(nodesData,years,converter_techs,timeModel) smin
-
-converter_functionalityParam(nodesModel,years,converter_techs,timeModel)
-   $(converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) < 1
-   AND converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) > 0)
-         = converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel);
-
+$batinclude %aggregateNodes% converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) converter_functionalityParamIn(nodesData,years,converter_techs,timeModel) smax
 $endif.functionality
 
 
@@ -527,7 +519,7 @@ Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vin
 	=e=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
 $iftheni.functionality %method%==resilience
-    * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel)
+    * (1 - converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel))
 $endif.functionality
     ;
 
@@ -539,7 +531,7 @@ Eq_converter_unitsOnlineUC(timeModelSel,nodesModelSel,yearsSel,converter_techs,v
 	=l=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
 $iftheni.functionality %method%==resilience
-    * converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel)
+    * (1 - converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel))
 $endif.functionality
     ;
 

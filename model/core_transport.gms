@@ -304,14 +304,8 @@ transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel) = 
 
 parameter transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel);
 transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel)
-    = smin(linksData$links_aggregate(linksModel,linksData), transport_linesFunctionalityParamIn(linksData,years,transport_techs,timeModel));
-    
-transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel)
-    $(transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel) < 1
-    AND transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel) > 0)
-        = transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel);
+    = smax(linksData$links_aggregate(linksModel,linksData), transport_linesFunctionalityParamIn(linksData,years,transport_techs,timeModel));
 $endif.functionality
-
 
 parameter transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam);
 transport_distanceParam(linksModelToCalc,distanceType,pc_transport_distanceParam)
@@ -590,7 +584,7 @@ Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transpor
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
 $iftheni.functionality %method%==resilience
-    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel)
+    * (1 - transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
 $endif.functionality
 ;
 
@@ -602,7 +596,7 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
 $iftheni.functionality %method%==resilience
-    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel)
+    * (1 - transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
 $endif.functionality
 ;
 
