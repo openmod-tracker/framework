@@ -222,8 +222,8 @@ equations
     ) "All decomminsioned units must have a decay state."
   Eq_storage_chargeBasedDecayKeep(nodesModel,years,storage_techs,vintage
     ) "All active units must have a decay state."
-  Eq_storage_chargeBasedDecayDecomStates(nodesModel,years,storage_techs,vintage,decay_states
-    ) "Only unit decommission states which have actually been in use can be decommissioned."
+  Eq_storage_chargeBasedDecayNoRecovery(nodesModel,years,storage_techs,vintage,decay_states
+    ) "Decayed units cannot return to a lesser decay state."
   ;
 
 
@@ -414,13 +414,20 @@ Eq_storage_chargeBasedDecayKeep(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
     sum(decay_states$storage_usedDecay(storage_techs,vintage,decay_states),
         storage_unitsPerDecayStateKeep(nodesModelSel,yearsSel,storage_techs,vintage,decay_states));
-        
-Eq_storage_chargeBasedDecayDecomStates(nodesModelSel,yearsSel(years),storage_techs,vintage,decay_states)
+
+alias(decay_states, dc_states);
+Eq_storage_chargeBasedDecayNoRecovery(nodesModelSel,yearsSel(years),storage_techs,vintage,decay_states)
     $(storage_techParam(storage_techs,vintage,"useChargeDecay"))
     ..
     storage_unitsPerDecayStateDecom(nodesModelSel,years,storage_techs,vintage,decay_states)
+    + storage_unitsPerDecayStateKeep(nodesModelSel,years,storage_techs,vintage,decay_states)
+    - storage_unitsPerDecayStateKeep(nodesModelSel,years-1,storage_techs,vintage,decay_states)
     =l=
-    storage_unitsPerDecayStateKeep(nodesModelSel,years-1,storage_techs,vintage,decay_states)+storage_unitsBuild(nodesModelSel,years-1,storage_techs,vintage);
+    sum(dc_states$(storage_usedDecay(storage_techs,vintage,dc_states)
+                   and storage_decayParam(storage_techs,vintage,dc_states,"maxFullCycles")
+                       < storage_decayParam(storage_techs,vintage,decay_states,"maxFullCycles")),
+                   storage_unitsPerDecayStateKeep(nodesModelSel,years - 1,storage_techs,vintage,decay_states))
+    + storage_unitsBuild(nodesModelSel,years - 1,storage_techs,vintage);
     
 * ==== model definition ====
 
@@ -444,5 +451,6 @@ Model M_core_storage
   Eq_storage_chargeBasedDecayStates
   Eq_storage_chargeBasedDecayDecom
   Eq_storage_chargeBasedDecayKeep
+  Eq_storage_chargeBasedDecayNoRecovery
 
 /;
