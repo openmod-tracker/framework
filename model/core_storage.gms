@@ -347,11 +347,12 @@ Eq_storage_remainingUnitsUpperLimit(nodesModelSel,yearsSel,yearsCom,storage_tech
 
 Eq_storage_selfdischarge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    and ((storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge") <> 0) or (storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs") <> 0)))
+    and ((storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge") <> 0)
+         or (storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs") <> 0)))
     ..
     storage_selfdischarge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =e=
-    storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
     + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs");
     
@@ -360,7 +361,7 @@ Eq_storage_charge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     ..
     storage_charge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =g=
-    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    storage_level(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
 
 Eq_storage_cRateLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
