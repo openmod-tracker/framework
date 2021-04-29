@@ -38,14 +38,13 @@ miso.optfile = %optfile%;
 $iftheni.solver %solver%==cplex
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
-* $ife %debug%=0 $ife %names%=0 put "names no" /;
-* put "lpmethod 4" /;
-* put "rerun no" /;
-* put "optimalitytarget 3" /;
-* put "solutiontype 2" /;
-* put "threads %THREADS%" /;
-* put "barepcomp %ACCURACY%" /;
-* $if set cpumask put "cpumask %cpumask%" /;
+$ife %debug%=0 $ife %names%=0 put "names no" /;
+put "lpmethod 4" /;
+put "rerun no" /;
+put "solutiontype 2" /;
+put "threads %THREADS%" /;
+put "barepcomp %ACCURACY%" /;
+$if set cpumask put "cpumask %cpumask%" /;
 putclose;
 
 $elseifi.solver %solver%==gurobi
@@ -80,21 +79,10 @@ Eq_mga_obj
     mga_objective
     =e=
     sum((mga_actAlt,accNodesModel,accYears,indicator)
-            $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga") <> 0 ),
-        mga_indicatorDistance(mga_actAlt,accNodesModel,accYears,indicator)
+            $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"),
+        accounting_indicator(accNodesModel,accYears,indicator)
+        * mga_indicatorPoints(mga_actAlt,accNodesModel,accYears,indicator)
     );
-
-equation Eq_mga_indicatorDistance(mga_alt,accNodesModel,accYears,indicator);
-Eq_mga_indicatorDistance(mga_actAlt,accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga") <> 0 )
-    ..
-    mga_indicatorDistance(mga_actAlt,accNodesModel,accYears,indicator)
-    =e=
-    (accounting_indicator(accNodesModel,accYears,indicator)
-        - mga_indicatorPoints(mga_actAlt,accNodesModel,accYears,indicator))
-    * (accounting_indicator(accNodesModel,accYears,indicator)
-        - mga_indicatorPoints(mga_actAlt,accNodesModel,accYears,indicator))
-    ;
 
 equation Eq_mga_limitObjective(accNodesModel,accYears,indicator);
 Eq_mga_limitObjective(accNodesModel,accYears,indicator)
@@ -102,7 +90,7 @@ Eq_mga_limitObjective(accNodesModel,accYears,indicator)
     ..
     accounting_indicator(accNodesModel,accYears,indicator)
     =l=
-    accounting_objective.l * 1.2;
+    accounting_objective.l * 1.1;
 
 
 * ==== solve the problem ====
@@ -178,7 +166,6 @@ mga_indicatorPoints(mga_alt,accNodesModel,accYears,indicator)
     
 mga_actAlt(mga_alt)$(ord(mga_alt) = 1) = yes;
 
-display mga_actAlt, mga_indicatorPoints;
 
 * ==== modify the model and generate the alternatives ====
 
@@ -186,59 +173,23 @@ model miso_mga
     / 
     miso
     - Eq_accounting_objective 
-    + Eq_mga_indicatorDistance
     + Eq_mga_limitObjective 
     + Eq_mga_obj 
     /;
 
-* miso_mga.optfile = %optfile%;
-solve miso_mga maximizing mga_objective using qcp;
+miso_mga.optfile = %optfile%;
 
-mga_indicatorPoints(mga_alt,accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
-        and ord(mga_alt) = 2)
+loop(mga_alt$(ord(mga_alt) > 1),
+    solve miso_mga minimizing mga_objective using lp;
+
+    mga_indicatorPoints(mga_alt,accNodesModel,accYears,indicator)
+    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"))
     = accounting_indicator.l(accNodesModel,accYears,indicator);
+    
+    mga_actAlt(mga_alt) = yes;
+);
 
-mga_actAlt(mga_alt)$(ord(mga_alt) = 2) = yes;
-
-display mga_actAlt, mga_indicatorPoints;
-
-
-
-* solve miso_mga maximizing mga_objective using miqcp;
-* 
-* mga_indicatorPoints(mga_alt,accNodesModel,accYears,indicator)
-*     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
-*         and ord(mga_alt) = 3)
-*     = accounting_indicator.l(accNodesModel,accYears,indicator);
-* 
-* mga_actAlt(mga_alt)$(ord(mga_alt) = 3)  = yes;
-* 
-* display mga_actAlt, mga_indicatorPoints;
-* 
-* 
-* solve miso_mga maximizing mga_objective using miqcp;
-* 
-* mga_indicatorPoints(mga_alt,accNodesModel,accYears,indicator)
-*     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
-*         and ord(mga_alt) = 4)
-*     = accounting_indicator.l(accNodesModel,accYears,indicator);
-* 
-* mga_actAlt(mga_alt)$(ord(mga_alt) = 4) = yes;
-* 
-* display mga_actAlt, mga_indicatorPoints;
-* 
-* 
-* solve miso_mga maximizing mga_objective using miqcp;
-* 
-* mga_indicatorPoints(mga_alt,accNodesModel,accYears,indicator)
-*     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
-*         and ord(mga_alt) = 5)
-*     = accounting_indicator.l(accNodesModel,accYears,indicator);
-* 
-* mga_actAlt(mga_alt)$(ord(mga_alt) = 5) = yes;
-* 
-* display mga_actAlt, mga_indicatorPoints;
+display mga_indicatorPoints;
 
 $onVerbatim
 $endif.method
