@@ -205,6 +205,47 @@ while ( numIndicators_pre < numIndicators_post,
     numIndicators_post = sum(activeIndicators(accNodesModel,accYears,indicator), 1);
 );
 
+* Calculate length of years and discount rates per indicator
+parameter yearFactor(accNodesModel,accYears,indicator);
+yearFactor(accNodesModel,accYears,indicator)
+    = 1;
+
+yearFactor(accNodesModel,accYears,indicator)
+    $(sum((accNodesModel_a,accYears_a)$(accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"integral")
+                        and map_accYears(accYears,accYears_a)
+                        and map_accRegions(accNodesModel,accNodesModel_a)), 1)
+        and sum(nodesModelToCalc$sameas(nodesModelToCalc, accNodesModel), 1)
+        and sum(yearsToCalc$sameas(yearsToCalc, accYears), 1))
+    = sum(yearsToCalc$sameas(accYears,yearsToCalc), yearsLen(yearsToCalc));
+display yearFactor;
+
+yearFactor(accNodesModel,accYears,indicator)
+    $(sum((accNodesModel_a,accYears_a)$(accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"endyear")
+                        and map_accYears(accYears,accYears_a)
+                        and map_accRegions(accNodesModel,accNodesModel_a)), 1)
+        and sum(nodesModelToCalc$sameas(nodesModelToCalc, accNodesModel), 1)
+        and sum(yearsToCalc$sameas(yearsToCalc, accYears), 1)
+        and yearFactor(accNodesModel,accYears,indicator) = INF)
+    = sum((accNodesModel_a,accYears_a)$(accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"endyear")
+                        and map_accYears(accYears,accYears_a)
+                        and map_accRegions(accNodesModel,accNodesModel_a)),
+                        accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"endyear"));
+display yearFactor;
+
+yearFactor(accNodesModel,accYears,indicator)
+    $(sum((accNodesModel_a,accYears_a)$(accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"discount")
+                        and map_accYears(accYears,accYears_a)
+                        and map_accRegions(accNodesModel,accNodesModel_a)), 1)
+        and sum(nodesModelToCalc$sameas(nodesModelToCalc, accNodesModel), 1)
+        and sum(yearsToCalc$sameas(yearsToCalc, accYears), 1))
+    = sum((accNodesModel_a,accYears_a)$(accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"discount")
+                        and map_accYears(accYears,accYears_a)
+                        and map_accRegions(accNodesModel,accNodesModel_a)),
+        yearFactor(accNodesModel,accYears,indicator)
+            * (1 / (1 + accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"discount")))
+                ** (accYears.val - smin(yearsToCalc, yearsToCalc.val)));
+display yearFactor;
+
 
 * Check if the objective value and optimization sense is set correctly
 scalar opti_values, opti_sense;
@@ -271,7 +312,9 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
     ..
     accounting_indicator(accNodesModel,accYears,indicator)
     =e=
-
+    yearFactor(accNodesModel,accYears,indicator)
+    * (
+    
 * map indicators based on years and nodes mappings
     sum((accNodesModel_a,accYears_a)
             $(map_accRegions(accNodesModel_a,accNodesModel)
@@ -445,6 +488,8 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
             * accounting_sourcesinkFlow(indicator,yearsSel,sourcesink_techs,commodity,"perFlow") )
+    )
+    
     );
 
 

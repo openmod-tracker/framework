@@ -1,8 +1,8 @@
 
+$if not set pathopt    $set pathopt           foresight
+
 $onEmpty
 $offListing
-
-
 * ==== model time steps ====
 * timeData is aggregated to timeModel via BATINCLUDE
 set timeModel                                    / t0001*t8760 /;
@@ -80,9 +80,35 @@ $if exist %gams.scrDir%/set_yearsSel.csv $include %gams.scrDir%/set_yearsSel.csv
 $offDelim
 $if not exist %gams.scrDir%/set_yearsSel.csv $log "No set elements for yearsSel included - you need to specify years in order to run the model!"
 /;
-set yearsSel(years)
-set yearsToFix(years);
 alias (years,years_a);
+alias (yearsToCalc,yearsToCalc_a);
+set yearsToFix(years);
+set yearsSel(years)
+
+
+* mapping from optimization frame to years - should be moved to framework
+$eval numYearsToCalc card(yearsToCalc)
+set optiframe / of1 * of%numYearsToCalc% /;
+set optiframeToCalc(optiframe);
+
+$iftheni.pathopt %pathopt%==foresight
+set map_optiframe(optiframe,years) / of1 . #yearsToCalc /;
+$elseifi.pathopt %pathopt%==myopic
+set map_optiframe(optiframe,years) / #optiframe : #yearsToCalc /;
+$elseifi.pathopt %pathopt%==target
+set map_optiframe(optiframe,years);
+map_optiframe(optiframe, years)$(ord(optiframe) = 1 and years.val = smax(years_a$yearsToCalc(years_a), years_a.val)) = yes;
+$else.pathopt
+$abort "No valid pathopt mode specified. Use either foresight, myopic or target"
+$endif.pathopt
+$offVerbatim
+
+option optiframeToCalc < map_optiframe;
+
+parameter yearsLen(yearsToCalc);
+yearsLen(yearsToCalc)
+    = smin(yearsToCalc_a$(yearsToCalc_a.val > yearsToCalc.val), yearsToCalc_a.val - yearsToCalc.val);
+display yearsLen;
 
 
 * ==== activities ====
