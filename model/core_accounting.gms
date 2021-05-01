@@ -390,7 +390,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
             * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitBuild") )
             
         + sum ((years_a,storage_techs,vintage)
-                    $(storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
+                    $(storage_availTech(nodesModelSel,years_a,storage_techs,vintage)
                         and accounting_storageUnits(indicator,storage_techs,vintage,"useAnnuity") = 1
                         and years_a.val + accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") > yearsSel.val 
                         and years_a.val <= yearsSel.val ),
