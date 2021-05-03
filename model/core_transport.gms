@@ -25,8 +25,8 @@ positive variables
     ) "Number of transport lines built"
   transport_linesDecom(linksModel,years,transport_techs,vintage
     ) "Number of transport lines decommissioned"
-  transport_linesTotal(linksModel,years,transport_techs,vintage
-    ) "Total number of active transport lines in the system"
+*   transport_linesTotal(linksModel,years,transport_techs,vintage
+*     ) "Total number of active transport lines in the system"
 
   transport_flowAlong(timeModel,linksModel,years,transport_techs,vintage
     ) "Flow along the line for each time step"
@@ -478,8 +478,8 @@ transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
 * ==== declaration of equations ====
 
 equations
-  Eq_transport_linesBalance(linksModel,years,transport_techs,vintage
-    ) "Ensures the lines balance over the planning period."
+*   Eq_transport_linesBalance(linksModel,years,transport_techs,vintage
+*     ) "Ensures the lines balance over the planning period."
   Eq_transport_linesFixedDecom(linksModel,years,transport_techs,vintage
     ) "Restricts the fixed decommissioning of lines over the planning period."
   Eq_transport_linesFreeDecom(linksModel,years,transport_techs,vintage
@@ -506,17 +506,25 @@ equations
 
 * ==== equation definition ====
 
-Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
-    $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-    ..
-    transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-    =e=
-     sum(years$(years.val <= yearsSel.val ),
-        (  transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
-                $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
-         - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
-                $transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
-          ));
+$macro transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage) \
+    sum(years$(years.val <= yearsSel.val ), \
+       (  transport_linesBuild(linksModelToCalc,years,transport_techs,vintage) \
+               $transport_availTech(linksModelToCalc,years,transport_techs,vintage) \
+        - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage) \
+               $transport_usedTech(linksModelToCalc,years,transport_techs,vintage) \
+         ))
+
+* Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
+*     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+*     ..
+*     transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+*     =e=
+*      sum(years$(years.val <= yearsSel.val ),
+*         (  transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
+*                 $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
+*          - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
+*                 $transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+*           ));
 
 Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
     $( transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -644,7 +652,7 @@ $offVerbatim
 
 Model M_core_transport
 /
-  Eq_transport_linesBalance
+*   Eq_transport_linesBalance
   Eq_transport_linesFixedDecom
   Eq_transport_linesFreeDecom
   Eq_transport_linesLowerLimit

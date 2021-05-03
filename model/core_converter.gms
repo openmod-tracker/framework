@@ -10,8 +10,8 @@ positive variables
     ) "Number of converter units built"
   converter_unitsDecom(nodesModel,years,converter_techs,vintage
     ) "Number of converter units decommissioned"
-  converter_unitsTotal(nodesModel,years,converter_techs,vintage
-    ) "Total number of active converter units in the system"
+*  converter_unitsTotal(nodesModel,years,converter_techs,vintage
+*    ) "Total number of active converter units in the system"
 
   converter_activity(timeModel,nodesModel,years,converter_techs,vintage,activity
     ) "Activation level per unit and activity as a factor. 1 corresponds to 1 unit under full load."
@@ -319,17 +319,25 @@ equations
 
 * ==== equation definition ====
 
-Eq_converter_unitsBalance(nodesModelSel,yearsSel,converter_techs,vintage)
-    $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-    ..
-    converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
-    =e=
-     sum(years$(years.val <= yearsSel.val ),
-        (  converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)
-                $converter_availTech(nodesModelSel,years,converter_techs,vintage)
-         - converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)
-                $converter_usedTech(nodesModelSel,years,converter_techs,vintage)
-          ));
+$macro converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) \
+    sum(years$(years.val <= yearsSel.val ), \
+       (  converter_unitsBuild(nodesModelSel,years,converter_techs,vintage) \
+               $converter_availTech(nodesModelSel,years,converter_techs,vintage) \
+        - converter_unitsDecom(nodesModelSel,years,converter_techs,vintage) \
+               $converter_usedTech(nodesModelSel,years,converter_techs,vintage) \
+         ))
+          
+* Eq_converter_unitsBalance(nodesModelSel,yearsSel,converter_techs,vintage)
+*     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+*     ..
+*     converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
+*     =e=
+*      sum(years$(years.val <= yearsSel.val ),
+*         (  converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)
+*                 $converter_availTech(nodesModelSel,years,converter_techs,vintage)
+*          - converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)
+*                 $converter_usedTech(nodesModelSel,years,converter_techs,vintage)
+*           ));
 
 Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -446,7 +454,7 @@ $endif.functionality
 
 Model M_core_converter
 /
-  Eq_converter_unitsBalance
+*  Eq_converter_unitsBalance
   Eq_converter_unitsFixedDecom
   Eq_converter_unitsFreeDecom
   Eq_converter_unitsUpperLimit

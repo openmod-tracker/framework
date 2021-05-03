@@ -10,8 +10,8 @@ positive variables
     ) "Number of storage units built" 
   storage_unitsDecom(nodesModel,years,storage_techs,vintage
     ) "Number of storage units decommissioned"
-  storage_unitsTotal(nodesModel,years,storage_techs,vintage
-    ) "Total number of active storage units in the system"
+*   storage_unitsTotal(nodesModel,years,storage_techs,vintage
+*     ) "Total number of active storage units in the system"
     
   storage_level(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Storage level per unit and commodity"
@@ -135,7 +135,7 @@ storage_unitsBuild.l(nodesModel,years,storage_techs,vintage)
     = floor(storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild"));
 storage_unitsDecom.l(nodesModel,years,storage_techs,vintage) = 0;
 
-storage_unitsTotal.up(nodesModel,years,storage_techs,vintage)
+storage_unitsTotal_MIP.up(nodesModel,years,storage_techs,vintage)
         $(storage_availTech(nodesModel,years,storage_techs,vintage)
             and storage_techParam(storage_techs,vintage,"mipUnits"))
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
@@ -144,8 +144,8 @@ storage_unitsTotal.up(nodesModel,years,storage_techs,vintage)
 * ==== declaration of equations ====
     
 equations
-  Eq_storage_unitsBalance(nodesModel,years,storage_techs,vintage
-    ) "Ensures the units balance over the planning period."
+*  Eq_storage_unitsBalance(nodesModel,years,storage_techs,vintage
+*    ) "Ensures the units balance over the planning period."
   Eq_storage_unitsFixedDecom(nodesModel,years,storage_techs,vintage
     ) "Restricts the fixed decommissioning of units over the planning period."
   Eq_storage_unitsFreeDecom(nodesModel,years,storage_techs,vintage
@@ -168,17 +168,25 @@ equations
 
 * ==== equation definition ====
 
-Eq_storage_unitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
-    $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
-    ..
-    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage) 
-    =e= 
-     sum(years$(years.val <= yearsSel.val ), 
-        (  storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
-                $storage_availTech(nodesModelSel,years,storage_techs,vintage)
-         - storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
-                $storage_usedTech(nodesModelSel,years,storage_techs,vintage)
-          ));
+$macro storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage) \
+    sum(years$(years.val <= yearsSel.val ), \
+       (  storage_unitsBuild(nodesModelSel,years,storage_techs,vintage) \
+               $storage_availTech(nodesModelSel,years,storage_techs,vintage) \
+        - storage_unitsDecom(nodesModelSel,years,storage_techs,vintage) \
+               $storage_usedTech(nodesModelSel,years,storage_techs,vintage) \
+         ))
+
+* Eq_storage_unitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
+*     $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
+*     ..
+*     storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage) 
+*     =e= 
+*      sum(years$(years.val <= yearsSel.val ), 
+*         (  storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
+*                 $storage_availTech(nodesModelSel,years,storage_techs,vintage)
+*          - storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
+*                 $storage_usedTech(nodesModelSel,years,storage_techs,vintage)
+*           ));
 
 Eq_storage_unitsFixedDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
@@ -265,7 +273,7 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
 
 Model M_core_storage
 /
-  Eq_storage_unitsBalance
+*   Eq_storage_unitsBalance
   Eq_storage_unitsFixedDecom
   Eq_storage_unitsFreeDecom
   Eq_storage_unitsLowerLimit
