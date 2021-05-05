@@ -3,6 +3,7 @@
 
 variables
 accounting_indicator(accNodesModel,accYears,indicator)
+accounting_indicator_links(linksModel,years,indicator)
 accounting_objective
   ;
 
@@ -150,6 +151,27 @@ accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indica
             $(aggregateNodesModel(nodesData,nodesModel) and sameas(accNodesModel,nodesModel) and sameas(accNodesData,nodesData)), 
         accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 
+
+set pc_accounting_indicatorBounds_links
+    /
+    useFixed            "Use a fixed value for the indicator"
+    fixedValue          "Value to be fixed for the indicator"
+    useLower            "Use a lower bound for the indicator"
+    lowerValue          "Value of the lower bound for the indicator"
+    useUpper            "Use an upper bound for the indicator"
+    upperValue          "Value of the upper bound for the indicator"
+    /;
+table accounting_indicatorBounds_linksIn(linksData,years,indicator,pc_accounting_indicatorBounds_links)
+$onDelim
+$if exist %gams.scrDir%/accounting_indicatorBounds_links.csv $include %gams.scrDir%/accounting_indicatorBounds_links.csv
+$offDelim
+$if not exist %gams.scrDir%/accounting_indicatorBounds_links.csv $log "No bounds for indicator per links included"
+;
+
+parameter accounting_indicatorBounds_links(linksModel,years,indicator,pc_accounting_indicatorBounds_links);
+accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,pc_accounting_indicatorBounds_links)
+    = sum(linksData$links_aggregate(linksModelToCalc,linksData),
+            accounting_indicatorBounds_linksIn(linksData,yearsToCalc,indicator,pc_accounting_indicatorBounds_links));
 $offEmpty
 $onListing
 
@@ -161,6 +183,13 @@ activeIndicators(accNodesModel,accYears,indicator)
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
+   = yes;
+   
+set activeIndicators_links(linksModel,years,indicator);
+activeIndicators_links(linksModelToCalc,yearsToCalc,indicator)
+   $(accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useFixed") <> 0
+      or accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useLower") <> 0
+      or accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useUpper") <> 0 )
    = yes;
 
 set variableIndicators(accNodesModel,accYears,indicator);
@@ -240,24 +269,26 @@ accounting_indicator.fx(accNodesModel,accYears,indicator)
     = accounting_indicatorBounds(accNodesModel,accYears,indicator,"fixedValue");
 
 
-accounting_indicator.lo(accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0 )
-    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"lowerValue");
+accounting_indicator_links.lo(linksModelToCalc,yearsToCalc,indicator)
+    $(accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useLower") <> 0 )
+    = accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"lowerValue");
 
-accounting_indicator.up(accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
-    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"upperValue");
+accounting_indicator_links.up(linksModelToCalc,yearsToCalc,indicator)
+    $(accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useUpper") <> 0 )
+    = accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"upperValue");
 
-accounting_indicator.fx(accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0 )
-    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"fixedValue");
+accounting_indicator_links.fx(linksModelToCalc,yearsToCalc,indicator)
+    $(accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useFixed") <> 0 )
+    = accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"fixedValue");
 
 
 * ==== declaration of equations ====
 
 equations
 Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator
-    ) "Calculates the level of an indicator "
+    ) "Calculates the level of an indicator per accounting region"
+Eq_accounting_indicatorCalc_links(linksModel,years,indicator
+    ) "Calculates the level of an indicator per model link"
 Eq_accounting_objective "Calculates the objective value based on the specified indicator"
   ;
 
@@ -448,6 +479,62 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
     );
 
 
+Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
+    $activeIndicators_links(linksModelToCalc,yearsSel,indicator)
+    ..
+    accounting_indicator_links(linksModelToCalc,yearsSel,indicator)
+    =e=
+    sum ((transport_techs,vintage)
+                $(transport_availTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0),
+        transport_linesBuild(linksModelToCalc,yearsSel,transport_techs,vintage)
+        * accounting_transportLines(indicator,transport_techs,vintage,"perLineBuild") )
+
+    + sum ((years_a,transport_techs,vintage)
+                $(transport_availTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 1
+                    and years_a.val + accounting_transportLines(indicator,transport_techs,vintage,"amorTime") > yearsSel.val 
+                    and years_a.val <= yearsSel.val ),
+        transport_linesBuild(linksModelToCalc,years_a,transport_techs,vintage)
+        * accounting_transportLines(indicator,transport_techs,vintage,"perLineBuild") 
+        * accounting_annuityFactor_transportLines(indicator,transport_techs,vintage) )
+
+    + sum ((transport_techs,vintage,distanceType)
+                $(transport_availTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0 ),
+        transport_linesBuild(linksModelToCalc,yearsSel,transport_techs,vintage)
+        * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+        * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") )
+
+    + sum ((years_a,transport_techs,vintage,distanceType)
+                $(transport_availTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                    and accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"useAnnuity") = 1 
+                    and years_a.val + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") > yearsSel.val 
+                    and years_a.val <= yearsSel.val ),
+        transport_linesBuild(linksModelToCalc,years_a,transport_techs,vintage)
+        * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+        * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") 
+        * accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,distanceType) )
+
+    + sum ((transport_techs,vintage)
+                $(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)),
+        transport_linesDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
+        * accounting_transportLines(indicator,transport_techs,vintage,"perLineDecom") 
+        
+        + transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+        * accounting_transportLines(indicator,transport_techs,vintage,"perLineTotal") 
+                   
+        + sum (distanceType,
+            transport_linesDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
+            * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceDecom")
+            
+            + transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+            * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) )
+    ;
+
+
 Eq_accounting_objective
     ..
     accounting_objective
@@ -462,5 +549,6 @@ Eq_accounting_objective
 Model M_core_accounting
 /
 Eq_accounting_indicatorCalc
+Eq_accounting_indicatorCalc_links
 Eq_accounting_objective
 /;

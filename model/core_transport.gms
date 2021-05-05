@@ -373,6 +373,8 @@ transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
         ) = yes;
 
 
+display transport_availTech, transport_usedTech;
+
 * TODO: calculate nodes which were flipped for unidirectional lines - unidirectional lines also have to be aggregated seperately
 
 * Mapping for grid segments using DC optimal power flow
