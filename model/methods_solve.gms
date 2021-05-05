@@ -1,5 +1,11 @@
-* ==== global options ====
 
+$onVerbatim
+$iftheni.method %method%==solve
+
+$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %gams.optdir%"
+$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %gams.optdir%"
+
+* ==== global options ====
 $if not set solver     $set solver            cplex
 $if not set optfile    $set optfile           1
 $if not set crossover  $set crossover         0
@@ -8,7 +14,7 @@ $if not set accuracy   $set accuracy          1e-6
 $if not set names      $set names             0
 $if not set rerun      $set rerun             0
 $if not set pathopt    $set pathopt           foresight
-$if not set postcalc   $set postcalc          1
+
 
 * ==== setup optimization ====
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
@@ -29,13 +35,12 @@ miso.optfile = %optfile%;
 * ==== configure optionfiles ====
 
 $iftheni.solver %solver%==cplex
-file opt / cplex.opt /;
+file opt / "%gams.optdir%cplex.opt" /;
 put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
+$ife %debug%=0 put "lpmethod 4" /;
 put "predual -1" /;
-put "scaind -1" /;
 $ife %rerun%=0 put "rerun no" /;
-put "lpmethod 4" /;
 put "startalg 4" /;
 put "epgap 1e-3" /;
 $ife %crossover%=0 put "solutiontype 2" /;
@@ -45,7 +50,7 @@ $if set cpumask put "cpumask %cpumask%" /;
 putclose;
 
 $elseifi.solver %solver%==gurobi
-file opt / gurobi.opt /;
+file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
@@ -57,7 +62,7 @@ put "barconvtol %ACCURACY%" /;
 putclose;
 
 $elseifi.solver %solver%==xpress
-file opt / xpress.opt /;
+file opt / "%gams.optdir%xpress.opt" /;
 put opt;
 put "algorithm barrier" /;
 $ife %crossover%=0 put "crossover 0" /;
@@ -66,10 +71,10 @@ put "optimalityTol %ACCURACY%" /;
 putclose;
 
 $elseifi.solver %solver%==convert
-file opt / convert.opt /;
+file opt / "%gams.optdir%convert.opt" /;
 put opt;
-put "CplexLP miso.lp" /;
-put "CplexMPS miso.mps" /;
+put "CplexLP %gams.optdir%miso.lp" /;
+put "CplexMPS %gams.optdir%miso.mps" /;
 putclose;
 
 $else.solver
@@ -95,7 +100,7 @@ map_optiframe(optiframe, years)$(ord(optiframe) = 1 and years.val = smax(years_a
 $else.pathopt
 $abort "No valid pathopt mode specified. Use either foresight, myopic or target"
 $endif.pathopt
-
+$offVerbatim
 
 option optiframeToCalc < map_optiframe;
 
@@ -107,28 +112,25 @@ loop ( optiframeToCalc,
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
     
-    display accYearsToFix;
-    
 * Fix decision for years previously optimized in case of myopic or foresight 
-    converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+    converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
-    converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+    converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
 
-    storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
-    storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
-    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
 
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
-    
 * Optimize and log values
 *    miso.holdFixed = 1;
 
@@ -143,5 +145,6 @@ loop ( optiframeToCalc,
 
 );
 
-
-$ife %postcalc% $include %modeldir%/methods_postcalc.gms
+$onVerbatim
+$endif.method
+$offVerbatim
