@@ -34,6 +34,8 @@ miso.optfile = %optfile%;
 
 * ==== configure optionfiles ====
 
+$if not set epgap $set epgap "1e-3" 
+
 $iftheni.solver %solver%==cplex
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
@@ -42,7 +44,7 @@ $ife %debug%=0 put "lpmethod 4" /;
 put "predual -1" /;
 $ife %rerun%=0 put "rerun no" /;
 put "startalg 4" /;
-put "epgap 1e-3" /;
+put "epgap %epgap%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp %ACCURACY%" /;
