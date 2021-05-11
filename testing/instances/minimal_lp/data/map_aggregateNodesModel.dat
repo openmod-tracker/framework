@@ -1,5 +1,5 @@
-         
-DE . DE  
-FR . FR  
-CH . CH  
-IT . IT  
+            
+DE . DE_FR  
+FR . DE_FR  
+CH . CH_IT  
+IT . CH_IT  

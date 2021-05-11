@@ -1,5 +1,5 @@
                              perDistanceBuild  interest  amorTime  useAnnuity  perDistanceTotal
-Invest . HVDC . 2020 . land             0.544      0.06      40.0         1.0           0.00000
-Invest . HVDC . 2020 . sea              0.975      0.06      40.0         1.0           0.00000
-OMFix . HVDC . 2020 . land              0.000      0.00       0.0         0.0           0.00544
-OMFix . HVDC . 2020 . sea               0.000      0.00       0.0         0.0           0.00975
+Invest . HVDC . 2020 . land               0.2      0.06      40.0         1.0             0.000
+Invest . HVDC . 2020 . sea                0.4      0.06      40.0         1.0             0.000
+OMFix . HVDC . 2020 . land                0.0      0.00       0.0         0.0             0.004
+OMFix . HVDC . 2020 . sea                 0.0      0.00       0.0         0.0             0.005
