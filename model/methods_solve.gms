@@ -13,6 +13,7 @@ $if not set accuracy   $set accuracy          1e-6
 $if not set names      $set names             0
 $if not set rerun      $set rerun             0
 $if not set pathopt    $set pathopt           foresight
+$if not set epgap      $set epgap             "1e-3" 
 
 
 * ==== setup optimization ====
@@ -32,8 +33,6 @@ miso.optfile = %optfile%;
 
 
 * ==== configure optionfiles ====
-
-$if not set epgap $set epgap "1e-3" 
 
 $iftheni.solver %solver%==cplex
 file opt / "%gams.optdir%cplex.opt" /;

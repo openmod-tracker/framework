@@ -53,13 +53,18 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 
 * ==== functionality parameter for resilience ======
 $iftheni.functionality %method%==resilience
-parameter converter_functionalityParam(nodesModel,years,converter_techs,timeModel);
+parameter converter_outageProfile(nodesModel,years,converter_techs,timeModel);
 
-table converter_functionalityParamIn(nodesData,years,converter_techs,timeModel)
-$include %DATADIR%/converter_functionalityParam.dat
+table converter_outageProfileIn(nodesData,years,converter_techs,timeModel)
+$ondelim
+$if exist %gams.scrDir%/converter_outageProfile.csv $include %gams.scrDir%/converter_outageProfile.csv
+$if not exist %gams.scrDir%/converter_outageProfile.csv $if exist %gams.scrDir%/converter_functionalityParam.csv $include %gams.scrDir%/converter_functionalityParam.csv
+$if not exist %gams.scrDir%/converter_outageProfile.csv $if exist %gams.scrDir%/converter_functionalityParam.csv $log "Project is still using the old file name converter_functionalityParam.dat, please change it to converter_outageProfile.dat in the future."
+$offdelim
+$if not exist %gams.scrDir%/converter_outageProfile.csv $if not exist %gams.scrDir%/converter_functionalityParam.csv $log "No coefficients for converter outages included."
 ;
-parameter converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel);
-$batinclude %aggregateNodes% converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) converter_functionalityParamIn(nodesData,years,converter_techs,timeModel) smax
+parameter converter_outageProfile_dummy(nodesModel,years,converter_techs,timeModel);
+$batinclude %aggregateNodes% converter_outageProfile_dummy(nodesModel,years,converter_techs,timeModel) converter_outageProfileIn(nodesData,years,converter_techs,timeModel) smax
 $endif.functionality
 
 
@@ -519,7 +524,7 @@ Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vin
 	=e=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
 $iftheni.functionality %method%==resilience
-    * (1 - converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel))
+    * (1 - converter_outageProfile(nodesModelSel,yearsSel,converter_techs,timeModelSel))
 $endif.functionality
     ;
 
@@ -531,7 +536,7 @@ Eq_converter_unitsOnlineUC(timeModelSel,nodesModelSel,yearsSel,converter_techs,v
 	=l=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
 $iftheni.functionality %method%==resilience
-    * (1 - converter_functionalityParam(nodesModelSel,yearsSel,converter_techs,timeModelSel))
+    * (1 - converter_outageProfile(nodesModelSel,yearsSel,converter_techs,timeModelSel))
 $endif.functionality
     ;
 

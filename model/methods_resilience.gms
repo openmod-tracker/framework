@@ -144,8 +144,8 @@ loop ( optiframeToCalc,
     display accYearsToFix;
 
 * ===== Step 1: normal run for whole year ======
-converter_functionalityParam(nodesModel,years,converter_techs,timeModel) = 0.0;
-transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel) = 0.0;
+converter_outageProfile(nodesModel,years,converter_techs,timeModel) = 0.0;
+transport_outageProfile(linksModel,years,transport_techs,timeModel) = 0.0;
 
 * Fix decision for years previously optimized in case of myopic or foresight
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
@@ -176,15 +176,15 @@ transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel) = 
 * ===== Step 2: for resilience analysis post extreme event =====
 
 * setting functionality parameters 
-converter_functionalityParam(nodesModel,years,converter_techs,timeModel)
-   $(converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) > 0
-     AND converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel) <= 1)
-         = converter_functionalityParam_dummy(nodesModel,years,converter_techs,timeModel);
+converter_outageProfile(nodesModel,years,converter_techs,timeModel)
+   $(converter_outageProfile_dummy(nodesModel,years,converter_techs,timeModel) > 0
+     AND converter_outageProfile_dummy(nodesModel,years,converter_techs,timeModel) <= 1)
+         = converter_outageProfile_dummy(nodesModel,years,converter_techs,timeModel);
          
-transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel)
-    $(transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel) <= 1
-    AND transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel) > 0)
-        = transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel);
+transport_outageProfile(linksModel,years,transport_techs,timeModel)
+    $(transport_outageProfile_dummy(linksModel,years,transport_techs,timeModel) <= 1
+    AND transport_outageProfile_dummy(linksModel,years,transport_techs,timeModel) > 0)
+        = transport_outageProfile_dummy(linksModel,years,transport_techs,timeModel);
 
 * Fix decision for year selected and optimized
     converter_unitsBuild.fx(nodesModelToCalc,yearsSel,converter_techs_real,vintage)
