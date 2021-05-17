@@ -56,7 +56,7 @@ $include %modeldir%/methods_pips.gms
 * if method is solve run the model with commercial solvers
 $include %modeldir%/methods_solve.gms
 
-* if method is solve_resilience run the model once without and one with functionality time series
+* if method is resilience run the model once without and one with functionality time series
 $include %modeldir%/methods_resilience.gms
 
 * if postcalc is one write the results gdx

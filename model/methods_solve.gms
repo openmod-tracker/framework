@@ -13,6 +13,7 @@ $if not set accuracy   $set accuracy          1e-6
 $if not set names      $set names             0
 $if not set rerun      $set rerun             0
 $if not set pathopt    $set pathopt           foresight
+$if not set epgap      $set epgap             1e-3
 
 
 * ==== setup optimization ====
@@ -41,7 +42,7 @@ $ife %debug%=0 put "lpmethod 4" /;
 put "predual -1" /;
 $ife %rerun%=0 put "rerun no" /;
 put "startalg 4" /;
-put "epgap 1e-3" /;
+put "epgap %epgap%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp %ACCURACY%" /;

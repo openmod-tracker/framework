@@ -60,10 +60,16 @@ $if not exist %gams.scrDir%/transport_linesParam.csv $log "No bounds for transpo
 
 
 * ======== functionality data for resilience ========
-$iftheni.functionality %method%==solve_resilience
-table transport_linesFunctionalityParamIn(linksData,years,transport_techs,timeModel)
-$include %DATADIR%/transport_linesFunctionalityParam.dat
+$iftheni.functionality %method%==resilience
+table transport_outageProfileIn(linksData,years,transport_techs,timeModel)
+$ondelim
+$if exist %gams.scrDir%/transport_outageProfile.csv $include %gams.scrDir%/transport_outageProfile.csv
+$if not exist %gams.scrDir%/transport_outageProfile.csv $if exist %gams.scrDir%/transport_linesFunctionalityParam.csv $include %gams.scrDir%/transport_linesFunctionalityParam.csv
+$if not exist %gams.scrDir%/transport_outageProfile.csv $if exist %gams.scrDir%/transport_linesFunctionalityParam.csv $log "Project is still using the old file name transport_linesFunctionalityParam.dat, please change it to transport_outageProfile.dat in the future."
+$offdelim
+$if not exist %gams.scrDir%/transport_outageProfile.csv $if not exist %gams.scrDir%/transport_linesFunctionalityParam.csv $log "No coefficients for transport line outages included."
 ;
+
 $endif.functionality
 
 
@@ -298,20 +304,13 @@ transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesPa
 
 
 * ==== functionality parameter for resilience =====
-$iftheni.functionality %method%==solve_resilience
-parameter transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel);
-transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel) = 1.0;
+$iftheni.functionality %method%==resilience
+parameter transport_outageProfile(linksModel,years,transport_techs,timeModel);
 
-parameter transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel);
-transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel)
-    = smin(linksData$links_aggregate(linksModel,linksData), transport_linesFunctionalityParamIn(linksData,years,transport_techs,timeModel));
-    
-transport_linesFunctionalityParam(linksModel,years,transport_techs,timeModel)
-    $(transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel) < 1
-    AND transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel) > 0)
-        = transport_linesFunctionalityParam_dummy(linksModel,years,transport_techs,timeModel);
+parameter transport_outageProfile_dummy(linksModel,years,transport_techs,timeModel);
+transport_outageProfile_dummy(linksModel,years,transport_techs,timeModel)
+    = smax(linksData$links_aggregate(linksModel,linksData), transport_outageProfileIn(linksData,years,transport_techs,timeModel));
 $endif.functionality
-
 
 parameter transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam);
 transport_distanceParam(linksModelToCalc,distanceType,pc_transport_distanceParam)
@@ -589,8 +588,8 @@ Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transpor
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-$iftheni.functionality %method%==solve_resilience
-    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel)
+$iftheni.functionality %method%==resilience
+    * (1 - transport_outageProfile(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
 $endif.functionality
 ;
 
@@ -601,8 +600,8 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-$iftheni.functionality %method%==solve_resilience
-    * transport_linesFunctionalityParam(linksModelToCalc,yearsSel,transport_techs,timeModelSel)
+$iftheni.functionality %method%==resilience
+    * (1 - transport_outageProfile(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
 $endif.functionality
 ;
 
