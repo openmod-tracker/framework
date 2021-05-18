@@ -10,7 +10,11 @@ $if not set optfile    $set optfile           1
 $if not set crossover  $set crossover         0
 $if not set threads    $set threads           4
 $if not set accuracy   $set accuracy          1e-6
+$if not set names      $set names             0
+$if not set rerun      $set rerun             0
 $if not set pathopt    $set pathopt           foresight
+$if not set epgap      $set epgap             1e-3
+
 
 * ==== setup optimization ====
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
@@ -24,19 +28,21 @@ $setenv GDXCOMPRESS 1
 option LP = %solver%;
 option MIP = %solver%;
 option reslim = 259200;
-option optcr = 1e-2;
+option optcr = %epgap%;
 miso.optfile = %optfile%;
 
 
 * ==== configure optionfiles ====
 
 $iftheni.solver %solver%==cplex
-file opt / cplex.opt /;
+file opt / "%gams.optdir%cplex.opt" /;
 put opt;
-*$ife %debug%=0 put "names no" /;
+$ife %debug%=0 $ife %names%=0 put "names no" /;
+$ife %debug%=0 put "lpmethod 4" /;
 put "predual -1" /;
-put "lpmethod 4" /;
-put "rerun no" /;
+$ife %rerun%=0 put "rerun no" /;
+put "startalg 4" /;
+put "epgap %epgap%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp %ACCURACY%" /;
@@ -44,18 +50,21 @@ $if set cpumask put "cpumask %cpumask%" /;
 putclose;
 
 $elseifi.solver %solver%==gurobi
-file opt / gurobi.opt /;
+file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
-$ife %debug%=0 put "names no" /;
+$ife %debug%=0 $ife %names%=0 put "names no" /;
+$ife %rerun%=1 put "rerun 1" /;
 put "method 2" /;
+put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
 put "barconvtol %ACCURACY%" /;
 putclose;
 
 $elseifi.solver %solver%==xpress
-file opt / xpress.opt /;
+file opt / "%gams.optdir%xpress.opt" /;
 put opt;
+$ife %rerun%=1 put "rerun 1" /;
 put "algorithm barrier" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
@@ -63,10 +72,11 @@ put "optimalityTol %ACCURACY%" /;
 putclose;
 
 $elseifi.solver %solver%==convert
-file opt / convert.opt /;
+file opt / "%gams.optdir%convert.opt" /;
 put opt;
-put "CplexLP miso.lp" /;
-put "CplexMPS miso.mps" /;
+put "CplexLP %gams.optdir%miso.lp" /;
+put "CplexMPS %gams.optdir%miso.mps" /;
+put "Dict %gams.optdir%dict.txt" /;
 putclose;
 
 $else.solver
