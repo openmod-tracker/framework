@@ -27,9 +27,8 @@ $setenv GDXCOMPRESS 1
 
 option LP = %solver%;
 option MIP = %solver%;
-option QCP = %solver%;
-option MIQCP = %solver%;
 option reslim = 259200;
+option optcr = 1e-2;
 miso.optfile = %optfile%;
 
 
@@ -146,9 +145,9 @@ loop ( optiframeToCalc,
 *    miso.holdFixed = 1;
 
     if (opti_sense < 0,
-    solve miso minimizing accounting_objective using lp;
+    solve miso minimizing accounting_objective using mip;
     else
-    solve miso maximizing accounting_objective using lp;
+    solve miso maximizing accounting_objective using mip;
     );
 
     put_utility 'log' / 'Model status ' miso.modelstat:0:0;
@@ -178,18 +177,31 @@ model miso_mga
     /;
 
 miso_mga.optfile = %optfile%;
+$if not set resultfile $set resultfile        miso
+$set global resultfile        %resultfile%_base
 
+* Write out base solution gdx files
+$if not set resultfile $set resultfile        miso
+$include %modeldir%/methods_postcalc.gms
+
+$set global resultfile        %resultfile%_mga
 loop(mga_alt$(ord(mga_alt) > 1),
-    solve miso_mga minimizing mga_objective using lp;
+    solve miso_mga minimizing mga_objective using mip;
 
     mga_indicatorPoints(mga_alt,accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"))
     = accounting_indicator.l(accNodesModel,accYears,indicator);
     
     mga_actAlt(mga_alt) = yes;
+
+* Write out multiple alternative gdx files 
+$include %modeldir%/methods_postcalc.gms
 );
 
-display mga_indicatorPoints;
+* Deactivate regular after the MGA loop
+$setglobal postcalc 0
+
+
 
 $onVerbatim
 $endif.method
