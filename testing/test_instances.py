@@ -10,7 +10,12 @@ def pytest_generate_tests(metafunc):
              for root, dirs, files in os.walk(test_path)
              for cur_dir in dirs
              if not (cur_dir.startswith('_') or cur_dir == 'data') and os.path.isdir(os.path.join(root, cur_dir, 'data'))]
-        metafunc.parametrize('testcase_path', tc_list)
+        criterion = metafunc.config.getoption("--specific")
+        tc_list_selected = []
+        for tc in tc_list:
+            if tc.find(criterion) > -1:
+                tc_list_selected.append(tc)
+        metafunc.parametrize('testcase_path', tc_list_selected)
 
 class ModelRun:
     def __init__(self, data_path: str):
