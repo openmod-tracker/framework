@@ -1,8 +1,7 @@
 
 * ==== declaration of variables ====
 
-* integer variables
-positive variables
+integer variables
   storage_unitsTotal_MIP(nodesModel,years,storage_techs,vintage
     ) "Total integer number of active storage units in the system"
 

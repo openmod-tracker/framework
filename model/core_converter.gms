@@ -1,8 +1,7 @@
 
 * ==== declaration of variables ====
 
-* integer variables
-positive variables
+integer variables
   converter_unitsTotal_MIP(nodesModel,years,converter_techs,vintage
     ) "Total integer number of active converter units in the system"
 
