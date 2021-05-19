@@ -1,4 +1,3 @@
-
 $onVerbatim
 $if not set opfmethod        $setglobal opfmethod         kirchhoff 
 $if not set aggregatelinks   $setglobal aggregatelinks    1
@@ -372,8 +371,6 @@ transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
                                             years.val + transport_techParam(transport_techs,vintage,"lifeTime"))
         ) = yes;
 
-
-display transport_availTech, transport_usedTech;
 
 * TODO: calculate nodes which were flipped for unidirectional lines - unidirectional lines also have to be aggregated seperately
 
