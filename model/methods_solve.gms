@@ -28,7 +28,7 @@ $setenv GDXCOMPRESS 1
 option LP = %solver%;
 option MIP = %solver%;
 option reslim = 259200;
-option optcr = 1e-2;
+option optcr = %epgap%;
 miso.optfile = %optfile%;
 
 
@@ -55,7 +55,7 @@ put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
 put "method 2" /;
-put "mipgap 1e-3" /;
+put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
 put "barconvtol %ACCURACY%" /;
@@ -64,6 +64,7 @@ putclose;
 $elseifi.solver %solver%==xpress
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
+$ife %rerun%=1 put "rerun 1" /;
 put "algorithm barrier" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
@@ -75,6 +76,7 @@ file opt / "%gams.optdir%convert.opt" /;
 put opt;
 put "CplexLP %gams.optdir%miso.lp" /;
 put "CplexMPS %gams.optdir%miso.mps" /;
+put "Dict %gams.optdir%dict.txt" /;
 putclose;
 
 $else.solver
