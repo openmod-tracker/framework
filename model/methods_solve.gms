@@ -13,6 +13,7 @@ $if not set accuracy   $set accuracy          1e-6
 $if not set names      $set names             0
 $if not set rerun      $set rerun             0
 $if not set pathopt    $set pathopt           foresight
+$if not set epgap      $set epgap             1e-3
 
 
 * ==== setup optimization ====
@@ -27,7 +28,7 @@ $setenv GDXCOMPRESS 1
 option LP = %solver%;
 option MIP = %solver%;
 option reslim = 259200;
-option optcr = 1e-2;
+option optcr = %epgap%;
 miso.optfile = %optfile%;
 
 
@@ -41,7 +42,7 @@ $ife %debug%=0 put "lpmethod 4" /;
 put "predual -1" /;
 $ife %rerun%=0 put "rerun no" /;
 put "startalg 4" /;
-put "epgap 1e-3" /;
+put "epgap %epgap%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp %ACCURACY%" /;
@@ -54,7 +55,7 @@ put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
 put "method 2" /;
-put "mipgap 1e-3" /;
+put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
 put "barconvtol %ACCURACY%" /;
@@ -63,6 +64,7 @@ putclose;
 $elseifi.solver %solver%==xpress
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
+$ife %rerun%=1 put "rerun 1" /;
 put "algorithm barrier" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
@@ -74,6 +76,7 @@ file opt / "%gams.optdir%convert.opt" /;
 put opt;
 put "CplexLP %gams.optdir%miso.lp" /;
 put "CplexMPS %gams.optdir%miso.mps" /;
+put "Dict %gams.optdir%dict.txt" /;
 putclose;
 
 $else.solver

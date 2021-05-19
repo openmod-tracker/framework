@@ -7,8 +7,11 @@
 *.~gm
 *.gpr
 *.lxi
-
+gdiffout.txt
+!valid.gdx
+__pycache__
 # Ignore all folders except model and testing
 /*
 !/model
 !/testing
+!/cla
