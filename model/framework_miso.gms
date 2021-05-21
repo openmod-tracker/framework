@@ -38,6 +38,8 @@ $iftheni.method %method%==solve
 $log "Solving the MISO model"
 $elseifi.method %method%==resilience
 $log "Solving the MISO model for resilience analysis"
+$elseifi.method %method%==iternodes
+$log "Solving the MISO model by iteration of individual nodes"
 $elseifi.method %method%==pips
 $log "Building annotated gdx file for PIPS-IPM++"
 $else.method
@@ -58,6 +60,9 @@ $include %modeldir%/methods_solve.gms
 
 * if method is resilience run the model once without and one with functionality time series
 $include %modeldir%/methods_resilience.gms
+
+* if method is iternodes run the model by iterating through all nodesToCalc
+$include %modeldir%/methods_iternodes.gms
 
 * if postcalc is one write the results gdx
 $include %modeldir%/methods_postcalc.gms
