@@ -1,6 +1,7 @@
 import os
 import json
 import pytest
+import re
 from subprocess import run, PIPE
 
 def pytest_generate_tests(metafunc):
@@ -97,14 +98,16 @@ class ModelRun:
                 error_in_symbol = ("Symbol not found in file 2" in line)
                 error_in_data = ("Data are different" in line)
                 for symbol in self.check_symbols:
-                    cur_sym_relevant = (symbol in line)
+                    matcher = re.compile('^{} '.format(symbol))
+                    re_result = matcher.match(line)
+                    cur_sym_relevant = re_result is not None
                     relevant_symbol = cur_sym_relevant or relevant_symbol
                     if cur_sym_relevant:
                         error_cause = symbol
                 if relevant_symbol and error_in_symbol:
-                    error_list.append('\n' + error_cause + ' is missing')
+                    error_list.append('\n' + error_cause + ' is missing: ' + line)
                 if relevant_symbol and error_in_data:
-                    error_list.append('\n' + error_cause + ' contains wrong data')
+                    error_list.append('\n' + error_cause + ' contains wrong data: ' + line)
             
             error_report = ''
             for err in error_list:
