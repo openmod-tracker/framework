@@ -21,15 +21,13 @@ class ModelRun:
     def __init__(self, data_path: str):
         self.data_path = data_path
         self.miso_parameters = {"datadir" : data_path + '/data/', "resultdir": data_path, "resultfile": "check"}
+        self.gdxdiff_parameters = {}
         self.check_symbols = []
         self.config_file = None
         self.trusted_result_file = None
         self.run_error = ''
         self.symbol_error = ''
         self.data_error = ''
-        with open('./testing/testing_global.json') as json_file:
-            global_config = json.load(json_file)
-            self.check_symbols += global_config['check_symbols'].split(',')
     def exec(self):
         self.check_files()
         self.read_cfg()
@@ -48,14 +46,22 @@ class ModelRun:
         if dat_ctr < 5:
             raise RuntimeError("Suspiciously few .dat files!")
     def read_cfg(self):
+        cfg_files = ['./testing/testing_global.json']
         if self.config_file is not None:
-            with open(self.data_path + '/' + self.config_file) as json_file:
+            cfg_files.append(self.data_path + '/' + self.config_file)
+        for cfg_file in cfg_files:
+            with open(cfg_file) as json_file:
                 config = json.load(json_file)
                 # read runtime parameters
                 global_keys = list(config.keys());
                 if 'miso_parameters' in global_keys:
                     for key, val in config['miso_parameters'].items():
-                        self.miso_parameters[key] = val
+                        if key[0] != '_':
+                            self.miso_parameters[key] = val
+                if 'gdxdiff_parameters' in global_keys:
+                    for key, val in config['gdxdiff_parameters'].items():
+                        if key[0] != '_':
+                            self.gdxdiff_parameters[key] = val
                 if 'error_messages' in global_keys:
                     error_keys = list(config['error_messages'].keys())
                     if 'run' in error_keys:
@@ -74,7 +80,10 @@ class ModelRun:
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
     def compare_results(self):
         if self.trusted_result_file is not None:
-            run_gdxdiff = run(['gdxdiff', 'valid.gdx', 'check.gdx'], cwd=self.data_path, stdout=PIPE, universal_newlines=True)
+            gdxdiff_call = ['gdxdiff', 'valid.gdx', 'check.gdx']
+            for key, val in self.gdxdiff_parameters.items():
+                gdxdiff_call.append('{}={}'.format(key, val))
+            run_gdxdiff = run(gdxdiff_call, cwd=self.data_path, stdout=PIPE, universal_newlines=True)
             text_file = open('{}/gdiffout.txt'.format(self.data_path), "w")
             n = text_file.write(run_gdxdiff.stdout)
             text_file.close()
