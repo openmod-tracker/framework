@@ -15,7 +15,7 @@ $if not set accuracy   $set accuracy          1e-6
 $if not set names      $set names             0
 $if not set rerun      $set rerun             0
 $if not set pathopt    $set pathopt           foresight
-
+$if not set epgap      $set epgap             1e-3
 
 * ==== setup optimization ====
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
@@ -29,7 +29,7 @@ $setenv GDXCOMPRESS 1
 option LP = %solver%;
 option MIP = %solver%;
 option reslim = 259200;
-option optcr = 1e-2;
+option optcr = %epgap%;
 miso.optfile = %optfile%;
 
 
@@ -41,6 +41,7 @@ put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %rerun%=0 put "rerun no" /;
 put "threads %threads%" /;
+put "epgap %epgap%" /;
 put "lpmethod 4" /;
 put "barepcomp %ACCURACY%" /;
 $if set cpumask put "cpumask %cpumask%" /;
