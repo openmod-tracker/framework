@@ -59,7 +59,6 @@ $if not exist %gams.scrDir%/transport_linesParam.csv $log "No bounds for transpo
 ;
 
 
-* ======== functionality data for resilience ========
 $iftheni.functionality %method%==resilience
 table transport_outageProfileIn(linksData,years,transport_techs,timeModel)
 $ondelim
@@ -429,11 +428,14 @@ embeddedCode Python:
             network_d = nx.from_pandas_edgelist(df_seg, source="start", target="end", create_using=nx.DiGraph)
             cycles = list(nx.minimum_cycle_basis(network)) # We want the least amount of edges
 
-            for i, c in enumerate(cycles):
-                c_o = nx.find_cycle(network_d.subgraph(c), orientation="ignore")
-                for j in c_o:
-                    e = str(df_seg[np.logical_and.reduce([df_seg["start"].isin(j[0:2]), df_seg["end"].isin(j[0:2])])].index.values[0][2])
-                    C_mat.append((("c{}".format(i+1), e, year, seg), +1 if j[2] == 'forward' else -1))
+            for i, c in enumerate(cycles): 
+                c_o = sorted(nx.find_cycle(network_d.subgraph(c), orientation="ignore")) 
+                for j in c_o: 
+                    e = str(df_seg[np.logical_and.reduce([df_seg["start"].isin(j[0:2]), df_seg["end"].isin(j[0:2])])].index.values[0][2]) 
+                    if c_o[0][2] == 'forward':
+                        C_mat.append((("c{}".format(i+1), e, year, seg), +1 if j[2] == 'forward' else -1))
+                    else:
+                        C_mat.append((("c{}".format(i+1), e, year, seg), +1 if j[2] != 'forward' else -1))
 
     gams.set("transport_Cmat", C_mat)
 endEmbeddedCode transport_Cmat
@@ -554,7 +556,7 @@ Eq_transport_linesLowerLimit(linksModelToCalc,yearsSel,transport_techs)
 
 Eq_transport_linesUpperLimit(linksModelToCalc,yearsSel,transport_techs)
     $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') >= 0 
-        and transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') < +INF
+        and transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') < +inf
         and transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit')
             <> transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit'))
     ..
