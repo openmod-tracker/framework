@@ -25,8 +25,7 @@ else
 
 $setenv GDXCOMPRESS 1
 
-option LP = %solver%;
-option MIP = %solver%;
+option mip = %solver%;
 option reslim = 259200;
 option optcr = %epgap%;
 miso.optfile = %optfile%;
@@ -77,6 +76,12 @@ put opt;
 put "CplexLP %gams.optdir%miso.lp" /;
 put "CplexMPS %gams.optdir%miso.mps" /;
 put "Dict %gams.optdir%dict.txt" /;
+putclose;
+
+$elseifi.solver %solver%==scip
+file opt / "%gams.optdir%scip.opt" /;
+put opt;
+put 'gams/interactive = "write prob miso.cip quit"' /;
 putclose;
 
 $else.solver
