@@ -103,8 +103,27 @@ option timeModelLinked<timeModelLinked_helper;
 
 * ==== annotation ====
 
+converter_unitsOnline.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+converter_unitsOnline_MIP.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
 converter_activity.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
         $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+converter_unitsUsingActivity_MIP.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+
+Eq_converter_unitsOnline.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_unitsOnlineMIP.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_unitsOnlineUC.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_converter_activityUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
@@ -115,11 +134,42 @@ Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCa
 Eq_converter_activityFixedLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_noOnlineIdle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_minUptime.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_minDowntime.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_activityUpperLimitPartLoad.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_activityLowerLimitPartLoad.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+    
+Eq_converter_activityStartups.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_activityShutdowns.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_activityStartups.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and timeModelLinked(timeModelToCalc))
+    = annot_blockLast;
+Eq_converter_activityShutdowns.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and timeModelLinked(timeModelToCalc)) 
+    = annot_blockLast;
 
 
 sourcesink_flow.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)    
         $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+    
 Eq_sourcesink_useFixedSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockLast;
@@ -134,6 +184,7 @@ Eq_sourcesink_useUpperSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,co
 storage_level.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+    
 Eq_storage_levelLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc); 
