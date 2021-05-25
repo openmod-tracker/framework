@@ -1,13 +1,10 @@
 
 $onVerbatim
 $iftheni.method %method%==pips
-$offVerbatim
 
 File checkfile / '%gams.scrDir%checkanno.gms' /; put checkfile;
-
-$onVerbatim
+$offVerbatim
 $onputV
-
 * == start of script ==
 
 $if not set jacFileName $abort --jacFileName missing
@@ -243,7 +240,6 @@ $endif.skipStats
 * == end of script ==
 $offput
 putclose;
-$offVerbatim
 
 $onVerbatim
 $endif.method
