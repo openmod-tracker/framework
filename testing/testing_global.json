@@ -1,3 +1,11 @@
 {
-    "check_symbols": "converter_caps,commodity_balance,commodity_balance_annual,indicator_accounting,indicator_accounting_detailed,transport_line_caps,transport_line_flows,transport_line_flows_annual,storage_caps,storage_flows,storage_level_out,storage_flows_annual,marginals_sourcesink_profile,marginals_sourcesink_sum,marginals_indicator_bounds"
+    "check_symbols": "converter_caps,commodity_balance,commodity_balance_annual,indicator_accounting,indicator_accounting_detailed,transport_line_caps,transport_line_flows,transport_line_flows_annual,storage_caps,storage_flows,storage_level_out,storage_flows_annual,marginals_sourcesink_profile,marginals_sourcesink_sum,marginals_indicator_bounds",
+    "gdxdiff_parameters":
+    {
+        "Eps":"1e-8"
+    },
+    "miso_parameters":
+    {
+        "_method":"Comment example. The parameter 'method' will not be used because it is prefixed with a '_'"
+    }
 }
