@@ -2,9 +2,9 @@
 $onVerbatim
 $ifthene.postcalc %postcalc% 
 
-$if not set resultdir      $set resultdir             results
-$if not set resultfile     $set resultfile            miso
-$if not set store_conv_dtl $set store_conv_dtl        0
+$if not set resultdir        $set resultdir               results
+$if not set resultfile       $set resultfile              miso
+$if not set gdx_mipconverter $set gdx_mipconverter        0
 
 $if not dexist %resultdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %resultdir%"
 $if not dexist %resultdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %resultdir%"
@@ -579,11 +579,11 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
 
 execute_unload "%resultdir%/%resultfile%.gdx"
     converter_caps,
-$iftheni.store_conv_dtl %store_conv_dtl%==1
+$iftheni.gdx_mipconverter %gdx_mipconverter%==1
     converter_unitsOnline,
     converter_unitsUsingActivity_MIP,
     converter_activity,
-$endif.store_conv_dtl
+$endif.gdx_mipconverter
     commodity_balance,
     commodity_balance_annual,
     indicator_accounting,

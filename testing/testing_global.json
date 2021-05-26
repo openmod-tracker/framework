@@ -6,6 +6,6 @@
     },
     "miso_parameters":
     {
-        "_method":"iternodes"
+        "_method":"Comment example. The parameter 'method' will not be used because it is prefixed with a '_'"
     }
 }
