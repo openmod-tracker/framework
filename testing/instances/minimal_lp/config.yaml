@@ -1,0 +1,3 @@
+miso_parameters:
+  crossover: 1
+  accuracy: 1e-12
