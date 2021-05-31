@@ -117,7 +117,7 @@ table converter_coefficient(converter_techs,vintage,activity,commodity,pc_conver
 $ondelim
 $if exist %gams.scrDir%/converter_coefficient.csv $include %gams.scrDir%/converter_coefficient.csv
 $if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/converter_activityParam.csv $include %gams.scrDir%/converter_activityParam.csv
-$if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/converter_activityParam.csv $log "Project is still using the old file name converter_activityParam.dat, please change it to converter_activityParam.dat in the future"
+$if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/converter_activityParam.csv $log "Project is still using the old file name converter_activityParam.dat, please change it to converter_coefficient.dat in the future"
 $offdelim
 $if not exist %gams.scrDir%/converter_coefficient.csv $if not exist %gams.scrDir%/converter_activityParam.csv $log "No coefficients for converter activities included"
 ;
