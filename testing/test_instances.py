@@ -1,5 +1,5 @@
 import os
-import json
+import yaml
 import pytest
 import re
 from subprocess import run, PIPE
@@ -37,8 +37,8 @@ class ModelRun:
     def check_files(self):
         dat_ctr = 0
         for file in os.listdir(self.data_path):
-            if file == 'config.json':
-                self.config_file = 'config.json'
+            if file == 'config.yaml':
+                self.config_file = 'config.yaml'
             if file == 'valid.gdx':
                 self.trusted_result_file = 'valid.gdx'
             for dat_file in os.listdir(self.data_path + '/data'):
@@ -47,32 +47,33 @@ class ModelRun:
         if dat_ctr < 5:
             raise RuntimeError("Suspiciously few .dat files!")
     def read_cfg(self):
-        cfg_files = ['./testing/testing_global.json']
+        cfg_files = ['./testing/testing_global.yaml']
         if self.config_file is not None:
             cfg_files.append(self.data_path + '/' + self.config_file)
         for cfg_file in cfg_files:
-            with open(cfg_file) as json_file:
-                config = json.load(json_file)
+            with open(cfg_file) as cur_file:
+                config = yaml.safe_load(cur_file)
                 # read runtime parameters
                 global_keys = list(config.keys());
                 if 'miso_parameters' in global_keys:
-                    for key, val in config['miso_parameters'].items():
-                        if key[0] != '_':
+                    if config['miso_parameters'] is not None:
+                        for key, val in config['miso_parameters'].items():
                             self.miso_parameters[key] = val
                 if 'gdxdiff_parameters' in global_keys:
-                    for key, val in config['gdxdiff_parameters'].items():
-                        if key[0] != '_':
+                    if config['gdxdiff_parameters'] is not None:
+                        for key, val in config['gdxdiff_parameters'].items():
                             self.gdxdiff_parameters[key] = val
                 if 'error_messages' in global_keys:
-                    error_keys = list(config['error_messages'].keys())
-                    if 'run' in error_keys:
-                        self.run_error = config['error_messages']['run']
-                    if 'symbol' in error_keys:
-                        self.run_error = config['error_messages']['symbol']
-                    if 'data' in error_keys:
-                        self.run_error = config['error_messages']['data']
+                    if config['error_messages'] is not None:
+                        error_keys = list(config['error_messages'].keys())
+                        if 'run' in error_keys:
+                            self.run_error = config['error_messages']['run']
+                        if 'symbol' in error_keys:
+                            self.run_error = config['error_messages']['symbol']
+                        if 'data' in error_keys:
+                            self.run_error = config['error_messages']['data']
                 if 'check_symbols' in global_keys:
-                    self.check_symbols += config['check_symbols'].split(',')
+                    self.check_symbols += config['check_symbols']
     def run_model(self):
         miso_call = ['gams', 'run_miso.gms']
         for key, val in self.miso_parameters.items():
