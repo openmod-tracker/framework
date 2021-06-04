@@ -204,13 +204,13 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),"lower")
     = converter_techParam(converter_techs,vintage,"activityLowerLimit");
 
-set map1(nodesModelToCalc,yearsToCalc,converter_techs);
-map1(nodesModelToCalc,yearsToCalc,converter_techs) = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) > 0
+set finitUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs);
+finitUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs) = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) > 0
                                                  and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) < inf;
 
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
     $( converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,pc_converter_activityProfile)
-        and map1(nodesModelToCalc,yearsToCalc,converter_techs)) 
+        and finitUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs)) 
     = round(
     sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_activityProfileIn(timeModelToCalc,nodesData,converter_techs,vintage,pc_converter_activityProfile)
@@ -247,13 +247,9 @@ parameter converter_coefficientProfile(timeModel,nodesModel,years,converter_tech
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
     = converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient");
 
-set map2(nodesModelToCalc,yearsToCalc,converter_techs);
-map2(nodesModelToCalc,yearsToCalc,converter_techs) = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) > 0
-                                                 and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) < inf ;
-
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
     $( converter_coefficient_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity)
-        and map2(nodesModelToCalc,yearsToCalc,converter_techs) )
+        and finitUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs) )
     = round(
     sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_coefficientProfileIn(timeModelToCalc,nodesData,yearsToCalc,converter_techs,vintage,activity,commodity)
