@@ -48,7 +48,7 @@ $onEmbeddedCode  Python:
         return df_out
         
     scr_dir = Path(r'%gams.scrDir% '.strip()).as_posix()
-    base_path = Path(r'%gams.workdir% '.strip()).as_posix()
+    base_path = Path(r'%projectdir% '.strip()).as_posix()
     scen_dir = Path(r'%datadir% '.strip()).as_posix()
                 
     scen_list = [ "/".join(Path(scen_dir).parts[:i+1]) for i, p in enumerate(Path(scen_dir).parts) ]

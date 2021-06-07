@@ -577,7 +577,7 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
 
-execute_unload "%resultdir%/%resultfile%.gdx"
+execute_unload "%projectdir%/%resultdir%/%resultfile%.gdx"
     converter_caps,
 $iftheni.gdx_mipconverter %gdx_mipconverter%==1
     converter_unitsOnline,
