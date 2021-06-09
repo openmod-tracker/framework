@@ -2,8 +2,9 @@
 $onVerbatim
 $ifthene.postcalc %postcalc% 
 
-$if not set resultdir  $set resultdir         results
-$if not set resultfile $set resultfile        miso
+$if not set resultdir        $set resultdir               results
+$if not set resultfile       $set resultfile              miso
+$if not set gdx_mipconverter $set gdx_mipconverter        0
 
 $if not dexist %resultdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %resultdir%"
 $if not dexist %resultdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %resultdir%"
@@ -632,8 +633,13 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
 
-execute_unload "%resultdir%/%resultfile%.gdx"
+execute_unload "%projectdir%/%resultdir%/%resultfile%.gdx"
     converter_caps,
+$iftheni.gdx_mipconverter %gdx_mipconverter%==1
+    converter_unitsOnline,
+    converter_unitsUsingActivity_MIP,
+    converter_activity,
+$endif.gdx_mipconverter
     commodity_balance,
     commodity_balance_annual,
     indicator_accounting,
@@ -655,12 +661,8 @@ execute_unload "%resultdir%/%resultfile%.gdx"
     r2a_converter_efficiencies,
     r2a_converter_avail_factor,
     r2a_converter_avail_profile,
-    r2a_spec_cost_indicator,
-    converter_unitsOnline,
-    converter_unitsUsingActivity_MIP,
-    converter_activity,
-    converter_techParam,
-    converter_activityRequirements;
+    r2a_spec_cost_indicator
+    ;
 
 $onVerbatim
 $endif.postcalc
