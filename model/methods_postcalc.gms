@@ -79,7 +79,7 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
 *converter
     sum((vintage,activity,converter_techs(techs))
             $( converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") <> 0
-                AND converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) ),
+                and converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) ),
         converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
         * converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") )
 
@@ -536,13 +536,16 @@ marginals_indicator_bounds(accNodesModel,accYears,indicator)
 
 
 * ==== R2A postcalc information ====
-parameter r2a_annuity_cost_converter(indicator,nodesModel,years,techs,commodity);
-r2a_annuity_cost_converter(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),commodity)
-    $sum((vintage,activity)$(
-                    accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
+set r2a_has_converter_cost(indicator,nodesModel,years,techs,commodity);
+r2a_has_converter_cost(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),commodity)
+    = sum((vintage,activity)$(accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
                     or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
                     or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
-                    or accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")), 1)
+                    or accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")), 1);
+
+parameter r2a_annuity_cost_converter(indicator,nodesModel,years,techs,commodity);
+r2a_annuity_cost_converter(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),commodity)
+    $r2a_has_converter_cost(indicator,nodesModelToCalc,yearsToCalc,techs,commodity)
     =
     sum ((vintage)
                 $(converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
@@ -570,13 +573,10 @@ r2a_annuity_cost_converter(indicator,nodesModelToCalc,yearsToCalc,converter_tech
         / converter_ratedOutput(converter_techs,vintage,commodity))
     ;
 
+
 parameter r2a_spec_cost_converter(indicator,nodesModel,years,techs,commodity);
 r2a_spec_cost_converter(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),commodity)
-    $sum((vintage,activity)$(
-                    accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
-                    or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
-                    or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
-                    or accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")), 1)
+    $r2a_has_converter_cost(indicator,nodesModelToCalc,yearsToCalc,techs,commodity)
     =
     sum ((vintage)
                 $(converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
