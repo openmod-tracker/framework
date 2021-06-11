@@ -210,9 +210,13 @@ Eq_transport_flowAgainstUpperLimit.stage(timeModelToCalc,linksModelToCalc,yearsT
 $onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $offVerbatim
-Eq_transport_dcopf_cycleFlows.stage(timeModelToCalc,yearsToCalc,cycles,gridSegments)
-   $sum((linksModelToCalc,transport_techs), gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments))
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
+
+set grid_segments_sub(gridSegments);
+grid_segments_sub(gridSegments) = sum((linksModelToCalc,transport_techs), gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)); 
+
+Eq_transport_dcopf_cycleFlows.stage(timeModelToCalc,yearsToCalc,cycles,gridSegments) 
+   $grid_segments_sub(gridSegments)
+    = annot_blockStage(timeModelToCalc,yearsToCalc); 
     
 $onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
