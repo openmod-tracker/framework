@@ -63,6 +63,9 @@ set pc_accounting_transportLines
     perLineBuild        "Indicator coefficient per new line"
     perLineDecom        "Indicator coefficient per decommissioned line"
     perLineTotal        "Indicator coefficient per existing line"
+    perFlow             "Indicator coefficient per flow on a line independent of direction"
+    perFlowAlong        "Indicator coefficient per flow along the direction of the line"
+    perFlowAgainst      "Indicator coefficient per flow against the direction of the line"
     useAnnuity          "Specify if the cost should be calculated as annuities instead of absolute cost"
     amorTime            "(Only required for annuity) The time used for the calculation of the annuity factors"
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
@@ -464,7 +467,18 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                 
                 + transport_linesTotal(linksModel,yearsSel,transport_techs,vintage)
                 * transport_distanceParam(linksModel,distanceType,"distance")
-                * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) )
+                * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) 
+            
+            + 0.5
+            * sum (timeModelSel, 
+                transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                    + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAlong"))
+                
+                + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                    + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst"))) 
+        )
     )
 
 
@@ -523,7 +537,7 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
         
         + transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
         * accounting_transportLines(indicator,transport_techs,vintage,"perLineTotal") 
-                   
+        
         + sum (distanceType,
             transport_linesDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
             * transport_distanceParam(linksModelToCalc,distanceType,"distance")
@@ -531,8 +545,17 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
             
             + transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
             * transport_distanceParam(linksModelToCalc,distanceType,"distance")
-            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) )
-    ;
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) 
+        
+        + sum (timeModelSel, 
+            transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAlong"))
+            
+            + transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst"))) 
+    );
 
 
 Eq_accounting_objective
