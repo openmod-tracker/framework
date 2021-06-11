@@ -50,7 +50,8 @@ converter_caps(nodesModelToCalc,years,converter_techs,commodity,"decom")
         * converter_ratedOutput(converter_techs,vintage,commodity));
 
 converter_caps(nodesModelToCalc,years,converter_techs,commodity,"total")
-    $sum(vintage$converter_unitsTotal.l(nodesModelToCalc,years,converter_techs,vintage), 1)
+    $sum(vintage$(converter_unitsTotal.l(nodesModelToCalc,years,converter_techs,vintage)
+            and converter_ratedOutput(converter_techs,vintage,commodity) > 0), 1)
     = sum(vintage
             $(converter_ratedOutput(converter_techs,vintage,commodity) > 0),
         converter_unitsTotal.l(nodesModelToCalc,years,converter_techs,vintage)
@@ -58,17 +59,15 @@ converter_caps(nodesModelToCalc,years,converter_techs,commodity,"total")
 
 converter_caps(nodesModelToCalc,years,converter_techs,commodity,"lowerLimit")
     $(converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsLowerLimit") > 0
-        and sum((vintage,activity)$(converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") > 0), 1))
-    = smin(vintage$(converter_ratedOutput(converter_techs,vintage,commodity) > 0),
-            converter_ratedOutput(converter_techs,vintage,commodity))
-    * converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsLowerLimit");
+        and smin(vintage, converter_ratedOutput(converter_techs,vintage,commodity)) > 0)
+    = converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsLowerLimit")
+        * smin(vintage, converter_ratedOutput(converter_techs,vintage,commodity));
 
 converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,commodity,"upperLimit")
     $(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < INF
-        and sum((vintage,activity)$(converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") > 0), 1))
-    = smax(vintage$(converter_ratedOutput(converter_techs,vintage,commodity) > 0),
-            converter_ratedOutput(converter_techs,vintage,commodity))
-    * converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit");
+        and smax(vintage, converter_ratedOutput(converter_techs,vintage,commodity)) > 0)
+    = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
+        * smax(vintage, converter_ratedOutput(converter_techs,vintage,commodity));
 
 
 * Write timeseries information
@@ -432,7 +431,64 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
         sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         * accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow") )
     ;
-    
+
+
+* Reporting of line specific accounting indicators required for retrofitting
+parameter indicator_accounting_links(indicator,nodesModel,nodesModel_a,linksModel,years,techs);
+indicator_accounting_links(indicator,nodesModelToCalc,nodesModelToCalc_a,linksModelToCalc,yearsToCalc,techs)
+    $(transport_incidenceModel(nodesModelToCalc,linksModelToCalc) < 0
+        and transport_incidenceModel(nodesModelToCalc_a,linksModelToCalc) > 0)
+    =
+    sum ((transport_techs(techs),vintage)
+                $(transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0),
+        transport_linesBuild.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        * accounting_transportLines(indicator,transport_techs,vintage,"perLineBuild") )
+
+    + sum ((years_a,transport_techs(techs),vintage)
+                $(transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 1
+                    and years_a.val + accounting_transportLines(indicator,transport_techs,vintage,"amorTime") > yearsToCalc.val 
+                    and years_a.val <= yearsToCalc.val ),
+        transport_linesBuild.l(linksModelToCalc,years_a,transport_techs,vintage)
+        * accounting_transportLines(indicator,transport_techs,vintage,"perLineBuild") 
+        * accounting_annuityFactor_transportLines(indicator,transport_techs,vintage) )
+
+    + sum ((transport_techs(techs),vintage,distanceType)
+                $(transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0 ),
+        transport_linesBuild.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+        * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") )
+
+    + sum ((years_a,transport_techs(techs),vintage,distanceType)
+                $(transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+                    and accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"useAnnuity") = 1 
+                    and years_a.val + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") > yearsToCalc.val 
+                    and years_a.val <= yearsToCalc.val ),
+        transport_linesBuild.l(linksModelToCalc,years_a,transport_techs,vintage)
+        * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+        * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") 
+        * accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,distanceType) )
+
+    + sum ((transport_techs(techs),vintage)
+                $(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)),
+        transport_linesDecom.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        * accounting_transportLines(indicator,transport_techs,vintage,"perLineDecom") 
+        
+        + transport_linesTotal.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        * accounting_transportLines(indicator,transport_techs,vintage,"perLineTotal") 
+                   
+        + sum (distanceType,
+            transport_linesDecom.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+            * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceDecom")
+            
+            + transport_linesTotal.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+            * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) )
+    ;
+
 
 * ==== get marginal information ====
 parameter marginals_sourcesink_profile(timeModel,nodesModel,years,techs,commodity);
@@ -588,10 +644,12 @@ $endif.gdx_mipconverter
     commodity_balance_annual,
     indicator_accounting,
     indicator_accounting_detailed,
+    indicator_accounting_links,
     transport_line_caps,
     transport_line_flows,
     transport_line_flows_annual,
-    storage_caps, storage_flows,
+    storage_caps, 
+    storage_flows,
     storage_level_out,
     storage_flows_annual,
     marginals_sourcesink_profile,
@@ -605,7 +663,6 @@ $endif.gdx_mipconverter
     r2a_converter_avail_profile,
     r2a_spec_cost_indicator
     ;
-
 
 $onVerbatim
 $endif.postcalc

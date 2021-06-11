@@ -1,4 +1,3 @@
-
 $onVerbatim
 $if not set opfmethod        $setglobal opfmethod         kirchhoff 
 $if not set aggregatelinks   $setglobal aggregatelinks    1
