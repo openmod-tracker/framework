@@ -204,13 +204,13 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),"lower")
     = converter_techParam(converter_techs,vintage,"activityLowerLimit");
 
-set finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs);
-finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs) = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) > 0
+set converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs);
+converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs) = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) > 0
                                                  and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) < inf;
 
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
     $( converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,pc_converter_activityProfile)
-        and finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs)) 
+        and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs)) 
     = round(
     sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_activityProfileIn(timeModelToCalc,nodesData,converter_techs,vintage,pc_converter_activityProfile)
@@ -249,7 +249,7 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
 
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
     $( converter_coefficient_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity)
-        and finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs) )
+        and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs) )
     = round(
     sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_coefficientProfileIn(timeModelToCalc,nodesData,yearsToCalc,converter_techs,vintage,activity,commodity)
@@ -316,15 +316,15 @@ converter_techParam(converter_techs,vintage,"mipUnits")
 
 * ==== scalars and sets for minuptime and mindowntime ====
 
-scalar max_minuptime;
-max_minuptime = smax((converter_techs,vintage), converter_techParam(converter_techs,vintage,"minUptime"));
-set timeModelToCalc_subMinUp(timeModelToCalc);
-timeModelToCalc_subMinUp(timeModelToCalc) = ord(timeModelToCalc) <= max_minuptime;
+scalar converter_maxUptimeReq;
+converter_maxUptimeReq = smax((converter_techs,vintage), converter_techParam(converter_techs,vintage,"minUptime"));
+set uptimeSearchRange(timeModelToCalc);
+uptimeSearchRange(timeModelToCalc) = ord(timeModelToCalc) <= converter_maxUptimeReq;
 
-scalar max_mindowntime;
-max_mindowntime = smax((converter_techs,vintage), converter_techParam(converter_techs,vintage,"minDowntime"));
-set timeModelToCalc_subMinDown(timeModelToCalc);
-timeModelToCalc_subMindown(timeModelToCalc) = ord(timeModelToCalc) <= max_mindowntime;
+scalar converter_maxDowntimeReq;
+converter_maxDowntimeReq = smax((converter_techs,vintage), converter_techParam(converter_techs,vintage,"minDowntime"));
+set downtimeSearchRange(timeModelToCalc);
+downtimeSearchRange(timeModelToCalc) = ord(timeModelToCalc) <= converter_maxDowntimeReq;
 
 * ==== definition of variables ====
 
@@ -586,7 +586,7 @@ Eq_converter_minUptime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,conv
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1
 		and converter_techParam(converter_techs,vintage,"minUptime") > 0)
     ..
-    sum(ttc$[timeModelToCalc_subMinUp(ttc) and ord(ttc)<=converter_techParam(converter_techs,vintage,"minUptime")], converter_unitStartups(ttc+[ord(timeModelToCalc)-converter_techParam(converter_techs,vintage,"minUptime")],nodesModelSel,yearsSel,converter_techs,vintage))
+    sum(ttc$[uptimeSearchRange(ttc) and ord(ttc)<=converter_techParam(converter_techs,vintage,"minUptime")], converter_unitStartups(ttc+[ord(timeModelToCalc)-converter_techParam(converter_techs,vintage,"minUptime")],nodesModelSel,yearsSel,converter_techs,vintage))
 	=l=
 	converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
@@ -595,7 +595,7 @@ Eq_converter_minDowntime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,co
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1
 		and converter_techParam(converter_techs,vintage,"minDowntime") > 0)
     ..
-    sum(ttc$[timeModelToCalc_subMinDown(ttc) and ord(ttc)<=converter_techParam(converter_techs,vintage,"minDowntime")], converter_unitShutdowns(ttc+[ord(timeModelToCalc)-converter_techParam(converter_techs,vintage,"minDowntime")],nodesModelSel,yearsSel,converter_techs,vintage))
+    sum(ttc$[downtimeSearchRange(ttc) and ord(ttc)<=converter_techParam(converter_techs,vintage,"minDowntime")], converter_unitShutdowns(ttc+[ord(timeModelToCalc)-converter_techParam(converter_techs,vintage,"minDowntime")],nodesModelSel,yearsSel,converter_techs,vintage))
 	=l=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) - converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
