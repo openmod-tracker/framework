@@ -635,17 +635,12 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
 
 $onVerbatim
 execute_unload "%projectdir%/%resultdir%/%resultfile%.gdx"
-$offVerbatim
     converter_caps,
-$onVerbatim
 $iftheni.gdx_mipconverter %gdx_mipconverter%==1
-$offVerbatim
     converter_unitsOnline,
     converter_unitsUsingActivity_MIP,
     converter_activity,
-$onVerbatim
 $endif.gdx_mipconverter
-$offVerbatim
     commodity_balance,
     commodity_balance_annual,
     indicator_accounting,
@@ -670,6 +665,5 @@ $offVerbatim
     r2a_spec_cost_indicator
     ;
 
-$onVerbatim
 $endif.postcalc
 $offVerbatim
