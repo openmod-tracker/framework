@@ -633,6 +633,7 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
 
+$onVerbatim
 execute_unload "%projectdir%/%resultdir%/%resultfile%.gdx"
     converter_caps,
 $iftheni.gdx_mipconverter %gdx_mipconverter%==1
@@ -664,6 +665,5 @@ $endif.gdx_mipconverter
     r2a_spec_cost_indicator
     ;
 
-$onVerbatim
 $endif.postcalc
 $offVerbatim
