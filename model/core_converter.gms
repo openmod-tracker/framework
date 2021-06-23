@@ -404,6 +404,8 @@ equations
     ) "Limit usage of an activity to corresponding units."
   Eq_converter_activityLowerLimitPartLoad(timeModel,nodesModel,years,converter_techs,vintage,activity
     ) "Limit usage of an activity to corresponding units."
+  Eq_converter_activityModeLimit(timeModel,nodesModel,years,converter_techs,vintage,activity
+    ) "Limit the number of units in one particular mode to the number of operational units."
   ;
 
 
@@ -676,8 +678,17 @@ Eq_converter_noOnlineIdle(timeModelSel,nodesModelSel,yearsSel,converter_techs,vi
               or (converter_techParam(converter_techs,vintage,"mipPartialLoadMax") = 1))) 
     ..
     converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-    =e=
+    =l=
     sum(activity$converter_usedAct(converter_techs,vintage,activity), converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity));
+	
+Eq_converter_activityModeLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+        and ((converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1)
+              or (converter_techParam(converter_techs,vintage,"mipPartialLoadMax") = 1))) 
+    ..
+    converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+    =g=
+    converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity);
 
 Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
 	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -717,5 +728,6 @@ Model M_core_converter
   Eq_converter_activityUpperLimitPartLoad
   Eq_converter_activityLowerLimitPartLoad
   Eq_converter_noOnlineIdle
+  Eq_converter_activityModeLimit
   Eq_converter_rampLimit
 /;
