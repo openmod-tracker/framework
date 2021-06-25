@@ -323,12 +323,12 @@ parameter transport_dcopf_Xtech(linksModel,years,transport_techs,vintage,gridSeg
 transport_dcopf_Xtech(linksModelToCalc,yearsToCalc,transport_techs,vintage,gridSegments)
     $(transport_gridSegments(linksModelToCalc,transport_techs,gridSegments,"useDCopf")
         and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"circuits") > 0 
-        and sum(distanceType, transport_lossParam(transport_techs,vintage,distanceType,"specReactance")) > 0 )
+        and sum(distanceType, transport_reactPerDistance(transport_techs,vintage,distanceType,"reactPerDistance")) > 0 )
     = round(1 / sum(linksData
                 $links_aggregate(linksModelToCalc,linksData),
             1 / ( sum(distanceType,
                         transport_distanceParamIn(linksData,distanceType,"distance")
-                        * transport_lossParam(transport_techs,vintage,distanceType,"specReactance"))
+                        * transport_reactPerDistance(transport_techs,vintage,distanceType,"reactPerDistance"))
                     / transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"circuits"))
         ), 6);
 
