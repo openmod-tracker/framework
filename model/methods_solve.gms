@@ -65,10 +65,10 @@ $elseifi.solver %solver%==xpress
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
 $ife %rerun%=1 put "rerun 1" /;
-put "algorithm barrier" /;
+put "defaultAlg 4" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
-put "optimalityTol %ACCURACY%" /;
+put "barGapStop %ACCURACY%" /;
 putclose;
 
 $elseifi.solver %solver%==convert
@@ -123,8 +123,6 @@ loop ( optiframeToCalc,
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 * Optimize and log values
-*    miso.holdFixed = 1;
-
     if (opti_sense < 0,
     solve miso minimizing accounting_objective using mip;
     else

@@ -263,7 +263,6 @@ $setenv GDXCOMPRESS 1
 
 option MIP = ConvertD;
 miso.optfile = 1;
-miso.holdFixed = 1;
 
 $onVerbatim
 $if not dexist %blockdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %blockdir%"
