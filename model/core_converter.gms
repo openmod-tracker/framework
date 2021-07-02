@@ -261,7 +261,7 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
 	
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
     $( converter_coefficient_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity)
-        and not and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs) )
+        and not converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs) )
     = round(
     sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
