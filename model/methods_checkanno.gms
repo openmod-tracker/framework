@@ -146,7 +146,7 @@ Set       e_link_x1(i);     e_link_x1(i)    = sum(x_stages_used_in_equ(i,s) $(e_
 Set       e_link_global(i); e_link_global(i)$(e_link_An(i) and (e_link_count(i) > 4 or e_link_range(i) > 9)) = yes;
 Set       e_link_local(i);  e_link_local(i) $(e_link_An(i) and not e_link_global(i)) = yes;
 Set       e_twolink_all(i); e_twolink_all(i)$(e_link_An(i) and (e_link_count(i) < 3)) = yes;
-Set       e_twolink_seq(i); e_twolink_seq(i)$(e_link_An(i) and (e_link_count(i) < 3 and e_link_range(i) < 3)) = yes;
+Set       e_twolink_seq(i); e_twolink_seq(i)$(e_link_An(i) and (e_link_count(i) < 3 and e_link_range(i) = 1)) = yes;
 
 Set       x_link_A0(j);     x_link_A0(j)    = smax(e_stages_used_in_var(j,s)$(x_link(j)), s.val) = 1;
 Set       x_link_An(j);     x_link_An(j)    = smax(e_stages_used_in_var(j,s)$(x_link(j)), s.val) > 1;
@@ -158,7 +158,7 @@ Set       x_link_e1_en(j);  x_link_e1_en(j) = sum(e_stages_used_in_var(j,s) $(x_
 Set       x_link_global(j); x_link_global(j)$(x_link_An(j) and (x_link_count(j) > 4 or x_link_range(j) > 9)) = yes;
 Set       x_link_local(j);  x_link_local(j) $(x_link_An(j) and not x_link_global(j)) = yes;
 Set       x_twolink_all(j); x_twolink_all(j)$(x_link_An(j) and (x_link_count(j) < 3)) = yes;
-Set       x_twolink_seq(j); x_twolink_seq(j)$(x_link_An(j) and (x_link_count(j) < 3 and x_link_range(j) < 3)) = yes;
+Set       x_twolink_seq(j); x_twolink_seq(j)$(x_link_An(j) and (x_link_count(j) < 3 and x_link_range(j) = 1)) = yes;
 
 Scalar nb_link_vars_A0;         nb_link_vars_A0       = sum(x_link_A0(j), 1);
 Scalar nb_link_vars_An;         nb_link_vars_An       = sum(x_link_An(j), 1);
@@ -197,7 +197,7 @@ results.pc = 5;
 put results;
 put 'Instance', '%jacFileName%' /;
 put 'Datetime', '%system.date% %system.time%'  /;
-put 'Version', '0.9' /;
+put 'Version', '0.10' /;
 
 $ifthen.skipCheck not set skipCheck
   if (badAnnotation,
