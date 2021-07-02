@@ -210,7 +210,7 @@ converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs) = sum(no
                                                  and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) < inf;
 
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
-    $( converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,pc_converter_activityProfile)
+    $( converter_activity_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,pc_converter_activityProfile)
         and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs)) 
     = round(
     sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
@@ -221,7 +221,7 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
     , 6 );
 
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
-    $( converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,pc_converter_activityProfile)
+    $( converter_activity_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,pc_converter_activityProfile)
         and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
                     converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")) = inf )
     = round(
