@@ -57,7 +57,7 @@ put "method 2" /;
 put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
-put "barhomogeneous 1" /;
+* put "barhomogeneous 1" /;
 put "barconvtol %ACCURACY%" /;
 putclose;
 
