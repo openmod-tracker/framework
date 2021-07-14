@@ -1,11 +1,12 @@
 * ==== declaration storage unit decay states ====
+$onempty
 set decay_states(*) /
 $ondelim
 $if exist %gams.scrDir%/set_decay_states.csv $include %gams.scrDir%/set_decay_states.csv
 $offdelim
 $if not exist %gams.scrDir%/set_decay_states.csv $log "No set elements for decay states included."
 /;
-
+$offempty
 
 * ==== declaration of variables ====
 
