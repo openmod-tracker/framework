@@ -26,6 +26,10 @@ positive variables
     ) "Number of transport lines decommissioned"
   transport_linesTotal(linksModel,years,transport_techs,vintage
     ) "Total number of active transport lines in the system"
+  transport_linesTotal_slackPos(linksModel,years,transport_techs,vintage
+    ) "Total number of active transport lines in the system"
+  transport_linesTotal_slackNeg(linksModel,years,transport_techs,vintage
+    ) "Total number of active transport lines in the system"
 
   transport_flowAlong(timeModel,linksModel,years,transport_techs,vintage
     ) "Flow along the line for each time step"
@@ -510,6 +514,8 @@ Eq_transport_linesBalance(linksModelToCalc,yearsSel(yearsToCalc),transport_techs
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
     ..
     transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+    + transport_linesTotal_slackPos(linksModelToCalc,yearsSel,transport_techs,vintage)
+    - transport_linesTotal_slackNeg(linksModelToCalc,yearsSel,transport_techs,vintage)
     =e=
     transport_linesTotal(linksModelToCalc,yearsToCalc-1,transport_techs,vintage)
     + transport_linesBuild(linksModelToCalc,yearsSel,transport_techs,vintage)

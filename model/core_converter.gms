@@ -16,6 +16,10 @@ positive variables
     ) "Number of converter units decommissioned"
   converter_unitsTotal(nodesModel,years,converter_techs,vintage
     ) "Total number of active converter units in the system"
+  converter_unitsTotal_slackPos(nodesModel,years,converter_techs,vintage
+    ) "Total number of active converter units in the system"
+  converter_unitsTotal_slackNeg(nodesModel,years,converter_techs,vintage
+    ) "Total number of active converter units in the system"
   converter_unitsOnline(timeModel,nodesModel,years,converter_techs,vintage
     ) "Units that are available for activity in each time step"
 
@@ -415,6 +419,8 @@ Eq_converter_unitsBalance(nodesModelSel,yearsSel(yearsToCalc),converter_techs,vi
     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
     ..
     converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
+    + converter_unitsTotal_slackPos(nodesModelSel,yearsSel,converter_techs,vintage)
+    - converter_unitsTotal_slackNeg(nodesModelSel,yearsSel,converter_techs,vintage)
     =e=
     converter_unitsTotal(nodesModelSel,yearsToCalc-1,converter_techs,vintage)
     + converter_unitsBuild(nodesModelSel,yearsSel,converter_techs,vintage)

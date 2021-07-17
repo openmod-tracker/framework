@@ -12,6 +12,10 @@ positive variables
     ) "Number of storage units decommissioned"
   storage_unitsTotal(nodesModel,years,storage_techs,vintage
     ) "Total number of active storage units in the system"
+  storage_unitsTotal_slackPos(nodesModel,years,storage_techs,vintage
+    ) "Total number of active storage units in the system"
+  storage_unitsTotal_slackNeg(nodesModel,years,storage_techs,vintage
+    ) "Total number of active storage units in the system"
     
   storage_level(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Storage level per unit and commodity"
@@ -172,6 +176,8 @@ Eq_storage_unitsBalance(nodesModelSel,yearsSel(yearsToCalc),storage_techs,vintag
     $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
     ..
     storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage) 
+    + storage_unitsTotal_slackPos(nodesModelSel,yearsSel,storage_techs,vintage) 
+    - storage_unitsTotal_slackNeg(nodesModelSel,yearsSel,storage_techs,vintage) 
     =e= 
     storage_unitsTotal(nodesModelSel,yearsToCalc-1,storage_techs,vintage) 
     + storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
