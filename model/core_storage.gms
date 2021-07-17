@@ -140,8 +140,17 @@ storage_unitsBuild.l(nodesModel,years,storage_techs,vintage)
 storage_unitsDecom.l(nodesModel,years,storage_techs,vintage) = 0;
 
 storage_unitsTotal.up(nodesModel,years,storage_techs,vintage)
-        $(storage_availTech(nodesModel,years,storage_techs,vintage)
-            and storage_techParam(storage_techs,vintage,"mipUnits"))
+    $storage_usedTech(nodesModel,years,storage_techs,vintage)
+    = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
+storage_unitsTotal_slackPos(nodesModelSel,yearsSel,storage_techs,vintage) 
+    $storage_usedTech(nodesModel,years,storage_techs,vintage)
+    = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
+storage_unitsTotal_slackNeg(nodesModelSel,yearsSel,storage_techs,vintage) 
+    $storage_usedTech(nodesModel,years,storage_techs,vintage)
+    = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
+storage_unitsTotal_MIP.up(nodesModel,years,storage_techs,vintage)
+    $(storage_usedTech(nodesModel,years,storage_techs,vintage)
+        and storage_techParam(storage_techs,vintage,"mipUnits"))
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
 
 
@@ -179,11 +188,12 @@ Eq_storage_unitsBalance(nodesModelSel,yearsSel(yearsToCalc),storage_techs,vintag
     + storage_unitsTotal_slackPos(nodesModelSel,yearsSel,storage_techs,vintage) 
     - storage_unitsTotal_slackNeg(nodesModelSel,yearsSel,storage_techs,vintage) 
     =e= 
-    storage_unitsTotal(nodesModelSel,yearsToCalc-1,storage_techs,vintage) 
-    + storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
-        $storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
-    - storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
-        $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage);
+     sum(years$(years.val <= yearsSel.val ), 
+        (  storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
+                $storage_availTech(nodesModelSel,years,storage_techs,vintage)
+         - storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
+                $storage_usedTech(nodesModelSel,years,storage_techs,vintage)
+          ));
 
 * Eq_storage_unitsFixedDecom(nodesModelSel,yearsSel,storage_techs,vintage)
 *     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
