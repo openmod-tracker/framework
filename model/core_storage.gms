@@ -168,37 +168,36 @@ equations
 
 * ==== equation definition ====
 
-Eq_storage_unitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
+Eq_storage_unitsBalance(nodesModelSel,yearsSel(yearsToCalc),storage_techs,vintage)
     $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
     ..
     storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage) 
     =e= 
-     sum(years$(years.val <= yearsSel.val ), 
-        (  storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
-                $storage_availTech(nodesModelSel,years,storage_techs,vintage)
-         - storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
-                $storage_usedTech(nodesModelSel,years,storage_techs,vintage)
-          ));
+    storage_unitsTotal(nodesModelSel,yearsToCalc-1,storage_techs,vintage) 
+    + storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
+        $storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
+    - storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
+        $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage);
 
-Eq_storage_unitsFixedDecom(nodesModelSel,yearsSel,storage_techs,vintage)
-    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
-        and not storage_techParam(storage_techs,vintage,"freeDecom") = 1 )
-    ..
-    sum(years$(years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')), 
-        storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)$storage_availTech(nodesModelSel,years,storage_techs,vintage)) 
-    =e=
-    sum(years$(years.val <= yearsSel.val), 
-        storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)$storage_usedTech(nodesModelSel,years,storage_techs,vintage));
-
-Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)
-    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
-        and storage_techParam(storage_techs,vintage,"freeDecom") = 1 )
-    ..
-    sum(years$(years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')), 
-        storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)$storage_availTech(nodesModelSel,years,storage_techs,vintage)) 
-    =l=
-    sum(years$(years.val <= yearsSel.val), 
-        storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)$storage_usedTech(nodesModelSel,years,storage_techs,vintage));
+* Eq_storage_unitsFixedDecom(nodesModelSel,yearsSel,storage_techs,vintage)
+*     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
+*         and not storage_techParam(storage_techs,vintage,"freeDecom") = 1 )
+*     ..
+*     sum(years$(years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')), 
+*         storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)$storage_availTech(nodesModelSel,years,storage_techs,vintage)) 
+*     =e=
+*     sum(years$(years.val <= yearsSel.val), 
+*         storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)$storage_usedTech(nodesModelSel,years,storage_techs,vintage));
+* 
+* Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)
+*     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
+*         and storage_techParam(storage_techs,vintage,"freeDecom") = 1 )
+*     ..
+*     sum(years$(years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')), 
+*         storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)$storage_availTech(nodesModelSel,years,storage_techs,vintage)) 
+*     =l=
+*     sum(years$(years.val <= yearsSel.val), 
+*         storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)$storage_usedTech(nodesModelSel,years,storage_techs,vintage));
 
 Eq_storage_unitsLowerLimit(nodesModelSel,yearsSel,storage_techs)
     $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsLowerLimit') > 0
@@ -266,8 +265,8 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
 Model M_core_storage
 /
   Eq_storage_unitsBalance
-  Eq_storage_unitsFixedDecom
-  Eq_storage_unitsFreeDecom
+*  Eq_storage_unitsFixedDecom
+*  Eq_storage_unitsFreeDecom
   Eq_storage_unitsLowerLimit
   Eq_storage_unitsUpperLimit
   Eq_storage_unitsFixedLimit

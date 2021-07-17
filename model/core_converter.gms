@@ -385,7 +385,7 @@ equations
   Eq_converter_activityShutdowns(timeModel,nodesModel,years,converter_techs,vintage
     ) "Variable tracking the number of unit shutdowns"
   Eq_converter_limitStartups(nodesModel,years,converter_techs,vintage
-    ) "Limit the number of startups cyccles a unit can perform."
+    ) "Limit the number of startups cycles a unit can perform."
   Eq_converter_minUptime(timeModel,nodesModel,years,converter_techs,vintage
     ) "Require recently started units to remain online for their respective minimum uptime."
   Eq_converter_minDowntime(timeModel,nodesModel,years,converter_techs,vintage
@@ -409,37 +409,38 @@ equations
 
 * ==== equation definition ====
 
-Eq_converter_unitsBalance(nodesModelSel,yearsSel,converter_techs,vintage)
+* This formulation does not take historical capacities into account
+
+Eq_converter_unitsBalance(nodesModelSel,yearsSel(yearsToCalc),converter_techs,vintage)
     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
     ..
     converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
     =e=
-     sum(years$(years.val <= yearsSel.val ),
-        (  converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)
-                $converter_availTech(nodesModelSel,years,converter_techs,vintage)
-         - converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)
-                $converter_usedTech(nodesModelSel,years,converter_techs,vintage)
-          ));
+    converter_unitsTotal(nodesModelSel,yearsToCalc-1,converter_techs,vintage)
+    + converter_unitsBuild(nodesModelSel,yearsSel,converter_techs,vintage)
+        $converter_availTech(nodesModelSel,yearsSel,converter_techs,vintage)
+    - converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)
+        $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage);
 
-Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel,converter_techs,vintage)
-    $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-        and not converter_techParam(converter_techs,vintage,"freeDecom") = 1 )
-    ..
-    sum(years$(years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
-        converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)$converter_availTech(nodesModelSel,years,converter_techs,vintage))
-    =e=
-    sum(years$(years.val <= yearsSel.val),
-        converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)$converter_usedTech(nodesModelSel,years,converter_techs,vintage));
-
-Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel,converter_techs,vintage)
-    $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-        and converter_techParam(converter_techs,vintage,"freeDecom") = 1 )
-    ..
-    sum(years$(years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
-        converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)$converter_availTech(nodesModelSel,years,converter_techs,vintage))
-    =l=
-    sum(years$(years.val <= yearsSel.val),
-        converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)$converter_usedTech(nodesModelSel,years,converter_techs,vintage));
+* Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel,converter_techs,vintage)
+*     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+*         and not converter_techParam(converter_techs,vintage,"freeDecom") = 1 )
+*     ..
+*     sum(years$(years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
+*         converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)$converter_availTech(nodesModelSel,years,converter_techs,vintage))
+*     =e=
+*     sum(years$(years.val <= yearsSel.val),
+*         converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)$converter_usedTech(nodesModelSel,years,converter_techs,vintage));
+* 
+* Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel,converter_techs,vintage)
+*     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+*         and converter_techParam(converter_techs,vintage,"freeDecom") = 1 )
+*     ..
+*     sum(years$(years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
+*         converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)$converter_availTech(nodesModelSel,years,converter_techs,vintage))
+*     =l=
+*     sum(years$(years.val <= yearsSel.val),
+*         converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)$converter_usedTech(nodesModelSel,years,converter_techs,vintage));
 
 Eq_converter_unitsUpperLimit(nodesModelSel,yearsSel,converter_techs)
     $(converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsUpperLimit') >= 0
@@ -694,8 +695,8 @@ Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,conv
 Model M_core_converter
 /
   Eq_converter_unitsBalance
-  Eq_converter_unitsFixedDecom
-  Eq_converter_unitsFreeDecom
+*  Eq_converter_unitsFixedDecom
+*  Eq_converter_unitsFreeDecom
   Eq_converter_unitsUpperLimit
   Eq_converter_unitsLowerLimit
   Eq_converter_unitsFixedLimit
