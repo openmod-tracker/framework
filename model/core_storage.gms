@@ -175,9 +175,7 @@ equations
 Eq_storage_unitsBalance(nodesModelSel,yearsSel(yearsToCalc),storage_techs,vintage)
     $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
     ..
-    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage) 
-    + storage_unitsTotal_slackPos(nodesModelSel,yearsSel,storage_techs,vintage) 
-    - storage_unitsTotal_slackNeg(nodesModelSel,yearsSel,storage_techs,vintage) 
+    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
     =e= 
 *    storage_unitsTotal(nodesModelSel,yearsToCalc-1,storage_techs,vintage) 
     storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)

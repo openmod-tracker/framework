@@ -247,7 +247,7 @@ alias(accNodesModel,accNodesModel_a);
 set accYears 
 /
   #accYearsStd
-  #years
+  #yearsToCalc
 /;
 alias(accYears,accYears_a);
 

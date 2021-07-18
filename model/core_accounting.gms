@@ -588,20 +588,20 @@ Eq_accounting_objective
             $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0 ),
         accounting_indicator(accNodesModel,accYears,indicator) )
         
-    + sum ((nodesModelSel,yearsSel,converter_techs,vintage),
-        converter_unitsTotal_slackPos(nodesModelSel,yearsSel,converter_techs,vintage)
-        + converter_unitsTotal_slackNeg(nodesModelSel,yearsSel,converter_techs,vintage))
-    * 10000
-    
-    + sum ((linksModelToCalc,yearsSel,transport_techs,vintage),
-        transport_linesTotal_slackPos(linksModelToCalc,yearsSel,transport_techs,vintage)
-        + transport_linesTotal_slackNeg(linksModelToCalc,yearsSel,transport_techs,vintage))
-    * 10000
-    
-    + sum ((nodesModelSel,yearsSel,storage_techs,vintage),
-        storage_unitsTotal_slackPos(nodesModelSel,yearsSel,storage_techs,vintage)
-        + storage_unitsTotal_slackPos(nodesModelSel,yearsSel,storage_techs,vintage))
-    * 30000;
+*     + sum ((nodesModelSel,yearsSel,converter_techs,vintage),
+*         converter_unitsTotal_slackPos(nodesModelSel,yearsSel,converter_techs,vintage)
+*         + converter_unitsTotal_slackNeg(nodesModelSel,yearsSel,converter_techs,vintage))
+*     * 10000
+*     
+*     + sum ((linksModelToCalc,yearsSel,transport_techs,vintage),
+*         transport_linesTotal_slackPos(linksModelToCalc,yearsSel,transport_techs,vintage)
+*         + transport_linesTotal_slackNeg(linksModelToCalc,yearsSel,transport_techs,vintage))
+*     * 10000
+*     
+*     + sum ((nodesModelSel,yearsSel,storage_techs,vintage),
+*         storage_unitsTotal_slackPos(nodesModelSel,yearsSel,storage_techs,vintage)
+*         + storage_unitsTotal_slackPos(nodesModelSel,yearsSel,storage_techs,vintage))
+*     * 30000;
 
 * ==== model definition ====
 

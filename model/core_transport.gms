@@ -514,8 +514,6 @@ Eq_transport_linesBalance(linksModelToCalc,yearsSel(yearsToCalc),transport_techs
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
     ..
     transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-    + transport_linesTotal_slackPos(linksModelToCalc,yearsSel,transport_techs,vintage)
-    - transport_linesTotal_slackNeg(linksModelToCalc,yearsSel,transport_techs,vintage)
     =e=
 *    transport_linesTotal(linksModelToCalc,yearsToCalc-1,transport_techs,vintage)
     transport_linesBuild(linksModelToCalc,yearsSel,transport_techs,vintage)
