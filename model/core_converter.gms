@@ -422,8 +422,8 @@ Eq_converter_unitsBalance(nodesModelSel,yearsSel(yearsToCalc),converter_techs,vi
     + converter_unitsTotal_slackPos(nodesModelSel,yearsSel,converter_techs,vintage)
     - converter_unitsTotal_slackNeg(nodesModelSel,yearsSel,converter_techs,vintage)
     =e=
-    converter_unitsTotal(nodesModelSel,yearsToCalc-1,converter_techs,vintage)
-    + converter_unitsBuild(nodesModelSel,yearsSel,converter_techs,vintage)
+*    converter_unitsTotal(nodesModelSel,yearsToCalc-1,converter_techs,vintage)
+    converter_unitsBuild(nodesModelSel,yearsSel,converter_techs,vintage)
         $converter_availTech(nodesModelSel,yearsSel,converter_techs,vintage)
     - converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)
         $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage);
