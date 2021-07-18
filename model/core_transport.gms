@@ -464,18 +464,8 @@ transport_linesBuild.l(linksModel,years,transport_techs,vintage)
     = floor(transport_linesParam(linksModel,years,transport_techs,"linesBuild"));
 transport_linesDecom.l(linksModel,years,transport_techs,vintage) = 0;
 
-transport_linesTotal.up(linksModel,years,transport_techs,vintage)
-        $transport_usedTech(linksModel,years,transport_techs,vintage)
-    = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
-transport_linesTotal_slackPos.up(linksModel,years,transport_techs,vintage)
-        $transport_usedTech(linksModel,years,transport_techs,vintage))
-    = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
-transport_linesTotal_slackNeg.up(linksModel,years,transport_techs,vintage)
-        $transport_usedTech(linksModel,years,transport_techs,vintage)
-    = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
-
 transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
-        $transport_usedTech(linksModel,years,transport_techs,vintage)
+        $(transport_usedTech(linksModel,years,transport_techs,vintage)
             and transport_techParam(transport_techs,vintage,"mipLines"))
     = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
 
@@ -527,12 +517,11 @@ Eq_transport_linesBalance(linksModelToCalc,yearsSel(yearsToCalc),transport_techs
     + transport_linesTotal_slackPos(linksModelToCalc,yearsSel,transport_techs,vintage)
     - transport_linesTotal_slackNeg(linksModelToCalc,yearsSel,transport_techs,vintage)
     =e=
-     sum(years$(years.val <= yearsSel.val ),
-        (  transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
-                $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
-         - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
-                $transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
-          ));
+    transport_linesTotal(linksModelToCalc,yearsToCalc-1,transport_techs,vintage)
+    + transport_linesBuild(linksModelToCalc,yearsSel,transport_techs,vintage)
+        $transport_availTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+    - transport_linesDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
+        $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage);
 
 * Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
 *     $( transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
