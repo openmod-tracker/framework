@@ -1,6 +1,7 @@
 * ==== declaration storage unit decay states ====
 Set decay_states "storage unit states" / new "default state. Nominal operation at specification capacity without any degradation." /
 $onmulti
+$onempty
 Set decay_states "user definded unit states" / 
 $ondelim
 $if exist %gams.scrDir%/set_decay_states.csv $include %gams.scrDir%/set_decay_states.csv
@@ -8,6 +9,7 @@ $offdelim
 $if not exist %gams.scrDir%/set_decay_states.csv $log "No set elements for decay states included."
 /;
 $offempty
+$offmulti
 
 display decay_states;
 
@@ -122,9 +124,10 @@ storage_decayParam(storage_techs,vintage,"new","remainingCapacity") = 1.0;
 storage_decayParam(storage_techs,vintage,"new","maxFullCycles")
     $(smax(decay_states, storage_decayParam(storage_techs,vintage,decay_states,"maxFullCycles")) = 0)
     = inf;
+	
+display storage_decayParam;
 
 $onListing
-$offEmpty
 
 parameter representedYears(years);
 representedYears(years) = years.val;
