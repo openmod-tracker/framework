@@ -644,12 +644,10 @@ $iftheni.gdx_mipconverter %gdx_mipconverter%==1
     converter_activity,
 $endif.gdx_mipconverter
 $iftheni.gdx_mipstorage %gdx_mipstorage%==1
-    storage_unitsPerDecayStateKeep,
-    storage_unitsPerDecayStateDecom,
-    storage_levelPerState,
-	storage_levelNewUnits,
+    storage_unitsStateTracker,
+	storage_levelPerState,
 	storage_chargePerState,
-	storage_chargeNewUnits
+	storage_unitsHighSoC,
 $endif.gdx_mipstorage
     commodity_balance,
     commodity_balance_annual,

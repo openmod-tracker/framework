@@ -1,12 +1,15 @@
 * ==== declaration storage unit decay states ====
-$onempty
-set decay_states(*) /
+Set decay_states "storage unit states" / new "default state. Nominal operation at specification capacity without any degradation." /
+$onmulti
+Set decay_states "user definded unit states" / 
 $ondelim
 $if exist %gams.scrDir%/set_decay_states.csv $include %gams.scrDir%/set_decay_states.csv
 $offdelim
 $if not exist %gams.scrDir%/set_decay_states.csv $log "No set elements for decay states included."
 /;
 $offempty
+
+display decay_states;
 
 * ==== declaration of variables ====
 
@@ -25,23 +28,25 @@ positive variables
     
   storage_level(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Storage level per unit and commodity"
-  storage_levelPerState(timeModel,nodesModel,years,storage_techs,vintage,commodity,decay_states
+  storage_levelPerState(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity,decay_states
     ) "Storage level per unit of a certain decay_state, and commodity"
-  storage_levelNewUnits(timeModel,nodesModel,years,storage_techs,vintage,commodity
-    ) "Storage level of newly built units and commodity"
-  storage_chargePerState(timeModel,nodesModel,years,storage_techs,vintage,commodity,decay_states
+  storage_chargePerState(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity,decay_states
     ) "Commodity charged into the units of a certain decay state(Influx)"
-  storage_chargeNewUnits(timeModel,nodesModel,years,storage_techs,vintage,commodity
-    ) "Commodity charged into the newly built units without a decay state(Influx)"
+  storage_unitsStateTrackerDecom(nodesModel,years,yearsCom,storage_techs,vintage,decay_states
+    ) "Number of decommissioned units having been used up to a certain number of cycles."
+
+  storage_unitsStateTracker(nodesModel,years,yearsCom,storage_techs,vintage,decay_states
+    ) "Decay state tracking based on unit age and usage"
     
   storage_selfdischarge(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Amount of stored commodities lost due to self discharge"
-  storage_unitsRemaining(nodesModel,years,yearsCom,storage_techs,vintage
-    ) "Units remaining from a particular year"
-  storage_unitsPerDecayStateKeep(nodesModel,years,storage_techs,vintage,decay_states
-    ) "Number of active units having been used up to a certain number of cycles."
-  storage_unitsPerDecayStateDecom(nodesModel,years,storage_techs,vintage,decay_states
-    ) "Number of decommissioned units having been used up to a certain number of cycles."
+	
+  storage_unitsHighSoC(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Units with a high state of charge."
+
+binary variables
+  storage_highSoCReached(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "State of charge surpasses given threshold."
   ;
 
 * ==== collect input data from future interface modules ====
@@ -69,15 +74,17 @@ $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_tec
 
 set pc_storage_techParam
     /
-    lifeTime            "Technical lifetime of the unit for calculating decommissioning.",
-    freeDecom           "Allow decommissioning of the unit before the end of the technical life time.",
-    mipUnits            "Model the units of the technology as integer values.",
-    levelLowerLimit     "Factor per unit for the lower limit of the storage level.",
-    levelUpperLimit     "Factor per unit for the upper limit of the storage level.",
-    capacityDecayYear   "Yearly reduction of upper limit due to storage unit decay.",
-    useChargeDecay      "Indicate whether the storage unit has charge based decay states.",
-    maxCRate            "Maximum charging rate in unit capacities per hour.",
-    maxERate            "Maximum discharging rate in unit capacities per hour."
+    lifeTime                   "Technical lifetime of the unit for calculating decommissioning.",
+    freeDecom                  "Allow decommissioning of the unit before the end of the technical life time.",
+    mipUnits                   "Model the units of the technology as integer values.",
+    levelLowerLimit            "Factor per unit for the lower limit of the storage level.",
+    levelUpperLimit            "Factor per unit for the upper limit of the storage level.",
+    capacityDecayYear          "Yearly reduction of upper limit due to storage unit decay.",
+    useChargeDecay             "Indicate whether the storage unit has charge based decay states.",
+    maxCRate                   "Maximum charging rate in unit capacities per hour.",
+    maxERate                   "Maximum discharging rate in unit capacities per hour."
+	cRateReduction             "C-rate reduction when units are at a high state of charge."
+	cRateReductionThreshold    "State of charge at which the C-rate reduction is applied."
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
 $onDelim
@@ -110,6 +117,11 @@ $if exist %gams.scrDir%/storage_decayParam.csv $include %gams.scrDir%/storage_de
 $offdelim
 $if not exist %gams.scrDir%/storage_decayParam.csv $log "No reservoir decay states included"
 ;
+* Set default new state parameters if no usable states are present
+storage_decayParam(storage_techs,vintage,"new","remainingCapacity") = 1.0;
+storage_decayParam(storage_techs,vintage,"new","maxFullCycles")
+    $(smax(decay_states, storage_decayParam(storage_techs,vintage,decay_states,"maxFullCycles")) = 0)
+    = inf;
 
 $onListing
 $offEmpty
@@ -214,30 +226,28 @@ equations
     ) "Stored commodities lost due to self discharge."
   Eq_storage_remainingUnitsBalance(nodesModel,years,storage_techs,vintage
     ) "Currently available units must have been built at some point in time."
-  Eq_storage_remainingUnitsUpperLimit(nodesModel,years,yearsCom,storage_techs,vintage
+  Eq_storage_unitsUpperLimitPerState(nodesModel,years,yearsCom,storage_techs,vintage
     ) "There cannot be more units from a certain year than the amount built in that year."
   Eq_storage_cRateLimit(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Limit charging rate based on unit capacity."
   Eq_storage_eRateLimit(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Limit discharging rate based on unit capacity."
 
-  Eq_storage_chargedBasedDecaySumLevel(timeModel,nodesModel,years,storage_techs,vintage,commodity
+  Eq_storage_levelStateSum(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Sum of decay class storage levels is the global level."
-  Eq_storage_chargedBasedDecayLevelUpperLimit(timeModel,nodesModel,years,storage_techs,vintage,commodity,decay_states
+  Eq_storage_levelUpperLimitPerState(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity,decay_states
     ) "Upper bound for units of a certain state."
-  Eq_storage_chargedBasedDecayLevelUpperLimitNewUnits(timeModel,nodesModel,years,storage_techs,vintage,commodity
-    ) "Upper bound newly built units."
-  Eq_storage_chargeBasedDecayCharging(timeModel,nodesModel,years,storage_techs,vintage,commodity,decay_states
+  Eq_storage_chargingPerState(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity,decay_states
     ) "Positive change in state of charge is influx for each decay class."
-  Eq_storage_chargeBasedDecayChargingNewUnits(timeModel,nodesModel,years,storage_techs,vintage,commodity
-    ) "Positive change in state of charge is influx for new units."
-  Eq_storage_chargeBasedDecayDistribution(nodesModel,years,storage_techs,vintage,commodity,decay_states
+  Eq_storage_chargeBasedDecayDistribution(nodesModel,years,yearsCom,storage_techs,vintage,commodity,decay_states
     ) "Determine decay states of storage units."
-  Eq_storage_chargeBasedDecayDecom(nodesModel,years,storage_techs,vintage
+  Eq_storage_unitsDecomStateSum(nodesModel,years,storage_techs,vintage
     ) "All decomminsioned units must have a decay state."
-  Eq_storage_chargeBasedDecayKeep(nodesModel,years,storage_techs,vintage
-    ) "All active units must have a decay state."
 
+  Eq_storage_highSoC(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Test if high state of charge is reached."
+  Eq_storage_unitsHighSoC(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Set units with high SoC to number of total units."
   ;
 
 
@@ -333,29 +343,21 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     =l=
     storage_techParam(storage_techs,vintage,"levelUpperLimit")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
-    * (storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)$(storage_techParam(storage_techs,vintage,"useChargeDecay") = 0)
-       + (sum(decay_states$storage_usedDecay(storage_techs,vintage,decay_states),
-             storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
-             * storage_unitsPerDecayStateKeep(nodesModelSel,yearsSel,storage_techs,vintage,decay_states))
-          + storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage))$storage_techParam(storage_techs,vintage,"useChargeDecay"))
-    - sum(yearsCom$(yearsCom.val <= yearsSel.val),
-          storage_unitsRemaining(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
-          * (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear")
-          )$(storage_techParam(storage_techs,vintage,"capacityDecayYear") > 0);
-      
+	* sum((decay_states,yearsCom), (storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
+                                    - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))
+									* storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
+
 Eq_storage_remainingUnitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
-    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
-        AND storage_techParam(storage_techs,vintage,"capacityDecayYear") > 0 )
+    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage))
     ..
     storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
-    sum(years, storage_unitsRemaining(nodesModelSel,yearsSel,years,storage_techs,vintage));
+    sum((yearsCom,decay_states)$storage_usedDecay(storage_techs,vintage,decay_states), storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
     
-Eq_storage_remainingUnitsUpperLimit(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
-    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
-        AND storage_techParam(storage_techs,vintage,"capacityDecayYear") > 0 )
+Eq_storage_unitsUpperLimitPerState(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
+    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage))
     ..
-    storage_unitsRemaining(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
+	sum(decay_states$storage_usedDecay(storage_techs,vintage,decay_states), storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states))
     =l=
     storage_unitsBuild(nodesModelSel,yearsCom,storage_techs,vintage)$(yearsCom.val <= yearsSel.val);
 
@@ -370,7 +372,6 @@ Eq_storage_selfdischarge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,st
     * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
     + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs");
     
-
 Eq_storage_cRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
       and storage_techParam(storage_techs,vintage,"maxCRate") > 0)
@@ -380,7 +381,10 @@ Eq_storage_cRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,stora
     =l=
     storage_techParam(storage_techs,vintage,"maxCRate")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
-    * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
+    * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
+	- (storage_techParam(storage_techs,vintage,"cRateReduction")
+	* storage_sizeParam(storage_techs,vintage,commodity,"size")
+	* storage_unitsHighSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity))$(storage_techParam(storage_techs,vintage,"cRateReductionThreshold") > 0);
     
 Eq_storage_eRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
@@ -392,98 +396,84 @@ Eq_storage_eRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,stora
     - storage_techParam(storage_techs,vintage,"maxERate")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
-
-Eq_storage_chargedBasedDecaySumLevel(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+	
+Eq_storage_highSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_techParam(storage_techs,vintage,"cRateReductionThreshold") > 0)
+    ..
+    storage_highSoCReached(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+	* inf
+    =g=
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+	- (storage_techParam(storage_techs,vintage,"cRateReductionThreshold")
+	* storage_sizeParam(storage_techs,vintage,commodity,"size")
+	* storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage));
+	
+Eq_storage_unitsHighSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_techParam(storage_techs,vintage,"cRateReductionThreshold") > 0)
+    ..
+    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
+    - storage_unitsHighSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =l=
+    (1 - storage_highSoCReached(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)) * inf;
+	
+Eq_storage_levelStateSum(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-      and storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
       and storage_techParam(storage_techs,vintage,"useChargeDecay"))
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =e=
-    sum(decay_states$storage_usedDecay(storage_techs,vintage,decay_states),
-        storage_levelPerState(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity,decay_states))
-    + storage_levelNewUnits(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
+    sum((yearsCom,decay_states)$storage_usedDecay(storage_techs,vintage,decay_states),
+        storage_levelPerState(timeModelSel,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity,decay_states));
     
-Eq_storage_chargedBasedDecayLevelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity,decay_states)
+Eq_storage_levelUpperLimitPerState(timeModelSel,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity,decay_states)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-      and storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
       and storage_techParam(storage_techs,vintage,"useChargeDecay"))
     ..
-    storage_levelPerState(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity,decay_states)
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =l=
-    storage_unitsPerDecayStateKeep(nodesModelSel,yearsSel,storage_techs,vintage,decay_states)
+    storage_techParam(storage_techs,vintage,"levelUpperLimit")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
-    * storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity");
+	* (storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
+       - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))
+	* storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states);
     
-Eq_storage_chargedBasedDecayLevelUpperLimitNewUnits(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-      and storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-      and storage_techParam(storage_techs,vintage,"useChargeDecay"))
-    ..
-    storage_levelNewUnits(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    =l=
-    storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
-    * storage_sizeParam(storage_techs,vintage,commodity,"size");
-
 alias(decay_states, dc_states);
-Eq_storage_chargeBasedDecayDistribution(nodesModelSel,yearsSel(years),storage_techs,vintage,commodity,decay_states)
+Eq_storage_chargeBasedDecayDistribution(nodesModelSel,yearsSel(years),yearsCom,storage_techs,vintage,commodity,decay_states)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-      and storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
       and storage_techParam(storage_techs,vintage,"useChargeDecay"))
     ..
     representedYears(years-1)
     * (sum(dc_states$(storage_usedDecay(storage_techs,vintage,dc_states)
                    and storage_decayParam(storage_techs,vintage,dc_states,"maxFullCycles")
                        >= storage_decayParam(storage_techs,vintage,decay_states,"maxFullCycles")),
-        sum(timeModel, storage_chargePerState(timeModel,nodesModelSel,years-1,storage_techs,vintage,commodity,dc_states)))
-       + sum(timeModel, storage_chargeNewUnits(timeModel,nodesModelSel,years-1,storage_techs,vintage,commodity)))
+        sum(timeModel, storage_chargePerState(timeModel,nodesModelSel,years-1,yearsCom,storage_techs,vintage,commodity,dc_states))))
     =l=
     storage_sizeParam(storage_techs,vintage,commodity,"size")
     * sum(dc_states$(storage_usedDecay(storage_techs,vintage,dc_states)
                    and storage_decayParam(storage_techs,vintage,dc_states,"maxFullCycles")
                        >= storage_decayParam(storage_techs,vintage,decay_states,"maxFullCycles")),
         storage_decayParam(storage_techs,vintage,dc_states,"maxFullCycles")
-        * (storage_unitsPerDecayStateDecom(nodesModelSel,years,storage_techs,vintage,dc_states)
-        + storage_unitsPerDecayStateKeep(nodesModelSel,years,storage_techs,vintage,dc_states)
-        - storage_unitsPerDecayStateKeep(nodesModelSel,years-1,storage_techs,vintage,dc_states)));
+        * (storage_unitsStateTrackerDecom(nodesModelSel,years,yearsCom,storage_techs,vintage,dc_states)
+        + storage_unitsStateTracker(nodesModelSel,years,yearsCom,storage_techs,vintage,dc_states)
+        - storage_unitsStateTracker(nodesModelSel,years-1,yearsCom,storage_techs,vintage,dc_states)));
 
-Eq_storage_chargeBasedDecayCharging(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity,decay_states)
+Eq_storage_chargingPerState(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity,decay_states)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-      and storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
       and storage_techParam(storage_techs,vintage,"useChargeDecay"))
     ..
-    storage_chargePerState(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity,decay_states)
+    storage_chargePerState(timeModelSel,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity,decay_states)
     =g=
-    storage_levelPerState(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity,decay_states)
-    - storage_levelPerState(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity,decay_states);
+    storage_levelPerState(timeModelToCalc,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity,decay_states)
+    - storage_levelPerState(timeModelToCalc--1,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity,decay_states);
 
-Eq_storage_chargeBasedDecayChargingNewUnits(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-      and storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-      and storage_techParam(storage_techs,vintage,"useChargeDecay"))
-    ..
-    storage_chargeNewUnits(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    =g=
-    storage_levelNewUnits(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    - storage_levelNewUnits(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
-
-Eq_storage_chargeBasedDecayDecom(nodesModelSel,yearsSel,storage_techs,vintage)
+Eq_storage_unitsDecomStateSum(nodesModelSel,yearsSel,storage_techs,vintage)
     $(storage_techParam(storage_techs,vintage,"useChargeDecay"))
     ..
     storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
-    sum(decay_states$storage_usedDecay(storage_techs,vintage,decay_states),
-        storage_unitsPerDecayStateDecom(nodesModelSel,yearsSel,storage_techs,vintage,decay_states));
+    sum((yearsCom,decay_states)$storage_usedDecay(storage_techs,vintage,decay_states),
+        storage_unitsStateTrackerDecom(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
 
-Eq_storage_chargeBasedDecayKeep(nodesModelSel,yearsSel,storage_techs,vintage)
-    $(storage_techParam(storage_techs,vintage,"useChargeDecay"))
-    ..
-    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage) - storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
-    =e=
-    sum(decay_states$storage_usedDecay(storage_techs,vintage,decay_states),
-        storage_unitsPerDecayStateKeep(nodesModelSel,yearsSel,storage_techs,vintage,decay_states));
-
-    
 * ==== model definition ====
 
 Model M_core_storage
@@ -499,16 +489,14 @@ Model M_core_storage
   Eq_storage_levelUpperLimit
   Eq_storage_selfdischarge
   Eq_storage_remainingUnitsBalance
-  Eq_storage_remainingUnitsUpperLimit
+  Eq_storage_unitsUpperLimitPerState
   Eq_storage_cRateLimit
   Eq_storage_eRateLimit
-  Eq_storage_chargedBasedDecaySumLevel
-  Eq_storage_chargedBasedDecayLevelUpperLimit
-  Eq_storage_chargedBasedDecayLevelUpperLimitNewUnits
+  Eq_storage_levelStateSum
+  Eq_storage_levelUpperLimitPerState
   Eq_storage_chargeBasedDecayDistribution
-  Eq_storage_chargeBasedDecayCharging
-  Eq_storage_chargeBasedDecayChargingNewUnits
-  Eq_storage_chargeBasedDecayDecom
-  Eq_storage_chargeBasedDecayKeep
-
+  Eq_storage_chargingPerState
+  Eq_storage_unitsDecomStateSum
+  Eq_storage_highSoC
+  Eq_storage_unitsHighSoC
 /;
