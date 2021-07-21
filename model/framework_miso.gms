@@ -42,6 +42,7 @@ $elseifi.method %method%==iternodes
 $log "Solving the MISO model by iteration of individual nodes"
 $elseifi.method %method%==pips
 $log "Building annotated gdx file for PIPS-IPM++"
+$set postcalc 0
 $else.method
 $abort "MISO Framework: No valid method chosen"
 $endif.method

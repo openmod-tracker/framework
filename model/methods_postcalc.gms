@@ -1,6 +1,6 @@
 
 $onVerbatim
-$ifthene.postcalc %postcalc% 
+$ifthene.postcalc %postcalc%
 
 $if not set resultdir        $set resultdir               results
 $if not set resultfile       $set resultfile              miso
