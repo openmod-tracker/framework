@@ -122,6 +122,7 @@ $if not exist %gams.scrDir%/storage_decayParam.csv $log "No reservoir decay stat
 ;
 * Set default new state parameters if no usable states are present
 storage_decayParam(storage_techs,vintage,"new","remainingCapacity") = 1.0;
+storage_decayParam(storage_techs,vintage,"new","maxFullCycles") = 0; 
 storage_decayParam(storage_techs,vintage,"new","maxFullCycles")
     $(smax(decay_states, storage_decayParam(storage_techs,vintage,decay_states,"maxFullCycles")) = 0)
     = inf;
@@ -434,7 +435,7 @@ Eq_storage_levelUpperLimitPerState(timeModelSel,nodesModelSel,yearsSel,yearsCom,
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
       and storage_techParam(storage_techs,vintage,"useChargeDecay"))
     ..
-    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    storage_levelPerState(timeModelSel,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity,decay_states)
     =l=
     storage_techParam(storage_techs,vintage,"levelUpperLimit")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
