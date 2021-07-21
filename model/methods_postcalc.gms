@@ -646,8 +646,8 @@ $endif.gdx_mipconverter
 $iftheni.gdx_mipstorage %gdx_mipstorage%==1
     storage_unitsStateTracker,
 	storage_unitsStateTrackerDecom,
-	storage_levelPerState,
-	storage_chargePerState,
+	storage_levelPerAge,
+	storage_chargePerAge,
 	storage_unitsHighSoC,
 $endif.gdx_mipstorage
     commodity_balance,
