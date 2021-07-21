@@ -645,6 +645,7 @@ $iftheni.gdx_mipconverter %gdx_mipconverter%==1
 $endif.gdx_mipconverter
 $iftheni.gdx_mipstorage %gdx_mipstorage%==1
     storage_unitsStateTracker,
+	storage_unitsStateTrackerDecom,
 	storage_levelPerState,
 	storage_chargePerState,
 	storage_unitsHighSoC,
