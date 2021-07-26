@@ -245,7 +245,10 @@ Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodi
 
 
 Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
-        $activeIndicators(accNodesModel,accYears,indicator)
+        $( activeIndicators(accNodesModel,accYears,indicator)
+            and accouting_indicatorsFromTime(accNodesModel,accYears,indicator) 
+            and sum(nodesModelToCalc$(sameas(nodesModelToCalc, accNodesModel)), 1)
+            and sum(yearsToCalc$(sameas(yearsToCalc, accYears)), 1))
     = annot_blockLast;
 
 
