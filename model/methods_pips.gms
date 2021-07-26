@@ -184,14 +184,27 @@ Eq_sourcesink_useUpperSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,co
 storage_level.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-    
+storage_in.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+storage_out.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+
 Eq_storage_levelLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc); 
 Eq_storage_levelUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc); 
-
+ 
+Eq_storage_levelBalance.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    $balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_storage_levelBalance.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    $(balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
+        and timeModelLinked(timeModelToCalc))
+    = annot_blockLast;
 
 transport_flowAlong.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
     $transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
@@ -238,11 +251,6 @@ $offVerbatim
 
 Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
-    $( balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
-        and timeModelLinked(timeModelToCalc) )        
-    = annot_blockLast;
-
 
 Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
         $activeIndicators(accNodesModel,accYears,indicator)

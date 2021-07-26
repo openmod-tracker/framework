@@ -15,6 +15,10 @@ positive variables
     
   storage_level(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Storage level per unit and commodity"
+  storage_in(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Storage inflow per unit and commodity"
+  storage_out(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Storage outflow per unit and commodity"
   ;
 
 
@@ -163,6 +167,8 @@ equations
     ) "Upper bound for the total number of units."
   Eq_storage_levelLowerLimit(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Lower bound for the total number of units."
+  Eq_storage_levelBalance(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Balancing equation for storage level."  
   ;
 
 
@@ -260,6 +266,16 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
 
+Eq_storage_levelBalance(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        and storage_sizeParam(storage_techs,vintage,commodity,"size") > 0)
+    ..
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge"))
+    =e=
+    storage_in(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_out(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
 
 * ==== model definition ====
 
@@ -274,4 +290,5 @@ Model M_core_storage
   Eq_storage_unitsTotalMIP
   Eq_storage_levelLowerLimit
   Eq_storage_levelUpperLimit
+  Eq_storage_levelBalance
 /;
