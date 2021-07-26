@@ -502,7 +502,7 @@ Eq_converter_activityLowerLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =g=
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"lower")
-    * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
+    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
 
 Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -515,7 +515,7 @@ Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =l=
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper")
-    * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
+    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
 
 Eq_converter_activityFixedLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -527,7 +527,7 @@ Eq_converter_activityFixedLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =e=
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper")
-    * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
+    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
 
 Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -561,7 +561,8 @@ Eq_converter_activityStartups(timeModelSel(timeModelToCalc),nodesModelSel,yearsS
     ..
     converter_unitStartups(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage)
     =g=
-	converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage)-converter_unitsOnline(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage);
+	converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage)
+    - converter_unitsOnline(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage);
 
 Eq_converter_activityShutdowns(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
 	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -570,7 +571,8 @@ Eq_converter_activityShutdowns(timeModelSel(timeModelToCalc),nodesModelSel,years
     ..
     converter_unitShutdowns(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage)
     =g=
-	converter_unitsOnline(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage)-converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
+	converter_unitsOnline(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage)
+    - converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
 Eq_converter_limitStartups(nodesModelSel,yearsSel,converter_techs,vintage)
 	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -589,7 +591,9 @@ Eq_converter_minUptime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,conv
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1
 		and converter_techParam(converter_techs,vintage,"minUptime") > 0)
     ..
-    sum(ttc$[uptimeSearchRange(ttc) and ord(ttc)<=converter_techParam(converter_techs,vintage,"minUptime")], converter_unitStartups(ttc+[ord(timeModelToCalc)-converter_techParam(converter_techs,vintage,"minUptime")],nodesModelSel,yearsSel,converter_techs,vintage))
+    sum(ttc$[uptimeSearchRange(ttc) and ord(ttc)<=converter_techParam(converter_techs,vintage,"minUptime")], 
+        converter_unitStartups(ttc+[ord(timeModelToCalc)-converter_techParam(converter_techs,vintage,"minUptime")],
+            nodesModelSel,yearsSel,converter_techs,vintage))
 	=l=
 	converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
@@ -598,9 +602,12 @@ Eq_converter_minDowntime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,co
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1
 		and converter_techParam(converter_techs,vintage,"minDowntime") > 0)
     ..
-    sum(ttc$[downtimeSearchRange(ttc) and ord(ttc)<=converter_techParam(converter_techs,vintage,"minDowntime")], converter_unitShutdowns(ttc+[ord(timeModelToCalc)-converter_techParam(converter_techs,vintage,"minDowntime")],nodesModelSel,yearsSel,converter_techs,vintage))
+    sum(ttc$[downtimeSearchRange(ttc) and ord(ttc)<=converter_techParam(converter_techs,vintage,"minDowntime")], 
+        converter_unitShutdowns(ttc+[ord(timeModelToCalc)-converter_techParam(converter_techs,vintage,"minDowntime")],
+            nodesModelSel,yearsSel,converter_techs,vintage))
 	=l=
-	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) - converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
+	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) 
+    - converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
 * this equation is meant to cause the units to activate particular mode counters to gain access to the corresponding activities
 * activities are allowed to be used on units with stricter activity requirements but not the other way around
@@ -707,8 +714,8 @@ Model M_core_converter
   Eq_converter_activityUpperLimit
   Eq_converter_activityLowerLimit
   Eq_converter_activityFixedLimit
-  Eq_converter_unitsOnline
-  Eq_converter_unitsOnlineUC
+*  Eq_converter_unitsOnline
+*  Eq_converter_unitsOnlineUC
   Eq_converter_activityStartups
   Eq_converter_activityShutdowns
   Eq_converter_limitStartups

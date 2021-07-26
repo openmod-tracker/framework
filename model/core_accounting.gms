@@ -187,7 +187,7 @@ activeIndicators(accNodesModel,accYears,indicator)
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
    = yes;
-   
+
 set activeIndicators_links(linksModel,years,indicator);
 activeIndicators_links(linksModelToCalc,yearsToCalc,indicator)
    $(accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useFixed") <> 0
@@ -200,6 +200,36 @@ variableIndicators(accNodesModel,accYears,indicator)
    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") = 0 
       and accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))
    = yes;
+
+
+scalar compIndicators_pre / 0 /;
+scalar compIndicators_post / 1 /;
+
+parameter compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a);
+compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a) = 0;
+
+while ( compIndicators_pre < compIndicators_post,
+    compIndicators_pre = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        $compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1);
+
+    compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+    $activeIndicators(accNodesModel,accYears,indicator)
+    =
+* map to self
+    1$(sameas(accNodesModel, accNodesModel_a) 
+        and sameas(accYears, accYears_a)
+        and sameas(indicator, indicator_a))
+        
+* inherit indicators
+    + accounting_perIndicator(indicator,indicator_a,accYears_a,"perIndicator");
+        
+    compIndicators_post = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        $compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1);
+);    
+
+
+
+
 
 
 * resolve the years and nodes mappings
