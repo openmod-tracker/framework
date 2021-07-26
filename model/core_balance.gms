@@ -41,7 +41,7 @@ balance_usedBalance(nodesModel,years,commodity)
 
 * ==== definition of equations ====
 
-Eq_balance_commodites(timeModelSel,nodesModelSel,yearsSel,commodity)
+Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commodity)
     $balance_usedBalance(nodesModelSel,yearsSel,commodity)
     ..
 *converter
@@ -55,8 +55,9 @@ Eq_balance_commodites(timeModelSel,nodesModelSel,yearsSel,commodity)
     + sum((storage_techs,vintage)
             $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
                 and storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
-        storage_out(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-        - storage_in(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity))
+        storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")) 
+        - storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity))
 
 * transport
     + sum((linksModel,transport_techs,vintage)
