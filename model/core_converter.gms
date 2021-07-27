@@ -356,6 +356,10 @@ converter_unitsOnline_MIP.up(timeModel,nodesModel,years,converter_techs,vintage)
 * Experimental changes
 converter_unitsDecom.fx(nodesModel,years,converter_techs,vintage) = 0;
 
+converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    $converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,'unitsUpperLimit');
+
 $macro converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) \
     sum(years$(years.val <= yearsSel.val \
                 and years.val >= yearsSel.val - converter_techParam(converter_techs,vintage,"lifeTime")), \

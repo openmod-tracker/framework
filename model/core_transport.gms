@@ -483,6 +483,10 @@ transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
 * Experimental changes
 transport_linesDecom.fx(linksModel,years,transport_techs,vintage) = 0;
 
+transport_linesBuild.up(linksModel,yearsToCalc,transport_techs,vintage) 
+    $transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
+    = transport_linesParam(linksModel,yearsToCalc,transport_techs,'linesUpperLimit');
+
 $macro transport_linesTotal(linksModel,yearsSel,transport_techs,vintage) \
     sum(years$(years.val <= yearsSel.val \
                 and years.val >= yearsSel.val - transport_techParam(transport_techs,vintage,"lifeTime")), \
