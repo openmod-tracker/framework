@@ -143,7 +143,7 @@ $if exist %gams.scrDir%/set_indicators.csv $include %gams.scrDir%/set_indicators
 $offDelim
 $if not exist %gams.scrDir%/set_indicators.csv $log "No set elements for indicators included."
 /;
-alias (indicator,indicator_a)
+alias (indicator,indicator_a,indicator_aa)
 
 
 * ==== technologies ====
@@ -217,14 +217,14 @@ set accNodesModel
   #accNodesStd
   #nodesModelToCalc
 /;
-alias(accNodesModel,accNodesModel_a);
+alias(accNodesModel,accNodesModel_a,accNodesModel_aa);
 
 set accYears 
 /
   #accYearsStd
   #years
 /;
-alias(accYears,accYears_a);
+alias(accYears,accYears_a,accYears_aa);
 
 
 set accYearsToFix(accYears);
