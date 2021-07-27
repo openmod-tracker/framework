@@ -14,8 +14,8 @@ positive variables
     ) "Number of converter units built"
   converter_unitsDecom(nodesModel,years,converter_techs,vintage
     ) "Number of converter units decommissioned"
-  converter_unitsTotal(nodesModel,years,converter_techs,vintage
-    ) "Total number of active converter units in the system"
+*  converter_unitsTotal(nodesModel,years,converter_techs,vintage
+*    ) "Total number of active converter units in the system"
   converter_unitsOnline(timeModel,nodesModel,years,converter_techs,vintage
     ) "Units that are available for activity in each time step"
 
@@ -351,6 +351,19 @@ converter_unitsOnline_MIP.up(timeModel,nodesModel,years,converter_techs,vintage)
     $(converter_usedTech(nodesModel,years,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 )
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
+
+
+* Experimental changes
+converter_unitsDecom.fx(nodesModel,years,converter_techs,vintage) = 0;
+
+$macro converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) \
+    sum(years$(years.val <= yearsSel.val \
+                and years.val >= yearsSel.val - converter_techParam(converter_techs,vintage,"lifeTime")), \
+       (  converter_unitsBuild(nodesModelSel,years,converter_techs,vintage) \
+               $converter_availTech(nodesModelSel,years,converter_techs,vintage) \
+*        - converter_unitsDecom(nodesModelSel,years,converter_techs,vintage) \
+*               $converter_usedTech(nodesModelSel,years,converter_techs,vintage) \
+         ))
 
 
 * ==== declaration of equations ====
@@ -703,9 +716,9 @@ Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,conv
 
 Model M_core_converter
 /
-  Eq_converter_unitsBalance
-  Eq_converter_unitsFixedDecom
-  Eq_converter_unitsFreeDecom
+*  Eq_converter_unitsBalance
+*  Eq_converter_unitsFixedDecom
+*  Eq_converter_unitsFreeDecom
   Eq_converter_unitsUpperLimit
   Eq_converter_unitsLowerLimit
   Eq_converter_unitsFixedLimit

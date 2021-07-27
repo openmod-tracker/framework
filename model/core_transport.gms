@@ -24,8 +24,8 @@ positive variables
     ) "Number of transport lines built"
   transport_linesDecom(linksModel,years,transport_techs,vintage
     ) "Number of transport lines decommissioned"
-  transport_linesTotal(linksModel,years,transport_techs,vintage
-    ) "Total number of active transport lines in the system"
+*  transport_linesTotal(linksModel,years,transport_techs,vintage
+*    ) "Total number of active transport lines in the system"
 
   transport_flowAlong(timeModel,linksModel,years,transport_techs,vintage
     ) "Flow along the line for each time step"
@@ -480,6 +480,19 @@ transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
     = 0;
 
 
+* Experimental changes
+transport_linesDecom.fx(linksModel,years,transport_techs,vintage) = 0;
+
+$macro transport_linesTotal(linksModel,yearsSel,transport_techs,vintage) \
+    sum(years$(years.val <= yearsSel.val \
+                and years.val >= yearsSel.val - transport_techParam(transport_techs,vintage,"lifeTime")), \
+       (  transport_linesBuild(linksModel,years,transport_techs,vintage) \
+               $transport_availTech(linksModel,years,transport_techs,vintage) \
+*        - transport_linesDecom(linksModel,years,transport_techs,vintage) \
+*               $transport_usedTech(linksModel,years,transport_techs,vintage) \
+         ))
+
+
 * ==== declaration of equations ====
 
 equations
@@ -654,7 +667,7 @@ $offVerbatim
 
 Model M_core_transport
 /
-  Eq_transport_linesBalance
+*  Eq_transport_linesBalance
   Eq_transport_linesFixedDecom
   Eq_transport_linesFreeDecom
   Eq_transport_linesLowerLimit
