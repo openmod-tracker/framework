@@ -614,7 +614,7 @@ Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transpor
 $iftheni.functionality %method%==resilience
     * (1 - transport_outageProfile(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
 $endif.functionality
-;
+    ;
 
 Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -626,18 +626,28 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
 $iftheni.functionality %method%==resilience
     * (1 - transport_outageProfile(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
 $endif.functionality
-;
+    ;
+
+set transport_usedOpf(linksModel,years,gridSegments,transport_techs,vintage);
+transport_usedOpf(linksModel,yearsToCalc,gridSegments,transport_techs,vintage)
+    $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
+        and gridSegments_dcopf(linksModel,transport_techs,gridSegments))
+    = yes;
+
+set transport_usedOpfLines(linksModel,years,gridSegments);
+option transport_usedOpfLines < transport_usedOpf;
+
+set transport_usedOpfSegments(years,gridSegments);
+option transport_usedOpfSegments < transport_usedOpf;
 
 $onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $offVerbatim
 Eq_transport_dcopf_cycleFlows(timeModelSel,yearsSel,cycles,gridSegments)
-    $(sum((linksModelToCalc,transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1) > 0)
+    $transport_usedOpfSegments(yearsSel,gridSegments)
     ..
     sum ((linksModelToCalc,transport_techs,vintage)
-            $(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)),
+            $transport_usedOpf(linksModelToCalc,yearsSel,gridSegments,transport_techs,vintage),
         transport_Cmat(cycles,linksModelToCalc,yearsSel,gridSegments)
         * transport_dcopf_Xtech(linksModelToCalc,yearsSel,transport_techs,vintage,gridSegments)
         * (transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -649,12 +659,10 @@ $onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
 $offVerbatim
 Eq_transport_dcopf_angleFlows(timeModelSel,linksModelToCalc,yearsSel,gridSegments)
-    $(sum((transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1) > 0)
+    $transport_usedOpfLines(linksModelToCalc,yearsSel,gridSegments)
     ..
-    sum ((transport_techs,vintage,commodity)
-            $(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)),
+    sum ((transport_techs,vintage)
+            $transport_usedOpf(linksModelToCalc,yearsSel,gridSegments,transport_techs,vintage),
         ( transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
             - transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage) )
         * transport_dcopf_Xtech(linksModelToCalc,yearsSel,transport_techs,vintage,gridSegments) )
