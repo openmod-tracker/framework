@@ -483,6 +483,10 @@ transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
 * Experimental changes
 transport_linesDecom.fx(linksModel,years,transport_techs,vintage) = 0;
 
+transport_linesBuild.lo(linksModel,yearsToCalc,transport_techs,vintage) 
+    $transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
+    = transport_linesParam(linksModel,yearsToCalc,transport_techs,'linesBuild');
+
 transport_linesBuild.up(linksModel,yearsToCalc,transport_techs,vintage) 
     $transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
     = transport_linesParam(linksModel,yearsToCalc,transport_techs,'linesUpperLimit');

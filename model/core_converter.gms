@@ -336,6 +336,7 @@ converter_unitsBuild.l(nodesModel,years,converter_techs,vintage) = 0;
 converter_unitsBuild.l(nodesModel,years,converter_techs,vintage)
         $converter_availTech(nodesModel,years,converter_techs,vintage)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild");
+    
 converter_unitsBuild.l(nodesModel,years,converter_techs,vintage)
         $(converter_availTech(nodesModel,years,converter_techs,vintage)
             and converter_techParam(converter_techs,vintage,"mipUnits") = 1 )
@@ -355,6 +356,10 @@ converter_unitsOnline_MIP.up(timeModel,nodesModel,years,converter_techs,vintage)
 
 * Experimental changes
 converter_unitsDecom.fx(nodesModel,years,converter_techs,vintage) = 0;
+
+converter_unitsBuild.lo(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    $converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsBuild");
 
 converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     $converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)

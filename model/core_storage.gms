@@ -144,6 +144,10 @@ storage_unitsTotal_MIP.up(nodesModel,years,storage_techs,vintage)
 * Experimental changes
 storage_unitsDecom.fx(nodesModel,years,storage_techs,vintage) = 0;
 
+storage_unitsBuild.lo(nodesModelToCalc,yearsToCalc,storage_techs,vintage) 
+    $storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+    = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,'unitsBuild');
+
 storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage) 
     $storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
     = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,'unitsUpperLimit');
