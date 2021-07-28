@@ -34,6 +34,7 @@ option mip = %solver%;
 option reslim = 259200;
 option optcr = %epgap%;
 miso.optfile = %optfile%;
+miso.holdFixed = 1;
 
 
 * ==== configure optionfiles ====
@@ -144,8 +145,6 @@ loop ( optiframeToCalc,
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 * Optimize and log values
-    miso.holdFixed = 1;
-
     if (opti_sense < 0,
     solve miso minimizing accounting_objective using mip;
     else
