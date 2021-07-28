@@ -302,7 +302,7 @@ transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
 accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
     = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
-* miso.holdFixed = 1;
+miso.holdFixed = 1;
 
 if (opti_sense<0,
 solve miso minimizing accounting_objective using MIP;
