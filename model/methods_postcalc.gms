@@ -96,27 +96,27 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
             $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
                 and linksModelToCalc(linksModel)),
         (   transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
-                $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0)
+                $(transport_incidenceModel(linksModel,nodesModelToCalc) > 0)
           + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) 
-                $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0) )
+                $(transport_incidenceModel(linksModel,nodesModelToCalc) < 0) )
         * transport_coefficient(transport_techs,vintage,commodity,"coefficient"))
 
     - sum((linksModel,transport_techs(techs),vintage)
             $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
                 and linksModelToCalc(linksModel)),
         (   transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
-                $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0)
+                $(transport_incidenceModel(linksModel,nodesModelToCalc) < 0)
           + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) 
-                $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0) )
+                $(transport_incidenceModel(linksModel,nodesModelToCalc) > 0) )
         * transport_coefficient(transport_techs,vintage,commodity,"coefficient"))
         
     + 0.5 * sum((linksModel,transport_techs(techs),vintage)
             $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
                 AND linksModelToCalc(linksModel)),
         (   transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
-                $(transport_incidenceModel(nodesModelToCalc,linksModel) <> 0)
+                $(transport_incidenceModel(linksModel,nodesModelToCalc) <> 0)
           + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) 
-                $(transport_incidenceModel(nodesModelToCalc,linksModel) <> 0) )
+                $(transport_incidenceModel(linksModel,nodesModelToCalc) <> 0) )
         * ( transport_coefPerFlow(transport_techs,vintage,commodity,"coefPerFlow")
             + sum(distanceType,
                 transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
@@ -165,24 +165,24 @@ commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"flh")
 parameter transport_line_caps(nodesModel,nodesModel_a,linksModel,years,techs,commodity,capType);
 transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"build")
     $(sum(vintage$transport_linesBuild.l(linksModel,years,transport_techs,vintage), 1)
-        and transport_incidenceModel(nodesModelToCalc,linksModel) < 0
-        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
+        and transport_incidenceModel(linksModel,nodesModelToCalc) < 0
+        and transport_incidenceModel(linksModel,nodesModelToCalc_a) > 0)
     = sum(vintage,
         transport_linesBuild.l(linksModel,years,transport_techs,vintage)
         * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
 
 transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"decom")
     $(sum(vintage$transport_linesDecom.l(linksModel,years,transport_techs,vintage), 1)
-        and transport_incidenceModel(nodesModelToCalc,linksModel) < 0
-        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
+        and transport_incidenceModel(linksModel,nodesModelToCalc) < 0
+        and transport_incidenceModel(linksModel,nodesModelToCalc_a) > 0)
     = sum(vintage,
         transport_linesDecom.l(linksModel,years,transport_techs,vintage)
         * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
 
 transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"total")
     $(sum(vintage$transport_linesTotal.l(linksModel,years,transport_techs,vintage), 1)
-        and transport_incidenceModel(nodesModelToCalc,linksModel) < 0
-        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
+        and transport_incidenceModel(linksModel,nodesModelToCalc) < 0
+        and transport_incidenceModel(linksModel,nodesModelToCalc_a) > 0)
     = sum(vintage,
         transport_linesTotal.l(linksModel,years,transport_techs,vintage)
         * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
@@ -193,8 +193,8 @@ transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transpo
 
 parameter transport_line_flows(timeModel,nodesModel,nodesModel_a,linksModel,years,techs,commodity);
 transport_line_flows(timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs(techs),commodity)
-    $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0
-        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
+    $(transport_incidenceModel(linksModel,nodesModelToCalc) < 0
+        and transport_incidenceModel(linksModel,nodesModelToCalc_a) > 0)
     = sum(vintage,
         ( transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
             - transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) )
@@ -361,7 +361,7 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
     + sum ((linksModel,transport_techs(techs),vintage)
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
                     and linksModelToCalc(linksModel)
-                    and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0 
+                    and transport_incidenceModel(linksModel,nodesModelToCalc) <> 0 
                     and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0),
         0.5
         * transport_linesBuild.l(linksModel,yearsToCalc,transport_techs,vintage)
@@ -370,7 +370,7 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
     + sum ((linksModel,years_a,transport_techs(techs),vintage)
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
                     and linksModelToCalc(linksModel)
-                    and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0 
+                    and transport_incidenceModel(linksModel,nodesModelToCalc) <> 0 
                     and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 1
                     and years_a.val + accounting_transportLines(indicator,transport_techs,vintage,"amorTime") > yearsToCalc.val 
                     and years_a.val <= yearsToCalc.val ),
@@ -382,7 +382,7 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
     + sum ((linksModel,transport_techs(techs),vintage,distanceType)
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
                     and linksModelToCalc(linksModel)
-                    and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0 
+                    and transport_incidenceModel(linksModel,nodesModelToCalc) <> 0 
                     and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0 ),
         0.5
         * transport_linesBuild.l(linksModel,yearsToCalc,transport_techs,vintage)
@@ -392,7 +392,7 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
     + sum ((linksModel,years_a,transport_techs(techs),vintage,distanceType)
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
                     and linksModelToCalc(linksModel)
-                    and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0 
+                    and transport_incidenceModel(linksModel,nodesModelToCalc) <> 0 
                     and accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"useAnnuity") = 1 
                     and years_a.val + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") > yearsToCalc.val 
                     and years_a.val <= yearsToCalc.val ),
@@ -405,7 +405,7 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
     + sum ((linksModel,transport_techs(techs),vintage)
                 $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
                     and linksModelToCalc(linksModel)
-                    and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0 ),
+                    and transport_incidenceModel(linksModel,nodesModelToCalc) <> 0 ),
         0.5
         * transport_linesDecom.l(linksModel,yearsToCalc,transport_techs,vintage)
         * accounting_transportLines(indicator,transport_techs,vintage,"perLineDecom") 
@@ -436,8 +436,8 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
 * Reporting of line specific accounting indicators required for retrofitting
 parameter indicator_accounting_links(indicator,nodesModel,nodesModel_a,linksModel,years,techs);
 indicator_accounting_links(indicator,nodesModelToCalc,nodesModelToCalc_a,linksModelToCalc,yearsToCalc,techs)
-    $(transport_incidenceModel(nodesModelToCalc,linksModelToCalc) < 0
-        and transport_incidenceModel(nodesModelToCalc_a,linksModelToCalc) > 0)
+    $(transport_incidenceModel(linksModelToCalc,nodesModelToCalc) < 0
+        and transport_incidenceModel(linksModelToCalc,nodesModelToCalc_a) > 0)
     =
     sum ((transport_techs(techs),vintage)
                 $(transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)

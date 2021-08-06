@@ -152,14 +152,12 @@ set pc_transport_linkStartEnd
     start               "Region where the link connection starts"
     end                 "Region where the link connection ends"
     /;
-table transport_linkStartEndLoad(linksData,nodesData,pc_transport_linkStartEnd)
+table transport_linkStartEndIn(linksData,nodesData,pc_transport_linkStartEnd)
 $onDelim
 $if exist %gams.scrDir%/transport_linkStartEnd.csv $include %gams.scrDir%/transport_linkStartEnd.csv
 $offDelim
 $if not exist %gams.scrDir%/transport_linkStartEnd.csv $log "No start-end mapping for transport lines included - this deactivates all transport lines!"
 ;
-parameter transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd);
-option transport_linkStartEndIn < transport_linkStartEndLoad;
 
 
 set pc_transport_distanceParam
@@ -213,26 +211,26 @@ transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPe
 
 set check_linkStartEnd(linksData);
 check_linkStartEnd(linksData)
-    $( sum(nodesData$transport_linkStartEndIn(nodesData,linksData,"start"), 1) <> 1
-        or sum(nodesData$transport_linkStartEndIn(nodesData,linksData,"end"), 1) <> 1 )
+    $( sum(nodesData$transport_linkStartEndIn(linksData,nodesData,"start"), 1) <> 1
+        or sum(nodesData$transport_linkStartEndIn(linksData,nodesData,"end"), 1) <> 1 )
     = yes;
 
 abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Core_Transport: One or more links do not have exactly one starting and one ending node"
 
-parameter transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd);
-$batinclude %aggregateNodes% transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd) transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd) sum
+parameter transport_linkStartEnd(linksData,nodesModel,pc_transport_linkStartEnd);
+$batinclude %aggregateNodes% transport_linkStartEnd(linksData,nodesModel,pc_transport_linkStartEnd) transport_linkStartEndIn(linksData,nodesData,pc_transport_linkStartEnd) sum
 
 
 * generate incidence matrix for linksData based on nodesData order
-parameter transport_incidenceData(nodesModel,linksData);
-transport_incidenceData(nodesModel,linksData)
+parameter transport_incidenceData(linksData,nodesModel);
+transport_incidenceData(linksData,nodesModel)
     $( nodesModelToCalc(nodesModel)
-        and (transport_linkStartEnd(nodesModel,linksData,"start")
-                xor transport_linkStartEnd(nodesModel,linksData,"end")) )
+        and (transport_linkStartEnd(linksData,nodesModel,"start")
+                xor transport_linkStartEnd(linksData,nodesModel,"end")) )
     = yes;
 
-transport_incidenceData(nodesModel,linksData)
-    $(smin(nodesModel_a$(transport_incidenceData(nodesModel_a,linksData) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
+transport_incidenceData(linksData,nodesModel)
+    $(smin(nodesModel_a$(transport_incidenceData(linksData,nodesModel_a) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
 
 $onVerbatim
 $ifthene.aggregateLinks %aggregatelinks%=1
@@ -240,10 +238,10 @@ $offVerbatim
 
 set map_linksDataToNodes(linksData,nodesModel,nodesModel);
 map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
-    $( nodesModelToCalc(nodesModel)
-        and nodesModelToCalc(nodesModel_a)
-        and transport_incidenceData(nodesModel,linksData) = 1
-        and transport_incidenceData(nodesModel_a,linksData) = -1 )
+    $( transport_incidenceData(linksData,nodesModel) = 1
+        and transport_incidenceData(linksData,nodesModel_a) = -1
+        and nodesModelToCalc(nodesModel)
+        and nodesModelToCalc(nodesModel_a))
     = yes;
 
 
@@ -281,17 +279,17 @@ $onVerbatim
 $endif.aggregateLinks
 $offVerbatim
 
-parameter transport_incidenceModel(nodesModel,linksModel);
-transport_incidenceModel(nodesModelToCalc,linksModel)
+parameter transport_incidenceModel(linksModel,nodesModel);
+transport_incidenceModel(linksModel,nodesModelToCalc)
     = sum(linksData$links_aggregate(linksModel,linksData),
-            transport_incidenceData(nodesModelToCalc,linksData));
+            transport_incidenceData(linksData,nodesModelToCalc));
 
-transport_incidenceModel(nodesModelToCalc,linksModel)
-    $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0)
+transport_incidenceModel(linksModel,nodesModelToCalc)
+    $(transport_incidenceModel(linksModel,nodesModelToCalc) < 0)
     = -1;
 
-transport_incidenceModel(nodesModelToCalc,linksModel)
-    $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0)
+transport_incidenceModel(linksModel,nodesModelToCalc)
+    $(transport_incidenceModel(linksModel,nodesModelToCalc) > 0)
     = 1;
 
 set linksModelToCalc(linksModel);
@@ -391,12 +389,12 @@ checkGridSegmentCommodities(gridSegments)
                                 and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)) , 1) > 0), 1);
 
 
-parameter transport_incidenceSegments(nodesModel,linksModel,years,gridSegments);
-transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments)
+parameter transport_incidenceSegments(linksModel,nodesModel,years,gridSegments);
+transport_incidenceSegments(linksModelToCalc,nodesModelToCalc,yearsToCalc,gridSegments)
     $(sum((transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
                                         and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)
-                                        and transport_incidenceModel(nodesModelToCalc,linksModelToCalc) <> 0), 1) > 0)
-    = transport_incidenceModel(nodesModelToCalc,linksModelToCalc);
+                                        and transport_incidenceModel(linksModelToCalc,nodesModelToCalc) <> 0), 1) > 0)
+    = transport_incidenceModel(linksModelToCalc,nodesModelToCalc);
 
 
 $onVerbatim
@@ -415,7 +413,7 @@ embeddedCode Python:
 
     inc = gams.get("transport_incidenceSegments")
     df = pd.DataFrame(inc)
-    df.index = pd.MultiIndex.from_tuples(df[0]).swaplevel(i=0, j=1)
+    df.index = pd.MultiIndex.from_tuples(df[0])
     df = df[1].reset_index().replace({-1:"start", 1:"end"})
     df = df.set_index(["level_2", "level_3", "level_0", 1]).unstack()
     df.columns = df.columns.get_level_values(1)
@@ -634,7 +632,7 @@ Eq_transport_dcopf_angleFlows(timeModelSel,linksModelToCalc,yearsSel,gridSegment
         * transport_dcopf_Xtech(linksModelToCalc,yearsSel,transport_techs,vintage,gridSegments) )
     =e=
     sum ( nodesModelSel,
-        - transport_incidenceModel(nodesModelSel,linksModelToCalc)
+        - transport_incidenceModel(linksModelToCalc,nodesModelSel)
         * transport_dcopf_voltageAngle(timeModelSel,nodesModelSel,yearsSel,gridSegments));
 $onVerbatim
 $endif.opfmethod
