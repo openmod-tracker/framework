@@ -258,7 +258,8 @@ linkOrdNodesNodes(nodesModel,nodesModel_a)
 
 set map_linksModelToNodes(linksModel,nodesModel,nodesModel);
 map_linksModelToNodes(linksModel,nodesModel,nodesModel_a)
-    $(ord(linksModel) = linkOrdNodesNodes(nodesModel,nodesModel_a))
+    $(linkOrdNodesNodes(nodesModel,nodesModel_a)
+        and (ord(linksModel) = linkOrdNodesNodes(nodesModel,nodesModel_a)))
     = yes;
 
     
