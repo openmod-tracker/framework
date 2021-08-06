@@ -229,6 +229,8 @@ transport_incidenceData(linksData,nodesModel)
                 xor transport_linkStartEnd(linksData,nodesModel,"end")) )
     = yes;
 
+* ignore explicit ordering 
+$offOrder
 transport_incidenceData(linksData,nodesModel)
     $(smin(nodesModel_a$(transport_incidenceData(linksData,nodesModel_a) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
 
@@ -278,6 +280,8 @@ links_aggregate(linksModel,linksData)
 $onVerbatim
 $endif.aggregateLinks
 $offVerbatim
+
+$onOrder
 
 parameter transport_incidenceModel(linksModel,nodesModel);
 transport_incidenceModel(linksModel,nodesModelToCalc)
