@@ -3,15 +3,16 @@ $onVerbatim
 $iftheni.method %method%==pips
 
 * ==== global options ====
-$if not set timeblocks  $set timeblocks  2190
-$if not set checkanno   $set checkanno   1
-$if not set splitgdx    $set splitgdx    0
-$if not set gdxname     $set gdxname     miso
-$if not set keepvenames $set keepvenames 1
-$if not set keepuels    $set keepuels    1
-$if not set blockdir    $set blockdir    __blocks
-$if not set writelp     $set writelp     0
-$if not set writemps    $set writemps    0
+$if not set holdfixed     $set holdfixed     1
+$if not set timeblocks    $set timeblocks    2190
+$if not set checkanno     $set checkanno     1
+$if not set splitgdx      $set splitgdx      0
+$if not set gdxname       $set gdxname       miso
+$if not set keepvenames   $set keepvenames   1
+$if not set keepuels      $set keepuels      1
+$if not set blockdir      $set blockdir      __blocks
+$if not set writelp       $set writelp       0
+$if not set writemps      $set writemps      0
 
 $setglobal gdxsuffix
 $ife %keepvenames%==1 $setglobal gdxsuffix %gdxsuffix%_jacobian
@@ -263,7 +264,7 @@ $setenv GDXCOMPRESS 1
 
 option MIP = ConvertD;
 miso.optfile = 1;
-miso.holdFixed = 1;
+miso.holdfixed = %holdfixed%;
 
 $onVerbatim
 $if not dexist %blockdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %blockdir%"
@@ -300,8 +301,6 @@ transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
 
 accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
     = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
-
-* miso.holdFixed = 1;
 
 if (opti_sense<0,
 solve miso minimizing accounting_objective using MIP;
