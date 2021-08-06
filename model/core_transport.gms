@@ -231,6 +231,8 @@ transport_incidenceData(nodesModel,linksData)
                 xor transport_linkStartEnd(nodesModel,linksData,"end")) )
     = yes;
 
+* ignore explicit ordering 
+$offOrder
 transport_incidenceData(nodesModel,linksData)
     $(smin(nodesModel_a$(transport_incidenceData(nodesModel_a,linksData) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
 
@@ -255,7 +257,8 @@ linkOrdNodesNodes(nodesModel,nodesModel_a)
 
 set map_linksModelToNodes(linksModel,nodesModel,nodesModel);
 map_linksModelToNodes(linksModel,nodesModel,nodesModel_a)
-    $(ord(linksModel) = linkOrdNodesNodes(nodesModel,nodesModel_a))
+    $(linkOrdNodesNodes(nodesModel,nodesModel_a)
+        and (ord(linksModel) = linkOrdNodesNodes(nodesModel,nodesModel_a)))
     = yes;
 
     
@@ -279,6 +282,8 @@ links_aggregate(linksModel,linksData)
 $onVerbatim
 $endif.aggregateLinks
 $offVerbatim
+
+$onOrder
 
 parameter transport_incidenceModel(nodesModel,linksModel);
 transport_incidenceModel(nodesModelToCalc,linksModel)
