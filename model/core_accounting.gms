@@ -403,7 +403,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
         sum ((linksModel,transport_techs,vintage)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
                         and linksModelToCalc(linksModel)
-                        and transport_incidenceModel(linksModel,nodesModelSel) <> 0 
+                        and transport_incidenceModel(nodesModelSel,linksModel) <> 0 
                         and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0),
             0.5
             * transport_linesBuild(linksModel,yearsSel,transport_techs,vintage)
@@ -412,7 +412,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
         + sum ((linksModel,years_a,transport_techs,vintage)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
                         and linksModelToCalc(linksModel)
-                        and transport_incidenceModel(linksModel,nodesModelSel) <> 0 
+                        and transport_incidenceModel(nodesModelSel,linksModel) <> 0 
                         and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 1
                         and years_a.val + accounting_transportLines(indicator,transport_techs,vintage,"amorTime") > yearsSel.val 
                         and years_a.val <= yearsSel.val ),
@@ -424,7 +424,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
         + sum ((linksModel,transport_techs,vintage,distanceType)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
                         and linksModelToCalc(linksModel)
-                        and transport_incidenceModel(linksModel,nodesModelSel) <> 0 
+                        and transport_incidenceModel(nodesModelSel,linksModel) <> 0 
                         and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0 ),
             0.5
             * transport_linesBuild(linksModel,yearsSel,transport_techs,vintage)
@@ -434,7 +434,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
         + sum ((linksModel,years_a,transport_techs,vintage,distanceType)
                     $(transport_availTech(linksModel,yearsSel,transport_techs,vintage)
                         and linksModelToCalc(linksModel)
-                        and transport_incidenceModel(linksModel,nodesModelSel) <> 0 
+                        and transport_incidenceModel(nodesModelSel,linksModel) <> 0 
                         and accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"useAnnuity") = 1 
                         and years_a.val + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") > yearsSel.val 
                         and years_a.val <= yearsSel.val ),
@@ -447,7 +447,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
         + sum ((linksModel,transport_techs,vintage)
                     $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
                         and linksModelToCalc(linksModel)
-                        and transport_incidenceModel(linksModel,nodesModelSel) <> 0 ),
+                        and transport_incidenceModel(nodesModelSel,linksModel) <> 0 ),
             0.5
             * transport_linesDecom(linksModel,yearsSel,transport_techs,vintage)
             * accounting_transportLines(indicator,transport_techs,vintage,"perLineDecom") 
