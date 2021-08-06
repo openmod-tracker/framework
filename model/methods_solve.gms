@@ -55,7 +55,7 @@ file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
-put "method 2" /;
+$ife %debug%=0 put "method 2" /;
 put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
@@ -66,7 +66,7 @@ $elseifi.solver %solver%==xpress
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
 $ife %rerun%=1 put "rerun 1" /;
-put "algorithm barrier" /;
+$ife %debug%=0 put "algorithm barrier" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
 put "barGapStop %ACCURACY%" /;
