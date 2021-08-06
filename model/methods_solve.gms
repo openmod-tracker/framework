@@ -5,15 +5,16 @@ $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%
 $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %gams.optdir%"
 
 * ==== global options ====
-$if not set solver     $set solver            cplex
-$if not set optfile    $set optfile           1
-$if not set crossover  $set crossover         0
-$if not set threads    $set threads           4
-$if not set accuracy   $set accuracy          1e-6
-$if not set names      $set names             0
-$if not set rerun      $set rerun             0
-$if not set pathopt    $set pathopt           foresight
-$if not set epgap      $set epgap             1e-3
+$if not set optfile     $set optfile     1
+$if not set holdfixed   $set holdfixed   1
+$if not set solver      $set solver      cplex
+$if not set crossover   $set crossover   0
+$if not set threads     $set threads     4
+$if not set accuracy    $set accuracy    1e-6
+$if not set names       $set names       0
+$if not set rerun       $set rerun       0
+$if not set pathopt     $set pathopt     foresight
+$if not set epgap       $set epgap       1e-3
 
 
 * ==== setup optimization ====
@@ -29,6 +30,7 @@ option mip = %solver%;
 option reslim = 259200;
 option optcr = %epgap%;
 miso.optfile = %optfile%;
+miso.holdfixed = %holdfixed%;
 
 
 * ==== configure optionfiles ====
@@ -64,7 +66,7 @@ $elseifi.solver %solver%==xpress
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
 $ife %rerun%=1 put "rerun 1" /;
-put "defaultAlg 4" /;
+put "algorithm barrier" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %THREADS%" /;
 put "barGapStop %ACCURACY%" /;
