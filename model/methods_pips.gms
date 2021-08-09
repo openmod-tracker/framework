@@ -211,22 +211,26 @@ Eq_transport_flowAgainstUpperLimit.stage(timeModelToCalc,linksModelToCalc,yearsT
 $onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $offVerbatim
-
-set grid_segments_sub(gridSegments);
-grid_segments_sub(gridSegments) = sum((linksModelToCalc,transport_techs), gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)); 
+set grid_segments_sub(years,gridSegments);
+grid_segments_sub(yearsToCalc,gridSegments) 
+    = sum((linksModelToCalc,transport_techs,vintage)
+            $(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1); 
 
 Eq_transport_dcopf_cycleFlows.stage(timeModelToCalc,yearsToCalc,cycles,gridSegments) 
-   $grid_segments_sub(gridSegments)
+   $grid_segments_sub(yearsToCalc,gridSegments)
     = annot_blockStage(timeModelToCalc,yearsToCalc); 
     
 $onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
 $offVerbatim
 transport_dcopf_voltageAngle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,gridSegments)
-    $sum(linksModelToCalc, transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments))
+    $sum((linksModelToCalc)$transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments), 1)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+    
 Eq_transport_dcopf_angleFlows.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,gridSegments)
-    $sum(transport_techs, gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments))
+    $sum((transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage) 
+                            and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
     
 $onVerbatim

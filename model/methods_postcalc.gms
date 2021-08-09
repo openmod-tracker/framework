@@ -1,6 +1,6 @@
 
 $onVerbatim
-$ifthene.postcalc %postcalc% 
+$ifthene.postcalc %postcalc%
 
 $if not set resultdir        $set resultdir               results
 $if not set resultfile       $set resultfile              miso
@@ -79,7 +79,7 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
 *converter
     sum((vintage,activity,converter_techs(techs))
             $( converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") <> 0
-                AND converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) ),
+                and converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) ),
         converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
         * converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") )
 
@@ -422,7 +422,18 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
             
             + transport_linesTotal.l(linksModel,yearsToCalc,transport_techs,vintage)
             * transport_distanceParam(linksModel,distanceType,"distance")
-            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) )
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) 
+
+        + 0.5
+        * sum (timeModelToCalc, 
+            transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
+            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAlong"))
+            
+            + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
+            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst")))
+    )
     
 
 * == sources / sinks ==
@@ -486,7 +497,17 @@ indicator_accounting_links(indicator,nodesModelToCalc,nodesModelToCalc_a,linksMo
             
             + transport_linesTotal.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
             * transport_distanceParam(linksModelToCalc,distanceType,"distance")
-            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) )
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) 
+            
+        + sum (timeModelToCalc, 
+            transport_flowAlong.l(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
+            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAlong"))
+            
+            + transport_flowAgainst.l(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
+            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst"))) 
+    )
     ;
 
 
@@ -515,71 +536,39 @@ marginals_indicator_bounds(accNodesModel,accYears,indicator)
 
 
 * ==== R2A postcalc information ====
-parameter r2a_annuity_cost_converter(indicator,nodesModel,years,techs,commodity);
-r2a_annuity_cost_converter(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),commodity)
-    $sum((vintage,activity)$(
-                    accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
-                    or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
-                    or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
-                    or accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")), 1)
-    =
-    sum ((vintage)
-                $(converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-                    and converter_ratedOutput(converter_techs,vintage,commodity)),
-        accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
-        * accounting_annuityFactor_converter(indicator,converter_techs,vintage)
-        / converter_ratedOutput(converter_techs,vintage,commodity))
+set r2a_has_converter_cost(indicator,nodesModel,years,techs,vintage,commodity);
+r2a_has_converter_cost(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),vintage,commodity)
+    = (sum(activity$(accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
+                or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
+                or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
+                or accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")), 1)
+        and converter_ratedOutput(converter_techs,vintage,commodity) <> 0);
 
-    + sum ((vintage)
-                $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-                    and converter_ratedOutput(converter_techs,vintage,commodity)),
-        accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
-        / converter_ratedOutput(converter_techs,vintage,commodity))
-        
-    + sum ((vintage)
-                $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-                    and converter_ratedOutput(converter_techs,vintage,commodity)),
-        accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
-        / converter_ratedOutput(converter_techs,vintage,commodity))
-        
-    + sum ((timeModelToCalc,vintage,activity)
-                $(converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
-                    and converter_ratedOutput(converter_techs,vintage,commodity)),
-        accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") 
-        / converter_ratedOutput(converter_techs,vintage,commodity))
+parameter r2a_annuity_cost_converter(indicator,nodesModel,years,techs,vintage,commodity);
+r2a_annuity_cost_converter(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),vintage,commodity)
+    $r2a_has_converter_cost(indicator,nodesModelToCalc,yearsToCalc,techs,vintage,commodity)
+    =
+    ( accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
+        * accounting_annuityFactor_converter(indicator,converter_techs,vintage)
+    + accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
+    + accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
+    + sum ((timeModelToCalc,activity)
+                $(converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)),
+        accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")) 
+    ) / converter_ratedOutput(converter_techs,vintage,commodity)
     ;
 
-parameter r2a_spec_cost_converter(indicator,nodesModel,years,techs,commodity);
-r2a_spec_cost_converter(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),commodity)
-    $sum((vintage,activity)$(
-                    accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
-                    or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
-                    or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
-                    or accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")), 1)
+parameter r2a_spec_cost_converter(indicator,nodesModel,years,techs,vintage,commodity);
+r2a_spec_cost_converter(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),vintage,commodity)
+    $r2a_has_converter_cost(indicator,nodesModelToCalc,yearsToCalc,techs,vintage,commodity)
     =
-    sum ((vintage)
-                $(converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-                    and converter_ratedOutput(converter_techs,vintage,commodity)),
-        accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
-        / converter_ratedOutput(converter_techs,vintage,commodity))
-
-    + sum ((vintage)
-                $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-                    and converter_ratedOutput(converter_techs,vintage,commodity)),
-        accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
-        / converter_ratedOutput(converter_techs,vintage,commodity))
-        
-    + sum ((vintage)
-                $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-                    and converter_ratedOutput(converter_techs,vintage,commodity)),
-        accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
-        / converter_ratedOutput(converter_techs,vintage,commodity))
-        
-    + sum ((timeModelToCalc,vintage,activity)
-                $(converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
-                    and converter_ratedOutput(converter_techs,vintage,commodity)),
-        accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") 
-        / converter_ratedOutput(converter_techs,vintage,commodity))
+    ( accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
+    + accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
+    + accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
+    + sum ((timeModelToCalc,activity)
+                $(converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)),
+        accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")) 
+    ) / converter_ratedOutput(converter_techs,vintage,commodity)
     ;
 
 parameter r2a_spec_cost_fuel(indicator,nodesModel,years,techs,commodity);

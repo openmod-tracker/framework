@@ -236,6 +236,7 @@ $offOrder
 transport_incidenceData(nodesModel,linksData)
     $(smin(nodesModel_a$(transport_incidenceData(nodesModel_a,linksData) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
 
+
 $onVerbatim
 $ifthene.aggregateLinks %aggregatelinks%=1
 $offVerbatim
@@ -615,24 +616,29 @@ $onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $offVerbatim
 Eq_transport_dcopf_cycleFlows(timeModelSel,yearsSel,cycles,gridSegments)
-    $(sum((linksModelToCalc,transport_techs)$gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments), 1) > 0)
+    $(sum((linksModelToCalc,transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1) > 0)
     ..
     sum ((linksModelToCalc,transport_techs,vintage)
-            $gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments),
+            $(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)),
         transport_Cmat(cycles,linksModelToCalc,yearsSel,gridSegments)
         * transport_dcopf_Xtech(linksModelToCalc,yearsSel,transport_techs,vintage,gridSegments)
         * (transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
             - transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)) )
     =e=
     0;
-    
+
 $onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
 $offVerbatim
 Eq_transport_dcopf_angleFlows(timeModelSel,linksModelToCalc,yearsSel,gridSegments)
-    $(sum(transport_techs$gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments), 1) > 0)
+    $(sum((transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1) > 0)
     ..
-    sum ((transport_techs,vintage,commodity),
+    sum ((transport_techs,vintage,commodity)
+            $(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)),
         ( transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
             - transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage) )
         * transport_dcopf_Xtech(linksModelToCalc,yearsSel,transport_techs,vintage,gridSegments) )
