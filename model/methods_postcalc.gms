@@ -15,7 +15,7 @@ $offVerbatim
 * ==== results postcalc ====
 
 * converter capacity information
-set capType / "build", "decom", "total", "lowerLimit", "upperLimit" /;
+set capType / "build", "decom", "total", "lowerLimit", "upperLimit", "total_degraded" /;
 
 parameter converter_ratedInput(techs,vintage,commodity);
 converter_ratedInput(converter_techs,vintage,commodity)
@@ -251,7 +251,15 @@ storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"total")
     = sum(vintage,
         storage_unitsTotal.l(nodesModelToCalc,years,storage_techs,vintage)
         * storage_sizeParam(storage_techs,vintage,commodity,"size"));
-
+		
+storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"total_degraded")
+    $(sum(vintage$storage_unitsTotal.l(nodesModelToCalc,years,storage_techs,vintage), 1)
+        and balance_usedStorage(nodesModelToCalc,years,commodity)
+		and (smin(vintage, storage_techParam(storage_techs,vintage,"capacityDecayYear")) > 0 or sum(vintage, storage_techParam(storage_techs,vintage,"useChargeDecay"))))
+    = sum((decay_states,yearsCom,vintage), (storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
+                                    - (years.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))
+									* storage_unitsStateTracker.l(nodesModelToCalc,years,yearsCom,storage_techs,vintage,decay_states)
+									* storage_sizeParam(storage_techs,vintage,commodity,"size"));
 
 parameter storage_flows(timeModel,nodesModel,years,techs,commodity);
 storage_flows(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs(techs),commodity)

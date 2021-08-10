@@ -1,5 +1,5 @@
 * ==== declaration storage unit decay states ====
-Set decay_states "storage unit states" / new "default state. Nominal operation at specification capacity without any degradation." /
+Set decay_states "storage unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
 $onmulti
 $onempty
 Set decay_states "user definded unit states" / 
@@ -130,11 +130,12 @@ storage_decayParam(storage_techs,vintage,"new","maxFullCycles")
 display storage_decayParam;
 
 $onListing
-
+alias(yearsToCalc, yearsToCalc_a)
 parameter representedYears(years);
 representedYears(years) = years.val;
-representedYears(years) = representedYears(years++1)-years.val;
+representedYears(years) = smin(yearsToCalc$(yearsToCalc.val > years.val or yearsToCalc.val = smax(yearsToCalc_a, yearsToCalc_a.val)), representedYears(yearsToCalc))-years.val;
 representedYears(years) = max(representedYears(years), 1);
+display yearsToCalc;
 display representedYears;
 
 * ==== calculation of mappings ====
