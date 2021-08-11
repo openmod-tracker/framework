@@ -398,7 +398,7 @@ equations
   Eq_converter_activityUpperLimitDetailedPartLoadMaxReq(timeModel,nodesModel,years,converter_techs,vintage,activity
     ) "Limit activity coefficients of activities with a given load requirement or stricter to the number of units in such modes."
   Eq_converter_activityLowerLimitDetailedPartLoadMinReq(timeModel,nodesModel,years,converter_techs,vintage,activity
-    ) "Enforce sufficient activity coefficients of activities with a given load requirement or less strict to the number of units in such modes."
+    ) "Enforce sufficient activity coefficients of activities to justify all active modes"
   Eq_converter_noOnlineIdle(timeModel,nodesModel,years,converter_techs,vintage
     ) "Prevent the circumvention of requirements by keeping units online without using any modes."
   Eq_converter_noOnlineIdleDetailedPartLoad(timeModel,nodesModel,years,converter_techs,vintage
@@ -653,6 +653,7 @@ Eq_converter_activityLowerLimitDetailedPartLoadMinReq(timeModelSel,nodesModelSel
              and converter_usedAct(converter_techs,vintage,act)),
     max(converter_activityRequirements(converter_techs,vintage,act,"minLoad"), converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"lower"))
     * converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,act));
+
 
 * Simple one-activity-per-unit partial load equations
 Eq_converter_activityUpperLimitPartLoad(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
