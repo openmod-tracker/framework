@@ -629,6 +629,7 @@ $iftheni.gdx_mipconverter %gdx_mipconverter%==1
     converter_unitsOnline,
     converter_unitsUsingActivity_MIP,
     converter_activity,
+	converter_unitStartups
 $endif.gdx_mipconverter
     commodity_balance,
     commodity_balance_annual,

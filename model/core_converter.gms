@@ -559,9 +559,7 @@ $endif.functionality
 
 Eq_converter_activityStartups(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
 	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-        and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 
-        and (converter_techParam(converter_techs,vintage,"startupLimit") > 0
-             or converter_techParam(converter_techs,vintage,"minUptime") > 0))
+        and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 )
     ..
     converter_unitStartups(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage)
     =g=
