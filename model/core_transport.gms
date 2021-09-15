@@ -57,20 +57,6 @@ $offDelim
 $if not exist %gams.scrDir%/transport_linesParam.csv $log "No bounds for transport lines included"
 ;
 
-
-$iftheni.functionality %method%==resilience
-table transport_outageProfileIn(linksData,years,transport_techs,timeModel)
-$ondelim
-$if exist %gams.scrDir%/transport_outageProfile.csv $include %gams.scrDir%/transport_outageProfile.csv
-$if not exist %gams.scrDir%/transport_outageProfile.csv $if exist %gams.scrDir%/transport_linesFunctionalityParam.csv $include %gams.scrDir%/transport_linesFunctionalityParam.csv
-$if not exist %gams.scrDir%/transport_outageProfile.csv $if exist %gams.scrDir%/transport_linesFunctionalityParam.csv $log "Project is still using the old file name transport_linesFunctionalityParam.dat, please change it to transport_outageProfile.dat in the future."
-$offdelim
-$if not exist %gams.scrDir%/transport_outageProfile.csv $if not exist %gams.scrDir%/transport_linesFunctionalityParam.csv $log "No coefficients for transport line outages included."
-;
-
-$endif.functionality
-
-
 set pc_transport_techParam
     /
     lifeTime            "Technical lifetime of the unit for calculating decommissioning.",
@@ -311,10 +297,20 @@ transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesPa
 $iftheni.functionality %method%==resilience
 parameter transport_outageProfile(linksModel,years,transport_techs,timeModel);
 
-parameter transport_outageProfile_dummy(linksModel,years,transport_techs,timeModel);
-transport_outageProfile_dummy(linksModel,years,transport_techs,timeModel)
-    = smax(linksData$links_aggregate(linksModel,linksData), transport_outageProfileIn(linksData,years,transport_techs,timeModel));
+$onEmpty
+table transport_outageProfileIn(outage_events,linksData,years,transport_techs,timeModel)
+$ondelim
+$if exist %gams.scrDir%/transport_outageProfile.csv $include %gams.scrDir%/transport_outageProfile.csv
+$if not exist %gams.scrDir%/transport_outageProfile.csv $if exist %gams.scrDir%/transport_linesFunctionalityParam.csv $include %gams.scrDir%/transport_linesFunctionalityParam.csv
+$if not exist %gams.scrDir%/transport_outageProfile.csv $if exist %gams.scrDir%/transport_linesFunctionalityParam.csv $log "Project is still using the old file name transport_linesFunctionalityParam.dat, please change it to transport_outageProfile.dat in the future."
+$offdelim
+$if not exist %gams.scrDir%/transport_outageProfile.csv $if not exist %gams.scrDir%/transport_linesFunctionalityParam.csv $log "No coefficients for transport line outages included."
+;
+parameter transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel);
+transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel)
+    = smax(linksData$links_aggregate(linksModel,linksData), transport_outageProfileIn(outage_events,linksData,years,transport_techs,timeModel));
 $endif.functionality
+$offEmpty
 
 parameter transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam);
 transport_distanceParam(linksModelToCalc,distanceType,pc_transport_distanceParam)

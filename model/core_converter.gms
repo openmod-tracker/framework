@@ -55,7 +55,10 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 $iftheni.functionality %method%==resilience
 parameter converter_outageProfile(nodesModel,years,converter_techs,timeModel);
 
-table converter_outageProfileIn(nodesData,years,converter_techs,timeModel)
+set outage_events /
+$include %DATADIR%/set_resilience_outages.dat
+/;
+table converter_outageProfileIn(outage_events,nodesData,years,converter_techs,timeModel)
 $ondelim
 $if exist %gams.scrDir%/converter_outageProfile.csv $include %gams.scrDir%/converter_outageProfile.csv
 $if not exist %gams.scrDir%/converter_outageProfile.csv $if exist %gams.scrDir%/converter_functionalityParam.csv $include %gams.scrDir%/converter_functionalityParam.csv
@@ -63,8 +66,8 @@ $if not exist %gams.scrDir%/converter_outageProfile.csv $if exist %gams.scrDir%/
 $offdelim
 $if not exist %gams.scrDir%/converter_outageProfile.csv $if not exist %gams.scrDir%/converter_functionalityParam.csv $log "No coefficients for converter outages included."
 ;
-parameter converter_outageProfile_dummy(nodesModel,years,converter_techs,timeModel);
-$batinclude %aggregateNodes% converter_outageProfile_dummy(nodesModel,years,converter_techs,timeModel) converter_outageProfileIn(nodesData,years,converter_techs,timeModel) smax
+parameter converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel);
+$batinclude %aggregateNodes% converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel) converter_outageProfileIn(outage_events,nodesData,years,converter_techs,timeModel) smax
 $endif.functionality
 
 

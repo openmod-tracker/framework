@@ -89,11 +89,34 @@ $endif.solver
 
 * mapping from optimization frame to years
 $eval numYearsToCalc card(yearsToCalc)
-set optiframe / of1 * of%numYearsToCalc% /;
-set optiframeToCalc(optiframe);
+
+* for resilience
+$eval numOutageEvents card(outage_events)
+$eval numOutageEventsPlusOne card(outage_events)+1
+display outage_events;
 
 $iftheni.pathopt %pathopt%==foresight
+set optiframe / of1 * of%numOutageEventsPlusOne% /;
+set optiframeToCalc(optiframe);
+display optiframe;
+
+set map_optiframe_event(optiframe,outage_events);
+map_optiframe_event(optiframe,outage_events) = (ord(optiframe) = ord(outage_events) + 1);
+display map_optiframe_event;
+
 set map_optiframe(optiframe,years) / of1 . #yearsToCalc /;
+map_optiframe(optiframe,years) = smax((outage_events,nodesModel,timeModel,converter_techs), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel) and map_optiframe_event(optiframe, outage_events));
+map_optiframe('of1',yearsToCalc) = Yes
+display map_optiframe;
+
+set map_optiframe_time(optiframe,timeModel) / of1 . #timeModelToCalc /;
+alias(timeModel, tm);
+map_optiframe_time(optiframe,timeModel) = smax((outage_events,years,nodesModel,converter_techs)$map_optiframe_event(optiframe, outage_events), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel));
+map_optiframe_time(optiframe,timeModel) = sum(tm$(ord(tm) <= ord(timeModel)), map_optiframe_time(optiframe,tm)) and timeModelToCalc(timeModel);
+map_optiframe_time('of1',timeModelToCalc) = Yes
+display map_optiframe_time;
+
+
 $elseifi.pathopt %pathopt%==myopic
 set map_optiframe(optiframe,years) / #optiframe : #yearsToCalc /;
 $elseifi.pathopt %pathopt%==target
@@ -104,58 +127,51 @@ $abort "No valid pathopt mode specified. Use either foresight, myopic or target"
 $endif.pathopt
 $offVerbatim
 
+
+
 * inherit in optimframeToCalc the optiframe elements within map_optiframe
 option optiframeToCalc < map_optiframe;
-
-* for resilience
-set timestepEvent(timeModel) /
-$include %DATADIR%/set_timestepEvent.dat
-/;
-
-scalar timeofEvent;
-timeofEvent = 0;
-
-loop (timeModel,
-     timeofEvent = timeofEvent + 1;
-     break$timestepEvent(timeModel);
-
-);
-display timeofEvent;
-
-if (timeofEvent >= card(timeModelToCalc),
-    abort "The time of extreme event is out of the temporal scope" ;
-);
-
-set optiframeSlice /timebeforeEvent, timeafterEvent/;
-set maptimeSlice(optiframeSlice,timeModelToCalc);
-maptimeSlice(optiframeSlice,timeModelToCalc)$ (ord(optiframeSlice)=1 and ord(timeModelToCalc)< timeofEvent) = yes;
-maptimeSlice(optiframeSlice,timeModelToCalc)$ (ord(optiframeSlice)=2 and ord(timeModelToCalc)>= timeofEvent) = yes;
-set timestepToFix(timeModel);
-timestepToFix(timeModel) = no;
-timesteptoFix(timeModelToCalc)$(ord(timeModelToCalc)+1 = timeofEvent) = yes;
-
-scalar timestepsTotal;
-timestepsTotal = card(timeModelToCalc);
-scalar timestepsPostEvent;
-
 
 * ==== define set of converters without slack ====
 set converter_techs_real(converter_techs);
 converter_techs_real(converter_techs) = yes;
 
+set timeModelToFix(timeModel);
+
 loop ( optiframeToCalc,
     yearsSel(years) = no;
     yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
     yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+	yearsToFix(years)$(years.val > smax(years_a$yearsSel(years_a), years_a.val)) = yes;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
-    timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
+	accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val > smax(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
+    timeModelSel(timeModel)$timeModelToCalc(timeModel) = map_optiframe_time(optiframeToCalc, timeModel);
+	timeModelToFix(timeModel)$timeModelToCalc(timeModel) = not map_optiframe_time(optiframeToCalc, timeModel);
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
-
+	display timeModelSel
+	display timeModelToFix;
+	display yearsSel
+	display yearsToFix
     display accYearsToFix;
 
-* ===== Step 1: normal run for whole year ======
 converter_outageProfile(nodesModel,years,converter_techs,timeModel) = 0.0;
 transport_outageProfile(linksModel,years,transport_techs,timeModel) = 0.0;
+
+* setting outage parameters 
+converter_outageProfile(nodesModel,years,converter_techs,timeModel)
+        = smax(outage_events$map_optiframe_event(optiframeToCalc, outage_events), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel));
+converter_outageProfile(nodesModel,years,converter_techs,timeModel)
+		$(converter_outageProfile(nodesModel,years,converter_techs,timeModel) < 0)
+		= 0;
+         
+transport_outageProfile(linksModel,years,transport_techs,timeModel)
+        = smax(outage_events$map_optiframe_event(optiframeToCalc, outage_events), transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel));
+transport_outageProfile(linksModel,years,transport_techs,timeModel)
+		$(transport_outageProfile(linksModel,years,transport_techs,timeModel) < 0)
+		= 0;
+		
+    display converter_outageProfile;
+    display transport_outageProfile;
 
 * Fix decision for years previously optimized in case of myopic or foresight
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
@@ -183,18 +199,6 @@ transport_outageProfile(linksModel,years,transport_techs,timeModel) = 0.0;
          put_utility 'log' / 'Model status ' miso.modelstat:0:0;
          put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
 
-* ===== Step 2: for resilience analysis post extreme event =====
-
-* setting functionality parameters 
-converter_outageProfile(nodesModel,years,converter_techs,timeModel)
-   $(converter_outageProfile_dummy(nodesModel,years,converter_techs,timeModel) > 0
-     AND converter_outageProfile_dummy(nodesModel,years,converter_techs,timeModel) <= 1)
-         = converter_outageProfile_dummy(nodesModel,years,converter_techs,timeModel);
-         
-transport_outageProfile(linksModel,years,transport_techs,timeModel)
-    $(transport_outageProfile_dummy(linksModel,years,transport_techs,timeModel) <= 1
-    AND transport_outageProfile_dummy(linksModel,years,transport_techs,timeModel) > 0)
-        = transport_outageProfile_dummy(linksModel,years,transport_techs,timeModel);
 
 * Fix decision for year selected and optimized
     converter_unitsBuild.fx(nodesModelToCalc,yearsSel,converter_techs_real,vintage)
@@ -211,26 +215,11 @@ transport_outageProfile(linksModel,years,transport_techs,timeModel)
         = transport_linesDecom.l(linksModelToCalc,yearsSel,transport_techs,vintage);
 
 * fixing storage level for last timestep equal to that of time step just before event
-    storage_level.fx(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-         $(ord(timeModelToCalc) = card(timeModelToCalc))
-           = sum(timestepToFix,
-                 storage_level.l(timestepToFix,nodesModelSel,yearsSel,storage_techs,vintage,commodity));
+*    storage_level.fx(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+*         $(ord(timeModelToCalc) = card(timeModelToCalc))
+*           = sum(timestepToFix,
+*                 storage_level.l(timestepToFix,nodesModelSel,yearsSel,storage_techs,vintage,commodity));
 
-* changing timeModelSel to time since event until end of year
-    timeModelSel(timeModel)= no;
-    timeModelSel(timeModelToCalc)$(maptimeSlice("timeafterEvent",timeModelToCalc))=yes;
-    timestepsPostEvent = card(timeModelSel);
-
-
-* ===== Optimize for resilience and log values =====
-         if (opti_sense < 0,
-         solve miso minimizing accounting_objective using mip;
-         else
-         solve miso maximizing accounting_objective using mip;
-         );
-
-         put_utility 'log' / 'Model status ' miso.modelstat:0:0;
-         put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
 
 
 );
