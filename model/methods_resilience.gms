@@ -138,21 +138,40 @@ converter_techs_real(converter_techs) = yes;
 
 set timeModelToFix(timeModel);
 
+scalar eventCurrentlyActive;
+converter_activity.l(timeModel,nodesModel,years,converter_techs,vintage,activity) = 0.0;
+storage_level.l(timeModel,nodesModel,years,storage_techs,vintage,commodity) = 0.0;
+
+* === Debugging hack
+* set optiframeSelection(optiframe) / of3 /;
+* optiframeToCalc(optiframe) = no;
+* optiframeToCalc(optiframe)$optiframeSelection(optiframe) = yes;
+
 loop ( optiframeToCalc,
     yearsSel(years) = no;
     yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
+	yearsToFix(years) = no;
     yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
 	yearsToFix(years)$(years.val > smax(years_a$yearsSel(years_a), years_a.val)) = yes;
+	accYearsToFix(accYears) = no;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 	accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val > smax(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
+	timeModelSel(timeModel) = no;
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = map_optiframe_time(optiframeToCalc, timeModel);
+	timeModelToFix(timeModel) = no;
 	timeModelToFix(timeModel)$timeModelToCalc(timeModel) = not map_optiframe_time(optiframeToCalc, timeModel);
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
-	display timeModelSel
+	
+	eventCurrentlyActive = sum(outage_events, map_optiframe_event(optiframeToCalc, outage_events));
+	
+*	display timeModelSel;
 	display timeModelToFix;
-	display yearsSel
-	display yearsToFix
+	display yearsSel;
+	display yearsToFix;
+	display accYears;
     display accYearsToFix;
+	display eventCurrentlyActive;
+	display nodesModelSel;
 
 converter_outageProfile(nodesModel,years,converter_techs,timeModel) = 0.0;
 transport_outageProfile(linksModel,years,transport_techs,timeModel) = 0.0;
@@ -172,6 +191,44 @@ transport_outageProfile(linksModel,years,transport_techs,timeModel)
 		
     display converter_outageProfile;
     display transport_outageProfile;
+	
+* Reset fixed variables from previous optiframes
+    converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        = INF;
+	converter_unitsBuild.lo(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        = 0;
+    converter_unitsDecom.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        = INF;
+	converter_unitsDecom.lo(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        = 0;
+    storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+        = INF;
+	storage_unitsBuild.lo(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+        = 0;
+    storage_unitsDecom.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+        = INF;
+	storage_unitsDecom.lo(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+        = 0;
+    transport_linesBuild.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        = INF;
+	transport_linesBuild.lo(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        = 0;
+    transport_linesDecom.up(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        = INF;
+	transport_linesDecom.lo(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+        = 0;
+    accounting_indicator.up(accNodesModel,accYears,indicator)
+        = INF;
+	accounting_indicator.lo(accNodesModel,accYears,indicator)
+        = 0;
+    converter_activity.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+	    = INF;
+	converter_activity.lo(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+	    = 0;
+	storage_level.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+		= INF;
+	storage_level.lo(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+		= 0;
 
 * Fix decision for years previously optimized in case of myopic or foresight
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
@@ -188,6 +245,32 @@ transport_outageProfile(linksModel,years,transport_techs,timeModel)
         = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
             = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
+			
+* Fix time dependent variables for years previously optimized in case of myopic or foresight
+    converter_activity.fx(timeModelToCalc,nodesModelToCalc,yearsToFix,converter_techs,vintage,activity)
+	    = converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToFix,converter_techs,vintage,activity);
+	storage_level.fx(timeModelToCalc,nodesModelToCalc,yearsToFix,storage_techs,vintage,commodity)
+		= storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToFix,storage_techs,vintage,commodity);
+
+* Fix decision for selected year if an unforseen outage event takes place since the optimizer should not build extra capacities to compensate for it
+    converter_unitsBuild.fx(nodesModelToCalc,yearsSel,converter_techs_real,vintage)$(eventCurrentlyActive > 0)
+        = converter_unitsBuild.l(nodesModelToCalc,yearsSel,converter_techs_real,vintage);
+    converter_unitsDecom.fx(nodesModelToCalc,yearsSel,converter_techs,vintage)$(eventCurrentlyActive > 0)
+        = converter_unitsDecom.l(nodesModelToCalc,yearsSel,converter_techs,vintage);
+    storage_unitsBuild.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)$(eventCurrentlyActive > 0)
+        = storage_unitsBuild.l(nodesModelToCalc,yearsSel,storage_techs,vintage);
+    storage_unitsDecom.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)$(eventCurrentlyActive > 0)
+        = storage_unitsDecom.l(nodesModelToCalc,yearsSel,storage_techs,vintage);
+    transport_linesBuild.fx(linksModelToCalc,yearsSel,transport_techs,vintage)$(eventCurrentlyActive > 0)
+        = transport_linesBuild.l(linksModelToCalc,yearsSel,transport_techs,vintage);
+    transport_linesDecom.fx(linksModelToCalc,yearsSel,transport_techs,vintage)$(eventCurrentlyActive > 0)
+        = transport_linesDecom.l(linksModelToCalc,yearsSel,transport_techs,vintage);
+		
+* Fix time dependent variables for timesteps if an unforseen outage event takes place since the optimizer should not have the chance to prepare
+    converter_activity.fx(timeModelToFix,nodesModelToCalc,yearsSel,converter_techs,vintage,activity)$(eventCurrentlyActive > 0)
+	    = converter_activity.l(timeModelToFix,nodesModelToCalc,yearsSel,converter_techs,vintage,activity);
+    storage_level.fx(timeModelToFix,nodesModelToCalc,yearsSel,storage_techs,vintage,commodity)$(eventCurrentlyActive > 0)
+		= storage_level.l(timeModelToFix,nodesModelToCalc,yearsSel,storage_techs,vintage,commodity);
 
 * Optimize and log values
          if (opti_sense < 0,
@@ -200,25 +283,9 @@ transport_outageProfile(linksModel,years,transport_techs,timeModel)
          put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
 
 
-* Fix decision for year selected and optimized
-    converter_unitsBuild.fx(nodesModelToCalc,yearsSel,converter_techs_real,vintage)
-        = converter_unitsBuild.l(nodesModelToCalc,yearsSel,converter_techs_real,vintage);
-    converter_unitsDecom.fx(nodesModelToCalc,yearsSel,converter_techs,vintage)
-        = converter_unitsDecom.l(nodesModelToCalc,yearsSel,converter_techs,vintage);
-    storage_unitsBuild.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)
-        = storage_unitsBuild.l(nodesModelToCalc,yearsSel,storage_techs,vintage);
-    storage_unitsDecom.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)
-        = storage_unitsDecom.l(nodesModelToCalc,yearsSel,storage_techs,vintage);
-    transport_linesBuild.fx(linksModelToCalc,yearsSel,transport_techs,vintage)
-        = transport_linesBuild.l(linksModelToCalc,yearsSel,transport_techs,vintage);
-    transport_linesDecom.fx(linksModelToCalc,yearsSel,transport_techs,vintage)
-        = transport_linesDecom.l(linksModelToCalc,yearsSel,transport_techs,vintage);
 
-* fixing storage level for last timestep equal to that of time step just before event
-*    storage_level.fx(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-*         $(ord(timeModelToCalc) = card(timeModelToCalc))
-*           = sum(timestepToFix,
-*                 storage_level.l(timestepToFix,nodesModelSel,yearsSel,storage_techs,vintage,commodity));
+
+
 
 
 
