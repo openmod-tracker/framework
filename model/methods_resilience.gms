@@ -157,7 +157,7 @@ loop ( optiframeToCalc,
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 	accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val > smax(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 	timeModelSel(timeModel) = no;
-    timeModelSel(timeModel)$timeModelToCalc(timeModel) = map_optiframe_time(optiframeToCalc, timeModel);
+    timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 	timeModelToFix(timeModel) = no;
 	timeModelToFix(timeModel)$timeModelToCalc(timeModel) = not map_optiframe_time(optiframeToCalc, timeModel);
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
