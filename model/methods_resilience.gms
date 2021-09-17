@@ -105,13 +105,15 @@ map_optiframe_event(optiframe,outage_events) = (ord(optiframe) = ord(outage_even
 display map_optiframe_event;
 
 set map_optiframe(optiframe,years) / of1 . #yearsToCalc /;
-map_optiframe(optiframe,years) = smax((outage_events,nodesModel,timeModel,converter_techs), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel) and map_optiframe_event(optiframe, outage_events));
+map_optiframe(optiframe,years) = sum((outage_events,nodesModel,timeModel,converter_techs)$map_optiframe_event(optiframe, outage_events), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel))
+                                 + sum((outage_events,linksModel,timeModel,transport_techs)$map_optiframe_event(optiframe, outage_events), transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel));
 map_optiframe('of1',yearsToCalc) = Yes
 display map_optiframe;
 
 set map_optiframe_time(optiframe,timeModel) / of1 . #timeModelToCalc /;
 alias(timeModel, tm);
-map_optiframe_time(optiframe,timeModel) = smax((outage_events,years,nodesModel,converter_techs)$map_optiframe_event(optiframe, outage_events), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel));
+map_optiframe_time(optiframe,timeModel) = sum((outage_events,years,nodesModel,converter_techs)$map_optiframe_event(optiframe, outage_events), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel))
+                                          + sum((outage_events,years,linksModel,transport_techs)$map_optiframe_event(optiframe, outage_events), transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel));
 map_optiframe_time(optiframe,timeModel) = sum(tm$(ord(tm) <= ord(timeModel)), map_optiframe_time(optiframe,tm)) and timeModelToCalc(timeModel);
 map_optiframe_time('of1',timeModelToCalc) = Yes
 display map_optiframe_time;
