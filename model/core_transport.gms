@@ -293,8 +293,19 @@ transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesPa
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
 
 
-* ==== functionality parameter for resilience =====
-$iftheni.functionality %method%==resilience
+* === parameters for profile aggregation ===
+
+set transport_finiteUnitLimit(linksModel,years,transport_techs);
+transport_finiteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs) 
+    = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit")) > 0
+        and sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit")) < inf;
+
+set transport_infiniteUnitLimit(linksModel,years,transport_techs);
+transport_infiniteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs) 
+    = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit")) = inf;
+
+* ==== outage profiles for resilience =====
+$iftheni.resilience %method%==resilience
 parameter transport_outageProfile(linksModel,years,transport_techs,timeModel);
 
 $onEmpty
@@ -306,10 +317,39 @@ $if not exist %gams.scrDir%/transport_outageProfile.csv $if exist %gams.scrDir%/
 $offdelim
 $if not exist %gams.scrDir%/transport_outageProfile.csv $if not exist %gams.scrDir%/transport_linesFunctionalityParam.csv $log "No coefficients for transport line outages included."
 ;
+
+set transport_outage_hasProfileIn(outage_events,linksData,years,transport_techs);
+option transport_outage_hasProfileIn < transport_outageProfileIn;
+
+set transport_outage_hasProfile(outage_events,linksModel,years,transport_techs);
+transport_outage_hasProfile(outage_events,linksModelToCalc,years,transport_techs)
+    = sum(linksData$links_aggregate(linksModelToCalc,linksData),
+            transport_outage_hasProfileIn(outage_events,linksData,years,transport_techs));
+
 parameter transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel);
-transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel)
-    = smax(linksData$links_aggregate(linksModel,linksData), transport_outageProfileIn(outage_events,linksData,years,transport_techs,timeModel));
-$endif.functionality
+transport_outageProfile_dummy(outage_events,linksModelToCalc,yearsToCalc,transport_techs,timeModelToCalc)
+    $(transport_outage_hasProfile(outage_events,linksModelToCalc,yearsToCalc,transport_techs)
+        and transport_finiteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs))
+    = round(
+    sum(linksData$links_aggregate(linksModelToCalc,linksData),
+            transport_outageProfileIn(outage_events,linksData,yearsToCalc,transport_techs,timeModelToCalc)
+            * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"))
+    / sum(linksData$links_aggregate(linksModelToCalc,linksData),
+            transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"))
+    , 6 );
+	
+transport_outageProfile_dummy(outage_events,linksModelToCalc,yearsToCalc,transport_techs,timeModelToCalc)
+    $(transport_outage_hasProfile(outage_events,linksModelToCalc,yearsToCalc,transport_techs)
+        and transport_infiniteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs))
+    = round(
+    sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                    and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
+            transport_outageProfileIn(outage_events,linksData,yearsToCalc,transport_techs,timeModelToCalc))
+    / sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                    and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
+            1)
+    , 6);
+$endif.resilience
 $offEmpty
 
 parameter transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam);
