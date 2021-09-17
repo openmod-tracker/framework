@@ -163,16 +163,10 @@ loop ( optiframeToCalc,
 
 * setting outage parameters 
     converter_outageProfile(nodesModel,years,converter_techs,timeModel)
-            = smax(outage_events$map_optiframe_event(optiframeToCalc, outage_events), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel));
-    converter_outageProfile(nodesModel,years,converter_techs,timeModel)
-    		$(converter_outageProfile(nodesModel,years,converter_techs,timeModel) < 0)
-    		= 0;
+        = sum(outage_events$map_optiframe_event(optiframeToCalc, outage_events), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel));
              
     transport_outageProfile(linksModel,years,transport_techs,timeModel)
-            = smax(outage_events$map_optiframe_event(optiframeToCalc, outage_events), transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel));
-    transport_outageProfile(linksModel,years,transport_techs,timeModel)
-    		$(transport_outageProfile(linksModel,years,transport_techs,timeModel) < 0)
-    		= 0;
+        = sum(outage_events$map_optiframe_event(optiframeToCalc, outage_events), transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel));
 	
 * Reset fixed variables from previous optiframes
     converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
