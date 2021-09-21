@@ -162,6 +162,16 @@ commodity_balance_annual(nodesModelToCalc,yearsToCalc,techs,commodity,"flh")
 
 * ==== transport link information ====
 
+parameter max_transport_coefficient(techs,commodity);
+max_transport_coefficient(transport_techs(techs),commodity)
+	$(smax(vintage, transport_coefficient(transport_techs,vintage,commodity,"coefficient")) > 0)
+	= smax(vintage, transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
+	
+parameter min_transport_coefficient(techs,commodity);
+min_transport_coefficient(transport_techs(techs),commodity)
+	$(smin(vintage, transport_coefficient(transport_techs,vintage,commodity,"coefficient")) > 0)
+	= smin(vintage, transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
+
 parameter transport_line_caps(nodesModel,nodesModel_a,linksModel,years,techs,commodity,capType);
 transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"build")
     $(sum(vintage$transport_linesBuild.l(linksModel,years,transport_techs,vintage), 1)
@@ -186,22 +196,22 @@ transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transpo
     = sum(vintage,
         transport_linesTotal.l(linksModel,years,transport_techs,vintage)
         * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
-        
+
 transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"lowerLimit")
     $(transport_linesParam(linksModel,years,transport_techs,'linesLowerLimit') > 0
-        and smax(vintage, transport_coefficient(transport_techs,vintage,commodity,"coefficient")) > 0
+        and max_transport_coefficient(transport_techs,commodity) > 0
         and transport_incidenceModel(nodesModelToCalc,linksModel) < 0
         and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
     = transport_linesParam(linksModel,years,transport_techs,'linesLowerLimit')
-        * smax(vintage, transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
+        * max_transport_coefficient(transport_techs,commodity);
 
 transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"upperLimit")
     $(transport_linesParam(linksModel,years,transport_techs,'linesUpperLimit') < INF
-        and smax(vintage, transport_coefficient(transport_techs,vintage,commodity,"coefficient")) > 0
+        and min_transport_coefficient(transport_techs,commodity) > 0
         and transport_incidenceModel(nodesModelToCalc,linksModel) < 0
         and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
     = transport_linesParam(linksModel,years,transport_techs,'linesUpperLimit')
-        * smax(vintage, transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
+        * min_transport_coefficient(transport_techs,commodity);
 
 
 parameter transport_line_flows(timeModel,nodesModel,nodesModel_a,linksModel,years,techs,commodity);
