@@ -146,7 +146,6 @@ loop ( optiframeToCalc,
     yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
 	yearsToFix(years) = no;
     yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
-	yearsToFix(years)$(years.val > smax(years_a$yearsSel(years_a), years_a.val)) = yes;
 	accYearsToFix(accYears) = no;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 	accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val > smax(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
