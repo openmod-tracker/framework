@@ -276,10 +276,10 @@ storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"total")
 
 storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"lowerLimit")
     $(storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsLowerLimit") > 0
-        and smax(vintage, storage_sizeParam(storage_techs,vintage,commodity,"size") > 0
+        and smin(vintage, storage_sizeParam(storage_techs,vintage,commodity,"size") > 0
         and balance_usedStorage(nodesModelToCalc,years,commodity)))
     = storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsLowerLimit")
-    * smax(vintage, storage_sizeParam(storage_techs,vintage,commodity,"size"));
+    * smin(vintage, storage_sizeParam(storage_techs,vintage,commodity,"size"));
 
 storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"upperLimit")
     $(storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsUpperLimit") < INF
