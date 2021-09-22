@@ -5,20 +5,21 @@ $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%
 $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %gams.optdir%"
 
 * ==== global options ====
-$if not set solver     $set solver            cplex
-$if not set optfile    $set optfile           1
-$if not set barrier    $set barrier           1
-$if not set crossover  $set crossover         0
-$if not set threads    $set threads           4
-$if not set accuracy   $set accuracy          1e-6
-$if not set names      $set names             0
-$if not set rerun      $set rerun             0
-$if not set pathopt    $set pathopt           foresight
-$if not set epgap      $set epgap             1e-3
+$if not set solver      $set solver      cplex
+$if not set optfile     $set optfile     1
+$if not set holdfixed   $set holdfixed   1
+$if not set barrier     $set barrier     1
+$if not set crossover   $set crossover   0
+$if not set threads     $set threads     4
+$if not set accuracy    $set accuracy    1e-6
+$if not set names       $set names       0
+$if not set rerun       $set rerun       0
+$if not set pathopt     $set pathopt     foresight
+$if not set epgap       $set epgap       1e-3
 
 * ==== debug options ====
-$ife %debug%=1         $set barrier           0
-$ife %debug%=1         $set names             1
+$ife %debug%<>0         $set barrier           0
+$ife %debug%<>0         $set names             1
 
 
 * ==== setup optimization ====
@@ -34,7 +35,7 @@ option mip = %solver%;
 option reslim = 259200;
 option optcr = %epgap%;
 miso.optfile = %optfile%;
-miso.holdFixed = 1;
+miso.holdfixed = %holdfixed%;
 
 
 * ==== configure optionfiles ====
@@ -43,9 +44,9 @@ $iftheni.solver %solver%==cplex
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
 $ife %names%=0 put "names no" /;
+$ife %rerun%=0 put "rerun no" /;
 $ife %barrier%=1 put "lpmethod 4" /;
 put "predual -1" /;
-$ife %rerun%=0 put "rerun no" /;
 put "startalg 4" /;
 put "epgap %epgap%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
@@ -70,10 +71,10 @@ $elseifi.solver %solver%==xpress
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
 $ife %rerun%=1 put "rerun 1" /;
-put "algorithm barrier" /;
+$ife %barrier%=1 put "algorithm barrier" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %threads%" /;
-put "optimalityTol %accuracy%" /;
+put "barGapStop %accuracy%" /;
 putclose;
 
 $elseifi.solver %solver%==convert
