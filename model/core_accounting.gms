@@ -379,10 +379,10 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                     $converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity),
             converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
             * accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") )
-		
-		+ sum ((timeModelSel,converter_techs,vintage)
-		            $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
-			converter_unitStartups(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+        
+        + sum ((timeModelSel,converter_techs,vintage)
+                    $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
+            converter_unitStartups(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterStartup(indicator,converter_techs,vintage,"perStartup") )
     )
 

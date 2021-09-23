@@ -331,6 +331,11 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
                 $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),
         converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
         * accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") )
+        
+    + sum ((timeModelToCalc,converter_techs(techs),vintage)
+                $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),
+        converter_unitStartups.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        * accounting_converterStartup(indicator,converter_techs,vintage,"perStartup") )
 
 * == storage ==
     + sum ((storage_techs(techs),vintage)
@@ -356,7 +361,6 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
         + storage_unitsTotal.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
         * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitTotal") )
     
-
 * == transport ==
     + sum ((linksModel,transport_techs(techs),vintage)
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
@@ -629,7 +633,7 @@ $iftheni.gdx_mipconverter %gdx_mipconverter%==1
     converter_unitsOnline,
     converter_unitsUsingActivity_MIP,
     converter_activity,
-	converter_unitStartups
+    converter_unitStartups
 $endif.gdx_mipconverter
     commodity_balance,
     commodity_balance_annual,
