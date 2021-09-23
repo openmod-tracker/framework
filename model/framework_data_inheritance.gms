@@ -51,7 +51,7 @@ $onEmbeddedCode  Python:
     base_path = Path(r'%datadir% '.strip()).as_posix()
     scen_dir = Path(r'%scendir% '.strip()).as_posix()
                 
-    scen_list = [ "/".join(Path(scen_dir).parts[:i+1]) for i, p in enumerate(Path(scen_dir).parts) ]
+    scen_list = [ "/".join(Path(scen_dir).parts[:i]) for i, p in enumerate([''] + list(Path(scen_dir).parts)) ]
     
     file_list = [ glob.glob(base_path + "/" + scen_part + "/*.dat") for scen_part in scen_list]
     file_list = [ i for j in file_list for i in j ]
