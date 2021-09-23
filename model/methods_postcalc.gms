@@ -64,7 +64,7 @@ converter_caps(nodesModelToCalc,years,converter_techs,commodity,"lowerLimit")
         * smin(vintage, converter_ratedOutput(converter_techs,vintage,commodity));
 
 converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,commodity,"upperLimit")
-    $(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < INF
+    $(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < inf
         and smax(vintage, converter_ratedOutput(converter_techs,vintage,commodity)) > 0)
     = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
         * smax(vintage, converter_ratedOutput(converter_techs,vintage,commodity));
@@ -199,19 +199,19 @@ transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transpo
 
 transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"lowerLimit")
     $(transport_linesParam(linksModel,years,transport_techs,'linesLowerLimit') > 0
-        and max_transport_coefficient(transport_techs,commodity) > 0
-        and transport_incidenceModel(nodesModelToCalc,linksModel) < 0
-        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
-    = transport_linesParam(linksModel,years,transport_techs,'linesLowerLimit')
-        * max_transport_coefficient(transport_techs,commodity);
-
-transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"upperLimit")
-    $(transport_linesParam(linksModel,years,transport_techs,'linesUpperLimit') < INF
         and min_transport_coefficient(transport_techs,commodity) > 0
         and transport_incidenceModel(nodesModelToCalc,linksModel) < 0
         and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
-    = transport_linesParam(linksModel,years,transport_techs,'linesUpperLimit')
+    = transport_linesParam(linksModel,years,transport_techs,'linesLowerLimit')
         * min_transport_coefficient(transport_techs,commodity);
+
+transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"upperLimit")
+    $(transport_linesParam(linksModel,years,transport_techs,'linesUpperLimit') < inf
+        and max_transport_coefficient(transport_techs,commodity) > 0
+        and transport_incidenceModel(nodesModelToCalc,linksModel) < 0
+        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
+    = transport_linesParam(linksModel,years,transport_techs,'linesUpperLimit')
+        * max_transport_coefficient(transport_techs,commodity);
 
 
 parameter transport_line_flows(timeModel,nodesModel,nodesModel_a,linksModel,years,techs,commodity);
@@ -282,7 +282,7 @@ storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"lowerLimit")
     * smin(vintage, storage_sizeParam(storage_techs,vintage,commodity,"size"));
 
 storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"upperLimit")
-    $(storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsUpperLimit") < INF
+    $(storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsUpperLimit") < inf
         and smax(vintage, storage_sizeParam(storage_techs,vintage,commodity,"size") > 0
         and balance_usedStorage(nodesModelToCalc,years,commodity)))
     = storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsUpperLimit")
