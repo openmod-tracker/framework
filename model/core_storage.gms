@@ -43,13 +43,6 @@ positive variables
     
   storage_selfdischarge(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Amount of stored commodities lost due to self discharge"
-	
-  storage_unitsHighSoC(timeModel,nodesModel,years,storage_techs,vintage,commodity
-    ) "Units with a high state of charge."
-
-binary variables
-  storage_highSoCReached(timeModel,nodesModel,years,storage_techs,vintage,commodity
-    ) "State of charge surpasses given threshold."
   ;
 
 * ==== collect input data from future interface modules ====
@@ -86,8 +79,6 @@ set pc_storage_techParam
     useChargeDecay             "Indicate whether the storage unit has charge based decay states.",
     maxCRate                   "Maximum charging rate in unit capacities per hour.",
     maxERate                   "Maximum discharging rate in unit capacities per hour."
-	cRateReduction             "C-rate reduction when units are at a high state of charge."
-	cRateReductionThreshold    "State of charge at which the C-rate reduction is applied."
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
 $onDelim
@@ -319,11 +310,6 @@ equations
     ) "Determine decay states of storage units."
   Eq_storage_unitsDecomStateSum(nodesModel,years,storage_techs,vintage
     ) "All decomminsioned units must have a decay state."
-
-  Eq_storage_highSoC(timeModel,nodesModel,years,storage_techs,vintage,commodity
-    ) "Test if high state of charge is reached."
-  Eq_storage_unitsHighSoC(timeModel,nodesModel,years,storage_techs,vintage,commodity
-    ) "Set units with high SoC to number of total units."
   ;
 
 
@@ -458,10 +444,7 @@ Eq_storage_cRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,stora
     =l=
     storage_techParam(storage_techs,vintage,"maxCRate")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
-    * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
-	- (storage_techParam(storage_techs,vintage,"cRateReduction")
-	* storage_sizeParam(storage_techs,vintage,commodity,"size")
-	* storage_unitsHighSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity))$(storage_techParam(storage_techs,vintage,"cRateReductionThreshold") > 0);
+    * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
     
 Eq_storage_eRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
@@ -473,25 +456,6 @@ Eq_storage_eRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,stora
     - storage_techParam(storage_techs,vintage,"maxERate")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
-	
-Eq_storage_highSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    $(storage_techParam(storage_techs,vintage,"cRateReductionThreshold") > 0)
-    ..
-    storage_highSoCReached(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-	* inf
-    =g=
-    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-	- (storage_techParam(storage_techs,vintage,"cRateReductionThreshold")
-	* storage_sizeParam(storage_techs,vintage,commodity,"size")
-	* storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage));
-	
-Eq_storage_unitsHighSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    $(storage_techParam(storage_techs,vintage,"cRateReductionThreshold") > 0)
-    ..
-    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
-    - storage_unitsHighSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    =l=
-    (1 - storage_highSoCReached(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)) * inf;
 	
 Eq_storage_levelStateSum(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
@@ -568,6 +532,4 @@ Model M_core_storage
   Eq_storage_chargeBasedDecayDistribution
   Eq_storage_chargingPerAge
   Eq_storage_unitsDecomStateSum
-  Eq_storage_highSoC
-  Eq_storage_unitsHighSoC
 /;
