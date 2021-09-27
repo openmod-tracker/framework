@@ -93,15 +93,26 @@ $eval numYearsToCalc card(yearsToCalc)
 * for resilience
 $eval numOutageEvents card(outage_events)
 $eval numOutageEventsPlusOne card(outage_events)+1
-display outage_events;
+
+parameter outage_lin_time(outage_events);
+scalar tempOutageBeginningYear;
+outage_lin_time(outage_events) = 0;
+loop (outage_events,
+    tempOutageBeginningYear = smin((yearsToCalc,nodesModel,timeModel,converter_techs)$(converter_outageProfile_dummy(outage_events,nodesModel,yearsToCalc,converter_techs,timeModel) > 0), yearsToCalc.val);
+    outage_lin_time(outage_events) =
+    8784 * (tempOutageBeginningYear - smin(yearsToCalc, yearsToCalc.val))
+    + smin((yearsToCalc,nodesModel,timeModel,converter_techs)$(converter_outageProfile_dummy(outage_events,nodesModel,yearsToCalc,converter_techs,timeModel) > 0 and yearsToCalc.val = tempOutageBeginningYear), ord(timeModel));
+);
+display outage_lin_time;
 
 $iftheni.pathopt %pathopt%==foresight
 set optiframe / of1 * of%numOutageEventsPlusOne% /;
 set optiframeToCalc(optiframe);
 display optiframe;
 
+alias(outage_events, outage_events_a);
 set map_optiframe_event(optiframe,outage_events);
-map_optiframe_event(optiframe,outage_events) = (ord(optiframe) = ord(outage_events) + 1);
+map_optiframe_event(optiframe,outage_events) = (ord(optiframe) = sum(outage_events_a$(outage_lin_time(outage_events_a) <= outage_lin_time(outage_events)), 1) + 1);
 display map_optiframe_event;
 
 set map_optiframe(optiframe,years) / of1 . #yearsToCalc /;
