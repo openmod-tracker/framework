@@ -98,10 +98,17 @@ parameter outage_lin_time(outage_events);
 scalar tempOutageBeginningYear;
 outage_lin_time(outage_events) = 0;
 loop (outage_events,
-    tempOutageBeginningYear = smin((yearsToCalc,nodesModel,timeModel,converter_techs)$(converter_outageProfile_dummy(outage_events,nodesModel,yearsToCalc,converter_techs,timeModel) > 0), yearsToCalc.val);
+    tempOutageBeginningYear = smin((yearsToCalc,timeModel)
+                                    $(sum((nodesModel,converter_techs), converter_outageProfile_dummy(outage_events,nodesModel,yearsToCalc,converter_techs,timeModel))
+                                    + sum((linksModel,transport_techs), transport_outageProfile_dummy(outage_events,linksModel,yearsToCalc,transport_techs,timeModel))
+                                    > 0),
+                                    yearsToCalc.val);
     outage_lin_time(outage_events) =
-    8784 * (tempOutageBeginningYear - smin(yearsToCalc, yearsToCalc.val))
-    + smin((yearsToCalc,nodesModel,timeModel,converter_techs)$(converter_outageProfile_dummy(outage_events,nodesModel,yearsToCalc,converter_techs,timeModel) > 0 and yearsToCalc.val = tempOutageBeginningYear), ord(timeModel));
+    card(timeModel) * (tempOutageBeginningYear - smin(yearsToCalc, yearsToCalc.val))
+    + smin((yearsToCalc,timeModel)
+            $((sum((nodesModel,converter_techs), converter_outageProfile_dummy(outage_events,nodesModel,yearsToCalc,converter_techs,timeModel))
+             + sum((linksModel,transport_techs), transport_outageProfile_dummy(outage_events,linksModel,yearsToCalc,transport_techs,timeModel)))
+             > 0 and yearsToCalc.val = tempOutageBeginningYear), ord(timeModel));
 );
 display outage_lin_time;
 
