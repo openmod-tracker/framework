@@ -95,20 +95,13 @@ $eval numOutageEvents card(outage_events)
 $eval numOutageEventsPlusOne card(outage_events)+1
 
 parameter outage_lin_time(outage_events);
-scalar tempOutageBeginningYear;
 outage_lin_time(outage_events) = 0;
 loop (outage_events,
-    tempOutageBeginningYear = smin((yearsToCalc,timeModel)
-                                    $(sum((nodesModel,converter_techs), converter_outageProfile_dummy(outage_events,nodesModel,yearsToCalc,converter_techs,timeModel))
-                                    + sum((linksModel,transport_techs), transport_outageProfile_dummy(outage_events,linksModel,yearsToCalc,transport_techs,timeModel))
-                                    > 0),
-                                    yearsToCalc.val);
     outage_lin_time(outage_events) =
-    card(timeModel) * (tempOutageBeginningYear - smin(yearsToCalc, yearsToCalc.val))
-    + smin((yearsToCalc,timeModel)
+        smin((yearsToCalc,timeModel)
             $((sum((nodesModel,converter_techs), converter_outageProfile_dummy(outage_events,nodesModel,yearsToCalc,converter_techs,timeModel))
              + sum((linksModel,transport_techs), transport_outageProfile_dummy(outage_events,linksModel,yearsToCalc,transport_techs,timeModel)))
-             > 0 and yearsToCalc.val = tempOutageBeginningYear), ord(timeModel));
+             > 0), ord(timeModel) + card(timeModel) * (yearsToCalc.val - smin(years, years.val)));
 );
 display outage_lin_time;
 
