@@ -375,6 +375,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
             converter_unitStartups(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterStartup(indicator_a,converter_techs,vintage,"perStartup") )
+        ) 
     )
 
 * == storage ==
