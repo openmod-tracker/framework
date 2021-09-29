@@ -2,7 +2,7 @@
 $onVerbatim
 $ifthene.postcalc %postcalc%
 
-$if not set resultdir        $set resultdir               results
+$if not set resultdir        $set resultdir               %gams.workdir%/results
 $if not set resultfile       $set resultfile              miso
 $if not set gdx_mipconverter $set gdx_mipconverter        0
 
@@ -64,7 +64,7 @@ converter_caps(nodesModelToCalc,years,converter_techs,commodity,"lowerLimit")
         * smin(vintage, converter_ratedOutput(converter_techs,vintage,commodity));
 
 converter_caps(nodesModelToCalc,yearsToCalc,converter_techs,commodity,"upperLimit")
-    $(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < INF
+    $(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < inf
         and smax(vintage, converter_ratedOutput(converter_techs,vintage,commodity)) > 0)
     = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
         * smax(vintage, converter_ratedOutput(converter_techs,vintage,commodity));
@@ -199,19 +199,19 @@ transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transpo
 
 transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"lowerLimit")
     $(transport_linesParam(linksModel,years,transport_techs,'linesLowerLimit') > 0
-        and max_transport_coefficient(transport_techs,commodity) > 0
-        and transport_incidenceModel(nodesModelToCalc,linksModel) < 0
-        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
-    = transport_linesParam(linksModel,years,transport_techs,'linesLowerLimit')
-        * max_transport_coefficient(transport_techs,commodity);
-
-transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"upperLimit")
-    $(transport_linesParam(linksModel,years,transport_techs,'linesUpperLimit') < INF
         and min_transport_coefficient(transport_techs,commodity) > 0
         and transport_incidenceModel(nodesModelToCalc,linksModel) < 0
         and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
-    = transport_linesParam(linksModel,years,transport_techs,'linesUpperLimit')
+    = transport_linesParam(linksModel,years,transport_techs,'linesLowerLimit')
         * min_transport_coefficient(transport_techs,commodity);
+
+transport_line_caps(nodesModelToCalc,nodesModelToCalc_a,linksModel,years,transport_techs(techs),commodity,"upperLimit")
+    $(transport_linesParam(linksModel,years,transport_techs,'linesUpperLimit') < inf
+        and max_transport_coefficient(transport_techs,commodity) > 0
+        and transport_incidenceModel(nodesModelToCalc,linksModel) < 0
+        and transport_incidenceModel(nodesModelToCalc_a,linksModel) > 0)
+    = transport_linesParam(linksModel,years,transport_techs,'linesUpperLimit')
+        * max_transport_coefficient(transport_techs,commodity);
 
 
 parameter transport_line_flows(timeModel,nodesModel,nodesModel_a,linksModel,years,techs,commodity);
@@ -276,13 +276,13 @@ storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"total")
 
 storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"lowerLimit")
     $(storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsLowerLimit") > 0
-        and smax(vintage, storage_sizeParam(storage_techs,vintage,commodity,"size") > 0
+        and smin(vintage, storage_sizeParam(storage_techs,vintage,commodity,"size") > 0
         and balance_usedStorage(nodesModelToCalc,years,commodity)))
     = storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsLowerLimit")
-    * smax(vintage, storage_sizeParam(storage_techs,vintage,commodity,"size"));
+    * smin(vintage, storage_sizeParam(storage_techs,vintage,commodity,"size"));
 
 storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"upperLimit")
-    $(storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsUpperLimit") < INF
+    $(storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsUpperLimit") < inf
         and smax(vintage, storage_sizeParam(storage_techs,vintage,commodity,"size") > 0
         and balance_usedStorage(nodesModelToCalc,years,commodity)))
     = storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsUpperLimit")
@@ -368,6 +368,11 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
                 $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),
         converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
         * accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") )
+        
+    + sum ((timeModelToCalc,converter_techs(techs),vintage)
+                $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),
+        converter_unitStartups.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        * accounting_converterStartup(indicator,converter_techs,vintage,"perStartup") )
 
 * == storage ==
     + sum ((storage_techs(techs),vintage)
@@ -393,7 +398,6 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
         + storage_unitsTotal.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
         * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitTotal") )
     
-
 * == transport ==
     + sum ((linksModel,transport_techs(techs),vintage)
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
@@ -660,12 +664,13 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
 
 $onVerbatim
-execute_unload "%projectdir%/%resultdir%/%resultfile%.gdx"
+execute_unload "%resultdir%/%resultfile%.gdx"
     converter_caps,
 $iftheni.gdx_mipconverter %gdx_mipconverter%==1
     converter_unitsOnline,
     converter_unitsUsingActivity_MIP,
     converter_activity,
+    converter_unitStartups
 $endif.gdx_mipconverter
     commodity_balance,
     commodity_balance_annual,

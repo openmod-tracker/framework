@@ -110,6 +110,7 @@ option converter_activityProfileIn < converter_activityProfileLoad;
 set pc_converter_coefficient
     / 
     coefficient         "Coefficents for commodities per activity. Negative values indicate inputs, postive values outputs."
+	constant			"Constant commodity production or usage which is independent of the unit load."
 	minLoad				"Minimum required total unit load to gain access to this activity."
 	maxLoad				"Maximum allowed total unit load to gain access to this activity."
     /;
@@ -581,9 +582,7 @@ $endif.functionality
 
 Eq_converter_activityStartups(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
 	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-        and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 
-        and (converter_techParam(converter_techs,vintage,"startupLimit") > 0
-             or converter_techParam(converter_techs,vintage,"minUptime") > 0))
+        and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 )
     ..
     converter_unitStartups(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage)
     =g=

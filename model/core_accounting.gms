@@ -40,6 +40,18 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_converterActivity.csv $log "No accounting for converter activities included"
 ;
 
+set pc_accounting_converterStartup 
+    /
+    perStartup         "Indicator coefficient per unit startup"
+    /;
+table accounting_converterStartup(indicator,converter_techs,vintage,pc_accounting_converterStartup)
+$onDelim
+$if exist %gams.scrDir%/accounting_converterStartup.csv $include %gams.scrDir%/accounting_converterStartup.csv
+$offDelim
+$if not exist %gams.scrDir%/accounting_converterStartup.csv $log "No accounting for converter startups included"
+;
+
+display accounting_converterStartup;
 
 set pc_accounting_storageUnits 
     /
@@ -313,7 +325,6 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
 
 
 * ==== definition of equations ====
-
 Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     ..
@@ -359,7 +370,11 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                     $converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity),
             converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
             * accounting_converterActivity(indicator_a,converter_techs,vintage,activity,"perActivity") )
-        )
+        
+        + sum ((timeModelSel,converter_techs,vintage)
+                    $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
+            converter_unitStartups(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+            * accounting_converterStartup(indicator_a,converter_techs,vintage,"perStartup") )
     )
 
 * == storage ==
