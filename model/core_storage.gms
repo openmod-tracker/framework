@@ -425,9 +425,7 @@ Eq_storage_unitsUpperLimitPerState(nodesModelSel,yearsSel,yearsCom,storage_techs
     storage_unitsBuild(nodesModelSel,yearsCom,storage_techs,vintage)$(yearsCom.val <= yearsSel.val);
 
 Eq_storage_selfdischarge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    and ((storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge") <> 0)
-         or (storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs") <> 0)))
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity))
     ..
     storage_selfdischarge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =e=
