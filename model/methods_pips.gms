@@ -3,15 +3,16 @@ $onVerbatim
 $iftheni.method %method%==pips
 
 * ==== global options ====
-$if not set timeblocks  $set timeblocks  2190
-$if not set checkanno   $set checkanno   1
-$if not set splitgdx    $set splitgdx    0
-$if not set gdxname     $set gdxname     miso
-$if not set keepvenames $set keepvenames 1
-$if not set keepuels    $set keepuels    1
-$if not set blockdir    $set blockdir    __blocks
-$if not set writelp     $set writelp     0
-$if not set writemps    $set writemps    0
+$if not set holdfixed     $set holdfixed     1
+$if not set timeblocks    $set timeblocks    2190
+$if not set checkanno     $set checkanno     1
+$if not set splitgdx      $set splitgdx      0
+$if not set gdxname       $set gdxname       miso
+$if not set keepvenames   $set keepvenames   1
+$if not set keepuels      $set keepuels      1
+$if not set blockdir      $set blockdir      %gams.workdir%/__blocks
+$if not set writelp       $set writelp       0
+$if not set writemps      $set writemps      0
 
 $setglobal gdxsuffix
 $ife %keepvenames%==1 $setglobal gdxsuffix %gdxsuffix%_jacobian
@@ -103,8 +104,27 @@ option timeModelLinked<timeModelLinked_helper;
 
 * ==== annotation ====
 
+converter_unitsOnline.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+converter_unitsOnline_MIP.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
 converter_activity.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
         $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+converter_unitsUsingActivity_MIP.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+
+Eq_converter_unitsOnline.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_unitsOnlineMIP.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_unitsOnlineUC.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_converter_activityUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
@@ -115,11 +135,42 @@ Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCa
 Eq_converter_activityFixedLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_noOnlineIdle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_minUptime.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_minDowntime.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_activityUpperLimitPartLoad.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_activityLowerLimitPartLoad.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+    
+Eq_converter_activityStartups.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_activityShutdowns.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_activityStartups.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and timeModelLinked(timeModelToCalc))
+    = annot_blockLast;
+Eq_converter_activityShutdowns.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and timeModelLinked(timeModelToCalc)) 
+    = annot_blockLast;
 
 
 sourcesink_flow.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)    
         $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+    
 Eq_sourcesink_useFixedSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
     = annot_blockLast;
@@ -134,6 +185,7 @@ Eq_sourcesink_useUpperSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,co
 storage_level.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+    
 Eq_storage_levelLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc); 
@@ -159,18 +211,26 @@ Eq_transport_flowAgainstUpperLimit.stage(timeModelToCalc,linksModelToCalc,yearsT
 $onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $offVerbatim
-Eq_transport_dcopf_cycleFlows.stage(timeModelToCalc,yearsToCalc,cycles,gridSegments)
-   $sum((linksModelToCalc,transport_techs), gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments))
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
+set grid_segments_sub(years,gridSegments);
+grid_segments_sub(yearsToCalc,gridSegments) 
+    = sum((linksModelToCalc,transport_techs,vintage)
+            $(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1); 
+
+Eq_transport_dcopf_cycleFlows.stage(timeModelToCalc,yearsToCalc,cycles,gridSegments) 
+   $grid_segments_sub(yearsToCalc,gridSegments)
+    = annot_blockStage(timeModelToCalc,yearsToCalc); 
     
 $onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
 $offVerbatim
 transport_dcopf_voltageAngle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,gridSegments)
-    $sum(linksModelToCalc, transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments))
+    $sum((linksModelToCalc)$transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments), 1)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+    
 Eq_transport_dcopf_angleFlows.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,gridSegments)
-    $sum(transport_techs, gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments))
+    $sum((transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage) 
+                            and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
     
 $onVerbatim
@@ -208,7 +268,7 @@ $setenv GDXCOMPRESS 1
 
 option MIP = ConvertD;
 miso.optfile = 1;
-miso.holdFixed = 1;
+miso.holdfixed = %holdfixed%;
 
 $onVerbatim
 $if not dexist %blockdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %blockdir%"
@@ -245,8 +305,6 @@ transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
 
 accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
     = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
-
-* miso.holdFixed = 1;
 
 if (opti_sense<0,
 solve miso minimizing accounting_objective using MIP;

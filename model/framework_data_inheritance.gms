@@ -30,11 +30,11 @@ $onEmbeddedCode  Python:
         if isinstance(df.index, pd.MultiIndex):
             drop_index_levels = (list(range(1, len(df.index.levels), 2)))
             df.index = df.index.droplevel(drop_index_levels)
-        
+
             for i in range(len(df.index.levels)):
-                if isinstance(df.index.levels[i], pd.Int64Index):
-                    idx = df.index.levels[1].astype(str)
-                    df.index.set_levels(idx, level=1, inplace=True)
+                idx = df.index.levels[i].astype(str)
+                df.index.set_levels(idx, level=i, inplace=True)
+        
         return df
     
     def merge_dfs(df_list):
@@ -48,10 +48,10 @@ $onEmbeddedCode  Python:
         return df_out
         
     scr_dir = Path(r'%gams.scrDir% '.strip()).as_posix()
-    base_path = Path(r'%gams.workdir% '.strip()).as_posix()
-    scen_dir = Path(r'%datadir% '.strip()).as_posix()
+    base_path = Path(r'%datadir% '.strip()).as_posix()
+    scen_dir = Path(r'%scendir% '.strip()).as_posix()
                 
-    scen_list = [ "/".join(Path(scen_dir).parts[:i+1]) for i, p in enumerate(Path(scen_dir).parts) ]
+    scen_list = [ "/".join(Path(scen_dir).parts[:i]) for i, p in enumerate([''] + list(Path(scen_dir).parts)) ]
     
     file_list = [ glob.glob(base_path + "/" + scen_part + "/*.dat") for scen_part in scen_list]
     file_list = [ i for j in file_list for i in j ]

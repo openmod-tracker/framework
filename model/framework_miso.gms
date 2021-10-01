@@ -40,8 +40,11 @@ $elseifi.method %method%==resilience
 $log "Solving the MISO model for resilience analysis"
 $elseifi.method %method%==mga
 $log "Solving the MISO model and generating alternatives (MGA)"
+$elseifi.method %method%==iternodes
+$log "Solving the MISO model by iteration of individual nodes"
 $elseifi.method %method%==pips
 $log "Building annotated gdx file for PIPS-IPM++"
+$set postcalc 0
 $else.method
 $abort "MISO Framework: No valid method chosen"
 $endif.method
@@ -63,6 +66,9 @@ $include %modeldir%/methods_resilience.gms
 
 * if method is mga solve the model once and afterwards maximize the distance metric of indicators
 $include %modeldir%/methods_mga.gms
+
+* if method is iternodes run the model by iterating through all nodesToCalc
+$include %modeldir%/methods_iternodes.gms
 
 * if postcalc is one write the results gdx
 $include %modeldir%/methods_postcalc.gms
