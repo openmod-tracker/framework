@@ -250,3 +250,13 @@ map_accRegions(accNodesModel_a,accNodesModel)
 
 map_accRegions(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
 map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1)  = yes;
+
+
+* ==== Sets for outage events ====
+$iftheni.resilience %method%==resilience
+
+set outage_events /
+$include %DATADIR%/set_resilience_outages.dat
+/;
+
+$endif.resilience

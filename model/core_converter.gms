@@ -260,9 +260,6 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
 $iftheni.resilience %method%==resilience
 parameter converter_outageProfile(nodesModel,years,converter_techs,timeModel);
 
-set outage_events /
-$include %DATADIR%/set_resilience_outages.dat
-/;
 table converter_outageProfileIn(outage_events,nodesData,years,converter_techs,timeModel)
 $ondelim
 $if exist %gams.scrDir%/converter_outageProfile.csv $include %gams.scrDir%/converter_outageProfile.csv
