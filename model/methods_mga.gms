@@ -9,12 +9,24 @@ $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%
 $if not set solver        $set solver            cplex
 $if not set optfile       $set optfile           1
 $if not set crossover     $set crossover         1
-$if not set threads       $set threads           4
+$if not set threads       $set threads           8
 $if not set accuracy      $set accuracy          1e-6
 $if not set names         $set names             0
 $if not set rerun         $set rerun             0
 $if not set pathopt       $set pathopt           foresight
-$if not set alternatives  $set alternatives      5
+$if not set alternatives  $set alternatives      3
+
+
+* ==== mga options ====
+$setglobal scenidx mga,
+$setglobal selscen mga_act,
+
+set mga / mga0 * mga%alternatives% /;
+set mga_act(mga);
+set mga_comp(mga);
+
+mga_act(mga)$(ord(mga) = 1) = yes;
+
 
 * ==== setup optimization ====
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
@@ -26,7 +38,7 @@ else
 $setenv GDXCOMPRESS 1
 
 option LP = %solver%;
-option MIP = %solver%;
+option QCP = %solver%;
 option reslim = 259200;
 option optcr = 1e-2;
 miso.optfile = %optfile%;
@@ -43,6 +55,7 @@ put "rerun no" /;
 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp %ACCURACY%" /;
+put "OptimalityTarget 3" /;
 $if set cpumask put "cpumask %cpumask%" /;
 putclose;
 
@@ -62,34 +75,6 @@ $else.solver
 $abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert"
 
 $endif.solver
-
-
-* ==== add equation for indicator distances metrics ====
-set mga_alt / mga0 * mga%alternatives% /;
-set mga_actAlt(mga_alt)
-
-parameter mga_indicatorPoints(mga_alt,accNodesModel,accYears,indicator);
-variable mga_indicatorDistance(mga_alt,accNodesModel,accYears,indicator);
-variable mga_objective;
-
-equation Eq_mga_obj;
-Eq_mga_obj
-    ..
-    mga_objective
-    =e=
-    sum((mga_actAlt,accNodesModel,accYears,indicator)
-            $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"),
-        accounting_indicator(accNodesModel,accYears,indicator)
-        * mga_indicatorPoints(mga_actAlt,accNodesModel,accYears,indicator)
-    );
-
-equation Eq_mga_limitObjective(accNodesModel,accYears,indicator);
-Eq_mga_limitObjective(accNodesModel,accYears,indicator)
-    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0 )
-    ..
-    accounting_indicator(accNodesModel,accYears,indicator)
-    =l=
-    accounting_objective.l * 1.1;
 
 
 * ==== solve the problem ====
@@ -112,6 +97,7 @@ $endif.pathopt
 $offVerbatim
 
 option optiframeToCalc < map_optiframe;
+
 
 loop ( optiframeToCalc,
     yearsSel(years) = no;
@@ -140,14 +126,15 @@ loop ( optiframeToCalc,
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
-
 * Optimize and log values
 *    miso.holdFixed = 1;
 
+put_utility 'log' / 'Running base optimization ';
+
     if (opti_sense < 0,
-    solve miso minimizing accounting_objective using mip;
+    solve miso minimizing accounting_objective using lp;
     else
-    solve miso maximizing accounting_objective using mip;
+    solve miso maximizing accounting_objective using lp;
     );
 
     put_utility 'log' / 'Model status ' miso.modelstat:0:0;
@@ -155,18 +142,43 @@ loop ( optiframeToCalc,
 
 );
 
+$include %modeldir%/methods_postcalc_dec.gms
+$include %modeldir%/methods_postcalc_def.gms
+mga_comp(mga)$mga_act(mga) = yes;
+mga_act(mga) = no;
 
-* ==== store base solution ====
+* ==== modify the model and solve for alternatives ====
 
-mga_indicatorPoints(mga_alt,accNodesModel,accYears,indicator)
+parameter mga_indicatorPoints(mga,accNodesModel,accYears,indicator);
+variable mga_indicatorDistance(mga,accNodesModel,accYears,indicator);
+variable mga_objective;
+
+mga_indicatorPoints(mga,accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
-        and ord(mga_alt) = 1)
+        and ord(mga) = 1)
     = accounting_indicator.l(accNodesModel,accYears,indicator);
-    
-mga_actAlt(mga_alt)$(ord(mga_alt) = 1) = yes;
 
+equation Eq_mga_obj;
+Eq_mga_obj
+    ..
+    mga_objective
+    =e=
+    sum((mga_comp,accNodesModel,accYears,indicator)
+            $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"),
+        ( accounting_indicator(accNodesModel,accYears,indicator)
+                - mga_indicatorPoints(mga_comp,accNodesModel,accYears,indicator))
+        * ( accounting_indicator(accNodesModel,accYears,indicator)
+                - mga_indicatorPoints(mga_comp,accNodesModel,accYears,indicator))
+    );
 
-* ==== modify the model and generate the alternatives ====
+equation Eq_mga_limitObjective(accNodesModel,accYears,indicator);
+Eq_mga_limitObjective(accNodesModel,accYears,indicator)
+    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0 )
+    ..
+    accounting_indicator(accNodesModel,accYears,indicator)
+    =l=
+    accounting_objective.l * 1.05;
+
 
 model miso_mga
     / 
@@ -177,30 +189,25 @@ model miso_mga
     /;
 
 miso_mga.optfile = %optfile%;
-$if not set resultfile $set resultfile        miso
-$set global resultfile        %resultfile%_base
 
-* Write out base solution gdx files
-$if not set resultfile $set resultfile        miso
-$include %modeldir%/methods_postcalc.gms
+loop(mga$(ord(mga) > 1),
+    mga_act(mga) = yes;
 
-$set global resultfile        %resultfile%_mga
-loop(mga_alt$(ord(mga_alt) > 1),
-    solve miso_mga minimizing mga_objective using mip;
+put_utility 'log' / 'Running MGA point ' (ord(mga)-1):0:0 ;
+    
+    solve miso_mga maximizing mga_objective using qcp;
 
-    mga_indicatorPoints(mga_alt,accNodesModel,accYears,indicator)
+    mga_indicatorPoints(mga,accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"))
     = accounting_indicator.l(accNodesModel,accYears,indicator);
     
-    mga_actAlt(mga_alt) = yes;
-
-* Write out multiple alternative gdx files 
-$include %modeldir%/methods_postcalc.gms
+    mga_comp(mga) = yes;
+$include %modeldir%/methods_postcalc_def.gms
+    mga_act(mga) = no;
 );
 
-* Deactivate regular after the MGA loop
+$include %modeldir%/methods_postcalc_writegdx.gms
 $setglobal postcalc 0
-
 
 
 $onVerbatim
