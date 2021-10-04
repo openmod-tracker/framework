@@ -1,17 +1,43 @@
 * ==== declaration storage unit decay states ====
-Set decay_states "storage unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
+Set decay_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
 $onmulti
 $onempty
 Set decay_states "user definded unit states" / 
 $ondelim
 $if exist %gams.scrDir%/set_decay_states.csv $include %gams.scrDir%/set_decay_states.csv
 $offdelim
-$if not exist %gams.scrDir%/set_decay_states.csv $log "No set elements for decay states included."
+$if not exist %gams.scrDir%/set_decay_states.csv $log "No set elements for storage degradation states included."
 /;
 $offempty
 $offmulti
 
 display decay_states;
+
+* === declaration of storage unit state of charge
+Alias(soc_statesIn, *);
+set pc_storage_SoCParam 
+    / 
+    lowerSoC    "Lower SoC limit for this state."
+    upperSoC    "Upper SoC limit for this state."
+    cRate       "Maximum charge rate at current SoC"
+    eRate       "Maximum discharge rate at current SoC"
+    /;
+$onempty
+table storage_SoCParam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
+$ondelim
+$if exist %gams.scrDir%/storage_SoCParam.csv $include %gams.scrDir%/storage_SoCParam.csv
+$offdelim
+$if not exist %gams.scrDir%/storage_SoCParam.csv $log "No reservoir state of charge dependent information included"
+;
+$offempty
+display storage_SoCParam;
+
+$onempty
+set soc_states(soc_statesIn);
+soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"cRate")) > 0
+                          or smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"eRate")) > 0) = yes;
+$offempty
+display soc_states;
 
 * ==== declaration of variables ====
 
@@ -43,6 +69,9 @@ positive variables
     
   storage_selfdischarge(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Amount of stored commodities lost due to self discharge"
+    
+*  storage_unitsSoC(timeModel,nodesModel,years,storage_techs,vintage,soc_states
+*    ) "Units at certain SoC."
   ;
 
 * ==== collect input data from future interface modules ====
@@ -119,6 +148,13 @@ storage_decayParam(storage_techs,vintage,"new","maxFullCycles")
     = inf;
 	
 display storage_decayParam;
+
+set storage_validSoC(storage_techs,vintage);
+storage_validSoC(storage_techs,vintage)
+    = sum(soc_states$(storage_SoCParam(storage_techs,vintage,soc_states,"upperSoC") <> storage_SoCParam(storage_techs,vintage,soc_states,"lowerSoC")), 1) > 0
+      and smax(soc_states$(storage_SoCParam(storage_techs,vintage,soc_states,"upperSoC") <> storage_SoCParam(storage_techs,vintage,soc_states,"lowerSoC")), storage_SoCParam(storage_techs,vintage,soc_states,"upperSoC")) = 1
+      and smin(soc_states$(storage_SoCParam(storage_techs,vintage,soc_states,"upperSoC") <> storage_SoCParam(storage_techs,vintage,soc_states,"lowerSoC")), storage_SoCParam(storage_techs,vintage,soc_states,"lowerSoC")) = 0
+      ;
 
 set pc_storage_levelProfile
     /
@@ -310,6 +346,9 @@ equations
     ) "Determine decay states of storage units."
   Eq_storage_unitsDecomStateSum(nodesModel,years,storage_techs,vintage
     ) "All decomminsioned units must have a decay state."
+
+*   Eq_storage_unitsSoC(timeModel,nodesModel,years,storage_techs,vintage
+*    ) "All storage units must have a state of charge if those states are defined."
   ;
 
 
@@ -425,9 +464,7 @@ Eq_storage_unitsUpperLimitPerState(nodesModelSel,yearsSel,yearsCom,storage_techs
     storage_unitsBuild(nodesModelSel,yearsCom,storage_techs,vintage)$(yearsCom.val <= yearsSel.val);
 
 Eq_storage_selfdischarge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    and ((storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge") <> 0)
-         or (storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs") <> 0)))
+    $storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     ..
     storage_selfdischarge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =e=
@@ -508,6 +545,13 @@ Eq_storage_unitsDecomStateSum(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
     sum((yearsCom,decay_states)$storage_usedDecay(storage_techs,vintage,decay_states),
         storage_unitsStateTrackerDecom(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
+        
+* Eq_storage_unitsSoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage)
+*     $storage_validSoC(storage_techs,vintage)
+*     ..
+*     storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage) 
+*     =e=
+*     sum(soc_states, storage_unitsSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states));
 
 * ==== model definition ====
 
@@ -532,4 +576,5 @@ Model M_core_storage
   Eq_storage_chargeBasedDecayDistribution
   Eq_storage_chargingPerAge
   Eq_storage_unitsDecomStateSum
+*  Eq_storage_unitsSoC
 /;
