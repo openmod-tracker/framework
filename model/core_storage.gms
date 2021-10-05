@@ -17,10 +17,9 @@ display decay_states;
 Alias(soc_statesIn, *);
 set pc_storage_SoCParam 
     / 
-    lowerSoC    "Lower SoC limit for this state."
-    upperSoC    "Upper SoC limit for this state."
-    cRate       "Maximum charge rate at current SoC"
-    eRate       "Maximum discharge rate at current SoC"
+    SoC     "Nominal SoC of this state."
+    cRate   "Maximum charge rate at current SoC."
+    eRate   "Maximum discharge rate at current SoC."
     /;
 $onempty
 table storage_SoCParam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
@@ -70,8 +69,12 @@ positive variables
   storage_selfdischarge(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Amount of stored commodities lost due to self discharge"
     
-*  storage_unitsSoC(timeModel,nodesModel,years,storage_techs,vintage,soc_states
-*    ) "Units at certain SoC."
+  storage_unitsSoC(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn
+    ) "Units at certain SoC."
+    
+binary variables
+  storage_unitsSoC_active(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn
+    ) "Allow SoCs to be used."
   ;
 
 * ==== collect input data from future interface modules ====
@@ -149,12 +152,18 @@ storage_decayParam(storage_techs,vintage,"new","maxFullCycles")
 	
 display storage_decayParam;
 
-set storage_validSoC(storage_techs,vintage);
-storage_validSoC(storage_techs,vintage)
-    = sum(soc_states$(storage_SoCParam(storage_techs,vintage,soc_states,"upperSoC") <> storage_SoCParam(storage_techs,vintage,soc_states,"lowerSoC")), 1) > 0
-      and smax(soc_states$(storage_SoCParam(storage_techs,vintage,soc_states,"upperSoC") <> storage_SoCParam(storage_techs,vintage,soc_states,"lowerSoC")), storage_SoCParam(storage_techs,vintage,soc_states,"upperSoC")) = 1
-      and smin(soc_states$(storage_SoCParam(storage_techs,vintage,soc_states,"upperSoC") <> storage_SoCParam(storage_techs,vintage,soc_states,"lowerSoC")), storage_SoCParam(storage_techs,vintage,soc_states,"lowerSoC")) = 0
-      ;
+set storage_usedTechSoCState(storage_techs,vintage,soc_statesIn);
+storage_usedTechSoCState(storage_techs,vintage,soc_states(soc_statesIn))
+    $(storage_SoCParam(storage_techs,vintage,soc_states,"eRate") > 0
+      and storage_SoCParam(storage_techs,vintage,soc_states,"cRate") > 0) 
+    = yes;
+
+set storage_validSoCRange(storage_techs,vintage);
+storage_validSoCRange(storage_techs,vintage)
+    = smax(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_SoCParam(storage_techs,vintage,soc_states,"SoC")) = 1
+      and smin(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_SoCParam(storage_techs,vintage,soc_states,"SoC")) = 0;
+
+display storage_validSoCRange;
 
 set pc_storage_levelProfile
     /
@@ -347,8 +356,10 @@ equations
   Eq_storage_unitsDecomStateSum(nodesModel,years,storage_techs,vintage
     ) "All decomminsioned units must have a decay state."
 
-*   Eq_storage_unitsSoC(timeModel,nodesModel,years,storage_techs,vintage
-*    ) "All storage units must have a state of charge if those states are defined."
+  Eq_storage_unitsSoC_active_neighbors(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn
+    ) "SoC conditions can only be invoked if at least one neighboring condition is also invoked."
+  Eq_storage_unitsSoC_active_sum(timeModel,nodesModel,years,storage_techs,vintage
+    ) "Only two states can be invoked at the same time as the global SoC is a linear combination of both."
   ;
 
 
@@ -545,13 +556,28 @@ Eq_storage_unitsDecomStateSum(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
     sum((yearsCom,decay_states)$storage_usedDecay(storage_techs,vintage,decay_states),
         storage_unitsStateTrackerDecom(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
+
+alias(soc_states, soc_states_a, soc_states_b);
+Eq_storage_unitsSoC_active_neighbors(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,soc_states(soc_statesIn))
+    $storage_validSoCRange(storage_techs,vintage)
+    ..
+    storage_unitsSoC_active(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
+    =l=
+    sum(soc_states_a$(storage_SoCParam(storage_techs,vintage,soc_states_a,"SoC")
+                                       = smin(soc_states_b$(storage_SoCParam(storage_techs,vintage,soc_states_b,"SoC") > storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
+                                                            and storage_usedTechSoCState(storage_techs,vintage,soc_states_b)),
+                                                            storage_SoCParam(storage_techs,vintage,soc_states_b,"SoC"))
+                      or storage_SoCParam(storage_techs,vintage,soc_states_a,"SoC")
+                                       = smax(soc_states_b$(storage_SoCParam(storage_techs,vintage,soc_states_b,"SoC") < storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
+                                                            and storage_usedTechSoCState(storage_techs,vintage,soc_states_b)),
+                                                            storage_SoCParam(storage_techs,vintage,soc_states_b,"SoC"))
+                      and storage_usedTechSoCState(storage_techs,vintage,soc_states_a)),
+        storage_unitsSoC_active(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states_a));
         
-* Eq_storage_unitsSoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage)
-*     $storage_validSoC(storage_techs,vintage)
-*     ..
-*     storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage) 
-*     =e=
-*     sum(soc_states, storage_unitsSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states));
+Eq_storage_unitsSoC_active_sum(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage)
+    $storage_validSoCRange(storage_techs,vintage)
+    ..
+    sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_unitsSoC_active(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)) =l= 2;
 
 * ==== model definition ====
 
@@ -576,5 +602,6 @@ Model M_core_storage
   Eq_storage_chargeBasedDecayDistribution
   Eq_storage_chargingPerAge
   Eq_storage_unitsDecomStateSum
-*  Eq_storage_unitsSoC
+  Eq_storage_unitsSoC_active_neighbors
+  Eq_storage_unitsSoC_active_sum
 /;

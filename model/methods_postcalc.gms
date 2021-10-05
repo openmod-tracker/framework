@@ -656,7 +656,7 @@ $iftheni.gdx_mipstorage %gdx_mipstorage%==1
 	storage_unitsStateTrackerDecom,
 	storage_levelPerAge,
 	storage_chargePerAge,
-*    storage_unitsSoC,
+    storage_unitsSoC_active,
 $endif.gdx_mipstorage
     commodity_balance,
     commodity_balance_annual,
