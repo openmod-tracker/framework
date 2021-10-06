@@ -14,7 +14,7 @@ $if not set accuracy      $set accuracy          1e-6
 $if not set names         $set names             0
 $if not set rerun         $set rerun             0
 $if not set pathopt       $set pathopt           foresight
-$if not set alternatives  $set alternatives      3
+$if not set alternatives  $set alternatives      5
 
 
 * ==== mga options ====
@@ -187,7 +187,7 @@ Eq_mga_limitObjective(accNodesModel,accYears,indicator)
     ..
     accounting_indicator(accNodesModel,accYears,indicator)
     =l=
-    accounting_objective.l * 1.05;
+    accounting_objective.l * 1.025;
 
 
 $iftheni.mgamethod %mgamethod%==linear
