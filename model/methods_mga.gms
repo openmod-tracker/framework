@@ -15,6 +15,7 @@ $if not set names         $set names             0
 $if not set rerun         $set rerun             0
 $if not set pathopt       $set pathopt           foresight
 $if not set alternatives  $set alternatives      5
+$if not set mgafactor     $set mgafactor        1.025
 
 
 * ==== mga options ====
@@ -187,7 +188,7 @@ Eq_mga_limitObjective(accNodesModel,accYears,indicator)
     ..
     accounting_indicator(accNodesModel,accYears,indicator)
     =l=
-    accounting_objective.l * 1.025;
+    accounting_objective.l * %mgafactor%;
 
 
 $iftheni.mgamethod %mgamethod%==linear
@@ -451,9 +452,8 @@ embeddedCode Python:
     gams.set("mga_weights", weights)
 endEmbeddedCode mga_weights
 
-display mga_weights;
 
-
+$onText
 equation Eq_mga_obj;
 Eq_mga_obj
     ..
@@ -473,6 +473,26 @@ model miso_mga
     - Eq_accounting_objective 
     + Eq_mga_limitObjective 
     + Eq_mga_obj 
+    /;
+
+$offText
+
+equation Eq_mga_hyperray(accNodesModel,accYears,indicator);
+Eq_mga_hyperray(accNodesModel,accYears,indicator)
+    $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
+    ..
+    accounting_indicator(accNodesModel,accYears,indicator)
+    =e=
+    mga_indicatorPoints("mga0",accNodesModel,accYears,indicator)
+    + sum(mga_act, mga_objective * mga_weights(mga_act,indicator))
+    ;
+
+model miso_mga
+    / 
+    miso
+    - Eq_accounting_objective 
+    + Eq_mga_limitObjective 
+    + Eq_mga_hyperray
     /;
 
 $set modeltype LP
