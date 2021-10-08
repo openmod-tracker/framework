@@ -40,6 +40,18 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_converterActivity.csv $log "No accounting for converter activities included"
 ;
 
+set pc_accounting_converterStartup 
+    /
+    perStartup         "Indicator coefficient per unit startup"
+    /;
+table accounting_converterStartup(indicator,converter_techs,vintage,pc_accounting_converterStartup)
+$onDelim
+$if exist %gams.scrDir%/accounting_converterStartup.csv $include %gams.scrDir%/accounting_converterStartup.csv
+$offDelim
+$if not exist %gams.scrDir%/accounting_converterStartup.csv $log "No accounting for converter startups included"
+;
+
+display accounting_converterStartup;
 
 set pc_accounting_storageUnits 
     /
@@ -63,6 +75,9 @@ set pc_accounting_transportLines
     perLineBuild        "Indicator coefficient per new line"
     perLineDecom        "Indicator coefficient per decommissioned line"
     perLineTotal        "Indicator coefficient per existing line"
+    perFlow             "Indicator coefficient per flow on a line independent of direction"
+    perFlowAlong        "Indicator coefficient per flow along the direction of the line"
+    perFlowAgainst      "Indicator coefficient per flow against the direction of the line"
     useAnnuity          "Specify if the cost should be calculated as annuities instead of absolute cost"
     amorTime            "(Only required for annuity) The time used for the calculation of the annuity factors"
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
@@ -335,7 +350,6 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
 
 
 * ==== definition of equations ====
-
 Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
     $(( activeIndicators(accNodesModel,accYears,indicator)
         and not variableIndicators(accNodesModel,accYears,indicator) )
@@ -408,6 +422,11 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                     $converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity),
             converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
             * accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") )
+        
+        + sum ((timeModelSel,converter_techs,vintage)
+                    $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
+            converter_unitStartups(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+            * accounting_converterStartup(indicator,converter_techs,vintage,"perStartup") )
     )
 
 * == storage ==
@@ -507,7 +526,18 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                 
                 + transport_linesTotal(linksModel,yearsSel,transport_techs,vintage)
                 * transport_distanceParam(linksModel,distanceType,"distance")
-                * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) )
+                * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) 
+            
+            + 0.5
+            * sum (timeModelSel, 
+                transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                    + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAlong"))
+                
+                + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                    + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst"))) 
+        )
     )
 
 
@@ -568,7 +598,7 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
         
         + transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
         * accounting_transportLines(indicator,transport_techs,vintage,"perLineTotal") 
-                   
+        
         + sum (distanceType,
             transport_linesDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
             * transport_distanceParam(linksModelToCalc,distanceType,"distance")
@@ -576,8 +606,17 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
             
             + transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
             * transport_distanceParam(linksModelToCalc,distanceType,"distance")
-            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) )
-    ;
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) 
+        
+        + sum (timeModelSel, 
+            transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAlong"))
+            
+            + transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst"))) 
+    );
 
 
 Eq_accounting_objective
