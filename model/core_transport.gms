@@ -15,8 +15,7 @@ $offVerbatim
 
 * ==== declaration of variables ====
 
-* integer variables
-positive variables
+integer variables
   transport_linesTotal_MIP(linksModel,years,transport_techs,vintage
     ) "Total integer number of active transport lines in the system"
 
