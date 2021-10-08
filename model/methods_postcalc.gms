@@ -2,7 +2,7 @@
 $onVerbatim
 $ifthene.postcalc %postcalc%
 
-$if not set resultdir        $set resultdir               results
+$if not set resultdir        $set resultdir               %gams.workdir%/results
 $if not set resultfile       $set resultfile              miso
 $if not set gdx_mipconverter $set gdx_mipconverter        0
 
@@ -664,7 +664,7 @@ marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,source
     = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
 
 $onVerbatim
-execute_unload "%projectdir%/%resultdir%/%resultfile%.gdx"
+execute_unload "%resultdir%/%resultfile%.gdx"
     converter_caps,
 $iftheni.gdx_mipconverter %gdx_mipconverter%==1
     converter_unitsOnline,
