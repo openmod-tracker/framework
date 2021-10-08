@@ -145,6 +145,7 @@ set pc_accounting_indicatorBounds
     discount            "The social dicount rate for the indicator"
     integral            "If enabled, the indicator will be also be accounted for the years between the year slices"
     endyear             "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
+    mga                 "Set the indicator to a MGA distance to be maximized"
     /;
 table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
 $onDelim
@@ -195,6 +196,9 @@ $onListing
 set activeIndicators(accNodesModel,accYears,indicator);
 activeIndicators(accNodesModel,accYears,indicator)
    $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0 
+$iftheni.mga %method%==mga
+      or accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga") <> 0
+$endif.mga
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )

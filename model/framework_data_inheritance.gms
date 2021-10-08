@@ -94,7 +94,10 @@ $onEmbeddedCode  Python:
                         outData.write(str(element) + "\n")
                         
             else:
-                df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format='%.4f')
+                if len(df.columns) > 1000:
+                    df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format='%.4f')
+                else:
+                    df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format='%.6f')
 
 $offEmbeddedCode
 ;
