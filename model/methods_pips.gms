@@ -10,7 +10,7 @@ $if not set splitgdx      $set splitgdx      0
 $if not set gdxname       $set gdxname       miso
 $if not set keepvenames   $set keepvenames   1
 $if not set keepuels      $set keepuels      1
-$if not set blockdir      $set blockdir      %gams.workdir%/__blocks
+$if not set blockdir      $set blockdir      %gams.workdir%%system.dirsep%blocks
 $if not set writelp       $set writelp       0
 $if not set writemps      $set writemps      0
 

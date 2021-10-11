@@ -1,7 +1,7 @@
 $onVerbatim
 $ifthene.postcalc %postcalc%
 
-$if not set resultdir        $setglobal resultdir               %gams.workdir%/results
+$if not set resultdir        $setglobal resultdir               %gams.workdir%%system.dirsep%results
 $if not set resultfile       $setglobal resultfile              miso
 $if not set gdx_mipconverter $setglobal gdx_mipconverter        0
 
