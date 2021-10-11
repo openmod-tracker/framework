@@ -15,7 +15,7 @@ $if not set names         $set names             0
 $if not set rerun         $set rerun             0
 $if not set pathopt       $set pathopt           foresight
 $if not set alternatives  $set alternatives      5
-$if not set mgafactor     $set mgafactor        1.025
+$if not set mgafactor     $set mgafactor         1.025
 
 
 * ==== mga options ====
@@ -55,6 +55,7 @@ $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp %ACCURACY%" /;
 $if set cpumask put "cpumask %cpumask%" /;
+putclose;
 
 file opt_mga / "%gams.optdir%cplex.o99" /;
 put opt_mga;
@@ -67,7 +68,6 @@ $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %THREADS%" /;
 put "barepcomp 1e-3" /;
 $if set cpumask put "cpumask %cpumask%" /;
-
 putclose;
 
 $elseifi.solver %solver%==gurobi
@@ -153,9 +153,9 @@ loop ( optiframeToCalc,
 put_utility 'log' / 'Running base optimization ';
 
     if (opti_sense < 0,
-    solve miso minimizing accounting_objective using lp;
+    solve miso minimizing accounting_objective using MIP;
     else
-    solve miso maximizing accounting_objective using lp;
+    solve miso maximizing accounting_objective using MIP;
     );
 
     put_utility 'log' / 'Model status ' miso.modelstat:0:0;
@@ -452,31 +452,6 @@ embeddedCode Python:
     gams.set("mga_weights", weights)
 endEmbeddedCode mga_weights
 
-
-$onText
-equation Eq_mga_obj;
-Eq_mga_obj
-    ..
-    mga_objective
-    =e=
-    sum((mga_act,accNodesModel,accYears,indicator)
-            $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"),
-        
-        accounting_indicator(accNodesModel,accYears,indicator)
-        / mga_indicatorPoints("mga0",accNodesModel,accYears,indicator)
-        * mga_weights(mga_act,indicator)
-        );
-
-model miso_mga
-    / 
-    miso
-    - Eq_accounting_objective 
-    + Eq_mga_limitObjective 
-    + Eq_mga_obj 
-    /;
-
-$offText
-
 equation Eq_mga_hyperray(accNodesModel,accYears,indicator);
 Eq_mga_hyperray(accNodesModel,accYears,indicator)
     $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
@@ -495,7 +470,7 @@ model miso_mga
     + Eq_mga_hyperray
     /;
 
-$set modeltype LP
+$set modeltype MIP
 
 $endif.mgamethod
 
