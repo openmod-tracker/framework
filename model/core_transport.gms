@@ -516,16 +516,17 @@ equations
 
 * ==== equation definition ====
 
-Eq_transport_linesBalance(linksModelToCalc,years,transport_techs,vintage)
-    $transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
+    $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
     ..
-    transport_linesTotal(linksModelToCalc,years,transport_techs,vintage)
+    transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
     =e=
-    transport_linesTotal(linksModelToCalc,years-1,transport_techs,vintage)
-    + transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
-        $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
-    - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
-        $transport_usedTech(linksModelToCalc,years,transport_techs,vintage);
+    sum(years$(years.val <= yearsSel.val),
+        transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
+            $transport_availTech(linksModelToCalc,years,transport_techs,vintage))
+    - sum(years$(years.val <= yearsSel.val),
+        transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
+            $transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
 
 Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
     $( transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
