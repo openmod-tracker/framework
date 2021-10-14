@@ -427,10 +427,12 @@ Eq_converter_unitsBalance(nodesModelSel,yearsSel,converter_techs,vintage)
     ..
     converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
     =e=
-    sum(years$(years.val <= yearsSel.val),
+    sum(years$(years.val <= yearsSel.val
+                and years.val > yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
         converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)
             $converter_availTech(nodesModelSel,years,converter_techs,vintage))
-    - sum(years$(years.val <= yearsSel.val),
+    - sum(years$(years.val <= yearsSel.val
+                and years.val > yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
         converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)
             $converter_usedTech(nodesModelSel,years,converter_techs,vintage));
 
@@ -734,30 +736,30 @@ Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,conv
 Model M_core_converter
 /
   Eq_converter_unitsBalance
-  Eq_converter_unitsFixedDecom
-  Eq_converter_unitsFreeDecom
+*  Eq_converter_unitsFixedDecom
+*  Eq_converter_unitsFreeDecom
   Eq_converter_unitsUpperLimit
   Eq_converter_unitsLowerLimit
   Eq_converter_unitsFixedLimit
-  Eq_converter_unitsTotalMIP
-  Eq_converter_unitsOnlineMIP
+*  Eq_converter_unitsTotalMIP
+*  Eq_converter_unitsOnlineMIP
   Eq_converter_activityUpperLimit
   Eq_converter_activityLowerLimit
   Eq_converter_activityFixedLimit
-  Eq_converter_unitsOnline
-  Eq_converter_unitsOnlineUC
-  Eq_converter_activityStartups
-  Eq_converter_activityShutdowns
-  Eq_converter_limitStartups
-  Eq_converter_minUptime
-  Eq_converter_minDowntime
-  Eq_converter_activityUpperLimitDetailedPartLoadMinReq
-  Eq_converter_activityUpperLimitDetailedPartLoadMaxReq
-  Eq_converter_activityLowerLimitDetailedPartLoadMinReq
-  Eq_converter_activityUpperLimitPartLoad
-  Eq_converter_activityLowerLimitPartLoad
-  Eq_converter_noOnlineIdle
-  Eq_converter_noOnlineIdleDetailedPartLoad
-  Eq_converter_activityModeLimit
-  Eq_converter_rampLimit
+*  Eq_converter_unitsOnline
+*  Eq_converter_unitsOnlineUC
+*  Eq_converter_activityStartups
+*  Eq_converter_activityShutdowns
+*  Eq_converter_limitStartups
+*  Eq_converter_minUptime
+*  Eq_converter_minDowntime
+*  Eq_converter_activityUpperLimitDetailedPartLoadMinReq
+*  Eq_converter_activityUpperLimitDetailedPartLoadMaxReq
+*  Eq_converter_activityLowerLimitDetailedPartLoadMinReq
+*  Eq_converter_activityUpperLimitPartLoad
+*  Eq_converter_activityLowerLimitPartLoad
+*  Eq_converter_noOnlineIdle
+*  Eq_converter_noOnlineIdleDetailedPartLoad
+*  Eq_converter_activityModeLimit
+*  Eq_converter_rampLimit
 /;
