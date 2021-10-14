@@ -12,10 +12,6 @@ positive variables
     ) "Number of storage units decommissioned"
   storage_unitsTotal(nodesModel,years,storage_techs,vintage
     ) "Total number of active storage units in the system"
-  storage_unitsTotal_slackPos(nodesModel,years,storage_techs,vintage
-    ) "Total number of active storage units in the system"
-  storage_unitsTotal_slackNeg(nodesModel,years,storage_techs,vintage
-    ) "Total number of active storage units in the system"
     
   storage_level(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Storage level per unit and commodity"
@@ -133,17 +129,27 @@ storage_unitsBuild.l(nodesModel,years,storage_techs,vintage) = 0;
 storage_unitsBuild.l(nodesModel,years,storage_techs,vintage)
         $storage_availTech(nodesModel,years,storage_techs,vintage)
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild");
-storage_unitsBuild.l(nodesModel,years,storage_techs,vintage)
-        $(storage_availTech(nodesModel,years,storage_techs,vintage)
-            and storage_techParam(storage_techs,vintage,"mipUnits"))
-    = floor(storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild"));
-storage_unitsDecom.l(nodesModel,years,storage_techs,vintage) = 0;
 
-storage_unitsTotal.up(nodesModel,years,storage_techs,vintage)
+storage_unitsDecom.l(nodesModel,years,storage_techs,vintage) = 0;
+storage_unitsDecom.l(nodesModel,years,storage_techs,vintage) 
+    = sum(years_a$(years_a.val = smin(years_aa
+                    $(years_aa.val >= years.val + storage_techParam(storage_techs,vintage,'LifeTime')), years_a.val)), 
+        storage_unitsBuild.l(nodesModel,years_a,storage_techs,vintage));
+
+storage_unitsTotal_MIP.up(nodesModel,years,storage_techs,vintage)
         $(storage_availTech(nodesModel,years,storage_techs,vintage)
             and storage_techParam(storage_techs,vintage,"mipUnits"))
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
 
+
+* Experimental changes
+storage_unitsBuild.lo(nodesModelToCalc,yearsToCalc,storage_techs,vintage) 
+    $storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+    = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,'unitsBuild');
+storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage) 
+    $storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+    = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,'unitsUpperLimit');
+         
 
 * ==== declaration of equations ====
     
@@ -172,19 +178,16 @@ equations
 
 * ==== equation definition ====
 
-Eq_storage_unitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
-    $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
+Eq_storage_unitsBalance(nodesModelSel,years,storage_techs,vintage)
+    $storage_usedTech(nodesModelSel,years,storage_techs,vintage)
     ..
-    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
+    storage_unitsTotal(nodesModelSel,years,storage_techs,vintage)
     =e= 
-    sum(years$(years.val <= yearsSel.val
-                and years.val > yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')), 
-        storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
-            $storage_availTech(nodesModelSel,years,storage_techs,vintage))
-    - sum(years$(years.val <= yearsSel.val 
-                and years.val > yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')), 
-        storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
-            $storage_usedTech(nodesModelSel,years,storage_techs,vintage));
+    storage_unitsTotal(nodesModelSel,years-1,storage_techs,vintage)
+    + storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
+        $storage_availTech(nodesModelSel,years,storage_techs,vintage)
+    - storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
+        $storage_usedTech(nodesModelSel,years,storage_techs,vintage);
 
 Eq_storage_unitsFixedDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)

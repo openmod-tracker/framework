@@ -8,7 +8,7 @@ $offListing
 set timeModel                                    / t0001*t8760 /;
 $onVerbatim
 $IFE %DEBUG%=0  set timeModelToCalc(timeModel)   / t0001*t8760 /;
-$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0008*t0016 /;
+$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0011*t0012 /;
 $IFE %DEBUG%=2  set timeModelToCalc(timeModel)   / t0001*t0048 /;
 $offVerbatim
 
@@ -83,7 +83,7 @@ $if exist %gams.scrDir%/set_yearsSel.csv $include %gams.scrDir%/set_yearsSel.csv
 $offDelim
 $if not exist %gams.scrDir%/set_yearsSel.csv $log "No set elements for yearsSel included - you need to specify years in order to run the model!"
 /;
-alias (years,years_a);
+alias (years,years_a,years_aa);
 alias (yearsToCalc,yearsToCalc_a);
 set yearsToFix(years);
 set yearsSel(years)
@@ -168,7 +168,7 @@ $if exist %gams.scrDir%/set_indicators.csv $include %gams.scrDir%/set_indicators
 $offDelim
 $if not exist %gams.scrDir%/set_indicators.csv $log "No set elements for indicators included."
 /;
-alias (indicator,indicator_a)
+alias (indicator,indicator_a,indicator_aa)
 
 
 * ==== technologies ====
@@ -242,14 +242,14 @@ set accNodesModel
   #accNodesStd
   #nodesModelToCalc
 /;
-alias(accNodesModel,accNodesModel_a);
+alias(accNodesModel,accNodesModel_a,accNodesModel_aa);
 
 set accYears 
 /
   #accYearsStd
   #yearsToCalc
 /;
-alias(accYears,accYears_a);
+alias(accYears,accYears_a,accYears_aa);
 
 
 set accYearsToFix(accYears);
