@@ -225,16 +225,20 @@ $batinclude %aggregateNodes% transport_linkStartEnd(nodesModel,linksData,pc_tran
 
 * generate incidence matrix for linksData based on nodesData order
 parameter transport_incidenceData(nodesModel,linksData);
+
 transport_incidenceData(nodesModel,linksData)
     $( nodesModelToCalc(nodesModel)
         and (transport_linkStartEnd(nodesModel,linksData,"start")
-                xor transport_linkStartEnd(nodesModel,linksData,"end")) )
-    = yes;
+                xor transport_linkStartEnd(nodesModel,linksData,"end"))
+        and transport_linkStartEnd(nodesModel,linksData,"end"))
+    = 1;
 
-* ignore explicit ordering 
-$offOrder
 transport_incidenceData(nodesModel,linksData)
-    $(smin(nodesModel_a$(transport_incidenceData(nodesModel_a,linksData) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
+    $( nodesModelToCalc(nodesModel)
+        and (transport_linkStartEnd(nodesModel,linksData,"start")
+                xor transport_linkStartEnd(nodesModel,linksData,"end"))
+        and transport_linkStartEnd(nodesModel,linksData,"start"))
+    = -1;
 
 
 $onVerbatim
