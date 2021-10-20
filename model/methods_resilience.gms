@@ -99,8 +99,8 @@ outage_lin_time(outage_events) = 0;
 loop (outage_events,
     outage_lin_time(outage_events) =
         smin((yearsToCalc,timeModel)
-            $((sum((nodesModel,converter_techs), converter_outageProfile_dummy(outage_events,nodesModel,yearsToCalc,converter_techs,timeModel))
-             + sum((linksModel,transport_techs), transport_outageProfile_dummy(outage_events,linksModel,yearsToCalc,transport_techs,timeModel)))
+            $((sum((nodesModel,converter_techs), converter_outageProfileAll(outage_events,nodesModel,yearsToCalc,converter_techs,timeModel))
+             + sum((linksModel,transport_techs), transport_outageProfileAll(outage_events,linksModel,yearsToCalc,transport_techs,timeModel)))
              > 0), ord(timeModel) + card(timeModel) * (yearsToCalc.val - smin(years, years.val)));
 );
 display outage_lin_time;
@@ -116,15 +116,15 @@ map_optiframe_event(optiframe,outage_events) = (ord(optiframe) = sum(outage_even
 display map_optiframe_event;
 
 set map_optiframe(optiframe,years);
-map_optiframe(optiframe,years) = sum((outage_events,nodesModel,timeModel,converter_techs)$map_optiframe_event(optiframe, outage_events), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel))
-                                 + sum((outage_events,linksModel,timeModel,transport_techs)$map_optiframe_event(optiframe, outage_events), transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel));
+map_optiframe(optiframe,years) = sum((outage_events,nodesModel,timeModel,converter_techs)$map_optiframe_event(optiframe, outage_events), converter_outageProfileAll(outage_events,nodesModel,years,converter_techs,timeModel))
+                                 + sum((outage_events,linksModel,timeModel,transport_techs)$map_optiframe_event(optiframe, outage_events), transport_outageProfileAll(outage_events,linksModel,years,transport_techs,timeModel));
 map_optiframe('of1',yearsToCalc) = Yes
 display map_optiframe;
 
 set map_optiframe_time(optiframe,timeModel);
 alias(timeModel, tm);
-map_optiframe_time(optiframe,timeModel) = sum((outage_events,years,nodesModel,converter_techs)$map_optiframe_event(optiframe, outage_events), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel))
-                                          + sum((outage_events,years,linksModel,transport_techs)$map_optiframe_event(optiframe, outage_events), transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel));
+map_optiframe_time(optiframe,timeModel) = sum((outage_events,years,nodesModel,converter_techs)$map_optiframe_event(optiframe, outage_events), converter_outageProfileAll(outage_events,nodesModel,years,converter_techs,timeModel))
+                                          + sum((outage_events,years,linksModel,transport_techs)$map_optiframe_event(optiframe, outage_events), transport_outageProfileAll(outage_events,linksModel,years,transport_techs,timeModel));
 map_optiframe_time(optiframe,timeModel) = sum(tm$(ord(tm) <= ord(timeModel)), map_optiframe_time(optiframe,tm)) and timeModelToCalc(timeModel);
 map_optiframe_time('of1',timeModelToCalc) = Yes
 display map_optiframe_time;
@@ -144,11 +144,11 @@ converter_techs_real(converter_techs) = yes;
 set timeModelToFix(timeModel);
 set yearsOutage(years);
 
-binary variable eventCurrentlyActive;
-converter_activity.l(timeModel,nodesModel,years,converter_techs,vintage,activity) = 0.0;
-storage_level.l(timeModel,nodesModel,years,storage_techs,vintage,commodity) = 0.0;
-transport_flowAlong.l(timeModel,linksModel,years,transport_techs,vintage) = 0.0;
-transport_flowAgainst.l(timeModel,linksModel,years,transport_techs,vintage) = 0.0;
+scalar eventCurrentlyActive;
+converter_activity.l(timeModel,nodesModel,years,converter_techs,vintage,activity)$converter_usedTech(nodesModel,years,converter_techs,vintage) = 0.0;
+storage_level.l(timeModel,nodesModel,years,storage_techs,vintage,commodity)$storage_usedTech(nodesModel,years,storage_techs,vintage) = 0.0;
+transport_flowAlong.l(timeModel,linksModel,years,transport_techs,vintage)$transport_usedTech(linksModel,years,transport_techs,vintage) = 0.0;
+transport_flowAgainst.l(timeModel,linksModel,years,transport_techs,vintage)$transport_usedTech(linksModel,years,transport_techs,vintage) = 0.0;
 
 * === Debugging hack
 * set optiframeSelection(optiframe) / of1, of2, of3 /;
@@ -156,9 +156,9 @@ transport_flowAgainst.l(timeModel,linksModel,years,transport_techs,vintage) = 0.
 * optiframeToCalc(optiframe)$optiframeSelection(optiframe) = yes;
 
 loop ( optiframeToCalc,
-    eventCurrentlyActive.l = sum(outage_events, map_optiframe_event(optiframeToCalc, outage_events));
+    eventCurrentlyActive = sum(outage_events, map_optiframe_event(optiframeToCalc, outage_events));
     yearsOutage(years) = no;
-    yearsOutage(years)$(map_optiframe(optiframeToCalc,years) and eventCurrentlyActive.l) = yes;
+    yearsOutage(years)$(map_optiframe(optiframeToCalc,years) and eventCurrentlyActive) = yes;
     yearsSel(years) = no;
     yearsSel(years)$(years.val >= smin(years_a$map_optiframe(optiframeToCalc, years_a), years_a.val)) = yes;
 	yearsToFix(years) = no;
@@ -176,15 +176,15 @@ loop ( optiframeToCalc,
     display yearsToFix;
     display timeModelToFix;	
 
-    converter_outageProfile(nodesModel,years,converter_techs,timeModel) = 0.0;
-    transport_outageProfile(linksModel,years,transport_techs,timeModel) = 0.0;
+    converter_outageProfileSel(nodesModel,years,converter_techs,timeModel) = 0.0;
+    transport_outageProfileSel(linksModel,years,transport_techs,timeModel) = 0.0;
 
 * setting outage parameters 
-    converter_outageProfile(nodesModel,years,converter_techs,timeModel)
-        = sum(outage_events$map_optiframe_event(optiframeToCalc, outage_events), converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel));
+    converter_outageProfileSel(nodesModel,years,converter_techs,timeModel)
+        = sum(outage_events$map_optiframe_event(optiframeToCalc, outage_events), converter_outageProfileAll(outage_events,nodesModel,years,converter_techs,timeModel));
              
-    transport_outageProfile(linksModel,years,transport_techs,timeModel)
-        = sum(outage_events$map_optiframe_event(optiframeToCalc, outage_events), transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel));
+    transport_outageProfileSel(linksModel,years,transport_techs,timeModel)
+        = sum(outage_events$map_optiframe_event(optiframeToCalc, outage_events), transport_outageProfileAll(outage_events,linksModel,years,transport_techs,timeModel));
 	
 
 * Fix decision for years previously optimized in case of myopic or foresight
@@ -214,23 +214,23 @@ loop ( optiframeToCalc,
 		= transport_flowAgainst.l(timeModelToCalc,linksModelToCalc,yearsToFix,transport_techs,vintage);
 
 * Fix decision for selected years if an unforseen outage event takes place since the optimizer should not build extra capacities to compensate for it
-    converter_unitsBuild.fx(nodesModelToCalc,yearsSel,converter_techs_real,vintage)$eventCurrentlyActive.l
+    converter_unitsBuild.fx(nodesModelToCalc,yearsSel,converter_techs_real,vintage)$eventCurrentlyActive
         = converter_unitsBuild.l(nodesModelToCalc,yearsSel,converter_techs_real,vintage);
-    converter_unitsDecom.fx(nodesModelToCalc,yearsSel,converter_techs,vintage)$eventCurrentlyActive.l
+    converter_unitsDecom.fx(nodesModelToCalc,yearsSel,converter_techs,vintage)$eventCurrentlyActive
         = converter_unitsDecom.l(nodesModelToCalc,yearsSel,converter_techs,vintage);
-    storage_unitsBuild.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)$eventCurrentlyActive.l
+    storage_unitsBuild.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)$eventCurrentlyActive
         = storage_unitsBuild.l(nodesModelToCalc,yearsSel,storage_techs,vintage);
-    storage_unitsDecom.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)$eventCurrentlyActive.l
+    storage_unitsDecom.fx(nodesModelToCalc,yearsSel,storage_techs,vintage)$eventCurrentlyActive
         = storage_unitsDecom.l(nodesModelToCalc,yearsSel,storage_techs,vintage);
-    transport_linesBuild.fx(linksModelToCalc,yearsSel,transport_techs,vintage)$eventCurrentlyActive.l
+    transport_linesBuild.fx(linksModelToCalc,yearsSel,transport_techs,vintage)$eventCurrentlyActive
         = transport_linesBuild.l(linksModelToCalc,yearsSel,transport_techs,vintage);
-    transport_linesDecom.fx(linksModelToCalc,yearsSel,transport_techs,vintage)$eventCurrentlyActive.l
+    transport_linesDecom.fx(linksModelToCalc,yearsSel,transport_techs,vintage)$eventCurrentlyActive
         = transport_linesDecom.l(linksModelToCalc,yearsSel,transport_techs,vintage);
 		
 * Fix time dependent variables for timesteps if an unforseen outage event takes place since the optimizer should not have the chance to prepare
-    converter_activity.fx(timeModelToFix,nodesModelToCalc,yearsOutage,converter_techs,vintage,activity)$eventCurrentlyActive.l
+    converter_activity.fx(timeModelToFix,nodesModelToCalc,yearsOutage,converter_techs,vintage,activity)$eventCurrentlyActive
 	    = converter_activity.l(timeModelToFix,nodesModelToCalc,yearsOutage,converter_techs,vintage,activity);
-    storage_level.fx(timeModelToFix,nodesModelToCalc,yearsOutage,storage_techs,vintage,commodity)$eventCurrentlyActive.l
+    storage_level.fx(timeModelToFix,nodesModelToCalc,yearsOutage,storage_techs,vintage,commodity)$eventCurrentlyActive
 		= storage_level.l(timeModelToFix,nodesModelToCalc,yearsOutage,storage_techs,vintage,commodity);
 
 * Optimize and log values

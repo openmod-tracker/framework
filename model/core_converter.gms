@@ -258,7 +258,7 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
 
 * ==== outage profiles for resilience ======
 $iftheni.resilience %method%==resilience
-parameter converter_outageProfile(nodesModel,years,converter_techs,timeModel);
+parameter converter_outageProfileSel(nodesModel,years,converter_techs,timeModel);
 
 table converter_outageProfileIn(outage_events,nodesData,years,converter_techs,timeModel)
 $ondelim
@@ -269,9 +269,6 @@ $offdelim
 $if not exist %gams.scrDir%/converter_outageProfile.csv $if not exist %gams.scrDir%/converter_functionalityParam.csv $log "No coefficients for converter outages included."
 ;
 
-* parameter converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel);
-* $batinclude %aggregateNodes% converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel) converter_outageProfileIn(outage_events,nodesData,years,converter_techs,timeModel) smax
-
 set converter_outage_hasProfileIn(outage_events,nodesData,years,converter_techs);
 option converter_outage_hasProfileIn < converter_outageProfileIn;
 
@@ -280,9 +277,9 @@ converter_outage_hasProfile(outage_events,nodesModelToCalc,years,converter_techs
     = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_outage_hasProfileIn(outage_events,nodesData,years,converter_techs));
 
-parameter converter_outageProfile_dummy(outage_events,nodesModel,years,converter_techs,timeModel);
+parameter converter_outageProfileAll(outage_events,nodesModel,years,converter_techs,timeModel);
 
-converter_outageProfile_dummy(outage_events,nodesModelToCalc,yearsToCalc,converter_techs,timeModelToCalc)
+converter_outageProfileAll(outage_events,nodesModelToCalc,yearsToCalc,converter_techs,timeModelToCalc)
     $(converter_outage_hasProfile(outage_events,nodesModelToCalc,yearsToCalc,converter_techs)
         and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
     = round(
@@ -293,7 +290,7 @@ converter_outageProfile_dummy(outage_events,nodesModelToCalc,yearsToCalc,convert
             converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
     , 6 );
 	
-converter_outageProfile_dummy(outage_events,nodesModelToCalc,yearsToCalc,converter_techs,timeModelToCalc)
+converter_outageProfileAll(outage_events,nodesModelToCalc,yearsToCalc,converter_techs,timeModelToCalc)
     $(converter_outage_hasProfile(outage_events,nodesModelToCalc,yearsToCalc,converter_techs)
         and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
     = round(
@@ -572,7 +569,7 @@ Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vin
 	=e=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
 $iftheni.functionality %method%==resilience
-    * (1 - converter_outageProfile(nodesModelSel,yearsSel,converter_techs,timeModelSel))
+    * (1 - converter_outageProfileSel(nodesModelSel,yearsSel,converter_techs,timeModelSel))
 $endif.functionality
     ;
 
@@ -584,7 +581,7 @@ Eq_converter_unitsOnlineUC(timeModelSel,nodesModelSel,yearsSel,converter_techs,v
 	=l=
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
 $iftheni.functionality %method%==resilience
-    * (1 - converter_outageProfile(nodesModelSel,yearsSel,converter_techs,timeModelSel))
+    * (1 - converter_outageProfileSel(nodesModelSel,yearsSel,converter_techs,timeModelSel))
 $endif.functionality
     ;
 

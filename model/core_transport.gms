@@ -306,7 +306,7 @@ transport_infiniteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs)
 
 * ==== outage profiles for resilience =====
 $iftheni.resilience %method%==resilience
-parameter transport_outageProfile(linksModel,years,transport_techs,timeModel);
+parameter transport_outageProfileSel(linksModel,years,transport_techs,timeModel);
 
 $onEmpty
 table transport_outageProfileIn(outage_events,linksData,years,transport_techs,timeModel)
@@ -326,8 +326,8 @@ transport_outage_hasProfile(outage_events,linksModelToCalc,years,transport_techs
     = sum(linksData$links_aggregate(linksModelToCalc,linksData),
             transport_outage_hasProfileIn(outage_events,linksData,years,transport_techs));
 
-parameter transport_outageProfile_dummy(outage_events,linksModel,years,transport_techs,timeModel);
-transport_outageProfile_dummy(outage_events,linksModelToCalc,yearsToCalc,transport_techs,timeModelToCalc)
+parameter transport_outageProfileAll(outage_events,linksModel,years,transport_techs,timeModel);
+transport_outageProfileAll(outage_events,linksModelToCalc,yearsToCalc,transport_techs,timeModelToCalc)
     $(transport_outage_hasProfile(outage_events,linksModelToCalc,yearsToCalc,transport_techs)
         and transport_finiteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs))
     = round(
@@ -338,7 +338,7 @@ transport_outageProfile_dummy(outage_events,linksModelToCalc,yearsToCalc,transpo
             transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"))
     , 6 );
 	
-transport_outageProfile_dummy(outage_events,linksModelToCalc,yearsToCalc,transport_techs,timeModelToCalc)
+transport_outageProfileAll(outage_events,linksModelToCalc,yearsToCalc,transport_techs,timeModelToCalc)
     $(transport_outage_hasProfile(outage_events,linksModelToCalc,yearsToCalc,transport_techs)
         and transport_infiniteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs))
     = round(
@@ -632,7 +632,7 @@ Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transpor
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
 $iftheni.functionality %method%==resilience
-    * (1 - transport_outageProfile(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
+    * (1 - transport_outageProfileSel(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
 $endif.functionality
 ;
 
@@ -644,7 +644,7 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
 $iftheni.functionality %method%==resilience
-    * (1 - transport_outageProfile(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
+    * (1 - transport_outageProfileSel(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
 $endif.functionality
 ;
 
