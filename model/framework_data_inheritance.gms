@@ -9,6 +9,7 @@ $onEmbeddedCode  Python:
     import glob, os
     import pandas as pd
     from pathlib import Path
+    import math
     
     def read_dat(file):
         if os.stat(file).st_size == 0:
@@ -94,7 +95,15 @@ $onEmbeddedCode  Python:
                         outData.write(str(element) + "\n")
                         
             else:
-                df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format='%.4f')
+                if "t0001" in df.columns:
+                    magnitude = df.applymap(lambda x: math.floor(math.log(abs(x), 10)) if x != 0 else 0).to_numpy().max()
+                    if magnitude >= 2:
+                        format = '%.{}f'.format(max([5-magnitude, 0]))
+                    else:
+                        format = '%.4f'
+                else:
+                    format = '%.4f'
+                df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format=format)
 
 $offEmbeddedCode
 ;
