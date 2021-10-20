@@ -176,8 +176,8 @@ loop ( optiframeToCalc,
     display yearsToFix;
     display timeModelToFix;	
 
-    converter_outageProfileSel(nodesModel,years,converter_techs,timeModel) = 0.0;
-    transport_outageProfileSel(linksModel,years,transport_techs,timeModel) = 0.0;
+    converter_outageProfileSel(nodesModel,years,converter_techs,timeModel)$(sum(vintage$converter_usedTech(nodesModel,years,converter_techs,vintage), 1) > 0) = 0.0;
+    transport_outageProfileSel(linksModel,years,transport_techs,timeModel)$(sum(vintage$transport_usedTech(linksModel,years,transport_techs,vintage), 1) > 0) = 0.0;
 
 * setting outage parameters 
     converter_outageProfileSel(nodesModel,years,converter_techs,timeModel)
