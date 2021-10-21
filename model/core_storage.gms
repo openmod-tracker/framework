@@ -70,6 +70,15 @@ $if not exist %gams.scrDir%/storage_sizeParam.csv $log "No reservoir capacities 
 
 $onListing
 $offEmpty
+* ==== aggregation of time series ====
+* derive upper and lower profiles then aggregate
+set storage_level_hasProfileIn(nodesData,storage_techs,vintage,pc_storage_levelProfile);
+option storage_level_hasProfileIn < storage_levelProfileIn;
+
+set storage_level_hasProfile(nodesModel,storage_techs,vintage,pc_storage_levelProfile);
+storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            storage_level_hasProfileIn(nodesData,storage_techs,vintage,pc_storage_levelProfile));
 
 * ==== calculation of mappings ====
 
@@ -242,24 +251,183 @@ Eq_storage_unitsTotalMIP(nodesModelSel,yearsSel,storage_techs,vintage)
 
 Eq_storage_levelLowerLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-        and storage_techParam(storage_techs,vintage,"levelLowerLimit") > 0)
+        and storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"lower") > 0)
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =g=
-    storage_techParam(storage_techs,vintage,"levelLowerLimit")
+	storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"lower")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
 
 Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-        and storage_techParam(storage_techs,vintage,"levelUpperLimit") >= 0)
+        and storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"upper") >= 0)
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =l=
-    storage_techParam(storage_techs,vintage,"levelUpperLimit")
+    storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"upper")
+    * storage_sizeParam(storage_techs,vintage,commodity,"size")
+	* sum((decay_states,yearsCom), (storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
+                                    - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))
+									* storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
+
+Eq_storage_unitsBalanceStates(nodesModelSel,yearsSel,storage_techs,vintage)
+    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage))
+    ..
+    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
+    =e=
+    sum((yearsCom,decay_states)$storage_usedDecay(storage_techs,vintage,decay_states), storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
+    
+Eq_storage_unitsUpperLimitPerState(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
+    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage))
+    ..
+	sum(decay_states$storage_usedDecay(storage_techs,vintage,decay_states), storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states)
+	        + sum(years$(yearsCom.val <= yearsSel.val), storage_unitsStateTrackerDecom(nodesModelSel,years,yearsCom,storage_techs,vintage,decay_states)))
+    =e=
+    storage_unitsBuild(nodesModelSel,yearsCom,storage_techs,vintage)$(yearsCom.val <= yearsSel.val);
+
+Eq_storage_selfdischarge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    ..
+    storage_selfdischarge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =e=
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
+    + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs");
+    
+Eq_storage_cRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_techParam(storage_techs,vintage,"maxCRate") > 0)
+    ..
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =l=
+    storage_techParam(storage_techs,vintage,"maxCRate")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
+    
+Eq_storage_eRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_techParam(storage_techs,vintage,"maxERate") > 0)
+    ..
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =g=
+    - storage_techParam(storage_techs,vintage,"maxERate")
+    * storage_sizeParam(storage_techs,vintage,commodity,"size")
+    * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
+	
+Eq_storage_levelStateSum(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_techParam(storage_techs,vintage,"useChargeDecay"))
+    ..
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =e=
+    sum(yearsCom, storage_levelPerAge(timeModelSel,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity));
+    
+Eq_storage_levelUpperLimitPerAge(timeModelSel,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_techParam(storage_techs,vintage,"useChargeDecay"))
+    ..
+    storage_levelPerAge(timeModelSel,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity)
+    =l=
+    storage_techParam(storage_techs,vintage,"levelUpperLimit")
+    * storage_sizeParam(storage_techs,vintage,commodity,"size")
+	* sum(decay_states, (storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
+                                    - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))
+									* storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
+    
+alias(decay_states, dc_states);
+alias(years, prev_years);
+Eq_storage_chargeBasedDecayDistribution(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_techParam(storage_techs,vintage,"useChargeDecay"))
+    ..
+	sum(prev_years$(prev_years.val < yearsSel.val), representedYears(prev_years)
+		* sum(timeModel, storage_chargePerAge(timeModel,nodesModelSel,prev_years,yearsCom,storage_techs,vintage,commodity)))
+    =l=
+    storage_sizeParam(storage_techs,vintage,commodity,"size")
+    * sum(dc_states$storage_usedDecay(storage_techs,vintage,dc_states),
+        storage_decayParam(storage_techs,vintage,dc_states,"maxFullCycles")
+        * (storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,dc_states)
+		   + sum(prev_years$(prev_years.val <= yearsSel.val), storage_unitsStateTrackerDecom(nodesModelSel,prev_years,yearsCom,storage_techs,vintage,dc_states))));
 
+Eq_storage_chargingPerAge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_techParam(storage_techs,vintage,"useChargeDecay"))
+    ..
+    storage_chargePerAge(timeModelSel,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity)
+    =g=
+    storage_levelPerAge(timeModelToCalc,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity)
+    - storage_levelPerAge(timeModelToCalc--1,nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity);
+
+Eq_storage_unitsDecomStateSum(nodesModelSel,yearsSel,storage_techs,vintage)
+    $(storage_techParam(storage_techs,vintage,"useChargeDecay"))
+    ..
+    storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
+    =e=
+    sum((yearsCom,decay_states)$storage_usedDecay(storage_techs,vintage,decay_states),
+        storage_unitsStateTrackerDecom(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
+
+alias(soc_states, soc_states_a, soc_states_b);
+Eq_storage_unitsSoC_SOS1(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
+    $(storage_validSoCRange(storage_techs,vintage) and storage_techParam(storage_techs,vintage,"sequentialSoC"))
+    ..
+    sum(soc_states_a$((storage_SoCParam(storage_techs,vintage,soc_states_a,"SoC") = storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
+                      or storage_SoCParam(storage_techs,vintage,soc_states_a,"SoC")
+                                       = smax(soc_states_b$(storage_SoCParam(storage_techs,vintage,soc_states_b,"SoC") < storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
+                                                            and storage_usedTechSoCState(storage_techs,vintage,soc_states_b)),
+                                                            storage_SoCParam(storage_techs,vintage,soc_states_b,"SoC")))
+                      and storage_usedTechSoCState(storage_techs,vintage,soc_states_a)),
+        storage_SoCRange_active(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states_a))
+    * storage_bigM(storage_techs,vintage)
+    =g=
+    storage_unitsSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states);
+    
+Eq_storage_unitsSoC_range_sum_SOS1(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage)
+    $(storage_validSoCRange(storage_techs,vintage) and storage_techParam(storage_techs,vintage,"sequentialSoC"))
+    ..
+    sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_SoCRange_active(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)) =e= 1;
+    
+Eq_storage_unitsSoC_sum(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage)
+    $storage_validSoCRange(storage_techs,vintage)
+    ..
+    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
+    =e=
+    sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_unitsSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states));
+    
+Eq_storage_levelSoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_validSoCRange(storage_techs,vintage) and storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity))
+    ..
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =e=
+    storage_sizeParam(storage_techs,vintage,commodity,"size")
+    * sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_unitsSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
+                                                                               * storage_SoCParam(storage_techs,vintage,soc_states,"SoC"));
+
+Eq_storage_cRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_validSoCRange(storage_techs,vintage))
+    ..
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =l=
+    storage_sizeParam(storage_techs,vintage,commodity,"size")
+    * sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states),
+                    storage_SoCParam(storage_techs,vintage,soc_states,"cRate")
+                    * storage_unitsSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states));
+
+Eq_storage_eRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_validSoCRange(storage_techs,vintage))
+    ..
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =g=
+    - storage_sizeParam(storage_techs,vintage,commodity,"size")
+    * sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states),
+                    storage_SoCParam(storage_techs,vintage,soc_states,"eRate")
+                    * storage_unitsSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states));
 
 * ==== model definition ====
 
