@@ -8,6 +8,7 @@ $offVerbatim
 $onEmbeddedCode  Python:
     import glob, os
     import pandas as pd
+    import numpy as np
     from pathlib import Path
     import math
     
@@ -96,7 +97,7 @@ $onEmbeddedCode  Python:
                         
             else:
                 if "t0001" in df.columns:
-                    magnitude = df.applymap(lambda x: math.floor(math.log(abs(x), 10)) if x != 0 else 0).to_numpy().max()
+                    magnitude = df.applymap(lambda x: math.floor(math.log(abs(x), 10)) if (x != 0 and np.isfinite(x)) else 0).to_numpy().max()
                     if magnitude >= 2:
                         format = '%.{}f'.format(max([5-magnitude, 0]))
                     else:
