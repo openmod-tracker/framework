@@ -68,8 +68,33 @@ $offDelim
 $if not exist %gams.scrDir%/storage_sizeParam.csv $log "No reservoir capacities and losses for storage units included"
 ;
 
+set pc_storage_levelProfile
+    /
+    lower               "Lower profile for storage level"
+    upper               "Upper profile for storage level"
+    fixed               "Fixed profile for storage level"
+    /;
+table storage_levelProfileLoad(nodesData,storage_techs,vintage,pc_storage_levelProfile,timeModel)
+$onDelim
+$if exist %gams.scrDir%/storage_levelProfile.csv $include %gams.scrDir%/storage_levelProfile.csv
+$offDelim
+$if not exist %gams.scrDir%/storage_levelProfile.csv $log "No time series for storage level limits included."
+;
+parameter storage_levelProfileIn(timeModel,nodesData,storage_techs,vintage,pc_storage_levelProfile);
+option storage_levelProfileIn < storage_levelProfileLoad;
+
+
 $onListing
 $offEmpty
+* ==== aggregation of time series ====
+* derive upper and lower profiles then aggregate
+set storage_level_hasProfileIn(nodesData,storage_techs,vintage,pc_storage_levelProfile);
+option storage_level_hasProfileIn < storage_levelProfileIn;
+
+set storage_level_hasProfile(nodesModel,storage_techs,vintage,pc_storage_levelProfile);
+storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            storage_level_hasProfileIn(nodesData,storage_techs,vintage,pc_storage_levelProfile));
 
 * ==== calculation of mappings ====
 
@@ -98,6 +123,49 @@ storage_usedTech(nodesModel,yearsToCalc,storage_techs,vintage)
                                             years.val + storage_techParam(storage_techs,vintage,"lifeTime"))
         ) = yes;
 
+* weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
+parameter storage_levelProfile(timeModel,nodesModel,years,storage_techs,vintage,pc_storage_levelProfile);
+storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),"upper")
+    = storage_techParam(storage_techs,vintage,"levelUpperLimit");
+storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),"lower")
+    = storage_techParam(storage_techs,vintage,"levelLowerLimit");
+
+set storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs);
+storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs) = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) > 0
+                                                 and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) < inf;
+
+storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),pc_storage_levelProfile)
+    $( storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
+        and storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs)) 
+    = round(
+    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            storage_levelProfileIn(timeModelToCalc,nodesData,storage_techs,vintage,pc_storage_levelProfile)
+            * storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") )
+    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"))
+    , 6 );	
+
+storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),pc_storage_levelProfile)
+    $( storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
+        and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+                    storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) = inf )
+    = round(
+    sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
+            storage_levelProfileIn(timeModelToCalc,nodesData,storage_techs,vintage,pc_storage_levelProfile))
+    / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
+            1)
+    , 6 );
+
+* for fixed profiles overwrite upper and lower profile
+storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"lower")
+    $storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,"fixed")
+    = storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"fixed");
+
+storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"upper")
+    $storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,"fixed")
+    = storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"fixed");
 
 * Mapping for used commodities
 set storage_usedCom(storage_techs,vintage,commodity);
@@ -242,24 +310,23 @@ Eq_storage_unitsTotalMIP(nodesModelSel,yearsSel,storage_techs,vintage)
 
 Eq_storage_levelLowerLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-        and storage_techParam(storage_techs,vintage,"levelLowerLimit") > 0)
+        and storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"lower") > 0)
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =g=
-    storage_techParam(storage_techs,vintage,"levelLowerLimit")
+	storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"lower")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
 
 Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-        and storage_techParam(storage_techs,vintage,"levelUpperLimit") >= 0)
+        and storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"upper") >= 0)
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =l=
-    storage_techParam(storage_techs,vintage,"levelUpperLimit")
+    storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"upper")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
-
 
 * ==== model definition ====
 
