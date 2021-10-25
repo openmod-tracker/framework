@@ -33,6 +33,46 @@ Model miso /
   M_core_accounting
 /;
 
+Model miso_alt /
+  Eq_converter_unitsBalance
+  Eq_converter_unitsFixedDecom
+  Eq_converter_unitsFreeDecom
+  Eq_converter_unitsUpperLimit
+  Eq_converter_unitsLowerLimit
+  Eq_converter_unitsFixedLimit
+  Eq_storage_unitsBalance
+  Eq_storage_unitsFixedDecom
+  Eq_storage_unitsFreeDecom
+  Eq_storage_unitsLowerLimit
+  Eq_storage_unitsUpperLimit
+  Eq_storage_unitsFixedLimit
+  Eq_transport_linesBalance
+  Eq_transport_linesFixedDecom
+  Eq_transport_linesFreeDecom
+  Eq_transport_linesLowerLimit
+  Eq_transport_linesUpperLimit
+  Eq_transport_linesFixedLimit
+  
+  Eq_converter_activityUpperLimit
+  Eq_converter_activityLowerLimit
+  Eq_converter_activityFixedLimit
+  Eq_storage_levelLowerLimit
+  Eq_storage_levelUpperLimit
+  Eq_transport_flowAlongUpperLimit
+  Eq_transport_flowAgainstUpperLimit
+  Eq_transport_dcopf_cycleFlows
+
+  Eq_sourcesink_useFixedSum
+  Eq_sourcesink_useLowerSum
+  Eq_sourcesink_useUpperSum
+
+  Eq_balance_commodites
+  Eq_accounting_indicatorCalc
+  Eq_accounting_indicatorCalc_links
+  Eq_accounting_objective  
+/;
+
+
 
 * check if the method is valid
 $onVerbatim

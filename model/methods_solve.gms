@@ -9,6 +9,7 @@ $if not set solver      $set solver      cplex
 $if not set optfile     $set optfile     1
 $if not set holdfixed   $set holdfixed   1
 $if not set barrier     $set barrier     1
+$if not set aggressive  $set aggressive  0
 $if not set crossover   $set crossover   0
 $if not set threads     $set threads     4
 $if not set accuracy    $set accuracy    1e-6
@@ -58,6 +59,8 @@ putclose;
 $elseifi.solver %solver%==gurobi
 file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
+$ife %aggressive%=1 put "presolve 2" /;
+$ife %aggressive%=1 put "barorder -1" /;
 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
 $ife %barrier%=1 put "method 2" /;

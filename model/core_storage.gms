@@ -275,8 +275,8 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
 Model M_core_storage
 /
   Eq_storage_unitsBalance
-*  Eq_storage_unitsFixedDecom
-*  Eq_storage_unitsFreeDecom
+  Eq_storage_unitsFixedDecom
+  Eq_storage_unitsFreeDecom
   Eq_storage_unitsLowerLimit
   Eq_storage_unitsUpperLimit
   Eq_storage_unitsFixedLimit

@@ -748,8 +748,8 @@ Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,conv
 Model M_core_converter
 /
   Eq_converter_unitsBalance
-*  Eq_converter_unitsFixedDecom
-*  Eq_converter_unitsFreeDecom
+  Eq_converter_unitsFixedDecom
+  Eq_converter_unitsFreeDecom
   Eq_converter_unitsUpperLimit
   Eq_converter_unitsLowerLimit
   Eq_converter_unitsFixedLimit
