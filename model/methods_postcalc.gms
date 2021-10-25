@@ -80,9 +80,9 @@ commodity_balance(timeModelToCalc,nodesModelToCalc,yearsToCalc,techs,commodity)
     sum((converter_techs(techs),vintage,activity)
             $( converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity) <> 0
                 AND converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) ),
-        converter_activity(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
             * converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity) 
-		+ converter_unitsOnline(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+		+ converter_unitsOnline.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
             * converter_coefficient(converter_techs,vintage,activity,commodity,"constant"))
 
 * storages
