@@ -118,7 +118,7 @@ loop ( optiframeToCalc,
         = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
     storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
-
+        
     transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
     transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)

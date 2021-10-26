@@ -132,9 +132,6 @@ Eq_converter_activityUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCa
 Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_converter_activityFixedLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_converter_noOnlineIdle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);

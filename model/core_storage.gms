@@ -129,6 +129,12 @@ storage_unitsBuild.l(nodesModel,years,storage_techs,vintage) = 0;
 storage_unitsBuild.l(nodesModel,years,storage_techs,vintage)
         $storage_availTech(nodesModel,years,storage_techs,vintage)
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild");
+storage_unitsBuild.lo(nodesModelToCalc,yearsToCalc,storage_techs,vintage) 
+    $storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+    = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,'unitsBuild');
+storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage) 
+    $storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+    = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,'unitsUpperLimit');
 
 storage_unitsDecom.l(nodesModel,years,storage_techs,vintage) = 0;
 storage_unitsDecom.l(nodesModel,years,storage_techs,vintage) 
@@ -136,20 +142,15 @@ storage_unitsDecom.l(nodesModel,years,storage_techs,vintage)
                     $(years_aa.val >= years.val + storage_techParam(storage_techs,vintage,'LifeTime')), years_a.val)), 
         storage_unitsBuild.l(nodesModel,years_a,storage_techs,vintage));
 
+storage_unitsTotal.up(nodesModel,years,storage_techs,vintage)
+        $storage_usedTech(nodesModel,years,storage_techs,vintage)
+    = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
+
 storage_unitsTotal_MIP.up(nodesModel,years,storage_techs,vintage)
-        $(storage_availTech(nodesModel,years,storage_techs,vintage)
+        $(storage_usedTech(nodesModel,years,storage_techs,vintage)
             and storage_techParam(storage_techs,vintage,"mipUnits"))
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
 
-
-* Experimental changes
-storage_unitsBuild.lo(nodesModelToCalc,yearsToCalc,storage_techs,vintage) 
-    $storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-    = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,'unitsBuild');
-storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage) 
-    $storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-    = storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,'unitsUpperLimit');
-         
 
 * ==== declaration of equations ====
     
@@ -164,8 +165,6 @@ equations
     ) "Upper bound for the total number of units."
   Eq_storage_unitsLowerLimit(nodesModel,years,storage_techs
     ) "Lower bound for the total number of units."
-  Eq_storage_unitsFixedLimit(nodesModel,years,storage_techs
-    ) "Fixed bound for the total number of units."
   Eq_storage_unitsTotalMIP(nodesModel,years,storage_techs,vintage
     ) "Fixes the total number of units to the corresponding integer variable."
     
@@ -178,41 +177,46 @@ equations
 
 * ==== equation definition ====
 
-Eq_storage_unitsBalance(nodesModelSel,years,storage_techs,vintage)
-    $storage_usedTech(nodesModelSel,years,storage_techs,vintage)
+Eq_storage_unitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
+    $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
     ..
-    storage_unitsTotal(nodesModelSel,years,storage_techs,vintage)
+    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
     =e= 
-    storage_unitsTotal(nodesModelSel,years-1,storage_techs,vintage)
-    + storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
-        $storage_availTech(nodesModelSel,years,storage_techs,vintage)
-    - storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
-        $storage_usedTech(nodesModelSel,years,storage_techs,vintage);
+    sum(years$(years.val <= yearsSel.val 
+            and years.val > yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')), 
+        storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
+            $storage_availTech(nodesModelSel,years,storage_techs,vintage)) 
+    - sum(years$(years.val <= yearsSel.val
+            and years.val > yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')), 
+        storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
+            $storage_usedTech(nodesModelSel,years,storage_techs,vintage));
 
 Eq_storage_unitsFixedDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
         and not storage_techParam(storage_techs,vintage,"freeDecom") = 1 )
     ..
     sum(years$(years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')), 
-        storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)$storage_availTech(nodesModelSel,years,storage_techs,vintage)) 
+        storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
+            $storage_availTech(nodesModelSel,years,storage_techs,vintage))
     =e=
     sum(years$(years.val <= yearsSel.val), 
-        storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)$storage_usedTech(nodesModelSel,years,storage_techs,vintage));
+        storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
+            $storage_usedTech(nodesModelSel,years,storage_techs,vintage));
 
 Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
         and storage_techParam(storage_techs,vintage,"freeDecom") = 1 )
     ..
     sum(years$(years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')), 
-        storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)$storage_availTech(nodesModelSel,years,storage_techs,vintage)) 
+        storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
+            $storage_availTech(nodesModelSel,years,storage_techs,vintage)) 
     =l=
     sum(years$(years.val <= yearsSel.val), 
-        storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)$storage_usedTech(nodesModelSel,years,storage_techs,vintage));
+        storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
+            $storage_usedTech(nodesModelSel,years,storage_techs,vintage));
 
 Eq_storage_unitsLowerLimit(nodesModelSel,yearsSel,storage_techs)
-    $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsLowerLimit') > 0
-        and storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsLowerLimit')
-            <> storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsUpperLimit') )
+    $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsLowerLimit') > 0 )
     ..
     sum(vintage$storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage),
         storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
@@ -221,24 +225,12 @@ Eq_storage_unitsLowerLimit(nodesModelSel,yearsSel,storage_techs)
     
 Eq_storage_unitsUpperLimit(nodesModelSel,yearsSel,storage_techs)
     $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsUpperLimit') >= 0
-        and storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsUpperLimit') < +INF
-        and storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsUpperLimit')
-            <> storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsLowerLimit') )
+        and storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsUpperLimit') < +inf )
     ..
     sum(vintage$storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage),
         storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
     =l= 
     storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"unitsUpperLimit");
-
-Eq_storage_unitsFixedLimit(nodesModelSel,yearsSel,storage_techs)
-    $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsLowerLimit') 
-        = storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsUpperLimit') )
-    ..
-    sum(vintage$storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage),
-        storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
-    =e= 
-    storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"unitsUpperLimit");
-
 
 Eq_storage_unitsTotalMIP(nodesModelSel,yearsSel,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
@@ -279,7 +271,6 @@ Model M_core_storage
   Eq_storage_unitsFreeDecom
   Eq_storage_unitsLowerLimit
   Eq_storage_unitsUpperLimit
-  Eq_storage_unitsFixedLimit
 *  Eq_storage_unitsTotalMIP
   Eq_storage_levelLowerLimit
   Eq_storage_levelUpperLimit
