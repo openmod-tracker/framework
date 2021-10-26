@@ -17,6 +17,9 @@ $if not set rerun       $set rerun       0
 $if not set pathopt     $set pathopt     foresight
 $if not set epgap       $set epgap       1e-3
 
+$if not set barorder    $set barorder    -1
+$if not set presolve    $set presolve    -1
+
 * ==== debug options ====
 $ife %debug%<>0         $set barrier           0
 $ife %debug%<>0         $set names             1
@@ -61,7 +64,8 @@ put opt;
 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
 $ife %barrier%=1 put "method 2" /;
-$ife %barrier%=1 put "barorder 1" /;
+put "barorder %barorder%" /;
+put "presolve %presolve%" /;
 put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %threads%" /;
