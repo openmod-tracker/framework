@@ -521,19 +521,30 @@ equations
 
 * ==== equation definition ====
 
-Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
-    $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+Eq_transport_linesBalance(linksModelToCalc,years,transport_techs,vintage)
+    $transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
     ..
-    transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+    transport_linesTotal(linksModelToCalc,years,transport_techs,vintage)
     =e=
-    sum(years$(years.val <= yearsSel.val
-            and years.val > yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
-        transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
-            $transport_availTech(linksModelToCalc,years,transport_techs,vintage))
-    - sum(years$(years.val <= yearsSel.val
-            and years.val > yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
-        transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
-            $transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
+    transport_linesTotal(linksModelToCalc,years-1,transport_techs,vintage)
+    + transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
+            $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
+    - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
+            $transport_usedTech(linksModelToCalc,years,transport_techs,vintage);
+
+* Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
+*     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+*     ..
+*     transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+*     =e=
+*     sum(years$(years.val <= yearsSel.val
+*             and years.val > yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
+*         transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
+*             $transport_availTech(linksModelToCalc,years,transport_techs,vintage))
+*     - sum(years$(years.val <= yearsSel.val
+*             and years.val > yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
+*         transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
+*             $transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
             
 Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
     $( transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -662,8 +673,8 @@ $offVerbatim
 Model M_core_transport
 /
   Eq_transport_linesBalance
-  Eq_transport_linesFixedDecom
-  Eq_transport_linesFreeDecom
+*   Eq_transport_linesFixedDecom
+*   Eq_transport_linesFreeDecom
   Eq_transport_linesLowerLimit
   Eq_transport_linesUpperLimit
 *  Eq_transport_linesTotalMIP
