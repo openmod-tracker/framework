@@ -178,7 +178,8 @@ equations
 * ==== equation definition ====
 
 Eq_storage_unitsBalance(nodesModelSel,years,storage_techs,vintage)
-    $storage_usedTech(nodesModelSel,years,storage_techs,vintage)
+    $(storage_usedTech(nodesModelSel,years,storage_techs,vintage)
+        and years.val > smin(yearsSel, yearsSel.val) - storage_techParam(storage_techs,vintage,'LifeTime'))
     ..
     storage_unitsTotal(nodesModelSel,years,storage_techs,vintage)
     =e= 

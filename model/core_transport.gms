@@ -522,7 +522,8 @@ equations
 * ==== equation definition ====
 
 Eq_transport_linesBalance(linksModelToCalc,years,transport_techs,vintage)
-    $transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+    $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+        and years.val > smin(yearsSel, yearsSel.val) - transport_techParam(transport_techs,vintage,'LifeTime'))
     ..
     transport_linesTotal(linksModelToCalc,years,transport_techs,vintage)
     =e=
