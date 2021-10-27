@@ -178,13 +178,14 @@ equations
 * ==== equation definition ====
 
 Eq_storage_unitsBalance(nodesModelSel,years,storage_techs,vintage)
-    $(storage_usedTech(nodesModelSel,years,storage_techs,vintage)
-        and years.val > smin(yearsSel, yearsSel.val) - storage_techParam(storage_techs,vintage,'LifeTime'))
+    $(storage_usedTech(nodesModelSel,years,storage_techs,vintage))
+*        and years.val > smin(yearsSel, yearsSel.val) - storage_techParam(storage_techs,vintage,'LifeTime'))
     ..
     storage_unitsTotal(nodesModelSel,years,storage_techs,vintage)
     =e= 
     storage_unitsTotal(nodesModelSel,years-1,storage_techs,vintage)
-    + storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
+        $storage_usedTech(nodesModelSel,years-1,storage_techs,vintage)
+  + storage_unitsBuild(nodesModelSel,years,storage_techs,vintage)
         $storage_availTech(nodesModelSel,years,storage_techs,vintage)
     - storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
         $storage_usedTech(nodesModelSel,years,storage_techs,vintage);

@@ -426,12 +426,13 @@ equations
 * ==== equation definition ====
 
 Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
-    $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
-        and years.val > smin(yearsSel, yearsSel.val) - converter_techParam(converter_techs,vintage,'LifeTime'))
+    $(converter_usedTech(nodesModelSel,years,converter_techs,vintage))
+*        and years.val > smin(yearsSel, yearsSel.val) - converter_techParam(converter_techs,vintage,'LifeTime'))
     ..
     converter_unitsTotal(nodesModelSel,years,converter_techs,vintage)
     =e=
     converter_unitsTotal(nodesModelSel,years-1,converter_techs,vintage)
+        $converter_usedTech(nodesModelSel,years-1,converter_techs,vintage)
     + converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)
         $converter_availTech(nodesModelSel,years,converter_techs,vintage)
     - converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)

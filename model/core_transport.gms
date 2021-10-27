@@ -522,16 +522,17 @@ equations
 * ==== equation definition ====
 
 Eq_transport_linesBalance(linksModelToCalc,years,transport_techs,vintage)
-    $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
-        and years.val > smin(yearsSel, yearsSel.val) - transport_techParam(transport_techs,vintage,'LifeTime'))
+    $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage))
+*        and years.val > smin(yearsSel, yearsSel.val) - transport_techParam(transport_techs,vintage,'LifeTime'))
     ..
     transport_linesTotal(linksModelToCalc,years,transport_techs,vintage)
     =e=
     transport_linesTotal(linksModelToCalc,years-1,transport_techs,vintage)
-    + transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
-            $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
+        $transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage)
+  + transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
+        $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
     - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
-            $transport_usedTech(linksModelToCalc,years,transport_techs,vintage);
+        $transport_usedTech(linksModelToCalc,years,transport_techs,vintage);
 
 * Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
 *     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
