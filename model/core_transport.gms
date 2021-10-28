@@ -369,10 +369,10 @@ transport_availTech(linksModelToCalc,years,transport_techs,vintage)
 
 * Used technologies are available technologies over their technical lifeTime
 set transport_usedTech(linksModel,years,transport_techs,vintage);
-transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $(vintage.val <= yearsToCalc.val
-        and yearsToCalc.val <= smax(years$transport_availTech(linksModelToCalc,years,transport_techs,vintage),
-                                            years.val + transport_techParam(transport_techs,vintage,"lifeTime"))
+transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+    $(vintage.val <= years.val
+        and years.val < smax(years_a$transport_availTech(linksModelToCalc,years_a,transport_techs,vintage),
+                                            years_a.val + transport_techParam(transport_techs,vintage,"lifeTime"))
         ) = yes;
 
 
@@ -467,15 +467,15 @@ transport_linesBuild.up(linksModel,yearsToCalc,transport_techs,vintage)
     $transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
     = transport_linesParam(linksModel,yearsToCalc,transport_techs,'linesUpperLimit');
 
-transport_linesDecom.l(linksModel,years,transport_techs,vintage) = 0;
-transport_linesDecom.l(linksModel,years,transport_techs,vintage) 
-    = sum(years_a$(years_a.val = smin(years_aa
-                    $(years_aa.val >= years.val + transport_techParam(transport_techs,vintage,'LifeTime')), years_a.val)), 
-        transport_linesBuild.l(linksModel,years_a,transport_techs,vintage));
-
-transport_linesTotal.up(linksModel,years,transport_techs,vintage)
-        $transport_usedTech(linksModel,years,transport_techs,vintage)
-    = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
+transport_linesDecom.l(linksModel,years,transport_techs,vintage)
+    = sum(years_a$(years_a.val <= years.val - transport_techParam(transport_techs,vintage,'LifeTime')),
+        transport_linesBuild.l(linksModel,years,transport_techs,vintage));
+transport_linesDecom.l(linksModel,years,transport_techs,vintage)
+    = transport_linesDecom.l(linksModel,years,transport_techs,vintage)
+    - sum(years_a$(years_a.val < years.val),
+        transport_linesDecom.l(linksModel,years,transport_techs,vintage));
+transport_linesDecom.l(linksModel,years,transport_techs,vintage)
+    $(transport_linesDecom.l(linksModel,years,transport_techs,vintage) < 0) = 0;
 
 transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
         $(transport_usedTech(linksModel,years,transport_techs,vintage)
@@ -522,17 +522,19 @@ equations
 * ==== equation definition ====
 
 Eq_transport_linesBalance(linksModelToCalc,years,transport_techs,vintage)
-    $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage))
-*        and years.val > smin(yearsSel, yearsSel.val) - transport_techParam(transport_techs,vintage,'LifeTime'))
+    $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+        or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
     ..
     transport_linesTotal(linksModelToCalc,years,transport_techs,vintage)
     =e=
     transport_linesTotal(linksModelToCalc,years-1,transport_techs,vintage)
-        $transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage)
+        $(transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage)
+            or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
   + transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
         $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
     - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
-        $transport_usedTech(linksModelToCalc,years,transport_techs,vintage);
+        $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+            or transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
 
 * Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
 *     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)

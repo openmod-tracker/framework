@@ -8,7 +8,7 @@ $offListing
 set timeModel                                    / t0001*t8760 /;
 $onVerbatim
 $IFE %DEBUG%=0  set timeModelToCalc(timeModel)   / t0001*t8760 /;
-$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0011*t0012 /;
+$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0009*t0012 /;
 $IFE %DEBUG%=2  set timeModelToCalc(timeModel)   / t0001*t0048 /;
 $offVerbatim
 

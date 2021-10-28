@@ -157,11 +157,12 @@ converter_availTech(nodesModel,years,converter_techs,vintage)
 
 * Used technologies are available technologies over their technical lifeTime
 set converter_usedTech(nodesModel,years,converter_techs,vintage);
-converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage)
-    $(vintage.val <= yearsToCalc.val
-        and yearsToCalc.val <= smax(years$converter_availTech(nodesModel,years,converter_techs,vintage), 
-                                            years.val + converter_techParam(converter_techs,vintage,"lifeTime"))
+converter_usedTech(nodesModel,years,converter_techs,vintage)
+    $(vintage.val <= years.val
+        and years.val < smax(years_a$converter_availTech(nodesModel,years_a,converter_techs,vintage), 
+                                years_a.val + converter_techParam(converter_techs,vintage,"lifeTime"))
         ) = yes;
+
 
 * Mapping for used activities and commodities
 SET converter_usedActCom(converter_techs,vintage,activity,commodity);
@@ -346,15 +347,15 @@ converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
     $converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
     = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,'unitsUpperLimit');
 
-converter_unitsDecom.l(nodesModel,years,converter_techs,vintage) = 0;
 converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
-    = sum(years_a$(years_a.val = smin(years_aa
-                    $(years_aa.val >= years.val + converter_techParam(converter_techs,vintage,'LifeTime')), years_a.val)), 
-        converter_unitsBuild.l(nodesModel,years_a,converter_techs,vintage));
-
-converter_unitsTotal.up(nodesModel,years,converter_techs,vintage)
-    $converter_usedTech(nodesModel,years,converter_techs,vintage)
-    = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
+    = sum(years_a$(years_a.val <= years.val - converter_techParam(converter_techs,vintage,'LifeTime')),
+        converter_unitsBuild.l(nodesModel,years,converter_techs,vintage));
+converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
+    = converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
+    - sum(years_a$(years_a.val < years.val),
+        converter_unitsDecom.l(nodesModel,years,converter_techs,vintage));
+converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
+    $(converter_unitsDecom.l(nodesModel,years,converter_techs,vintage) < 0) = 0;
 
 converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)
     $(converter_usedTech(nodesModel,years,converter_techs,vintage)
@@ -426,17 +427,19 @@ equations
 * ==== equation definition ====
 
 Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
-    $(converter_usedTech(nodesModelSel,years,converter_techs,vintage))
-*        and years.val > smin(yearsSel, yearsSel.val) - converter_techParam(converter_techs,vintage,'LifeTime'))
+    $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
+        or converter_usedTech(nodesModelSel,years-1,converter_techs,vintage))
     ..
     converter_unitsTotal(nodesModelSel,years,converter_techs,vintage)
     =e=
     converter_unitsTotal(nodesModelSel,years-1,converter_techs,vintage)
-        $converter_usedTech(nodesModelSel,years-1,converter_techs,vintage)
+        $(converter_usedTech(nodesModelSel,years-1,converter_techs,vintage)
+            or converter_usedTech(nodesModelSel,years-1,converter_techs,vintage))
     + converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)
         $converter_availTech(nodesModelSel,years,converter_techs,vintage)
     - converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)
-        $converter_usedTech(nodesModelSel,years,converter_techs,vintage);
+        $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
+            or converter_usedTech(nodesModelSel,years-1,converter_techs,vintage));
 
 * Eq_converter_unitsBalance(nodesModelSel,yearsSel,converter_techs,vintage)
 *     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
