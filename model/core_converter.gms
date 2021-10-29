@@ -465,7 +465,8 @@ Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     =e=
     sum(years$(years.val <= yearsSel.val),
         converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)
-            $converter_usedTech(nodesModelSel,years,converter_techs,vintage));
+            $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
+                or converter_usedTech(nodesModelSel,years-1,converter_techs,vintage)));
 
 Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -477,7 +478,8 @@ Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     =l=
     sum(years$(years.val <= yearsSel.val),
         converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)
-            $converter_usedTech(nodesModelSel,years,converter_techs,vintage));
+            $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
+                or converter_usedTech(nodesModelSel,years-1,converter_techs,vintage)));
 
 Eq_converter_unitsUpperLimit(nodesModelSel,yearsSel,converter_techs)
     $(converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsUpperLimit') >= 0
@@ -732,8 +734,8 @@ Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,conv
 Model M_core_converter
 /
   Eq_converter_unitsBalance
-*   Eq_converter_unitsFixedDecom
-*   Eq_converter_unitsFreeDecom
+  Eq_converter_unitsFixedDecom
+  Eq_converter_unitsFreeDecom
   Eq_converter_unitsUpperLimit
   Eq_converter_unitsLowerLimit
 *  Eq_converter_unitsTotalMIP
