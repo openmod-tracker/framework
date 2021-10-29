@@ -372,7 +372,7 @@ set transport_usedTech(linksModel,years,transport_techs,vintage);
 transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
     $(vintage.val <= years.val
         and years.val < smax(years_a$transport_availTech(linksModelToCalc,years_a,transport_techs,vintage),
-                                            years_a.val + transport_techParam(transport_techs,vintage,"lifeTime"))
+                                years_a.val + transport_techParam(transport_techs,vintage,"lifeTime"))
         ) = yes;
 
 
@@ -469,11 +469,11 @@ transport_linesBuild.up(linksModel,yearsToCalc,transport_techs,vintage)
 
 transport_linesDecom.l(linksModel,years,transport_techs,vintage)
     = sum(years_a$(years_a.val <= years.val - transport_techParam(transport_techs,vintage,'LifeTime')),
-        transport_linesBuild.l(linksModel,years,transport_techs,vintage));
+        transport_linesBuild.l(linksModel,years_a,transport_techs,vintage));
 transport_linesDecom.l(linksModel,years,transport_techs,vintage)
     = transport_linesDecom.l(linksModel,years,transport_techs,vintage)
     - sum(years_a$(years_a.val < years.val),
-        transport_linesDecom.l(linksModel,years,transport_techs,vintage));
+        transport_linesDecom.l(linksModel,years_a,transport_techs,vintage));
 transport_linesDecom.l(linksModel,years,transport_techs,vintage)
     $(transport_linesDecom.l(linksModel,years,transport_techs,vintage) < 0) = 0;
 

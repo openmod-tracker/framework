@@ -138,11 +138,11 @@ storage_unitsBuild.up(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
 
 storage_unitsDecom.l(nodesModel,years,storage_techs,vintage)
     = sum(years_a$(years_a.val <= years.val - storage_techParam(storage_techs,vintage,'LifeTime')),
-        storage_unitsBuild.l(nodesModel,years,storage_techs,vintage));
+        storage_unitsBuild.l(nodesModel,years_a,storage_techs,vintage));
 storage_unitsDecom.l(nodesModel,years,storage_techs,vintage)
     = storage_unitsDecom.l(nodesModel,years,storage_techs,vintage)
     - sum(years_a$(years_a.val < years.val),
-        storage_unitsDecom.l(nodesModel,years,storage_techs,vintage));
+        storage_unitsDecom.l(nodesModel,years_a,storage_techs,vintage));
 storage_unitsDecom.l(nodesModel,years,storage_techs,vintage)
     $(storage_unitsDecom.l(nodesModel,years,storage_techs,vintage) < 0) = 0;
 

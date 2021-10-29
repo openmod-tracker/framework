@@ -349,11 +349,11 @@ converter_unitsBuild.up(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
 
 converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
     = sum(years_a$(years_a.val <= years.val - converter_techParam(converter_techs,vintage,'LifeTime')),
-        converter_unitsBuild.l(nodesModel,years,converter_techs,vintage));
+        converter_unitsBuild.l(nodesModel,years_a,converter_techs,vintage));
 converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
     = converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
     - sum(years_a$(years_a.val < years.val),
-        converter_unitsDecom.l(nodesModel,years,converter_techs,vintage));
+        converter_unitsDecom.l(nodesModel,years_a,converter_techs,vintage));
 converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
     $(converter_unitsDecom.l(nodesModel,years,converter_techs,vintage) < 0) = 0;
 
