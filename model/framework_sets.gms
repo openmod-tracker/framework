@@ -250,7 +250,7 @@ set accYears
   #yearsToCalc
 /;
 alias(accYears,accYears_a,accYears_aa);
-
+set accYearsSel(accYears);
 
 set accYearsToFix(accYears);
 set map_accRegions(accNodesModel,accNodesModel);

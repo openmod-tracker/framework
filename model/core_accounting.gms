@@ -367,7 +367,7 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
 
 
 * ==== definition of equations ====
-Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
+Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     ..
     accounting_indicator(accNodesModel,accYears,indicator)
