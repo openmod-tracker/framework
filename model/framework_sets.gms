@@ -21,26 +21,26 @@ set timeModelSel(timeModel)
 
 set nodesModel(*) / 
 $onDelim
-$if exist %gams.scrDir%/set_nodesModel.csv $include %gams.scrDir%/set_nodesModel.csv
+$if exist %gams.scrDir%/set_nodesmodel.csv $include %gams.scrDir%/set_nodesmodel.csv
 $offDelim
-$if not exist %gams.scrDir%/set_nodesModel.csv $log "No set elements for nodesModel included - you need to specify regions in order to run the model!"
+$if not exist %gams.scrDir%/set_nodesmodel.csv $log "No set elements for nodesModel included - you need to specify regions in order to run the model!"
 /;
 alias (nodesModel,nodesModel_a)
 
 set nodesData(*) / 
 $onDelim
-$if exist %gams.scrDir%/set_nodesData.csv $include %gams.scrDir%/set_nodesData.csv
+$if exist %gams.scrDir%/set_nodesdata.csv $include %gams.scrDir%/set_nodesdata.csv
 $offDelim
-$if not exist %gams.scrDir%/set_nodesData.csv $log "No set elements for nodesData included - you need to specify regions in order to run the model!"
+$if not exist %gams.scrDir%/set_nodesdata.csv $log "No set elements for nodesData included - you need to specify regions in order to run the model!"
 /;
 
 set nodesModelToCalc(nodesModel) / 
 $onDelim
-$if exist %gams.scrDir%/set_nodesModelSel.csv $include %gams.scrDir%/set_nodesModelSel.csv
+$if exist %gams.scrDir%/set_nodesmodelsel.csv $include %gams.scrDir%/set_nodesmodelsel.csv
 $offDelim
-$if not exist %gams.scrDir%/set_nodesModelSel.csv $log "No set elements for nodesModelSel included, using all elements in nodesModel."
+$if not exist %gams.scrDir%/set_nodesmodelsel.csv $log "No set elements for nodesModelSel included, using all elements in nodesModel."
 $offDelim
-$if not exist %gams.scrDir%/set_nodesModelSel.csv #nodesModel
+$if not exist %gams.scrDir%/set_nodesmodelsel.csv #nodesModel
 /;
 alias (nodesModelToCalc,nodesModelToCalc_a)
 
@@ -50,12 +50,12 @@ alias (nodesModelSel,nodesModelSel_a)
 
 set aggregateNodesModel(nodesData,nodesModel) / 
 $onDelim
-$if exist %gams.scrDir%/map_aggregateNodesModel.csv $include %gams.scrDir%/map_aggregateNodesModel.csv
+$if exist %gams.scrDir%/map_aggregatenodesmodel.csv $include %gams.scrDir%/map_aggregatenodesmodel.csv
 $offDelim
-$if not exist %gams.scrDir%/map_aggregateNodesModel.csv $log "No set elements for nodesData to nodesModel mapping included, automatic mapping based on same names."
+$if not exist %gams.scrDir%/map_aggregatenodesmodel.csv $log "No set elements for nodesData to nodesModel mapping included, automatic mapping based on same names."
 /;
 $offDelim
-$if not exist %gams.scrDir%/map_aggregateNodesModel.csv aggregateNodesModel(nodesData,nodesModel)$(sameas(nodesData,nodesModel)) = yes;
+$if not exist %gams.scrDir%/map_aggregatenodesmodel.csv aggregateNodesModel(nodesData,nodesModel)$(sameas(nodesData,nodesModel)) = yes;
 
 
 * ==== model years ====
@@ -80,9 +80,9 @@ $if not exist %gams.scrDir%/set_years.csv $log "No set elements for years includ
 /;
 set yearsToCalc(years) /
 $onDelim
-$if exist %gams.scrDir%/set_yearsSel.csv $include %gams.scrDir%/set_yearsSel.csv
+$if exist %gams.scrDir%/set_yearssel.csv $include %gams.scrDir%/set_yearssel.csv
 $offDelim
-$if not exist %gams.scrDir%/set_yearsSel.csv $log "No set elements for yearsSel included - you need to specify years in order to run the model!"
+$if not exist %gams.scrDir%/set_yearssel.csv $log "No set elements for yearsSel included - you need to specify years in order to run the model!"
 /;
 set yearsSel(years)
 set yearsToFix(years);
@@ -100,18 +100,18 @@ $if not exist %gams.scrDir%/set_activities.csv $log "No set elements for activit
 * ==== grid segments ====
 set gridSegments(*) /
 $onDelim
-$if exist %gams.scrDir%/set_gridSegments.csv $include %gams.scrDir%/set_gridSegments.csv
+$if exist %gams.scrDir%/set_gridsegments.csv $include %gams.scrDir%/set_gridsegments.csv
 $offDelim
-$if not exist %gams.scrDir%/set_gridSegments.csv $log "No set elements for grid segments included."
+$if not exist %gams.scrDir%/set_gridsegments.csv $log "No set elements for grid segments included."
 /;
 
 
 * ==== transport links ====
 set linksData(*) /
 $onDelim
-$if exist %gams.scrDir%/set_linksData.csv $include %gams.scrDir%/set_linksData.csv
+$if exist %gams.scrDir%/set_linksdata.csv $include %gams.scrDir%/set_linksdata.csv
 $offDelim
-$if not exist %gams.scrDir%/set_linksData.csv $log "No set elements for linksData included."
+$if not exist %gams.scrDir%/set_linksdata.csv $log "No set elements for linksData included."
 /;
 
 alias (linksData, linksData_a)
@@ -196,9 +196,9 @@ $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for s
 
 set accNodes(*) /
 $onDelim
-$if exist %gams.scrDir%/set_accNodes.csv $include %gams.scrDir%/set_accNodes.csv
+$if exist %gams.scrDir%/set_accnodes.csv $include %gams.scrDir%/set_accnodes.csv
 $offDelim
-$if not exist %gams.scrDir%/set_accNodes.csv $log "No set elements for accounting nodes included."
+$if not exist %gams.scrDir%/set_accnodes.csv $log "No set elements for accounting nodes included."
 /;
 
 set accNodesStd / global /;
@@ -233,9 +233,9 @@ set map_accYears(accYears,accYears);
 
 set map_accNodesLoad(nodesData,accNodesModel) / 
 $onDelim
-$if exist %gams.scrDir%/map_accNodes.csv $include %gams.scrDir%/map_accNodes.csv
+$if exist %gams.scrDir%/map_accnodes.csv $include %gams.scrDir%/map_accnodes.csv
 $offDelim
-$if not exist %gams.scrDir%/map_accNodes.csv $log "No set elements for nodesData to nodesAcc mapping included."
+$if not exist %gams.scrDir%/map_accnodes.csv $log "No set elements for nodesData to nodesAcc mapping included."
 /;
 $offDelim
 $onListing

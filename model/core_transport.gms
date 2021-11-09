@@ -52,9 +52,9 @@ set pc_transport_linesParam
     /;
 table transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam)
 $onDelim
-$if exist %gams.scrDir%/transport_linesParam.csv $include %gams.scrDir%/transport_linesParam.csv
+$if exist %gams.scrDir%/transport_linesparam.csv $include %gams.scrDir%/transport_linesparam.csv
 $offDelim
-$if not exist %gams.scrDir%/transport_linesParam.csv $log "No bounds for transport lines included"
+$if not exist %gams.scrDir%/transport_linesparam.csv $log "No bounds for transport lines included"
 ;
 
 set pc_transport_techParam
@@ -68,9 +68,9 @@ set pc_transport_techParam
     /;
 table transport_techParam(transport_techs,vintage,pc_transport_techParam)
 $onDelim
-$if exist %gams.scrDir%/transport_techParam.csv $include %gams.scrDir%/transport_techParam.csv
+$if exist %gams.scrDir%/transport_techparam.csv $include %gams.scrDir%/transport_techparam.csv
 $offDelim
-$if not exist %gams.scrDir%/transport_techParam.csv $log "No technology parameters for transport lines included"
+$if not exist %gams.scrDir%/transport_techparam.csv $log "No technology parameters for transport lines included"
 ;
 
 set pc_transport_coefficient
@@ -82,8 +82,8 @@ set pc_transport_coefficient
 table transport_coefficient(transport_techs,vintage,commodity,pc_transport_coefficient)
 $ondelim
 $if exist %gams.scrDir%/transport_coefficient.csv $include %gams.scrDir%/transport_coefficient.csv
-$if not exist %gams.scrDir%/transport_coefficient.csv $if exist %gams.scrDir%/transport_sizeParam.csv $include %gams.scrDir%/transport_sizeParam.csv
-$if not exist %gams.scrDir%/transport_coefficient.csv $if exist %gams.scrDir%/transport_sizeParam.csv $log "Project is still using the old file name transport_sizeParam.dat, please change it to transport_coefficient.dat in the future"
+$if not exist %gams.scrDir%/transport_coefficient.csv $if exist %gams.scrDir%/transport_sizeparam.csv $include %gams.scrDir%/transport_sizeparam.csv
+$if not exist %gams.scrDir%/transport_coefficient.csv $if exist %gams.scrDir%/transport_sizeparam.csv $log "Project is still using the old file name transport_sizeParam.dat, please change it to transport_coefficient.dat in the future"
 $offdelim
 $if not exist %gams.scrDir%/transport_coefficient.csv $log "No coefficients for maximum commodity flow included"
 ;
@@ -94,9 +94,9 @@ set pc_transport_coefPerFlow
     /;
 table transport_coefPerFlow(transport_techs,vintage,commodity,pc_transport_coefPerFlow)
 $ondelim
-$if exist %gams.scrDir%/transport_coefPerFlow.csv $include %gams.scrDir%/transport_coefPerFlow.csv
+$if exist %gams.scrDir%/transport_coefperflow.csv $include %gams.scrDir%/transport_coefperflow.csv
 $offdelim
-$if not exist %gams.scrDir%/transport_coefPerFlow.csv $log "No coefficients for losses and gains per flow included"
+$if not exist %gams.scrDir%/transport_coefperflow.csv $log "No coefficients for losses and gains per flow included"
 ;
 
 set pc_transport_coefPerDistance
@@ -105,9 +105,9 @@ set pc_transport_coefPerDistance
     /;
 table transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,pc_transport_coefPerDistance)
 $ondelim
-$if exist %gams.scrDir%/transport_coefPerDistance.csv $include %gams.scrDir%/transport_coefPerDistance.csv
+$if exist %gams.scrDir%/transport_coefperdistance.csv $include %gams.scrDir%/transport_coefperdistance.csv
 $offdelim
-$if not exist %gams.scrDir%/transport_coefPerDistance.csv $log "No coefficients for losses and gains per flow times distance included"
+$if not exist %gams.scrDir%/transport_coefperdistance.csv $log "No coefficients for losses and gains per flow times distance included"
 ;
 
 set pc_transport_reactPerDistance
@@ -116,9 +116,9 @@ set pc_transport_reactPerDistance
     /;
 table transport_reactPerDistance(transport_techs,vintage,distanceType,pc_transport_reactPerDistance)
 $ondelim
-$if exist %gams.scrDir%/transport_reactPerDistance.csv $include %gams.scrDir%/transport_reactPerDistance.csv
+$if exist %gams.scrDir%/transport_reactperdistance.csv $include %gams.scrDir%/transport_reactperdistance.csv
 $offdelim
-$if not exist %gams.scrDir%/transport_reactPerDistance.csv $log "No coefficients for losses and gains per flow times distance included"
+$if not exist %gams.scrDir%/transport_reactperdistance.csv $log "No coefficients for losses and gains per flow times distance included"
 ;
 
 set pc_transport_lossParam 
@@ -128,9 +128,9 @@ set pc_transport_lossParam
     /;
 table transport_lossParam(transport_techs,vintage,distanceType,pc_transport_lossParam)
 $onDelim
-$if exist %gams.scrDir%/transport_lossParam.csv $include %gams.scrDir%/transport_lossParam.csv
+$if exist %gams.scrDir%/transport_lossparam.csv $include %gams.scrDir%/transport_lossparam.csv
 $offDelim
-$if not exist %gams.scrDir%/transport_lossParam.csv $log "No losses per distance for transport lines included"
+$if not exist %gams.scrDir%/transport_lossparam.csv $log "No losses per distance for transport lines included"
 ;
 
 set pc_transport_linkStartEnd
@@ -140,9 +140,9 @@ set pc_transport_linkStartEnd
     /;
 table transport_linkStartEndLoad(linksData,nodesData,pc_transport_linkStartEnd)
 $onDelim
-$if exist %gams.scrDir%/transport_linkStartEnd.csv $include %gams.scrDir%/transport_linkStartEnd.csv
+$if exist %gams.scrDir%/transport_linkstartend.csv $include %gams.scrDir%/transport_linkstartend.csv
 $offDelim
-$if not exist %gams.scrDir%/transport_linkStartEnd.csv $log "No start-end mapping for transport lines included - this deactivates all transport lines!"
+$if not exist %gams.scrDir%/transport_linkstartend.csv $log "No start-end mapping for transport lines included - this deactivates all transport lines!"
 ;
 parameter transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd);
 option transport_linkStartEndIn < transport_linkStartEndLoad;
@@ -154,9 +154,9 @@ set pc_transport_distanceParam
     /;
 table transport_distanceParamIn(linksData,distanceType,pc_transport_distanceParam)
 $onDelim
-$if exist %gams.scrDir%/transport_distanceParam.csv $include %gams.scrDir%/transport_distanceParam.csv
+$if exist %gams.scrDir%/transport_distanceparam.csv $include %gams.scrDir%/transport_distanceparam.csv
 $offDelim
-$if not exist %gams.scrDir%/transport_distanceParam.csv $log "No distances for transport lines included"
+$if not exist %gams.scrDir%/transport_distanceparam.csv $log "No distances for transport lines included"
 ;
 
 
@@ -166,9 +166,9 @@ set pc_transport_gridSegments
     /;
 table transport_gridSegmentsLoad(gridSegments,linksData,transport_techs,pc_transport_gridSegments)
 $onDelim
-$if exist %gams.scrDir%/transport_gridSegments.csv $include %gams.scrDir%/transport_gridSegments.csv
+$if exist %gams.scrDir%/transport_gridsegments.csv $include %gams.scrDir%/transport_gridsegments.csv
 $offDelim
-$if not exist %gams.scrDir%/transport_gridSegments.csv $log "No grid segements for transport lines included"
+$if not exist %gams.scrDir%/transport_gridsegments.csv $log "No grid segements for transport lines included"
 ;
 parameter transport_gridSegmentsIn(linksData,transport_techs,gridSegments,pc_transport_gridSegments);
 option transport_gridSegmentsIn < transport_gridSegmentsLoad;
@@ -311,11 +311,11 @@ parameter transport_outageProfileSel(linksModel,years,transport_techs,timeModel)
 $onEmpty
 table transport_outageProfileIn(outage_events,linksData,years,transport_techs,timeModel)
 $ondelim
-$if exist %gams.scrDir%/transport_outageProfile.csv $include %gams.scrDir%/transport_outageProfile.csv
-$if not exist %gams.scrDir%/transport_outageProfile.csv $if exist %gams.scrDir%/transport_linesFunctionalityParam.csv $include %gams.scrDir%/transport_linesFunctionalityParam.csv
-$if not exist %gams.scrDir%/transport_outageProfile.csv $if exist %gams.scrDir%/transport_linesFunctionalityParam.csv $log "Project is still using the old file name transport_linesFunctionalityParam.dat, please change it to transport_outageProfile.dat in the future."
+$if exist %gams.scrDir%/transport_outageprofile.csv $include %gams.scrDir%/transport_outageprofile.csv
+$if not exist %gams.scrDir%/transport_outageprofile.csv $if exist %gams.scrDir%/transport_linesfunctionalityparam.csv $include %gams.scrDir%/transport_linesfunctionalityparam.csv
+$if not exist %gams.scrDir%/transport_outageprofile.csv $if exist %gams.scrDir%/transport_linesfunctionalityparam.csv $log "Project is still using the old file name transport_linesFunctionalityParam.dat, please change it to transport_outageProfile.dat in the future."
 $offdelim
-$if not exist %gams.scrDir%/transport_outageProfile.csv $if not exist %gams.scrDir%/transport_linesFunctionalityParam.csv $log "No coefficients for transport line outages included."
+$if not exist %gams.scrDir%/transport_outageprofile.csv $if not exist %gams.scrDir%/transport_linesfunctionalityparam.csv $log "No coefficients for transport line outages included."
 ;
 
 set transport_outage_hasProfileIn(outage_events,linksData,years,transport_techs);

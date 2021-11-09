@@ -23,9 +23,9 @@ set pc_accounting_converterUnits
     /;
 table accounting_converterUnits(indicator,converter_techs,vintage,pc_accounting_converterUnits)
 $onDelim
-$if exist %gams.scrDir%/accounting_converterUnits.csv $include %gams.scrDir%/accounting_converterUnits.csv
+$if exist %gams.scrDir%/accounting_converterunits.csv $include %gams.scrDir%/accounting_converterunits.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_converterUnits.csv $log "No accounting for converter units included"
+$if not exist %gams.scrDir%/accounting_converterunits.csv $log "No accounting for converter units included"
 ;
 
 
@@ -35,9 +35,9 @@ set pc_accounting_converterActivity
     /;
 table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc_accounting_converterActivity)
 $onDelim
-$if exist %gams.scrDir%/accounting_converterActivity.csv $include %gams.scrDir%/accounting_converterActivity.csv
+$if exist %gams.scrDir%/accounting_converteractivity.csv $include %gams.scrDir%/accounting_converteractivity.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_converterActivity.csv $log "No accounting for converter activities included"
+$if not exist %gams.scrDir%/accounting_converteractivity.csv $log "No accounting for converter activities included"
 ;
 
 set pc_accounting_converterStartup 
@@ -46,9 +46,9 @@ set pc_accounting_converterStartup
     /;
 table accounting_converterStartup(indicator,converter_techs,vintage,pc_accounting_converterStartup)
 $onDelim
-$if exist %gams.scrDir%/accounting_converterStartup.csv $include %gams.scrDir%/accounting_converterStartup.csv
+$if exist %gams.scrDir%/accounting_converterstartup.csv $include %gams.scrDir%/accounting_converterstartup.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_converterStartup.csv $log "No accounting for converter startups included"
+$if not exist %gams.scrDir%/accounting_converterstartup.csv $log "No accounting for converter startups included"
 ;
 
 display accounting_converterStartup;
@@ -64,9 +64,9 @@ set pc_accounting_storageUnits
     /;
 table accounting_storageUnits(indicator,storage_techs,vintage,pc_accounting_storageUnits)
 $onDelim
-$if exist %gams.scrDir%/accounting_storageUnits.csv $include %gams.scrDir%/accounting_storageUnits.csv
+$if exist %gams.scrDir%/accounting_storageunits.csv $include %gams.scrDir%/accounting_storageunits.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_storageUnits.csv $log "No accounting for storage units included"
+$if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for storage units included"
 ;
 
 
@@ -84,9 +84,9 @@ set pc_accounting_transportLines
     /;
 table accounting_transportLines(indicator,transport_techs,vintage,pc_accounting_transportLines)
 $onDelim
-$if exist %gams.scrDir%/accounting_transportLines.csv $include %gams.scrDir%/accounting_transportLines.csv
+$if exist %gams.scrDir%/accounting_transportlines.csv $include %gams.scrDir%/accounting_transportlines.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_transportLines.csv $log "No accounting for transport lines included"
+$if not exist %gams.scrDir%/accounting_transportlines.csv $log "No accounting for transport lines included"
 ;
 
 
@@ -101,9 +101,9 @@ set pc_accounting_transportDistance
     /;
 table accounting_transportDistance(indicator,transport_techs,vintage,distanceType,pc_accounting_transportDistance)
 $onDelim
-$if exist %gams.scrDir%/accounting_transportDistance.csv $include %gams.scrDir%/accounting_transportDistance.csv
+$if exist %gams.scrDir%/accounting_transportdistance.csv $include %gams.scrDir%/accounting_transportdistance.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_transportDistance.csv $log "No accounting for transport distances included"
+$if not exist %gams.scrDir%/accounting_transportdistance.csv $log "No accounting for transport distances included"
 ;
 
 
@@ -114,9 +114,9 @@ set pc_accounting_sourcesinkFlow
     /;
 table accounting_sourcesinkFlow(indicator,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
 $onDelim
-$if exist %gams.scrDir%/accounting_sourcesinkFlow.csv $include %gams.scrDir%/accounting_sourcesinkFlow.csv
+$if exist %gams.scrDir%/accounting_sourcesinkflow.csv $include %gams.scrDir%/accounting_sourcesinkflow.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_sourcesinkFlow.csv $log "No accounting for sourcesink flows included"
+$if not exist %gams.scrDir%/accounting_sourcesinkflow.csv $log "No accounting for sourcesink flows included"
 ;
 
 
@@ -126,9 +126,9 @@ set pc_accounting_perIndicator
     /;
 table accounting_perIndicator(indicator,indicator,accYears,pc_accounting_perIndicator)
 $onDelim
-$if exist %gams.scrDir%/accounting_perIndicator.csv $include %gams.scrDir%/accounting_perIndicator.csv
+$if exist %gams.scrDir%/accounting_perindicator.csv $include %gams.scrDir%/accounting_perindicator.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_perIndicator.csv $log "No accounting for indicator based indicators included"
+$if not exist %gams.scrDir%/accounting_perindicator.csv $log "No accounting for indicator based indicators included"
 ;
 
 
@@ -148,9 +148,9 @@ set pc_accounting_indicatorBounds
     /;
 table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
 $onDelim
-$if exist %gams.scrDir%/accounting_indicatorBounds.csv $include %gams.scrDir%/accounting_indicatorBounds.csv
+$if exist %gams.scrDir%/accounting_indicatorbounds.csv $include %gams.scrDir%/accounting_indicatorbounds.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_indicatorBounds.csv $log "No bounds for indicator included - no objective function set!"
+$if not exist %gams.scrDir%/accounting_indicatorbounds.csv $log "No bounds for indicator included - no objective function set!"
 ;
 
 parameter accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds);
@@ -178,9 +178,9 @@ set pc_accounting_indicatorBounds_links
     /;
 table accounting_indicatorBounds_linksIn(linksData,years,indicator,pc_accounting_indicatorBounds_links)
 $onDelim
-$if exist %gams.scrDir%/accounting_indicatorBounds_links.csv $include %gams.scrDir%/accounting_indicatorBounds_links.csv
+$if exist %gams.scrDir%/accounting_indicatorbounds_links.csv $include %gams.scrDir%/accounting_indicatorbounds_links.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_indicatorBounds_links.csv $log "No bounds for indicator per links included"
+$if not exist %gams.scrDir%/accounting_indicatorbounds_links.csv $log "No bounds for indicator per links included"
 ;
 
 parameter accounting_indicatorBounds_links(linksModel,years,indicator,pc_accounting_indicatorBounds_links);
