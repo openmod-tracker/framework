@@ -37,7 +37,8 @@ set pc_converter_capacityParam
     unitsLowerLimit     "Lower limit on total units for all vintage classes",
     unitsUpperLimit     "Upper limit on total number of units of all vintage classes",
     unitsDelta          "Maximum allowed delta of units per year",
-    optimize            "Allow additional investments"
+    optimize            "Allow additional investments",
+    fixExpansion        "Prevent expansion beyond exogenous capacity expansion."
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
 $onDelim
@@ -49,6 +50,7 @@ $if not exist %gams.scrDir%/converter_capacityParam.csv $log "No bounds for conv
 parameter converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam);
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam) converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam) sum
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,"optimize")                 converter_capacityParamIn(nodesData,years,converter_techs,"optimize")                 smax
+$batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,"fixExpansion")             converter_capacityParamIn(nodesData,years,converter_techs,"fixExpansion")             smin
 
 set pc_converter_techParam
     /
@@ -369,6 +371,9 @@ converter_unitsBuild.l(nodesModel,years,converter_techs,vintage)
         $(converter_availTech(nodesModel,years,converter_techs,vintage)
             and converter_techParam(converter_techs,vintage,"mipUnits") = 1 )
     = floor(converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild"));
+converter_unitsBuild.fx(nodesModel,years,converter_techs,vintage)
+        $converter_capacityParam(nodesModel,years,converter_techs,"fixExpansion")
+        = converter_unitsBuild.l(nodesModel,years,converter_techs,vintage);
 converter_unitsDecom.l(nodesModel,years,converter_techs,vintage) = 0;
 
 converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)
