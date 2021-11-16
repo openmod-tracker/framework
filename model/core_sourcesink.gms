@@ -39,9 +39,9 @@ set pc_sourcesink_timeSeries
     /;
 table sourcesink_timeSeriesLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel)
 $onDelim
-$if exist %gams.scrDir%/sourcesink_timeSeries.csv $include %gams.scrDir%/sourcesink_timeSeries.csv
+$if exist %gams.scrDir%/sourcesink_timeseries.csv $include %gams.scrDir%/sourcesink_timeseries.csv
 $offDelim
-$if not exist %gams.scrDir%/sourcesink_timeSeries.csv $log "No time series for sources and sinks included"
+$if not exist %gams.scrDir%/sourcesink_timeseries.csv $log "No time series for sources and sinks included"
 ;
 
 parameter sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
@@ -56,9 +56,9 @@ set pc_sourcesink_annualSum
     /;
 table sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
 $onDelim
-$if exist %gams.scrDir%/sourcesink_annualSum.csv $include %gams.scrDir%/sourcesink_annualSum.csv
+$if exist %gams.scrDir%/sourcesink_annualsum.csv $include %gams.scrDir%/sourcesink_annualsum.csv
 $offDelim
-$if not exist %gams.scrDir%/sourcesink_annualSum.csv $log "No annual sums for sources and sinks included"
+$if not exist %gams.scrDir%/sourcesink_annualsum.csv $log "No annual sums for sources and sinks included"
 ;
 parameter sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum);
 $batinclude %aggregateNodes% sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sum

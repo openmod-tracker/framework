@@ -58,12 +58,20 @@ $onEmbeddedCode  Python:
     file_list = [ glob.glob(base_path + "/" + scen_part + "/*.dat") for scen_part in scen_list]
     file_list = [ i for j in file_list for i in j ]
     
+    file_list_lower = {}
+    for f in file_list:
+        if f.lower() not in file_list_lower.keys():
+            file_list_lower[f.lower()] = []
+        file_list_lower[f.lower()].append(f)
+
+    for fl in file_list_lower.values():
+        assert(len(fl) == 1), "Found duplicate files or folders, rerun MISO after fixing the ambiguity in the following paths: {}".format(fl)
+
     paths_per_file = {}
     for file in file_list:
         if Path(file).name not in paths_per_file.keys():
-            paths_per_file[Path(file).name] = []
-    
-        paths_per_file[Path(file).name].append(file)
+            paths_per_file[Path(file).name.lower()] = []
+        paths_per_file[Path(file).name.lower()].append(file)
     
     for file, path_list in paths_per_file.items():
         gams.printLog("Inheriting data for file {}".format(file))

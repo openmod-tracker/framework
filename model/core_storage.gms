@@ -31,9 +31,9 @@ set pc_storage_reservoirParam
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $onDelim
-$if exist %gams.scrDir%/storage_reservoirParam.csv $include %gams.scrDir%/storage_reservoirParam.csv
+$if exist %gams.scrDir%/storage_reservoirparam.csv $include %gams.scrDir%/storage_reservoirparam.csv
 $offDelim
-$if not exist %gams.scrDir%/storage_reservoirParam.csv $log "No bounds for storage units included"
+$if not exist %gams.scrDir%/storage_reservoirparam.csv $log "No bounds for storage units included"
 ;
 
 parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam);
@@ -51,9 +51,9 @@ set pc_storage_techParam
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
 $onDelim
-$if exist %gams.scrDir%/storage_techParam.csv $include %gams.scrDir%/storage_techParam.csv
+$if exist %gams.scrDir%/storage_techparam.csv $include %gams.scrDir%/storage_techparam.csv
 $offDelim
-$if not exist %gams.scrDir%/storage_techParam.csv $log "No technology parameters for storage units included"
+$if not exist %gams.scrDir%/storage_techparam.csv $log "No technology parameters for storage units included"
 ;
 
 set pc_storage_sizeParam 
@@ -63,9 +63,9 @@ set pc_storage_sizeParam
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
 $onDelim
-$if exist %gams.scrDir%/storage_sizeParam.csv $include %gams.scrDir%/storage_sizeParam.csv
+$if exist %gams.scrDir%/storage_sizeparam.csv $include %gams.scrDir%/storage_sizeparam.csv
 $offDelim
-$if not exist %gams.scrDir%/storage_sizeParam.csv $log "No reservoir capacities and losses for storage units included"
+$if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities and losses for storage units included"
 ;
 
 set pc_storage_levelProfile
@@ -76,9 +76,9 @@ set pc_storage_levelProfile
     /;
 table storage_levelProfileLoad(nodesData,storage_techs,vintage,pc_storage_levelProfile,timeModel)
 $onDelim
-$if exist %gams.scrDir%/storage_levelProfile.csv $include %gams.scrDir%/storage_levelProfile.csv
+$if exist %gams.scrDir%/storage_levelprofile.csv $include %gams.scrDir%/storage_levelprofile.csv
 $offDelim
-$if not exist %gams.scrDir%/storage_levelProfile.csv $log "No time series for storage level limits included."
+$if not exist %gams.scrDir%/storage_levelprofile.csv $log "No time series for storage level limits included."
 ;
 parameter storage_levelProfileIn(timeModel,nodesData,storage_techs,vintage,pc_storage_levelProfile);
 option storage_levelProfileIn < storage_levelProfileLoad;

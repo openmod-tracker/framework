@@ -41,9 +41,9 @@ set pc_converter_capacityParam
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
 $onDelim
-$if exist %gams.scrDir%/converter_capacityParam.csv $include %gams.scrDir%/converter_capacityParam.csv
+$if exist %gams.scrDir%/converter_capacityparam.csv $include %gams.scrDir%/converter_capacityparam.csv
 $offDelim
-$if not exist %gams.scrDir%/converter_capacityParam.csv $log "No bounds for converter units included"
+$if not exist %gams.scrDir%/converter_capacityparam.csv $log "No bounds for converter units included"
 ;
 
 parameter converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam);
@@ -68,9 +68,9 @@ set pc_converter_techParam
     /;
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
 $onDelim
-$if exist %gams.scrDir%/converter_techParam.csv $include %gams.scrDir%/converter_techParam.csv
+$if exist %gams.scrDir%/converter_techparam.csv $include %gams.scrDir%/converter_techparam.csv
 $offDelim
-$if not exist %gams.scrDir%/converter_techParam.csv $log "No technology parameters for converter units included"
+$if not exist %gams.scrDir%/converter_techparam.csv $log "No technology parameters for converter units included"
 ;
 
 set pc_converter_activityProfile
@@ -81,9 +81,9 @@ set pc_converter_activityProfile
     /;
 table converter_activityProfileLoad(nodesData,converter_techs,vintage,pc_converter_activityProfile,timeModel)
 $onDelim
-$if exist %gams.scrDir%/converter_activityProfile.csv $include %gams.scrDir%/converter_activityProfile.csv
+$if exist %gams.scrDir%/converter_activityprofile.csv $include %gams.scrDir%/converter_activityprofile.csv
 $offDelim
-$if not exist %gams.scrDir%/converter_activityProfile.csv $log "No time series for converter activity limits included."
+$if not exist %gams.scrDir%/converter_activityprofile.csv $log "No time series for converter activity limits included."
 ;
 parameter converter_activityProfileIn(timeModel,nodesData,converter_techs,vintage,pc_converter_activityProfile);
 option converter_activityProfileIn < converter_activityProfileLoad;
@@ -99,17 +99,17 @@ set pc_converter_coefficient
 table converter_coefficient(converter_techs,vintage,activity,commodity,pc_converter_coefficient)
 $ondelim
 $if exist %gams.scrDir%/converter_coefficient.csv $include %gams.scrDir%/converter_coefficient.csv
-$if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/converter_activityParam.csv $include %gams.scrDir%/converter_activityParam.csv
-$if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/converter_activityParam.csv $log "Project is still using the old file name converter_activityParam.dat, please change it to converter_coefficient.dat in the future"
+$if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/converter_activityparam.csv $include %gams.scrDir%/converter_activityparam.csv
+$if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/converter_activityparam.csv $log "Project is still using the old file name converter_activityParam.dat, please change it to converter_coefficient.dat in the future"
 $offdelim
-$if not exist %gams.scrDir%/converter_coefficient.csv $if not exist %gams.scrDir%/converter_activityParam.csv $log "No coefficients for converter activities included"
+$if not exist %gams.scrDir%/converter_coefficient.csv $if not exist %gams.scrDir%/converter_activityparam.csv $log "No coefficients for converter activities included"
 ;
 
 table converter_coefficientProfileLoad(nodesData,years,converter_techs,vintage,activity,commodity,timeModel)
 $ondelim
-$if exist %gams.scrDir%/converter_coefficientProfile.csv $include %gams.scrDir%/converter_coefficientProfile.csv
+$if exist %gams.scrDir%/converter_coefficientprofile.csv $include %gams.scrDir%/converter_coefficientprofile.csv
 $offdelim
-$if not exist %gams.scrDir%/converter_coefficientProfile.csv $log "No time dependent coefficients for converter activities included"
+$if not exist %gams.scrDir%/converter_coefficientprofile.csv $log "No time dependent coefficients for converter activities included"
 ;
 $offEmpty
 $onListing
@@ -263,11 +263,11 @@ parameter converter_outageProfileSel(nodesModel,years,converter_techs,timeModel)
 
 table converter_outageProfileIn(outage_events,nodesData,years,converter_techs,timeModel)
 $ondelim
-$if exist %gams.scrDir%/converter_outageProfile.csv $include %gams.scrDir%/converter_outageProfile.csv
-$if not exist %gams.scrDir%/converter_outageProfile.csv $if exist %gams.scrDir%/converter_functionalityParam.csv $include %gams.scrDir%/converter_functionalityParam.csv
-$if not exist %gams.scrDir%/converter_outageProfile.csv $if exist %gams.scrDir%/converter_functionalityParam.csv $log "Project is still using the old file name converter_functionalityParam.dat, please change it to converter_outageProfile.dat in the future."
+$if exist %gams.scrDir%/converter_outageprofile.csv $include %gams.scrDir%/converter_outageprofile.csv
+$if not exist %gams.scrDir%/converter_outageprofile.csv $if exist %gams.scrDir%/converter_functionalityparam.csv $include %gams.scrDir%/converter_functionalityparam.csv
+$if not exist %gams.scrDir%/converter_outageprofile.csv $if exist %gams.scrDir%/converter_functionalityparam.csv $log "Project is still using the old file name converter_functionalityParam.dat, please change it to converter_outageProfile.dat in the future."
 $offdelim
-$if not exist %gams.scrDir%/converter_outageProfile.csv $if not exist %gams.scrDir%/converter_functionalityParam.csv $log "No coefficients for converter outages included."
+$if not exist %gams.scrDir%/converter_outageprofile.csv $if not exist %gams.scrDir%/converter_functionalityparam.csv $log "No coefficients for converter outages included."
 ;
 
 set converter_outage_hasProfileIn(outage_events,nodesData,years,converter_techs);
