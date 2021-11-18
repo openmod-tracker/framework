@@ -28,15 +28,17 @@ $if exist %gams.scrDir%/storage_SoCParam.csv $include %gams.scrDir%/storage_SoCP
 $offdelim
 $if not exist %gams.scrDir%/storage_SoCParam.csv $log "No reservoir state of charge dependent information included"
 ;
-$offempty
-display storage_SoCParam;
 
-$onempty
 set soc_states(soc_statesIn);
 soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"cRate")) > 0
                           or smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"eRate")) > 0) = yes;
 $offempty
+
+set ordered_socs / soc1*soc20 /;
+
+display storage_SoCParam;
 display soc_states;
+display ordered_socs;
 
 * ==== declaration of variables ====
 
@@ -75,7 +77,10 @@ positive variables
 SOS1 variables 
   storage_SoCRange_active(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn
     ) "Allow SoCs in specific range to be used."
-    
+
+SOS2 variables
+  storage_unitsSoC_SOS2(timeModel,nodesModel,years,storage_techs,vintage,ordered_socs
+    ) "Units at certain SoC."
   ;
 
 * ==== collect input data from future interface modules ====
@@ -154,6 +159,7 @@ storage_decayParam(storage_techs,vintage,"new","maxFullCycles")
 	
 display storage_decayParam;
 
+* SoC mappings
 set storage_usedTechSoCState(storage_techs,vintage,soc_statesIn);
 storage_usedTechSoCState(storage_techs,vintage,soc_states(soc_statesIn))
     $(storage_SoCParam(storage_techs,vintage,soc_states,"eRate") > 0
@@ -168,6 +174,29 @@ storage_validSoCRange(storage_techs,vintage)
       and smin(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_SoCParam(storage_techs,vintage,soc_states,"SoC")) = 0;
 
 display storage_validSoCRange;
+
+* === Translate SoC parameters to ordered SoC-set ===
+alias(soc_states, soc_states_c);
+parameter storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam);
+storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam)
+    $storage_validSoCRange(storage_techs,vintage)
+    = sum(soc_states$(ord(ordered_socs) = sum(soc_states_c$(storage_SoCParam(storage_techs,vintage,soc_states_c,"SoC") <= storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
+                                                           and storage_usedTechSoCState(storage_techs,vintage,soc_states_c)), 1)
+                      and storage_usedTechSoCState(storage_techs,vintage,soc_states)),
+          storage_SoCParam(storage_techs,vintage,soc_states,pc_storage_SoCParam));
+display storage_SoCParam_ordered;
+
+set storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs);
+storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs)
+    $(storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"eRate") > 0
+      and storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"cRate") > 0) 
+    = yes;
+display storage_usedTechSoCStateOrdered;
+
+* Fix unused SoCs
+storage_unitsSoC_SOS2.fx(timeModel,nodesModel,years,storage_techs,vintage,ordered_socs)
+    $(not storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs))
+    = 0;
 
 parameter storage_bigM(storage_techs,vintage);
 storage_bigM(storage_techs,vintage) = smax((nodesModel,years), storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit"));
@@ -371,9 +400,13 @@ equations
     ) "Number of units in particular SoC."
   Eq_storage_unitsSoC_range_sum_SOS1(timeModel,nodesModel,years,storage_techs,vintage
     ) "Number of units in particular SoC."
-  Eq_storage_unitsSoC_sum(timeModel,nodesModel,years,storage_techs,vintage
+  Eq_storage_unitsSoC_sum_SOS1(timeModel,nodesModel,years,storage_techs,vintage
     ) "Every unit has a state of charge."
-  Eq_storage_levelSoc(timeModel,nodesModel,years,storage_techs,vintage,commodity
+  Eq_storage_unitsSoC_sum_SOS2(timeModel,nodesModel,years,storage_techs,vintage
+    ) "Every unit has a state of charge."
+  Eq_storage_levelSoc_SOS1(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Every unit has a state of charge."
+  Eq_storage_levelSoc_SOS2(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Every unit has a state of charge."
     
   Eq_storage_cRateLimit_SoC(timeModel,nodesModel,years,storage_techs,vintage,commodity
@@ -597,14 +630,21 @@ Eq_storage_unitsSoC_range_sum_SOS1(timeModelSel(timeModelToCalc),nodesModelSel,y
     ..
     sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_SoCRange_active(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)) =e= 1;
     
-Eq_storage_unitsSoC_sum(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage)
+Eq_storage_unitsSoC_sum_SOS1(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage)
     $storage_validSoCRange(storage_techs,vintage)
     ..
     storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
     sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_unitsSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states));
     
-Eq_storage_levelSoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+Eq_storage_unitsSoC_sum_SOS2(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage)
+    $storage_validSoCRange(storage_techs,vintage)
+    ..
+    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
+    =e=
+    sum(ordered_socs$storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs), storage_unitsSoC_SOS2(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,ordered_socs));
+    
+Eq_storage_levelSoC_SOS1(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_validSoCRange(storage_techs,vintage) and storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity))
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
@@ -612,6 +652,15 @@ Eq_storage_levelSoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage
     storage_sizeParam(storage_techs,vintage,commodity,"size")
     * sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_unitsSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
                                                                                * storage_SoCParam(storage_techs,vintage,soc_states,"SoC"));
+                                                                               
+Eq_storage_levelSoC_SOS2(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_validSoCRange(storage_techs,vintage) and storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity))
+    ..
+    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =e=
+    storage_sizeParam(storage_techs,vintage,commodity,"size")
+    * sum(ordered_socs$storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs), storage_unitsSoC_SOS2(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,ordered_socs)
+                                                                                            * storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"SoC"));
 
 Eq_storage_cRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
@@ -662,6 +711,8 @@ Model M_core_storage
   Eq_storage_unitsDecomStateSum
   Eq_storage_unitsSoC_SOS1
   Eq_storage_unitsSoC_range_sum_SOS1
-  Eq_storage_unitsSoC_sum
-  Eq_storage_levelSoC
+  Eq_storage_unitsSoC_sum_SOS1
+*  Eq_storage_unitsSoC_sum_SOS2
+  Eq_storage_levelSoC_SOS1
+*  Eq_storage_levelSoC_SOS2
 /;
