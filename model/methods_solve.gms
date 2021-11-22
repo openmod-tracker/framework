@@ -35,7 +35,7 @@ else
 $setenv GDXCOMPRESS 1
 
 option mip = %solver%;
-option reslim = 259200;
+option reslim = 604800;
 option optcr = %epgap%;
 miso.optfile = %optfile%;
 miso.holdfixed = %holdfixed%;
