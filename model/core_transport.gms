@@ -47,8 +47,7 @@ set pc_transport_linesParam
     linesLowerLimit     "Lower limit on total lines for all vintage classes",
     linesUpperLimit     "Upper limit on total number of lines of all vintage classes",
     linesDelta          "Maximum allowed delta of lines per year",
-    optimize            "Allow additional investments",
-    fixExpansion        "Prevent expansion beyond exogenous capacity expansion.",
+    noExpansion        "Prevent expansion beyond exogenous capacity expansion.",
     circuits            "Number of electrical circuits used for DC-opf reactance calculation"
     /;
 table transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam)
@@ -502,7 +501,7 @@ transport_linesBuild.l(linksModel,years,transport_techs,vintage)
             and transport_techParam(transport_techs,vintage,"mipLines"))
     = floor(transport_linesParam(linksModel,years,transport_techs,"linesBuild"));
 transport_linesBuild.fx(linksModel,years,transport_techs,vintage)
-        $transport_linesParam(linksModel,years,transport_techs,"fixExpansion")
+        $transport_linesParam(linksModel,years,transport_techs,"noExpansion")
     = transport_linesBuild.l(linksModel,years,transport_techs,vintage);
 transport_linesDecom.l(linksModel,years,transport_techs,vintage) = 0;
 

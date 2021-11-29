@@ -27,8 +27,7 @@ set pc_storage_reservoirParam
     unitsLowerLimit     "Lower limit on total units for all vintage classes", 
     unitsUpperLimit     "Upper limit on total number of units of all vintage classes", 
     unitsDelta          "Maximum allowed delta of units per year",
-    optimize            "Allow additional investments",
-    fixExpansion        "Prevent expansion beyond exogenous capacity expansion."
+    noExpansion         "Prevent expansion beyond exogenous capacity expansion."
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $onDelim
@@ -39,8 +38,7 @@ $if not exist %gams.scrDir%/storage_reservoirParam.csv $log "No bounds for stora
 
 parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam);
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam) storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam) sum
-$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"optimize")                storage_reservoirParamIn(nodesData,years,storage_techs,"optimize")                smax
-$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"fixExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"fixExpansion")            smin
+$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")            smin
 
 
 set pc_storage_techParam
@@ -204,7 +202,7 @@ storage_unitsBuild.l(nodesModel,years,storage_techs,vintage)
             and storage_techParam(storage_techs,vintage,"mipUnits"))
     = floor(storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild"));
 storage_unitsBuild.fx(nodesModel,years,storage_techs,vintage)
-        $storage_reservoirParam(nodesModel,years,storage_techs,"fixExpansion")
+        $storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")
     = storage_unitsBuild.l(nodesModel,years,storage_techs,vintage);
 storage_unitsDecom.l(nodesModel,years,storage_techs,vintage) = 0;
 
