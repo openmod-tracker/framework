@@ -1,10 +1,10 @@
 
 * ==== global settings ====
-$if not set datadir             $set datadir                   data
-$if not set modeldir            $set modeldir                  model
-$if not set projectdir          $set projectdir                %gams.workdir%
+$if not set modeldir            $set modeldir                  %gams.workdir%/model
+$if not set datadir             $set datadir                   %gams.workdir%
+$if not set scendir             $set scendir                   none
 
-$if not dexist %projectdir%/%datadir% $abort "Error: Data directory %projectdir%/%datadir% not found!"
+$if not dexist %datadir%/%scendir% $abort "Error: Data directory %datadir%/%scendir% not found!"
 
 * ==== data inheritance ====
 $include %modeldir%/framework_data_inheritance.gms

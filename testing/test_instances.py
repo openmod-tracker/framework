@@ -21,7 +21,7 @@ def pytest_generate_tests(metafunc):
 class ModelRun:
     def __init__(self, data_path: str):
         self.data_path = data_path
-        self.miso_parameters = {"datadir" : data_path + '/data/', "resultdir": data_path, "resultfile": "check"}
+        self.miso_parameters = {"scendir" : data_path + '/data/', "resultdir": data_path, "resultfile": "check"}
         self.gdxdiff_parameters = {}
         self.check_symbols = []
         self.config_file = None
