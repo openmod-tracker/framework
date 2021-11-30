@@ -256,7 +256,7 @@ map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1
 $iftheni.resilience %method%==resilience
 
 set outage_events /
-$include %DATADIR%/set_resilience_outages.dat
+$include %gams.scrDir%/set_resilience_outages.csv
 /;
 
 $endif.resilience
