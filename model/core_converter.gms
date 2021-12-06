@@ -304,14 +304,6 @@ converter_outageProfileAll(outage_events,nodesModelToCalc,yearsToCalc,converter_
     , 6 );
 $endif.resilience
 
-* ==== floor mip converter units to integer values ====
-converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit")
-    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
-    = floor(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit"));
-converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
-    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
-    = ceil(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit"));
-
 * ==== prepare partial load behavior parameters ====
 
 * set disabled max load requirements to 1 to avoid excessive logical expressions later on
@@ -339,7 +331,7 @@ parameter converter_activityRequirements(converter_techs,vintage,activity,pc_con
 converter_activityRequirements(converter_techs,vintage,activity,"minLoad") = smax(commodity, converter_coefficient(converter_techs,vintage,activity,commodity,"minLoad"));
 converter_activityRequirements(converter_techs,vintage,activity,"maxLoad") = smin(commodity, converter_coefficient(converter_techs,vintage,activity,commodity,"maxLoad"));
 
-* ==== activate MIP units for MIP dispatch technologies ====
+* ==== activate MIP units for MIP dispatch or partial load technologies ====
 
 * require integer unit counts if online state is to be tracked
 converter_techParam(converter_techs,vintage,"mipUnits")
@@ -348,7 +340,13 @@ converter_techParam(converter_techs,vintage,"mipUnits")
       or converter_techParam(converter_techs,vintage,"mipPartialLoadMax"))
     = 1;
     
-display converter_techParam;
+* ==== floor mip converter units to integer values ====
+converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit")
+    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
+    = floor(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit"));
+converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
+    $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
+    = ceil(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit"));
 
 * ==== scalars and sets for minuptime and mindowntime ====
 
