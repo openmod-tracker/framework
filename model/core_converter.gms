@@ -343,8 +343,12 @@ converter_activityRequirements(converter_techs,vintage,activity,"maxLoad") = smi
 
 * require integer unit counts if online state is to be tracked
 converter_techParam(converter_techs,vintage,"mipUnits")
-    $converter_techParam(converter_techs,vintage,"mipDispatch")
+    $(converter_techParam(converter_techs,vintage,"mipDispatch")
+      or converter_techParam(converter_techs,vintage,"mipPartialLoadMin")
+      or converter_techParam(converter_techs,vintage,"mipPartialLoadMax"))
     = 1;
+    
+display converter_techParam;
 
 * ==== scalars and sets for minuptime and mindowntime ====
 
