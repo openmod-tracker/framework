@@ -18,10 +18,12 @@ $onEmbeddedCode  Python:
         else:
             magnitude = 0
         if "." in str(num):
-            output = f"{num:.6f}".split(".")
+            output = f"{num:.4f}".split(".")
+            output[1] = str(round(float("0."+ output[1]), 4)).split(".")[1]
             decimals = output[1][:max([5-magnitude, 0])] if magnitude > 2 else output[1][:4]
             output = output[0] + "." + decimals if len(decimals) > 0 else output[0]
         else:
+            num = round(num, 4)
             output = f"{num:.4f}"
         return output.rstrip("0").rstrip(".")
     
