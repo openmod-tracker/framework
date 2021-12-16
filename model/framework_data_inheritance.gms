@@ -13,19 +13,17 @@ $onEmbeddedCode  Python:
     import math
 
     def formatter(num):
-        decimals= num - int(num)
         if (num != 0 and np.isfinite(num)):
             magnitude = math.floor(math.log(abs(num), 10))
         else:
             magnitude = 0
-        dec_mag = math.floor(math.log(abs(decimals), 10)) if (decimals != 0 and np.isfinite(decimals)) else 0
-        figures = min(max([4-magnitude, 0]), 4) if decimals > .00 else 0
-        if (dec_mag > -4) & (magnitude < 5):
-            figures = -dec_mag
+        if "." in str(num):
+            output = f"{num:.6f}".split(".")
+            decimals = output[1][:max([5-magnitude, 0])] if magnitude > 2 else output[1][:4]
+            output = output[0] + "." + decimals if len(decimals) > 0 else output[0]
         else:
-            figures = figures
-        format = 'num:.{}f'.format(figures)
-        return ("{" + format + "}").format(num=num)
+            output = f"{num:.4f}"
+        return output.rstrip("0").rstrip(".")
     
     def read_dat(file):
         if os.stat(file).st_size == 0:
