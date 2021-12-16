@@ -121,7 +121,7 @@ $onEmbeddedCode  Python:
             else:
                 if "t0001" in df.columns:
                     df = df.applymap(formatter)
-                df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
+                df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format='%.4f')
 
 $offEmbeddedCode
 ;
