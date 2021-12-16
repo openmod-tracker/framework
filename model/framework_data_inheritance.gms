@@ -11,6 +11,21 @@ $onEmbeddedCode  Python:
     import numpy as np
     from pathlib import Path
     import math
+
+    def formatter(num):
+        decimals= num - int(num)
+        if (num != 0 and np.isfinite(num)):
+            magnitude = math.floor(math.log(abs(num), 10))
+        else:
+            magnitude = 0
+        dec_mag = math.floor(math.log(abs(decimals), 10)) if (decimals != 0 and np.isfinite(decimals)) else 0
+        figures = min(max([4-magnitude, 0]), 4) if decimals > .00 else 0
+        if (dec_mag > -4) & (magnitude < 5):
+            figures = -dec_mag
+        else:
+            figures = figures
+        format = 'num:.{}f'.format(figures)
+        return ("{" + format + "}").format(num=num)
     
     def read_dat(file):
         if os.stat(file).st_size == 0:
@@ -105,14 +120,8 @@ $onEmbeddedCode  Python:
                         
             else:
                 if "t0001" in df.columns:
-                    magnitude = df.applymap(lambda x: math.floor(math.log(abs(x), 10)) if (x != 0 and np.isfinite(x)) else 0).to_numpy().max()
-                    if magnitude >= 2:
-                        format = '%.{}f'.format(max([5-magnitude, 0]))
-                    else:
-                        format = '%.4f'
-                else:
-                    format = '%.4f'
-                df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format=format)
+                    df = df.applymap(formatter)
+                df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
 
 $offEmbeddedCode
 ;
