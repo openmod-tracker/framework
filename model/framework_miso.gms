@@ -8,8 +8,8 @@ $if not set scenidx         $setglobal scenidx
 $if not set selscen         $setglobal selscen
 $offVerbatim
 
-$setglobal aggregateNodes %modeldir%/bat_aggregateNodes.gms
-
+$setglobal aggregateNodes          %modeldir%/bat_aggregateNodes.gms
+$setglobal aggregateAccountingMean %modeldir%/bat_aggregateAccountingMean.gms
 
 * ==== include framework modules ====
 $include %modeldir%/framework_sets.gms

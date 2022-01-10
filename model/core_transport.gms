@@ -279,9 +279,13 @@ set links_aggregate(linksModel,linksData);
 links_aggregate(linksModel,linksData)
     $(ord(linksModel) = ord(linksData))
     = yes;
-
 $onVerbatim
 $endif.aggregateLinks
+
+set aggregateLinksModel(linksData,linksModel);
+option aggregateLinksModel < links_aggregate;
+
+
 $offVerbatim
 
 $onOrder

@@ -227,6 +227,7 @@ $if not exist %gams.scrDir%/set_accNodes.csv $log "No set elements for accountin
 /;
 
 set accNodesStd / global /;
+set accLinksStd / global /;
 set accYearsStd / horizon /;
 
 set accNodesData
@@ -243,6 +244,18 @@ set accNodesModel
   #nodesModelToCalc
 /;
 alias(accNodesModel,accNodesModel_a,accNodesModel_aa);
+
+set accLinksData
+/
+  #accLinksStd
+  #linksData
+/;
+
+set accLinksModel
+/
+  #accLinksStd
+  #linksModel
+/;
 
 set accYears 
 /

@@ -314,105 +314,105 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
 * == converters ==
     sum ((converter_techs(techs),vintage)
                 $(converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-                    and accounting_converterUnits(indicator,converter_techs,vintage,"useAnnuity") = 0),
+                    and accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"useAnnuity") = 0),
         converter_unitsBuild.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild"))
+        * accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitBuild"))
         
     + sum ((years_a,converter_techs(techs),vintage)
                 $(converter_availTech(nodesModelToCalc,years_a,converter_techs,vintage)
-                    and accounting_converterUnits(indicator,converter_techs,vintage,"useAnnuity") = 1
-                    and years_a.val + accounting_converterUnits(indicator,converter_techs,vintage,"amorTime") > yearsToCalc.val 
+                    and accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"useAnnuity") = 1
+                    and years_a.val + accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"amorTime") > yearsToCalc.val 
                     and years_a.val <= yearsToCalc.val ),
         converter_unitsBuild.l(nodesModelToCalc,years_a,converter_techs,vintage)
-        * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild") 
-        * accounting_annuityFactor_converter(indicator,converter_techs,vintage) )
+        * accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitBuild") 
+        * accounting_annuityFactor_converter(indicator,nodesModelToCalc,converter_techs,vintage) )
 
     + sum ((converter_techs(techs),vintage)
                 $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),
         converter_unitsDecom.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
+        * accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitDecom")
 
         + converter_unitsTotal.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        * accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal") )
+        * accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitTotal") )
         
     + sum ((timeModelToCalc,converter_techs(techs),vintage,activity)
                 $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),
         converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
-        * accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") )
+        * accounting_converterActivity(indicator,nodesModelToCalc,converter_techs,vintage,activity,"perActivity") )
         
     + sum ((timeModelToCalc,converter_techs(techs),vintage)
                 $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),
         converter_unitStartups.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        * accounting_converterStartup(indicator,converter_techs,vintage,"perStartup") )
+        * accounting_converterStartup(indicator,nodesModelToCalc,converter_techs,vintage,"perStartup") )
 
 * == storage ==
     + sum ((storage_techs(techs),vintage)
                 $(storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-                    and accounting_storageUnits(indicator,storage_techs,vintage,"useAnnuity") = 0),
+                    and accounting_storageUnits(indicator,nodesModelToCalc,storage_techs,vintage,"useAnnuity") = 0),
         storage_unitsBuild.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-        * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitBuild") )
+        * accounting_storageUnits(indicator,nodesModelToCalc,storage_techs,vintage,"perUnitBuild") )
         
     + sum ((years_a,storage_techs(techs),vintage)
                 $(storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-                    and accounting_storageUnits(indicator,storage_techs,vintage,"useAnnuity") = 1
-                    and years_a.val + accounting_storageUnits(indicator,storage_techs,vintage,"amorTime") > yearsToCalc.val 
+                    and accounting_storageUnits(indicator,nodesModelToCalc,storage_techs,vintage,"useAnnuity") = 1
+                    and years_a.val + accounting_storageUnits(indicator,nodesModelToCalc,storage_techs,vintage,"amorTime") > yearsToCalc.val 
                     and years_a.val <= yearsToCalc.val ),
         storage_unitsBuild.l(nodesModelToCalc,years_a,storage_techs,vintage)
-        * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitBuild") 
-        * accounting_annuityFactor_storage(indicator,storage_techs,vintage) )
+        * accounting_storageUnits(indicator,nodesModelToCalc,storage_techs,vintage,"perUnitBuild") 
+        * accounting_annuityFactor_storage(indicator,nodesModelToCalc,storage_techs,vintage) )
         
     + sum ((storage_techs(techs),vintage)
                 $storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),
         storage_unitsDecom.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-        * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitDecom")
+        * accounting_storageUnits(indicator,nodesModelToCalc,storage_techs,vintage,"perUnitDecom")
     
         + storage_unitsTotal.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-        * accounting_storageUnits(indicator,storage_techs,vintage,"perUnitTotal") )
+        * accounting_storageUnits(indicator,nodesModelToCalc,storage_techs,vintage,"perUnitTotal") )
     
 * == transport ==
     + sum ((linksModel,transport_techs(techs),vintage)
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
                     and linksModelToCalc(linksModel)
                     and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0 
-                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0),
+                    and accounting_transportLines(indicator,linksModel,transport_techs,vintage,"useAnnuity") = 0),
         0.5
         * transport_linesBuild.l(linksModel,yearsToCalc,transport_techs,vintage)
-        * accounting_transportLines(indicator,transport_techs,vintage,"perLineBuild") )
+        * accounting_transportLines(indicator,linksModel,transport_techs,vintage,"perLineBuild") )
 
     + sum ((linksModel,years_a,transport_techs(techs),vintage)
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
                     and linksModelToCalc(linksModel)
                     and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0 
-                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 1
-                    and years_a.val + accounting_transportLines(indicator,transport_techs,vintage,"amorTime") > yearsToCalc.val 
+                    and accounting_transportLines(indicator,linksModel,transport_techs,vintage,"useAnnuity") = 1
+                    and years_a.val + accounting_transportLines(indicator,linksModel,transport_techs,vintage,"amorTime") > yearsToCalc.val 
                     and years_a.val <= yearsToCalc.val ),
         0.5
         * transport_linesBuild.l(linksModel,years_a,transport_techs,vintage)
-        * accounting_transportLines(indicator,transport_techs,vintage,"perLineBuild") 
-        * accounting_annuityFactor_transportLines(indicator,transport_techs,vintage) )
+        * accounting_transportLines(indicator,linksModel,transport_techs,vintage,"perLineBuild") 
+        * accounting_annuityFactor_transportLines(indicator,linksModel,transport_techs,vintage) )
 
     + sum ((linksModel,transport_techs(techs),vintage,distanceType)
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
                     and linksModelToCalc(linksModel)
                     and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0 
-                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0 ),
+                    and accounting_transportLines(indicator,linksModel,transport_techs,vintage,"useAnnuity") = 0 ),
         0.5
         * transport_linesBuild.l(linksModel,yearsToCalc,transport_techs,vintage)
         * transport_distanceParam(linksModel,distanceType,"distance")
-        * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") )
+        * accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"perDistanceBuild") )
 
     + sum ((linksModel,years_a,transport_techs(techs),vintage,distanceType)
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
                     and linksModelToCalc(linksModel)
                     and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0 
-                    and accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"useAnnuity") = 1 
-                    and years_a.val + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") > yearsToCalc.val 
+                    and accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"useAnnuity") = 1 
+                    and years_a.val + accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"amorTime") > yearsToCalc.val 
                     and years_a.val <= yearsToCalc.val ),
         0.5
         * transport_linesBuild.l(linksModel,years_a,transport_techs,vintage)
         * transport_distanceParam(linksModel,distanceType,"distance")
-        * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") 
-        * accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,distanceType) )
+        * accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"perDistanceBuild") 
+        * accounting_annuityFactor_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType) )
 
     + sum ((linksModel,transport_techs(techs),vintage)
                 $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
@@ -420,31 +420,31 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
                     and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0 ),
         0.5
         * transport_linesDecom.l(linksModel,yearsToCalc,transport_techs,vintage)
-        * accounting_transportLines(indicator,transport_techs,vintage,"perLineDecom") 
+        * accounting_transportLines(indicator,linksModel,transport_techs,vintage,"perLineDecom") 
         
         + 0.5
         * transport_linesTotal.l(linksModel,yearsToCalc,transport_techs,vintage)
-        * accounting_transportLines(indicator,transport_techs,vintage,"perLineTotal") 
+        * accounting_transportLines(indicator,linksModel,transport_techs,vintage,"perLineTotal") 
                    
         + 0.5
         * sum (distanceType,
             transport_linesDecom.l(linksModel,yearsToCalc,transport_techs,vintage)
             * transport_distanceParam(linksModel,distanceType,"distance")
-            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceDecom")
+            * accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"perDistanceDecom")
             
             + transport_linesTotal.l(linksModel,yearsToCalc,transport_techs,vintage)
             * transport_distanceParam(linksModel,distanceType,"distance")
-            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) 
+            * accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"perDistanceTotal")) 
 
         + 0.5
         * sum (timeModelToCalc, 
             transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
-            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
-                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAlong"))
+            * ( accounting_transportLines(indicator,linksModel,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,linksModel,transport_techs,vintage,"perFlowAlong"))
             
             + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
-            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
-                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst")))
+            * ( accounting_transportLines(indicator,linksModel,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,linksModel,transport_techs,vintage,"perFlowAgainst")))
     )
     
 
@@ -452,7 +452,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
     + sum ((timeModelToCalc,sourcesink_techs(techs),commodity)
             $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity),
         sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        * accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow") )
+        * accounting_sourcesinkFlow(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"perFlow") )
     ;
 
 
@@ -463,61 +463,61 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
     =
     sum ((transport_techs(techs),vintage)
                 $(transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0),
+                    and accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"useAnnuity") = 0),
         transport_linesBuild.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-        * accounting_transportLines(indicator,transport_techs,vintage,"perLineBuild") )
+        * accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"perLineBuild") )
 
     + sum ((years_a,transport_techs(techs),vintage)
                 $(transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 1
-                    and years_a.val + accounting_transportLines(indicator,transport_techs,vintage,"amorTime") > yearsToCalc.val 
+                    and accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"useAnnuity") = 1
+                    and years_a.val + accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"amorTime") > yearsToCalc.val 
                     and years_a.val <= yearsToCalc.val ),
         transport_linesBuild.l(linksModelToCalc,years_a,transport_techs,vintage)
-        * accounting_transportLines(indicator,transport_techs,vintage,"perLineBuild") 
-        * accounting_annuityFactor_transportLines(indicator,transport_techs,vintage) )
+        * accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"perLineBuild") 
+        * accounting_annuityFactor_transportLines(indicator,linksModelToCalc,transport_techs,vintage) )
 
     + sum ((transport_techs(techs),vintage,distanceType)
                 $(transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-                    and accounting_transportLines(indicator,transport_techs,vintage,"useAnnuity") = 0 ),
+                    and accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"useAnnuity") = 0 ),
         transport_linesBuild.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
         * transport_distanceParam(linksModelToCalc,distanceType,"distance")
-        * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") )
+        * accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perDistanceBuild") )
 
     + sum ((years_a,transport_techs(techs),vintage,distanceType)
                 $(transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-                    and accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"useAnnuity") = 1 
-                    and years_a.val + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"amorTime") > yearsToCalc.val 
+                    and accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"useAnnuity") = 1 
+                    and years_a.val + accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"amorTime") > yearsToCalc.val 
                     and years_a.val <= yearsToCalc.val ),
         transport_linesBuild.l(linksModelToCalc,years_a,transport_techs,vintage)
         * transport_distanceParam(linksModelToCalc,distanceType,"distance")
-        * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceBuild") 
-        * accounting_annuityFactor_transportDistance(indicator,transport_techs,vintage,distanceType) )
+        * accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perDistanceBuild") 
+        * accounting_annuityFactor_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType) )
 
     + sum ((transport_techs(techs),vintage)
                 $(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)),
         transport_linesDecom.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-        * accounting_transportLines(indicator,transport_techs,vintage,"perLineDecom") 
+        * accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"perLineDecom") 
         
         + transport_linesTotal.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-        * accounting_transportLines(indicator,transport_techs,vintage,"perLineTotal") 
+        * accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"perLineTotal") 
                    
         + sum (distanceType,
             transport_linesDecom.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
             * transport_distanceParam(linksModelToCalc,distanceType,"distance")
-            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceDecom")
+            * accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perDistanceDecom")
             
             + transport_linesTotal.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
             * transport_distanceParam(linksModelToCalc,distanceType,"distance")
-            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) 
+            * accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perDistanceTotal")) 
             
         + sum (timeModelToCalc, 
             transport_flowAlong.l(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
-                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAlong"))
+            * ( accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"perFlowAlong"))
             
             + transport_flowAgainst.l(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
-                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst"))) 
+            * ( accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"perFlowAgainst"))) 
     )
     ;
 
@@ -545,47 +545,47 @@ marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
 
 * ==== R2A postcalc information ====
 r2a_has_converter_cost(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),vintage,commodity)
-    = (sum(activity$(accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
-                or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
-                or accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
-                or accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")), 1)
+    = (sum(activity$(accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitBuild")
+                or accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitDecom")
+                or accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitTotal")
+                or accounting_converterActivity(indicator,nodesModelToCalc,converter_techs,vintage,activity,"perActivity")), 1)
         and converter_ratedOutput(converter_techs,vintage,commodity) <> 0);
 
 r2a_annuity_cost_converter(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),vintage,commodity)
     $r2a_has_converter_cost(indicator,nodesModelToCalc,yearsToCalc,techs,vintage,commodity)
     =
-    ( accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
-        * accounting_annuityFactor_converter(indicator,converter_techs,vintage)
-    + accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
-    + accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
+    ( accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitBuild")
+        * accounting_annuityFactor_converter(indicator,nodesModelToCalc,converter_techs,vintage)
+    + accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitDecom")
+    + accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitTotal")
     + sum ((timeModelToCalc,activity)
                 $(converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)),
-        accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")) 
+        accounting_converterActivity(indicator,nodesModelToCalc,converter_techs,vintage,activity,"perActivity")) 
     ) / converter_ratedOutput(converter_techs,vintage,commodity)
     ;
 
 r2a_spec_cost_converter(indicator,nodesModelToCalc,yearsToCalc,converter_techs(techs),vintage,commodity)
     $r2a_has_converter_cost(indicator,nodesModelToCalc,yearsToCalc,techs,vintage,commodity)
     =
-    ( accounting_converterUnits(indicator,converter_techs,vintage,"perUnitBuild")
-    + accounting_converterUnits(indicator,converter_techs,vintage,"perUnitDecom")
-    + accounting_converterUnits(indicator,converter_techs,vintage,"perUnitTotal")
+    ( accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitBuild")
+    + accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitDecom")
+    + accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitTotal")
     + sum ((timeModelToCalc,activity)
                 $(converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)),
-        accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")) 
+        accounting_converterActivity(indicator,nodesModelToCalc,converter_techs,vintage,activity,"perActivity")) 
     ) / converter_ratedOutput(converter_techs,vintage,commodity)
     ;
 
 r2a_spec_cost_fuel(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs(techs),commodity)
     $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     =
-    accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow")
+    accounting_sourcesinkFlow(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"perFlow")
     ;
 
 r2a_spec_cost_indicator(indicator,indicator_a,accNodesModel,accYears)
-    $(accounting_perIndicator(indicator,indicator_a,accYears,"perIndicator") <> 0)
+    $(accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,"perIndicator") <> 0)
     =
-    accounting_perIndicator(indicator,indicator_a,accYears,"perIndicator");
+    accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,"perIndicator");
 
 r2a_converter_efficiencies(converter_techs(techs),vintage,activity,commodity,commodity_a)
     $(converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") < 0
