@@ -75,7 +75,7 @@ class ModelRun:
                 if 'check_symbols' in global_keys:
                     self.check_symbols += config['check_symbols']
     def run_model(self):
-        miso_call = ['gams', 'run_miso.gms']
+        miso_call = ['gams', 'run_miso.gms', 'keep=1']
         for key, val in self.miso_parameters.items():
             miso_call.append('--{}={}'.format(key, val))
         run_gams = run(miso_call)
