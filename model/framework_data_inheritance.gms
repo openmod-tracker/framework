@@ -13,18 +13,32 @@ $onEmbeddedCode  Python:
     import math
 
     def formatter(num):
-        if (num != 0 and np.isfinite(num)):
-            magnitude = math.floor(math.log(abs(num), 10))
-        else:
-            magnitude = 0
+        # Added these variables to better keep track of the max number of desired decimals 
+        DECIMALS = 4
+        FORMAT = "{" + ":.{}f".format(DECIMALS) + "}"
+        # Check if decimal
         if "." in str(num):
-            output = f"{num:.4f}".split(".")
-            output[1] = str(round(float("0."+ output[1]), 4)).split(".")[1]
-            decimals = output[1][:max([5-magnitude, 0])] if magnitude > 2 else output[1][:4]
+            # Check that number is not 0 or inf to avoid  errors with log 
+            if (num != 0 and np.isfinite(num)):
+                magnitude = math.floor(math.log(abs(num), 10))
+            else:
+                magnitude = 0
+            # separate left and right side for rounding operations
+            output = FORMAT.format(num).split(".")
+            # round the decimals to DECIMALS significant values
+            output[1] = str(round(float("0."+ output[1]), DECIMALS)).split(".")[1]
+            # Padding of the decimals, if the left hand side is of magnitude 2 or higher always ensuring DECIMALS decimal places otherwise
+            decimals = output[1][:max([DECIMALS + 1 -magnitude, 0])] if magnitude > 2 else output[1][:DECIMALS]
+            # Join the decimals with the integers before returning
             output = output[0] + "." + decimals if len(decimals) > 0 else output[0]
         else:
-            num = round(num, 4)
-            output = f"{num:.4f}"
+            # The string of a very small numer like 0.000000008 is in exponential notation
+            # if this is the case it will skip the if condition, this part is to deal 
+            # with that specific case, this will effectively make 0 any number smaller than
+            # 1e-DECIMALS
+            num = round(num, DECIMALS)
+            output = FORMAT.format(num)
+        # We remove trailing 0s of the output and decimal points before the output
         return output.rstrip("0").rstrip(".")
     
     def read_dat(file):
@@ -121,6 +135,8 @@ $onEmbeddedCode  Python:
             else:
                 if "t0001" in df.columns:
                     df = df.applymap(formatter)
+                # with float float_format='%.4f integers are turned into float with 4 trailing zeroes
+                # this is to avoid inconsistencies with the old behaviour
                 df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format='%.4f')
 
 $offEmbeddedCode
