@@ -15,26 +15,32 @@ $onEmbeddedCode  Python:
     def formatter(num):
         if isinstance(num, str):
             num = float(num)
+            
         # Max number of characters permited in a single entry with decimal figures
-        MAX_CHARS = 9
+        MAX_CHARS = 8
+        
         # Check if the number has a sign
         if num >= 0:
             SIGN = 0
         else:
             SIGN = 1
+            
         # Check that number is not 0 or inf to avoid  errors with log 
         if (num != 0 and np.isfinite(num)):
             magnitude = math.floor(math.log(abs(num), 10))
         else:
             magnitude = 0
+        
         # Check if the number should contain a 0 before the point
         if magnitude >= 0:
             ZERO = 0
         else:
             ZERO = 1
+        
         # Count of max characters without considering signs, zero before the point and decimal point.
         NO_SYMBOLS = MAX_CHARS - SIGN  - ZERO - 1
         FORMAT = "{" + ":.{}f".format(NO_SYMBOLS) + "}"
+        
         # Check if decimal
         # The string of a very small numer like 0.000000008 is in exponential notation
         # if this is the case it will skip the if condition, this part is to deal 
@@ -50,6 +56,7 @@ $onEmbeddedCode  Python:
             output = output[0] + "." + decimals if len(decimals) > 0 else output[0]
         else:
             output = FORMAT.format(num)
+            
         # We remove trailing 0s of the output and if the decimals diss
         return output.rstrip("0").rstrip(".")
     
