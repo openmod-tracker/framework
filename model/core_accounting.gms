@@ -43,6 +43,9 @@ $if not exist %gams.scrDir%/accounting_converteractivity.csv $log "No accounting
 set pc_accounting_converterStartup 
     /
     perStartup         "Indicator coefficient per unit startup"
+    perRamp             "Indicator coefficient per unit ramping"
+    perRampPos          "Indicator coefficient per unit positive ramping"
+    perRampNeg          "Indicator coefficient per unit negative ramping"
     /;
 table accounting_converterStartup(indicator,converter_techs,vintage,pc_accounting_converterStartup)
 $onDelim
@@ -384,6 +387,17 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
             converter_unitStartups(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterStartup(indicator,converter_techs,vintage,"perStartup") )
+
+        + sum ((timeModelSel,converter_techs,vintage)
+                    $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
+            converter_rampPos(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+            * (accounting_converterStartup(indicator,converter_techs,vintage,"perRamp")
+               + accounting_converterStartup(indicator,converter_techs,vintage,"perRampPos"))
+
+            + converter_rampNeg(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+            * (accounting_converterStartup(indicator,converter_techs,vintage,"perRamp")
+               + accounting_converterStartup(indicator,converter_techs,vintage,"perRampNeg")))
+
     )
 
 * == storage ==
