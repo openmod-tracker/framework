@@ -7,10 +7,11 @@ $offListing
 * timeData is aggregated to timeModel via BATINCLUDE
 set timeModel                                    / t0001*t8760 /;
 $onVerbatim
+$ife %DEBUG%=0  set timeModelToCalc(timeModel)   / t0001*t8760 /;
+$ife %DEBUG%=1  set timeModelToCalc(timeModel)   / t0008*t0016 /;
+$ife %DEBUG%=2  set timeModelToCalc(timeModel)   / t0001*t0048 /;
 
-$IFE %DEBUG%=0  set timeModelToCalc(timeModel)   / t0001*t8760 /;
-$IFE %DEBUG%=1  set timeModelToCalc(timeModel)   / t0008*t0016 /;
-$IFE %DEBUG%=2  set timeModelToCalc(timeModel)   / t0001*t0048 /;
+$if not set aggregatelinks   $setglobal aggregatelinks    1
 $offVerbatim
 
 
@@ -252,6 +253,116 @@ map_accRegions(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel
 map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1)  = yes;
 
 
+
+* ==== links aggregation ====
+$onEmpty
+set pc_transport_linkStartEnd
+    /
+    start               "Region where the link connection starts"
+    end                 "Region where the link connection ends"
+    /;
+table transport_linkStartEndLoad(linksData,nodesData,pc_transport_linkStartEnd)
+$onDelim
+$if exist %gams.scrDir%/transport_linkstartend.csv $include %gams.scrDir%/transport_linkstartend.csv
+$offDelim
+$if not exist %gams.scrDir%/transport_linkstartend.csv $log "No start-end mapping for transport lines included - this deactivates all transport lines!"
+;
+parameter transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd);
+option transport_linkStartEndIn < transport_linkStartEndLoad;
+$offEmpty
+
+set check_linkStartEnd(linksData);
+check_linkStartEnd(linksData)
+    $( sum(nodesData$transport_linkStartEndIn(nodesData,linksData,"start"), 1) <> 1
+        or sum(nodesData$transport_linkStartEndIn(nodesData,linksData,"end"), 1) <> 1 )
+    = yes;
+
+abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Core_Transport: One or more links do not have exactly one starting and one ending node"
+
+parameter transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd);
+$batinclude %aggregateNodes% transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd) transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd) sum
+
+
+* generate incidence matrix for linksData based on nodesData order
+parameter transport_incidenceData(nodesModel,linksData);
+transport_incidenceData(nodesModel,linksData)
+    $( nodesModelToCalc(nodesModel)
+        and (transport_linkStartEnd(nodesModel,linksData,"start")
+                xor transport_linkStartEnd(nodesModel,linksData,"end")) )
+    = yes;
+
+* ignore explicit ordering 
+$offOrder
+transport_incidenceData(nodesModel,linksData)
+    $(smin(nodesModel_a$(transport_incidenceData(nodesModel_a,linksData) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
+
+
+$onVerbatim
+$ifthene.aggregateLinks %aggregatelinks%=1
+$offVerbatim
+
+set map_linksDataToNodes(linksData,nodesModel,nodesModel);
+map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+    $( nodesModelToCalc(nodesModel)
+        and nodesModelToCalc(nodesModel_a)
+        and transport_incidenceData(nodesModel,linksData) = 1
+        and transport_incidenceData(nodesModel_a,linksData) = -1 )
+    = yes;
+
+
+* first calculate the min ordinate for each node node combination then assign the corresponding link model
+parameter linkOrdNodesNodes(nodesModel,nodesModel);
+linkOrdNodesNodes(nodesModel,nodesModel_a)
+    $sum(linksData$map_linksDataToNodes(linksData,nodesModel,nodesModel_a), 1)
+    = smin(linksData$map_linksDataToNodes(linksData,nodesModel,nodesModel_a), ord(linksData));
+
+set map_linksModelToNodes(linksModel,nodesModel,nodesModel);
+map_linksModelToNodes(linksModel,nodesModel,nodesModel_a)
+    $(linkOrdNodesNodes(nodesModel,nodesModel_a)
+        and (ord(linksModel) = linkOrdNodesNodes(nodesModel,nodesModel_a)))
+    = yes;
+
+    
+set links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel);
+links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel_a)
+    $(map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+        and map_linksModelToNodes(linksModel,nodesModel,nodesModel_a))
+    = yes;
+
+set links_aggregate(linksModel,linksData);
+option links_aggregate < links_aggregateTemp;
+
+$onVerbatim
+$else.aggregateLinks
+$offVerbatim
+set links_aggregate(linksModel,linksData);
+links_aggregate(linksModel,linksData)
+    $(ord(linksModel) = ord(linksData))
+    = yes;
+
+$onVerbatim
+$endif.aggregateLinks
+$offVerbatim
+$onOrder
+
+
+parameter transport_incidenceModel(nodesModel,linksModel);
+transport_incidenceModel(nodesModelToCalc,linksModel)
+    = sum(linksData$links_aggregate(linksModel,linksData),
+            transport_incidenceData(nodesModelToCalc,linksData));
+
+transport_incidenceModel(nodesModelToCalc,linksModel)
+    $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0)
+    = -1;
+
+transport_incidenceModel(nodesModelToCalc,linksModel)
+    $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0)
+    = 1;
+
+set linksModelToCalc(linksModel);
+option linksModelToCalc < transport_incidenceModel
+
+
 * ==== Sets for outage events ====
 $iftheni.resilience %method%==resilience
 
@@ -260,3 +371,6 @@ $include %gams.scrDir%/set_resilience_outages.csv
 /;
 
 $endif.resilience
+
+
+

@@ -376,6 +376,16 @@ indicator_accounting_detailed(indicator,nodesModelToCalc,yearsToCalc,techs)
         converter_unitStartups.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         * accounting_converterStartup(indicator,converter_techs,vintage,"perStartup") )
 
+    + sum ((timeModelToCalc,converter_techs(techs),vintage)
+                $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),
+        converter_rampPos.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        * (accounting_converterStartup(indicator,converter_techs,vintage,"perRamp")
+            + accounting_converterStartup(indicator,converter_techs,vintage,"perRampPos"))
+
+        + converter_rampNeg.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        * (accounting_converterStartup(indicator,converter_techs,vintage,"perRamp")
+            + accounting_converterStartup(indicator,converter_techs,vintage,"perRampNeg")))
+
 * == storage ==
     + sum ((storage_techs(techs),vintage)
                 $(storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)

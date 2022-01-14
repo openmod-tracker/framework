@@ -21,10 +21,14 @@ positive variables
 
   converter_activity(timeModel,nodesModel,years,converter_techs,vintage,activity
     ) "Activation level per unit and activity as a factor. 1 corresponds to 1 unit under full load."
+  converter_rampPos(timeModel,nodesModel,years,converter_techs,vintage
+    ) "Positive ramping of the activity level in units."
+  converter_rampNeg(timeModel,nodesModel,years,converter_techs,vintage
+    ) "Negative ramping of the activity level in units."
   converter_unitStartups(timeModel,nodesModel,years,converter_techs,vintage
-	) "Number of units coming online"
+    ) "Number of units coming online"
   converter_unitShutdowns(timeModel,nodesModel,years,converter_techs,vintage
-	) "Number of units going offline"
+    ) "Number of units going offline"
   ;
 
 
@@ -37,7 +41,7 @@ set pc_converter_capacityParam
     unitsLowerLimit     "Lower limit on total units for all vintage classes",
     unitsUpperLimit     "Upper limit on total number of units of all vintage classes",
     unitsDelta          "Maximum allowed delta of units per year",
-    noExpansion        "Prevent expansion beyond exogenous capacity expansion."
+    noExpansion         "Prevent expansion beyond exogenous capacity expansion."
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
 $onDelim
@@ -48,23 +52,23 @@ $if not exist %gams.scrDir%/converter_capacityparam.csv $log "No bounds for conv
 
 parameter converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam);
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam) converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam) sum
-$batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,"noExpansion")             converter_capacityParamIn(nodesData,years,converter_techs,"noExpansion")             smin
+$batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,"noExpansion")              converter_capacityParamIn(nodesData,years,converter_techs,"noExpansion")              smin
 
 set pc_converter_techParam
     /
-    lifeTime            "Technical lifetime of the unit for calculating decommissioning.",
-    freeDecom           "Allow decommissioning of the unit before the end of the technical life time.",
-    mipUnits            "Model the units of the technology as integer values.",
-	mipDispatch         "Track online state of units as integer values.",
-    activityLowerLimit  "Lower limit for the sum of all activity factors.",
-    activityUpperLimit  "Upper limit for the sum of all activity factors.",
-    activityRampLimit   "Maximum change of total activity per unit and timestep.",
-	startupLimit		"Number of startup allowed per unit.",
-	minUptime			"Minimum number of simulation intervals a unit is required to remain online after startup.",
-	minDowntime			"Minimum number of simulation intervals a unit is required to remain offline after shutdown.",
-	mipPartialLoadMin  	"This parameter indicates if at least one of the units' activities has a minimum load requirement.",
-    mipPartialLoadMax  	"This parameter indicates if at least one of the units' activities has a maximum load requirement.",
-    mipDetailedPartialLoad   "Units in a certain mode can access all activities which do not require a stricter mode. This increases computational complexity."
+    lifeTime                "Technical lifetime of the unit for calculating decommissioning.",
+    freeDecom               "Allow decommissioning of the unit before the end of the technical life time.",
+    mipUnits                "Model the units of the technology as integer values.",
+    mipDispatch             "Track online state of units as integer values.",
+    activityLowerLimit      "Lower limit for the sum of all activity factors.",
+    activityUpperLimit      "Upper limit for the sum of all activity factors.",
+    activityRampLimit       "Maximum change of total activity per unit and timestep.",
+    startupLimit            "Number of startup allowed per unit.",
+    minUptime               "Minimum number of simulation intervals a unit is required to remain online after startup.",
+    minDowntime             "Minimum number of simulation intervals a unit is required to remain offline after shutdown.",
+    mipPartialLoadMin       "This parameter indicates if at least one of the units' activities has a minimum load requirement.",
+    mipPartialLoadMax       "This parameter indicates if at least one of the units' activities has a maximum load requirement.",
+    mipDetailedPartialLoad  "Units in a certain mode can access all activities which do not require a stricter mode. This increases computational complexity."
     /;
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
 $onDelim
@@ -92,9 +96,9 @@ option converter_activityProfileIn < converter_activityProfileLoad;
 set pc_converter_coefficient
     / 
     coefficient         "Coefficents for commodities per activity. Negative values indicate inputs, postive values outputs."
-	constant			"Constant commodity production or usage which is independent of the unit load."
-	minLoad				"Minimum required total unit load to gain access to this activity."
-	maxLoad				"Maximum allowed total unit load to gain access to this activity."
+    constant            "Constant commodity production or usage which is independent of the unit load."
+    minLoad             "Minimum required total unit load to gain access to this activity."
+    maxLoad             "Maximum allowed total unit load to gain access to this activity."
     /;
 table converter_coefficient(converter_techs,vintage,activity,commodity,pc_converter_coefficient)
 $ondelim
@@ -145,7 +149,7 @@ converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage)
         ) = yes;
 
 * Mapping for used activities and commodities
-SET converter_usedActCom(converter_techs,vintage,activity,commodity);
+set converter_usedActCom(converter_techs,vintage,activity,commodity);
 option converter_usedActCom < converter_coefficient;
 
 set converter_usedAct(converter_techs,vintage,activity);
@@ -159,6 +163,19 @@ converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity)
     $(converter_usedTech(nodesModel,years,converter_techs,vintage)
         and converter_usedAct(converter_techs,vintage,activity))
     = yes;
+
+set converter_useRampPos(nodesModel,years,converter_techs,vintage);
+converter_useRampPos(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+  $(sum(indicator$accounting_converterStartup(indicator,converter_techs,vintage,"perRamp"), 1)
+    or sum(indicator$accounting_converterStartup(indicator,converter_techs,vintage,"perRampPos"), 1))
+  = 1;
+
+set converter_useRampNeg(nodesModel,years,converter_techs,vintage);
+converter_useRampNeg(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+  $(sum(indicator$accounting_converterStartup(indicator,converter_techs,vintage,"perRamp"), 1)
+    or sum(indicator$accounting_converterStartup(indicator,converter_techs,vintage,"perRampNeg"), 1))
+  = 1;
+
 
 * ==== aggregation of time series ====
 
@@ -205,7 +222,7 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
             * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") )
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
-    , 6 );	
+    , 6 );
 
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
     $( converter_activity_hasProfile(nodesModelToCalc,converter_techs,vintage,pc_converter_activityProfile)
@@ -244,7 +261,7 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
     , 6 );
-	
+
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
     $( converter_coefficient_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity)
         and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
@@ -290,7 +307,7 @@ converter_outageProfileAll(outage_events,nodesModelToCalc,yearsToCalc,converter_
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
     , 6 );
-	
+
 converter_outageProfileAll(outage_events,nodesModelToCalc,yearsToCalc,converter_techs,timeModelToCalc)
     $(converter_outage_hasProfile(outage_events,nodesModelToCalc,yearsToCalc,converter_techs)
         and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
@@ -314,12 +331,12 @@ converter_coefficient(converter_techs,vintage,activity,commodity,"maxLoad")
     = 1;
 
 * indicate that at least one activity of a technology makes use of partial load behavior
-converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = smax((activity,commodity)
-                                                                         $(converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") <> 0),
-                                                                         converter_coefficient(converter_techs,vintage,activity,commodity,"minLoad")) > 0;
-converter_techParam(converter_techs,vintage,"mipPartialLoadMax") = smin((activity,commodity)
-                                                                         $(converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") <> 0), 
-                                                                         converter_coefficient(converter_techs,vintage,activity,commodity,"maxLoad")) < 1;
+converter_techParam(converter_techs,vintage,"mipPartialLoadMin") 
+  = smax((activity,commodity)$(converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") <> 0),
+            converter_coefficient(converter_techs,vintage,activity,commodity,"minLoad")) > 0;
+converter_techParam(converter_techs,vintage,"mipPartialLoadMax") 
+  = smin((activity,commodity)$(converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") <> 0), 
+            converter_coefficient(converter_techs,vintage,activity,commodity,"maxLoad")) < 1;
     
 * setting up a requirements parameter to avoid having to cycle through commodities in equations
 set pc_converter_activityRequirements
@@ -328,8 +345,10 @@ set pc_converter_activityRequirements
     maxLoad             "Upper profile for converter activity"
     /;
 parameter converter_activityRequirements(converter_techs,vintage,activity,pc_converter_activityRequirements);
-converter_activityRequirements(converter_techs,vintage,activity,"minLoad") = smax(commodity, converter_coefficient(converter_techs,vintage,activity,commodity,"minLoad"));
-converter_activityRequirements(converter_techs,vintage,activity,"maxLoad") = smin(commodity, converter_coefficient(converter_techs,vintage,activity,commodity,"maxLoad"));
+converter_activityRequirements(converter_techs,vintage,activity,"minLoad") 
+  = smax(commodity, converter_coefficient(converter_techs,vintage,activity,commodity,"minLoad"));
+converter_activityRequirements(converter_techs,vintage,activity,"maxLoad") 
+  = smin(commodity, converter_coefficient(converter_techs,vintage,activity,commodity,"maxLoad"));
 
 * ==== activate MIP units for MIP dispatch or partial load technologies ====
 
@@ -402,6 +421,12 @@ equations
     ) "Lower limit on the activity."
   Eq_converter_activityFixedLimit(timeModel,nodesModel,years,converter_techs,vintage
     ) "Fixed activity."
+  Eq_converter_rampPos(timeModel,nodesModel,years,converter_techs,vintage
+    ) "Positive ramping of unit activity"
+  Eq_converter_rampNeg(timeModel,nodesModel,years,converter_techs,vintage
+    ) "Negative ramping of unit activity"
+  Eq_converter_rampLimit(timeModel,nodesModel,years,converter_techs,vintage
+    ) "Restrict ramping up of unit activity"
   Eq_converter_unitsOnline(timeModel,nodesModel,years,converter_techs,vintage
     ) "Set online units to total number of operational units."
   Eq_converter_unitsOnlineUC(timeModel,nodesModel,years,converter_techs,vintage
@@ -411,7 +436,7 @@ equations
   Eq_converter_activityShutdowns(timeModel,nodesModel,years,converter_techs,vintage
     ) "Variable tracking the number of unit shutdowns"
   Eq_converter_limitStartups(nodesModel,years,converter_techs,vintage
-    ) "Limit the number of startups cyccles a unit can perform."
+    ) "Limit the number of startups cycles a unit can perform."
   Eq_converter_minUptime(timeModel,nodesModel,years,converter_techs,vintage
     ) "Require recently started units to remain online for their respective minimum uptime."
   Eq_converter_minDowntime(timeModel,nodesModel,years,converter_techs,vintage
@@ -473,7 +498,7 @@ Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel,converter_techs,vintage)
 
 Eq_converter_unitsUpperLimit(nodesModelSel,yearsSel,converter_techs)
     $(converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsUpperLimit') >= 0
-        and converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsUpperLimit') < +INF
+        and converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsUpperLimit') < +inf
         and converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsUpperLimit')
             <> converter_capacityParam(nodesModelSel,yearsSel,converter_techs,'unitsLowerLimit'))
     ..
@@ -556,13 +581,44 @@ Eq_converter_activityFixedLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper")
     * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
 
+Eq_converter_rampPos(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) 
+      and converter_useRampPos(nodesModelSel,yearsSel,converter_techs,vintage))
+    ..
+    converter_rampPos(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage) 
+    =g=
+    sum(activity$converter_usedAct(converter_techs,vintage,activity),
+            converter_activity(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+            - converter_activity(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage,activity));
+
+Eq_converter_rampNeg(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+      and converter_useRampNeg(nodesModelSel,yearsSel,converter_techs,vintage))
+    ..
+    converter_rampNeg(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage) 
+    =g=
+    - sum(activity$converter_usedAct(converter_techs,vintage,activity),
+            converter_activity(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+            - converter_activity(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage,activity));
+
+Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+        and converter_techParam(converter_techs,vintage,"activityRampLimit") > 0)
+    ..
+    sum(activity$converter_usedAct(converter_techs,vintage,activity), 
+            converter_activity(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+            - converter_activity(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage,activity))
+  =l=
+  converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+    * converter_techParam(converter_techs,vintage,"activityRampLimit");
+
 Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 0 )
-	..
-	converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-	=e=
-	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
+  ..
+  converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+  =e=
+  converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
 $iftheni.functionality %method%==resilience
     * (1 - converter_outageProfileSel(nodesModelSel,yearsSel,converter_techs,timeModelSel))
 $endif.functionality
@@ -571,88 +627,88 @@ $endif.functionality
 Eq_converter_unitsOnlineUC(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 )
-	..
-	converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-	=l=
-	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
+  ..
+  converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+  =l=
+  converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
 $iftheni.functionality %method%==resilience
     * (1 - converter_outageProfileSel(nodesModelSel,yearsSel,converter_techs,timeModelSel))
 $endif.functionality
     ;
 
 Eq_converter_activityStartups(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 )
     ..
     converter_unitStartups(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage)
     =g=
-	converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage)-converter_unitsOnline(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage);
+  converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage)-converter_unitsOnline(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage);
 
 Eq_converter_activityShutdowns(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 
         and converter_techParam(converter_techs,vintage,"minDowntime") > 0)
     ..
     converter_unitShutdowns(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage)
     =g=
-	converter_unitsOnline(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage)-converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
+  converter_unitsOnline(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage)-converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
 Eq_converter_limitStartups(nodesModelSel,yearsSel,converter_techs,vintage)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1
-		and converter_techParam(converter_techs,vintage,"startupLimit") > 0)
+    and converter_techParam(converter_techs,vintage,"startupLimit") > 0)
     ..
     sum(timeModelToCalc, converter_unitStartups(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage))
-	=l=
-	converter_techParam(converter_techs,vintage,"startupLimit")
-	* converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
+  =l=
+  converter_techParam(converter_techs,vintage,"startupLimit")
+  * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
 
 alias(timeModelToCalc,ttc);
 
 Eq_converter_minUptime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1
-		and converter_techParam(converter_techs,vintage,"minUptime") > 0)
+    and converter_techParam(converter_techs,vintage,"minUptime") > 0)
     ..
     sum(ttc$[uptimeSearchRange(ttc) and ord(ttc)<=converter_techParam(converter_techs,vintage,"minUptime")], converter_unitStartups(ttc+[ord(timeModelToCalc)-converter_techParam(converter_techs,vintage,"minUptime")],nodesModelSel,yearsSel,converter_techs,vintage))
-	=l=
-	converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
+  =l=
+  converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
 Eq_converter_minDowntime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1
-		and converter_techParam(converter_techs,vintage,"minDowntime") > 0)
+    and converter_techParam(converter_techs,vintage,"minDowntime") > 0)
     ..
     sum(ttc$[downtimeSearchRange(ttc) and ord(ttc)<=converter_techParam(converter_techs,vintage,"minDowntime")], converter_unitShutdowns(ttc+[ord(timeModelToCalc)-converter_techParam(converter_techs,vintage,"minDowntime")],nodesModelSel,yearsSel,converter_techs,vintage))
-	=l=
-	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) - converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
+  =l=
+  converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) - converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
 * this equation is meant to cause the units to activate particular mode counters to gain access to the corresponding activities
 * activities are allowed to be used on units with stricter activity requirements but not the other way around
 alias(activity, act);
 Eq_converter_activityUpperLimitDetailedPartLoadMinReq(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1
         and converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad")) 
     ..
     sum(act$(converter_activityRequirements(converter_techs,vintage,act,"minLoad") >= converter_activityRequirements(converter_techs,vintage,activity,"minLoad")
              and converter_usedAct(converter_techs,vintage,act)),
     converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,act))
-	=l=
-	converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper")
+  =l=
+  converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper")
     * sum(act$(converter_activityRequirements(converter_techs,vintage,act,"minLoad") >= converter_activityRequirements(converter_techs,vintage,activity,"minLoad")
                and converter_usedAct(converter_techs,vintage,act)),
     converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,act));
 
 Eq_converter_activityUpperLimitDetailedPartLoadMaxReq(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipPartialLoadMax") = 1
         and converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad")) 
     ..
     sum(act$(converter_activityRequirements(converter_techs,vintage,act,"maxLoad") <= converter_activityRequirements(converter_techs,vintage,activity,"maxLoad")
              and converter_usedAct(converter_techs,vintage,act)),
     converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,act))
-	=l=
+  =l=
     sum(act$(converter_activityRequirements(converter_techs,vintage,act,"maxLoad") <= converter_activityRequirements(converter_techs,vintage,activity,"maxLoad")
              and converter_usedAct(converter_techs,vintage,act)),
     min(converter_activityRequirements(converter_techs,vintage,act,"maxLoad"), converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper"))
@@ -662,14 +718,14 @@ Eq_converter_activityUpperLimitDetailedPartLoadMaxReq(timeModelSel,nodesModelSel
 * loads produced by activities with less strict requirements can contribute to the minimum load requirement of strict activities but not the other way around
 * because these activities can only run on units in the respectively strict activation state
 Eq_converter_activityLowerLimitDetailedPartLoadMinReq(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1
         and converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad"))
     ..
     sum(act$(converter_activityRequirements(converter_techs,vintage,act,"minLoad") <= converter_activityRequirements(converter_techs,vintage,activity,"minLoad")
              and converter_usedAct(converter_techs,vintage,act)),
     converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,act))
-	=g=
+  =g=
     sum(act$(converter_activityRequirements(converter_techs,vintage,act,"minLoad") <= converter_activityRequirements(converter_techs,vintage,activity,"minLoad")
              and converter_usedAct(converter_techs,vintage,act)),
     max(converter_activityRequirements(converter_techs,vintage,act,"minLoad"), converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"lower"))
@@ -678,66 +734,56 @@ Eq_converter_activityLowerLimitDetailedPartLoadMinReq(timeModelSel,nodesModelSel
 
 * Simple one-activity-per-unit partial load equations
 Eq_converter_activityUpperLimitPartLoad(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and ((converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1)
               or (converter_techParam(converter_techs,vintage,"mipPartialLoadMax") = 1))
         and not converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad")) 
     ..
     converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-	=l=
-	min(converter_activityRequirements(converter_techs,vintage,activity,"maxLoad"), converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper"))
+  =l=
+  min(converter_activityRequirements(converter_techs,vintage,activity,"maxLoad"), converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper"))
     * converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity);
     
 Eq_converter_activityLowerLimitPartLoad(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and ((converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1)
               or (converter_techParam(converter_techs,vintage,"mipPartialLoadMax") = 1))
         and not converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad")) 
     ..
     converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-	=g=
-	max(converter_activityRequirements(converter_techs,vintage,activity,"minLoad"), converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"lower"))
+  =g=
+  max(converter_activityRequirements(converter_techs,vintage,activity,"minLoad"), converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"lower"))
     * converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity);
 
 Eq_converter_noOnlineIdle(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and ((converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1)
               or (converter_techParam(converter_techs,vintage,"mipPartialLoadMax") = 1))
-	    and not converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad")) 
+      and not converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad")) 
     ..
     converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     =e=
     sum(activity$converter_usedAct(converter_techs,vintage,activity), converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity));
 
 Eq_converter_noOnlineIdleDetailedPartLoad(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and ((converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1)
               or (converter_techParam(converter_techs,vintage,"mipPartialLoadMax") = 1))
-	    and converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad")) 
+      and converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad")) 
     ..
     converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     =l=
     sum(activity$converter_usedAct(converter_techs,vintage,activity), converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity));
-	
+  
 Eq_converter_activityModeLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+  $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and ((converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1)
               or (converter_techParam(converter_techs,vintage,"mipPartialLoadMax") = 1))
-	    and converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad")) 
+      and converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad")) 
     ..
     converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     =g=
     converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity);
-
-Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
-	$( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
-        and converter_techParam(converter_techs,vintage,"activityRampLimit") > 0)
-    ..
-    sum(activity$converter_usedAct(converter_techs,vintage,activity), converter_activity(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-                                    -converter_activity(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage,activity))
-	=l=
-	converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-    * converter_techParam(converter_techs,vintage,"activityRampLimit");
 
 * ==== model definition ====
 
@@ -754,6 +800,9 @@ Model M_core_converter
   Eq_converter_activityUpperLimit
   Eq_converter_activityLowerLimit
   Eq_converter_activityFixedLimit
+  Eq_converter_rampPos
+  Eq_converter_rampNeg
+  Eq_converter_rampLimit
   Eq_converter_unitsOnline
   Eq_converter_unitsOnlineUC
   Eq_converter_activityStartups
@@ -769,5 +818,4 @@ Model M_core_converter
   Eq_converter_noOnlineIdle
   Eq_converter_noOnlineIdleDetailedPartLoad
   Eq_converter_activityModeLimit
-  Eq_converter_rampLimit
 /;
