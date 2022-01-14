@@ -345,6 +345,16 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         converter_unitStartups.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         * accounting_converterStartup(indicator,nodesModelToCalc,converter_techs,vintage,"perStartup") )
 
+    + sum ((timeModelToCalc,converter_techs(techs),vintage)
+                $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),
+        converter_rampPos.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        * (accounting_converterStartup(indicator,converter_techs,vintage,"perRamp")
+            + accounting_converterStartup(indicator,converter_techs,vintage,"perRampPos"))
+
+        + converter_rampNeg.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        * (accounting_converterStartup(indicator,converter_techs,vintage,"perRamp")
+            + accounting_converterStartup(indicator,converter_techs,vintage,"perRampNeg")))
+
 * == storage ==
     + sum ((storage_techs(techs),vintage)
                 $(storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
@@ -445,6 +455,18 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
             + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
             * ( accounting_transportLines(indicator,linksModel,transport_techs,vintage,"perFlow")
                 + accounting_transportLines(indicator,linksModel,transport_techs,vintage,"perFlowAgainst")))
+
+        + 0.5
+        * sum ((timeModelToCalc, distanceType), 
+            transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
+            * transport_distanceParam(linksModel,distanceType,"distance")
+            * (accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"perFlow")
+                + accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"perFlowAlong"))
+            
+            + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
+            * transport_distanceParam(linksModel,distanceType,"distance")
+            * (accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"perFlow")
+                + accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"perFlowAgainst"))) 
     )
     
 
@@ -518,8 +540,18 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
             + transport_flowAgainst.l(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
             * ( accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"perFlow")
                 + accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"perFlowAgainst"))) 
-    )
-    ;
+
+        + sum ((timeModelToCalc, distanceType), 
+            transport_flowAlong.l(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
+            * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+            * (accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perFlow")
+                + accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perFlowAlong"))
+            
+            + transport_flowAgainst.l(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
+            * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+            * (accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perFlow")
+                + accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perFlowAgainst")))
+    );
 
 
 * ==== get marginal information ====

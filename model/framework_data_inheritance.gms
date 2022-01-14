@@ -8,7 +8,57 @@ $offVerbatim
 $onEmbeddedCode  Python:
     import glob, os
     import pandas as pd
+    import numpy as np
     from pathlib import Path
+    import math
+
+    def formatter(num):
+        if isinstance(num, str):
+            num = float(num)
+            
+        # Max number of characters permited in a single entry with decimal figures
+        MAX_CHARS = 8
+        
+        # Check if the number has a sign
+        if num >= 0:
+            SIGN = 0
+        else:
+            SIGN = 1
+            
+        # Check that number is not 0 or inf to avoid  errors with log 
+        if (num != 0 and np.isfinite(num)):
+            magnitude = math.floor(math.log(abs(num), 10))
+        else:
+            magnitude = 0
+        
+        # Check if the number should contain a 0 before the point
+        if magnitude >= 0:
+            ZERO = 0
+        else:
+            ZERO = 1
+        
+        # Count of max characters without considering signs, zero before the point and decimal point.
+        NO_SYMBOLS = MAX_CHARS - SIGN  - ZERO - 1
+        FORMAT = "{" + ":.{}f".format(NO_SYMBOLS) + "}"
+        
+        # Check if decimal
+        # The string of a very small numer like 0.000000008 is in exponential notation
+        # if this is the case it will skip the if condition, this part is to deal 
+        # with that specific case, this will effectively make 0 any number smaller than
+        # 1e-DECIMALS
+        num = round(num, NO_SYMBOLS)
+        if "." in str(num):
+            # separate left and right side for rounding operations
+            output = FORMAT.format(num).split(".")
+            # Padding based on the maximum allowed characters
+            decimals = output[1][:max([NO_SYMBOLS - 1 - magnitude, 0])] if magnitude >= 0 else output[1][:NO_SYMBOLS]
+            # Join the decimals with the integers before returning
+            output = output[0] + "." + decimals if len(decimals) > 0 else output[0]
+        else:
+            output = FORMAT.format(num)
+            
+        # We remove trailing 0s of the output and if the decimals diss
+        return output.rstrip("0").rstrip(".")
     
     def read_dat(file):
         if os.stat(file).st_size == 0:
@@ -20,10 +70,10 @@ $onEmbeddedCode  Python:
                 if line.startswith("*"):
                     skiplines.append(ln)
         
-        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
+        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, dtype=str)
         
         if isinstance(df.index, pd.RangeIndex):
-            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
+            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None, dtype=str)
             df = df.set_index(list(df.columns))
             df.index.names = ["" for i in df.index.names]
         
@@ -56,12 +106,20 @@ $onEmbeddedCode  Python:
     file_list = [ glob.glob(base_path + "/" + scen_part + "/*.dat") for scen_part in scen_list]
     file_list = [ i for j in file_list for i in j ]
     
+    file_list_lower = {}
+    for f in file_list:
+        if f.lower() not in file_list_lower.keys():
+            file_list_lower[f.lower()] = []
+        file_list_lower[f.lower()].append(f)
+
+    for fl in file_list_lower.values():
+        assert(len(fl) == 1), "Found duplicate files or folders, rerun MISO after fixing the ambiguity in the following paths: {}".format(fl)
+
     paths_per_file = {}
     for file in file_list:
         if Path(file).name not in paths_per_file.keys():
-            paths_per_file[Path(file).name] = []
-    
-        paths_per_file[Path(file).name].append(file)
+            paths_per_file[Path(file).name.lower()] = []
+        paths_per_file[Path(file).name.lower()].append(file)
     
     for file, path_list in paths_per_file.items():
         gams.printLog("Inheriting data for file {}".format(file))
@@ -95,9 +153,10 @@ $onEmbeddedCode  Python:
                         
             else:
                 if len(df.columns) > 1000:
-                    df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format='%.4f')
-                else:
-                    df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"), float_format='%.6f')
+                    df = df.applymap(formatter)
+                # with float float_format='%.4f integers are turned into float with 4 trailing zeroes
+                # this is to avoid inconsistencies with the old behaviour
+                df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
 
 $offEmbeddedCode
 ;
