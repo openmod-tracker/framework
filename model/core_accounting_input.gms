@@ -85,12 +85,12 @@ $if not exist %gams.scrDir%/accounting_transportlines.csv $log "No accounting fo
 
 set pc_accounting_transportDistance 
     /
-    perDistanceBuild    "Indicator coefficient per new line"
-    perDistanceDecom    "Indicator coefficient per decommissioned line"
-    perDistanceTotal    "Indicator coefficient per existing line"
-    perFlow             "Indicator coefficient per flow on a line independent of direction"
-    perFlowAlong        "Indicator coefficient per flow along the direction of the line"
-    perFlowAgainst      "Indicator coefficient per flow against the direction of the line"
+    perDistanceBuild    "Indicator coefficient per new line times distance"
+    perDistanceDecom    "Indicator coefficient per decommissioned line times distance"
+    perDistanceTotal    "Indicator coefficient per existing line times distance"
+    perFlow             "Indicator coefficient per flow times distance on a line independent of direction"
+    perFlowAlong        "Indicator coefficient per flow times distance along the direction of the line"
+    perFlowAgainst      "Indicator coefficient per flow times distance against the direction of the line"
     useAnnuity          "Specify if the cost should be calculated as annuities instead of absolute cost"
     amorTime            "(Only required for annuity) The time used for the calculation of the annuity factors"
     interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
