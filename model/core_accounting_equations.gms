@@ -249,6 +249,20 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                 + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
                 * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
                     + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst"))) 
+
+            + 0.5
+            * sum ((timeModelSel, distanceType), 
+                transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                * transport_distanceParam(linksModel,distanceType,"distance")
+                * (accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlow")
+                    + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlowAlong"))
+                
+                + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                * transport_distanceParam(linksModel,distanceType,"distance")
+                * (accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlow")
+                    + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlowAgainst"))) 
+
+
         )
     )
 
@@ -325,7 +339,18 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
             
             + transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
             * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
-                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst"))) 
+                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst")))  
+
+        + sum ((timeModelSel, distanceType), 
+            transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+            * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+            * (accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlow")
+                + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlowAlong"))
+            
+            + transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+            * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+            * (accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlow")
+                + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlowAgainst"))) 
     );
 
 
