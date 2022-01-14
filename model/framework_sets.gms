@@ -255,6 +255,7 @@ map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1
 
 
 * ==== links aggregation ====
+$onEmpty
 set pc_transport_linkStartEnd
     /
     start               "Region where the link connection starts"
@@ -268,6 +269,7 @@ $if not exist %gams.scrDir%/transport_linkstartend.csv $log "No start-end mappin
 ;
 parameter transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd);
 option transport_linkStartEndIn < transport_linkStartEndLoad;
+$offEmpty
 
 set check_linkStartEnd(linksData);
 check_linkStartEnd(linksData)
