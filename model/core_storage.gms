@@ -94,18 +94,18 @@ set pc_storage_reservoirParam
     unitsLowerLimit     "Lower limit on total units for all vintage classes", 
     unitsUpperLimit     "Upper limit on total number of units of all vintage classes", 
     unitsDelta          "Maximum allowed delta of units per year",
-    optimize            "Allow additional investments"
+    noExpansion         "Prevent expansion beyond exogenous capacity expansion."
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $onDelim
-$if exist %gams.scrDir%/storage_reservoirParam.csv $include %gams.scrDir%/storage_reservoirParam.csv
+$if exist %gams.scrDir%/storage_reservoirparam.csv $include %gams.scrDir%/storage_reservoirparam.csv
 $offDelim
-$if not exist %gams.scrDir%/storage_reservoirParam.csv $log "No bounds for storage units included"
+$if not exist %gams.scrDir%/storage_reservoirparam.csv $log "No bounds for storage units included"
 ;
 
 parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam);
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam) storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam) sum
-$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"optimize")                storage_reservoirParamIn(nodesData,years,storage_techs,"optimize")                smax
+$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")            smin
 
 
 set pc_storage_techParam
@@ -124,9 +124,9 @@ set pc_storage_techParam
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
 $onDelim
-$if exist %gams.scrDir%/storage_techParam.csv $include %gams.scrDir%/storage_techParam.csv
+$if exist %gams.scrDir%/storage_techparam.csv $include %gams.scrDir%/storage_techparam.csv
 $offDelim
-$if not exist %gams.scrDir%/storage_techParam.csv $log "No technology parameters for storage units included"
+$if not exist %gams.scrDir%/storage_techparam.csv $log "No technology parameters for storage units included"
 ;
 
 set pc_storage_sizeParam 
@@ -137,9 +137,9 @@ set pc_storage_sizeParam
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
 $onDelim
-$if exist %gams.scrDir%/storage_sizeParam.csv $include %gams.scrDir%/storage_sizeParam.csv
+$if exist %gams.scrDir%/storage_sizeparam.csv $include %gams.scrDir%/storage_sizeparam.csv
 $offDelim
-$if not exist %gams.scrDir%/storage_sizeParam.csv $log "No reservoir capacities and losses for storage units included"
+$if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities and losses for storage units included"
 ;
 
 set pc_storage_decayParam 
@@ -212,12 +212,13 @@ set pc_storage_levelProfile
     /;
 table storage_levelProfileLoad(nodesData,storage_techs,vintage,pc_storage_levelProfile,timeModel)
 $onDelim
-$if exist %gams.scrDir%/storage_levelProfile.csv $include %gams.scrDir%/storage_levelProfile.csv
+$if exist %gams.scrDir%/storage_levelprofile.csv $include %gams.scrDir%/storage_levelprofile.csv
 $offDelim
-$if not exist %gams.scrDir%/storage_levelProfile.csv $log "No time series for storage level limits included."
+$if not exist %gams.scrDir%/storage_levelprofile.csv $log "No time series for storage level limits included."
 ;
 parameter storage_levelProfileIn(timeModel,nodesData,storage_techs,vintage,pc_storage_levelProfile);
 option storage_levelProfileIn < storage_levelProfileLoad;
+
 
 * === calculate the number of years represented by single year to calc ===
 $onListing
@@ -266,6 +267,49 @@ storage_usedTech(nodesModel,yearsToCalc,storage_techs,vintage)
                                             years.val + storage_techParam(storage_techs,vintage,"lifeTime"))
         ) = yes;
 
+* weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
+parameter storage_levelProfile(timeModel,nodesModel,years,storage_techs,vintage,pc_storage_levelProfile);
+storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),"upper")
+    = storage_techParam(storage_techs,vintage,"levelUpperLimit");
+storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),"lower")
+    = storage_techParam(storage_techs,vintage,"levelLowerLimit");
+
+set storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs);
+storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs) = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) > 0
+                                                 and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) < inf;
+
+storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),pc_storage_levelProfile)
+    $( storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
+        and storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs)) 
+    = round(
+    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            storage_levelProfileIn(timeModelToCalc,nodesData,storage_techs,vintage,pc_storage_levelProfile)
+            * storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") )
+    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"))
+    , 6 );	
+
+storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),pc_storage_levelProfile)
+    $( storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
+        and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+                    storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) = inf )
+    = round(
+    sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
+            storage_levelProfileIn(timeModelToCalc,nodesData,storage_techs,vintage,pc_storage_levelProfile))
+    / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
+            1)
+    , 6 );
+
+* for fixed profiles overwrite upper and lower profile
+storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"lower")
+    $storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,"fixed")
+    = storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"fixed");
+
+storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"upper")
+    $storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,"fixed")
+    = storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"fixed");
 
 * weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
 parameter storage_levelProfile(timeModel,nodesModel,years,storage_techs,vintage,pc_storage_levelProfile);
@@ -343,6 +387,9 @@ storage_unitsBuild.l(nodesModel,years,storage_techs,vintage)
         $(storage_availTech(nodesModel,years,storage_techs,vintage)
             and storage_techParam(storage_techs,vintage,"mipUnits"))
     = floor(storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild"));
+storage_unitsBuild.fx(nodesModel,years,storage_techs,vintage)
+        $storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")
+    = storage_unitsBuild.l(nodesModel,years,storage_techs,vintage);
 storage_unitsDecom.l(nodesModel,years,storage_techs,vintage) = 0;
 
 storage_unitsTotal.up(nodesModel,years,storage_techs,vintage)
@@ -746,6 +793,7 @@ Eq_storage_eRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,s
     * sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states),
                     storage_SoCParam(storage_techs,vintage,soc_states,"eRate")
                     * storage_unitsSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states));
+
 
 * ==== model definition ====
 

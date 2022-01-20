@@ -8,247 +8,6 @@ accounting_objective
   ;
 
 
-* ==== collect input data from future interface modules ====
-$offListing
-$onEmpty
-
-set pc_accounting_converterUnits 
-    /
-    perUnitBuild        "Indicator coefficient per new unit"
-    perUnitDecom        "Indicator coefficient per decommissioned unit"
-    perUnitTotal        "Indicator coefficient per existing unit"
-    useAnnuity          "Specify if the cost should be calculated as annuities instead of absolute cost"
-    amorTime            "(Only required for annuity) The time used for the calculation of the annuity factors"
-    interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
-    /;
-table accounting_converterUnits(indicator,converter_techs,vintage,pc_accounting_converterUnits)
-$onDelim
-$if exist %gams.scrDir%/accounting_converterUnits.csv $include %gams.scrDir%/accounting_converterUnits.csv
-$offDelim
-$if not exist %gams.scrDir%/accounting_converterUnits.csv $log "No accounting for converter units included"
-;
-
-
-set pc_accounting_converterActivity 
-    /
-    perActivity         "Indicator coefficient per unit activity"
-    /;
-table accounting_converterActivity(indicator,converter_techs,vintage,activity,pc_accounting_converterActivity)
-$onDelim
-$if exist %gams.scrDir%/accounting_converterActivity.csv $include %gams.scrDir%/accounting_converterActivity.csv
-$offDelim
-$if not exist %gams.scrDir%/accounting_converterActivity.csv $log "No accounting for converter activities included"
-;
-
-
-set pc_accounting_storageUnits 
-    /
-    perUnitBuild        "Indicator coefficient per new unit"
-    perUnitDecom        "Indicator coefficient per decommissioned unit"
-    perUnitTotal        "Indicator coefficient per existing unit"
-    useAnnuity          "Specify if the cost should be calculated as annuities instead of absolute cost"
-    amorTime            "(Only required for annuity) The time used for the calculation of the annuity factors"
-    interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
-    /;
-table accounting_storageUnits(indicator,storage_techs,vintage,pc_accounting_storageUnits)
-$onDelim
-$if exist %gams.scrDir%/accounting_storageUnits.csv $include %gams.scrDir%/accounting_storageUnits.csv
-$offDelim
-$if not exist %gams.scrDir%/accounting_storageUnits.csv $log "No accounting for storage units included"
-;
-
-
-set pc_accounting_transportLines 
-    /
-    perLineBuild        "Indicator coefficient per new line"
-    perLineDecom        "Indicator coefficient per decommissioned line"
-    perLineTotal        "Indicator coefficient per existing line"
-    useAnnuity          "Specify if the cost should be calculated as annuities instead of absolute cost"
-    amorTime            "(Only required for annuity) The time used for the calculation of the annuity factors"
-    interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
-    /;
-table accounting_transportLines(indicator,transport_techs,vintage,pc_accounting_transportLines)
-$onDelim
-$if exist %gams.scrDir%/accounting_transportLines.csv $include %gams.scrDir%/accounting_transportLines.csv
-$offDelim
-$if not exist %gams.scrDir%/accounting_transportLines.csv $log "No accounting for transport lines included"
-;
-
-
-set pc_accounting_transportDistance 
-    /
-    perDistanceBuild    "Indicator coefficient per new line"
-    perDistanceDecom    "Indicator coefficient per decommissioned line"
-    perDistanceTotal    "Indicator coefficient per existing line"
-    useAnnuity          "Specify if the cost should be calculated as annuities instead of absolute cost"
-    amorTime            "(Only required for annuity) The time used for the calculation of the annuity factors"
-    interest            "(Only required for annuity) The interest rate used for the calculation of the annuity factors"
-    /;
-table accounting_transportDistance(indicator,transport_techs,vintage,distanceType,pc_accounting_transportDistance)
-$onDelim
-$if exist %gams.scrDir%/accounting_transportDistance.csv $include %gams.scrDir%/accounting_transportDistance.csv
-$offDelim
-$if not exist %gams.scrDir%/accounting_transportDistance.csv $log "No accounting for transport distances included"
-;
-
-
-set pc_accounting_sourcesinkFlow 
-    /
-    perFlow             "Indicator coefficient per commodity flow across system borders"
-    perPeak             "Indicator coefficient per peak (only applied to rescalable profiles)"
-    /;
-table accounting_sourcesinkFlow(indicator,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
-$onDelim
-$if exist %gams.scrDir%/accounting_sourcesinkFlow.csv $include %gams.scrDir%/accounting_sourcesinkFlow.csv
-$offDelim
-$if not exist %gams.scrDir%/accounting_sourcesinkFlow.csv $log "No accounting for sourcesink flows included"
-;
-
-
-set pc_accounting_perIndicator
-    /
-    perIndicator        "Indicator coefficient per indicator used for endpoint indicators"
-    /;
-table accounting_perIndicator(indicator,indicator,accYears,pc_accounting_perIndicator)
-$onDelim
-$if exist %gams.scrDir%/accounting_perIndicator.csv $include %gams.scrDir%/accounting_perIndicator.csv
-$offDelim
-$if not exist %gams.scrDir%/accounting_perIndicator.csv $log "No accounting for indicator based indicators included"
-;
-
-
-set pc_accounting_indicatorBounds
-    /
-    obj                 "Set the indicator to be the objective value, -1 for minimization, 1 for maximization"
-    isVariable          "Allows to declare an indicator as a free variable instead of an indirect variable"
-    useFixed            "Use a fixed value for the indicator"
-    fixedValue          "Value to be fixed for the indicator"
-    useLower            "Use a lower bound for the indicator"
-    lowerValue          "Value of the lower bound for the indicator"
-    useUpper            "Use an upper bound for the indicator"
-    upperValue          "Value of the upper bound for the indicator"
-    discount            "The social dicount rate for the indicator"
-    integral            "If enabled, the indicator will be also be accounted for the years between the year slices"
-    endyear             "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
-    /;
-table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
-$onDelim
-$if exist %gams.scrDir%/accounting_indicatorBounds.csv $include %gams.scrDir%/accounting_indicatorBounds.csv
-$offDelim
-$if not exist %gams.scrDir%/accounting_indicatorBounds.csv $log "No bounds for indicator included - no objective function set!"
-;
-
-parameter accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds);
-* TODO: separate between sums and smax for bool values
-
-accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
-    = sum (accNodesData$sameas(accNodesModel,accNodesData), 
-        accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
-
-accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
-    $( sum (nodesModel$sameas(accNodesModel,nodesModel), 1) > 0) 
-    = sum ((accNodesData,nodesData,nodesModel)
-            $(aggregateNodesModel(nodesData,nodesModel) and sameas(accNodesModel,nodesModel) and sameas(accNodesData,nodesData)), 
-        accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
-
-
-set pc_accounting_indicatorBounds_links
-    /
-    useFixed            "Use a fixed value for the indicator"
-    fixedValue          "Value to be fixed for the indicator"
-    useLower            "Use a lower bound for the indicator"
-    lowerValue          "Value of the lower bound for the indicator"
-    useUpper            "Use an upper bound for the indicator"
-    upperValue          "Value of the upper bound for the indicator"
-    /;
-table accounting_indicatorBounds_linksIn(linksData,years,indicator,pc_accounting_indicatorBounds_links)
-$onDelim
-$if exist %gams.scrDir%/accounting_indicatorBounds_links.csv $include %gams.scrDir%/accounting_indicatorBounds_links.csv
-$offDelim
-$if not exist %gams.scrDir%/accounting_indicatorBounds_links.csv $log "No bounds for indicator per links included"
-;
-
-parameter accounting_indicatorBounds_links(linksModel,years,indicator,pc_accounting_indicatorBounds_links);
-accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,pc_accounting_indicatorBounds_links)
-    = sum(linksData$links_aggregate(linksModelToCalc,linksData),
-            accounting_indicatorBounds_linksIn(linksData,yearsToCalc,indicator,pc_accounting_indicatorBounds_links));
-$offEmpty
-$onListing
-
-
-* Make sure all required indicators end up in the model
-set activeIndicators(accNodesModel,accYears,indicator);
-activeIndicators(accNodesModel,accYears,indicator)
-   $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0 
-      or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0
-      or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0
-      or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
-   = yes;
-   
-set activeIndicators_links(linksModel,years,indicator);
-activeIndicators_links(linksModelToCalc,yearsToCalc,indicator)
-   $(accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useFixed") <> 0
-      or accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useLower") <> 0
-      or accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useUpper") <> 0 )
-   = yes;
-
-set variableIndicators(accNodesModel,accYears,indicator);
-variableIndicators(accNodesModel,accYears,indicator)
-   $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") = 0 
-      and accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))
-   = yes;
-
-
-* resolve the years and nodes mappings
-activeIndicators(accNodesModel,accYears,indicator)
-    $( sum((accNodesModel_a, accYears_a)
-            $(map_accRegions(accNodesModel,accNodesModel_a)
-                and map_accYears(accYears,accYears_a)
-                and activeIndicators(accNodesModel_a,accYears_a,indicator)), 1)
-     + sum((accNodesModel_a, yearsToCalc)
-            $(map_accRegions(accNodesModel,accNodesModel_a)
-                and sameas(accYears,yearsToCalc)
-                and activeIndicators(accNodesModel_a,accYears,indicator)), 1)
-     + sum((nodesModelToCalc,accYears_a)
-            $(map_accYears(accYears,accYears_a)
-                and sameas(accNodesModel,nodesModelToCalc)
-                and activeIndicators(accNodesModel,accYears_a,indicator)), 1) )
-    = yes;
-
-
-* resolve the indicator mappings for modelYears and modelNodes only
-scalar numIndicators_pre / 0 /;
-scalar numIndicators_post / 1 /;
-
-while ( numIndicators_pre < numIndicators_post,
-    numIndicators_pre = sum(activeIndicators(accNodesModel,accYears,indicator), 1);
-
-    activeIndicators(accNodesModel,accYears,indicator)
-        $( sum(indicator_a
-                $( accounting_perIndicator(indicator_a,indicator,accYears,"perIndicator") <> 0
-                    and activeIndicators(accNodesModel,accYears,indicator_a)), 1)        
-            and sum(nodesModelToCalc$sameas(accNodesModel, nodesModelToCalc), 1)
-            and sum(yearsToCalc$sameas(accYears, yearsToCalc), 1) )
-        = yes;
-
-    numIndicators_post = sum(activeIndicators(accNodesModel,accYears,indicator), 1);
-);
-
-
-* Check if the objective value and optimization sense is set correctly
-scalar opti_values, opti_sense;
-opti_values = sum((accNodesModel,accYears,indicator)$(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0), 1);
-opti_sense = sum((accNodesModel,accYears,indicator), accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj"));
-abort$(opti_values < 1)
-    "Core_Accounting: No indicator specified as objective value"
-abort$(opti_values > 1)
-    "Core_Accounting: Too many indicators specified as objective value"
-abort$(opti_sense <> -1 and opti_sense <> 1)
-    "Core_Accounting: Optimization sense has to be either -1 or 1"
-
-$include %modeldir%/core_accounting_annuities.gms
-
-
 * ==== definition of variables ====
 
 * set the variable levels to be fixed for years before the optimization years
@@ -294,7 +53,6 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
 
 
 * ==== definition of equations ====
-
 Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
     $(( activeIndicators(accNodesModel,accYears,indicator)
         and not variableIndicators(accNodesModel,accYears,indicator) )
@@ -365,6 +123,22 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                     $converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity),
             converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
             * accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity") )
+        
+        + sum ((timeModelSel,converter_techs,vintage)
+                    $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
+            converter_unitStartups(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+            * accounting_converterStartup(indicator,converter_techs,vintage,"perStartup") )
+
+        + sum ((timeModelSel,converter_techs,vintage)
+                    $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage),
+            converter_rampPos(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+            * (accounting_converterStartup(indicator,converter_techs,vintage,"perRamp")
+               + accounting_converterStartup(indicator,converter_techs,vintage,"perRampPos"))
+
+            + converter_rampNeg(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+            * (accounting_converterStartup(indicator,converter_techs,vintage,"perRamp")
+               + accounting_converterStartup(indicator,converter_techs,vintage,"perRampNeg")))
+
     )
 
 * == storage ==
@@ -464,7 +238,32 @@ Eq_accounting_indicatorCalc(accNodesModel,accYears,indicator)
                 
                 + transport_linesTotal(linksModel,yearsSel,transport_techs,vintage)
                 * transport_distanceParam(linksModel,distanceType,"distance")
-                * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) )
+                * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) 
+            
+            + 0.5
+            * sum (timeModelSel, 
+                transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                    + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAlong"))
+                
+                + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                    + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst"))) 
+
+            + 0.5
+            * sum ((timeModelSel, distanceType), 
+                transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                * transport_distanceParam(linksModel,distanceType,"distance")
+                * (accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlow")
+                    + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlowAlong"))
+                
+                + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                * transport_distanceParam(linksModel,distanceType,"distance")
+                * (accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlow")
+                    + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlowAgainst"))) 
+
+
+        )
     )
 
 
@@ -523,7 +322,7 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
         
         + transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
         * accounting_transportLines(indicator,transport_techs,vintage,"perLineTotal") 
-                   
+        
         + sum (distanceType,
             transport_linesDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
             * transport_distanceParam(linksModelToCalc,distanceType,"distance")
@@ -531,8 +330,28 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
             
             + transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
             * transport_distanceParam(linksModelToCalc,distanceType,"distance")
-            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) )
-    ;
+            * accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perDistanceTotal")) 
+        
+        + sum (timeModelSel, 
+            transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAlong"))
+            
+            + transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+            * ( accounting_transportLines(indicator,transport_techs,vintage,"perFlow")
+                + accounting_transportLines(indicator,transport_techs,vintage,"perFlowAgainst")))  
+
+        + sum ((timeModelSel, distanceType), 
+            transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+            * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+            * (accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlow")
+                + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlowAlong"))
+            
+            + transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+            * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+            * (accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlow")
+                + accounting_transportDistance(indicator,transport_techs,vintage,distanceType,"perFlowAgainst"))) 
+    );
 
 
 Eq_accounting_objective

@@ -46,10 +46,12 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
     ..
 *converter
     sum((converter_techs,vintage,activity)
-            $( converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient") <> 0
+            $( converter_coefficientProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity) <> 0
                 AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) ),
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-        * converter_coefficientProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity) )
+            * converter_coefficientProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity) 
+		+ converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+            * converter_coefficient(converter_techs,vintage,activity,commodity,"constant"))
 
 * storages
     + sum((storage_techs,vintage)

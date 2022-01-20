@@ -14,12 +14,14 @@ $include %modeldir%/framework_sets.gms
 
 
 * ==== include core modules ====
+$include %modeldir%/core_accounting_input.gms
+$include %modeldir%/core_accounting_annuities.gms
 $include %modeldir%/core_converter.gms
 $include %modeldir%/core_storage.gms
 $include %modeldir%/core_transport.gms
 $include %modeldir%/core_sourcesink.gms
 $include %modeldir%/core_balance.gms
-$include %modeldir%/core_accounting.gms
+$include %modeldir%/core_accounting_equations.gms
 
 
 Model miso /
@@ -42,6 +44,7 @@ $elseifi.method %method%==iternodes
 $log "Solving the MISO model by iteration of individual nodes"
 $elseifi.method %method%==pips
 $log "Building annotated gdx file for PIPS-IPM++"
+$set postcalc 0
 $else.method
 $abort "MISO Framework: No valid method chosen"
 $endif.method
