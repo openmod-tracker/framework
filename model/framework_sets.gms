@@ -384,6 +384,8 @@ $endif.aggregateLinks
 $offVerbatim
 $onOrder
 
+set aggregateLinksModel(linksData,linksModel);
+option aggregateLinksModel < links_aggregate;
 
 parameter transport_incidenceModel(nodesModel,linksModel);
 transport_incidenceModel(nodesModelToCalc,linksModel)

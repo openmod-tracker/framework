@@ -114,6 +114,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             + converter_rampNeg(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
             * (accounting_converterStartup(indicator_a,nodesModelSel,converter_techs,vintage,"perRamp")
                + accounting_converterStartup(indicator_a,nodesModelSel,converter_techs,vintage,"perRampNeg")))
+        )
     )
 
 * == storage ==
@@ -223,21 +224,22 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
                 * ( accounting_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage,"perFlow")
                     + accounting_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage,"perFlowAlong"))
                 
-                + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
+                + transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
                 * ( accounting_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage,"perFlow")
                     + accounting_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage,"perFlowAgainst"))) 
 
             + 0.5
             * sum ((timeModelSel, distanceType), 
-                transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
-                * transport_distanceParam(linksModel,distanceType,"distance")
+                transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+                * transport_distanceParam(linksModelToCalc,distanceType,"distance")
                 * (accounting_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType,"perFlow")
                     + accounting_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType,"perFlowAlong"))
                 
-                + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
-                * transport_distanceParam(linksModel,distanceType,"distance")
+                + transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
+                * transport_distanceParam(linksModelToCalc,distanceType,"distance")
                 * (accounting_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType,"perFlow")
                     + accounting_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType,"perFlowAgainst")))
+            )
         )
     )
 
@@ -328,8 +330,8 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
             + transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
             * transport_distanceParam(linksModelToCalc,distanceType,"distance")
             * (accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perFlow")
-                + accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perFlowAgainst"))) 
-    );
+                + accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perFlowAgainst")))
+        );
 
 
 Eq_accounting_objective

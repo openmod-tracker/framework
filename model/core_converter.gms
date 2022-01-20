@@ -168,14 +168,14 @@ converter_usedTechAct(nodesModel,years,converter_techs,vintage,activity)
 
 set converter_useRampPos(nodesModel,years,converter_techs,vintage);
 converter_useRampPos(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-  $(sum(indicator$accounting_converterStartup(indicator,converter_techs,vintage,"perRamp"), 1)
-    or sum(indicator$accounting_converterStartup(indicator,converter_techs,vintage,"perRampPos"), 1))
+  $(sum(indicator$accounting_converterStartup(indicator,nodesModelToCalc,converter_techs,vintage,"perRamp"), 1)
+    or sum(indicator$accounting_converterStartup(indicator,nodesModelToCalc,converter_techs,vintage,"perRampPos"), 1))
   = 1;
 
 set converter_useRampNeg(nodesModel,years,converter_techs,vintage);
 converter_useRampNeg(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-  $(sum(indicator$accounting_converterStartup(indicator,converter_techs,vintage,"perRamp"), 1)
-    or sum(indicator$accounting_converterStartup(indicator,converter_techs,vintage,"perRampNeg"), 1))
+  $(sum(indicator$accounting_converterStartup(indicator,nodesModelToCalc,converter_techs,vintage,"perRamp"), 1)
+    or sum(indicator$accounting_converterStartup(indicator,nodesModelToCalc,converter_techs,vintage,"perRampNeg"), 1))
   = 1;
 
 
