@@ -100,9 +100,7 @@ $onEmbeddedCode  Python:
     scr_dir = Path(r'%gams.scrDir% '.strip()).as_posix()
     base_path = Path(r'%datadir% '.strip()).as_posix()
     scen_dir = Path(r'%scendir% '.strip()).as_posix()
-                
     scen_list = [ "/".join(Path(scen_dir).parts[:i]) for i, p in enumerate([''] + list(Path(scen_dir).parts)) ]
-    
     file_list = [ glob.glob(base_path + "/" + scen_part + "/*.dat") for scen_part in scen_list]
     file_list = [ i for j in file_list for i in j ]
     
@@ -117,12 +115,13 @@ $onEmbeddedCode  Python:
 
     paths_per_file = {}
     for file in file_list:
-        if Path(file).name not in paths_per_file.keys():
+        if Path(file).name.lower() not in paths_per_file.keys():
             paths_per_file[Path(file).name.lower()] = []
         paths_per_file[Path(file).name.lower()].append(file)
     
     for file, path_list in paths_per_file.items():
         gams.printLog("Inheriting data for file {}".format(file))
+        # gams.printLog("Debug path list: {}".format(", ".join(path_list)))
         
         if not (file.startswith("set_")):
             df_list = [ read_dat(path) for path in path_list ]

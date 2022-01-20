@@ -385,13 +385,12 @@ downtimeSearchRange(timeModelToCalc) = ord(timeModelToCalc) <= converter_maxDown
 * ==== definition of variables ====
 
 * Initialise Variables for UnitBuild and UnitDecom (necessary for pathOpt fixing)
-converter_unitsBuild.l(nodesModel,years,converter_techs,vintage) = 0;
 converter_unitsBuild.l(nodesModel,years,converter_techs,vintage)
     $converter_availTech(nodesModel,years,converter_techs,vintage)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild");
-converter_unitsBuild.lo(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    $converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsBuild");
+converter_unitsBuild.lo(nodesModel,yearsToCalc,converter_techs,vintage)
+    $converter_availTech(nodesModel,yearsToCalc,converter_techs,vintage)
+    = converter_capacityParam(nodesModel,yearsToCalc,converter_techs,"unitsBuild");
 converter_unitsBuild.fx(nodesModel,years,converter_techs,vintage)
     $converter_capacityParam(nodesModel,years,converter_techs,"noExpansion")
     = converter_unitsBuild.l(nodesModel,years,converter_techs,vintage);
