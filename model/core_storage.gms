@@ -22,11 +22,11 @@ set pc_storage_SoCParam
     eRate   "Maximum discharge rate at current SoC."
     /;
 $onempty
-table storage_SoCParam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
+table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
 $ondelim
-$if exist %gams.scrDir%/storage_SoCParam.csv $include %gams.scrDir%/storage_SoCParam.csv
+$if exist %gams.scrDir%/storage_socparam.csv $include %gams.scrDir%/storage_socparam.csv
 $offdelim
-$if not exist %gams.scrDir%/storage_SoCParam.csv $log "No reservoir state of charge dependent information included"
+$if not exist %gams.scrDir%/storage_socparam.csv $log "No reservoir state of charge dependent information included"
 ;
 
 set soc_states(soc_statesIn);
