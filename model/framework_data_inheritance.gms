@@ -117,7 +117,7 @@ $onEmbeddedCode  Python:
 
     paths_per_file = {}
     for file in file_list:
-        if Path(file).name not in paths_per_file.keys():
+        if Path(file).name.lower() not in paths_per_file.keys():
             paths_per_file[Path(file).name.lower()] = []
         paths_per_file[Path(file).name.lower()].append(file)
     
