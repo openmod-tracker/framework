@@ -6,3 +6,6 @@ test-miso:
     when: always
     reports:
       junit: report.xml
+    paths:
+      - results/*.lst
+      - results/*.log
