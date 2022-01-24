@@ -7,5 +7,5 @@ test-miso:
     reports:
       junit: report.xml
     paths:
-      - results/*.lst
-      - results/*.log
+      - testing/**/*.lst
+      - testing/**/*.log
