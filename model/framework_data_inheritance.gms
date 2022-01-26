@@ -72,10 +72,10 @@ $onEmbeddedCode  Python:
                 if line.startswith("*"):
                     skiplines.append(ln)
         
-        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, dtype=str)
+        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
         
         if isinstance(df.index, pd.RangeIndex):
-            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None, dtype=str)
+            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
             df = df.set_index(list(df.columns))
             df.index.names = ["" for i in df.index.names]
         
