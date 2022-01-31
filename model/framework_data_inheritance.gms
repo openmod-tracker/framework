@@ -3,6 +3,8 @@
 
 $onVerbatim
 $iftheni.doInheritance not "%system.FE%"==".dmp"
+
+$if not set doformatting  $set doformatting   1
 $offVerbatim
 
 $onEmbeddedCode  Python:
@@ -70,10 +72,10 @@ $onEmbeddedCode  Python:
                 if line.startswith("*"):
                     skiplines.append(ln)
         
-        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, dtype=str)
+        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
         
         if isinstance(df.index, pd.RangeIndex):
-            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None, dtype=str)
+            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
             df = df.set_index(list(df.columns))
             df.index.names = ["" for i in df.index.names]
         
@@ -117,7 +119,7 @@ $onEmbeddedCode  Python:
 
     paths_per_file = {}
     for file in file_list:
-        if Path(file).name not in paths_per_file.keys():
+        if Path(file).name.lower() not in paths_per_file.keys():
             paths_per_file[Path(file).name.lower()] = []
         paths_per_file[Path(file).name.lower()].append(file)
     
@@ -152,7 +154,7 @@ $onEmbeddedCode  Python:
                         outData.write(str(element) + "\n")
                         
             else:
-                if "t0001" in df.columns:
+                if ("t0001" in df.columns) and  (%doformatting% == 1):
                     df = df.applymap(formatter)
                 # with float float_format='%.4f integers are turned into float with 4 trailing zeroes
                 # this is to avoid inconsistencies with the old behaviour
