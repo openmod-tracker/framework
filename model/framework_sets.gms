@@ -151,11 +151,17 @@ alias (indicator,indicator_a,indicator_aa)
 
 
 * ==== technologies ====
-
+$onMulti
 set techs(*) /
 $if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
+/
+set techs(*) /
 $if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
+/
+set techs(*) /
 $if exist %gams.scrDir%/set_transport_techs.csv $include %gams.scrDir%/set_transport_techs.csv
+/
+set techs(*) /
 $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
 /;
 $offMulti
