@@ -436,6 +436,7 @@ equations
     ) "Negative ramping of unit activity"
   Eq_converter_rampLimit(timeModel,nodesModel,years,converter_techs,vintage
     ) "Restrict ramping up of unit activity"
+
   Eq_converter_unitsOnline(timeModel,nodesModel,years,converter_techs,vintage
     ) "Set online units to total number of operational units."
   Eq_converter_unitsOnlineUC(timeModel,nodesModel,years,converter_techs,vintage
@@ -460,8 +461,6 @@ equations
     ) "Prevent the circumvention of requirements by keeping units online without using any modes."
   Eq_converter_noOnlineIdleDetailedPartLoad(timeModel,nodesModel,years,converter_techs,vintage
     ) "Prevent the circumvention of requirements by keeping units online without using any modes. Allow more than one mode activation per unit."
-  Eq_converter_rampLimit(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Restrict ramping up of unit activity"
   Eq_converter_activityUpperLimitPartLoad(timeModel,nodesModel,years,converter_techs,vintage,activity
     ) "Limit usage of an activity to corresponding units."
   Eq_converter_activityLowerLimitPartLoad(timeModel,nodesModel,years,converter_techs,vintage,activity
@@ -554,7 +553,7 @@ Eq_converter_unitsTotalMIP(nodesModelSel,yearsSel,converter_techs,vintage)
     converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
     =e=
     converter_unitsTotal_MIP(nodesModelSel,yearsSel,converter_techs,vintage);
-    
+
 Eq_converter_unitsOnlineMIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 1 )
@@ -573,8 +572,11 @@ Eq_converter_activityLowerLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =g=
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"lower")
+$iftheni.pips %method%==pips
     * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
-*    * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
+$else.pips
+    * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
+$endif.pips
 
 Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -585,8 +587,11 @@ Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =l=
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper")
+$iftheni.pips %method%==pips
     * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
-*    * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
+$else.pips
+    * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
+$endif.pips
 
 Eq_converter_rampPos(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
   $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) 
@@ -616,8 +621,12 @@ Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,conv
             converter_activity(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage,activity)
             - converter_activity(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage,activity))
   =l=
-  converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
-    * converter_techParam(converter_techs,vintage,"activityRampLimit");
+  converter_techParam(converter_techs,vintage,"activityRampLimit")
+$iftheni.pips %method%==pips
+    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
+$else.pips
+    * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
+$endif.pips
 
 Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -808,8 +817,8 @@ Model M_core_converter
   Eq_converter_unitsFreeDecom
   Eq_converter_unitsUpperLimit
   Eq_converter_unitsLowerLimit
-*  Eq_converter_unitsTotalMIP
-*  Eq_converter_unitsOnlineMIP
+  Eq_converter_unitsTotalMIP
+  Eq_converter_unitsOnlineMIP
   Eq_converter_activityUpperLimit
   Eq_converter_activityLowerLimit
   Eq_converter_rampPos
