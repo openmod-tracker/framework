@@ -84,12 +84,12 @@ $onorder
 set accouting_indicatorsFromTime(accNodesModel,accYears,indicator);
 accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
     $( sum ((nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
-                $(accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")
+                $(accounting_converterActivity(indicator,nodesModelToCalc,converter_techs,vintage,activity,"perActivity")
                     and converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
                     and sameas(nodesModelToCalc,accNodesModel)
                     and sameas(yearsToCalc,accYears)), 1 ) > 0
       or sum ((nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-                $(accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow")
+                $(accounting_sourcesinkFlow(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"perFlow")
                     and sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
                     and sameas(nodesModelToCalc,accNodesModel)
                     and sameas(yearsToCalc,accYears)), 1 ) > 0

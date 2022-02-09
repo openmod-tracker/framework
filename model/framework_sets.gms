@@ -243,7 +243,7 @@ set accNodesModel
 /
   #accNodes
   #accNodesStd
-  #nodesModelToCalc
+  #nodesModel
 /;
 alias(accNodesModel,accNodesModel_a,accNodesModel_aa);
 
@@ -262,7 +262,7 @@ set accLinksModel
 set accYears 
 /
   #accYearsStd
-  #yearsToCalc
+  #years
 /;
 alias(accYears,accYears_a,accYears_aa);
 set accYearsSel(accYears);
