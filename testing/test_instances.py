@@ -2,6 +2,7 @@ import os
 import yaml
 import pytest
 import re
+import sys
 from subprocess import run, PIPE
 
 def pytest_generate_tests(metafunc):
@@ -75,11 +76,18 @@ class ModelRun:
                 if 'check_symbols' in global_keys:
                     self.check_symbols += config['check_symbols']
     def run_model(self):
-        miso_call = ['gams', 'run_miso.gms']
+        miso_call = ['gams', 'run_miso.gms', 'lo=4']
         for key, val in self.miso_parameters.items():
             miso_call.append('--{}={}'.format(key, val))
         run_gams = run(miso_call)
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
+        for file in ['run_miso.lst', 'run_miso.log']:
+            origin = open('./' + file,"r")
+            copy = open('./' + self.miso_parameters['resultdir'] + '/' + file,"wt")
+            line = origin.read()
+            copy.write(str(line))
+            origin.close()
+            copy.close()
     def compare_results(self):
         if self.trusted_result_file is not None:
             gdxdiff_call = ['gdxdiff', 'valid.gdx', 'check.gdx']
