@@ -475,17 +475,23 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         * accounting_sourcesinkFlow(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"perFlow") )
     ;
 
+
 * Full set of main indicators
 indicator_accounting(%selscen%accNodesModel,accYears,indicator)
     =
-    sum((%selscen%accNodesModel_a,accYears_a,indicator_a)
-        $(compoundIndicatorsFull(%selscen%accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)),
-        compoundIndicatorsFull(%selscen%accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-        * sum((nodesModelToCalc,yearsToCalc,techs)
-            $(sameas(accNodesModel_a, nodesModelToCalc)
-                and sameas(accYears_a, yearsToCalc)),
-            indicator_accounting_detailed(%selscen%indicator_a,nodesModelToCalc,yearsToCalc,techs))
-        );
+    accounting_indicator.l(accNodesModel,accYears,indicator)
+        $variableIndicators(accNodesModel,accYears,indicator)
+    
+    + sum((accNodesModel_a,accYears_a,indicator_a)
+        $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)),
+        compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        * ( accounting_indicator.l(accNodesModel_a,accYears_a,indicator_a)
+                $variableIndicators(accNodesModel_a,accYears_a,indicator_a)
+            + sum((nodesModelToCalc,yearsToCalc,techs)
+                $(sameas(accNodesModel_a, nodesModelToCalc)
+                    and sameas(accYears_a, yearsToCalc)),
+                indicator_accounting_detailed(%selscen%indicator_a,nodesModelToCalc,yearsToCalc,techs)))
+    );
 
 
 * Reporting of line specific accounting indicators required for retrofitting
