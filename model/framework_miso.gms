@@ -2,10 +2,12 @@
 * ==== global settings ====
 $onVerbatim
 $if not set method          $setglobal method            solve
+$if not set pathopt         $setglobal pathopt           foresight
 $if not set postcalc        $setglobal postcalc          1
 $if not set debug           $setglobal debug             0
 $if not set scenidx         $setglobal scenidx
 $if not set selscen         $setglobal selscen
+
 $offVerbatim
 
 $setglobal aggregateNodes          %modeldir%/bat_aggregateNodes.gms
@@ -14,8 +16,6 @@ $setglobal aggregateAccountingMean %modeldir%/bat_aggregateAccountingMean.gms
 * ==== include framework modules ====
 $include %modeldir%/framework_sets.gms
 
-
-* ==== include core modules ====
 $include %modeldir%/core_accounting_input.gms
 $include %modeldir%/core_accounting_annuities.gms
 $include %modeldir%/core_converter.gms
@@ -25,6 +25,7 @@ $include %modeldir%/core_sourcesink.gms
 $include %modeldir%/core_balance.gms
 $include %modeldir%/core_accounting_equations.gms
 
+$include %modeldir%/framework_optiframe.gms
 
 Model miso /
   M_core_converter
@@ -34,6 +35,9 @@ Model miso /
   M_core_balance
   M_core_accounting
 /;
+
+
+* ==== include all method files ====
 
 * check if the method is valid
 $onVerbatim
@@ -53,7 +57,6 @@ $abort "MISO Framework: No valid method chosen"
 $endif.method
 $offVerbatim
 
-* ==== include all method files ====
 
 * if method is pips write the checkanno tool
 $include %modeldir%/methods_checkanno.gms

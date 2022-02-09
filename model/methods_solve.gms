@@ -107,12 +107,16 @@ $endif.solver
 loop ( optiframeToCalc,
     yearsSel(years) = no;
     yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
+    yearsToFix(years) = no;
     yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
     accYearsSel(accYears) = no;
     accYearsSel(accYears)$(sum(accYearsStd$sameas(accYears,accYearsStd), 1)) = yes;
     accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;
+    accYearsToFix(accYears) = no;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
+    timeModelSel(timeModel) = no;
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
+    nodesModelSel(nodesModel) = no;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
     
 * Fix decision for years previously optimized in case of myopic or foresight 

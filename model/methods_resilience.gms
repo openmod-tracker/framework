@@ -87,57 +87,6 @@ $endif.solver
 
 * ==== solve the problem ====
 
-* mapping from optimization frame to years
-$eval numYearsToCalc card(yearsToCalc)
-
-* for resilience
-$eval numOutageEvents card(outage_events)
-$eval numOutageEventsPlusOne card(outage_events)+1
-
-parameter outage_lin_time(outage_events);
-outage_lin_time(outage_events) = 0;
-loop (outage_events,
-    outage_lin_time(outage_events) =
-        smin((yearsToCalc,timeModel)
-            $((sum((nodesModel,converter_techs), converter_outageProfileAll(outage_events,nodesModel,yearsToCalc,converter_techs,timeModel))
-             + sum((linksModel,transport_techs), transport_outageProfileAll(outage_events,linksModel,yearsToCalc,transport_techs,timeModel)))
-             > 0), ord(timeModel) + card(timeModel) * (yearsToCalc.val - smin(years, years.val)));
-);
-display outage_lin_time;
-
-$iftheni.pathopt %pathopt%==foresight
-set optiframe / of1 * of%numOutageEventsPlusOne% /;
-set optiframeToCalc(optiframe);
-display optiframe;
-
-alias(outage_events, outage_events_a);
-set map_optiframe_event(optiframe,outage_events);
-map_optiframe_event(optiframe,outage_events) = (ord(optiframe) = sum(outage_events_a$(outage_lin_time(outage_events_a) <= outage_lin_time(outage_events)), 1) + 1);
-display map_optiframe_event;
-
-set map_optiframe(optiframe,years);
-map_optiframe(optiframe,years) = sum((outage_events,nodesModel,timeModel,converter_techs)$map_optiframe_event(optiframe, outage_events), converter_outageProfileAll(outage_events,nodesModel,years,converter_techs,timeModel))
-                                 + sum((outage_events,linksModel,timeModel,transport_techs)$map_optiframe_event(optiframe, outage_events), transport_outageProfileAll(outage_events,linksModel,years,transport_techs,timeModel));
-map_optiframe('of1',yearsToCalc) = Yes
-display map_optiframe;
-
-set map_optiframe_time(optiframe,timeModel);
-alias(timeModel, tm);
-map_optiframe_time(optiframe,timeModel) = sum((outage_events,years,nodesModel,converter_techs)$map_optiframe_event(optiframe, outage_events), converter_outageProfileAll(outage_events,nodesModel,years,converter_techs,timeModel))
-                                          + sum((outage_events,years,linksModel,transport_techs)$map_optiframe_event(optiframe, outage_events), transport_outageProfileAll(outage_events,linksModel,years,transport_techs,timeModel));
-map_optiframe_time(optiframe,timeModel) = sum(tm$(ord(tm) <= ord(timeModel)), map_optiframe_time(optiframe,tm)) and timeModelToCalc(timeModel);
-map_optiframe_time('of1',timeModelToCalc) = Yes
-display map_optiframe_time;
-
-$else.pathopt
-$abort "When using the resilience method, the only currently supported path optimization mode is 'foresight'."
-$endif.pathopt
-$offVerbatim
-
-* inherit in optimframeToCalc the optiframe elements within map_optiframe
-option optiframeToCalc < map_optiframe;
-
-* ==== define set of converters without slack ====
 set converter_techs_real(converter_techs);
 converter_techs_real(converter_techs) = yes;
 
@@ -163,6 +112,9 @@ loop ( optiframeToCalc,
     yearsSel(years)$(years.val >= smin(years_a$map_optiframe(optiframeToCalc, years_a), years_a.val)) = yes;
 	yearsToFix(years) = no;
     yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+    accYearsSel(accYears) = no;
+    accYearsSel(accYears)$(sum(accYearsStd$sameas(accYears,accYearsStd), 1)) = yes;
+    accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;    
 	accYearsToFix(accYears) = no;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 	timeModelSel(timeModel) = no;
@@ -170,11 +122,6 @@ loop ( optiframeToCalc,
 	timeModelToFix(timeModel) = no;
 	timeModelToFix(timeModel)$timeModelToCalc(timeModel) = not map_optiframe_time(optiframeToCalc, timeModel);
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
-    
-    display yearsSel;
-    display yearsOutage;
-    display yearsToFix;
-    display timeModelToFix;	
 
     converter_outageProfileSel(nodesModel,years,converter_techs,timeModel)$(sum(vintage$converter_usedTech(nodesModel,years,converter_techs,vintage), 1) > 0) = 0.0;
     transport_outageProfileSel(linksModel,years,transport_techs,timeModel)$(sum(vintage$transport_usedTech(linksModel,years,transport_techs,vintage), 1) > 0) = 0.0;

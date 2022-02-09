@@ -1,6 +1,4 @@
 
-$if not set pathopt    $set pathopt           foresight
-
 $onEmpty
 $offListing
 * ==== model time steps ====
@@ -90,30 +88,9 @@ alias (yearsToCalc,yearsToCalc_a);
 set yearsToFix(years);
 set yearsSel(years)
 
-
-* mapping from optimization frame to years - should be moved to framework
-$eval numYearsToCalc card(yearsToCalc)
-set optiframe / of1 * of%numYearsToCalc% /;
-set optiframeToCalc(optiframe);
-
-$iftheni.pathopt %pathopt%==foresight
-set map_optiframe(optiframe,years) / of1 . #yearsToCalc /;
-$elseifi.pathopt %pathopt%==myopic
-set map_optiframe(optiframe,years) / #optiframe : #yearsToCalc /;
-$elseifi.pathopt %pathopt%==target
-set map_optiframe(optiframe,years);
-map_optiframe(optiframe, years)$(ord(optiframe) = 1 and years.val = smax(years_a$yearsToCalc(years_a), years_a.val)) = yes;
-$else.pathopt
-$abort "No valid pathopt mode specified. Use either foresight, myopic or target"
-$endif.pathopt
-$offVerbatim
-
-option optiframeToCalc < map_optiframe;
-
 parameter yearsLen(yearsToCalc);
 yearsLen(yearsToCalc)
     = smin(yearsToCalc_a$(yearsToCalc_a.val > yearsToCalc.val), yearsToCalc_a.val - yearsToCalc.val);
-display yearsLen;
 
 
 * ==== activities ====
@@ -174,49 +151,40 @@ alias (indicator,indicator_a,indicator_aa)
 
 
 * ==== technologies ====
-$onMulti
+
 set techs(*) /
-$onDelim
 $if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
-/;
-set techs(*) /
-$onDelim
 $if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
-/;
-set techs(*) /
-$onDelim
 $if exist %gams.scrDir%/set_transport_techs.csv $include %gams.scrDir%/set_transport_techs.csv
-/;
-set techs(*) /
-$onDelim
 $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
 /;
 $offMulti
 
 set converter_techs(techs) /
-$onDelim
 $if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
-$offDelim
 $if not exist %gams.scrDir%/set_converter_techs.csv $log "No set elements for converter technologies included."
 /;
 set storage_techs(techs) /
-$onDelim
 $if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
-$offDelim
 $if not exist %gams.scrDir%/set_storage_techs.csv $log "No set elements for storage technologies included."
 /;
 set transport_techs(techs) /
-$onDelim
 $if exist %gams.scrDir%/set_transport_techs.csv $include %gams.scrDir%/set_transport_techs.csv
-$offDelim
 $if not exist %gams.scrDir%/set_transport_techs.csv $log "No set elements for transport technologies included."
 /;
 set sourcesink_techs(techs) /
-$onDelim
 $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
-$offDelim
 $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for source and sink technologies included."
 /;
+
+
+* ==== outage events (resilience method) ====
+$ifthen.resilience %method%==resilience
+set outage_events(*) /
+$if exist %gams.scrDir%/set_resilience_outages.csv $include %gams.scrDir%/set_resilience_outages.csv
+$if not exist %gams.scrDir%/set_resilience_outages.csv $log "No set elements for outage events included."
+/;
+$endif.resilience
 
 
 * ==== sets and mappings for aggregations ====
@@ -402,16 +370,3 @@ transport_incidenceModel(nodesModelToCalc,linksModel)
 
 set linksModelToCalc(linksModel);
 option linksModelToCalc < transport_incidenceModel
-
-
-* ==== Sets for outage events ====
-$iftheni.resilience %method%==resilience
-
-set outage_events /
-$include %gams.scrDir%/set_resilience_outages.csv
-/;
-
-$endif.resilience
-
-
-
