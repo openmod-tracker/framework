@@ -283,7 +283,6 @@ parameter transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd)
 $batinclude %aggregateNodes% transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd) transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd) sum
 
 
-* generate incidence matrix for linksData based on nodesData order
 parameter transport_incidenceData(nodesModel,linksData);
 transport_incidenceData(nodesModel,linksData)
     $( nodesModelToCalc(nodesModel)
@@ -299,11 +298,20 @@ transport_incidenceData(nodesModel,linksData)
         and transport_linkStartEnd(nodesModel,linksData,"start"))
     = -1;
 
+parameter transport_incidenceData_flip(linksData);
+transport_incidenceData_flip(linksData) = 1;
+transport_incidenceData_flip(linksData)
+    $sum((nodesModel,nodesModel_a)
+            $(ord(nodesModel) > ord(nodesModel_a)
+                and transport_incidenceData(nodesModel,linksData) > 0
+                and transport_incidenceData(nodesModel_a,linksData) < 0), 1)
+    = -1;
 
 $onVerbatim
 $ifthene.aggregateLinks %aggregatelinks%=1
 $offVerbatim
 
+* find all links connected to each model node
 set map_linksDataToNodes(linksData,nodesModel,nodesModel);
 map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
     $( nodesModelToCalc(nodesModel)
@@ -316,8 +324,10 @@ map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
 * first calculate the min ordinate for each node node combination then assign the corresponding link model
 parameter linkOrdNodesNodes(nodesModel,nodesModel);
 linkOrdNodesNodes(nodesModel,nodesModel_a)
-    $sum(linksData$map_linksDataToNodes(linksData,nodesModel,nodesModel_a), 1)
-    = smin(linksData$map_linksDataToNodes(linksData,nodesModel,nodesModel_a), ord(linksData));
+    $sum(linksData$(map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+                        or map_linksDataToNodes(linksData,nodesModel_a,nodesModel)), 1)
+    = smin(linksData$(map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+                        or map_linksDataToNodes(linksData,nodesModel_a,nodesModel)), ord(linksData));
 
 set map_linksModelToNodes(linksModel,nodesModel,nodesModel);
 map_linksModelToNodes(linksModel,nodesModel,nodesModel_a)
@@ -352,7 +362,8 @@ $onOrder
 parameter transport_incidenceModel(nodesModel,linksModel);
 transport_incidenceModel(nodesModelToCalc,linksModel)
     = sum(linksData$links_aggregate(linksModel,linksData),
-            transport_incidenceData(nodesModelToCalc,linksData));
+            transport_incidenceData_flip(linksData)
+            * transport_incidenceData(nodesModelToCalc,linksData));
 
 transport_incidenceModel(nodesModelToCalc,linksModel)
     $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0)
@@ -361,6 +372,19 @@ transport_incidenceModel(nodesModelToCalc,linksModel)
 transport_incidenceModel(nodesModelToCalc,linksModel)
     $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0)
     = 1;
+
+parameter transport_incidenceModel_flip(linksModel);
+transport_incidenceModel_flip(linksModel) = 1;
+transport_incidenceModel_flip(linksModel)
+    $sum((nodesModel,nodesModel_a)
+            $(ord(nodesModel) > ord(nodesModel_a)
+                and transport_incidenceModel(nodesModel,linksModel) > 0
+                and transport_incidenceModel(nodesModel_a,linksModel) < 0), 1)
+    = -1;
+
+transport_incidenceModel(nodesModelToCalc,linksModel)
+    = transport_incidenceModel_flip(linksModel)
+        * transport_incidenceModel(nodesModelToCalc,linksModel);
 
 set linksModelToCalc(linksModel);
 option linksModelToCalc < transport_incidenceModel
@@ -374,6 +398,3 @@ $include %gams.scrDir%/set_resilience_outages.csv
 /;
 
 $endif.resilience
-
-
-
