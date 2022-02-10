@@ -179,7 +179,6 @@ transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPe
     = transport_coefficient(transport_techs,vintage,commodity,"coefficient")
         * transport_lossParam(transport_techs,vintage,distanceType,"specLoss");
 
-
 parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_linesParam);
 transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
