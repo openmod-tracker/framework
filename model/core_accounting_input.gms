@@ -257,13 +257,15 @@ while ( compIndicators_pre < compIndicators_post,
     =
 * map to sub-indicators
     sum((accNodesModel_aa,accYears_aa,indicator_aa)$(accounting_perIndicator(indicator_aa,indicator_a,accNodesModel_a,accYears_a,"perIndicator")
-            and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
-            and sameas(accNodesModel_a,accNodesModel_aa)),
+            and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)),
         accounting_perIndicator(indicator_aa,indicator_a,accNodesModel_a,accYears_a,"perIndicator"));
 
     compIndicators_post = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
         $compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1);
 );
+
+compIndicators_pre = 0;
+compIndicators_post = 1;
 
 while ( compIndicators_pre < compIndicators_post,
     compIndicators_pre = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -276,8 +278,7 @@ while ( compIndicators_pre < compIndicators_post,
     =
 * map to sub-indicators
     sum((accNodesModel_aa,accYears_aa,indicator_aa)$(accounting_perIndicator(indicator_aa,indicator_a,accNodesModel_a,accYears_a,"perIndicator")
-            and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
-            and sameas(accNodesModel_a,accNodesModel_aa)),
+            and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)),
         accounting_perIndicator(indicator_aa,indicator_a,accNodesModel_a,accYears_a,"perIndicator"));
 
     compIndicators_post = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -341,7 +342,10 @@ compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,i
     sum((accNodesModel_aa)$(map_accRegions(accNodesModel_a,accNodesModel_aa)
             and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_a,indicator_a)), 
         compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_a,indicator_a));
-        
+
+compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,"horizon",indicator_a) = 0;
+compoundIndicators(accNodesModel,accYears,indicator,"global",accYears_a,indicator_a) = 0;
+
 * map to sub-years
 compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
     $(sum((accYears_aa)$(map_accYears(accYears_a,accYears_aa)
@@ -359,6 +363,9 @@ compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears
     sum((accNodesModel_aa)$(map_accRegions(accNodesModel_a,accNodesModel_aa)
             and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_a,indicator_a)), 
         compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_a,indicator_a));
+
+compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,"horizon",indicator_a) = 0;
+compoundIndicatorsFull(accNodesModel,accYears,indicator,"global",accYears_a,indicator_a) = 0;
 
 * Check if the objective value and optimization sense is set correctly
 scalar opti_values, opti_sense;

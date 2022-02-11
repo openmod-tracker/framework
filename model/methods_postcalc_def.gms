@@ -308,7 +308,6 @@ storage_flows_annual(%selscen%nodesModelToCalc,yearsToCalc,storage_techs(techs),
 * Detailed accounting includes indicators per model node and technology
 indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,techs)
     =
-
 * == converters ==
     sum ((converter_techs(techs),vintage)
                 $(converter_availTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
@@ -464,19 +463,26 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
             + transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
             * transport_distanceParam(linksModel,distanceType,"distance")
             * (accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"perFlow")
-                + accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"perFlowAgainst"))) 
-    )
+                + accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"perFlowAgainst"))))
     
 
 * == sources / sinks ==
     + sum ((timeModelToCalc,sourcesink_techs(techs),commodity)
             $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity),
         sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        * accounting_sourcesinkFlow(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"perFlow") )
+        * accounting_sourcesinkFlow(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"perFlow"))
     ;
 
 
 * Full set of main indicators
+compIndicators_pre = 0;
+compIndicators_post = 1;
+indicator_accounting(%selscen%accNodesModel,accYears,indicator) = 0;
+
+while ( compIndicators_pre < compIndicators_post,
+    compIndicators_pre = sum((%selscen%accNodesModel,accYears,indicator)
+        $indicator_accounting(%selscen%accNodesModel,accYears,indicator), 1);
+
 indicator_accounting(%selscen%accNodesModel,accYears,indicator)
     =
     accounting_indicator.l(accNodesModel,accYears,indicator)
@@ -485,13 +491,19 @@ indicator_accounting(%selscen%accNodesModel,accYears,indicator)
     + sum((accNodesModel_a,accYears_a,indicator_a)
         $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)),
         compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        * (yearFactor(accNodesModel_a,accYears_a,indicator_a)$(sameas(accYears,"horizon"))
+            + 1$(not sameas(accYears,"horizon")))
         * ( accounting_indicator.l(accNodesModel_a,accYears_a,indicator_a)
                 $variableIndicators(accNodesModel_a,accYears_a,indicator_a)
             + sum((nodesModelToCalc,yearsToCalc,techs)
                 $(sameas(accNodesModel_a, nodesModelToCalc)
                     and sameas(accYears_a, yearsToCalc)),
-                indicator_accounting_detailed(%selscen%indicator_a,nodesModelToCalc,yearsToCalc,techs)))
-    );
+                indicator_accounting_detailed(%selscen%indicator_a,nodesModelToCalc,yearsToCalc,techs))))
+    ;
+
+    compIndicators_post = sum((%selscen%accNodesModel,accYears,indicator)
+        $indicator_accounting(%selscen%accNodesModel,accYears,indicator), 1);
+);
 
 
 * Reporting of line specific accounting indicators required for retrofitting

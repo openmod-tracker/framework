@@ -70,7 +70,8 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             $( compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
                 and sameas(nodesModelSel,accNodesModel_a) and sameas(yearsSel,accYears_a)),
         compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-        * yearFactor(accNodesModel_a,accYears_a,indicator_a)
+        * (yearFactor(accNodesModel_a,accYears_a,indicator_a)$(sameas(accYears,"horizon"))
+            + 1$(not sameas(accYears,"horizon")))
         *
         ( sum ((converter_techs,vintage)
                     $(converter_availTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -122,7 +123,8 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             $( compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
                 and sameas(nodesModelSel,accNodesModel_a) and sameas(yearsSel,accYears_a)),
         compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-        * yearFactor(accNodesModel_a,accYears_a,indicator_a)
+        * (yearFactor(accNodesModel_a,accYears_a,indicator_a)$(sameas(accYears,"horizon"))
+            + 1$(not sameas(accYears,"horizon")))
         *
         ( sum ((storage_techs,vintage)
                     $(storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
@@ -155,7 +157,8 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             $( compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
                 and sameas(nodesModelSel,accNodesModel_a) and sameas(yearsSel,accYears_a)),
         compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-        * yearFactor(accNodesModel_a,accYears_a,indicator_a)
+        * (yearFactor(accNodesModel_a,accYears_a,indicator_a)$(sameas(accYears,"horizon"))
+            + 1$(not sameas(accYears,"horizon")))
         *
         ( sum ((linksModelToCalc,transport_techs,vintage)
                     $(transport_availTech(linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -249,7 +252,8 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             $( compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
                 and sameas(nodesModelSel,accNodesModel_a) and sameas(yearsSel,accYears_a)),
         compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-        * yearFactor(accNodesModel_a,accYears_a,indicator_a)
+        * (yearFactor(accNodesModel_a,accYears_a,indicator_a)$(sameas(accYears,"horizon"))
+            + 1$(not sameas(accYears,"horizon")))
         *
         sum ((timeModelSel,sourcesink_techs,commodity)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
