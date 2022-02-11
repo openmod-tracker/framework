@@ -243,9 +243,10 @@ Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodi
 
 
 Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
-        $activeIndicators(accNodesModel,accYears,indicator)
+        $(activeIndicators(accNodesModel,accYears,indicator)
+            and (accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
+                or sameas(accYears,"horizon")))
     = annot_blockLast;
-
 
 * ==== write jacobian ====
 yearsSel(years)$yearsToCalc(years) = yes;
