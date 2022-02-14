@@ -208,11 +208,11 @@ accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounti
 
 parameter accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator);
 accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
-    $(not sameas(accYears, "horizon"))
-    = accounting_perIndicatorIn(indicator,indicator_a,"global",accYears,pc_accounting_perIndicator);
+    = accounting_perIndicatorIn(indicator,indicator_a,"global","horizon",pc_accounting_perIndicator);
 
 accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
-    = accounting_perIndicatorIn(indicator,indicator_a,"global","horizon",pc_accounting_perIndicator);
+    $(not sameas(accYears, "horizon"))
+    = accounting_perIndicatorIn(indicator,indicator_a,"global",accYears,pc_accounting_perIndicator);
 
 accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
     $sum(nodesModel$(accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,"horizon",pc_accounting_perIndicator)
