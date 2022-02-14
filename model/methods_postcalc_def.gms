@@ -42,17 +42,25 @@ converter_caps(%selscen%nodesModelToCalc,years,converter_techs,commodity,"total"
         converter_unitsTotal.l(nodesModelToCalc,years,converter_techs,vintage)
         * converter_ratedOutput(converter_techs,vintage,commodity));
 
-converter_caps(%selscen%nodesModelToCalc,years,converter_techs,commodity,"lowerLimit")
-    $(converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsLowerLimit") > 0
-        and smin(vintage, converter_ratedOutput(converter_techs,vintage,commodity)) > 0)
-    = converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsLowerLimit")
-        * smin(vintage, converter_ratedOutput(converter_techs,vintage,commodity));
+converter_caps(%selscen%nodesModelToCalc,yearsToCalc,converter_techs,commodity,"lowerLimit")
+    $(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit") > 0
+        and sum(vintage$(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+                            and converter_usedCom(converter_techs,vintage,commodity)), 1))
+    = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsLowerLimit")
+        * smin(vintage$(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+                and converter_usedCom(converter_techs,vintage,commodity)
+                and converter_ratedOutput(converter_techs,vintage,commodity) > 0), 
+            converter_ratedOutput(converter_techs,vintage,commodity));
 
 converter_caps(%selscen%nodesModelToCalc,yearsToCalc,converter_techs,commodity,"upperLimit")
     $(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") < inf
-        and smax(vintage, converter_ratedOutput(converter_techs,vintage,commodity)) > 0)
+        and sum(vintage$(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+                            and converter_usedCom(converter_techs,vintage,commodity)), 1))
     = converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit")
-        * smax(vintage, converter_ratedOutput(converter_techs,vintage,commodity));
+        * smax(vintage$(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+                and converter_usedCom(converter_techs,vintage,commodity)
+                and converter_ratedOutput(converter_techs,vintage,commodity) > 0), 
+            converter_ratedOutput(converter_techs,vintage,commodity));
 
 
 * Write timeseries information
