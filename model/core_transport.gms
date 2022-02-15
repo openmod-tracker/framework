@@ -322,7 +322,6 @@ checkGridSegmentCommodities(gridSegments)
                             $( transport_coefficient(transport_techs,vintage,commodity,"coefficient") > 0
                                 and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)) , 1) > 0), 1);
 
-
 parameter transport_incidenceSegments(nodesModel,linksModel,years,gridSegments);
 transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments)
     $(sum((transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)

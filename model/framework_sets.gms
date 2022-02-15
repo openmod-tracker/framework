@@ -373,19 +373,6 @@ transport_incidenceModel(nodesModelToCalc,linksModel)
     $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0)
     = 1;
 
-parameter transport_incidenceModel_flip(linksModel);
-transport_incidenceModel_flip(linksModel) = 1;
-transport_incidenceModel_flip(linksModel)
-    $sum((nodesModel,nodesModel_a)
-            $(ord(nodesModel) > ord(nodesModel_a)
-                and transport_incidenceModel(nodesModel,linksModel) > 0
-                and transport_incidenceModel(nodesModel_a,linksModel) < 0), 1)
-    = -1;
-
-transport_incidenceModel(nodesModelToCalc,linksModel)
-    = transport_incidenceModel_flip(linksModel)
-        * transport_incidenceModel(nodesModelToCalc,linksModel);
-
 set linksModelToCalc(linksModel);
 option linksModelToCalc < transport_incidenceModel
 
