@@ -131,7 +131,9 @@ $onEmbeddedCode  Python:
             df_list = [ df for df in df_list if df is not None ]
             df = merge_dfs(df_list)
         else:
-            df = read_dat(path_list[0])
+            if len(path_list) > 1:
+                gams.printLog("{} was inherited from {}".format(file, path_list[-1]))
+            df = read_dat(path_list[-1])
         
         if df is not None:
             if len(df.index) == 0 and len(df.columns) == 0:
