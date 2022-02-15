@@ -385,8 +385,6 @@ compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,"horizon
     $(not accounting_indicatorBounds(accNodesModel_a,"horizon",indicator_a,"isVariable")) = 0;
 compoundIndicatorsFull(accNodesModel,accYears,indicator,"global",accYears_a,indicator_a)
     $(not accounting_indicatorBounds("global",accYears_a,indicator_a,"isVariable")) = 0;
-compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
-    $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)) = 0;
 
 * Calculate length of years and discount rates per indicator
 parameter yearFactor(accNodesModel,accYears,indicator);
