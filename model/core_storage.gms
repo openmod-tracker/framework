@@ -68,7 +68,7 @@ positive variables
   storage_chargePerAge(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity
     ) "Commodity charged into the units of a certain decay state(Influx)"
     
-  storage_selfdischarge(timeModel,nodesModel,years,storage_techs,vintage,commodity
+  storage_losses(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Amount of stored commodities lost due to self discharge"
     
   storage_unitsSoC(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn
@@ -420,7 +420,7 @@ equations
     ) "Upper bound for the total number of units."
   Eq_storage_levelLowerLimit(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Lower bound for the total number of units."
-  Eq_storage_selfdischarge(timeModel,nodesModel,years,storage_techs,vintage,commodity
+  Eq_storage_losses(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Stored commodities lost due to self discharge."
   Eq_storage_unitsBalanceStates(nodesModel,years,storage_techs,vintage
     ) "Currently available units must have been built at some point in time and have some state of degradation."
@@ -563,7 +563,7 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
 	* sum((decay_states,yearsCom), (storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
                                     - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))
-									* storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
+                                    * storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
 
 Eq_storage_unitsBalanceStates(nodesModelSel,yearsSel,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage))
@@ -575,8 +575,8 @@ Eq_storage_unitsBalanceStates(nodesModelSel,yearsSel,storage_techs,vintage)
 Eq_storage_unitsUpperLimitPerState(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage))
     ..
-	sum(decay_states$storage_usedDecay(storage_techs,vintage,decay_states), storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states)
-	        + sum(years$(years.val <= yearsSel.val), storage_unitsStateTrackerDecom(nodesModelSel,years,yearsCom,storage_techs,vintage,decay_states)))
+    sum(decay_states$storage_usedDecay(storage_techs,vintage,decay_states), storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states)
+            + sum(years$(years.val <= yearsSel.val), storage_unitsStateTrackerDecom(nodesModelSel,years,yearsCom,storage_techs,vintage,decay_states)))
     =e=
     storage_unitsBuild(nodesModelSel,yearsCom,storage_techs,vintage)$(yearsCom.val <= yearsSel.val);
 
@@ -594,10 +594,10 @@ Eq_storage_unitsStatesNoRecovery(nodesModelSel,yearsSel(yearsToCalc),yearsCom,st
             storage_unitsStateTracker(nodesModelSel,yearsToCalc-1,yearsCom,storage_techs,vintage,dc_states)
 	        + sum(years$(years.val < yearsToCalc.val), storage_unitsStateTrackerDecom(nodesModelSel,years,yearsCom,storage_techs,vintage,dc_states)));
 
-Eq_storage_selfdischarge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     ..
-    storage_selfdischarge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =e=
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
@@ -808,7 +808,7 @@ Model M_core_storage
   Eq_storage_unitsTotalMIP
   Eq_storage_levelLowerLimit
   Eq_storage_levelUpperLimit
-  Eq_storage_selfdischarge
+  Eq_storage_losses
   Eq_storage_unitsBalanceStates
   Eq_storage_unitsUpperLimitPerState
   Eq_storage_unitsStatesNoRecovery
