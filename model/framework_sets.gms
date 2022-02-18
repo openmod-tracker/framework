@@ -263,10 +263,10 @@ map_accRegions(accNodesModel_a,accNodesModel)
     = yes;
 
 map_accRegions(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
+map_accRegions(accNodesModel,accNodesModel)$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
 map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1)  = yes;
+map_accYears(accYears,accYears)$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1) = yes;
 
-map_accRegions(accNodesModel_a,accNodesModel)$sameas(accNodesModel_a,accNodesModel) = yes;
-map_accYears(accYears_a,accYears)$sameas(accYears_a,accYears) = yes;
 
 * ==== links aggregation ====
 $onEmpty

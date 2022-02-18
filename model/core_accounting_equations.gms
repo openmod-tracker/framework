@@ -63,7 +63,8 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
     sum((accNodesModel_a,accYears_a,indicator_a)
         $(compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
             and variableIndicators(accNodesModel_a,accYears_a,indicator_a)),
-        accounting_indicator(accNodesModel_a,accYears_a,indicator_a))
+        compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        * accounting_indicator(accNodesModel_a,accYears_a,indicator_a))
 
 * == converters ==
     + sum ((accNodesModel_a,nodesModelSel,accYears_a,yearsSel,indicator_a)
