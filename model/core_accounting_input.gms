@@ -296,10 +296,6 @@ variableIndicators(accNodesModel,accYears,indicator)
       and accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))
    = yes;
 
-
-* Export compound indicator data for faster inheritence debugging
-execute_unload "compound_data.gdx" accNodesModel,accYears,indicator,map_accRegions,map_accYears,accounting_perIndicator,accounting_indicatorBounds;
-
 scalar compIndicators_pre;
 scalar compIndicators_post;
 
@@ -424,10 +420,11 @@ compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,"horizon
 compoundIndicatorsFull(accNodesModel,accYears,indicator,"global",accYears_a,indicator_a)
     $(compoundIndicatorsFull(accNodesModel,accYears,indicator,"global",accYears_a,indicator_a)
         and not accounting_indicatorBounds("global",accYears_a,indicator_a,"isVariable")) = 0;
-compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
-    $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
-        and not (activeIndicators(accNodesModel,accYears,indicator)
-                    or accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))) = 0;
+* compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
+*     $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
+*         and not (activeIndicators(accNodesModel,accYears,indicator)
+*                     or accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))) = 0;
+
 
 * Calculate length of years and discount rates per indicator
 parameter yearFactor(accNodesModel,accYears,indicator);

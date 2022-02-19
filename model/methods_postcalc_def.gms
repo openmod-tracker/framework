@@ -497,36 +497,36 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
 
 
 * Full set of main indicators
-compIndicators_pre = 0;
-compIndicators_post = 1;
-indicator_accounting(%selscen%accNodesModel,accYears,indicator) = 0;
-
-while ( compIndicators_pre < compIndicators_post,
-    compIndicators_pre = sum((%selscen%accNodesModel,accYears,indicator)
-        $indicator_accounting(%selscen%accNodesModel,accYears,indicator), 1);
-
 indicator_accounting(%selscen%accNodesModel,accYears,indicator)
+    $sum((accNodesModel_a,accYears_a,indicator_a)
+            $compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1)
     =
-    accounting_indicator.l(accNodesModel,accYears,indicator)
-        $variableIndicators(accNodesModel,accYears,indicator)
+* Direct indicators
+*    accounting_indicator.l(accNodesModel,accYears,indicator)
+*        $variableIndicators(accNodesModel,accYears,indicator)
     
+*    + sum((nodesModelToCalc,yearsToCalc,techs)
+*        $(sameas(accNodesModel, nodesModelToCalc)
+*                and sameas(accYears, yearsToCalc)),
+*            indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,techs))
+
+* Indirect indicators
     + sum((accNodesModel_a,accYears_a,indicator_a)
-        $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)),
+            $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)),
+        compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        * accounting_indicator.l(accNodesModel_a,accYears_a,indicator_a)
+            $variableIndicators(accNodesModel_a,accYears_a,indicator_a))
+
+    + sum((accNodesModel_a,accYears_a,indicator_a)
+            $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)),
         compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
         * (yearFactor(accNodesModel_a,accYears_a,indicator_a)$(sameas(accYears,"horizon"))
             + 1$(not sameas(accYears,"horizon")))
-        * ( accounting_indicator.l(accNodesModel_a,accYears_a,indicator_a)
-                $variableIndicators(accNodesModel_a,accYears_a,indicator_a)
-            + sum((nodesModelToCalc,yearsToCalc,techs)
+        * (sum((nodesModelToCalc,yearsToCalc,techs)
                 $(sameas(accNodesModel_a, nodesModelToCalc)
                     and sameas(accYears_a, yearsToCalc)),
                 indicator_accounting_detailed(%selscen%indicator_a,nodesModelToCalc,yearsToCalc,techs))))
     ;
-
-    compIndicators_post = sum((%selscen%accNodesModel,accYears,indicator)
-        $indicator_accounting(%selscen%accNodesModel,accYears,indicator), 1);
-);
-
 
 * Reporting of line specific accounting indicators required for retrofitting
 indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_a,linksModelToCalc,yearsToCalc,techs)
