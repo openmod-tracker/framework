@@ -3,6 +3,8 @@
 
 $onVerbatim
 $iftheni.doInheritance not "%system.FE%"==".dmp"
+
+$if not set doformatting  $set doformatting   1
 $offVerbatim
 
 $onEmbeddedCode  Python:
@@ -70,10 +72,10 @@ $onEmbeddedCode  Python:
                 if line.startswith("*"):
                     skiplines.append(ln)
         
-        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, dtype=str)
+        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
         
         if isinstance(df.index, pd.RangeIndex):
-            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None, dtype=str)
+            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
             df = df.set_index(list(df.columns))
             df.index.names = ["" for i in df.index.names]
         
@@ -150,7 +152,7 @@ $onEmbeddedCode  Python:
                         outData.write(str(element) + "\n")
                         
             else:
-                if len(df.columns) > 1000:
+                if (%doformatting% == 1) and len(df.columns) > 1000:
                     df = df.applymap(formatter)
                 df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
 
