@@ -404,10 +404,10 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
 * Fix all flow against if only flowUnidirectional is allowed 
 
 * TODO: check if links were flipped during calculation of incidence matrix
-transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
-    $( transport_usedTech(linksModel,years,transport_techs,vintage)
-        and transport_techParam(transport_techs,vintage,"flowUnidirectional") )
-    = 0;
+* transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
+*     $( transport_usedTech(linksModel,years,transport_techs,vintage)
+*         and transport_techParam(transport_techs,vintage,"flowUnidirectional") )
+*     = 0;
 
 
 * ==== declaration of equations ====
