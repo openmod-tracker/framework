@@ -4,7 +4,7 @@
 $onVerbatim
 $iftheni.doInheritance not "%system.FE%"==".dmp"
 
-$if not set doformatting  $setglobal doformatting   0
+$if not set doformatting  $setglobal roundts   0
 $offVerbatim
 
 $onEmbeddedCode  Python:
@@ -126,7 +126,7 @@ $onEmbeddedCode  Python:
                         outData.write(str(element) + "\n")
             
             else:
-                if len(df.columns) > 1000 and %doformatting% == 1:
+                if len(df.columns) > 1000 and %roundts% == 1:
                     df = get_limited_df(df, file)
 
                 df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))

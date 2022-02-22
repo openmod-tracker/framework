@@ -1,7 +1,0 @@
-miso_parameters:
-  doformatting: 1
-  method: inheritance
-  debug: 1
-  
-gdxdiff_parameters:
-  Eps: 0
