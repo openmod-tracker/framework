@@ -55,6 +55,7 @@ put "epgap %epgap%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %threads%" /;
 put "barepcomp %accuracy%" /;
+$if set randomseed put "randomseed %randomseed%" /;
 $if set cpumask put "cpumask %cpumask%" /;
 putclose;
 
