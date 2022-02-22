@@ -4,7 +4,7 @@
 $onVerbatim
 $iftheni.doInheritance not "%system.FE%"==".dmp"
 
-$if not set doformatting  $set doformatting   1
+$if not set doformatting  $set doformatting   0
 $offVerbatim
 
 $onEmbeddedCode  Python:
@@ -154,10 +154,8 @@ $onEmbeddedCode  Python:
                         outData.write(str(element) + "\n")
                         
             else:
-                if ("t0001" in df.columns) and  (%doformatting% == 1):
+                if %doformatting% == 1:
                     df = df.applymap(formatter)
-                # with float float_format='%.4f integers are turned into float with 4 trailing zeroes
-                # this is to avoid inconsistencies with the old behaviour
                 df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
 
 $offEmbeddedCode
