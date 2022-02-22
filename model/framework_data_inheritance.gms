@@ -183,7 +183,7 @@ $onEmbeddedCode  Python:
             if df is not None:
                 if len(df.index) == 0 and len(df.columns) == 0:
                     continue
-        
+
                 elif len(df.index) > 0 and len(df.columns) == 0:
                     setlist = df.index.tolist()
                     if isinstance(setlist[0], tuple):
@@ -191,7 +191,7 @@ $onEmbeddedCode  Python:
                     with open(scr_dir + "/" + file.replace(".dat", ".csv"), 'w') as outData:
                         for element in setlist:
                             outData.write(str(element) + "\n")
-        
+
                 elif len(df.index) == 0:  # Special case for sets with only 1 entry
                     setlist = df.columns.tolist()
                     if isinstance(setlist[0], tuple):
@@ -199,7 +199,7 @@ $onEmbeddedCode  Python:
                     with open(scr_dir + "/" + file.replace(".dat", ".csv"), 'w') as outData:
                         for element in setlist:
                             outData.write(str(element) + "\n")
-        
+
                 else:
                     if ("t0001" in df.columns) and  (%doformatting% == 1):
                         df = df.applymap(formatter)
@@ -211,7 +211,7 @@ $onEmbeddedCode  Python:
                         df.to_csv(cache_dat_file)
         
         else:
-            gams.printLog('> Merged {} gathered from cache'.format(file))
+            gams.printLog('> Inherited {} gathered from cache'.format(file))
             origin = open(load_cached_csv, "r")
             copy = open(scr_dir + "/" + file.replace(".dat", ".csv"), "wt")
             line = origin.read()

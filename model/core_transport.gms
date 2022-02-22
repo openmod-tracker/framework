@@ -179,7 +179,6 @@ transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPe
     = transport_coefficient(transport_techs,vintage,commodity,"coefficient")
         * transport_lossParam(transport_techs,vintage,distanceType,"specLoss");
 
-
 parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_linesParam);
 transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
@@ -323,7 +322,6 @@ checkGridSegmentCommodities(gridSegments)
                             $( transport_coefficient(transport_techs,vintage,commodity,"coefficient") > 0
                                 and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)) , 1) > 0), 1);
 
-
 parameter transport_incidenceSegments(nodesModel,linksModel,years,gridSegments);
 transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments)
     $(sum((transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
@@ -406,10 +404,10 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
 * Fix all flow against if only flowUnidirectional is allowed 
 
 * TODO: check if links were flipped during calculation of incidence matrix
-transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
-    $( transport_usedTech(linksModel,years,transport_techs,vintage)
-        and transport_techParam(transport_techs,vintage,"flowUnidirectional") )
-    = 0;
+* transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
+*     $( transport_usedTech(linksModel,years,transport_techs,vintage)
+*         and transport_techParam(transport_techs,vintage,"flowUnidirectional") )
+*     = 0;
 
 
 * ==== declaration of equations ====
