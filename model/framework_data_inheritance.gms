@@ -15,7 +15,7 @@ $onEmbeddedCode  Python:
     import math
     from io import StringIO
 
-    def get_digits_limiter(df, file):
+    def get_limited_df(df, file):
         for digits in [None, 4, 3, 2, 1, 0]:
             textbuf = StringIO()
 
@@ -26,9 +26,7 @@ $onEmbeddedCode  Python:
                 df_new = df.round(digits)
                 df_new.to_csv(textbuf)
 
-            text = textbuf.getvalue()
-            lmax = max([len(l) for l in text.splitlines()])
-
+            lmax = max([len(l) for l in textbuf.getvalue().splitlines()])
             if lmax < 80e3:
                 gams.printLog("Maximum line length {} for file {} - continuing".format(lmax, file))
                 return df_new
@@ -129,8 +127,8 @@ $onEmbeddedCode  Python:
             
             else:
                 if len(df.columns) > 1000 and %doformatting% == 1:
-                    df = get_digits_limiter(df, file)
-                    
+                    df = get_limited_df(df, file)
+
                 df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
 
 $offEmbeddedCode
