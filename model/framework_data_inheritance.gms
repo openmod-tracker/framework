@@ -14,6 +14,7 @@ $onEmbeddedCode  Python:
     from pathlib import Path
     import math
     import hashlib
+    import time
 
     def formatter(num):
         if isinstance(num, str):
@@ -125,6 +126,7 @@ $onEmbeddedCode  Python:
         paths_per_file[Path(file).name.lower()].append(file)
     
     for file, path_list in paths_per_file.items():
+        start_time = time.time()
         gams.printLog("Inheriting data for file {}".format(file))
         load_cached_csv = None
         file_can_be_cached = False
@@ -134,19 +136,21 @@ $onEmbeddedCode  Python:
             cache_path = base_path
             md5_list = []
             # Determine maximum specificity of file and obtain MD5s
+            start_md5 = time.time()
             for p in path_list:
                 if len(p) > max_path_length:
                     max_path_length = len(p)
                     cache_path = p[:-len(file)]
                 md5_list.append(hashlib.md5(Path(p).read_bytes()).hexdigest())
+            stop_md5 = time.time()
             # Are files identical?
             if len(list(set(md5_list))) == 1: # needs to be 1
                 path_list = [path_list[0]]
                 gams.printLog('> No data merging needed. All files named {} are identical'.format(file))
             else:
                 file_can_be_cached = True
-                md5_file = cache_path + "/" + file.replace(".dat", ".cache_md5")
                 cache_dat_file = cache_path + "/" + file.replace(".dat", ".cache")
+                md5_file = cache_dat_file + "_md5"
                 if Path(md5_file).is_file() and Path(cache_dat_file).is_file():
                     md5_cache_file = open(md5_file, 'r')
                     cached_md5_list = [entry.replace('\n', '')for entry in md5_cache_file.readlines()]
@@ -166,7 +170,7 @@ $onEmbeddedCode  Python:
                         for element in md5_list:
                             outData.write(str(element) + "\n")
 
-        if load_cached_csv is None:
+        if not cache_up_to_date:
             #if len(path_list) > 1:
                 #gams.printLog('> Merging multiple files: {} '.format(file))
             #else:
@@ -207,8 +211,12 @@ $onEmbeddedCode  Python:
                     # this is to avoid inconsistencies with the old behaviour
                     src_file = scr_dir + "/" + file.replace(".dat", ".csv")
                     df.to_csv(src_file)
-                    if file_can_be_cached and not cache_up_to_date:
+                    if file_can_be_cached:
+                        stop_time = time.time()
                         df.to_csv(cache_dat_file)
+                        with open(cache_dat_file + "_time", 'w') as outData:
+                            outData.write('{:1.3f}'.format(stop_time-start_time) + '\n')
+                            outData.write('{:1.3f}'.format(stop_md5-start_md5) + '\n')
         
         else:
             gams.printLog('> Inherited {} gathered from cache'.format(file))
@@ -218,6 +226,11 @@ $onEmbeddedCode  Python:
             copy.write(str(line))
             origin.close()
             copy.close()
+            stop_time = time.time()
+            if Path(load_cached_csv + '_time').is_file():
+                profiling_file = open(load_cached_csv + '_time', "r")
+                data = profiling_file.readlines()
+                gams.printLog('> {}s elapsed. Non-cached inheritance took {}s of which {}s were needed for checksumming.'.format(stop_time-start_time, data[0].replace('\n', ''), data[1].replace('\n', '')))
 
 $offEmbeddedCode
 ;
