@@ -4,7 +4,7 @@
 $onVerbatim
 $iftheni.doInheritance not "%system.FE%"==".dmp"
 
-$if not set doformatting  $set doformatting   0
+$if not set doformatting  $setglobal doformatting   0
 $offVerbatim
 
 $onEmbeddedCode  Python:
@@ -13,55 +13,27 @@ $onEmbeddedCode  Python:
     import numpy as np
     from pathlib import Path
     import math
+    from io import StringIO
 
-    def formatter(num):
-        if isinstance(num, str):
-            num = float(num)
-            
-        # Max number of characters permited in a single entry with decimal figures
-        MAX_CHARS = 8
-        
-        # Check if the number has a sign
-        if num >= 0:
-            SIGN = 0
-        else:
-            SIGN = 1
-            
-        # Check that number is not 0 or inf to avoid  errors with log 
-        if (num != 0 and np.isfinite(num)):
-            magnitude = math.floor(math.log(abs(num), 10))
-        else:
-            magnitude = 0
-        
-        # Check if the number should contain a 0 before the point
-        if magnitude >= 0:
-            ZERO = 0
-        else:
-            ZERO = 1
-        
-        # Count of max characters without considering signs, zero before the point and decimal point.
-        NO_SYMBOLS = MAX_CHARS - SIGN  - ZERO - 1
-        FORMAT = "{" + ":.{}f".format(NO_SYMBOLS) + "}"
-        
-        # Check if decimal
-        # The string of a very small numer like 0.000000008 is in exponential notation
-        # if this is the case it will skip the if condition, this part is to deal 
-        # with that specific case, this will effectively make 0 any number smaller than
-        # 1e-DECIMALS
-        num = round(num, NO_SYMBOLS)
-        if "." in str(num):
-            # separate left and right side for rounding operations
-            output = FORMAT.format(num).split(".")
-            # Padding based on the maximum allowed characters
-            decimals = output[1][:max([NO_SYMBOLS - 1 - magnitude, 0])] if magnitude >= 0 else output[1][:NO_SYMBOLS]
-            # Join the decimals with the integers before returning
-            output = output[0] + "." + decimals if len(decimals) > 0 else output[0]
-        else:
-            output = FORMAT.format(num)
-            
-        # We remove trailing 0s of the output and if the decimals diss
-        return output.rstrip("0").rstrip(".")
-    
+    def get_digits_limiter(df, file):
+        for digits in [None, 4, 3, 2, 1, 0]:
+            textbuf = StringIO()
+
+            if digits is None:
+                df.to_csv(textbuf)
+            else:
+                df.round(digits).to_csv(textbuf)
+
+            text = textbuf.getvalue()
+            lmax = max([len(l) for l in text.splitlines()])
+
+            if lmax < 80e3:
+                gams.printLog("Maximum line length {} for file {} - continuing".format(lmax, file))
+                return digits
+            else:
+                gams.printLog("Maximum line length {} for file {} - automatic rounding to less digits".format(lmax, file))
+        return digits
+
     def read_dat(file):
         if os.stat(file).st_size == 0:
             return None
@@ -152,11 +124,18 @@ $onEmbeddedCode  Python:
                 with open(scr_dir + "/" + file.replace(".dat", ".csv"), 'w') as outData:
                     for element in setlist:
                         outData.write(str(element) + "\n")
-                        
+            
             else:
-                if %doformatting% == 1:
-                    df = df.applymap(formatter)
-                df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
+                if len(df.columns) > 1000 and %doformatting% == 1:
+                    digits = get_digits_limiter(df, file)
+
+                    if digits is None:
+                        df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
+                    else:
+                        df.round(digits).to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
+
+                else:
+                    df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
 
 $offEmbeddedCode
 ;
