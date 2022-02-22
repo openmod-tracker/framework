@@ -12,13 +12,13 @@ $include %modeldir%/framework_data_inheritance.gms
 
 * ==== run miso ====
 $onVerbatim
-$iftheni.test_input %test%==input
+$iftheni.test_inputdata %test%==inputdata
 $log "Testing input data, model will not be solved"
-$include %modeldir%/test_input_data.gms
-$else.test_input
+$include %modeldir%/test_inputdata.gms
+$else.test_inputdata
 $offVerbatim
 $include %modeldir%/framework_miso.gms
 $onVerbatim
-$endif.test_input
+$endif.test_inputdata
 $offVerbatim
 

@@ -1,6 +1,5 @@
 miso_parameters:
-  doformatting: 0
-  method: inheritance
+  test: inputdata
   debug: 1
 
 gdxdiff_parameters:
