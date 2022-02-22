@@ -20,19 +20,21 @@ $onEmbeddedCode  Python:
             textbuf = StringIO()
 
             if digits is None:
-                df.to_csv(textbuf)
+                df_new = df
+                df_new.to_csv(textbuf)
             else:
-                df.round(digits).to_csv(textbuf)
+                df_new = df.round(digits)
+                df_new.to_csv(textbuf)
 
             text = textbuf.getvalue()
             lmax = max([len(l) for l in text.splitlines()])
 
             if lmax < 80e3:
                 gams.printLog("Maximum line length {} for file {} - continuing".format(lmax, file))
-                return digits
+                return df_new
             else:
-                gams.printLog("Maximum line length {} for file {} - automatic rounding to less digits".format(lmax, file))
-        return digits
+                gams.printLog("Maximum line length {} for file {} - automatic rounding to fewer digits".format(lmax, file))
+        return df_new
 
     def read_dat(file):
         if os.stat(file).st_size == 0:
@@ -127,15 +129,9 @@ $onEmbeddedCode  Python:
             
             else:
                 if len(df.columns) > 1000 and %doformatting% == 1:
-                    digits = get_digits_limiter(df, file)
-
-                    if digits is None:
-                        df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
-                    else:
-                        df.round(digits).to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
-
-                else:
-                    df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
+                    df = get_digits_limiter(df, file)
+                    
+                df.to_csv(scr_dir + "/" + file.replace(".dat", ".csv"))
 
 $offEmbeddedCode
 ;
