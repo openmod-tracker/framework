@@ -1,9 +1,9 @@
 
 * ==== global settings ====
 $onVerbatim
-$if not set method          $set method            solve
-$if not set postcalc        $set postcalc          1
-$if not set debug           $set debug             0
+$if not set method          $setglobal method            solve
+$if not set postcalc        $setglobal postcalc          1
+$if not set debug           $setglobal debug             0
 $offVerbatim
 
 $setglobal aggregateNodes %modeldir%/bat_aggregateNodes.gms

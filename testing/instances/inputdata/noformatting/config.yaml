@@ -1,0 +1,6 @@
+miso_parameters:
+  test: inputdata
+  debug: 1
+
+gdxdiff_parameters:
+  Eps: 0
