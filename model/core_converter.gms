@@ -96,7 +96,7 @@ option converter_activityProfileIn < converter_activityProfileLoad;
 
 set pc_converter_coefficient
     / 
-    coefficient         "Coefficents for commodities per activity. Negative values indicate inputs, postive values outputs."
+    coefficient         "Coefficients for commodities per activity. Negative values indicate inputs, positive values outputs."
     constant            "Constant commodity production or usage which is independent of the unit load."
     minLoad             "Minimum required total unit load to gain access to this activity."
     maxLoad             "Maximum allowed total unit load to gain access to this activity."
