@@ -98,7 +98,7 @@ put 'gams/interactive = "write prob miso.cip quit"' /;
 putclose;
 
 $else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert"
+$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert."
 
 $endif.solver
 

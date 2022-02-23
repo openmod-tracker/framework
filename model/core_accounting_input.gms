@@ -99,7 +99,7 @@ $if not exist %gams.scrDir%/accounting_transportdistance.csv $log "No accounting
 
 set pc_accounting_sourcesinkFlow 
     /
-    perFlow             "Indicator coefficient per commodity flow across system borders"
+    perFlow             "Indicator coefficient per commodity flow across system boundaries"
     perPeak             "Indicator coefficient per peak (only applied to rescalable profiles)"
     /;
 table accounting_sourcesinkFlowIn(indicator,accNodesData,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
@@ -130,8 +130,8 @@ set pc_accounting_indicatorBounds
     lowerValue          "Value of the lower bound for the indicator"
     useUpper            "Use an upper bound for the indicator"
     upperValue          "Value of the upper bound for the indicator"
-    discount            "The social dicount rate for the indicator"
-    integral            "If enabled, the indicator will be also be accounted for the years between the year slices"
+    discount            "The social discount rate for the indicator"
+    integral            "If enabled, the indicator will also be accounted for the years between the year slices"
     endyear             "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
     mga                 "Set the indicator to a MGA distance to be maximized"
     /;

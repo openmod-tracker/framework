@@ -57,7 +57,7 @@ $elseifi.pathopt %pathopt%==target
 set map_optiframe(optiframe,years);
 map_optiframe(optiframe, years)$(ord(optiframe) = 1 and years.val = smax(years_a$yearsToCalc(years_a), years_a.val)) = yes;
 $else.pathopt
-$abort "No valid pathopt mode specified. Use either foresight, myopic or target"
+$abort "No valid pathopt mode specified. Use either foresight, myopic or target."
 $endif.pathopt
 $offVerbatim
 

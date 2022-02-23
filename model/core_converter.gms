@@ -21,11 +21,11 @@ positive variables
     ) "Units that are available for activity in each time step"
 
   converter_activity(timeModel,nodesModel,years,converter_techs,vintage,activity
-    ) "Activation level per unit and activity as a factor. 1 corresponds to 1 unit under full load."
+    ) "Activation level per unit and activity as a factor, 1 corresponds to 1 unit under full load"
   converter_rampPos(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Positive ramping of the activity level in units."
+    ) "Positive ramping of the activity level in units"
   converter_rampNeg(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Negative ramping of the activity level in units."
+    ) "Negative ramping of the activity level in units"
   converter_unitStartups(timeModel,nodesModel,years,converter_techs,vintage
     ) "Number of units coming online"
   converter_unitShutdowns(timeModel,nodesModel,years,converter_techs,vintage
@@ -38,11 +38,11 @@ $offListing
 $onEmpty
 set pc_converter_capacityParam
     /
-    unitsBuild          "Exogenous given units to be built in a given year",
+    unitsBuild          "Exogenously given units to be built in a given year",
     unitsLowerLimit     "Lower limit on total units for all vintage classes",
     unitsUpperLimit     "Upper limit on total number of units of all vintage classes",
     unitsDelta          "Maximum allowed delta of units per year",
-    noExpansion         "Prevent expansion beyond exogenous capacity expansion."
+    noExpansion         "Prevent expansion beyond exogenous capacity expansion"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
 $onDelim
@@ -64,7 +64,7 @@ set pc_converter_techParam
     activityLowerLimit      "Lower limit for the sum of all activity factors.",
     activityUpperLimit      "Upper limit for the sum of all activity factors.",
     activityRampLimit       "Maximum change of total activity per unit and timestep.",
-    startupLimit            "Number of startup allowed per unit.",
+    startupLimit            "Number of startups allowed per unit.",
     minUptime               "Minimum number of simulation intervals a unit is required to remain online after startup.",
     minDowntime             "Minimum number of simulation intervals a unit is required to remain offline after shutdown.",
     mipPartialLoadMin       "This parameter indicates if at least one of the units' activities has a minimum load requirement.",
@@ -105,7 +105,7 @@ table converter_coefficient(converter_techs,vintage,activity,commodity,pc_conver
 $ondelim
 $if exist %gams.scrDir%/converter_coefficient.csv $include %gams.scrDir%/converter_coefficient.csv
 $if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/converter_activityparam.csv $include %gams.scrDir%/converter_activityparam.csv
-$if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/converter_activityparam.csv $log "Project is still using the old file name converter_activityParam.dat, please change it to converter_coefficient.dat in the future"
+$if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/converter_activityparam.csv $log "Project is still using the old file name converter_activityParam.dat, please change it to converter_coefficient.dat in the future."
 $offdelim
 $if not exist %gams.scrDir%/converter_coefficient.csv $if not exist %gams.scrDir%/converter_activityparam.csv $log "No coefficients for converter activities included"
 ;
@@ -114,7 +114,7 @@ table converter_coefficientProfileLoad(nodesData,years,converter_techs,vintage,a
 $ondelim
 $if exist %gams.scrDir%/converter_coefficientprofile.csv $include %gams.scrDir%/converter_coefficientprofile.csv
 $offdelim
-$if not exist %gams.scrDir%/converter_coefficientprofile.csv $log "No time dependent coefficients for converter activities included"
+$if not exist %gams.scrDir%/converter_coefficientprofile.csv $log "No time-dependent coefficients for converter activities included"
 ;
 $offEmpty
 $onListing
@@ -420,10 +420,10 @@ equations
   Eq_converter_unitsLowerLimit(nodesModel,years,converter_techs
     ) "Lower bound for the total number of units."
   Eq_converter_unitsTotalMIP(nodesModel,years,converter_techs,vintage
-    ) "Fixes the total number of units to the corresponding integer variable"
+    ) "Fixes the total number of units to the corresponding integer variable."
     
   Eq_converter_unitsOnlineMIP(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Fixes the number of online units to the corresponding integer variable"
+    ) "Fixes the number of online units to the corresponding integer variable."
   Eq_converter_activityUpperLimit(timeModel,nodesModel,years,converter_techs,vintage
     ) "Upper limit on the activity."
   Eq_converter_activityLowerLimit(timeModel,nodesModel,years,converter_techs,vintage
@@ -431,22 +431,22 @@ equations
   Eq_converter_activityFixedLimit(timeModel,nodesModel,years,converter_techs,vintage
     ) "Fixed activity."
   Eq_converter_rampPos(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Positive ramping of unit activity"
+    ) "Positive ramping of unit activity."
   Eq_converter_rampNeg(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Negative ramping of unit activity"
+    ) "Negative ramping of unit activity."
   Eq_converter_rampLimit(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Restrict ramping up of unit activity"
+    ) "Restrict ramping up of unit activity."
 
   Eq_converter_unitsOnline(timeModel,nodesModel,years,converter_techs,vintage
     ) "Set online units to total number of operational units."
   Eq_converter_unitsOnlineUC(timeModel,nodesModel,years,converter_techs,vintage
     ) "Allow shutting down units."
   Eq_converter_activityStartups(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Variable counting the number of unit startups"
+    ) "Variable counting the number of unit startups."
   Eq_converter_activityShutdowns(timeModel,nodesModel,years,converter_techs,vintage
-    ) "Variable tracking the number of unit shutdowns"
+    ) "Variable tracking the number of unit shutdowns."
   Eq_converter_limitStartups(nodesModel,years,converter_techs,vintage
-    ) "Limit the number of startups cycles a unit can perform."
+    ) "Limit the number of startup cycles a unit can perform."
   Eq_converter_minUptime(timeModel,nodesModel,years,converter_techs,vintage
     ) "Require recently started units to remain online for their respective minimum uptime."
   Eq_converter_minDowntime(timeModel,nodesModel,years,converter_techs,vintage
@@ -456,7 +456,7 @@ equations
   Eq_converter_activityUpperLimitDetailedPartLoadMaxReq(timeModel,nodesModel,years,converter_techs,vintage,activity
     ) "Limit activity coefficients of activities with a given load requirement or stricter to the number of units in such modes."
   Eq_converter_activityLowerLimitDetailedPartLoadMinReq(timeModel,nodesModel,years,converter_techs,vintage,activity
-    ) "Enforce sufficient activity coefficients of activities to justify all active modes"
+    ) "Enforce sufficient activity coefficients of activities to justify all active modes."
   Eq_converter_noOnlineIdle(timeModel,nodesModel,years,converter_techs,vintage
     ) "Prevent the circumvention of requirements by keeping units online without using any modes."
   Eq_converter_noOnlineIdleDetailedPartLoad(timeModel,nodesModel,years,converter_techs,vintage
@@ -737,7 +737,7 @@ Eq_converter_activityUpperLimitDetailedPartLoadMaxReq(timeModelSel,nodesModelSel
     min(converter_activityRequirements(converter_techs,vintage,act,"maxLoad"), converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper"))
     * converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,act));
 
-* this is equation is meant to enforce the lower limit requirements of activities in use
+* this equation is meant to enforce the lower limit requirements of activities in use
 * loads produced by activities with less strict requirements can contribute to the minimum load requirement of strict activities but not the other way around
 * because these activities can only run on units in the respectively strict activation state
 Eq_converter_activityLowerLimitDetailedPartLoadMinReq(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
