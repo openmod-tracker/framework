@@ -4,7 +4,7 @@
 $onVerbatim
 $iftheni.doInheritance not "%system.FE%"==".dmp"
 
-$if not set doformatting  $setglobal roundts   0
+$if not set roundts  $setglobal roundts   0
 $offVerbatim
 
 $onEmbeddedCode  Python:
