@@ -10,7 +10,7 @@ $if not set splitgdx      $set splitgdx      0
 $if not set gdxname       $set gdxname       miso
 $if not set keepvenames   $set keepvenames   1
 $if not set keepuels      $set keepuels      1
-$if not set blockdir      $set blockdir      %gams.workdir%/__blocks
+$if not set blockdir      $set blockdir      %gams.workdir%%system.dirsep%blocks
 $if not set writelp       $set writelp       0
 $if not set writemps      $set writemps      0
 
@@ -84,12 +84,12 @@ $onorder
 set accouting_indicatorsFromTime(accNodesModel,accYears,indicator);
 accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
     $( sum ((nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
-                $(accounting_converterActivity(indicator,converter_techs,vintage,activity,"perActivity")
+                $(accounting_converterActivity(indicator,nodesModelToCalc,converter_techs,vintage,activity,"perActivity")
                     and converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
                     and sameas(nodesModelToCalc,accNodesModel)
                     and sameas(yearsToCalc,accYears)), 1 ) > 0
       or sum ((nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-                $(accounting_sourcesinkFlow(indicator,yearsToCalc,sourcesink_techs,commodity,"perFlow")
+                $(accounting_sourcesinkFlow(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"perFlow")
                     and sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
                     and sameas(nodesModelToCalc,accNodesModel)
                     and sameas(yearsToCalc,accYears)), 1 ) > 0
@@ -130,9 +130,6 @@ Eq_converter_activityUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCa
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_converter_activityFixedLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_converter_noOnlineIdle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
@@ -246,12 +243,10 @@ Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodi
 
 
 Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
-        $( activeIndicators(accNodesModel,accYears,indicator)
-            and accouting_indicatorsFromTime(accNodesModel,accYears,indicator) 
-            and sum(nodesModelToCalc$(sameas(nodesModelToCalc, accNodesModel)), 1)
-            and sum(yearsToCalc$(sameas(yearsToCalc, accYears)), 1))
+        $(activeIndicators(accNodesModel,accYears,indicator)
+            and (accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
+                or sameas(accYears,"horizon")))
     = annot_blockLast;
-
 
 * ==== write jacobian ====
 yearsSel(years)$yearsToCalc(years) = yes;
@@ -285,6 +280,9 @@ $offVerbatim
 yearsSel(years) = no;
 yearsSel(years)$yearsToCalc(years) = yes;
 yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+accYearsSel(accYears) = no;
+accYearsSel(accYears)$(sum(accYearsStd$sameas(accYears,accYearsStd), 1)) = yes;
+accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;
 accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
