@@ -264,15 +264,15 @@ storage_caps(%selscen%nodesModelToCalc,years,storage_techs(techs),commodity,"tot
     = sum(vintage,
         storage_unitsTotal.l(nodesModelToCalc,years,storage_techs,vintage)
         * storage_sizeParam(storage_techs,vintage,commodity,"size"));
-		
+
 storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"total_degraded")
     $(sum(vintage$storage_unitsTotal.l(nodesModelToCalc,years,storage_techs,vintage), 1)
         and balance_usedStorage(nodesModelToCalc,years,commodity)
 		and (smin(vintage, storage_techParam(storage_techs,vintage,"capacityDecayYear")) > 0 or sum(vintage, storage_techParam(storage_techs,vintage,"useChargeDecay"))))
     = sum((decay_states,yearsCom,vintage), (storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
                                     - (years.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))
-									* storage_unitsStateTracker.l(nodesModelToCalc,years,yearsCom,storage_techs,vintage,decay_states)
-									* storage_sizeParam(storage_techs,vintage,commodity,"size"));
+                                    * storage_unitsStateTracker.l(nodesModelToCalc,years,yearsCom,storage_techs,vintage,decay_states)
+                                    * storage_sizeParam(storage_techs,vintage,commodity,"size"));
 
 storage_caps(%selscen%nodesModelToCalc,years,storage_techs,commodity,"lowerLimit")
     $(storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsLowerLimit") > 0
@@ -296,12 +296,7 @@ storage_caps(%selscen%nodesModelToCalc,years,storage_techs,commodity,"lowerLimit
                 and storage_sizeParam(storage_techs,vintage,commodity,"size") > 0), 
             storage_sizeParam(storage_techs,vintage,commodity,"size"));
 
-<<<<<<< HEAD:model/methods_postcalc.gms
-parameter storage_flows(timeModel,nodesModel,years,techs,commodity);
-storage_flows(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs(techs),commodity)
-=======
 storage_flows(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs(techs),commodity)
->>>>>>> master:model/methods_postcalc_def.gms
     $balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
     = sum(vintage,
         storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
@@ -714,60 +709,9 @@ transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_
     $transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
     = round(transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 6);
 
-<<<<<<< HEAD:model/methods_postcalc.gms
-marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-    $marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-    = round(marginals_sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
-
-
-$onVerbatim
-execute_unload "%resultdir%/%resultfile%.gdx"
-    converter_caps,
-$iftheni.gdx_mipconverter %gdx_mipconverter%==1
-    converter_unitsOnline,
-    converter_unitsUsingActivity_MIP,
-    converter_activity,
-    converter_unitStartups
-$endif.gdx_mipconverter
-$iftheni.gdx_mipstorage %gdx_mipstorage%==1
-    storage_unitsStateTracker,
-	storage_unitsStateTrackerDecom,
-	storage_levelPerAge,
-	storage_chargePerAge,
-    storage_unitsSoC,
-    storage_unitsBuild,
-    storage_unitsDecom,
-$endif.gdx_mipstorage
-    commodity_balance,
-    commodity_balance_annual,
-    indicator_accounting,
-    indicator_accounting_detailed,
-    indicator_accounting_links,
-    transport_line_caps,
-    transport_line_flows,
-    transport_line_flows_annual,
-    storage_caps, 
-    storage_flows,
-    storage_level_out,
-    storage_flows_annual,
-    marginals_sourcesink_profile,
-    marginals_sourcesink_sum,
-    marginals_indicator_bounds,
-    r2a_annuity_cost_converter,
-    r2a_spec_cost_converter,
-    r2a_spec_cost_fuel,
-    r2a_converter_efficiencies,
-    r2a_converter_avail_factor,
-    r2a_converter_avail_profile,
-    r2a_spec_cost_indicator
-    ;
-
-$endif.postcalc
-$offVerbatim
-=======
 marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
 
 $endif.postcalc
->>>>>>> master:model/methods_postcalc_def.gms
+

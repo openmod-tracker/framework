@@ -50,7 +50,7 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
                 AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) ),
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
             * converter_coefficientProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity) 
-		+ converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+        + converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
             * converter_coefficient(converter_techs,vintage,activity,commodity,"constant"))
 
 * storages
