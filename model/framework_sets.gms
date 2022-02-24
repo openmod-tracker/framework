@@ -1,8 +1,6 @@
 
 $onEmpty
 $offListing
-
-
 * ==== model time steps ====
 * timeData is aggregated to timeModel via BATINCLUDE
 set timeModel                                    / t0001*t8760 /;
@@ -85,9 +83,14 @@ $if exist %gams.scrDir%/set_yearssel.csv $include %gams.scrDir%/set_yearssel.csv
 $offDelim
 $if not exist %gams.scrDir%/set_yearssel.csv $log "No set elements for yearsSel included - you need to specify years in order to run the model!"
 /;
-set yearsSel(years)
+alias (years,years_a,years_aa);
+alias (yearsToCalc,yearsToCalc_a);
 set yearsToFix(years);
-alias (years,years_a);
+set yearsSel(years)
+
+parameter yearsLen(yearsToCalc);
+yearsLen(yearsToCalc)
+    = smin(yearsToCalc_a$(yearsToCalc_a.val > yearsToCalc.val), yearsToCalc_a.val - yearsToCalc.val);
 
 
 * ==== activities ====
@@ -144,53 +147,50 @@ $if exist %gams.scrDir%/set_indicators.csv $include %gams.scrDir%/set_indicators
 $offDelim
 $if not exist %gams.scrDir%/set_indicators.csv $log "No set elements for indicators included."
 /;
-alias (indicator,indicator_a)
+alias (indicator,indicator_a,indicator_aa)
 
 
 * ==== technologies ====
 $onMulti
 set techs(*) /
-$onDelim
 $if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
-/;
+/
 set techs(*) /
-$onDelim
 $if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
-/;
+/
 set techs(*) /
-$onDelim
 $if exist %gams.scrDir%/set_transport_techs.csv $include %gams.scrDir%/set_transport_techs.csv
-/;
+/
 set techs(*) /
-$onDelim
 $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
 /;
 $offMulti
 
 set converter_techs(techs) /
-$onDelim
 $if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
-$offDelim
 $if not exist %gams.scrDir%/set_converter_techs.csv $log "No set elements for converter technologies included."
 /;
 set storage_techs(techs) /
-$onDelim
 $if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
-$offDelim
 $if not exist %gams.scrDir%/set_storage_techs.csv $log "No set elements for storage technologies included."
 /;
 set transport_techs(techs) /
-$onDelim
 $if exist %gams.scrDir%/set_transport_techs.csv $include %gams.scrDir%/set_transport_techs.csv
-$offDelim
 $if not exist %gams.scrDir%/set_transport_techs.csv $log "No set elements for transport technologies included."
 /;
 set sourcesink_techs(techs) /
-$onDelim
 $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
-$offDelim
 $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for source and sink technologies included."
 /;
+
+
+* ==== outage events (resilience method) ====
+$ifthen.resilience %method%==resilience
+set outage_events(*) /
+$if exist %gams.scrDir%/set_resilience_outages.csv $include %gams.scrDir%/set_resilience_outages.csv
+$if not exist %gams.scrDir%/set_resilience_outages.csv $log "No set elements for outage events included."
+/;
+$endif.resilience
 
 
 * ==== sets and mappings for aggregations ====
@@ -203,6 +203,7 @@ $if not exist %gams.scrDir%/set_accnodes.csv $log "No set elements for accountin
 /;
 
 set accNodesStd / global /;
+set accLinksStd / global /;
 set accYearsStd / horizon /;
 
 set accNodesData
@@ -216,17 +217,29 @@ set accNodesModel
 /
   #accNodes
   #accNodesStd
-  #nodesModelToCalc
+  #nodesModel
 /;
-alias(accNodesModel,accNodesModel_a);
+alias(accNodesModel,accNodesModel_a,accNodesModel_aa);
+
+set accLinksData
+/
+  #accLinksStd
+  #linksData
+/;
+
+set accLinksModel
+/
+  #accLinksStd
+  #linksModel
+/;
 
 set accYears 
 /
   #accYearsStd
   #years
 /;
-alias(accYears,accYears_a);
-
+alias(accYears,accYears_a,accYears_aa);
+set accYearsSel(accYears);
 
 set accYearsToFix(accYears);
 set map_accRegions(accNodesModel,accNodesModel);
@@ -250,8 +263,9 @@ map_accRegions(accNodesModel_a,accNodesModel)
     = yes;
 
 map_accRegions(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
+map_accRegions(accNodesModel,accNodesModel)$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
 map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1)  = yes;
-
+map_accYears(accYears,accYears)$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1) = yes;
 
 
 * ==== links aggregation ====
@@ -283,24 +297,35 @@ parameter transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd)
 $batinclude %aggregateNodes% transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd) transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd) sum
 
 
-* generate incidence matrix for linksData based on nodesData order
 parameter transport_incidenceData(nodesModel,linksData);
 transport_incidenceData(nodesModel,linksData)
     $( nodesModelToCalc(nodesModel)
         and (transport_linkStartEnd(nodesModel,linksData,"start")
-                xor transport_linkStartEnd(nodesModel,linksData,"end")) )
-    = yes;
+                xor transport_linkStartEnd(nodesModel,linksData,"end"))
+        and transport_linkStartEnd(nodesModel,linksData,"end"))
+    = 1;
 
-* ignore explicit ordering 
-$offOrder
 transport_incidenceData(nodesModel,linksData)
-    $(smin(nodesModel_a$(transport_incidenceData(nodesModel_a,linksData) <> 0), ord(nodesModel_a)) = ord(nodesModel)) = -1;
+    $( nodesModelToCalc(nodesModel)
+        and (transport_linkStartEnd(nodesModel,linksData,"start")
+                xor transport_linkStartEnd(nodesModel,linksData,"end"))
+        and transport_linkStartEnd(nodesModel,linksData,"start"))
+    = -1;
 
+parameter transport_incidenceData_flip(linksData);
+transport_incidenceData_flip(linksData) = 1;
+transport_incidenceData_flip(linksData)
+    $sum((nodesModel,nodesModel_a)
+            $(ord(nodesModel) > ord(nodesModel_a)
+                and transport_incidenceData(nodesModel,linksData) > 0
+                and transport_incidenceData(nodesModel_a,linksData) < 0), 1)
+    = -1;
 
 $onVerbatim
 $ifthene.aggregateLinks %aggregatelinks%=1
 $offVerbatim
 
+* find all links connected to each model node
 set map_linksDataToNodes(linksData,nodesModel,nodesModel);
 map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
     $( nodesModelToCalc(nodesModel)
@@ -313,8 +338,10 @@ map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
 * first calculate the min ordinate for each node node combination then assign the corresponding link model
 parameter linkOrdNodesNodes(nodesModel,nodesModel);
 linkOrdNodesNodes(nodesModel,nodesModel_a)
-    $sum(linksData$map_linksDataToNodes(linksData,nodesModel,nodesModel_a), 1)
-    = smin(linksData$map_linksDataToNodes(linksData,nodesModel,nodesModel_a), ord(linksData));
+    $sum(linksData$(map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+                        or map_linksDataToNodes(linksData,nodesModel_a,nodesModel)), 1)
+    = smin(linksData$(map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+                        or map_linksDataToNodes(linksData,nodesModel_a,nodesModel)), ord(linksData));
 
 set map_linksModelToNodes(linksModel,nodesModel,nodesModel);
 map_linksModelToNodes(linksModel,nodesModel,nodesModel_a)
@@ -345,11 +372,14 @@ $endif.aggregateLinks
 $offVerbatim
 $onOrder
 
+set aggregateLinksModel(linksData,linksModel);
+option aggregateLinksModel < links_aggregate;
 
 parameter transport_incidenceModel(nodesModel,linksModel);
 transport_incidenceModel(nodesModelToCalc,linksModel)
     = sum(linksData$links_aggregate(linksModel,linksData),
-            transport_incidenceData(nodesModelToCalc,linksData));
+            transport_incidenceData_flip(linksData)
+            * transport_incidenceData(nodesModelToCalc,linksData));
 
 transport_incidenceModel(nodesModelToCalc,linksModel)
     $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0)
@@ -361,16 +391,3 @@ transport_incidenceModel(nodesModelToCalc,linksModel)
 
 set linksModelToCalc(linksModel);
 option linksModelToCalc < transport_incidenceModel
-
-
-* ==== Sets for outage events ====
-$iftheni.resilience %method%==resilience
-
-set outage_events /
-$include %gams.scrDir%/set_resilience_outages.csv
-/;
-
-$endif.resilience
-
-
-

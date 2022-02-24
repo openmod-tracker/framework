@@ -179,7 +179,6 @@ transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPe
     = transport_coefficient(transport_techs,vintage,commodity,"coefficient")
         * transport_lossParam(transport_techs,vintage,distanceType,"specLoss");
 
-
 parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_linesParam);
 transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
@@ -297,10 +296,10 @@ transport_availTech(linksModelToCalc,years,transport_techs,vintage)
 
 * Used technologies are available technologies over their technical lifeTime
 set transport_usedTech(linksModel,years,transport_techs,vintage);
-transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $(vintage.val <= yearsToCalc.val
-        and yearsToCalc.val <= smax(years$transport_availTech(linksModelToCalc,years,transport_techs,vintage),
-                                            years.val + transport_techParam(transport_techs,vintage,"lifeTime"))
+transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+    $(vintage.val <= years.val
+        and years.val < smax(years_a$transport_availTech(linksModelToCalc,years_a,transport_techs,vintage),
+                                years_a.val + transport_techParam(transport_techs,vintage,"lifeTime"))
         ) = yes;
 
 
@@ -322,7 +321,6 @@ checkGridSegmentCommodities(gridSegments)
     = sum (commodity$(sum((linksModelToCalc,transport_techs,vintage)
                             $( transport_coefficient(transport_techs,vintage,commodity,"coefficient") > 0
                                 and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)) , 1) > 0), 1);
-
 
 parameter transport_incidenceSegments(nodesModel,linksModel,years,gridSegments);
 transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments)
@@ -388,28 +386,31 @@ transport_linesBuild.l(linksModel,years,transport_techs,vintage) = 0;
 transport_linesBuild.l(linksModel,years,transport_techs,vintage)
         $transport_availTech(linksModel,years,transport_techs,vintage)
     = transport_linesParam(linksModel,years,transport_techs,"linesBuild");
-transport_linesBuild.l(linksModel,years,transport_techs,vintage)
-        $(transport_availTech(linksModel,years,transport_techs,vintage)
-            and transport_techParam(transport_techs,vintage,"mipLines"))
-    = floor(transport_linesParam(linksModel,years,transport_techs,"linesBuild"));
+transport_linesBuild.lo(linksModel,yearsToCalc,transport_techs,vintage) 
+    $transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
+    = transport_linesParam(linksModel,yearsToCalc,transport_techs,'linesBuild');
 transport_linesBuild.fx(linksModel,years,transport_techs,vintage)
         $transport_linesParam(linksModel,years,transport_techs,"noExpansion")
     = transport_linesBuild.l(linksModel,years,transport_techs,vintage);
-transport_linesDecom.l(linksModel,years,transport_techs,vintage) = 0;
 
-transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
-        $(transport_usedTech(linksModel,years,transport_techs,vintage)
-            and transport_techParam(transport_techs,vintage,"mipLines"))
-    = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
+transport_linesDecom.l(linksModel,years,transport_techs,vintage)
+    = sum(years_a$(years_a.val <= years.val - transport_techParam(transport_techs,vintage,'LifeTime')),
+        transport_linesBuild.l(linksModel,years_a,transport_techs,vintage));
+transport_linesDecom.l(linksModel,years,transport_techs,vintage)
+    = transport_linesDecom.l(linksModel,years,transport_techs,vintage)
+    - sum(years_a$(years_a.val < years.val),
+        transport_linesDecom.l(linksModel,years_a,transport_techs,vintage));
+transport_linesDecom.l(linksModel,years,transport_techs,vintage)
+    $(transport_linesDecom.l(linksModel,years,transport_techs,vintage) < 0) = 0;
 
 
-* Fix all flow against if only flowUnidirectional is allowed 
+* Fix all flow against if only flowUnidirectional is allowed
 
 * TODO: check if links were flipped during calculation of incidence matrix
-transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
-    $( transport_usedTech(linksModel,years,transport_techs,vintage)
-        and transport_techParam(transport_techs,vintage,"flowUnidirectional") )
-    = 0;
+* transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
+*     $( transport_usedTech(linksModel,years,transport_techs,vintage)
+*         and transport_techParam(transport_techs,vintage,"flowUnidirectional") )
+*     = 0;
 
 
 * ==== declaration of equations ====
@@ -425,8 +426,6 @@ equations
     ) "Upper bound for the total number of lines."
   Eq_transport_linesLowerLimit(linksModel,years,transport_techs
     ) "Lower bound for the total number of lines."
-  Eq_transport_linesFixedLimit(linksModel,years,transport_techs
-    ) "Fixed bound for the total number of lines."
   Eq_transport_linesTotalMIP(linksModel,years,transport_techs,vintage
     ) "Fixes the total number of lines to the corresponding integer variable"
 
@@ -443,47 +442,66 @@ equations
 
 * ==== equation definition ====
 
-Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
-    $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+Eq_transport_linesBalance(linksModelToCalc,years,transport_techs,vintage)
+    $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+        or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
     ..
-    transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+    transport_linesTotal(linksModelToCalc,years,transport_techs,vintage)
     =e=
-     sum(years$(years.val <= yearsSel.val ),
-        (  transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
-                $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
-         - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
-                $transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
-          ));
+    transport_linesTotal(linksModelToCalc,years-1,transport_techs,vintage)
+        $(transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage)
+            or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
+  + transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
+        $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
+    - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
+        $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+            or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage));
 
-Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
-    $( transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+* Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
+*     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+*     ..
+*     transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
+*     =e=
+*     sum(years$(years.val <= yearsSel.val
+*             and years.val > yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
+*         transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
+*             $transport_availTech(linksModelToCalc,years,transport_techs,vintage))
+*     - sum(years$(years.val <= yearsSel.val
+*             and years.val > yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
+*         transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
+*             $transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
+            
+Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel(years),transport_techs,vintage)
+    $((transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+        or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
         and not transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
     ..
-    sum(years$(years.val <= yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
-        transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
-            $transport_availTech(linksModelToCalc,years,transport_techs,vintage))
+    sum(years_a$(years_a.val <= years.val - transport_techParam(transport_techs,vintage,'LifeTime')),
+        transport_linesBuild(linksModelToCalc,years_a,transport_techs,vintage)
+            $transport_availTech(linksModelToCalc,years_a,transport_techs,vintage))
     =e=
-    sum(years$(years.val <= yearsSel.val),
-        transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
-            $transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
+    sum(years_a$(years_a.val <= years.val),
+        transport_linesDecom(linksModelToCalc,years_a,transport_techs,vintage)
+            $(transport_usedTech(linksModelToCalc,years_a,transport_techs,vintage)
+                or transport_usedTech(linksModelToCalc,years_a-1,transport_techs,vintage)));
 
-Eq_transport_linesFreeDecom(linksModelToCalc,yearsSel,transport_techs,vintage)
-    $( transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+Eq_transport_linesFreeDecom(linksModelToCalc,yearsSel(years),transport_techs,vintage)
+    $((transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+        or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
         and transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
     ..
-    sum(years$(years.val <= yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
-        transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
-            $transport_availTech(linksModelToCalc,years,transport_techs,vintage))
+    sum(years_a$(years_a.val <= years.val - transport_techParam(transport_techs,vintage,'LifeTime')),
+        transport_linesBuild(linksModelToCalc,years_a,transport_techs,vintage)
+            $transport_availTech(linksModelToCalc,years_a,transport_techs,vintage))
     =l=
-    sum(years$(years.val <= yearsSel.val),
-        transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
-            $transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
+    sum(years_a$(years_a.val <= years.val),
+        transport_linesDecom(linksModelToCalc,years_a,transport_techs,vintage)
+            $(transport_usedTech(linksModelToCalc,years_a,transport_techs,vintage)
+                or transport_usedTech(linksModelToCalc,years_a-1,transport_techs,vintage)));
 
 
 Eq_transport_linesLowerLimit(linksModelToCalc,yearsSel,transport_techs)
-    $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit') > 0 
-        and transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit')
-            <> transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit'))
+    $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit') > 0 )
     ..
     sum(vintage$transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage),
         transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage))
@@ -492,24 +510,13 @@ Eq_transport_linesLowerLimit(linksModelToCalc,yearsSel,transport_techs)
 
 Eq_transport_linesUpperLimit(linksModelToCalc,yearsSel,transport_techs)
     $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') >= 0 
-        and transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') < +inf
-        and transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit')
-            <> transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit'))
+        and transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') < +inf )
     ..
     sum(vintage$transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage),
         transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage))
     =l=
     transport_linesParam(linksModelToCalc,yearsSel,transport_techs,"linesUpperLimit");
     
-Eq_transport_linesFixedLimit(linksModelToCalc,yearsSel,transport_techs)
-    $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit') 
-        = transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') )
-    ..
-    sum(vintage$transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage),
-        transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage))
-    =e=
-    transport_linesParam(linksModelToCalc,yearsSel,transport_techs,"linesUpperLimit");
-
 Eq_transport_linesTotalMIP(linksModelToCalc,yearsSel,transport_techs,vintage)
     $(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
         and transport_techParam(transport_techs,vintage,"mipLines"))
@@ -529,7 +536,7 @@ Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transpor
 $iftheni.functionality %method%==resilience
     * (1 - transport_outageProfileSel(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
 $endif.functionality
-;
+    ;
 
 Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -541,18 +548,28 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
 $iftheni.functionality %method%==resilience
     * (1 - transport_outageProfileSel(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
 $endif.functionality
-;
+    ;
+
+set transport_usedOpf(linksModel,years,gridSegments,transport_techs,vintage);
+transport_usedOpf(linksModel,yearsToCalc,gridSegments,transport_techs,vintage)
+    $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
+        and gridSegments_dcopf(linksModel,transport_techs,gridSegments))
+    = yes;
+
+set transport_usedOpfLines(linksModel,years,gridSegments);
+option transport_usedOpfLines < transport_usedOpf;
+
+set transport_usedOpfSegments(years,gridSegments);
+option transport_usedOpfSegments < transport_usedOpf;
 
 $onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $offVerbatim
 Eq_transport_dcopf_cycleFlows(timeModelSel,yearsSel,cycles,gridSegments)
-    $(sum((linksModelToCalc,transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1) > 0)
+    $transport_usedOpfSegments(yearsSel,gridSegments)
     ..
     sum ((linksModelToCalc,transport_techs,vintage)
-            $(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)),
+            $transport_usedOpf(linksModelToCalc,yearsSel,gridSegments,transport_techs,vintage),
         transport_Cmat(cycles,linksModelToCalc,yearsSel,gridSegments)
         * transport_dcopf_Xtech(linksModelToCalc,yearsSel,transport_techs,vintage,gridSegments)
         * (transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -564,12 +581,10 @@ $onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
 $offVerbatim
 Eq_transport_dcopf_angleFlows(timeModelSel,linksModelToCalc,yearsSel,gridSegments)
-    $(sum((transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1) > 0)
+    $transport_usedOpfLines(linksModelToCalc,yearsSel,gridSegments)
     ..
-    sum ((transport_techs,vintage,commodity)
-            $(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)),
+    sum ((transport_techs,vintage)
+            $transport_usedOpf(linksModelToCalc,yearsSel,gridSegments,transport_techs,vintage),
         ( transport_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
             - transport_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage) )
         * transport_dcopf_Xtech(linksModelToCalc,yearsSel,transport_techs,vintage,gridSegments) )
@@ -591,7 +606,6 @@ Model M_core_transport
   Eq_transport_linesFreeDecom
   Eq_transport_linesLowerLimit
   Eq_transport_linesUpperLimit
-  Eq_transport_linesFixedLimit
   Eq_transport_linesTotalMIP
   Eq_transport_flowAlongUpperLimit
   Eq_transport_flowAgainstUpperLimit
