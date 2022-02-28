@@ -147,7 +147,7 @@ loop ( optiframeToCalc,
     );
 
     put_utility 'log' / 'Model status ' miso.modelstat:0:0;
-    put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
+    put_utility 'log' / 'Objective value ' accounting_objective.l:0:3;
 
 );
 
