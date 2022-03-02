@@ -86,11 +86,17 @@ $if not exist %gams.scrDir%/set_yearssel.csv $log "No set elements for yearsSel 
 alias (years,years_a,years_aa);
 alias (yearsToCalc,yearsToCalc_a);
 set yearsToFix(years);
-set yearsSel(years)
+set yearsSel(years);
+
+parameter hasConsecutiveYear(yearsToCalc);
+hasConsecutiveYear(yearsToCalc)
+    = sum(yearsToCalc_a$(yearsToCalc_a.val > yearsToCalc.val), 1);
 
 parameter yearsLen(yearsToCalc);
 yearsLen(yearsToCalc)
     = smin(yearsToCalc_a$(yearsToCalc_a.val > yearsToCalc.val), yearsToCalc_a.val - yearsToCalc.val);
+yearsLen(yearsToCalc)$(hasConsecutiveYear(yearsToCalc) = 0)
+    = 1.0;
 
 
 * ==== activities ====
