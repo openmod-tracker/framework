@@ -150,9 +150,9 @@ set pc_storage_decayParam
     /;
 table storage_decayParam(storage_techs,vintage,decay_states,pc_storage_decayParam)
 $ondelim
-$if exist %gams.scrDir%/storage_decayParam.csv $include %gams.scrDir%/storage_decayParam.csv
+$if exist %gams.scrDir%/storage_decayparam.csv $include %gams.scrDir%/storage_decayparam.csv
 $offdelim
-$if not exist %gams.scrDir%/storage_decayParam.csv $log "No reservoir decay states included"
+$if not exist %gams.scrDir%/storage_decayparam.csv $log "No reservoir decay states included"
 ;
 * Set default new state parameters if no usable states are present
 storage_decayParam(storage_techs,vintage,"new","remainingCapacity") = 1.0;
