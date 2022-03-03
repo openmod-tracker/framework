@@ -428,6 +428,8 @@ equations
     ) "Currently available units must have been built at some point in time and have some state of degradation."
   Eq_storage_unitsUpperLimitPerState(nodesModel,years,yearsCom,storage_techs,vintage
     ) "There cannot be more units from a certain year than the amount built in that year."
+  Eq_storage_unitsInaccessibleStates(nodesModel,years,yearsCom,storage_techs,vintage,decay_states
+    ) "Some combinations of decay state and year of commission are inaccessible."
   Eq_storage_unitsStatesNoRecovery(nodesModel,years,yearsCom,storage_techs,vintage,decay_states
     ) "There is no recovery."
   Eq_storage_cRateLimit(timeModel,nodesModel,years,storage_techs,vintage,commodity
@@ -574,7 +576,7 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     =l=
     storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"upper")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
-    * sum((decay_states,yearsCom), (storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
+    * sum((decay_states,yearsCom)$storage_usedDecay(storage_techs,vintage,decay_states), (storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
                                     - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))
                                     * storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states));
 
@@ -592,6 +594,11 @@ Eq_storage_unitsUpperLimitPerState(nodesModelSel,yearsSel,yearsCom,storage_techs
             + sum(years$(years.val <= yearsSel.val), storage_unitsStateTrackerDecom(nodesModelSel,years,yearsCom,storage_techs,vintage,decay_states)))
     =e=
     storage_unitsBuild(nodesModelSel,yearsCom,storage_techs,vintage)$(yearsCom.val <= yearsSel.val);
+    
+Eq_storage_unitsInaccessibleStates(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states)
+    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) and ((yearsCom.val > yearsSel.val) or not storage_usedDecay(storage_techs,vintage,decay_states)))
+    ..
+    storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states) =e= 0;
 
 alias(decay_states, dc_states);
 Eq_storage_unitsStatesNoRecovery(nodesModelSel,yearsSel(yearsToCalc),yearsCom,storage_techs,vintage,decay_states)
@@ -827,6 +834,7 @@ Model M_core_storage
   Eq_storage_losses
   Eq_storage_unitsBalanceStates
   Eq_storage_unitsUpperLimitPerState
+  Eq_storage_unitsInaccessibleStates
   Eq_storage_unitsStatesNoRecovery
   Eq_storage_cRateLimit
   Eq_storage_eRateLimit

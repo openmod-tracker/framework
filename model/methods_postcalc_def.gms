@@ -268,7 +268,7 @@ storage_caps(%selscen%nodesModelToCalc,years,storage_techs(techs),commodity,"tot
 storage_caps(nodesModelToCalc,years,storage_techs(techs),commodity,"total_degraded")
     $(sum(vintage$storage_unitsTotal.l(nodesModelToCalc,years,storage_techs,vintage), 1)
         and balance_usedStorage(nodesModelToCalc,years,commodity)
-		and (smin(vintage, storage_techParam(storage_techs,vintage,"capacityDecayYear")) > 0 or sum(vintage, storage_techParam(storage_techs,vintage,"useChargeDecay"))))
+        and (smax(vintage, storage_techParam(storage_techs,vintage,"capacityDecayYear")) > 0 or sum(vintage, storage_techParam(storage_techs,vintage,"useChargeDecay"))))
     = sum((decay_states,yearsCom,vintage), (storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
                                     - (years.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))
                                     * storage_unitsStateTracker.l(nodesModelToCalc,years,yearsCom,storage_techs,vintage,decay_states)
