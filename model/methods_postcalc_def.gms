@@ -501,27 +501,16 @@ indicator_accounting(%selscen%accNodesModel,accYears,indicator)
     $sum((accNodesModel_a,accYears_a,indicator_a)
             $compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1)
     =
-* Direct indicators
-*    accounting_indicator.l(accNodesModel,accYears,indicator)
-*        $variableIndicators(accNodesModel,accYears,indicator)
-    
-*    + sum((nodesModelToCalc,yearsToCalc,techs)
-*        $(sameas(accNodesModel, nodesModelToCalc)
-*                and sameas(accYears, yearsToCalc)),
-*            indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,techs))
-
 * Indirect indicators
     + sum((accNodesModel_a,accYears_a,indicator_a)
-            $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)),
+            $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+                and variableIndicators(accNodesModel_a,accYears_a,indicator_a)),
         compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-        * accounting_indicator.l(accNodesModel_a,accYears_a,indicator_a)
-            $variableIndicators(accNodesModel_a,accYears_a,indicator_a))
+        * accounting_indicator.l(accNodesModel_a,accYears_a,indicator_a))
 
     + sum((accNodesModel_a,accYears_a,indicator_a)
             $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)),
         compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-        * (yearFactor(accNodesModel_a,accYears_a,indicator_a)$(sameas(accYears,"horizon"))
-            + 1$(not sameas(accYears,"horizon")))
         * (sum((nodesModelToCalc,yearsToCalc,techs)
                 $(sameas(accNodesModel_a, nodesModelToCalc)
                     and sameas(accYears_a, yearsToCalc)),
