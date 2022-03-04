@@ -338,22 +338,42 @@ set compoundIndicators_act(accNodesModel,accYears,indicator);
 option compoundIndicators_act < compoundIndicators;
 
 parameter compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa);
+parameter compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a);
 compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
     $compoundIndicators_act(accNodesModel,accYears,indicator) = 1;
 
 compIndicators_pre = 0;
 compIndicators_post = 1;
 
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
+option sparseval = 1;
+while(compIndicators_pre < compIndicators_post,
+    compIndicators_pre = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        $compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1);
+
+    compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
+        $(compoundIndicators_act(accNodesModel,accYears,indicator)
+            and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+            and not accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable")
+            and map_accRegions(accNodesModel_aa,accNodesModel_a)
+            and map_accYears(accYears_aa,accYears_a))
+        = compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+            * accounting_perIndicator(indicator_a,indicator_aa,accNodesModel_aa,accYears_aa,"perIndicator");
+
+    option compoundIndicatorsExt_r < compoundIndicatorsExt;
+
+    compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+        $(compoundIndicators_act(accNodesModel,accYears,indicator)
+            and sum((accNodesModel_a,accYears_a,indicator_a)
+                    $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1))
+        = sum((accNodesModel_a,accYears_a,indicator_a)
+                $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)),
+            compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a));
+
+    option compoundIndicators_act < compoundIndicators;
+    compIndicators_post = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        $compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1);
+);
+option sparseval = 0;
 
 * map to sub-years
 compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -400,18 +420,41 @@ set compoundIndicatorsFull_act(accNodesModel,accYears,indicator);
 option compoundIndicatorsFull_act < compoundIndicatorsFull;
 
 parameter compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa);
+parameter compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a);
 compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator,accNodesModel,accYears,indicator) = 1;
 
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
+compIndicators_pre = 0;
+compIndicators_post = 1;
+
+option sparseval = 1;
+while(compIndicators_pre < compIndicators_post,
+    compIndicators_pre = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        $compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1);
+
+    compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
+        $(compoundIndicatorsFull_act(accNodesModel,accYears,indicator)
+            and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+            and not accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable")
+            and map_accRegions(accNodesModel_aa,accNodesModel_a)
+            and map_accYears(accYears_aa,accYears_a))
+        = compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+            * accounting_perIndicator(indicator_a,indicator_aa,accNodesModel_aa,accYears_aa,"perIndicator");
+
+    option compoundIndicatorsFullExt_r < compoundIndicatorsFullExt;
+
+    compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+        $(compoundIndicatorsFull_act(accNodesModel,accYears,indicator)
+            and sum((accNodesModel_a,accYears_a,indicator_a)
+                    $compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1))
+        = sum((accNodesModel_a,accYears_a,indicator_a)
+                $(compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)),
+            compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a));
+
+    option compoundIndicatorsFull_act < compoundIndicatorsFull;
+    compIndicators_post = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        $compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1);
+);
+option sparseval = 0;
 
 * map to sub-years
 compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
