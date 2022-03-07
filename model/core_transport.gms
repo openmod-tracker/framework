@@ -42,11 +42,11 @@ $offListing
 $onEmpty
 set pc_transport_linesParam
     /
-    linesBuild          "Exogenous given lines to be built in a given year",
+    linesBuild          "Exogenously given lines to be built in a given year",
     linesLowerLimit     "Lower limit on total lines for all vintage classes",
     linesUpperLimit     "Upper limit on total number of lines of all vintage classes",
     linesDelta          "Maximum allowed delta of lines per year",
-    noExpansion        "Prevent expansion beyond exogenous capacity expansion.",
+    noExpansion         "Prevent expansion beyond exogenous capacity expansion",
     circuits            "Number of electrical circuits used for DC-opf reactance calculation"
     /;
 table transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam)
@@ -58,10 +58,10 @@ $if not exist %gams.scrDir%/transport_linesparam.csv $log "No bounds for transpo
 
 set pc_transport_techParam
     /
-    lifeTime            "Technical lifetime of the unit for calculating decommissioning.",
+    lifeTime            "Technical life time of the unit for calculating decommissioning.",
     freeDecom           "Allow decommissioning of the unit before the end of the technical life time.",
     mipLines            "Model the lines of the technology as integer values.",
-    flowUnidirectional  "Allow lines to be used in only one direction (start to end)",
+    flowUnidirectional  "Allow lines to be used in only one direction (start to end).",
     flowLowerLimit      "Lower limit for the flow factor per line.",
     flowUpperLimit      "Upper limit for the flow factor per line."
     /;
@@ -82,7 +82,7 @@ table transport_coefficient(transport_techs,vintage,commodity,pc_transport_coeff
 $ondelim
 $if exist %gams.scrDir%/transport_coefficient.csv $include %gams.scrDir%/transport_coefficient.csv
 $if not exist %gams.scrDir%/transport_coefficient.csv $if exist %gams.scrDir%/transport_sizeparam.csv $include %gams.scrDir%/transport_sizeparam.csv
-$if not exist %gams.scrDir%/transport_coefficient.csv $if exist %gams.scrDir%/transport_sizeparam.csv $log "Project is still using the old file name transport_sizeParam.dat, please change it to transport_coefficient.dat in the future"
+$if not exist %gams.scrDir%/transport_coefficient.csv $if exist %gams.scrDir%/transport_sizeparam.csv $log "Project is still using the old file name transport_sizeParam.dat, please change it to transport_coefficient.dat in the future."
 $offdelim
 $if not exist %gams.scrDir%/transport_coefficient.csv $log "No coefficients for maximum commodity flow included"
 ;
@@ -111,19 +111,19 @@ $if not exist %gams.scrDir%/transport_coefperdistance.csv $log "No coefficients 
 
 set pc_transport_reactPerDistance
     /
-    reactPerDistance    "Electrical reactance for per distance."
+    reactPerDistance    "Electrical reactance per distance."
     /;
 table transport_reactPerDistance(transport_techs,vintage,distanceType,pc_transport_reactPerDistance)
 $ondelim
 $if exist %gams.scrDir%/transport_reactperdistance.csv $include %gams.scrDir%/transport_reactperdistance.csv
 $offdelim
-$if not exist %gams.scrDir%/transport_reactperdistance.csv $log "No coefficients for losses and gains per flow times distance included"
+$if not exist %gams.scrDir%/transport_reactperdistance.csv $log "No electrical reactance per distance included"
 ;
 
 set pc_transport_lossParam 
     /
-    specLoss            "Deprecated with 0.2.0: Length specific loss per technology and distance type."
-    specReactance       "Deprecated with 0.2.0: Length specific reactance per technology and distance type."
+    specLoss            "Deprecated with 0.2.0: Length-specific loss per technology and distance type."
+    specReactance       "Deprecated with 0.2.0: Length-specific reactance per technology and distance type."
     /;
 table transport_lossParam(transport_techs,vintage,distanceType,pc_transport_lossParam)
 $onDelim
@@ -427,12 +427,12 @@ equations
   Eq_transport_linesLowerLimit(linksModel,years,transport_techs
     ) "Lower bound for the total number of lines."
   Eq_transport_linesTotalMIP(linksModel,years,transport_techs,vintage
-    ) "Fixes the total number of lines to the corresponding integer variable"
+    ) "Fixes the total number of lines to the corresponding integer variable."
 
   Eq_transport_flowAlongUpperLimit(timeModel,linksModel,years,transport_techs,vintage
     ) "Upper bound for the flow along the lines."
   Eq_transport_flowAgainstUpperLimit(timeModel,linksModel,years,transport_techs,vintage
-    ) "Upper bound for the  total flow."
+    ) "Upper bound for the total flow."
   Eq_transport_dcopf_angleFlows(timeModel,linksModel,years,gridSegments
     )
   Eq_transport_dcopf_cycleFlows(timeModel,years,cycles,gridSegments

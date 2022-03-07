@@ -80,7 +80,7 @@ put "Dict %gams.optdir%dict.txt" /;
 putclose;
 
 $else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert"
+$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert."
 
 $endif.solver
 

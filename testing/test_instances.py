@@ -42,9 +42,9 @@ class ModelRun:
                 self.config_file = 'config.yaml'
             if file == 'valid.gdx':
                 self.trusted_result_file = 'valid.gdx'
-            for dat_file in os.listdir(self.data_path + '/data'):
-                if dat_file.endswith('.dat'):
-                    dat_ctr += 1
+        for dat_file in os.listdir(self.data_path + '/data'):
+            if dat_file.endswith('.dat'):
+                dat_ctr += 1
         if dat_ctr < 5:
             raise RuntimeError("Suspiciously few .dat files!")
     def read_cfg(self):

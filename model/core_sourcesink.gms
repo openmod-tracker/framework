@@ -3,7 +3,7 @@
 
 variables
   sourcesink_flow(timeModel,nodesModel,years,sourcesink_techs,commodity
-    ) "Flows from sources across the system border"
+    ) "Flows from sources across the system boundary"
 ;
 
 
