@@ -5,6 +5,7 @@ $onVerbatim
 $iftheni.doInheritance not "%system.FE%"==".dmp"
 
 $if not set roundts  $setglobal roundts   0
+$if not set cache    $setglobal cache     0
 $offVerbatim
 
 $onEmbeddedCode  Python:
@@ -94,10 +95,10 @@ $onEmbeddedCode  Python:
         load_cached_csv = None
         file_can_be_cached = False
         cache_up_to_date = False
-        if len(path_list) > 1:
+        md5_list = []
+        if len(path_list) > 1 and %cache% == 1:
             max_path_length = 0
             cache_path = base_path
-            md5_list = []
             # Determine maximum specificity of file and obtain MD5s
             start_md5 = time.time()
             for p in path_list:
@@ -107,7 +108,7 @@ $onEmbeddedCode  Python:
                 md5_list.append(hashlib.md5(Path(p).read_bytes()).hexdigest())
             stop_md5 = time.time()
             # Are files identical?
-            if len(list(set(md5_list))) == 1:  # needs to be 1
+            if len(list(set(md5_list))) == 1:
                 path_list = [path_list[0]]
                 gams.printLog('No data merging needed. All files named {} are identical'.format(file))
             else:
@@ -128,16 +129,8 @@ $onEmbeddedCode  Python:
                             load_cached_csv = cache_dat_file
                         else:
                             gams.printLog('Outdated cache found for {}. Skipping...'.format(file))
-                if not cache_up_to_date:
-                    with open(md5_file, 'w') as outData:
-                        for element in md5_list:
-                            outData.write(str(element) + "\n")
 
         if not cache_up_to_date:
-            # if len(path_list) > 1:
-            # gams.printLog('Merging multiple files: {} '.format(file))
-            # else:
-            # gams.printLog('Reading single file: {} '.format(file))
             if not (file.startswith("set_")):
                 df_list = [read_dat(path) for path in path_list]
                 df_list = [df for df in df_list if df is not None]
@@ -172,8 +165,11 @@ $onEmbeddedCode  Python:
                         df = get_limited_df(df, file)
                     src_file = scr_dir + "/" + file.replace(".dat", ".csv")
                     df.to_csv(src_file)
-                    if file_can_be_cached:
+                    if file_can_be_cached: # write new cache
                         stop_time = time.time()
+                        with open(md5_file, 'w') as outData:
+                            for element in md5_list:
+                                outData.write(str(element) + "\n")
                         df.to_csv(cache_dat_file)
                         with open(cache_dat_file + "_time", 'w') as outData:
                             outData.write('{:1.3f}'.format(stop_time - start_time) + '\n')
