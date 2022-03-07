@@ -21,3 +21,4 @@ check-performace:
   stage: performance
   script:
     - echo "Hello world!"
+    - find . -type f -name "metrics.txt"
