@@ -157,6 +157,8 @@ $if exist %gams.scrDir%/accounting_indicatorbounds_links.csv $include %gams.scrD
 $offDelim
 $if not exist %gams.scrDir%/accounting_indicatorbounds_links.csv $log "No bounds for indicator per links included"
 ;
+$offEmpty
+$onListing
 
 * Aggregate accounting parameters
 $batinclude %aggregateAccountingMean% accounting_converterUnits indicator nodes converter_techs,vintage 1
@@ -266,9 +268,6 @@ accounting_perIndicator(indicator,indicator_a,accNodesModel,"horizon",pc_account
     $(accounting_perIndicator(indicator,indicator_a,accNodesModel,"horizon",pc_accounting_perIndicator)
         and not accounting_indicatorBounds(accNodesModel,"horizon",indicator_a,"isVariable")) = 0;
 
-$offEmpty
-$onListing
-
 
 * Make sure all required indicators end up in the model
 set activeIndicators(accNodesModel,accYears,indicator);
@@ -296,41 +295,85 @@ variableIndicators(accNodesModel,accYears,indicator)
       and accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))
    = yes;
 
+* Calculate length of years and discount rates per indicator
+parameter yearFactor(accNodesModel,accYears,indicator,accYears);
+yearFactor(accNodesModel,accYears,indicator,accYears_a)
+    $(map_accYears(accYears_a,accYears)
+        and sum(yearsToCalc$(sameas(yearsToCalc,accYears_a)), 1))
+    = 1;
+
+yearFactor(accNodesModel,accYears,indicator,accYears_a)
+    $(map_accYears(accYears_a,accYears)
+        and sum(yearsToCalc$(sameas(yearsToCalc,accYears_a)), 1)
+        and accounting_indicatorBounds(accNodesModel,accYears,indicator,"integral"))
+    = sum(yearsToCalc$sameas(accYears_a,yearsToCalc), yearsLen(yearsToCalc));
+
+yearFactor(accNodesModel,accYears,indicator,accYears_a)
+    $(map_accYears(accYears_a,accYears)
+        and sum(yearsToCalc$(sameas(yearsToCalc,accYears_a)), 1)
+        and accounting_indicatorBounds(accNodesModel,accYears,indicator,"integral")
+        and accounting_indicatorBounds(accNodesModel,accYears,indicator,"endyear")
+        and yearFactor(accNodesModel,accYears,indicator,accYears_a) = inf)
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"endyear");
+
+yearFactor(accNodesModel,accYears,indicator,accYears_a)
+    $(map_accYears(accYears_a,accYears)
+        and sum(yearsToCalc$(sameas(yearsToCalc,accYears_a)), 1)
+        and accounting_indicatorBounds(accNodesModel,accYears,indicator,"integral")
+        and accounting_indicatorBounds(accNodesModel,accYears,indicator,"discount"))
+    = yearFactor(accNodesModel,accYears,indicator,accYears_a)
+        * (1 - accounting_indicatorBounds(accNodesModel,accYears,indicator,"discount"))
+                ** (accYears_a.val - smin(yearsToCalc, yearsToCalc.val));
+
+
+* ==== calculate compound indicators for the optimization ====
 scalar compIndicators_pre;
 scalar compIndicators_post;
 
-* ==== compound indicators for the optimization ====
 parameter compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a);
-set compoundIndicators_map(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa);
-
 compoundIndicators(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
-    $(activeIndicators(accNodesModel,accYears,indicator)
-        and not sum((accNodesModel_a,accYears_a)$accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"isVariable"), 1)) = 1;
-
-compoundIndicators(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
-    $(activeIndicators(accNodesModel,accYears,indicator)
-     and accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable")) = 1;
+    $activeIndicators(accNodesModel,accYears,indicator) = 1;
 
 set compoundIndicators_act(accNodesModel,accYears,indicator);
 option compoundIndicators_act < compoundIndicators;
 
 parameter compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa);
+parameter compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a);
 compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
     $compoundIndicators_act(accNodesModel,accYears,indicator) = 1;
 
 compIndicators_pre = 0;
 compIndicators_post = 1;
 
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
-$include %modeldir%/core_accounting_hack01.gms
+option sparseval = 1;
+while(compIndicators_pre < compIndicators_post,
+    compIndicators_pre = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        $compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1);
+
+    compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
+        $(compoundIndicators_act(accNodesModel,accYears,indicator)
+            and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+            and not accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable")
+            and map_accRegions(accNodesModel_aa,accNodesModel_a)
+            and map_accYears(accYears_aa,accYears_a))
+        = compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+            * accounting_perIndicator(indicator_a,indicator_aa,accNodesModel_aa,accYears_aa,"perIndicator");
+
+    option compoundIndicatorsExt_r < compoundIndicatorsExt;
+
+    compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+        $(compoundIndicators_act(accNodesModel,accYears,indicator)
+            and sum((accNodesModel_a,accYears_a,indicator_a)
+                    $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1))
+        = sum((accNodesModel_a,accYears_a,indicator_a)
+                $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)),
+            compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a));
+
+    option compoundIndicators_act < compoundIndicators;
+    compIndicators_post = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        $compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1);
+);
+option sparseval = 0;
 
 * map to sub-years
 compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -339,9 +382,11 @@ compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,i
                 and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_aa,indicator_a)
                 and not accounting_indicatorBounds(accNodesModel_a,accYears_aa,indicator_a,"isVariable")), 1))
     =
-    sum((accYears_aa)$(map_accYears(accYears_a,accYears_aa)
-            and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_aa,indicator_a)), 
-        compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_aa,indicator_a));
+sum((accYears_aa)$(map_accYears(accYears_a,accYears_aa)
+                and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_aa,indicator_a)
+                and not accounting_indicatorBounds(accNodesModel_a,accYears_aa,indicator_a,"isVariable")),
+        compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_aa,indicator_a)
+        * yearFactor(accNodesModel,accYears,indicator,accYears_a));
 
 * map to sub-regions
 compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -351,7 +396,8 @@ compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,i
                 and not accounting_indicatorBounds(accNodesModel_aa,accYears_a,indicator_a,"isVariable")), 1))
     =
     sum((accNodesModel_aa)$(map_accRegions(accNodesModel_a,accNodesModel_aa)
-            and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_a,indicator_a)), 
+                and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_a,indicator_a)
+                and not accounting_indicatorBounds(accNodesModel_aa,accYears_a,indicator_a,"isVariable")),
         compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_a,indicator_a));
 
 compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,"horizon",indicator_a)
@@ -368,29 +414,47 @@ compoundIndicators(accNodesModel,accYears,indicator,accNodesModel,accYears,indic
 
 * ==== compound indicators for the post calculation ==== 
 parameter compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a);
-set compoundIndicatorsFull_map(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa);
-
-compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
-    $(not sum((accNodesModel_a,accYears_a)$accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"isVariable"), 1)) = 1;
-compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
-    $accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable") = 1;
+compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator) = 1;
 
 set compoundIndicatorsFull_act(accNodesModel,accYears,indicator);
 option compoundIndicatorsFull_act < compoundIndicatorsFull;
 
 parameter compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa);
+parameter compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a);
 compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator,accNodesModel,accYears,indicator) = 1;
 
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
-$include %modeldir%/core_accounting_hack02.gms
+compIndicators_pre = 0;
+compIndicators_post = 1;
+
+option sparseval = 1;
+while(compIndicators_pre < compIndicators_post,
+    compIndicators_pre = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        $compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1);
+
+    compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
+        $(compoundIndicatorsFull_act(accNodesModel,accYears,indicator)
+            and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+            and not accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable")
+            and map_accRegions(accNodesModel_aa,accNodesModel_a)
+            and map_accYears(accYears_aa,accYears_a))
+        = compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+            * accounting_perIndicator(indicator_a,indicator_aa,accNodesModel_aa,accYears_aa,"perIndicator");
+
+    option compoundIndicatorsFullExt_r < compoundIndicatorsFullExt;
+
+    compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+        $(compoundIndicatorsFull_act(accNodesModel,accYears,indicator)
+            and sum((accNodesModel_a,accYears_a,indicator_a)
+                    $compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1))
+        = sum((accNodesModel_a,accYears_a,indicator_a)
+                $(compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)),
+            compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a));
+
+    option compoundIndicatorsFull_act < compoundIndicatorsFull;
+    compIndicators_post = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        $compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1);
+);
+option sparseval = 0;
 
 * map to sub-years
 compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -400,8 +464,10 @@ compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears
                 and not accounting_indicatorBounds(accNodesModel_a,accYears_aa,indicator_a,"isVariable")), 1))
     =
     sum((accYears_aa)$(map_accYears(accYears_a,accYears_aa)
-            and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_aa,indicator_a)), 
-        compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_aa,indicator_a));
+                and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_aa,indicator_a)
+                and not accounting_indicatorBounds(accNodesModel_a,accYears_aa,indicator_a,"isVariable")),
+        compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_aa,indicator_a)
+        * yearFactor(accNodesModel,accYears,indicator,accYears_a));
 
 * map to sub-regions
 compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -411,7 +477,8 @@ compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears
                 and not accounting_indicatorBounds(accNodesModel_aa,accYears_a,indicator_a,"isVariable")), 1))
     =
     sum((accNodesModel_aa)$(map_accRegions(accNodesModel_a,accNodesModel_aa)
-            and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_a,indicator_a)), 
+                and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_a,indicator_a)
+                and not accounting_indicatorBounds(accNodesModel_aa,accYears_a,indicator_a,"isVariable")),
         compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_a,indicator_a));
 
 compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,"horizon",indicator_a)
@@ -420,49 +487,6 @@ compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,"horizon
 compoundIndicatorsFull(accNodesModel,accYears,indicator,"global",accYears_a,indicator_a)
     $(compoundIndicatorsFull(accNodesModel,accYears,indicator,"global",accYears_a,indicator_a)
         and not accounting_indicatorBounds("global",accYears_a,indicator_a,"isVariable")) = 0;
-* compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
-*     $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
-*         and not (activeIndicators(accNodesModel,accYears,indicator)
-*                     or accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))) = 0;
-
-
-* Calculate length of years and discount rates per indicator
-parameter yearFactor(accNodesModel,accYears,indicator);
-yearFactor(accNodesModel,accYears,indicator)
-    = 1;
-
-yearFactor(accNodesModel,accYears,indicator)
-    $(sum((accNodesModel_a,accYears_a)$(accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"integral")
-                        and map_accYears(accYears,accYears_a)
-                        and map_accRegions(accNodesModel,accNodesModel_a)), 1)
-        and sum(nodesModelToCalc$sameas(nodesModelToCalc, accNodesModel), 1)
-        and sum(yearsToCalc$sameas(yearsToCalc, accYears), 1))
-    = sum(yearsToCalc$sameas(accYears,yearsToCalc), yearsLen(yearsToCalc));
-
-yearFactor(accNodesModel,accYears,indicator)
-    $(sum((accNodesModel_a,accYears_a)$(accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"endyear")
-                        and map_accYears(accYears,accYears_a)
-                        and map_accRegions(accNodesModel,accNodesModel_a)), 1)
-        and sum(nodesModelToCalc$sameas(nodesModelToCalc, accNodesModel), 1)
-        and sum(yearsToCalc$sameas(yearsToCalc, accYears), 1)
-        and yearFactor(accNodesModel,accYears,indicator) = INF)
-    = sum((accNodesModel_a,accYears_a)$(accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"endyear")
-                        and map_accYears(accYears,accYears_a)
-                        and map_accRegions(accNodesModel,accNodesModel_a)),
-                        accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"endyear"));
-
-yearFactor(accNodesModel,accYears,indicator)
-    $(sum((accNodesModel_a,accYears_a)$(accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"discount")
-                        and map_accYears(accYears,accYears_a)
-                        and map_accRegions(accNodesModel,accNodesModel_a)), 1)
-        and sum(nodesModelToCalc$sameas(nodesModelToCalc, accNodesModel), 1)
-        and sum(yearsToCalc$sameas(yearsToCalc, accYears), 1))
-    = sum((accNodesModel_a,accYears_a)$(accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"discount")
-                        and map_accYears(accYears,accYears_a)
-                        and map_accRegions(accNodesModel,accNodesModel_a)),
-        yearFactor(accNodesModel,accYears,indicator)
-            * (1 / (1 + accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator,"discount")))
-                ** (accYears.val - smin(yearsToCalc, yearsToCalc.val)));
 
 * Check if the objective value and optimization sense is set correctly
 scalar opti_values, opti_sense;
