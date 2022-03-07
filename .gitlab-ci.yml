@@ -1,9 +1,9 @@
 stages:
-  - custom
-  - test
+  - instances
+  - performance
 
-test-miso:
-  stage: test
+run-instances:
+  stage: instances
   script:
     - pytest testing/test_*.py --junitxml=report.xml
   artifacts:
@@ -17,7 +17,7 @@ test-miso:
       - testing/**/diffile.gdx
       - metrics.txt
 
-test-custom:
-  stage: custom
+check-performace:
+  stage: performance
   script:
     - echo "Hello world!"
