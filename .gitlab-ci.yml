@@ -17,7 +17,7 @@ test-miso:
       - testing/**/diffile.gdx
       - metrics.txt
 
-test-miso:
+test-custom:
   stage: custom
   script:
     - echo "Hello world!"
