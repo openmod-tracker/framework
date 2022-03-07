@@ -1,3 +1,7 @@
+stages:
+  - custom
+  - test
+
 test-miso:
   stage: test
   script:
@@ -12,3 +16,8 @@ test-miso:
       - testing/**/*.log
       - testing/**/diffile.gdx
       - metrics.txt
+
+test-miso:
+  stage: custom
+  script:
+    - echo "Hello world!"
