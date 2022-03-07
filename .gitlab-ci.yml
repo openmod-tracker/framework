@@ -6,7 +6,9 @@ test-miso:
     when: always
     reports:
       junit: report.xml
+      metrics: metrics.txt
     paths:
       - testing/**/*.lst
       - testing/**/*.log
       - testing/**/diffile.gdx
+      - testing/metrics.txt
