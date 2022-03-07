@@ -11,4 +11,4 @@ test-miso:
       - testing/**/*.lst
       - testing/**/*.log
       - testing/**/diffile.gdx
-      - testing/metrics.txt
+      - metrics.txt
