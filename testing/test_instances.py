@@ -7,8 +7,8 @@ import time
 from subprocess import run, PIPE
 
 def pytest_generate_tests(metafunc):
-    if os.path.isfile('./testing/metrics.txt'):
-        os.remove('./testing/metrics.txt')
+    if os.path.isfile('./metrics.txt'):
+        os.remove('./metrics.txt')
     if 'testcase_path' in metafunc.fixturenames:
         test_path = './testing/instances/'
         tc_list = [os.path.join(root, cur_dir)
@@ -87,7 +87,7 @@ class ModelRun:
         start_time = time.time()
         run_gams = run(miso_call)
         run_time = time.time() - start_time
-        f = open('./testing/metrics.txt', 'a')
+        f = open('./metrics.txt', 'a')
         f.write('{}: {:1.3f}s\n'.format(self.data_path, run_time))
         f.close()
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
