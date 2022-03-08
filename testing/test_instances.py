@@ -7,8 +7,9 @@ import time
 from subprocess import run, PIPE
 
 def pytest_generate_tests(metafunc):
-    if os.path.isfile('./metrics.txt'):
-        os.remove('./metrics.txt')
+    f = open('./metrics.txt', 'w')
+    f.write('# TYPE runtime gauge\n')
+    f.close()
     if 'testcase_path' in metafunc.fixturenames:
         test_path = './testing/instances/'
         tc_list = [os.path.join(root, cur_dir)
@@ -33,6 +34,7 @@ class ModelRun:
         self.run_error = ''
         self.symbol_error = ''
         self.data_error = ''
+        self.metrics = {}
     def exec(self):
         self.check_files()
         self.read_cfg()
@@ -78,8 +80,11 @@ class ModelRun:
                             self.run_error = config['error_messages']['data']
                 if 'check_symbols' in global_keys:
                     self.check_symbols += config['check_symbols']
+                    self.check_symbols = list(set(self.check_symbols)
                 if 'skip_symbols' in global_keys:
                     self.check_symbols = list(set(self.check_symbols) - set(config['skip_symbols']))
+                if 'metrics' in global_keys:
+                    self.metrics = config['metrics']
     def run_model(self):
         miso_call = ['gams', 'run_miso.gms', 'lo=4']
         for key, val in self.miso_parameters.items():
@@ -87,10 +92,6 @@ class ModelRun:
         start_time = time.time()
         run_gams = run(miso_call)
         run_time = time.time() - start_time
-        if not os.path.is_file('./metrics.txt'):
-            f = open('./metrics.txt', 'w')
-            f.write('# TYPE runtime gauge\n')
-            f.close()
         f = open('./metrics.txt', 'a')
         f.write('runtime{tc="{}"} {:1.3f}\n'.format(self.data_path, run_time))
         f.close()
