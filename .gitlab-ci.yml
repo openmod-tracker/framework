@@ -6,6 +6,10 @@ run-instances:
   stage: instances
   script:
     - pytest testing/test_*.py --junitxml=report.xml
+  environment:
+    name: staging
+    action: prepare
+    url: https://staging.example.com
   artifacts:
     when: always
     reports:
