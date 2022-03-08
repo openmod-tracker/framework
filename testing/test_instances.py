@@ -84,7 +84,9 @@ class ModelRun:
                 if 'skip_symbols' in global_keys:
                     self.check_symbols = list(set(self.check_symbols) - set(config['skip_symbols']))
                 if 'metrics' in global_keys:
-                    self.metrics = config['metrics']
+                    if config['metrics'] is not None:
+                        for key, val in config['metrics'].items():
+                            self.metrics[key] = val
     def run_model(self):
         miso_call = ['gams', 'run_miso.gms', 'lo=4']
         for key, val in self.miso_parameters.items():
