@@ -80,7 +80,7 @@ class ModelRun:
                             self.run_error = config['error_messages']['data']
                 if 'check_symbols' in global_keys:
                     self.check_symbols += config['check_symbols']
-                    self.check_symbols = list(set(self.check_symbols)
+                    self.check_symbols = list(set(self.check_symbols))
                 if 'skip_symbols' in global_keys:
                     self.check_symbols = list(set(self.check_symbols) - set(config['skip_symbols']))
                 if 'metrics' in global_keys:
