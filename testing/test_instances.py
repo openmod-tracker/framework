@@ -92,7 +92,7 @@ class ModelRun:
             f.write('# TYPE runtime gauge\n')
             f.close()
         f = open('./metrics.txt', 'a')
-        f.write('runtime{{}} {:1.3f}\n'.format(self.data_path, run_time))
+        f.write('runtime{tc="{}"} {:1.3f}\n'.format(self.data_path, run_time))
         f.close()
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
         for file in ['run_miso.lst', 'run_miso.log']:
