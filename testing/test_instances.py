@@ -17,6 +17,7 @@ def pytest_generate_tests(metafunc):
              for cur_dir in dirs
              if not (cur_dir.startswith('_') or cur_dir == 'data') and os.path.isdir(os.path.join(root, cur_dir, 'data'))]
         criterion = metafunc.config.getoption("--specific")
+        mode = metafunc.config.getoption("--mode")
         tc_list_selected = []
         for tc in tc_list:
             if tc.find(criterion) > -1:
