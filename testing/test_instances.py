@@ -51,9 +51,11 @@ class ModelRun:
             all_metrics = file.readlines()
             file.close()
             assert len(all_metrics) > 0
-            for cur_metric in all_metrics:
-                for metric, metric_requirement in self.metrics.items():
+            for metric, metric_requirement in self.metrics.items():
+                metric_found = False
+                for cur_metric in all_metrics:
                     if cur_metric.find(metric) == 0 and cur_metric.find('{{tc="{}"}}'.format(self.data_path)) == len(metric):
+                        metric_found = True
                         space_pos = cur_metric.find(' ')
                         recorded_metric_val = cur_metric[space_pos+1:-1]
                         comp_op = 'eq'
@@ -86,6 +88,8 @@ class ModelRun:
                             assert recorded_metric_val >= metric_requirement
                         if comp_op in ['>', 'gt', 'g']:
                             assert recorded_metric_val > metric_requirement
+                if not metric_found:
+                    raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.data_path))
     def check_files(self):
         dat_ctr = 0
         for file in os.listdir(self.data_path):
