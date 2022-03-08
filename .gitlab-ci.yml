@@ -6,10 +6,6 @@ solve-instances:
   stage: solve
   script:
     - pytest testing/test_*.py --junitxml=report.xml --mode=solve
-  environment:
-    name: staging
-    action: prepare
-    url: https://staging.example.com
   artifacts:
     when: always
     reports:
@@ -25,3 +21,10 @@ check-metrics:
   stage: metrics
   script:
     - pytest testing/test_*.py --junitxml=report.xml --mode=metrics
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+      metrics: metrics.txt
+    paths:
+      - metrics.txt
