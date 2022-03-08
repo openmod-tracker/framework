@@ -1,11 +1,11 @@
 stages:
-  - instances
-  - performance
+  - solve
+  - metrics
 
-run-instances:
-  stage: instances
+solve-instances:
+  stage: solve
   script:
-    - pytest testing/test_*.py --junitxml=report.xml
+    - pytest testing/test_*.py --junitxml=report.xml --mode=solve
   environment:
     name: staging
     action: prepare
@@ -21,8 +21,7 @@ run-instances:
       - testing/**/diffile.gdx
       - metrics.txt
 
-check-performace:
-  stage: performance
+check-metrics:
+  stage: metrics
   script:
-    - echo "Hello world!"
-    - find . -type f -name "metrics.txt"
+    - pytest testing/test_*.py --junitxml=report.xml --mode=metrics

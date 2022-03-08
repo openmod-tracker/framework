@@ -7,9 +7,6 @@ import time
 from subprocess import run, PIPE
 
 def pytest_generate_tests(metafunc):
-    f = open('./metrics.txt', 'w')
-    f.write('# TYPE runtime gauge\n')
-    f.close()
     if 'testcase_path' in metafunc.fixturenames:
         test_path = './testing/instances/'
         tc_list = [os.path.join(root, cur_dir)
@@ -18,15 +15,22 @@ def pytest_generate_tests(metafunc):
              if not (cur_dir.startswith('_') or cur_dir == 'data') and os.path.isdir(os.path.join(root, cur_dir, 'data'))]
         criterion = metafunc.config.getoption("--specific")
         mode = metafunc.config.getoption("--mode")
+        if mode == '.' or mode == 'solve':
+            mode = 'solve'
+            f = open('./metrics.txt', 'w')
+            f.write('# TYPE runtime gauge\n')
+            f.close()
         tc_list_selected = []
         for tc in tc_list:
             if tc.find(criterion) > -1:
                 tc_list_selected.append(tc)
         metafunc.parametrize('testcase_path', tc_list_selected)
+        metafunc.parametrize('mode', [mode])
 
 class ModelRun:
-    def __init__(self, data_path: str):
+    def __init__(self, data_path: str, mode: str):
         self.data_path = data_path
+        self.mode = mode
         self.miso_parameters = {"scendir" : data_path + '/data/', "resultdir": data_path, "resultfile": "check"}
         self.gdxdiff_parameters = {}
         self.check_symbols = []
@@ -39,8 +43,49 @@ class ModelRun:
     def exec(self):
         self.check_files()
         self.read_cfg()
-        self.run_model()
-        self.compare_results()
+        if self.mode == 'solve':
+            self.run_model()
+            self.compare_results()
+        if self.mode == 'metrics':
+            file = open('./metrics.txt', 'r')
+            all_metrics = file.readlines()
+            file.close()
+            assert len(all_metrics) > 0
+            for cur_metric in all_metrics:
+                for metric, metric_requirement in self.metrics.items():
+                    if cur_metric.find(metric) == 0 and cur_metric.find('{{tc="{}"}}'.format(self.data_path)) == len(metric):
+                        space_pos = cur_metric.find(' ')
+                        recorded_metric_val = cur_metric[space_pos+1:-1]
+                        comp_op = 'eq'
+
+                        try:
+                            recorded_metric_val = float(recorded_metric_val)
+                        except:
+                            raise Exception("Metric value {} in metrics.txt cannot be converted to float.".format(recorded_metric_val))
+
+                        try:
+                            metric_requirement = float(metric_requirement)
+                        except:
+                            try:
+                                comp_op = metric_requirement[:1]
+                                metric_requirement = float(metric_requirement[1:])
+                            except:
+                                try:
+                                    comp_op = metric_requirement[:2]
+                                    metric_requirement = float(metric_requirement[2:])
+                                except:
+                                    raise Exception("Could not translate {} into valid metric criterion".format(metric_requirement))
+
+                        if comp_op in ['eq', '=', '==']:
+                            assert recorded_metric_val == metric_requirement
+                        if comp_op in ['<=', 'le']:
+                            assert recorded_metric_val <= metric_requirement
+                        if comp_op in ['<', 'lt', 'l']:
+                            assert recorded_metric_val < metric_requirement
+                        if comp_op in ['>=', 'ge']:
+                            assert recorded_metric_val >= metric_requirement
+                        if comp_op in ['>', 'gt', 'g']:
+                            assert recorded_metric_val > metric_requirement
     def check_files(self):
         dat_ctr = 0
         for file in os.listdir(self.data_path):
@@ -143,6 +188,6 @@ class ModelRun:
             assert len(error_list) == 0, '\n## Data comparison failed' + error_report
 
 #@pytest.mark.parametrize("testcase_path", ['testing/instances/pips', 'testing/instances/ieee_dcopf'])
-def testcase(testcase_path):
-    curTC = ModelRun(testcase_path)
+def testcase(testcase_path, mode):
+    curTC = ModelRun(testcase_path, mode)
     curTC.exec()
