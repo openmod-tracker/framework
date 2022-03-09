@@ -355,6 +355,18 @@ converter_activityRequirements(converter_techs,vintage,activity,"maxLoad")
 
 * ==== activate MIP units for MIP dispatch or partial load technologies ====
 
+set converter_hasMinUptime(converter_techs,vintage);
+converter_hasMinUptime(converter_techs,vintage)
+  $(converter_techParam(converter_techs,vintage,"minUptime")
+    and converter_techParam(converter_techs,vintage,"mipUnits"))
+  = yes;
+
+set converter_hasMinDowntime(converter_techs,vintage);
+converter_hasMinDowntime(converter_techs,vintage)
+  $(converter_techParam(converter_techs,vintage,"minUptime")
+    and converter_techParam(converter_techs,vintage,"mipUnits"))
+  = yes;
+
 * require integer unit counts if online state is to be tracked
 converter_techParam(converter_techs,vintage,"mipUnits")
     $(converter_techParam(converter_techs,vintage,"mipDispatch")

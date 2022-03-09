@@ -13,7 +13,7 @@ $if not set blockdir      $set blockdir      %gams.workdir%%system.dirsep%blocks
 $if not set writelp       $set writelp       0
 $if not set writemps      $set writemps      0
 $if not set gdxnames      $set gdxnames      0
-$if not set gdxuels       $set gdxuels       0
+$if not set gdxuels       $set gdxuels       1
 $if not set optfile       $set optfile       1
 
 $setEnv GDXCONVERT v7
@@ -98,23 +98,22 @@ set tml(timeModel);
 tml_ext(blocks,timeModelToCalc)
     $(blockAssignments_time(blocks,timeModelToCalc) xor blockAssignments_time(blocks,timeModelToCalc--1)) = yes;
 option tml<tml_ext;
-option clear tml_ext;
 
 * minUptime-1 due to consideration of current timestep
 set tml_uptime_ext(blocks,timeModel,converter_techs,vintage);
 set tml_uptime(timeModel,converter_techs,vintage);
-tml_uptime_ext(blocks,timeModelToCalc,converter_techs,vintage)
-    $(blockAssignments_time(blocks,timeModelToCalc) xor blockAssignments_time(blocks,timeModelToCalc--(converter_techParam(converter_techs,vintage,"minUptime")-1))) = yes;
+tml_uptime_ext(blocks,timeModelToCalc,converter_hasMinDowntime(converter_techs,vintage))
+    $(blockAssignments_time(blocks,timeModelToCalc) xor blockAssignments_time(blocks,timeModelToCalc--(converter_techParam(converter_techs,vintage,"minUptime")-1)))
+    = yes;
 option tml_uptime < tml_uptime_ext;
-option clear tml_uptime_ext;
 
 * minDowntime-1 due to consideration of current timestep
 set tml_downtime_ext(blocks,timeModel,converter_techs,vintage);
 set tml_downtime(timeModel,converter_techs,vintage);
-tml_downtime_ext(blocks,timeModelToCalc,converter_techs,vintage)
-    $(blockAssignments_time(blocks,timeModelToCalc) xor blockAssignments_time(blocks,timeModelToCalc--(converter_techParam(converter_techs,vintage,"minDowntime")-1))) = yes;
+tml_downtime_ext(blocks,timeModelToCalc,converter_hasMinUptime(converter_techs,vintage))
+    $(blockAssignments_time(blocks,timeModelToCalc) xor blockAssignments_time(blocks,timeModelToCalc--(converter_techParam(converter_techs,vintage,"minDowntime")-1)))
+    = yes;
 option tml_downtime < tml_downtime_ext;
-option clear tml_downtime_ext;
 
 
 * ==== annotation ====
@@ -295,12 +294,10 @@ Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodi
         and tml(timeModelToCalc) )        
     = annot_blockLast;
 
-
 Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
-        $( activeIndicators(accNodesModel,accYears,indicator)
-            and accouting_indicatorsFromTime(accNodesModel,accYears,indicator) 
-            and sum(nodesModelToCalc$(sameas(nodesModelToCalc, accNodesModel)), 1)
-            and sum(yearsToCalc$(sameas(yearsToCalc, accYears)), 1))
+        $(activeIndicators(accNodesModel,accYears,indicator)
+            and (accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
+                or sameas(accYears,"horizon")))
     = annot_blockLast;
 
 
