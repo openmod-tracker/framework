@@ -193,5 +193,6 @@ class ModelRun:
 
 #@pytest.mark.parametrize("testcase_path", ['testing/instances/pips', 'testing/instances/ieee_dcopf'])
 def testcase(testcase_path, mode):
+#    record_xml_attribute("assertions", "REQ-1234")
     curTC = ModelRun(testcase_path, mode)
     curTC.exec()
