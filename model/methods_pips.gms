@@ -306,10 +306,10 @@ yearsSel(years)$yearsToCalc(years) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
-if ((sum(nodesModelSel, 1)>40 or sum(timeModelSel, 1)>50) and not %equlist%,
-   option limrow=0, limcol=0, solprint=off;
+if ((sum(nodesModelToCalc, 1)>40 or sum(timeModelToCalc, 1)>50) and not %equlist%,
+   option limRow=0, limCol=0, solPrint=off;
 else
-   option limrow=100000, limcol=100000, solprint=on;
+   option limRow=100000, limCol=100000, solPrint=on;
 );
 
 $setenv GDXCOMPRESS 1

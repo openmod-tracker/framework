@@ -6,6 +6,8 @@ $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%
 
 * ==== global options ====
 $if not set solver      $set solver      cplex
+$if not set equlist     $set equlist     0
+$if not set solvelink   $set solvelink   2
 $if not set optfile     $set optfile     1
 $if not set holdfixed   $set holdfixed   1
 $if not set barrier     $set barrier     1
@@ -26,10 +28,10 @@ $ife %debug%<>0         $set names             1
 
 
 * ==== setup optimization ====
-if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
-   option limrow=100000, limcol=100000;
+if ((sum(nodesModelToCalc, 1)>40 or sum(timeModelToCalc, 1)>50) and not %equlist%,
+   option limRow=0, limCol=0, solPrint=off;
 else
-   option limrow=0, limcol=0, solprint=off;
+   option limRow=100000, limCol=100000, solPrint=on;
 );
 
 $setenv GDXCOMPRESS 1
@@ -37,8 +39,9 @@ $setenv GDXCOMPRESS 1
 option mip = %solver%;
 option reslim = 604800;
 option optcr = %epgap%;
-miso.optfile = %optfile%;
-miso.holdfixed = %holdfixed%;
+miso.optFile = %optfile%;
+miso.solveLink = %solvelink%;
+miso.holdFixed = %holdfixed%;
 
 
 * ==== configure optionfiles ====
