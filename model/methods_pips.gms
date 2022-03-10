@@ -5,6 +5,7 @@ $iftheni.method %method%==pips
 * ==== global options ====
 $if not set holdfixed     $set holdfixed     1
 $if not set equlist       $set equlist       0
+$if not set solvelink     $set solvelink     2
 $if not set timeblocks    $set timeblocks    2190
 $if not set checkanno     $set checkanno     1
 $if not set splitgdx      $set splitgdx      0
@@ -318,9 +319,10 @@ option solveLink = 0;
 option MIP = Convert;
 
 $onVerbatim
-miso.optfile = %optfile%;
-miso.holdfixed = %holdfixed%;
-miso.prioropt = 1;
+miso.optFile = %optfile%;
+miso.solveLink = %solvelink%;
+miso.holdFixed = %holdfixed%;
+miso.priorOpt = 1;
 
 $if not dexist %blockdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %blockdir%"
 $if not dexist %blockdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %blockdir%"
