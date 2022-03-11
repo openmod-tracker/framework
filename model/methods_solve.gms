@@ -98,7 +98,7 @@ put 'gams/interactive = "write prob miso.cip quit"' /;
 putclose;
 
 $else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert"
+$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert."
 
 $endif.solver
 
@@ -147,7 +147,7 @@ loop ( optiframeToCalc,
     );
 
     put_utility 'log' / 'Model status ' miso.modelstat:0:0;
-    put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
+    put_utility 'log' / 'Objective value ' accounting_objective.l:0:3;
 
 );
 

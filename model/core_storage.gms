@@ -23,7 +23,7 @@ $onEmpty
 $offListing
 set pc_storage_reservoirParam 
     /
-    unitsBuild          "Exogenous given units to be built in a given year", 
+    unitsBuild          "Exogenously given units to be built in a given year", 
     unitsLowerLimit     "Lower limit on total units for all vintage classes", 
     unitsUpperLimit     "Upper limit on total number of units of all vintage classes", 
     unitsDelta          "Maximum allowed delta of units per year",
@@ -43,7 +43,7 @@ $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_tec
 
 set pc_storage_techParam
     /
-    lifeTime            "Technical lifetime of the unit for calculating decommissioning.",
+    lifeTime            "Technical life time of the unit for calculating decommissioning.",
     freeDecom           "Allow decommissioning of the unit before the end of the technical life time.",
     mipUnits            "Model the units of the technology as integer values.",
     levelLowerLimit     "Factor per unit for the lower limit of the storage level.",
@@ -58,7 +58,7 @@ $if not exist %gams.scrDir%/storage_techparam.csv $log "No technology parameters
 
 set pc_storage_sizeParam 
     / 
-    size                "Coefficent for reservoir size per unit."
+    size                "Coefficient for reservoir size per unit."
     selfdischarge       "Rate of self discharge per time step."
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
