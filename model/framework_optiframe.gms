@@ -1,4 +1,5 @@
 * ==== optimization frames ====
+$onVerbatim
 
 * mapping from optimization frame to years
 $eval numYearsToCalc card(yearsToCalc)
@@ -41,7 +42,6 @@ map_optiframe_time('of1',timeModelToCalc) = yes;
 $else.pathopt
 $abort "When using the resilience method, the only currently supported path optimization mode is 'foresight'."
 $endif.pathopt
-$offVerbatim
 
 $else.resilience
 
@@ -59,8 +59,9 @@ map_optiframe(optiframe, years)$(ord(optiframe) = 1 and years.val = smax(years_a
 $else.pathopt
 $abort "No valid pathopt mode specified. Use either foresight, myopic or target."
 $endif.pathopt
-$offVerbatim
 
 $endif.resilience
+
+$offVerbatim
 
 option optiframeToCalc < map_optiframe;
