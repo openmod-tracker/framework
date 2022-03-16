@@ -584,11 +584,7 @@ Eq_converter_activityLowerLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =g=
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"lower")
-$iftheni.pips %method%==pips
-    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
-$else.pips
     * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
-$endif.pips
 
 Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -599,11 +595,7 @@ Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =l=
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper")
-$iftheni.pips %method%==pips
-    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
-$else.pips
     * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
-$endif.pips
 
 Eq_converter_rampPos(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
   $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) 
@@ -634,14 +626,8 @@ Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,conv
             - converter_activity(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage,activity))
   =l=
   converter_techParam(converter_techs,vintage,"activityRampLimit")
-$iftheni.pips %method%==pips
-    * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
-$else.pips
     * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
-$endif.pips
 
-$iftheni.pips %method%==pips
-$else.pips
 Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"mipDispatch") = 0 )
@@ -665,7 +651,6 @@ $iftheni.functionality %method%==resilience
     * (1 - converter_outageProfileSel(nodesModelSel,yearsSel,converter_techs,timeModelSel))
 $endif.functionality
     ;
-$endif.pips
 
 Eq_converter_activityStartups(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,converter_techs,vintage)
   $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -839,11 +824,8 @@ Model M_core_converter
   Eq_converter_rampPos
   Eq_converter_rampNeg
   Eq_converter_rampLimit
-$iftheni.pips %method%==pips
-$else.pips
   Eq_converter_unitsOnline
   Eq_converter_unitsOnlineUC
-$endif.pips
   Eq_converter_activityStartups
   Eq_converter_activityShutdowns
   Eq_converter_limitStartups

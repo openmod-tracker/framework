@@ -7,15 +7,16 @@ $if not set holdfixed     $set holdfixed     1
 $if not set equlist       $set equlist       0
 $if not set solvelink     $set solvelink     2
 $if not set timeblocks    $set timeblocks    2190
-$if not set checkanno     $set checkanno     1
 $if not set splitgdx      $set splitgdx      0
 $if not set gdxname       $set gdxname       miso
 $if not set blockdir      $set blockdir      %gams.workdir%%system.dirsep%blocks
 $if not set writelp       $set writelp       0
 $if not set writemps      $set writemps      0
 $if not set gdxnames      $set gdxnames      0
-$if not set gdxuels       $set gdxuels       1
+$if not set gdxuels       $set gdxuels       0
 $if not set optfile       $set optfile       1
+
+$ife %checkanno%==1       $set gdxuels       1
 
 $setEnv GDXCONVERT v7
 $setEnv GDXCOMPRESS 1

@@ -1,6 +1,8 @@
-
 $onVerbatim
+$if not set checkanno     $setglobal checkanno     1
+
 $iftheni.method %method%==pips
+$ifthene.checkanno %checkanno%==1
 
 File checkfile / '%gams.scrDir%checkanno.gms' /; put checkfile;
 $offVerbatim
@@ -242,5 +244,6 @@ $offput
 putclose;
 
 $onVerbatim
+$endif.checkanno
 $endif.method
 $offVerbatim
