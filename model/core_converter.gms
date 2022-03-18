@@ -405,6 +405,10 @@ converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
 converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
     $(converter_unitsDecom.l(nodesModel,years,converter_techs,vintage) < 0) = 0;
 
+converter_unitsOnline_MIP.up(timeModel,nodesModel,years,converter_techs,vintage)$(converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit") <= INF)
+    = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
+converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)$(converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit") <= INF)
+    = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 
 * ==== declaration of equations ====
 
