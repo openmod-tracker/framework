@@ -406,11 +406,11 @@ converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
     $(converter_unitsDecom.l(nodesModel,years,converter_techs,vintage) < 0) = 0;
 
 converter_unitsOnline_MIP.up(timeModel,nodesModel,years,converter_techs,vintage)
-    $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
+    $(converter_usedTech(nodesModel,years,converter_techs,vintage)
       and converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit") <= INF)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)
-    $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
+    $(converter_usedTech(nodesModel,years,converter_techs,vintage)
       and converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit") <= INF)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 
