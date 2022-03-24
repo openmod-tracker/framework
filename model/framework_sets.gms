@@ -194,7 +194,6 @@ $endif.resilience
 
 
 * ==== links aggregation ====
-$onEmpty
 set pc_transport_linkStartEnd
     /
     start               "Region where the link connection starts"
@@ -208,7 +207,6 @@ $if not exist %gams.scrDir%/transport_linkstartend.csv $log "No start-end mappin
 ;
 parameter transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd);
 option transport_linkStartEndIn < transport_linkStartEndLoad;
-$offEmpty
 
 set check_linkStartEnd(linksData);
 check_linkStartEnd(linksData)
@@ -320,7 +318,8 @@ option linksModelToCalc < transport_incidenceModel
 
 * ==== sets and mappings for aggregations ====
 
-set accNodesLoad(*) /
+set accNodesLoad(*) 
+/
   global
 $onDelim
 $if exist %gams.scrDir%/set_accnodes.csv $include %gams.scrDir%/set_accnodes.csv
@@ -379,13 +378,13 @@ set map_accLinksToCalc(accLinksModel,linksModel);
 set map_accYears(accYears,accYears);
 set map_accYearsToCalc(accYears,years);
 
-set map_accNodesLoad(nodesData,accNodesModel) / 
+set map_accNodesLoad(nodesData,accNodesModel) 
+/ 
 $onDelim
 $if exist %gams.scrDir%/map_accnodes.csv $include %gams.scrDir%/map_accnodes.csv
 $offDelim
 $if not exist %gams.scrDir%/map_accnodes.csv $log "No set elements for nodesData to nodesAcc mapping included."
 /;
-$offDelim
 $onListing
 $offEmpty
 
