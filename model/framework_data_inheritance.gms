@@ -1,4 +1,3 @@
-
 * pandas based data inheritance reading in the dat files, merging them and writing csv files in the scrdir
 
 $onVerbatim
@@ -57,7 +56,7 @@ $onEmbeddedCode  Python:
         return df
 
     def merge_dfs(df_list):
-        if len(df_list) >0:
+        if len(df_list) > 0:
             df_out = pd.concat(df_list, axis=0)
             df_out = df_out.groupby(level=[i for i in range(df_out.index.nlevels)]).agg("last")
             df_out = df_out.fillna(0).sort_index()
