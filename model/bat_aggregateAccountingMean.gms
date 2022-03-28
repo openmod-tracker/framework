@@ -42,7 +42,8 @@ parameter %paramName%Agg(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramNa
 parameter %paramName%(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramName%);
 loop(acc%accType%,
 %paramName%(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramName%)
-    $sum(acc%accType%Data$(map_acc%accType%ToCalc(acc%accType%,%accType%Model) and sameas(acc%accType%,acc%accType%Data)), 1)
+    $sum(acc%accType%Data$(map_acc%accType%ToCalc(acc%accType%,%accType%Model) and sameas(acc%accType%,acc%accType%Data)
+                            and %paramName%In(%paramIdxPre%,acc%accType%Data,%paramIdxPost%,pc_%paramName%)), 1)
     = sum(acc%accType%Data$(map_acc%accType%ToCalc(acc%accType%,%accType%Model) and sameas(acc%accType%,acc%accType%Data)),
             %paramName%In(%paramIdxPre%,acc%accType%Data,%paramIdxPost%,pc_%paramName%));
 );
