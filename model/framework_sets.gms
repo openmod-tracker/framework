@@ -394,7 +394,8 @@ map_accNodes(accNodesModel_a,accNodesModel)
                 and map_accNodesLoad(nodesData,accNodesModel)
                 and aggregateNodesModel(nodesData,nodesModelToCalc)), 1) = yes;
 
-map_accNodes(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
+map_accNodes(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodeModelToCalc), 1) = yes;
+map_accNodes(accNodesModel,"global")$sum(accNodes$sameas(accNodesModel,accNodes), 1) = yes;
 map_accNodes(accNodesModel,accNodesModel) = yes;
 map_accLinks(accLinksModel,"global")$sum(linksModelToCalc$sameas(accLinksModel,linksModelToCalc), 1) = yes;
 map_accLinks(accLinksModel,accLinksModel) = yes;
