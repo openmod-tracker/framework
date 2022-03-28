@@ -210,81 +210,52 @@ accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounti
 
 parameter accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator);
 
-loop(accNodes,
-* accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
-*     $(sum(accNodesData$(sameas(accNodes,accNodesData)),
-*             accounting_perIndicatorIn(indicator,indicator_a,accNodesData,"horizon",pc_accounting_perIndicator))
-*         and map_accNodes(accNodesModel,accNodes)
-*         and not sum((accNodesModel_a,accYears_a)$accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable"), 1))
-*     = sum(accNodesData$(sameas(accNodes,accNodesData)),
-*             accounting_perIndicatorIn(indicator,indicator_a,accNodesData,"horizon",pc_accounting_perIndicator));
 
+execute_unload "debug1.gdx" accounting_perIndicator, accounting_perIndicatorIn, accounting_perIndicatorAgg;
+
+loop(accNodes,
 accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
-    $(sum(accNodesData$(sameas(accNodes,accNodesData)),
-            accounting_perIndicatorIn(indicator,indicator_a,accNodesData,"horizon",pc_accounting_perIndicator))
+    $(sum(accNodesData$(sameas(accNodes,accNodesData)
+            and accounting_perIndicatorIn(indicator,indicator_a,accNodesData,"horizon",pc_accounting_perIndicator)), 1)
         and map_accNodes(accNodesModel,accNodes)
-*         and accounting_indicatorBounds(accNodesModel,accYears,indicator_a,"isVariable"))
             )
     = sum(accNodesData$(sameas(accNodes,accNodesData)),
             accounting_perIndicatorIn(indicator,indicator_a,accNodesData,"horizon",pc_accounting_perIndicator));
-);
-
-loop(accNodes,
-* accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
-*     $(sum(accNodesData$(sameas(accNodes,accNodesData)),
-*             accounting_perIndicatorIn(indicator,indicator_a,accNodesData,accYears,pc_accounting_perIndicator))
-*         and map_accNodes(accNodesModel,accNodes)
-*         and not sum((accNodesModel_a,accYears_a)$accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable"), 1)
-*         and not sameas(accYears, "horizon"))
-*     = sum(accNodesData$(sameas(accNodes,accNodesData)),
-*             accounting_perIndicatorIn(indicator,indicator_a,accNodesData,accYears,pc_accounting_perIndicator));
 
 accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
-    $(sum(accNodesData$(sameas(accNodes,accNodesData)),
-            accounting_perIndicatorIn(indicator,indicator_a,accNodesData,accYears,pc_accounting_perIndicator))
+    $(sum(accNodesData$(sameas(accNodes,accNodesData)
+            and accounting_perIndicatorIn(indicator,indicator_a,accNodesData,accYears,pc_accounting_perIndicator)), 1)
         and map_accNodes(accNodesModel,accNodes)
-*         and accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable")
         and not sameas(accYears, "horizon"))
     = sum(accNodesData$(sameas(accNodes,accNodesData)),
             accounting_perIndicatorIn(indicator,indicator_a,accNodesData,accYears,pc_accounting_perIndicator));
 );
 
-* accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
-*     $sum(nodesModel$(accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,"horizon",pc_accounting_perIndicator)
-*         and not sum((accNodesModel_a,accYears_a)$accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable"), 1)
-*         and sameas(accNodesModel,nodesModel)), 1)
-*     = sum(nodesModel$sameas(accNodesModel,nodesModel),
-*         accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,"horizon",pc_accounting_perIndicator));
-* 
+execute_unload "debug2.gdx" accounting_perIndicator, accounting_perIndicatorIn, accounting_perIndicatorAgg;
+
 accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
     $sum(nodesModel$(accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,"horizon",pc_accounting_perIndicator)
-*         and accounting_indicatorBounds(accNodesModel,accYears,indicator_a,"isVariable")
         and sameas(accNodesModel,nodesModel)), 1)
     = sum(nodesModel$sameas(accNodesModel,nodesModel),
         accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,"horizon",pc_accounting_perIndicator));
 
-* accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
-*     $sum(nodesModel$(accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounting_perIndicator)
-*         and not sum((accNodesModel_a,accYears_a)$accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable"), 1)
-*         and sameas(accNodesModel,nodesModel) and not sameas(accYears, "horizon")), 1)
-*     = sum(nodesModel$sameas(accNodesModel,nodesModel),
-*         accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounting_perIndicator));
-        
 accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
     $sum(nodesModel$(accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounting_perIndicator)
-*         and accounting_indicatorBounds(accNodesModel,accYears,indicator_a,"isVariable")
         and sameas(accNodesModel,nodesModel) and not sameas(accYears, "horizon")), 1)
     = sum(nodesModel$sameas(accNodesModel,nodesModel),
         accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounting_perIndicator));
 
-accounting_perIndicator(indicator,indicator_a,accNodes,accYears,pc_accounting_perIndicator)
-    $(accounting_perIndicator(indicator,indicator_a,accNodes,accYears,pc_accounting_perIndicator)
-        and not accounting_indicatorBounds(accNodes,accYears,indicator_a,"isVariable")) = 0;
 
-accounting_perIndicator(indicator,indicator_a,accNodesModel,"horizon",pc_accounting_perIndicator)
-    $(accounting_perIndicator(indicator,indicator_a,accNodesModel,"horizon",pc_accounting_perIndicator)
-        and not accounting_indicatorBounds(accNodesModel,"horizon",indicator_a,"isVariable")) = 0;
+* accounting_perIndicator(indicator,indicator_a,accNodes,accYears,pc_accounting_perIndicator)
+*     $(accounting_perIndicator(indicator,indicator_a,accNodes,accYears,pc_accounting_perIndicator)
+*         and not accounting_indicatorBounds(accNodes,accYears,indicator_a,"isVariable")) = 0;
 
+* accounting_perIndicator(indicator,indicator_a,accNodesModel,"horizon",pc_accounting_perIndicator)
+*     $(accounting_perIndicator(indicator,indicator_a,accNodesModel,"horizon",pc_accounting_perIndicator)
+*         and not accounting_indicatorBounds(accNodesModel,"horizon",indicator_a,"isVariable")) = 0;
+
+execute_unload "debug3.gdx" accounting_perIndicator, accounting_perIndicatorIn, accounting_perIndicatorAgg;
+$stop
 
 * Make sure all required indicators end up in the model
 set activeIndicators(accNodesModel,accYears,indicator);
