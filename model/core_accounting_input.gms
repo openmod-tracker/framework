@@ -210,9 +210,6 @@ accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounti
 
 parameter accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator);
 
-
-execute_unload "debug1.gdx" accounting_perIndicator, accounting_perIndicatorIn, accounting_perIndicatorAgg;
-
 loop(accNodes,
 accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
     $(sum(accNodesData$(sameas(accNodes,accNodesData)
@@ -231,8 +228,6 @@ accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounti
             accounting_perIndicatorIn(indicator,indicator_a,accNodesData,accYears,pc_accounting_perIndicator));
 );
 
-execute_unload "debug2.gdx" accounting_perIndicator, accounting_perIndicatorIn, accounting_perIndicatorAgg;
-
 accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
     $sum(nodesModel$(accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,"horizon",pc_accounting_perIndicator)
         and sameas(accNodesModel,nodesModel)), 1)
@@ -245,17 +240,6 @@ accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounti
     = sum(nodesModel$sameas(accNodesModel,nodesModel),
         accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounting_perIndicator));
 
-
-* accounting_perIndicator(indicator,indicator_a,accNodes,accYears,pc_accounting_perIndicator)
-*     $(accounting_perIndicator(indicator,indicator_a,accNodes,accYears,pc_accounting_perIndicator)
-*         and not accounting_indicatorBounds(accNodes,accYears,indicator_a,"isVariable")) = 0;
-
-* accounting_perIndicator(indicator,indicator_a,accNodesModel,"horizon",pc_accounting_perIndicator)
-*     $(accounting_perIndicator(indicator,indicator_a,accNodesModel,"horizon",pc_accounting_perIndicator)
-*         and not accounting_indicatorBounds(accNodesModel,"horizon",indicator_a,"isVariable")) = 0;
-
-execute_unload "debug3.gdx" accounting_perIndicator, accounting_perIndicatorIn, accounting_perIndicatorAgg;
-$stop
 
 * Make sure all required indicators end up in the model
 set activeIndicators(accNodesModel,accYears,indicator);
