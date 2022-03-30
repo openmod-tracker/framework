@@ -234,9 +234,9 @@ $onVerbatim
 $endif.opfmethod
 $offVerbatim
 
-Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
+Eq_balance_commodities.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_balance_commodites.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
+Eq_balance_commodities.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
     $( balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
         and timeModelLinked(timeModelToCalc) )        
     = annot_blockLast;
