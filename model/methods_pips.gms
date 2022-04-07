@@ -17,6 +17,7 @@ $if not set writelp       $set writelp       0
 $if not set writemps      $set writemps      0
 $if not set gdxnames      $set gdxnames      0
 $if not set gdxuels       $set gdxuels       0
+$if not set gdxdict       $set gdxdict       1
 $if not set optfile       $set optfile       1
 
 $ife %checkanno%==1       $set gdxuels       1
@@ -384,6 +385,10 @@ $ifthene.checkanno %checkanno%==1
 scalar maxStages; maxStages = sum(blocksToCalc, 1) + 2;
 put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=%blockdir%/%gdxname%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
 $endif.checkanno
+
+$ifthene.gdxdict %gdxdict%==1
+execute "mv -f  %gams.scrDir%/gamsdict.dat %blockdir%/%gdxname%_dict.gdx"
+$endif.gdxdict
 
 $ifthene.splitgdx %splitgdx%==1
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
