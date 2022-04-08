@@ -55,23 +55,23 @@ positive variables
     ) "Number of storage units decommissioned"
   storage_unitsTotal(nodesModel,years,storage_techs,vintage
     ) "Total number of active storage units in the system"
-    
+
   storage_level(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Storage level per unit and commodity"
-    
+
   storage_unitsStateTracker(nodesModel,years,yearsCom,storage_techs,vintage,decay_states
     ) "Decay state tracking based on unit age and usage"
   storage_unitsStateTrackerDecom(nodesModel,years,yearsCom,storage_techs,vintage,decay_states
     ) "Number of decommissioned units having been used up to a certain number of cycles."
-    
+
   storage_levelPerAge(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity
     ) "Storage level per unit of a certain decay_state, and commodity"
   storage_chargePerAge(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity
     ) "Commodity charged into the units of a certain decay state(Influx)"
-    
+
   storage_losses(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Amount of stored commodities lost due to self discharge"
-    
+
   storage_unitsSoC(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn
     ) "Units at certain SoC."
 
@@ -80,10 +80,6 @@ SOS1 variables
     ) "Allow SoCs in specific range to be used."
   storage_unitsStateTracker_activeRange(nodesModel,years,yearsCom,storage_techs,vintage,decay_states
     ) "Allow only one range of decay states per age group and year to enforce sequential decay state usage."
-    
-binary variable
-  storage_unitsSoC_active(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn
-    ) "Allow SoCs to be used."
 ;
 
 * ==== collect input data from future interface modules ====
@@ -456,16 +452,11 @@ equations
     ) "Every unit has a state of charge."
   Eq_storage_levelSoC(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Every unit has a state of charge."
-
   Eq_storage_unitsSoC(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn
     ) "Number of units in particular SoC."
   Eq_storage_unitsSoC_onlyOneRange(timeModel,nodesModel,years,storage_techs,vintage
     ) "Limit usable SoC states to one range, i.e., two neighboring states."
-    
-  Eq_storage_unitsSoC2(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn)
-  Eq_storage_unitsSoC_onlyOneRangeLower(timeModel,nodesModel,years,storage_techs,vintage,commodity,soc_statesIn)
-  Eq_storage_unitsSoC_onlyOneRangeUpper(timeModel,nodesModel,years,storage_techs,vintage,commodity,soc_statesIn)
-    
+
   Eq_storage_cRateLimit_SoC(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Limit charging rate based on unit capacity."
   Eq_storage_eRateLimit_SoC(timeModel,nodesModel,years,storage_techs,vintage,commodity
@@ -740,44 +731,6 @@ Eq_storage_unitsSoC_onlyOneRange(timeModelSel(timeModelToCalc),nodesModelSel,yea
     ..
     sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_unitsSoC_activeRange(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)) =e= 1;
     
-Eq_storage_unitsSoC2(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
-    $(storage_validSoCRange(storage_techs,vintage)
-      and storage_techParam(storage_techs,vintage,"sequentialSoC")
-      and storage_usedTechSoCState(storage_techs,vintage,soc_states))
-    ..
-    storage_unitsSoC_active(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
-    * storage_bigM(storage_techs,vintage)
-    =g=
-    storage_unitsSoC(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states);
-    
-Eq_storage_unitsSoC_onlyOneRangeLower(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity,soc_states)
-    $(storage_validSoCRange(storage_techs,vintage)
-      and storage_techParam(storage_techs,vintage,"sequentialSoC")
-      and storage_usedTechSoCState(storage_techs,vintage,soc_states)
-      and storage_SoCParam(storage_techs,vintage,soc_states,"SoC") > 0)
-    ..
-    storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    - storage_sizeParam(storage_techs,vintage,commodity,"size") * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
-    * smax(soc_states_a$(storage_SoCParam(storage_techs,vintage,soc_states_a,"SoC") < storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
-                                                            and storage_usedTechSoCState(storage_techs,vintage,soc_states_a)),
-                        storage_SoCParam(storage_techs,vintage,soc_states_a,"SoC"))
-    =g=
-    - storage_bigM(storage_techs,vintage) * (1 - storage_unitsSoC_active(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)) * storage_sizeParam(storage_techs,vintage,commodity,"size");
-    
-Eq_storage_unitsSoC_onlyOneRangeUpper(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity,soc_states)
-    $(storage_validSoCRange(storage_techs,vintage)
-      and storage_techParam(storage_techs,vintage,"sequentialSoC")
-      and storage_usedTechSoCState(storage_techs,vintage,soc_states)
-      and storage_SoCParam(storage_techs,vintage,soc_states,"SoC") < 1)
-    ..
-    storage_sizeParam(storage_techs,vintage,commodity,"size") * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
-    * smin(soc_states_a$(storage_SoCParam(storage_techs,vintage,soc_states_a,"SoC") > storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
-                                                            and storage_usedTechSoCState(storage_techs,vintage,soc_states_a)),
-                        storage_SoCParam(storage_techs,vintage,soc_states_a,"SoC"))
-    - storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    =g=
-    - storage_bigM(storage_techs,vintage) * (1 - storage_unitsSoC_active(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)) * storage_sizeParam(storage_techs,vintage,commodity,"size");
-    
 Eq_storage_unitsSoC_sum(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage)
     $storage_validSoCRange(storage_techs,vintage)
     ..
@@ -845,15 +798,9 @@ Model M_core_storage
   Eq_storage_unitsDecomStateSum
   Eq_storage_unitsDecay
   Eq_storage_unitsDecay_onlyOneRange
-  
-  Eq_storage_unitsSoC_sum
-  Eq_storage_levelSoC
 
-* SoC sequential conditions
   Eq_storage_unitsSoC
+  Eq_storage_unitsSoC_sum
   Eq_storage_unitsSoC_onlyOneRange
-  
-*  Eq_storage_unitsSoC2
-*  Eq_storage_unitsSoC_onlyOneRangeLower
-*  Eq_storage_unitsSoC_onlyOneRangeUpper
+  Eq_storage_levelSoC
 /;
