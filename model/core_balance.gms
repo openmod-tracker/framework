@@ -2,7 +2,7 @@
 * ==== declaration of equations ====
 
 Equations
-  Eq_balance_commodites(timeModel,nodesModel,years,commodity
+  Eq_balance_commodities(timeModel,nodesModel,years,commodity
     ) "Balance for each commodity used in each time step, region, and year";
 
 
@@ -41,7 +41,7 @@ balance_usedBalance(nodesModel,years,commodity)
 
 * ==== definition of equations ====
 
-Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commodity)
+Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commodity)
     $balance_usedBalance(nodesModelSel,yearsSel,commodity)
     ..
 *converter
@@ -106,5 +106,5 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
 
 Model M_core_balance
 /
-  Eq_balance_commodites
+  Eq_balance_commodities
 /;
