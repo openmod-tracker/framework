@@ -10,3 +10,22 @@ test-miso:
       - testing/**/*.lst
       - testing/**/*.log
       - testing/**/diffile.gdx
+
+image: node:12.18.3
+
+pages:
+#  cache:
+#    paths:
+#    - node_modules/
+#    - .yarn
+
+  script:
+  - yarn install
+  - yarn run build
+
+  artifacts:
+    paths:
+    - public
+  
+  only:
+  - master
