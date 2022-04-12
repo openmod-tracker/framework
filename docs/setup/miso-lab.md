@@ -1,9 +1,9 @@
 ---
-title: JupyterLab for MISO
+title: JupyterLab for REMix
 lang: en-US
 ---
 
-# Setting up the JupyterLab for MISO
+# Setting up the JupyterLab for REMix
 
 ## Setting up the Python environment for JupyterLab
 
@@ -34,4 +34,4 @@ Alternatively you can create a starting script at `C:\work\miso\start-miso-lab.b
 %windir%\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy ByPass -NoExit -Command "& 'C:\ProgramData\Miniconda3\shell\condabin\conda-hook.ps1' ; conda activate lab ; jupyter lab --notebook-dir='C:\work\miso\miso-lab' --browser=firefox"
 ```
 
-If everything works as intended, you are ready to begin your MISO journey! Continue the tutorial to learn how to create your own project or head over to the cookbook if you want to learn more about advanced components.
+If everything works as intended, you are ready to begin your REMix journey! Continue the tutorial to learn how to create your own project or head over to the cookbook if you want to learn more about advanced components.

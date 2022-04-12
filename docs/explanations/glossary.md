@@ -5,7 +5,7 @@ lang: en-UK
 
 # Glossary
 
-On this page, common indicator names that are used in the REMix-MISO modelling framework are listed along with an explanation. If you feel like this list is missing an entry or you find mistakes, please feel free to apply necessary changes! The table is alphabetically sorted.
+On this page, common indicator names that are used in the REMix modelling framework are listed along with an explanation. If you feel like this list is missing an entry or you find mistakes, please feel free to apply necessary changes! The table is alphabetically sorted.
 
 | indicator name  | explanation  | typical unit (big)  | typical unit (small)  | typical value  |
 |-----------------|--------------|---------------------|-----------------------|----------------|

@@ -9,7 +9,7 @@ Starting from this tutorial, there will be two Jupyter notebooks, one for the us
 The solution should also contain additional comments to make it more understandable, however the working notebook
 should already give sufficient hints on which commands to use to e.g. read in the csv timeseries.
 
-In this tutorial you will become familiar with the concept of converter technologies as well as sources and sinks and get a first insight on how to use Python to run miso and visualize results.
+In this tutorial you will become familiar with the concept of converter technologies as well as sources and sinks and get a first insight on how to use Python to run REMix and visualize results.
 More specifically, you will implement an electrical demand for one of the model nodes and a gas turbine technology to satisfy it. Finally, you will run the model and evaluate some of the results. 
 
 The basic structure of the notebook builds upon the first tutorial. However, the additional text descriptions now focus on the new elements which were not discussed yet.

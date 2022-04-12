@@ -10,7 +10,7 @@ lang: en-US
 Energy system optimization models often use a linear programming (LP) approach in order to optimize the expansion and operation of the system components. For energy systems with a low spatial resolution it presents a valid simplification since through the spatial aggration of transmission lines and power plants a continous expansion and dispatch can be approached.
 However, as the spatial resolution of a model increases a discrete expansion and operation of transmission lines and (especially conventional) power plants becomes more realistic.
 
-## MIP implementation in miso
+## MIP implementation in REMix
 
 The MIP features can be switched on and off for each technology and are activated for each selected model node.
 
@@ -39,7 +39,7 @@ When setting the mipDispatch to 1 in converter_techParam.dat the number of onlin
 | :exclamation:  The load level of a power plant is a variable called "converter_activity". The set element that represents the activity modes of each power plant is called "activity" as well. |
 |------------------------------------------------------------|
 
-Different activities can be defined, each with an individual efficiency, minimum and maximum load. The activity names have to be defined in set_activities.dat in the top-most scenario since they will not be overwritten by inheritance. The coefficient (&rarr; efficiency), minLoad and maxLoad for each technology and activity can be set in converter_activityParam.dat. If an upper or lower profile is set for a technology in a region in converter_activityProfile.dat as well, the minimum of the maximum load and the upper profile and the maximum of the minimum load and lower profile will be used by miso.
+Different activities can be defined, each with an individual efficiency, minimum and maximum load. The activity names have to be defined in set_activities.dat in the top-most scenario since they will not be overwritten by inheritance. The coefficient (&rarr; efficiency), minLoad and maxLoad for each technology and activity can be set in converter_activityParam.dat. If an upper or lower profile is set for a technology in a region in converter_activityProfile.dat as well, the minimum of the maximum load and the upper profile and the maximum of the minimum load and lower profile will be used by REMix.
 The activityLowerLimit and activityUpperLimit can also be defined in convert_techParam.dat. However, these values will be overwritten by the fixed, lower and upper profiles from converter_activityProfile.dat if they are indicated there.
 
 Remember to also set the OMVar for each activity in accounting_converterActivity.dat if it should be higher than 0.

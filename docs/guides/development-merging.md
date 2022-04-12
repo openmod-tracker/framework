@@ -5,7 +5,7 @@ lang: en-US
 
 # Starting development
 
-With a little knowledge on GAMS you can quickly start to develop the REMix-MISO model further. 
+With a little knowledge on GAMS you can quickly start to develop the REMix model further. 
 In order to do so you can use the versioning system of git to create a local copy of the code and start adding modifications.
 
 ```bash
@@ -42,8 +42,8 @@ The source should be your branch (if it does not show up you still need to push 
 In the next step you provide additional information on what your branch does and what changes need to be made:
 - For "Title" you should use a meaningful title and start it with "Draft:". This indicates to others that the merge request should not yet be merged and will allow you to check if any merge conflicts would occur.
 - For "Description" you should provide a short desciption on what the new code does, what additional input files are needed or what new symbols are added to the gdx. This will help the reviewers to better understand your changes.
-- For "Assignee" put at least one of the MISO release managers (currently @rubb_en and @wetz_mn)
-- For "Reviewers" put someone who also works with MISO and is familiar with either your or similar topics (e.g. transportation networks)
+- For "Assignee" put at least one of the REMix release managers (currently @rubb_en and @wetz_mn)
+- For "Reviewers" put someone who also works with REMix and is familiar with either your or similar topics (e.g. transportation networks)
 - "Milestones" and "Labels" are currently not required
 
 
@@ -72,6 +72,6 @@ To verify what changes are applied to the code, it is also quite helpful to chec
 
 Both the reviewers and release managers will take a look at your code and may comment about specific lines of code or may ask additional questions. 
 If you started the merge request, GitLab will automatically keep you informed by mail about any changes.
-As soon as the changes have been approved by both the reviewer and the release manager, the release manager will merge the branch to master - now your changes have improved the REMix-MISO model for the future!
+As soon as the changes have been approved by both the reviewer and the release manager, the release manager will merge the branch to master - now your changes have improved the REMix model for the future!
 
 Additionally, to make future development, application and understanding of your code better, you should consider writing testcases and a short documentation about options, parameters and how to use them properly. In the future, both testcases and documentation may become mandatory for merge requests.

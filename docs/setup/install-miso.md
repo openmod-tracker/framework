@@ -1,13 +1,13 @@
 ---
-title: Installing MISO
+title: Installing REMix
 lang: en-US
 ---
 
-# Installing MISO
+# Installing REMix
 
 ## Enable Python libraries in the GAMS installations
 
-To make full use of all MISO features we need additional libraries such as networkx for the calculation of linear optimal power flow cycles based on the incidence matrices of the networks. The most straightforward way is to just install the required packages directly into the Python distribution which comes alongside the GAMS installation.
+To make full use of all REMix features we need additional libraries such as networkx for the calculation of linear optimal power flow cycles based on the incidence matrices of the networks. The most straightforward way is to just install the required packages directly into the Python distribution which comes alongside the GAMS installation.
 
 ``` bash
 # find the GAMSPython folder 
@@ -58,9 +58,9 @@ For older versions of GAMS you can find the instructions on how to link your Pyt
 [GAMS documentation](https://www.gams.com/latest/docs/UG_EmbeddedCode.html#UG_EmbeddedCode_UsingAnExternalPython3Installation)
 
 
-## Setting up the MISO source code and tutorials
+## Setting up the REMix source code and tutorials
 
-The current source code of MISO is versioned in the DLR GitLab repository. To download a copy, clone the repository to a folder of your choice.
+The current source code of REMix is versioned in the DLR GitLab repository. To download a copy, clone the repository to a folder of your choice.
 This can be done by right-clicking and opening the git bash terminal at your preferred location.
 
 For using the model and tutorials out-of-the-box the following folder structure is recommended: 

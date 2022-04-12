@@ -5,7 +5,7 @@ lang: en-US
 
 # Requirements
 
-For the installation of MISO the following software installations are required:
+For the installation of REMix the following software installations are required:
 - GAMS (version 34.1 or above)
 - Python 3.6 (or Anaconda/Miniconda to manage multiple Python environments)
 

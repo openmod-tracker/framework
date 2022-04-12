@@ -6,7 +6,7 @@ sidebarDepth: 2
 
 # Features
 
-On this page, all features that are implemented in MISO are described in detail.
+On this page, all features that are implemented in REMix are described in detail.
 
 
 ### Table of contents
@@ -15,4 +15,4 @@ On this page, all features that are implemented in MISO are described in detail.
 
 [Mixed-Integer Programming (MIP)](./features/MIP.md)
 
-[Resilience instance in MISO](./features/resilience.md)
+[Resilience instance in REMix](./features/resilience.md)

@@ -5,7 +5,7 @@ lang: en-US
 
 # Modules
 
-MISO consists of several sub-parts we refer to as "modules" in the following. There are currently three so-called framework modules, seven core modules and six methods modules as shown in the figure below.
+REMix consists of several sub-parts we refer to as "modules" in the following. There are currently three so-called framework modules, seven core modules and six methods modules as shown in the figure below.
 
 <p align="center">  
   <img src="./img/modelparts.png" height="400">

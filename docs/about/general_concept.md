@@ -1,10 +1,10 @@
 ---
-title: General concept of MISO
+title: General concept of REMix
 lang: en-US
 ---
 
-# General concept of MISO
-The general concept of MISO builds upon four building blocks, i.e. commodities, indicators, converters, and sources and sinks.
+# General concept of REMix
+The general concept of REMix builds upon four building blocks, i.e., commodities, indicators, converters, and sources and sinks.
 
 **Commodities** are energy carriers or other physical flows (e.g. fuels, electricity, heat, etc.).
 They need to have dedicated sources and sinks if any exogenous demand is given.

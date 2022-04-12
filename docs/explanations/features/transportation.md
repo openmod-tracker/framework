@@ -6,19 +6,19 @@ lang: en-UK
 # Energy transportation
 
 In more complex energy system models we also need to consider transport of commodities between model regions. 
-In the corresponding Tutorial 5, we look at a simple transportation model for electricity, but also more complex networks such as directional gas grids or linear optimal power flow modelling is possible in MISO.
-Commodity transportation from one region to another is implemented in MISO as lines. Lines are associated with different parameters such as distance and capacity. 
+In the corresponding Tutorial 5, we look at a simple transportation model for electricity, but also more complex networks such as directional gas grids or linear optimal power flow modelling is possible in REMix.
+Commodity transportation from one region to another is implemented in REMix as lines. Lines are associated with different parameters such as distance and capacity. 
 There is also the possibility to define terrain types ("land", "sea", ...). The transport of commodities is represented as energy flows. 
 These are usually bidirectional, but can also be defined unidirectional, which is especially of relevance for gas grids or HVDC power lines. 
 The figure below shows an example of the transport of an arbitrary commodity from one region A to a region B.
 
-![Overview on transport concept in MISO](../../img/tutorial-05_transport.png)
+![Overview on transport concept in REMix](../../img/tutorial-05_transport.png)
 
 ## Transport parameters
 
 There are several parameters that can be defined for the transport of commodities.
 
-**Distance** is the length of the line between two regions, typically in kilometre. Depending on **terrain types**, MISO takes this distance as actual length of the connection (e.g. for terrain type "sea") or makes it slightly longer (e.g. for "land").
+**Distance** is the length of the line between two regions, typically in kilometre. Depending on **terrain types**, REMix takes this distance as actual length of the connection (e.g. for terrain type "sea") or makes it slightly longer (e.g. for "land").
 
 The **capacity** of a transport line can be set as a fixed value if lines already exist or an upper limit can be defined for lines to be built by the optimizer. The typical unit of line capacities is GW.
 
@@ -40,7 +40,7 @@ With the line corridors defined, we can indicate the technology of each line. In
 Like for converters and storage units, a line can be quickly disabled by setting the linesUpperLimit to 0
 :::
 
-In MISO it is possible to solve the linear optimal power flow (LOPF) that indicates the power flow on each line and considers the reactance of each line. Therefore, it is necessary to specify the following parameters:
+In REMix it is possible to solve the linear optimal power flow (LOPF) that indicates the power flow on each line and considers the reactance of each line. Therefore, it is necessary to specify the following parameters:
 
 The **gridSegments** are created to group  the links with which we want to run our linear optimal power flow.
 

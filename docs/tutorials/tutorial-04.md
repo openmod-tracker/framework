@@ -11,7 +11,7 @@ In the previous Tutorial 3 you learned how to add renewable energies into the sy
 
 **Adding storage technologies**
 
-Storage technologies typically consist of two parts: the energy storage itself and the component for charging and discharging the storage. Similarly, in MISO, the storage technologies are also built using two different components. A converter for charging and discharging, and a storage reservoir to store the chosen commodity.
+Storage technologies typically consist of two parts: the energy storage itself and the component for charging and discharging the storage. Similarly, in REMix, the storage technologies are also built using two different components. A converter for charging and discharging, and a storage reservoir to store the chosen commodity.
 
 _The charging/discharging unit_
 

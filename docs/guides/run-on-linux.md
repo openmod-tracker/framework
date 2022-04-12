@@ -1,10 +1,10 @@
 ---
-title: Running MISO on Linux
+title: Running REMix on Linux
 lang: en-US
 ---
 
-# Running MISO on Linux
-This is a more in depth explanation on what needs to be considered when running MISO on Linux
+# Running REMix on Linux
+This is a more in depth explanation on what needs to be considered when running REMix on Linux
 
 ## Loading GAMS
 

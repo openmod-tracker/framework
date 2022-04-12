@@ -5,11 +5,11 @@ lang: en-US
 
 # Tutorial 1: Introduction to the Jupyter notebooks
 
-This tutorial showcases the general workflow on how to use jupyter notebooks in order to parametrize datasets for the MISO model and execute the model. Tutorial 1 is meant to guide you through the jupyter notebook which works as a basis for the tutorials to come.
+This tutorial showcases the general workflow on how to use jupyter notebooks in order to parametrize datasets for the REMix model and execute the model. Tutorial 1 is meant to guide you through the jupyter notebook which works as a basis for the tutorials to come.
 
 ## General model setup
 
-The tutorials will introduce the different steps to run a model in MISO, which include:
+The tutorials will introduce the different steps to run a model in REMix, which include:
 
 * Defining the model scope
 * Setting an objective function and indicator bounds
@@ -38,7 +38,7 @@ For the creation and manipulation of dataframes, the Python pandas package is us
 
 All dataframes created in the previous section, which in this tutorial are limited to the files for converter technologies and indicators for accounting, need to be converted to .dat files before the model run. In later tutorials this list of dataframes to append and convert to .dat files will be expanded to accommodate different technologies. 
 
-Note: If you do not provide a file, MISO will just ignore this given feature and run anyway with the available files. Also note that most of the dataframes will be rounded to 3 digits automatically before writing the files.
+Note: If you do not provide a file, REMix will just ignore this given feature and run anyway with the available files. Also note that most of the dataframes will be rounded to 3 digits automatically before writing the files.
 
 
 ## Running the model

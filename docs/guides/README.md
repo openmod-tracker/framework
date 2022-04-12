@@ -11,4 +11,4 @@ This is the landing page for the (How-to) Guides.
 
 [Starting development and merging](development-merging.md)
 
-[Running MISO on Linux](run-on-linux.md)
+[Running REMix on Linux](run-on-linux.md)
