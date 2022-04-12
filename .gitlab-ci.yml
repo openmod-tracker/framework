@@ -1,3 +1,8 @@
+stages:
+  - test
+  - docs
+
+
 test-miso:
   stage: test
   script:
@@ -14,6 +19,7 @@ test-miso:
 image: node:12.18.3
 
 pages:
+  stage: docs
 #  cache:
 #    paths:
 #    - node_modules/
