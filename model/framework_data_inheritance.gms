@@ -15,7 +15,8 @@ $onEmbeddedCode  Python:
     except ImportError:
         from sys import path
         model_dir = Path(r'%modeldir% '.strip()).as_posix()
-        path.append(model_dir)
+        if model_dir not in path:
+            path.append(model_dir)
         from tools.inheritance import main_inheritance
 
     scr_dir = Path(r'%gams.scrDir% '.strip()).as_posix()
