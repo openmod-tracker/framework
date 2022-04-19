@@ -1,7 +1,7 @@
 # REMix-MISO
 As of July 2020 , this repository contains the codebase for the prototype of the new REMix-OptiMo successor
 
-For the documentation of REMix-MISO see https://miso.pages.gitlab.dlr.de/docs/
+For the documentation of REMix-MISO see https://miso.pages.gitlab.dlr.de/miso-plain/
 
 
 ## Model structure

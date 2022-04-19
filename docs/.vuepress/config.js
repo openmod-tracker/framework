@@ -1,7 +1,7 @@
 module.exports = {
     title: 'REMix-MISO',
     description: 'Documentation of the MISO energy system model running on GitLab Pages',
-    base: '/docs/',
+    base: '/miso-plain/',
     dest: 'public',
     theme: 'antdocs',
     
@@ -11,7 +11,7 @@ module.exports = {
         repo: 'https://gitlab.dlr.de/miso/miso-plain',
         repoLabel: 'Contribute!',
     
-        docsRepo: 'https://gitlab.dlr.de/miso/docs',
+        docsRepo: 'https://gitlab.dlr.de/miso/miso-plain',
         docsDir: 'docs',
         docsBranch: 'master',
         editLinks: true,
@@ -20,7 +20,7 @@ module.exports = {
         nav: [
             { text: 'About', link: '/about/introduction' },
             { text: 'Getting started', link: '/setup/requirements' },
-	    { text: 'Explanations', link: '/explanations/' },
+            { text: 'Explanations', link: '/explanations/' },
             { text: 'Tutorials', link: '/tutorials/tutorials-overview' },
             { text: 'Guides', link: '/guides/' },
             { text: 'GitLab', link: 'https://gitlab.dlr.de/miso/miso-plain' }
