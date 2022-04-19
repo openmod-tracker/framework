@@ -9,6 +9,7 @@ test-miso:
   rules:
     - changes:
       - testing/**/*
+      - model/**/*
   artifacts:
     when: always
     reports:
