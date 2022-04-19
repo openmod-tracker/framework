@@ -335,7 +335,7 @@ mga_indicators(indicator)
 parameter mga_weights(mga, indicator);
 
 embeddedCode Python:
-# https://stackoverflow.com/questions/57123194/how-to-distribute-points-evenly-on-the-surface-of-hyperspheres-in-higher-dimensi
+
     try:
         from miso.tools.mga import uniform_hypersphere
     except ImportError:

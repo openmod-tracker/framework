@@ -1,3 +1,5 @@
+# https://stackoverflow.com/questions/57123194/how-to-distribute-points-evenly-on-the-surface-of-hyperspheres-in-higher-dimensi
+
 from itertools import count, islice
 from math import cos, gamma, pi, sin, sqrt
 from typing import Callable, Iterator, List
