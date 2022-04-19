@@ -1,7 +1,14 @@
+stages:
+  - test
+  - docs
+
 test-miso:
   stage: test
   script:
     - pytest testing/test_*.py --junitxml=report.xml
+  rules:
+    - changes:
+      - testing/**/*
   artifacts:
     when: always
     reports:
@@ -10,3 +17,18 @@ test-miso:
       - testing/**/*.lst
       - testing/**/*.log
       - testing/**/diffile.gdx
+
+pages:
+  stage: docs
+  script:
+  - yarn install
+  - yarn run build
+  only:
+    refs:
+      - master
+    changes:
+      - docs/**/*
+#      - model/**/* # track changes in model as soon as technical docs are hosted
+  artifacts:
+    paths:
+    - public
