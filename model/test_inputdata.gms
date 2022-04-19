@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+// SPDX-License-Identifier: BSD-3-Clause
+
+
 $onVerbatim
 $if not set resultdir        $set resultdir               %gams.workdir%/results
 $if not set resultfile       $set resultfile              miso

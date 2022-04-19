@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+// SPDX-License-Identifier: BSD-3-Clause
 
 * ==== global settings ====
 $if not set modeldir            $setglobal modeldir                  %gams.workdir%/model
