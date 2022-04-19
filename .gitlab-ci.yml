@@ -1,3 +1,8 @@
+stages:
+  - test
+  - docs
+
+
 test-miso:
   stage: test
   script:
@@ -10,3 +15,23 @@ test-miso:
       - testing/**/*.lst
       - testing/**/*.log
       - testing/**/diffile.gdx
+
+image: node:12.18.3
+
+pages:
+  stage: docs
+#  cache:
+#    paths:
+#    - node_modules/
+#    - .yarn
+
+  script:
+  - yarn install
+  - yarn run build
+
+  artifacts:
+    paths:
+    - public
+  
+  only:
+  - master
