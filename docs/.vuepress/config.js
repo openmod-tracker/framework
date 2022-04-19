@@ -13,7 +13,7 @@ module.exports = {
     
         docsRepo: 'https://gitlab.dlr.de/miso/miso-plain',
         docsDir: 'docs',
-        docsBranch: 'master',
+        docsBranch: 'main',
         editLinks: true,
         editLinkText: 'Help us improve this page!',
         
@@ -35,7 +35,7 @@ module.exports = {
                     children: [
                         'about/introduction',
                         'about/general_concept',
-			'about/feature-overview'
+                        'about/feature-overview'
                         ]
                 },
                 {
