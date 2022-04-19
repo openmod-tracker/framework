@@ -1,5 +1,5 @@
-// SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
-// SPDX-License-Identifier: BSD-3-Clause
+* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-License-Identifier: BSD-3-Clause
 
 
 $setargs paramName paramIdxPre accType paramIdxPost checkAnnuity
