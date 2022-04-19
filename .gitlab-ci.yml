@@ -7,7 +7,7 @@ test-miso:
   script:
     - pytest testing/test_*.py --junitxml=report.xml
   rules:
-    changes:
+    - changes:
       - testing/**/*
   artifacts:
     when: always
@@ -26,7 +26,7 @@ pages:
   only:
   - master
   rules:
-    changes:
+    - changes:
       - docs/**/*
 #      - model/**/* # track changes in model as soon as technical docs are hosted
   artifacts:
