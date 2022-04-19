@@ -1,3 +1,7 @@
+[![Release](https://gitlab.dlr.de/miso/miso-plain/badges/main/release.svg)](https://gitlab.dlr.de/nits_fe/ior2a/-/commits/main)
+[![License](https://img.shields.io/badge/License-BSD_3--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
+[![Pipeline Status](https://gitlab.dlr.de/miso/miso-plain/badges/main/pipeline.svg)](https://gitlab.dlr.de/nits_fe/ior2a/-/commits/main)
+
 # REMix-MISO
 As of July 2020 , this repository contains the codebase for the prototype of the new REMix-OptiMo successor
 
