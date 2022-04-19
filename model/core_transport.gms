@@ -340,13 +340,13 @@ parameter transport_Cmat(cycles,linksModel,years,gridSegments);
 if( sum(gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments), 1) > 0,
 embeddedCode Python:
     try:
-        from miso.tools.transport import build_cmat
+        from miso.pytools.transport import build_cmat
     except ImportError:
         from sys import path
         model_dir = Path(r'%modeldir% '.strip()).as_posix()
         if model_dir not in path:
             path.append(model_dir)
-        from tools.transport import build_cmat
+        from pytools.transport import build_cmat
 
     inc = gams.get("transport_incidenceSegments")
     C_mat = build_cmat(inc)
