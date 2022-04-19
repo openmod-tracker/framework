@@ -24,14 +24,11 @@ pages:
   - yarn install
   - yarn run build
   only:
-  - master
-  rules:
-    - changes:
+    refs:
+      - master
+    changes:
       - docs/**/*
 #      - model/**/* # track changes in model as soon as technical docs are hosted
   artifacts:
     paths:
     - public
-  
-
-  
