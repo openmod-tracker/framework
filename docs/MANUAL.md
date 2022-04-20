@@ -1,7 +1,7 @@
 ## Contributing to the documentation
 
-Most of the documentation is written as Markdown code. For a good guide on the basic syntax of markdown see
-https://www.markdownguide.org/basic-syntax.
+Most of the documentation is written as Markdown code. 
+For a good guide on the basic syntax of markdown see https://www.markdownguide.org/basic-syntax.
 
 To get a rough idea on which type of documentation to place where, the following table might be helpful:
 
@@ -10,7 +10,7 @@ To get a rough idea on which type of documentation to place where, the following
 | About (Reference)                   | General information                  | Newbies, people who consider using MISO in the future | Summary what MISO is and what can be done with it|
 | Getting started                     | How-to set up a MISO instance        | People wanting to start using MISO and become users   | step-by-step guide for installation of MISO |
 | Explanations                        | Understanding concrete MISO concepts | Advanced users, developers                            | module descriptions: <ul><li>purpose</li><li>required inputs</li><li>constraints and variables</li><li>what can(not) be changed/configured by the user</li></ul> | 
-| Tutorials                           | Learning how to do sth.              | Users that should be introduced to a functionality    | <ul><li>Jupyter notebooks with step-by-step instructions on how to prepare the model</li><li>We decide what the docu reader shall know</li></ul> |
+| Tutorials                           | Learning how to do sth.              | Users that should be introduced to a functionality    | <ul><li>Python scripts with step-by-step instructions on how to prepare the model</li><li>We decide what the docu reader shall know</li></ul> |
 | (How-to)-Guides                     | Learning how to do sth.              | Experienced users                                     | <ul><li>Step-by-step instruction which could be the answer on a user's question</li><li>The user decides what he/she wants to know</li></ul> |
 
 ### Fixing typos and other smaller mistakes
