@@ -11,7 +11,7 @@ test-miso:
   rules:
     - if: $RUN_TESTS == "0"
       when: never
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
         - testing/**/*
         - model/**/*
@@ -48,7 +48,7 @@ pages:
 
 trigger-docs:
   rules:
-    - if: $CI_PIPELINE_SOURCE == "main"
+    - if: $CI_COMMIT_REF_NAME == "main"
       changes:
         - docs/**/*
   variables:
@@ -57,7 +57,7 @@ trigger-docs:
 
 trigger-docs-test:
   rules:
-    - if: $CI_PIPELINE_SOURCE == "docs-test"
+    - if: $CI_COMMIT_REF_NAME == "docs-test"
       changes:
         - docs/**/*
   variables:
