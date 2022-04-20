@@ -48,19 +48,18 @@ pages:
 
 trigger-docs:
   rules:
-  - if: $CI_PIPELINE_SOURCE == "main"
-    changes:
-      - docs/**/*
+    - if: $CI_PIPELINE_SOURCE == "main"
+      changes:
+        - docs/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: miso/docs
 
-trigger-docs:
+trigger-docs-test:
   rules:
     - if: $CI_PIPELINE_SOURCE == "docs-test"
-    changes:
-      - docs/**/*
+      changes:
+        - docs/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: miso/docs-test
-
