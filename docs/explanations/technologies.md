@@ -17,4 +17,9 @@ This is a new dummy-category for containing all technology-oriented descriptions
 
 [Direct Current Grid](./technologies/dc_grid.md)
 
+[Electric and Heat Storage](./technologies/storage.md)
+
+[Electric Vehicles](./technologies/electric_vehicles.md)
+
 [Aggregation of Nodes and Links](./technologies/aggregation.md)
+
