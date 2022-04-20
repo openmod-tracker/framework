@@ -7,13 +7,13 @@ test-miso:
   script:
     - pytest testing/test_*.py --junitxml=report.xml
   rules:
-    - if: $RUN_TESTS ~= "0"
+    - if: '$RUN_TESTS ~= 1'
       when: never
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       changes:
         - testing/**/*
         - model/**/*
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - testing/**/*
         - model/**/*
@@ -35,9 +35,9 @@ pages:
     PAGES_URL: $PAGES_URL
 
   rules:
-    - if: $RUN_PAGES ~= "0"
+    - if: '$RUN_PAGES ~= "0"'
       when: never
-    - if: $CI_COMMIT_BRANCH == $PAGES_BRANCH
+    - if: '$CI_COMMIT_BRANCH == $PAGES_BRANCH'
       changes:
         - docs/**/*
 #        - model/**/* # track changes in model as soon as technical docs are hosted
