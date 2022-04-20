@@ -7,14 +7,16 @@ test-miso:
   script:
     - pytest testing/test_*.py --junitxml=report.xml
   rules:
-    - if: $RUN_TESTS == 1
-      refs:       
-        - main
-        - merge_requests
+    - if: $RUN_TESTS ~= 0
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes:
         - testing/**/*
         - model/**/*
-      
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - testing/**/*
+        - model/**/*
   artifacts:
     when: always
     reports:
@@ -33,12 +35,12 @@ pages:
     PAGES_URL: $PAGES_URL
 
   rules:
-    - if: $RUN_PAGES == 1
-      refs:       
-        - $PAGES_BRANCH
+    - if: $RUN_PAGES ~= 0
+      when: never
+    - if: $CI_COMMIT_BRANCH == $PAGES_BRANCH
       changes:
         - docs/**/*
-        - model/**/* # track changes in model as soon as technical docs are hosted
+#        - model/**/* # track changes in model as soon as technical docs are hosted
   artifacts:
     paths:
     - public
