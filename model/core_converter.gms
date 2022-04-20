@@ -35,11 +35,11 @@ positive variables
 
 * ==== collect input data from future interface modules ====
 * // ## Input Files
-* // ### converter_capacityParam
-* // Capactiy parameters describe the expansion boundary conditions.
-* // {table_capacity_parameters} 
 $offListing
 $onEmpty
+* // ### converter_capacityParam
+* // Capactiy parameters describe the expansion boundary conditions.
+* // {table_converter_capacityParam} 
 set pc_converter_capacityParam
     /
     unitsBuild          "Exogenously given units to be built in a given year",
@@ -59,6 +59,9 @@ parameter converter_capacityParam(nodesModel,years,converter_techs,pc_converter_
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam) converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam) sum
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,"noExpansion")              converter_capacityParamIn(nodesData,years,converter_techs,"noExpansion")              smin
 
+* // ### converter_techParam
+* // Technology parameters describe the operational properties of the converter.
+* // {table_converter_techParam} 
 set pc_converter_techParam
     /
     lifeTime                "Technical lifetime of the unit for calculating decommissioning.",
@@ -82,6 +85,9 @@ $offDelim
 $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology parameters for converter units included"
 ;
 
+* // ### converter_activityProfile
+* // Activity profiles set the limits of converter activities at an hourly level.
+* // {table_converter_activityProfile} 
 set pc_converter_activityProfile
     /
     lower               "Lower profile for converter activity"
@@ -97,7 +103,9 @@ $if not exist %gams.scrDir%/converter_activityprofile.csv $log "No time series f
 parameter converter_activityProfileIn(timeModel,nodesData,years,converter_techs,pc_converter_activityProfile);
 option converter_activityProfileIn < converter_activityProfileLoad;
 
-
+* // ### converter_coefficient
+* // Converter coefficients are used to indicate the rates at which the commodities are transformed by the activities.
+* // {table_converter_coefficient} 
 set pc_converter_coefficient
     / 
     coefficient         "Coefficients for commodities per activity. Negative values indicate inputs, positive values outputs."
