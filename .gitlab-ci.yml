@@ -6,8 +6,13 @@ test-miso:
   stage: test
   script:
     - pytest testing/test_*.py --junitxml=report.xml
-  rules:
-    - changes:
+  only:
+    if:
+      - $RUN_TESTS == 1
+    refs:
+      - main
+      - merge_requests
+    changes:
       - testing/**/*
       - model/**/*
   artifacts:
