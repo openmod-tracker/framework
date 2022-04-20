@@ -5,23 +5,36 @@ lang: en-US
 
 # Electric and Heat Storage
 
-This page explains renewable energy power plants based on variable input that are represented by converters in REMix and supply electricity. 
-The most common technologies modeled are solar photovoltaic, wind onshore, wind offshore, and run-of-river power plants. 
+Energy system storage technologies are crucial sources of flexibilities in the energy system and hence essential in energy system optimization. 
+Commonly modelled technologies are lithium-ion batteries, pumped hydro storage and hydrogen tank storage. 
+>Electric Vehicles are also modelled like storage technologies . More information can be found [here](electric_vehicles.md) 
+In the following, basic aspects and features of modelling energy storage in REMix-MISO are explained for a linear programming problem. Additional features like MIP that allow adavnced modelling of energy storage technologies, are not discussed here.
 
-[Insert explanatory schema]
+According to the overall structure of REMix-MISO, a storage technology can be divided into a converter part and a storage part. 
+This is illustrated in the following example:
 
-The variability of the energy source (e.g. wind) is represented by a normalized upper limit profile in temporal resolution (e.g. hourly). 
-This profile limits the respective converter activity in each timestep. Power plant capacities comprise of two types of capacities: On the one hand, there are already existing capacities (fixed previously to optimization)
-representing the available power plant park. On the other hand, lower and upper bounds for capacities can be given in order to represent political 
-targets or potential limitations, respectively. 
+<p align="center">  
+  <img src="./img/storage1.png" height="100">
+</p>
 
-Variable renewable energy source converters provide only one commodity - electricity. 
+The storage part can be understood as a reservoir storing energy. It is just the storage part that is represented by a *storage_tech* modelled in REMix-MISO. For energy storage, time independent technical parameters like lifetime, rate of self discharge , reservoir size and limitations on storage levels can be explicitly specified and they reflect in the available storage capacity at any time step. 
 
-## Curtailment
-How is curtailment accounted for in MISO?
+To mark the limits on charging and discharging, time series of storage level factors indicating an upper, lower or fixed bounds can be set. This is useful in problems where it is important to maintain a certain level of storage for a short or long duration. 
 
-Optionally a reduction factor can be given, reducing the converter activity to e.g. 80% of the rated capacity. 
-[Add description of real world use case]
+The converter part performs the 'charging' and 'discharging' activity and converts energy from one form to the form stored and vice versa. While modelling, it is important to specify the converter part specifically as a 'converter_techs' even if it refers to the same technology entity in a physical sense, just as in the example or Li-Ion Battery above. This decoupling adds a flexibility that is particularly important if multiple technologies can be provide the same commodity for storage or if the charging and discharging technologies are different. 
+For e.g. in hydrogen storage. The electrolyzer is associated only with charging as it converts electricity to hydrogen. The discharging is performed by the fuel cell. 
 
-## Indicators of VRE sources
-Add description of VRE indicators
+<p align="center">  
+  <img src="./img/storage2.png" height="100">
+</p>
+
+As for all technologies, the energy capacity for a storage technology and the corresponding converter capacity for every node region modelled can be predefined in the input or determined by a lower and upper bound. Additionally, it is possible to prevent expansion of capacity completely or limit expansion upto a certain extent in a year. 
+
+
+
+
+
+ 
+
+
+
