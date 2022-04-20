@@ -21,8 +21,8 @@ The storage part can be understood as a reservoir storing energy. It is just the
 
 To mark the limits on charging and discharging, time series of storage level factors indicating an upper, lower or fixed bounds can be set. This is useful in problems where it is important to maintain a certain level of storage for a short or long duration. 
 
-The converter part performs the 'charging' and 'discharging' activity and converts energy from one form to the form stored and vice versa. While modelling, it is important to specify the converter part specifically as a 'converter_techs' even if it refers to the same technology entity in a physical sense, just as in the example or Li-Ion Battery above. This decoupling adds a flexibility that is particularly important if multiple technologies can be provide the same commodity for storage or if the charging and discharging technologies are different. 
-For e.g. in hydrogen storage. The electrolyzer is associated only with charging as it converts electricity to hydrogen. The discharging is performed by the fuel cell. 
+The converter part performs the **charging** and **discharging** activity and converts energy from one form to the form stored and vice versa. While modelling, it is important to specify the converter part specifically as a 'converter_techs' even if it refers to the same technology entity in a physical sense, just as in the example or Li-Ion Battery above. This decoupling adds a flexibility that is particularly important if multiple technologies can be provide the same commodity for storage or if the charging and discharging technologies are different. 
+For example : in hydrogen storage. The electrolyzer is associated only with charging as it converts electricity to hydrogen. The discharging is performed by the fuel cell. 
 
 <p align="center">  
   <img src="./img/storage2.png" height="100">
