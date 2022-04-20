@@ -6,15 +6,15 @@ test-miso:
   stage: test
   script:
     - pytest testing/test_*.py --junitxml=report.xml
-  only:
-    if:
-      - $RUN_TESTS == 1
-    refs:
-      - main
-      - merge_requests
-    changes:
-      - testing/**/*
-      - model/**/*
+  rules:
+    - if: $RUN_TESTS == 1
+      refs:       
+        - main
+        - merge_requests
+      changes:
+        - testing/**/*
+        - model/**/*
+      
   artifacts:
     when: always
     reports:
@@ -31,12 +31,14 @@ pages:
   - yarn run build
   variables:
     PAGES_URL: $PAGES_URL
-  only:
-    refs:
-      - $PAGES_BRANCH
-    changes:
-      - docs/**/*
-#      - model/**/* # track changes in model as soon as technical docs are hosted
+
+  rules:
+    - if: $RUN_PAGES == 1
+      refs:       
+        - $PAGES_BRANCH
+      changes:
+        - docs/**/*
+        - model/**/* # track changes in model as soon as technical docs are hosted
   artifacts:
     paths:
     - public
