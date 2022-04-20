@@ -59,7 +59,7 @@ yarn install
 yarn vuepress dev docs 
 ```
 
-After the commands has finished executing, you will get a link (e.g. https://localhost:8080/docs/) that you can open in your browser to see your local version of the website. 
+After the commands has finished executing, you will get a link (e.g. https://localhost:8080/docs/) you can open in your browser to see a local version of the website. 
 Any changes you do to your local files in the cloned folder will immediately appear there after saving.
 
 
