@@ -48,9 +48,7 @@ pages:
 
 trigger-docs:
   rules:
-    - if: $UPSTREAM_BRANCH == $CI_COMMIT_REF_NAME
-      when: never
-    - if: $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "main"
       changes:
         - docs/**/*
   variables:
@@ -59,9 +57,7 @@ trigger-docs:
 
 trigger-docs-test:
   rules:
-    - if: $UPSTREAM_BRANCH == $CI_COMMIT_REF_NAME
-      when: never
-    - if: $CI_COMMIT_REF_NAME == "docs-test"
+    - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "docs-test"
       changes:
         - docs/**/*
   variables:
