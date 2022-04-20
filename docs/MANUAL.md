@@ -22,9 +22,10 @@ will be rebuilt automatically.
 
 ### Adding a new page
 
-To add a new page, add the .md file in the appropriate section (tutorials, guides, etc.) under website/docs/. Every
-.md file needs to include a header section for VuePress to identify the documents to include. This includes the title to
-be displayed as well as the language of the document. Each page has to start with a level 1 heading (#).
+To add a new page, add the .md file in the appropriate section (tutorials, guides, etc.) under website/docs/. 
+Every .md file needs to include a header section for VuePress to identify the documents to include. 
+This includes the title to be displayed as well as the language of the document. 
+Each page has to start with a level 1 heading (#).
 
 
 ```yaml
