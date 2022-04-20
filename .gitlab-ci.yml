@@ -24,9 +24,11 @@ pages:
   script:
   - yarn install
   - yarn run build
+  variables:
+    PAGES_URL: $PAGES_URL
   only:
     refs:
-      - $pages_branch
+      - $PAGES_BRANCH
     changes:
       - docs/**/*
 #      - model/**/* # track changes in model as soon as technical docs are hosted
