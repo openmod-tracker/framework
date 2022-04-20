@@ -48,6 +48,8 @@ pages:
 
 trigger-docs:
   rules:
+    - if: $UPSTREAM_BRANCH == $CI_COMMIT_REF_NAME
+      when: never
     - if: $CI_COMMIT_REF_NAME == "main"
       changes:
         - docs/**/*
@@ -57,6 +59,8 @@ trigger-docs:
 
 trigger-docs-test:
   rules:
+    - if: $UPSTREAM_BRANCH == $CI_COMMIT_REF_NAME
+      when: never
     - if: $CI_COMMIT_REF_NAME == "docs-test"
       changes:
         - docs/**/*
