@@ -1,6 +1,8 @@
 stages:
   - test
   - docs
+  - trigger-docs
+  - trigger-docs-test
 
 test-miso:
   stage: test
@@ -33,14 +35,25 @@ pages:
   - yarn run build
   variables:
     PAGES_URL: $PAGES_URL
-
+    PAGES_BRANCH: $PAGES_BRANCH
   rules:
     - if: $RUN_PAGES == "0"
       when: never
-    - if: $CI_COMMIT_BRANCH == $PAGES_BRANCH
+    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
         - docs/**/*
 #        - model/**/* # track changes in model as soon as technical docs are hosted
   artifacts:
     paths:
     - public
+
+trigger-docs:
+  variables:
+    UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
+  trigger: miso/docs
+
+trigger-docs:
+  variables:
+    UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
+  trigger: miso/docs-test
+
