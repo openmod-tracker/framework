@@ -7,7 +7,7 @@ test-miso:
   script:
     - pytest testing/test_*.py --junitxml=report.xml
   rules:
-    - if: '$RUN_TESTS ~= 1'
+    - if: '$RUN_TESTS ~= "1"'
       when: never
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       changes:
@@ -35,7 +35,7 @@ pages:
     PAGES_URL: $PAGES_URL
 
   rules:
-    - if: '$RUN_PAGES ~= "0"'
+    - if: '$RUN_PAGES ~= "1"'
       when: never
     - if: '$CI_COMMIT_BRANCH == $PAGES_BRANCH'
       changes:
