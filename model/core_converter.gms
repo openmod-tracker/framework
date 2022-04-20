@@ -1,4 +1,5 @@
-
+* // # core_converter
+* // The equations in this file describe the converters in the model. 
 * ==== declaration of variables ====
 
 integer variables
@@ -30,10 +31,13 @@ positive variables
     ) "Number of units coming online"
   converter_unitShutdowns(timeModel,nodesModel,years,converter_techs,vintage
     ) "Number of units going offline"
-  ;
-
+  ; 
 
 * ==== collect input data from future interface modules ====
+* // ## Input Files
+* // ### converter_capacityParam
+* // Capactiy parameters describe the expansion boundary conditions.
+* // {table_capacity_parameters} 
 $offListing
 $onEmpty
 set pc_converter_capacityParam
@@ -471,7 +475,10 @@ equations
 
 
 * ==== equation definition ====
-
+* // ## Equations
+* // ### Converter Units Balance
+* // Ensures that the total units are consistent with the built and decomised units.
+* // {Eq_converter_unitsBalance} 
 Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
         or converter_usedTech(nodesModelSel,years-1,converter_techs,vintage))
