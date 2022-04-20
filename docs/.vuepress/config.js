@@ -55,6 +55,20 @@ module.exports = {
                     sidebarDepth: 1,
                     children: [
                         {
+                            title: 'Technologies',
+                            path: '/explanations/technologies/',
+                            collapsable: true,
+                            sidebarDepth: 1,
+                            children: [
+                                'explanations/technologies/aggregation',
+                                'explanations/technologies/csp',
+                                'explanations/technologies/dc_grid',
+                                'explanations/technologies/electric_vehicles',
+                                'explanations/technologies/storage',
+                                'explanations/technologies/variable_renewable_energy'
+                            ]
+                        },
+			{
                             title: 'Features',
                             path: '/explanations/features/',
                             collapsable: true,
