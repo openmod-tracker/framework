@@ -42,17 +42,24 @@ pages:
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
         - docs/**/*
-#        - model/**/* # track changes in model as soon as technical docs are hosted
   artifacts:
     paths:
     - public
 
 trigger-docs:
+  rules:
+  - if: $CI_PIPELINE_SOURCE == "main"
+    changes:
+      - docs/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: miso/docs
 
 trigger-docs:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "docs-test"
+    changes:
+      - docs/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: miso/docs-test
