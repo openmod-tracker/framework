@@ -1,7 +1,7 @@
 module.exports = {
     title: 'REMix-MISO',
     description: 'Documentation of the MISO energy system model running on GitLab Pages',
-    base: '/miso-plain/',
+    base: '/$PAGES_URL/',
     dest: 'public',
     theme: 'antdocs',
     
@@ -13,7 +13,7 @@ module.exports = {
     
         docsRepo: 'https://gitlab.dlr.de/miso/miso-plain',
         docsDir: 'docs',
-        docsBranch: 'main',
+        docsBranch: '/$PAGES_URL/',
         editLinks: true,
         editLinkText: 'Help us improve this page!',
         
