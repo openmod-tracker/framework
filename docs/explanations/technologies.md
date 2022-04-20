@@ -16,3 +16,5 @@ This is a new dummy-category for containing all technology-oriented descriptions
 [Concentrating Solar Power (CSP)](./technologies/csp.md)
 
 [Direct Current Grid](./technologies/dc_grid.md)
+
+[Aggregation of Nodes and Links](./technologies/aggregation.md)
