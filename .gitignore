@@ -12,10 +12,11 @@ metrics.txt
 gdiffout.txt
 !valid.gdx
 __pycache__
-# Ignore all folders except model and testing
+# Ignore all folders except model, testing, license agreement docs and tutorials
 /*
 !/model
 !/testing
 !/cla
 !/docs
 !/misc
+!/tutorials
