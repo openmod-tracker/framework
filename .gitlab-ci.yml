@@ -32,6 +32,9 @@ tech-docs:
   stage: docs
   script: 
   - python ./docs/scripts/parse_model_markdown.py
+  artifacts:
+    paths:
+    - docs/tech/*.md
 
 pages:
   stage: docs
