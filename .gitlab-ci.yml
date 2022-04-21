@@ -84,4 +84,6 @@ trigger-docs-test:
         - model/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
-  trigger: miso/docs-test
+  trigger: 
+    project: miso/docs-test
+    branch: docs-test
