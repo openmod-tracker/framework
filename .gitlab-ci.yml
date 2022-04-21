@@ -32,9 +32,18 @@ tech-docs:
   stage: docs
   script: 
   - python ./docs/scripts/parse_model_markdown.py
+  variables:
+    PAGES_BRANCH: $PAGES_BRANCH
   artifacts:
     paths:
     - docs/tech/*.md
+  rules:
+    - if: $RUN_PAGES == "0"
+      when: never
+    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
+      changes:
+        - docs/**/*
+        - model/**/*
 
 pages:
   stage: docs
