@@ -1,6 +1,7 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
-
+* // # core_sourcesink
+* // The equations in this file describe the sources and sinks in the model. 
 
 * ==== declaration of variables ====
 
