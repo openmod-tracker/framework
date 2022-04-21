@@ -28,6 +28,21 @@ test-miso:
       - testing/**/*.log
       - testing/**/diffile.gdx
 
+model2tex:
+  stage: docs
+  script:
+    - gams --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/miso --roundts=1
+    - model2tex.sh docs/scripts/miso -m miso
+  artifacts:
+    paths:
+    - docs/scripts/miso.tex
+    rules:
+    - if: $RUN_PAGES == "0"
+      when: never
+    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
+      changes:
+        - model/**/*
+
 tech-docs:
   stage: docs
   script: 
