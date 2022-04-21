@@ -36,7 +36,7 @@ model2tex:
   artifacts:
     paths:
     - docs/scripts/miso.tex
-    rules:
+  rules:
     - if: $RUN_PAGES == "0"
       when: never
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
