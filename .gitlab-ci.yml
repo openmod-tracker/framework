@@ -31,7 +31,7 @@ test-miso:
 model2tex:
   stage: docs
   script:
-    - gams --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/miso --roundts=1
+    - gams run_miso.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/miso --roundts=1
     - model2tex.sh docs/scripts/miso -m miso
   artifacts:
     paths:
