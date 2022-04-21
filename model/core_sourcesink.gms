@@ -12,9 +12,13 @@ variables
 
 
 * ==== collect input data from future interface modules ====
+* // ## Input Files
 $offListing
 $onEmpty
 
+* // ### sourcesink_config
+* // These parameters should be consistent with your sourcesink_timeseries and sourcesink_annualSum files 
+* // {table_sourcesink_config} 
 set pc_sourcesink_config
     /
     usesFixedProfile        "Fixed time series for flows from source / to sink"
