@@ -38,7 +38,9 @@ $if not exist %gams.scrDir%/sourcesink_config.csv $log "No config for sources an
 parameter sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config);
 $batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config) sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config) smax
 
-
+* // ### sourcesink_timeSeries
+* // This is a time series input, the table shows the potential profile options
+* // {table_sourcesink_timeSeries} 
 set pc_sourcesink_timeSeries
     /
     fixed          "Fixed value for flows from source / to sink"
