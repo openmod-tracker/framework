@@ -28,8 +28,15 @@ test-miso:
       - testing/**/*.log
       - testing/**/diffile.gdx
 
+tech-docs:
+  stage: docs
+  script: 
+  - python .\docs\scripts\parse_model_markdown.py
+
 pages:
   stage: docs
+  needs:
+    - tech-docs
   script:
   - yarn install
   - yarn run build
