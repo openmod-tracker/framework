@@ -11,7 +11,7 @@ vehicle-to-grid (V2G, discharging back to the grid, thus acting as a small power
 
 In REMix, electric vehicles are modeled according to the following schema using the three converters, one reservoir and one sink as well as the three commodities 'electricity', 'EV stored energy' and 'electricity for driving'. The five profiles constraining the converter activities and the storage level are shown in the schema and additionally listed in Tab. XX  
 
-![Overview on modeling of electric vehicles in REMix.](../img/explanations_EVs_NW.png)
+![Overview on modeling of electric vehicles in REMix.](../img/explanations_EVs_slide.png)
 
 | Profile name 				| Constrainined entity			| Constraint type 	| Unit 	|
 | -------------------------	| -----------------------------	| -----------------	| ----- |

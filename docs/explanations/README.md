@@ -13,10 +13,8 @@ ToDo: Explain the general modeling approaches for multiple techs here? Examples 
 
 ## Table of contents
 
-[Features](features.md)
+[Methods](methods.md)
 
 [Modules](modules.md)
-
-[Glossary](glossary.md)
 
 [Technologies](technologies.md)

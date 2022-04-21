@@ -11,7 +11,7 @@ This is a new dummy-category for containing all technology-oriented descriptions
 
 ### Table of contents
 
-[Basic Renewable Energies](./technologies/re.md)
+[Aggregation of Nodes and Links](./technologies/aggregation.md)
 
 [Concentrating Solar Power (CSP)](./technologies/csp.md)
 
@@ -19,13 +19,14 @@ This is a new dummy-category for containing all technology-oriented descriptions
 
 [Electric and Heat Storage](./technologies/storage.md)
 
-[Electric Vehicles](./technologies/electric_vehicles.md)
-
 [Electric Boiler Technology](./technologies/electric_boiler.md)
-
-[Fuel Boiler Technology](./technologies/fuel_boiler.md)
 
 [Electric Heat Pumps](./technologies/electric_heat_pump.md)
 
-[Aggregation of Nodes and Links](./technologies/aggregation.md)
+[Electric Vehicles](./technologies/electric_vehicles.md)
 
+[Fuel Boiler Technology](./technologies/fuel_boiler.md)
+
+[Variable Renewable Energies](./technologies/variable_renewable_energy.md)
+
+[Energy Transportation](./technologies/transportation.md)
