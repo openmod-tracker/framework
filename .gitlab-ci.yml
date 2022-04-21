@@ -31,7 +31,7 @@ test-miso:
 tech-docs:
   stage: docs
   script: 
-  - python .\docs\scripts\parse_model_markdown.py
+  - python ./docs/scripts/parse_model_markdown.py
 
 pages:
   stage: docs
