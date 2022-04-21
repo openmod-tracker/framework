@@ -61,6 +61,7 @@ pages:
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
         - docs/**/*
+        - model/**/*
   artifacts:
     paths:
     - public
@@ -70,6 +71,7 @@ trigger-docs:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "main"
       changes:
         - docs/**/*
+        - model/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: miso/docs
@@ -79,6 +81,7 @@ trigger-docs-test:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "docs-test"
       changes:
         - docs/**/*
+        - model/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: miso/docs-test
