@@ -13,18 +13,18 @@ HEADER = "| Name | Description |\n"
 SEPARATOR =  "| ------ | ------ |\n"
 GENERIC = "| {0} | {1} |\n"
 
-file_list = [os.path.join(root, cur_file)
+# %%
+def main():
+    file_list = [os.path.join(root, cur_file)
              for root, dirs, files in os.walk(MODEL_DIRECTORY)
              for cur_file in files
              if (".gms" in cur_file)]
-target_files = {s: s.replace(str(MODEL_DIRECTORY),str(TARGET_DIRECTORY)).replace(".gms",".md") for s in file_list}
-
-# %%
-def main():
+    target_files = {s: s.replace(str(MODEL_DIRECTORY),str(TARGET_DIRECTORY)).replace(".gms",".md") for s in file_list}
     # Construct map of equations
-    equations_raw, variables_raw = extract_tex_data(TEX_FILE)
+    equations_raw, variables_raw, parameters_raw, symbols_raw = extract_tex_data(TEX_FILE)
     equation_dict = build_equation_dictionary(equations_raw)
     os.makedirs(TARGET_DIRECTORY, exist_ok=True)
+    readme_list = []
     for gams_file in file_list:
         # Extract data from the .gms files
         md, tables = extract_model_data(gams_file)
@@ -47,7 +47,10 @@ def main():
         # Find the output path using a map
         out_path = target_files[gams_file]
         # Write the output file
-        write_out(out_md,out_path)
+        status = write_out(out_md,out_path)
+        if status == 0:
+            readme_list.append(gams_file)
+    write_readme(readme_list)
 
 def extract_model_data(model_file: Path):
     """Open model_file and extract the markdown templates [markdown],
@@ -91,11 +94,15 @@ def write_out(chunk, filepath):
     if len(chunk) != 0:
         with open(filepath, "w") as fil:
             fil.write(chunk)
+            return 0
+    return 1
 
 def extract_tex_data(tex_file):
     with open(tex_file, "r") as file:
         string = file.read()
     variables_raw = re.findall(r'(?s)(\\subsection\*\{Variables\}.*?)(?=.\\end\{tabularx\})', string)
+    parameters_raw = re.findall(r'(?s)(\\subsection\*\{Parameters\}.*?)(?=.\\end\{tabularx\})', string)
+    symbols_raw = re.findall(r'(?s)(\\subsection\*\{Symbols\}.*?)(?=.\\end\{tabularx\})', string)
     equations_raw = re.findall(r'(?s)(\\section\*\{Equation Definitions\}.*?)(?=.\\hrule\s+\n\\bigskip)', string)[0]
     equations_raw = equations_raw.replace("\\textcolor", "\\color")
     equations_raw = re.sub(r"\n\$\s+\\vspace\{5pt\}\n", "\n$\n", equations_raw)
@@ -106,7 +113,7 @@ def extract_tex_data(tex_file):
     replacement = r'\1'
     equations_raw = re.sub(pattern, replacement, equations_raw)
 
-    return equations_raw, variables_raw
+    return equations_raw, variables_raw, parameters_raw, symbols_raw
 
 def build_equation_dictionary(equations_raw):
     individual_equations = re.findall(r'(?s)(\\subsubsection\*\{\$.*?)(?=.\\subsubsection)', equations_raw)
@@ -127,6 +134,22 @@ def get_parsed_equation(raw_equation):
     equation = TOP + MID.join(equation) + BOT
     return equation
 
+def write_readme(file_list):
+    HEAD = """---
+title: Technical Information
+lang: en-US
+---
+
+# Technical Information
+
+## Table of contents
+"""
+    outfile= HEAD
+    TEMPLATE = "\n[{0}]({1}.md)\n"
+    for file in file_list:
+        display_name = Path(file).stem
+        outfile += TEMPLATE.format(" ".join(display_name.split("_")).capitalize(), display_name.lower())
+    write_out(outfile, os.path.join(TARGET_DIRECTORY,"README.md")) 
 if __name__=="__main__":
     main()
 # %%
