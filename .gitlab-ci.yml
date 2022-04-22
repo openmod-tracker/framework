@@ -54,6 +54,7 @@ tech-docs:
   artifacts:
     paths:
     - docs/tech/*.md
+    - docs/tech/*_debug.txt
   rules:
     - if: $RUN_PAGES == "0"
       when: never
