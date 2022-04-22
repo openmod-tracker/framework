@@ -61,24 +61,6 @@ tech-docs:
       changes:
         - docs/**/*
         - model/**/*
-
-model2tex:
-  stage: docs
-  script:
-    - gams run_miso.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/miso --roundts=1
-    - model2tex.sh docs/scripts/miso -m miso
-  variables:
-    PAGES_BRANCH: $PAGES_BRANCH
-  rules:
-    - if: $RUN_PAGES == "0"
-      when: never
-    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
-      changes:
-        - docs/**/*
-        - model/**/*
-  artifacts:
-    paths:
-    - docs/scripts/miso.tex
     
 pages:
   stage: docs
