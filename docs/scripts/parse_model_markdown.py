@@ -7,7 +7,8 @@ import re
 MODEL_DIRECTORY = Path("./model/").resolve()
 TARGET_DIRECTORY = Path("./docs/tech").resolve()
 TEX_FILE = Path("./docs/scripts/miso.tex").resolve()
-
+DEBUG_EQUATION_TEXT = Path("./docs/scripts/eqs_debug.txt").resolve()
+DEBUG_PLACEHOLDERS = Path("./docs/scripts/pcs_debug.txt").resolve()
 HEADER = "| Name | Description |\n"
 SEPARATOR =  "| ------ | ------ |\n"
 GENERIC = "| {0} | {1} |\n"
@@ -32,9 +33,13 @@ def main():
         # Construct map of equations
         equations_raw, variables_raw = extract_tex_data(TEX_FILE)
         equation_dict = build_equation_dictionary(equations_raw)# TODO: Implement equation dict function
+        with open(DEBUG_EQUATION_TEXT, "w") as dbg:
+            print(equation_dict, file=dbg)
         # Construct map of placeholders with default empty value
         all_placeholders = re.findall("\{(.*?)\}", out_md)
         placeholders = {p: "" for p in all_placeholders}
+        with open(DEBUG_PLACEHOLDERS, "w") as dbg:
+            print(placeholders, file=dbg)
         # Update the placeholders with the table values
         placeholders.update(table_dict)
         # Update the placeholders with the equation values
