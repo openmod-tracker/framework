@@ -519,6 +519,9 @@ Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
 *         converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)
 *             $converter_usedTech(nodesModelSel,years,converter_techs,vintage));
 
+* // ### Converter Units Fixed Decomisation 
+* // Ensures that the total units are consistent with the built and decomised units.
+* // {Eq_converter_unitsFixedDecom} 
 Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel(years),converter_techs,vintage)
     $((converter_usedTech(nodesModelSel,years,converter_techs,vintage)
         or converter_usedTech(nodesModelSel,years-1,converter_techs,vintage))
