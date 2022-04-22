@@ -21,6 +21,9 @@ target_files = {s: s.replace(str(MODEL_DIRECTORY),str(TARGET_DIRECTORY)).replace
 
 # %%
 def main():
+    # Construct map of equations
+    equations_raw, variables_raw = extract_tex_data(TEX_FILE)
+    equation_dict = build_equation_dictionary(equations_raw)
     os.makedirs(TARGET_DIRECTORY, exist_ok=True)
     for gams_file in file_list:
         # Extract data from the .gms files
@@ -30,16 +33,10 @@ def main():
         # Construct map of markdowntables
         names_tables = [parse_markdown_table(t) for t in tables]
         table_dict = {n:t for n,t in names_tables}
-        # Construct map of equations
-        equations_raw, variables_raw = extract_tex_data(TEX_FILE)
-        equation_dict = build_equation_dictionary(equations_raw)# TODO: Implement equation dict function
-        with open(DEBUG_EQUATION_TEXT, "w") as dbg:
-            print(equation_dict, file=dbg)
+
         # Construct map of placeholders with default empty value
         all_placeholders = re.findall("\{(.*?)\}", out_md)
         placeholders = {p: "" for p in all_placeholders}
-        with open(DEBUG_PLACEHOLDERS, "w") as dbg:
-            print(placeholders, file=dbg)
         # Update the placeholders with the table values
         placeholders.update(table_dict)
         # Update the placeholders with the equation values
