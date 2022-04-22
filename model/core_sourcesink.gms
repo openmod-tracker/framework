@@ -133,6 +133,10 @@ Eq_sourcesink_useUpperSum(nodesModel,years,sourcesink_techs,commodity
 
 
 * ==== equation definition ====
+* // ## Equations
+* // ### Source-sink use fixed sum
+* // Ensures that the sources and sinks with fixed constraints are balanced.
+* // {Eq_sourcesink_useFixedSum} 
 Eq_sourcesink_useFixedSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity)
         and sourcesink_config(nodesModelSel,yearsSel,sourcesink_techs,commodity,"usesFixedSum") = 1 )
