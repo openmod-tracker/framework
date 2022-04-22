@@ -6,6 +6,7 @@ import re
 
 MODEL_DIRECTORY = Path("./model/").resolve()
 TARGET_DIRECTORY = Path("./docs/tech").resolve()
+TEX_FILE = Path("./docs/scripts/miso.tex").resolve()
 
 HEADER = "| Name | Description |\n"
 SEPARATOR =  "| ------ | ------ |\n"
@@ -22,14 +23,15 @@ def main():
     os.makedirs(TARGET_DIRECTORY, exist_ok=True)
     for gams_file in file_list:
         # Extract data from the .gms files
-        md, tables = extract_data(gams_file)
+        md, tables = extract_model_data(gams_file)
         # Construct the markdown file templates
         out_md = "".join([l.strip("\s") for l in md])
         # Construct map of markdowntables
         names_tables = [parse_markdown_table(t) for t in tables]
         table_dict = {n:t for n,t in names_tables}
         # Construct map of equations
-        equation_dict = {} # TODO: Implement equation dict function
+        equations_raw, variables_raw = extract_tex_data(TEX_FILE)
+        equation_dict = build_equation_dictionary(equations_raw)# TODO: Implement equation dict function
         # Construct map of placeholders with default empty value
         all_placeholders = re.findall("\{(.*?)\}", out_md)
         placeholders = {p: "" for p in all_placeholders}
@@ -44,7 +46,7 @@ def main():
         # Write the output file
         write_out(out_md,out_path)
 
-def extract_data(model_file: Path):
+def extract_model_data(model_file: Path):
     """Open model_file and extract the markdown templates [markdown],
     and the raw parameter tables [tables]
     """
@@ -86,6 +88,38 @@ def write_out(chunk, filepath):
     if len(chunk) != 0:
         with open(filepath, "w") as fil:
             fil.write(chunk)
+
+def extract_tex_data(tex_file):
+    with open(tex_file, "r") as file:
+        string = file.read()
+    variables_raw = re.findall(r'(?s)(\\subsection\*\{Variables\}.*?)(?=.\\end\{tabularx\})', string)
+    equations_raw = re.findall(r'(?s)(\\section\*\{Equation Definitions\}.*?)(?=.\\hrule\s+\n\\bigskip)', string)[0]
+    equations_raw = equations_raw.replace("\\textcolor", "\\color")
+    equations_raw = re.sub(r"\n\$\s+\\vspace\{5pt\}\n", "\n$\n", equations_raw)
+    pattern = r'\\text\{(.*?)\}'
+    replacement = r'\1'
+    equations_raw = re.sub(pattern, replacement, equations_raw)
+
+    return equations_raw, variables_raw
+
+def build_equation_dictionary(equations_raw):
+    individual_equations = re.findall(r'(?s)(\\subsubsection\*\{\$.*?)(?=.\\subsubsection)', equations_raw)
+    return {get_label(eq): get_parsed_equation(eq) for eq in individual_equations}
+
+def get_label(raw_equation):
+    return re.findall(r'(?<=(\\label\{))(.*?)(?=(\}))', raw_equation)[0][1]
+
+def get_parsed_equation(raw_equation):
+    TOP = "\n$$\n"
+    BOT = "\n$$\n"
+    MID = "\n$$\n\n$$\n"
+    equation = raw_equation.split("\n$\n")
+    start_exclusion = "\\subsubsection*"
+    full_exclussion = ["\\hfill", "\\hrule"]
+    equation = [section for section in equation if not section.startswith(start_exclusion)]
+    equation = [section.strip() for section in equation if section.strip() not in full_exclussion]
+    equation = TOP + MID.join(equation) + BOT
+    return equation
 
 if __name__=="__main__":
     main()
