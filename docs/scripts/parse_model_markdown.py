@@ -40,7 +40,8 @@ def main():
         # Update the placeholders with the table values
         placeholders.update(table_dict)
         # Update the placeholders with the equation values
-        placeholders.update(equation_dict)
+        this_equations_dict = {k: v for k,v in equation_dict.items() if k in placeholders.keys()}
+        placeholders.update(this_equations_dict)
         # Use the placeholder map to apply the format into the markdown file
         out_md = out_md.format(**placeholders)
         # Find the output path using a map
@@ -99,6 +100,9 @@ def extract_tex_data(tex_file):
     equations_raw = equations_raw.replace("\\textcolor", "\\color")
     equations_raw = re.sub(r"\n\$\s+\\vspace\{5pt\}\n", "\n$\n", equations_raw)
     pattern = r'\\text\{(.*?)\}'
+    replacement = r'\1'
+    equations_raw = re.sub(pattern, replacement, equations_raw)
+    pattern = r'\\texttt\{(.*?)\}'
     replacement = r'\1'
     equations_raw = re.sub(pattern, replacement, equations_raw)
 
