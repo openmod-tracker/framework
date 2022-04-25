@@ -677,7 +677,7 @@ if __name__ == "__main__":
 
     df_demand = (
         df_commodities[df_commodities < 0]
-        .loc[idx[:, "DE_model", "2030", :, "Elec"], idx[:]]
+        .loc[idx[:, "DE_model", "2030", :, "Elec"], :]
         .dropna()
         .groupby(["timeModel", "techs"])
         .sum()
@@ -895,7 +895,6 @@ if __name__ == "__main__":
 # | Total system costs |                     |         |           |             |
 #
 #
-#
 # Hint: You can quickly disable individual technologies by setting the unitsUpperLimit to 0.
 #
 # ## Closing remarks
@@ -903,5 +902,10 @@ if __name__ == "__main__":
 # This concludes the first REMix tutorial. You should now be familiar with using renewable energy sources within REMix.
 # In the upcoming tutorials, we will introduce storage technologies and energy transporation to the model to get
 # flexibility into the modeled energy system.
+#
+#
+#
+# For a sample solution to the bonus tasks, you can refer to the dedicated part in the REMix documentation.
+# # FIXME: put in link here
 
     # %%
