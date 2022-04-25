@@ -1,4 +1,6 @@
-* pandas based data inheritance reading in the dat files, merging them and writing csv files in the scrdir
+* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-License-Identifier: BSD-3-Clause
+
 
 $onVerbatim
 $iftheni.doInheritance not "%system.FE%"==".dmp"
@@ -7,6 +9,7 @@ $if not set roundts  $setglobal roundts   0
 $if not set cache    $setglobal cache     0
 $offVerbatim
 
+* pandas based data inheritance reading in the dat files, merging them and writing csv files in the scrdir
 $onEmbeddedCode  Python:
     from pathlib import Path
     

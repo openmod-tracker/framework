@@ -1,7 +1,11 @@
 # REMix-MISO
-As of July 2020 , this repository contains the codebase for the prototype of the new REMix-OptiMo successor
 
-For the documentation of REMix-MISO see https://miso.pages.gitlab.dlr.de/docs/
+The REMix framework is used for modeling current and future energy systems. 
+The results of this optimization include, among other things, the cost-optimal 
+composition of different technologies for electricity supply or strategies for 
+the long-term decarbonization of the energy system. The results are used in the 
+academic community, in social discourse, and as a basis of information for political 
+decision-makers.
 
 
 ## Model structure
