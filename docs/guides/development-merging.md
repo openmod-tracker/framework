@@ -1,5 +1,5 @@
 ---
-title: Starting development and merging back to master
+title: Starting development and merging back to main
 lang: en-US
 ---
 
@@ -9,7 +9,7 @@ With a little knowledge on GAMS you can quickly start to develop the REMix model
 In order to do so you can use the versioning system of git to create a local copy of the code and start adding modifications.
 
 ```bash
-# Pull the master branch from remote to get the newest version of the codebase.
+# Pull the main branch from remote to get the newest version of the codebase.
 git pull
 
 # Create a local branch for testing and implementing changes (the -b indicates a new branch should be created).
@@ -21,8 +21,8 @@ git commit -m "<commit message>"
 # If you want others to have access to your branch or want to check out your branch on a different machine you need to push your local branch to remote. The default name for remote is "origin". 
 git push --set-upstream origin feature <new_branch_name>
 
-# If you need to switch back to the master branch this can also be done quickly. Switching between your branch and master is quite helpful for finding out if you get different results from the two branches.
-git checkout master
+# If you need to switch back to the main branch this can also be done quickly. Switching between your branch and main is quite helpful for finding out if you get different results from the two branches.
+git checkout main
 ```
 
 # Merging to the main branch
@@ -36,7 +36,7 @@ When you start a new merge request you will be prompted for several infomation:
 
 
 In the first step you need to define which branches should be merged. 
-The source should be your branch (if it does not show up you still need to push it to remote as described in the section above) and the target should be the main branch currently called master.
+The source should be your branch (if it does not show up you still need to push it to remote as described in the section above) and the target should be the main branch.
 
 
 In the next step you provide additional information on what your branch does and what changes need to be made:
@@ -51,16 +51,16 @@ After submitting the merge request gitlab will automatically try to temporarily 
 You should get either the information that the code can be merged or that there are merge conflicts.
 
 
-If you encounter merge conflicts, the best way to handle them is to locally pull your master branch to an up-to-date state, switch to your development branch and merge the master branch onto your develpment branch.
+If you encounter merge conflicts, the best way to handle them is to locally pull your main branch to an up-to-date state, switch to your development branch and merge the main branch onto your develpment branch.
 
 ```bash
-git checkout master
+git checkout main
 git pull
 git checkout <new_branch_name>
-git merge master
+git merge main
 ```
 
-Now you will get a notification in which files the merge conflicts have occured and have to decide for each conflict which version of the code from either your branch or the master branch is the correct one. 
+Now you will get a notification in which files the merge conflicts have occured and have to decide for each conflict which version of the code from either your branch or the main branch is the correct one. 
 If you resolved the merg conflict in a file, you need to manually confirm it using the git add command.
 After you have resolved all merge conflicts you can commit your code again and push it to remote - your merge request will automatically update itself and ideally show you that it can now be merged.
 
@@ -72,6 +72,6 @@ To verify what changes are applied to the code, it is also quite helpful to chec
 
 Both the reviewers and release managers will take a look at your code and may comment about specific lines of code or may ask additional questions. 
 If you started the merge request, GitLab will automatically keep you informed by mail about any changes.
-As soon as the changes have been approved by both the reviewer and the release manager, the release manager will merge the branch to master - now your changes have improved the REMix model for the future!
+As soon as the changes have been approved by both the reviewer and the release manager, the release manager will merge the branch to main - now your changes have improved the REMix model for the future!
 
 Additionally, to make future development, application and understanding of your code better, you should consider writing testcases and a short documentation about options, parameters and how to use them properly. In the future, both testcases and documentation may become mandatory for merge requests.
