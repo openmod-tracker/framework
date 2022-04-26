@@ -9,6 +9,8 @@ from io import StringIO
 
 
 def get_limited_df(df, file, _logger=None):
+    """Used to avoid errors related to file width
+    """
     for digits in [None, 4, 3, 2, 1, 0]:
         textbuf = StringIO()
         if digits is None:
