@@ -1,0 +1,4 @@
+# exclude directories
+__pycache__/
+.vscode/
+.ipynb_checkpoints/
