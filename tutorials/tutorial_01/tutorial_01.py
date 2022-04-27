@@ -77,7 +77,7 @@ idx = pd.IndexSlice
 m = REMixStructure()
 # %%
 # load model configuration
-with open("../config.yaml", "r") as file:
+with open("../config_tutorials.yaml", "r") as file:
     m.config = yaml.load(file, Loader=yaml.Loader)
 
 # loading paths to model directories from config.yaml
@@ -89,7 +89,6 @@ os.environ["GAMS_DIR"] = gams_dir
 
 # load input data
 df_timeseries = pd.read_csv("../_input/timeseries.csv", index_col=0)
-
 # %% [markdown]
 # ## Defining the model scope
 #
