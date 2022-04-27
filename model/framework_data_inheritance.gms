@@ -1,5 +1,6 @@
+* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-License-Identifier: BSD-3-Clause
 
-* pandas based data inheritance reading in the dat files, merging them and writing csv files in the scrdir
 
 $onVerbatim
 $iftheni.doInheritance not "%system.FE%"==".dmp"
@@ -8,6 +9,7 @@ $if not set roundts  $setglobal roundts   0
 $if not set cache    $setglobal cache     0
 $offVerbatim
 
+* pandas based data inheritance reading in the dat files, merging them and writing csv files in the scrdir
 $onEmbeddedCode  Python:
     import glob, os
     import pandas as pd
@@ -57,14 +59,14 @@ $onEmbeddedCode  Python:
         return df
 
     def merge_dfs(df_list):
-        df_out = pd.DataFrame()
         if len(df_list) > 0:
-            for idf in df_list:
-                df_out = df_out.reindex(index=df_out.index.union(idf.index), columns=df_out.columns.union(idf.columns))
-                df_out.update(idf)
-            df_out = df_out.reindex(pd.MultiIndex.from_tuples(df_out.index))
+            df_out = pd.concat(df_list, axis=0)
+            df_out = df_out.groupby(level=[i for i in range(df_out.index.nlevels)]).agg("last")
             df_out = df_out.fillna(0).sort_index()
+        else:
+            df_out = pd.DataFrame()
         return df_out
+
 
     scr_dir = Path(r'%gams.scrDir% '.strip()).as_posix()
     base_path = Path(r'%datadir% '.strip()).as_posix()

@@ -1,5 +1,6 @@
 # Ignore GAMS files
 225*/
+node_modules
 *.gdx
 *.opt
 *.lst
@@ -7,6 +8,7 @@
 *.~gm
 *.gpr
 *.lxi
+metrics.txt
 gdiffout.txt
 !valid.gdx
 __pycache__
@@ -15,3 +17,5 @@ __pycache__
 !/model
 !/testing
 !/cla
+!/docs
+!/misc
