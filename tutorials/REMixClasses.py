@@ -22,7 +22,7 @@ class REMixStructure:
         self.df_nodesAggr = None
         self.nodesData = None
         self.nodesModel = self.nodesData
-        self.scen_dir = "/data/"
+        self.scen_dir = "./data/"
         self.years = []
         self.yearsToCalc = []
         self.list_converter_units = []
@@ -76,7 +76,7 @@ class REMixDatFiles:
         if not write_all:
             print("This is interesting. What do you want me to do now instead?")
         else:
-            self.write_all(model_data)  # FIXME: What is wrong here?
+            self.write_all(model_data)
 
     def give_custom_names(self, model_data):
         """Rename technologies and commodities according to user specifications
