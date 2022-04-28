@@ -36,7 +36,7 @@ import yaml
 from misotools.misoio import runrealcmd
 from misotools.remixgdx import oREMixGDX
 
-# import the function to write out all dat files
+# import the function to write out all *.dat files
 p = pathlib.Path("../").absolute()
 sys.path.append(p.as_posix())
 
@@ -162,7 +162,8 @@ m.yearsToCalc = [2030]
 # overwritten for certain technologies or model regions if wanted.
 
 # %%
-# Setting the objective function and indicator bounds
+# "accounting_indicatorBounds.dat"
+# setting the objective function and indicator bounds
 df_indicators_obj = pd.DataFrame(
     index=pd.MultiIndex.from_product([["global"], ["horizon"], ["SystemCost"]])
 )
@@ -184,7 +185,8 @@ df_indicators_obj
 # - "FuelCost" : costs for imports of methane into the model regions (in MEUR/MWh)
 
 # %%
-# accounting per indicator, set up for all years to calculate
+# "accounting_perIndicator.dat"
+# set up accounting per indicator for all years to calculate
 df_accounting_ind = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [
@@ -199,7 +201,6 @@ df_accounting_ind = pd.DataFrame(
         ]
     )
 )
-
 df_accounting_ind["perIndicator"] = 1
 
 m.list_indicators_perIndicator.append(df_accounting_ind)
@@ -216,6 +217,7 @@ df_accounting_ind
 # completely arbitrary.
 
 # %%
+# "converter_techParam.dat"
 # setting technology parameters
 df_converter_tech = pd.DataFrame(
     index=pd.MultiIndex.from_product([["CCGT", "PV", "Wind_onshore"], m.yearsToCalc])
@@ -238,6 +240,7 @@ df_converter_tech.loc[
 m.list_converter_techs.append(df_converter_tech)
 df_converter_tech
 # %%
+# "converter_capacityParam.dat"
 # defining upper and/or lower limits for converter technologies
 df_converter_units = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -267,7 +270,7 @@ df_converter_units
 # see below).
 
 # %%
-# converter activities
+# "converter_coefficient.dat"
 df_converter_coef = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [
@@ -301,7 +304,8 @@ df_converter_coef
 # of 0.24 in hour 11 could produce up to 10 * 1 GWh/h * 0.24 = 2.4 GWh/h.
 
 # %%
-# Load in the DataFrame, select the demand column
+# "converter_activityProfile.dat"
+# load the timeseries DataFrame, select its PV and Wind_onshore columns
 df_converter_act_profiles = df_timeseries[["PV", "Wind_onshore"]]
 
 # convert from MW to GW
@@ -323,6 +327,7 @@ df_converter_act_profiles = df_converter_act_profiles.reset_index().set_index(
 m.list_converter_activity_profile.append(df_converter_act_profiles)
 df_converter_act_profiles
 # %%
+# "accounting_converterUnits.dat"
 # setting the costs of technologies
 df_indicators_units = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -378,7 +383,8 @@ df_indicators_units
 # matched exactly on an hour-by-hour level.
 
 # %%
-# Load in the DataFrame, select the demand column
+# "sourcesink_timeSeries.dat"
+# load the timeseries DataFrame, select the demand column
 df_demand_ts = df_timeseries[["demand"]]
 
 # divide by 1000 to convert to GW, multiply with -1 because this is the
@@ -400,8 +406,9 @@ df_demand_ts
 # %% [markdown]
 # Now that we have created the time series, we need to create a config with the information that the created timeseries
 # should go into the model as fixed profiles.
+
 # %%
-# demand configuration for "sourcesink_config.dat"
+# "sourcesink_config.dat" (demand configuration)
 df_demand_cfg = pd.DataFrame(
     index=pd.MultiIndex.from_product([["DE_data"], m.yearsToCalc, ["Demand"], ["Elec"]])
 )
@@ -418,6 +425,7 @@ df_demand_cfg
 # By adding a lower profile of 0, we ensure the model cannot export fuel to make money.
 
 # %%
+# "sourcesink_annualSum.dat"
 # limiting the annual sum of fuel imports into a model region
 df_fuel_avail_asum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -429,7 +437,7 @@ df_fuel_avail_asum["upper"] = np.inf
 m.list_sourcesink_asum.append(df_fuel_avail_asum)
 df_fuel_avail_asum
 # %%
-# defining configuration of fuel imports
+# "sourcesink_config.dat" (import configuration)
 df_fuel_avail_cfg = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [["DE_data"], m.yearsToCalc, ["FuelImport"], ["CH4"]]
@@ -442,6 +450,7 @@ df_fuel_avail_cfg["usesLowerProfile"] = 1
 m.list_sourcesink_cfg.append(df_fuel_avail_cfg)
 df_fuel_avail_cfg
 # %%
+# "accounting_sourcesinkFlow.dat"
 # setting a cost for methane imports
 df_fuel_cost = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -460,6 +469,7 @@ df_fuel_cost
 # "CarbonCost" (at the top) which accounts for the carbon flow out of the system and imposes an associated cost.
 
 # %%
+# "sourcesink_annualSum.dat"
 # limiting annual sum of carbon emissions
 df_carbon_emission_asum = pd.DataFrame(
     index=pd.MultiIndex.from_product([["DE_data"], m.yearsToCalc, ["Emission"], ["CO2"]])
@@ -469,11 +479,10 @@ df_carbon_emission_asum["lower"] = -np.inf
 m.list_sourcesink_asum.append(df_carbon_emission_asum)
 df_carbon_emission_asum
 # %%
-# emission configuration
+# "sourcesink_config.dat" (emission configuration)
 df_carbon_emission_cfg = pd.DataFrame(
     index=pd.MultiIndex.from_product([["DE_data"], m.yearsToCalc, ["Emission"], ["CO2"]])
 )
-
 df_carbon_emission_cfg["usesLowerSum"] = 1
 df_carbon_emission_cfg["usesUpperProfile"] = 1
 
