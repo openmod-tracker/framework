@@ -1,7 +1,0 @@
-                                       perUnitBuild  useAnnuity  amorTime  interest  perUnitTotal
-Invest . global . CCGT . 2030                 700.0         1.0      30.0     0.060           0.0
-Invest . global . PV . 2030                   518.0         1.0      20.0     0.060           0.0
-Invest . global . Wind_onshore . 2030        1368.0         1.0      25.0     0.025           0.0
-OMFix . global . CCGT . 2030                    0.0         0.0       0.0     0.000          28.0
-OMFix . global . PV . 2030                      0.0         0.0       0.0     0.000           7.7
-OMFix . global . Wind_onshore . 2030            0.0         0.0       0.0     0.000          25.8
