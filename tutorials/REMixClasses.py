@@ -514,6 +514,7 @@ class REMixDatFiles:
         self.write_derived_set_commodities(model_data_customNames, dfs_converter, dfs_indicator)
         self.write_derived_set_converter_techs(model_data_customNames, dfs_converter)
         self.write_derived_set_gridsegments(model_data_customNames, dfs_transport)
+        self.write_derived_set_indicators(model_data_customNames, dfs_indicator)
         self.write_derived_set_sourcesink_techs(model_data_customNames, dfs_sourcesink)
         self.write_derived_set_storage_techs(model_data, dfs_storage)
         self.write_derived_set_transport_techs(model_data_customNames, dfs_transport)
