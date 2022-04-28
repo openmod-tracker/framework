@@ -531,12 +531,15 @@ if __name__ == "__main__":
 # The (optional) arguments used in the GAMS call are explained below.
 
     # %%
+    # create results directory if not existing
+    if not os.path.exists(result_dir):
+        os.makedirs(result_dir)
     # running GAMS from a Python script
     runrealcmd(
         "cd {} && gams run_miso.gms lo=3 --scendir={} --resultdir={} --resultfile=tutorial_01 --postcalc=1 --roundts=1 --names=1".format(
             model_dir,
-            "tutorials/tutorial_01" + data_dir,
-            "tutorials/tutorial_01" + result_dir,
+            "tutorials/tutorial_01" + data_dir.split(".")[1],
+            "tutorials/tutorial_01" + result_dir.split(".")[1],
         )
     )
 # %% [markdown]
@@ -587,7 +590,7 @@ if __name__ == "__main__":
 
     # %%
     # read in the output *.gdx file from the optimization in GAMS
-    dfs_results = oREMixGDX(filePath="." + result_dir + "/tutorial_01.gdx")
+    dfs_results = oREMixGDX(filePath=result_dir + "tutorial_01.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 #
