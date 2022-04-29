@@ -221,9 +221,8 @@ option storage_levelProfileIn < storage_levelProfileLoad;
 $onListing
 alias(yearsToCalc, yearsToCalc_a)
 parameter representedYears(years);
-representedYears(years) = years.val;
-representedYears(years) = smin(yearsToCalc$(yearsToCalc.val > years.val or yearsToCalc.val = smax(yearsToCalc_a, yearsToCalc_a.val)), representedYears(yearsToCalc))-years.val;
-representedYears(years) = max(representedYears(years), 1);
+representedYears(years) = 0.5 *(smin(yearsToCalc$(yearsToCalc.val > years.val or yearsToCalc.val = smax(yearsToCalc_a, yearsToCalc_a.val)), yearsToCalc.val)
+                                - smax(yearsToCalc$(yearsToCalc.val < years.val or yearsToCalc.val = smin(yearsToCalc_a, yearsToCalc_a.val)), yearsToCalc.val));
 display yearsToCalc;
 display representedYears;
 
@@ -665,7 +664,7 @@ Eq_storage_chargeBasedDecayDistribution(nodesModelSel,yearsSel,yearsCom,storage_
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
       and storage_techParam(storage_techs,vintage,"useChargeDecay"))
     ..
-    sum(prev_years$(prev_years.val < yearsSel.val), representedYears(prev_years)
+    sum(prev_years$(prev_years.val <= yearsSel.val), representedYears(prev_years)
         * sum(timeModel, storage_chargePerAge(timeModel,nodesModelSel,prev_years,yearsCom,storage_techs,vintage,commodity)))
     =l=
     storage_sizeParam(storage_techs,vintage,commodity,"size")
