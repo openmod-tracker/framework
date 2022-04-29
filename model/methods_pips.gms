@@ -8,7 +8,7 @@ $iftheni.method %method%==pips
 * ==== global options ====
 $if not set holdfixed     $set holdfixed     1
 $if not set equlist       $set equlist       0
-$if not set solvelink     $set solvelink     2
+$if not set solvelink     $set solvelink     0
 $if not set timeblocks    $set timeblocks    2190
 $if not set splitgdx      $set splitgdx      0
 $if not set gdxname       $set gdxname       miso
@@ -301,9 +301,10 @@ Eq_balance_commodities.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commod
     = annot_blockLast;
 
 Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
-        $(activeIndicators(accNodesModel,accYears,indicator)
-            and (accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
-                or sameas(accYears,"horizon")))
+        $( activeIndicators(accNodesModel,accYears,indicator)
+            and accouting_indicatorsFromTime(accNodesModel,accYears,indicator) 
+            and sum(nodesModelToCalc$(sameas(nodesModelToCalc, accNodesModel)), 1)
+            and sum(yearsToCalc$(sameas(yearsToCalc, accYears)), 1))
     = annot_blockLast;
 
 
@@ -320,7 +321,6 @@ else
 
 $setenv GDXCOMPRESS 1
 
-option solveLink = 0;
 option MIP = Convert;
 
 $onVerbatim
@@ -347,8 +347,6 @@ $offVerbatim
 yearsSel(years) = no;
 yearsSel(years)$yearsToCalc(years) = yes;
 yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
-accYearsSel(accYears) = no;
-accYearsSel("horizon") = yes;
 accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;
 accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;

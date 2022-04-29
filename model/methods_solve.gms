@@ -11,7 +11,7 @@ $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%
 * ==== global options ====
 $if not set solver      $set solver      cplex
 $if not set equlist     $set equlist     0
-$if not set solvelink   $set solvelink   2
+$if not set solvelink   $set solvelink   0
 $if not set optfile     $set optfile     1
 $if not set holdfixed   $set holdfixed   1
 $if not set barrier     $set barrier     1

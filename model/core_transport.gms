@@ -3,7 +3,7 @@
 
 
 $onVerbatim
-$if not set opfmethod        $setglobal opfmethod         kirchhoff 
+$if not set opfmethod        $setglobal opfmethod         angle 
 
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $log Core_transport: Using Kirchhoff DC optimal power flow
@@ -340,8 +340,6 @@ $offVerbatim
 
 * Generate cycles based on the network for the Kirchhoff approach
 parameter transport_Cmat(cycles,linksModel,years,gridSegments);
-
-if( sum(gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments), 1) > 0,
 embeddedCode Python:
     try:
         from miso.pytools.transport import build_cmat
@@ -356,7 +354,7 @@ embeddedCode Python:
     C_mat = build_cmat(inc)
     gams.set("transport_Cmat", C_mat)
 endEmbeddedCode transport_Cmat
-);
+
 $onVerbatim
 $endif.opfmethod
 $offVerbatim
