@@ -505,7 +505,7 @@ option clear = storage_flows_ext;
 
 storage_level_out_ext(%selscen%timeModelToCalc,map_accNodesToCalc(accNodesModel,nodesModelToCalc),map_accYearsToCalc(accYears,yearsToCalc),storage_techs(techs),vintage,commodity)
     $(storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage) and balance_techComm(storage_techs,commodity))
-    = storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity);
+    = storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity);
 
 storage_level_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs(techs),commodity)
     = sum((nodesModelToCalc,yearsToCalc,vintage)
@@ -608,29 +608,29 @@ option clear = commodity_balance_ext;
 
 * ==== annual commodity sums ====
 
-commodity_balance_annual(accNodesModel,accYears,techs,commodity,"netto")
+commodity_balance_annual(%selscen%accNodesModel,accYears,techs,commodity,"netto")
     = sum(timeModelToCalc,
-        commodity_balance(timeModelToCalc,accNodesModel,accYears,techs,commodity));
+        commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity));
         
-commodity_balance_annual(accNodesModel,accYears,techs,commodity,"positive")
+commodity_balance_annual(%selscen%accNodesModel,accYears,techs,commodity,"positive")
     = sum(timeModelToCalc
-            $(commodity_balance(timeModelToCalc,accNodesModel,accYears,techs,commodity) > 0),
-        commodity_balance(timeModelToCalc,accNodesModel,accYears,techs,commodity));
+            $(commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity) > 0),
+        commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity));
         
-commodity_balance_annual(accNodesModel,accYears,techs,commodity,"negative")
+commodity_balance_annual(%selscen%accNodesModel,accYears,techs,commodity,"negative")
     = sum(timeModelToCalc
-            $(commodity_balance(timeModelToCalc,accNodesModel,accYears,techs,commodity) < 0),
-        commodity_balance(timeModelToCalc,accNodesModel,accYears,techs,commodity));
+            $(commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity) < 0),
+        commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity));
         
-commodity_balance_annual(accNodesModel,accYears,techs,commodity,"brutto")
-    = commodity_balance_annual(accNodesModel,accYears,techs,commodity,"positive")
-        - commodity_balance_annual(accNodesModel,accYears,techs,commodity,"negative");
+commodity_balance_annual(%selscen%accNodesModel,accYears,techs,commodity,"brutto")
+    = commodity_balance_annual(%selscen%accNodesModel,accYears,techs,commodity,"positive")
+        - commodity_balance_annual(%selscen%accNodesModel,accYears,techs,commodity,"negative");
 
-commodity_balance_annual(accNodesModel,accYears,techs,commodity,"flh")
-    $(commodity_balance_annual(accNodesModel,accYears,techs,commodity,"brutto") > 0
-        and converter_caps(accNodesModel,accYears,techs,commodity,"total") > 0 )
-    = commodity_balance_annual(accNodesModel,accYears,techs,commodity,"brutto")
-        / converter_caps(accNodesModel,accYears,techs,commodity,"total");
+commodity_balance_annual(%selscen%accNodesModel,accYears,techs,commodity,"flh")
+    $(commodity_balance_annual(%selscen%accNodesModel,accYears,techs,commodity,"brutto") > 0
+        and converter_caps(%selscen%accNodesModel,accYears,techs,commodity,"total") > 0 )
+    = commodity_balance_annual(%selscen%accNodesModel,accYears,techs,commodity,"brutto")
+        / converter_caps(%selscen%accNodesModel,accYears,techs,commodity,"total");
 
 
 * ==== marginal information ====
@@ -679,6 +679,8 @@ r2a_annuity_cost_converter(indicator,accNodesModel,accYears,converter_techs(tech
             * accounting_annuityFactor_converter(indicator,nodesModelToCalc,converter_techs,vintage)
         + accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitDecom")
         + accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitTotal"))
+        / sum((nodesModelToCalc,accNodesModel_a,yearsToCalc,activity)$(map_accNodes(accNodesModel_a,accNodesModel)
+            and sameas(accNodesModel_a,nodesModelToCalc) and sameas(yearsToCalc,accYears)), 1)
 
     + ( sum((nodesModelToCalc,accNodesModel_a,yearsToCalc,activity)$(map_accNodes(accNodesModel_a,accNodesModel)
             and sameas(accNodesModel_a,nodesModelToCalc) and sameas(yearsToCalc,accYears)
@@ -704,6 +706,8 @@ r2a_spec_cost_converter(indicator,accNodesModel,accYears,converter_techs(techs),
         accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitBuild")
         + accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitDecom")
         + accounting_converterUnits(indicator,nodesModelToCalc,converter_techs,vintage,"perUnitTotal"))
+        / sum((nodesModelToCalc,accNodesModel_a,yearsToCalc,activity)$(map_accNodes(accNodesModel_a,accNodesModel)
+            and sameas(accNodesModel_a,nodesModelToCalc) and sameas(yearsToCalc,accYears)), 1)
 
     + ( sum((nodesModelToCalc,accNodesModel_a,yearsToCalc,activity)$(map_accNodes(accNodesModel_a,accNodesModel)
             and sameas(accNodesModel_a,nodesModelToCalc) and sameas(yearsToCalc,accYears)
@@ -781,13 +785,13 @@ r2a_storage_selfdischarge(accNodesModel,accYears,storage_techs(techs),vintage,co
     = 
     storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge");
 
-r2a_storage_e2p(accNodesModel,accYears,storage_techs(techs),vintage,commodity,"total")
-    $(storage_caps(accNodesModel,accYears,storage_techs,commodity,"total") > 0
-    and sum(converter_techs, converter_caps(accNodesModel,accYears,converter_techs,commodity,"total")) > 0)
+r2a_storage_e2p(%selscen%accNodesModel,accYears,storage_techs(techs),vintage,commodity,"total")
+    $(storage_caps(%selscen%accNodesModel,accYears,storage_techs,commodity,"total") > 0
+    and sum(converter_techs, converter_caps(%selscen%accNodesModel,accYears,converter_techs,commodity,"total")) > 0)
     = 
-    storage_caps(accNodesModel,accYears,storage_techs,commodity,"total")
-    / (sum(converter_techs, converter_caps(accNodesModel,accYears,converter_techs,commodity,"total"))
-        / sum(converter_techs$converter_caps(accNodesModel,accYears,converter_techs,commodity,"total"), 1));
+    storage_caps(%selscen%accNodesModel,accYears,storage_techs,commodity,"total")
+    / (sum(converter_techs, converter_caps(%selscen%accNodesModel,accYears,converter_techs,commodity,"total"))
+        / sum(converter_techs$converter_caps(%selscen%accNodesModel,accYears,converter_techs,commodity,"total"), 1));
 
 $endif.r2a
 
