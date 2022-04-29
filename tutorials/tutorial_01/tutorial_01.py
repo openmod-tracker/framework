@@ -47,7 +47,6 @@ from REMixClasses import (
 
 # define often-used shortcut
 idx = pd.IndexSlice
-
 # %% [markdown]
 # ## General introduction to building models in REMix
 #
@@ -73,14 +72,14 @@ idx = pd.IndexSlice
 # Pandas documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html
 
 # %%
-# initialise model structure of REMix
+# initialize model structure of REMix
 m = REMixStructure()
 # %%
 # load model configuration
 with open("../config_tutorials.yaml", "r") as file:
     m.config = yaml.load(file, Loader=yaml.Loader)
 
-# loading paths to model directories from config.yaml
+# loading paths to model directories from config_tutorials.yaml
 model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
@@ -247,7 +246,6 @@ df_converter_units = pd.DataFrame(
         [["DE_data"], m.yearsToCalc, ["CCGT", "PV", "Wind_onshore"]]
     )
 )
-
 df_converter_units.loc[idx[:, :, "CCGT"], "unitsUpperLimit"] = 100  # GW_el
 df_converter_units.loc[idx[:, :, "CCGT"], "unitsLowerLimit"] = 0  # GW_el
 df_converter_units.loc[idx[:, :, "PV"], "unitsUpperLimit"] = 40  # GW_el
@@ -443,7 +441,6 @@ df_fuel_avail_cfg = pd.DataFrame(
         [["DE_data"], m.yearsToCalc, ["FuelImport"], ["CH4"]]
     )
 )
-
 df_fuel_avail_cfg["usesUpperSum"] = 1
 df_fuel_avail_cfg["usesLowerProfile"] = 1
 
@@ -472,7 +469,9 @@ df_fuel_cost
 # "sourcesink_annualSum.dat"
 # limiting annual sum of carbon emissions
 df_carbon_emission_asum = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["DE_data"], m.yearsToCalc, ["Emission"], ["CO2"]])
+    index=pd.MultiIndex.from_product(
+        [["DE_data"], m.yearsToCalc, ["Emission"], ["CO2"]]
+    )
 )
 df_carbon_emission_asum["lower"] = -np.inf
 
@@ -481,7 +480,9 @@ df_carbon_emission_asum
 # %%
 # "sourcesink_config.dat" (emission configuration)
 df_carbon_emission_cfg = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["DE_data"], m.yearsToCalc, ["Emission"], ["CO2"]])
+    index=pd.MultiIndex.from_product(
+        [["DE_data"], m.yearsToCalc, ["Emission"], ["CO2"]]
+    )
 )
 df_carbon_emission_cfg["usesLowerSum"] = 1
 df_carbon_emission_cfg["usesUpperProfile"] = 1
@@ -507,7 +508,7 @@ df_carbon_emission_cfg
 # writing the files.
 
 # %%
-# run only if Tutorial 1 is executed as main script
+# run only if tutorial_01.py is executed as main script
 if __name__ == "__main__":
     # write all *.dat files by just initialising class with filled REMixStructure object "m"
     REMixDatFiles(m)
@@ -531,7 +532,7 @@ if __name__ == "__main__":
 # The (optional) arguments used in the GAMS call are explained below.
 
     # %%
-    # create results directory if not existing
+    # create results directory if not existing yet
     if not os.path.exists(result_dir):
         os.makedirs(result_dir)
     # running GAMS from a Python script
