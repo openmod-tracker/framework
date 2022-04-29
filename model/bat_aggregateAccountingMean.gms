@@ -1,3 +1,7 @@
+* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-License-Identifier: BSD-3-Clause
+
+
 $setargs paramName paramIdxPre accType paramIdxPost checkAnnuity
 
 $if "%checkAnnuity%"=="" $setlocal checkAnnuity 0
@@ -40,8 +44,13 @@ parameter %paramName%Agg(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramNa
         1);
 
 parameter %paramName%(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramName%);
+loop(acc%accType%,
 %paramName%(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramName%)
-    = %paramName%In(%paramIdxPre%,"global",%paramIdxPost%,pc_%paramName%);
+    $sum(acc%accType%Data$(map_acc%accType%ToCalc(acc%accType%,%accType%Model) and sameas(acc%accType%,acc%accType%Data)
+                            and %paramName%In(%paramIdxPre%,acc%accType%Data,%paramIdxPost%,pc_%paramName%)), 1)
+    = sum(acc%accType%Data$(map_acc%accType%ToCalc(acc%accType%,%accType%Model) and sameas(acc%accType%,acc%accType%Data)),
+            %paramName%In(%paramIdxPre%,acc%accType%Data,%paramIdxPost%,pc_%paramName%));
+);
 
 %paramName%(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramName%)
     $%paramName%Agg(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramName%)
