@@ -23,11 +23,17 @@ in the Miniforge prompt (mambaforge).
  
 ## Tutorials
 
+In each tutorial folder, you will find three different files. One is a common Python script (.py). This is the script used to created the iPython Notebook (.ipynb) and the PDF file via export. As such, all three files should be identic in content.
+
+If for some reason the script does not execute correctly on your machine, you will always have the possibility to check in the PDF what the expected behavior would be.
+
+We recommend using the iPython Notebook to do the tutorial, since it provides easy means to directly interact with the model and visualize (intermediate) results on the spot.
+
 ### Tutorial 1: Basic model in REMix with electrical demand, conventional and renewable energy sources
  
-### Tutorial 2: Storage technologies
+### Tutorial 2: Introducing storage technologies
 
-### Tutorial 3: Simple transmission grid for electricity
+### Tutorial 3: Introducing a simple transmission grid for electricity
 - Using grid segments for DC-optimal power flow networks
 
 ### Tutorial 4: Electric vehicles
