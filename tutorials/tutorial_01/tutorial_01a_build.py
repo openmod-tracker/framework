@@ -1,13 +1,15 @@
 # %% [markdown]
-# # Tutorial 1 (Base Tutorial)
+# # Tutorial 1 - Part a: setting up the model
 #
 # This is the first tutorial to introduce a way to set up a model in REMix. It presents a basic model with four regions
 # including renewable energy sources, a conventional power plant technologies, an electrical demand and accounting for
 # carbon emissions.
 #
-# This first base model will be used in later tutorials to build up on and include other energy system components (like
-# energy storage and transportation) as well as technologies (e.g. electric vehicles) and concepts (e.g. demand
-# response, resilience).
+# For the general structure of REMix tutorials have a look at the README.
+#
+# We will build a first base model to be used i later tutorials to build up on and include other energy system
+# components (like energy storage and transportation) as well as technologies (e.g. electric vehicles) and concepts
+# (e.g. demand response, resilience).
 
 # %% [markdown]
 # ## Setting up Python
@@ -24,7 +26,6 @@ import sys
 import pathlib
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
 import yaml
 # %% [markdown]
 # ## Installation of REMix tools
@@ -33,17 +34,11 @@ import yaml
 # These need to be installed in your Python environment for the following
 # imports to work.
 # %%
-from misotools.misoio import runrealcmd
-from misotools.remixgdx import oREMixGDX
-
 # import the function to write out all *.dat files
 p = pathlib.Path("../").absolute()
 sys.path.append(p.as_posix())
 
-from REMixClasses import (
-    REMixStructure,
-    REMixDatFiles,
-)  # FIXME: maybe package one day and include in remixtools (misotools)
+from REMixClasses import REMixStructure  # FIXME: maybe package one day and include in remixtools (misotools)
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -196,7 +191,7 @@ df_accounting_ind = pd.DataFrame(
                 "FuelCost",
             ],
             ["global"],
-            m.yearsToCalc,  # we want the accounting to happen for all years we run the optimization for  # FIXME: can also ["horizon"] be set here?
+            m.yearsToCalc,  # we want the accounting to happen for all years we run the optimization for
         ]
     )
 )
@@ -490,369 +485,5 @@ df_carbon_emission_cfg["usesUpperProfile"] = 1
 m.list_sourcesink_cfg.append(df_carbon_emission_cfg)
 df_carbon_emission_cfg
 # %% [markdown]
-# ## Running the model
-#
-# Up until here, we configured our model. In the following steps, .dat files are written, which are used as inputs to
-# the GAMS optimization.
-#
-# Since we will use the model configuration of this first tutorial as a base for later tutorials, the following section
-# is only executed if Tutorial 1 is run as main file (rather than imported into another script), which is enforced by
-# `if __name__ =="__main__":`.
-
-# %% [markdown]
-# ### Appending the DataFrames
-#
-# In this section we collect the DataFrames from the previous sections and convert
-# them to .dat files inside the folder which was specified in the beginning. Also
-# note that most of the DataFrames will be rounded to 3 digits automatically before
-# writing the files.
-
-# %%
-# run only if tutorial_01.py is executed as main script
-if __name__ == "__main__":
-    # write all *.dat files by just initialising class with filled REMixStructure object "m"
-    REMixDatFiles(m)
-# %% [markdown]
-# ### Executing optimization model in GAMS
-#
-# In this section, the model we built above is finally executed and optimized using GAMS. We do that from this
-# Python script using the function "runrealcmd" from the REMix tools package. The model can also be optimized from
-# a terminal of choice. To do this instead, open up a terminal and call the run_miso.gms file via the `gams`
-# command, e.g.:
-#
-# ```
-# cd /c/work/miso/miso-plain/
-# gams run_miso.gms lo=3 --scendir=tutorials/tutorial_01/data/
-# ```
-#
-# Be aware that the paths to the directories defined at the beginning of this tutorial are used to run the
-# optimization. If the run fails, the reason might lie in a differing folder structure than defined in the REMix
-# repository that you cloned.
-#
-# The (optional) arguments used in the GAMS call are explained below.
-
-    # %%
-    # create results directory if not existing yet
-    if not os.path.exists(result_dir):
-        os.makedirs(result_dir)
-    # running GAMS from a Python script
-    runrealcmd(
-        "cd {} && gams run_miso.gms lo=3 --scendir={} --resultdir={} --resultfile=tutorial_01 --postcalc=1 --roundts=1 --names=1".format(
-            model_dir,
-            "tutorials/tutorial_01" + data_dir.split(".")[1],
-            "tutorials/tutorial_01" + result_dir.split(".")[1],
-        )
-    )
-# %% [markdown]
-# #### Explanation for command line arguments to GAMS function call
-#
-# `lo=3`: log option of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write out
-# a log file)
-#
-# `--scendir=...` : instruction to look for *.dat files in a specific directory
-#
-# `--resultdir=...` : instruction to store the resulting *.gdx file in a specific directory
-#
-# `--resultfile=...` : allows to give a custom name to the output *.gdx file
-#
-# `--postcalc=1` : instruction to do a post-calculation
-#
-# `--names=1` : instruction to give out actual variable names in case of error messages
-#
-# `--roundts=1` : instruction to automatically round after-comma digits in large time series files where necessary to
-# successfully read them in
-#
-# #### If the model is infeasible or a run crashes
-#
-# If you build a model on your own, it can always happen that it gets infeasible or the execution stops out of
-# some other reason. In that case, you can refer to the `run_remix.lst` file and look for the error marker `****`.
-#
-# You can open that file in an editor (it will be stored in the model_dir) and look for the error message.
-# Alternatively, you can also use the commandline tool grep to search for the pattern "**** Exec Error"  in the
-# file to see what is wrong:
-#
-# `runrealcmd('grep "\*\*\*\* Exec Error" {}/run_remix.lst -C3'.format(model_dir))`
-#
-# You can try that out when doing the bonus tasks at the end of this tutorial.
-#
-#
-# ## Evaluation of results
-#
-# We have now learned how to set up and run a basic energy system model in REMix that should have solved correctly.
-#
-# You can now open up the file `tutorial_01.gdx` in the results folder to see the results of the optimization. Try to
-# find out the total system costs and how the system costs are split up between investment and fuel costs as well as
-# how many gas turbines are required to fulfil the electricity demand at each hour of the year.
-#
-# Alternatively, you can use the code in the following sections for accessing the output files. Apart from examples on
-# how to visualize chosen results with Python, some ideas on how to interpret them are given.
-#
-# First, we need to read in the results from the *.gdx file.
-
-    # %%
-    # read in the output *.gdx file from the optimization in GAMS
-    dfs_results = oREMixGDX(filePath=result_dir + "tutorial_01.gdx")
-# %% [markdown]
-# ### Evaluating converter capacities
-#
-# In a first step, we have a look at the installed capacities of the converter technologies in the model.
-
-    # %%
-    # convert converter capacities to a Pandas DataFrame
-    df_caps = dfs_results["converter_caps"].to_dataframe("").copy()
-    print(df_caps.loc[idx[:, :, :, "Elec", "total"], :])
-# %% [markdown]
-# ### Evaluating generation and demand profiles
-#
-# Similar to the capacities we can also check the hourly electricity generation and demand time series. Here we
-# load the commodity balance, filter for all electricity generation and consumption technologies and plot the
-# generation for one week in spring.
-
-    # %%
-    # convert commodity balances to a Pandas DataFrame
-    df_commodities = dfs_results["commodity_balance"].to_dataframe("").copy()
-
-    df_generation = (
-        df_commodities[df_commodities > 0]
-        .loc[idx[:, "DE_model", "2030", :, "Elec"], :]
-        .dropna()
-        .groupby(["timeModel", "techs"])
-        .sum()
-        .unstack("techs")
-        .fillna(0)
-    )
-    df_generation.columns = df_generation.columns.get_level_values(1)
-
-    df_demand = (
-        df_commodities[df_commodities < 0]
-        .loc[idx[:, "DE_model", "2030", :, "Elec"], :]
-        .dropna()
-        .groupby(["timeModel", "techs"])
-        .sum()
-        .unstack("techs")
-        .fillna(0)
-    )
-    df_demand.columns = df_demand.columns.get_level_values(1)
-# %% [markdown]
-# Pandas allows us to get a quick statistical look into datasets via the .describe() method. This is especially
-# helpful for timeseries data.
-#
-# Try to find out the average utilization of the renewable energy technologies and compare their generation to the
-# theoretically possible maximum feed-in.
-
-    # %%
-    print(df_generation.describe())
-# %% [markdown]
-# Another helpful tool for analyzing the system operation is running averages. Here we use Pandas to calculate the
-# running average per week (168 hours) in order to find out the week with the highest and lowest PV feed-in and
-# plot both to get a visual impression of the hourly system operation.
-
-    # %%
-    # Finding out the week with the highest / lowest feed-in can be done by applying a rolling mean with an interval of
-    # 168 hours (the result of the calculation outputs the last hour of the interval)
-    print(
-        df_generation["PV"].rolling(168).mean().argmax()
-    )  # hour with the highest electricity feed-in
-    print(
-        df_generation["PV"].rolling(168).mean().argmin()
-    )  # hour with the lowest electricity feed-in
-    # %%
-    # plotting week with highest electricity feed-in
-    timeslice = range(4435 - 168, 4435)
-
-    fig, ax1 = plt.subplots(figsize=(10, 6))
-    ax1.set_title("Week with the highest renewable feed-in")
-    df_generation.iloc[timeslice].plot.area(stacked=True, ax=ax1)
-    plt.legend(loc=(0.0, 1.05))
-    plt.ylabel("Generation in GWh_el")
-
-    ax2 = ax1.twinx()
-    df_demand.iloc[timeslice].mul(-1).plot(
-        kind="line", stacked=True, ax=ax2, color="black"
-    )
-    plt.legend(loc=(0.8, 1.05))
-    plt.ylabel("Demand in GWh_el")
-    ax2.set_ylim(ax1.get_ylim())
-
-    fig.subplots_adjust(bottom=0.1 * df_demand.index.nlevels)
-    plt.show()
-    # %%
-    # plotting week with highest electricity feed-in
-    timeslice = range(616 - 168, 616)
-
-    fig, ax1 = plt.subplots(figsize=(10, 6))
-    ax1.set_title("Week with the lowest renewable feed-in")
-    df_generation.iloc[timeslice].plot.area(stacked=True, ax=ax1)
-    plt.legend(loc=(0.0, 1.05))
-    plt.ylabel("Generation in GWh_el")
-
-    ax2 = ax1.twinx()
-    df_demand.iloc[timeslice].mul(-1).plot(
-        kind="line", stacked=True, ax=ax2, color="black"
-    )
-    plt.legend(loc=(0.8, 1.05))
-    plt.ylabel("Demand in GWh_el")
-    ax2.set_ylim(ax1.get_ylim())
-
-    fig.subplots_adjust(bottom=0.1 * df_demand.index.nlevels)
-    plt.show()
-# %% [markdown]
-# ## Bonus tasks
-#
-# ### (1) Error handling - Part 1: Using the *.lst file
-#
-# There are two different kinds of errors a model can have: (i) errors in the structure of the model; and (ii) errors
-# deriving from infeasibilities which make the model not solvable. In this first bonus task, we look at the first
-# category.
-#
-# #### (1.1) Running a model with a mistake in a *.dat file
-#
-# It is handy to have an idea of how to find and handle error messages in REMix. We will produce such an error in
-# this first bonus task. To do so, change the word "lifeTime" in line 234 to "lifetime", for example. Afterwards,
-# run the model again. It won't solve but give you a `*** Status: Compilation error(s)` message in the log which is
-# terminal output. Find that message.
-#
-# #### (1.2) Finding the error
-#
-# The status message is not very helpful in figuring out what might have gone wrong with your model. The *.lst file
-# can be, however. Access the *.lst file as described above when introducing how to run the GAMS model. You can try
-# out both presented possibilies.
-#
-# #### (1.3) Understanding the error 1
-#
-# If you caused the error proposed in task (1.1), you will find the following error in the *.lst file:
-#
-# ```
-# 1714  ,,lifeTime,activityUpperLimit,lifetime
-# ****                                       $172
-# **** LINE      1 INCLUDE     C:\work\miso\miso-plain\225d\/converter_techparam.csv
-# **** LINE     79 INCLUDE     C:\work\miso\miso-plain\/model/core_converter.gms
-# **** LINE     24 INCLUDE     C:\work\miso\miso-plain\/model/framework_miso.gms
-# **** LINE     22 INPUT       C:\work\miso\miso-plain\run_miso.gms
-# **** 172  Element is redefined
-# ```
-#
-# The position of the dollar sing ("$") followed by a number will always tell you where the error occurred. In this
-# case, the solver does not seem to be happy about the word "lifetime" and tells you (in the bottom-most line) that
-# an "Element is redefined" (which is the description of error number 172).
-#
-# You can also see in which file the error occurred. Here, it is in "converter_techparam.csv" (during the GAMS call,
-# the *.dat files we created are converted to *.csv files). This will in some cases already help you to understand
-# your mistake.
-#
-# #### (1.4) Understanding the error 2
-#
-# If the method presented in task (1.3) does not suffice to understand the error in the *.dat file, this might be
-# because you are not sure how this file is supposed to look like correctly. Luckily, you can easily find that out
-# by checking a correctly set-up model.
-#
-# You can find some in the folder `testing`, which includes most basic *.dat files for different functions for
-# testing purposes. This folder is situated on the same layer as the `tutorials` folder.
-#
-# If you now go to, e.g., `testing/instances/minimal_lp/data`, you will find a lot of *.dat files, one of which
-# called "converter_techParam.dat". Open it and compare it to the "converter_techParam.dat" in your data_dir. Now,
-# you can see that there is a "lifetime" column too much in your *.dat file and realize that the "t" should be an
-# upper-case letter.
-#
-#
-# ### (2) Error handling - Part 2: Using the log (infeasibilities)
-#
-# In this second bonus task, we will have a look at infeasibilities and see how we can find and understand them.
-#
-# #### (2.1) Causing an infeasibility and finding the error message
-#
-# In order to see an example of a model that is infeasible to solve, set the upper limit for the CCGT plant to 1 GW.
-# After you have done that, run the model again and look for the infeasibility message in the terminal output. It should
-# read:
-#
-# `Row 'c16' infeasible, all entries at implied bounds.`
-#
-# Well, this is mighty unhelpful, you might think. It is indeed. However, there is a way to make this message much more
-# meaningful.
-#
-# N.B.: In case you have wondered: you will also get a "KeyError" if you run the full script. This error happens in the
-# evaluation part of the tutorial, however, and is just a consequence of the infeasibility caused above.
-#
-# #### (2.2) Understanding the infeasibility
-#
-# We can get a much more meaningful infeasibility message by changing just one thing, which is by including `--names=1`
-# as command line option to the GASM function call. Include this argument in line 545, run the model again and look
-# again for the infeasibility message. It should now read:
-#
-# `Row 'Eq_converter_activityUpperLimit(t0001,DE_model,2030,CCGT,2030)' infeasible, all entries at implied bounds.`
-#
-# Nice! This is something we can work with! So, the problem is in the equation for the activityUpperLimit of a
-# converter. If we read on, we can read that this converter is the CCGT plant, which is no surprise, since we have just
-# changed its maximum installable capacity to 1 GW, which does not seem to be enough.
-#
-# We can also learn that the infeasibility already happens in the first time step, in the model region "DE_model" for
-# the optimization year 2030.
-#
-# #### (2.3) Giving out a dedicated log file
-#
-# You might have wondered why the *.lst file that we used in bonus task 1 is not helpful at all here. It will only tell
-# you about a "normal completion" of the model run, and apart from that only that the model status is "infeasible".
-#
-# If you find the terminal output unsufficient to work with, there is the possibility to get a dedicated log file that
-# will show the infeasibility message. This, again, can be done using a command line option.
-#
-# If you would like REMix to store a `run_remix.log` file for you, just change the command line argument "lo=3" to
-# "lo=4". After another model run, you will find the log file in the same folder as the *.lst file. Its contents should
-# already be familiar to you from the terminal outputs of the previous model runs.
-#
-#
-# ### (3) Adding a new technology for wind offshore
-#
-# In addition to photovoltaic and wind onshore, we can also implement offshore wind energy in a similar fashion.
-# Just use the timeseries you find for "Wind_onshore" in the timeseries.csv file and multiply all its values with
-# a factor of 1.2 and name the new column "Wind_offshore" (for example).
-#
-# After you have added the new technology, check how the system costs have changed due to the addition.
-#
-# You can assume the following techno-economical data:
-#
-# ```
-# Life time: 20 years
-#
-# Elec output per hour and unit: 1 GWh_el
-#
-# Investment cost:  2550.0 Mio EUR / unit
-# Amortisation time: 25 years
-# Interest rate: 4.8 %
-# Fix operation and maintenance cost: 67.5 Mio EUR / year and unit
-# ```
-#
-# Also take a look at the dispatch behavior for the week with the highest / lowest total renewable energy
-# generation (you can sum up the PV and Wind generation time series before calculating the running average).
-#
-#
-# ### (4) Analyse the effects of integration of renewable energies
-#
-# Try to find out the contribution of the renewable technologies on the overall energy system. Look for the
-# following indicators and fill the table:
-#
-# - Renewable energy share (fraction of renewable generation to overall annual electricity demand)
-# - Carbon emission (in kt of CO2)
-# - Total system cost (in Mio EUR)
-#
-#
-# |                    | No renewable soures | PV only | Wind only | PV and Wind |
-# |--------------------|---------------------|---------|-----------|-------------|
-# | Renewable share    |                     |         |           |             |
-# | CO2 emissions      |                     |         |           |             |
-# | Total system costs |                     |         |           |             |
-#
-#
-# Hint: You can quickly disable individual technologies by setting the unitsUpperLimit to 0.
-#
-# ## Closing remarks
-#
-# This concludes the first REMix tutorial. You should now be familiar with using renewable energy sources within REMix.
-# In the upcoming tutorials, we will introduce storage technologies and energy transporation to the model to get
-# flexibility into the modeled energy system.
-#
-#
-#
-# For a sample solution to the bonus tasks, you can refer to the dedicated part in the REMix documentation.
-
-    # %%
+# We have finished building our REMix data model now. In part b of this tutorial_01, we are looking into how we can
+# execute it.
