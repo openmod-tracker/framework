@@ -9,6 +9,7 @@ $if not set resultdir        $setglobal resultdir               %gams.workdir%%s
 $if not set resultfile       $setglobal resultfile              miso
 $if not set gdx_mipconverter $setglobal gdx_mipconverter        0
 $if not set gdx_r2a          $setglobal gdx_r2a                 1
+$if not set gdx_spatialmap   $setglobal gdx_spatialmap          0
 
 $if not dexist %resultdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %resultdir%"
 $if not dexist %resultdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %resultdir%"
