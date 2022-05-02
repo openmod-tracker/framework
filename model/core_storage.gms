@@ -425,6 +425,8 @@ equations
     ) "There cannot be more units from a certain year than the amount built in that year."
   Eq_storage_unitsInaccessibleStates(nodesModel,years,yearsCom,storage_techs,vintage,decay_states
     ) "Some combinations of decay state and year of commission are inaccessible."
+  Eq_storage_unitsInaccessibleStatesDecom(nodesModel,years,yearsCom,storage_techs,vintage,decay_states
+    ) "Some decommission combinations of decay state and year of commission are inaccessible."
   Eq_storage_unitsStatesNoRecovery(nodesModel,years,yearsCom,storage_techs,vintage,decay_states
     ) "There is no recovery."
   Eq_storage_cRateLimit(timeModel,nodesModel,years,storage_techs,vintage,commodity
@@ -589,6 +591,11 @@ Eq_storage_unitsInaccessibleStates(nodesModelSel,yearsSel,yearsCom,storage_techs
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) and ((yearsCom.val > yearsSel.val) or not storage_usedDecay(storage_techs,vintage,decay_states)))
     ..
     storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states) =e= 0;
+
+Eq_storage_unitsInaccessibleStatesDecom(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states)
+    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) and ((yearsCom.val >= yearsSel.val) or not storage_usedDecay(storage_techs,vintage,decay_states)))
+    ..
+    storage_unitsStateTrackerDecom(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,decay_states) =e= 0;
 
 alias(decay_states, dc_states);
 Eq_storage_unitsStatesNoRecovery(nodesModelSel,yearsSel(yearsToCalc),yearsCom,storage_techs,vintage,decay_states)
@@ -787,6 +794,7 @@ Model M_core_storage
   Eq_storage_unitsBalanceStates
   Eq_storage_unitsUpperLimitPerState
   Eq_storage_unitsInaccessibleStates
+  Eq_storage_unitsInaccessibleStatesDecom
   Eq_storage_unitsStatesNoRecovery
   Eq_storage_cRateLimit
   Eq_storage_eRateLimit
