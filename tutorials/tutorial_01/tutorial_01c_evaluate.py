@@ -11,6 +11,9 @@
 # how to visualize chosen results with Python, some ideas on how to interpret them are given.
 #
 # First, we need to read in the results from the *.gdx file (after importing all necessary dependencies).
+
+# %%
+# importing dependencies
 import pandas as pd
 import matplotlib.pyplot as plt
 from misotools.remixgdx import oREMixGDX

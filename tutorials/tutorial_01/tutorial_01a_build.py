@@ -1,5 +1,5 @@
 # %% [markdown]
-# # Tutorial 1 - Part a: setting up the model
+# # Tutorial 1 - part a: setting up the model
 #
 # This is the first tutorial to introduce a way to set up a model in REMix. It presents a basic model with four regions
 # including renewable energy sources, a conventional power plant technologies, an electrical demand and accounting for

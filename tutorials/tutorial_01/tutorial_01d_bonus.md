@@ -140,7 +140,7 @@ following indicators and fill the table:
 Hint: You can quickly disable individual technologies by setting the unitsUpperLimit to 0.
 
 
-# Closing remarks
+## Closing remarks
 
 This concludes the first REMix tutorial. You should now be familiar with using renewable energy sources within REMix.
 In the upcoming tutorials, we will introduce storage technologies and energy transporation to the model to get
