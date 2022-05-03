@@ -23,6 +23,8 @@ in the Miniforge prompt (mambaforge).
 
 Before being able to run the tutorials on your local machine, you have to adopt the config_tutorials.md once to your individual setup. Usually (i.e. if you cloned the REMix repository and did not change file paths afterwards), this means changing the paths to your local GAMS installation.
 
+Additionally, for the REMix tutorials to run successfully you need to make sure you configure the IDE of your choice (if you use one) that it runs from the directory of the file you are executing. Otherwise, the relative paths set will not work for you and you will have to adjust them.
+
 ### Tutorial files
 
 Each REMix tutorial is split up in four different parts to simplify the learning experience. Each of these parts is a logical unit that stands and works for itself. The structure is as follows:
