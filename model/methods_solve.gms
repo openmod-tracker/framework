@@ -16,7 +16,7 @@ $if not set optfile     $set optfile     1
 $if not set holdfixed   $set holdfixed   1
 $if not set barrier     $set barrier     1
 $if not set crossover   $set crossover   0
-$if not set threads     $set threads     4
+$if not set threads     $set threads     1
 $if not set parallel    $set parallel    1
 $if not set accuracy    $set accuracy    1e-6
 $if not set names       $set names       0
