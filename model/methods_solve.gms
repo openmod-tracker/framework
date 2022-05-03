@@ -29,8 +29,8 @@ $if not set barorder    $set barorder    -1
 $if not set presolve    $set presolve    -1
 
 * ==== debug options ====
-$ife %debug%<>0         $set barrier           0
-$ife %debug%<>0         $set names             1
+$ife %debug%<>0         $set barrier     0
+$ife %debug%<>0         $set names       1
 
 
 * ==== setup optimization ====
