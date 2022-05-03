@@ -17,6 +17,7 @@ $if not set holdfixed   $set holdfixed   1
 $if not set barrier     $set barrier     1
 $if not set crossover   $set crossover   0
 $if not set threads     $set threads     4
+$if not set parallel    $set parallel    1
 $if not set accuracy    $set accuracy    1e-6
 $if not set names       $set names       0
 $if not set rerun       $set rerun       0
@@ -61,6 +62,7 @@ put "startalg 4" /;
 put "epgap %epgap%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %threads%" /;
+$ife %crossover%<>0 put "parallelmode %parallel%" /;
 put "barepcomp %accuracy%" /;
 $if set randomseed put "randomseed %randomseed%" /;
 $if set cpumask put "cpumask %cpumask%" /;
