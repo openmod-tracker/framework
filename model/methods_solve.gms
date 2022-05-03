@@ -14,9 +14,10 @@ $if not set equlist     $set equlist     0
 $if not set solvelink   $set solvelink   0
 $if not set optfile     $set optfile     1
 $if not set holdfixed   $set holdfixed   1
-$if not set barrier     $set barrier     1
+$if not set barrier     $set barrier     0
+$if not set lpmethod    $set lpmethod    1
 $if not set crossover   $set crossover   0
-$if not set threads     $set threads     1
+$if not set threads     $set threads     4
 $if not set parallel    $set parallel    1
 $if not set accuracy    $set accuracy    1e-6
 $if not set names       $set names       0
@@ -57,6 +58,7 @@ put opt;
 $ife %names%=0 put "names no" /;
 $ife %rerun%=0 put "rerun no" /;
 $ife %barrier%=1 put "lpmethod 4" /;
+$ife %barrier%=0 put "lpmethod %lpmethod%%" /;
 put "predual -1" /;
 put "startalg 4" /;
 put "epgap %epgap%" /;
