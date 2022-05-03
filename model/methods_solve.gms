@@ -62,7 +62,7 @@ put "startalg 4" /;
 put "epgap %epgap%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %threads%" /;
-$ife %crossover%<>0 put "parallelmode %parallel%" /;
+put "parallelmode %parallel%" /;
 put "barepcomp %accuracy%" /;
 $if set randomseed put "randomseed %randomseed%" /;
 $if set cpumask put "cpumask %cpumask%" /;
