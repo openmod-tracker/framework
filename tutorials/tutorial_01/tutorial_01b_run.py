@@ -62,9 +62,6 @@ REMixDatFiles(m)
 # The (optional) arguments used in the GAMS call are explained below.
 
 # %%
-# create results directory if not existing yet
-if not os.path.exists(result_dir):
-    os.makedirs(result_dir)
 # running GAMS from a Python script
 runrealcmd(
     "cd {} && gams run_miso.gms lo=3 --scendir={} --resultdir={} --resultfile=tutorial_01 --postcalc=1 --roundts=1".format(

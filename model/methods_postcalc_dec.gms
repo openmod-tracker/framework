@@ -1,7 +1,6 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
-
 $onVerbatim
 $ifthene.postcalc %postcalc%
 
@@ -9,8 +8,7 @@ $if not set resultdir        $setglobal resultdir               %gams.workdir%%s
 $if not set resultfile       $setglobal resultfile              miso
 $if not set gdx_mipconverter $setglobal gdx_mipconverter        0
 
-$if not dexist %resultdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %resultdir%"
-$if not dexist %resultdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %resultdir%"
+$if not dexist %resultdir% put_utility 'exec' / 'mkdir -p %resultdir%'
 
 
 set capType / "build", "decom", "total", "lowerLimit", "upperLimit" /;
