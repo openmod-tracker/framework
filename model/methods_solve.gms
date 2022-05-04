@@ -11,11 +11,11 @@ $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%
 * ==== global options ====
 $if not set solver      $set solver      cplex
 $if not set equlist     $set equlist     0
-$if not set solvelink   $set solvelink   0
+$if not set solvelink   $set solvelink   5
 $if not set optfile     $set optfile     1
 $if not set holdfixed   $set holdfixed   1
-$if not set barrier     $set barrier     0
-$if not set lpmethod    $set lpmethod    1
+$if not set barrier     $set barrier     1
+$if not set lpmethod    $set lpmethod    5
 $if not set crossover   $set crossover   0
 $if not set threads     $set threads     4
 $if not set parallel    $set parallel    1
