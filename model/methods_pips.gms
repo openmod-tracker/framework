@@ -269,8 +269,7 @@ miso.optfile = 1;
 miso.holdfixed = %holdfixed%;
 
 $onVerbatim
-$if not dexist %blockdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %blockdir%"
-$if not dexist %blockdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %blockdir%"
+$if not dexist %blockdir% put_utility 'exec' / 'mkdir -p %blockdir%'
 file opt / "%gams.optdir%convertd.opt" /;
 put opt;
 put "jacobian %blockdir%/%gdxname%%gdxsuffix%.gdx" /;
@@ -326,8 +325,8 @@ $ifthene.splitgdx %SPLITGDX%==1
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
 scalar nbFiles; nbFiles = nbBlocks + 100;
 put_utility 'shell' / 'ulimit -S -n ' nbFiles:0:0 '; gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
-execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
-execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
+put_utility 'exec' / 'rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx'
+put_utility 'exec' / 'rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map'
 $endif.splitgdx
 
 $endif.method
