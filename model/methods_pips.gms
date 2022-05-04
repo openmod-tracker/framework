@@ -269,7 +269,7 @@ miso.optfile = 1;
 miso.holdfixed = %holdfixed%;
 
 $onVerbatim
-$if not dexist %blockdir% put_utility 'exec' / 'mkdir -p %blockdir%'
+$if not dexist %blockdir% put_utility 'exec' / 'mkdir -p %blockdir%;'
 file opt / "%gams.optdir%convertd.opt" /;
 put opt;
 put "jacobian %blockdir%/%gdxname%%gdxsuffix%.gdx" /;
