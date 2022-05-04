@@ -1,7 +1,25 @@
+stages:
+  - test
+  - docs
+  - trigger-docs
+  - trigger-docs-test
+
 test-miso:
   stage: test
   script:
     - pytest testing/test_*.py --junitxml=report.xml
+#    - pytest --workers 4 testing/test_*.py --junitxml=report.xml
+  rules:
+    - if: $RUN_TESTS == "0"
+      when: never
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - testing/**/*
+        - model/**/*
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - testing/**/*
+        - model/**/*
   artifacts:
     when: always
     reports:
@@ -10,3 +28,58 @@ test-miso:
       - testing/**/*.lst
       - testing/**/*.log
       - testing/**/diffile.gdx
+
+model2tex:
+  stage: docs
+  script:
+    - gams run_miso.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/miso --roundts=1
+    - model2tex.sh docs/scripts/miso -m miso
+  artifacts:
+    paths:
+    - docs/scripts/miso.tex
+  rules:
+    - if: $RUN_PAGES == "0"
+      when: never
+    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
+      changes:
+        - model/**/*
+
+pages:
+  stage: docs
+  script:
+  - yarn install
+  - yarn run build
+  variables:
+    PAGES_URL: $PAGES_URL
+    PAGES_BRANCH: $PAGES_BRANCH
+  rules:
+    - if: $RUN_PAGES == "0"
+      when: never
+    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
+      changes:
+        - docs/**/*
+  artifacts:
+    paths:
+    - public
+
+trigger-docs:
+  rules:
+    - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "main"
+      changes:
+        - docs/**/*
+  variables:
+    UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
+  trigger: 
+    project: miso/docs
+    branch: docs-test
+
+trigger-docs-test:
+  rules:
+    - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "docs-test"
+      changes:
+        - docs/**/*
+  variables:
+    UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
+  trigger: 
+    project: miso/docs-test
+    branch: docs-test

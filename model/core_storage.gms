@@ -1,3 +1,6 @@
+* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-License-Identifier: BSD-3-Clause
+
 * ==== declaration storage unit decay states ====
 Set decay_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
 $onmulti

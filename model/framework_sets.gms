@@ -1,3 +1,6 @@
+* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-License-Identifier: BSD-3-Clause
+
 
 $onEmpty
 $offListing
@@ -192,83 +195,7 @@ $if not exist %gams.scrDir%/set_resilience_outages.csv $log "No set elements for
 $endif.resilience
 
 
-* ==== sets and mappings for aggregations ====
-
-set accNodes(*) /
-$onDelim
-$if exist %gams.scrDir%/set_accnodes.csv $include %gams.scrDir%/set_accnodes.csv
-$offDelim
-$if not exist %gams.scrDir%/set_accnodes.csv $log "No set elements for accounting nodes included."
-/;
-
-set accNodesStd / global /;
-set accLinksStd / global /;
-set accYearsStd / horizon /;
-
-set accNodesData
-/
-  #accNodes
-  #accNodesStd
-  #nodesData
-/;
-
-set accNodesModel
-/
-  #accNodes
-  #accNodesStd
-  #nodesModel
-/;
-alias(accNodesModel,accNodesModel_a,accNodesModel_aa);
-
-set accLinksData
-/
-  #accLinksStd
-  #linksData
-/;
-
-set accLinksModel
-/
-  #accLinksStd
-  #linksModel
-/;
-
-set accYears 
-/
-  #accYearsStd
-  #years
-/;
-alias(accYears,accYears_a,accYears_aa);
-set accYearsSel(accYears);
-
-set accYearsToFix(accYears);
-set map_accRegions(accNodesModel,accNodesModel);
-set map_accYears(accYears,accYears);
-
-set map_accNodesLoad(nodesData,accNodesModel) / 
-$onDelim
-$if exist %gams.scrDir%/map_accnodes.csv $include %gams.scrDir%/map_accnodes.csv
-$offDelim
-$if not exist %gams.scrDir%/map_accnodes.csv $log "No set elements for nodesData to nodesAcc mapping included."
-/;
-$offDelim
-$onListing
-$offEmpty
-
-map_accRegions(accNodesModel_a,accNodesModel)
-    $sum((nodesData, nodesModelToCalc)
-            $( sameas(nodesModelToCalc,accNodesModel_a)
-                and map_accNodesLoad(nodesData,accNodesModel)
-                and aggregateNodesModel(nodesData,nodesModelToCalc)), 1)
-    = yes;
-
-map_accRegions(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
-map_accRegions(accNodesModel,accNodesModel)$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
-map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1)  = yes;
-map_accYears(accYears,accYears)$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1) = yes;
-
-
 * ==== links aggregation ====
-$onEmpty
 set pc_transport_linkStartEnd
     /
     start               "Region where the link connection starts"
@@ -282,7 +209,6 @@ $if not exist %gams.scrDir%/transport_linkstartend.csv $log "No start-end mappin
 ;
 parameter transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd);
 option transport_linkStartEndIn < transport_linkStartEndLoad;
-$offEmpty
 
 set check_linkStartEnd(linksData);
 check_linkStartEnd(linksData)
@@ -390,3 +316,102 @@ transport_incidenceModel(nodesModelToCalc,linksModel)
 
 set linksModelToCalc(linksModel);
 option linksModelToCalc < transport_incidenceModel
+
+
+* ==== sets and mappings for aggregations ====
+
+set accNodesLoad(*) 
+/
+  global
+$onDelim
+$if exist %gams.scrDir%/set_accnodes.csv $include %gams.scrDir%/set_accnodes.csv
+$offDelim
+$if not exist %gams.scrDir%/set_accnodes.csv $log "No set elements for accounting nodes included."
+/;
+
+set accNodesData
+/
+  #accNodesLoad
+  #nodesData
+/;
+
+set accNodesModel
+/
+  #accNodesLoad
+  #nodesModel
+/;
+alias(accNodesModel,accNodesModel_a,accNodesModel_aa);
+
+set accNodes(accNodesModel) 
+/
+  #accNodesLoad
+/;
+
+set accLinksData
+/
+  global
+  #linksData
+/;
+
+set accLinksModel
+/
+  global
+  #linksModel
+/;
+
+set accLinks(accLinksModel) 
+/
+  global
+/;
+
+set accYears 
+/
+  horizon
+  #years
+/;
+alias(accYears,accYears_a,accYears_aa);
+set accYearsSel(accYears);
+
+set accYearsToFix(accYears);
+set map_accNodes(accNodesModel,accNodesModel);
+set map_accNodesToCalc(accNodesModel,nodesModel);
+set map_accLinks(accLinksModel,accLinksModel);
+set map_accLinksToCalc(accLinksModel,linksModel);
+set map_accYears(accYears,accYears);
+set map_accYearsToCalc(accYears,years);
+
+set map_accNodesLoad(nodesData,accNodesModel) 
+/ 
+$onDelim
+$if exist %gams.scrDir%/map_accnodes.csv $include %gams.scrDir%/map_accnodes.csv
+$offDelim
+$if not exist %gams.scrDir%/map_accnodes.csv $log "No set elements for nodesData to nodesAcc mapping included."
+/;
+$onListing
+$offEmpty
+
+map_accNodes(accNodesModel_a,accNodesModel)
+    $sum((nodesData, nodesModelToCalc)
+            $( sameas(nodesModelToCalc,accNodesModel_a)
+                and map_accNodesLoad(nodesData,accNodesModel)
+                and aggregateNodesModel(nodesData,nodesModelToCalc)), 1) = yes;
+
+map_accNodes(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
+map_accNodes(accNodesModel,"global")$sum(accNodes$sameas(accNodesModel,accNodes), 1) = yes;
+map_accNodes(accNodesModel,accNodesModel) = yes;
+map_accLinks(accLinksModel,"global")$sum(linksModelToCalc$sameas(accLinksModel,linksModelToCalc), 1) = yes;
+map_accLinks(accLinksModel,accLinksModel) = yes;
+map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1)  = yes;
+map_accYears(accYears,accYears) = yes;
+
+map_accNodesToCalc(accNodesModel,nodesModelToCalc)
+    $sum((nodesData)
+            $( map_accNodesLoad(nodesData,accNodesModel)
+                and aggregateNodesModel(nodesData,nodesModelToCalc)), 1) = yes;
+
+map_accNodesToCalc("global",nodesModelToCalc) = yes;
+map_accNodesToCalc(accNodesModel,nodesModelToCalc)$sameas(accNodesModel,nodesModelToCalc) = yes;
+map_accLinksToCalc("global",linksModelToCalc) = yes;
+map_accLinksToCalc(accLinksModel,linksModelToCalc)$sameas(accLinksModel,linksModelToCalc) = yes;
+map_accYearsToCalc("horizon",yearsToCalc) = yes;
+map_accYearsToCalc(accYears,yearsToCalc)$sameas(accYears,yearsToCalc) = yes;
