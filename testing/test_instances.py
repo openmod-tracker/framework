@@ -97,7 +97,7 @@ class ModelRun:
                 miso_call.append('{}={}'.format(key, val))
             else:
                 miso_call.append('--{}={}'.format(key, val))
-        run_gams = run(miso_call, shell=True)
+        run_gams = run(miso_call)
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
             
     def compare_results(self):
