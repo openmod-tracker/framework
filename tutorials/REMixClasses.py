@@ -84,7 +84,7 @@ class REMixDatFiles:
         """
         # rename all techs and commodities in model_data according to usr specifications
         # TODO
-        # model_data.config["commodityyNames"] -> user-defined names for commodities
+        # model_data.config["commodityNames"] -> user-defined names for commodities
         # model_data.config["technologyNames"] -> user-defined names for technologies
         return model_data
         # return model_data_renamed
