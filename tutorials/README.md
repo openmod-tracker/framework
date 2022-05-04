@@ -40,20 +40,22 @@ In addition to that, you will find three different file types in each tutorial f
 
 We recommend using the iPython Notebook to do the tutorial, since it provides easy means to directly interact with the model and visualize (intermediate) results on the spot.
 
-### Tutorial 1: Basic model in REMix with electrical demand, conventional and renewable energy sources
+### Basic tutorials
+#### Tutorial 1: Basic model in REMix with electrical demand, conventional and renewable energy sources
  
-### Tutorial 2: Introducing storage technologies
+#### Tutorial 2: Introducing storage technologies
 
-### Tutorial 3: Introducing a simple transmission grid for electricity
+#### Tutorial 3: Introducing a simple transmission grid for electricity
 - Using grid segments for DC-optimal power flow networks
 
-### Tutorial 4: Electric vehicles
+#### Tutorial 4: Electric vehicles
 
-### Tutorial 5: Myopic and path optimization
+#### Tutorial 5: Demand response (HCG)
 
-### Tutorial 6: Demand response
+### Advanced concepts
+#### Tutorial 6: Myopic and path optimization
 
-### Tutorial 7: Resilience
+#### Tutorial 7: Resilience
 
-### Tutorial 8: ...
+#### Tutorial 8: ...
 
