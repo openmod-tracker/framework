@@ -2,12 +2,12 @@
 # # Tutorial 1 - part a: setting up the model
 #
 # This is the first tutorial to introduce a way to set up a model in REMix. It presents a basic model with four regions
-# including renewable energy sources, a conventional power plant technologies, an electrical demand and accounting for
+# including renewable energy sources, conventional power plant technologies, an electrical demand and accounting for
 # carbon emissions.
 #
 # For the general structure of REMix tutorials have a look at the README.
 #
-# We will build a first base model to be used i later tutorials to build up on and include other energy system
+# We will build a first base model to be used in later tutorials to build up on and include other energy system
 # components (like energy storage and transportation) as well as technologies (e.g. electric vehicles) and concepts
 # (e.g. demand response, resilience).
 
@@ -27,14 +27,8 @@ import pathlib
 import pandas as pd
 import numpy as np
 import yaml
-# %% [markdown]
-# ## Installation of REMix tools
-#
-# There are some dedicated functions written for the REMix modeling framework.
-# These need to be installed in your Python environment for the following
-# imports to work.
 # %%
-# import the function to write out all *.dat files
+# import REMix structure class
 p = pathlib.Path("../").absolute()
 sys.path.append(p.as_posix())
 
@@ -107,8 +101,8 @@ df_timeseries = pd.read_csv("../_input/timeseries.csv", index_col=0)
 # - yearsToCalc : the years which should be optimized during the run. For now we only use a single year to be optimized.
 #
 # Our model will comprise four regions, also referred to as "nodes", whose names can be arbitrarily chosen. Here, they
-# are called "CH_model", "DE_model", "FR_model" and "IT_model". They have nothing to do with the actual energy systems
-# of the countries these abbreviations hint at, however.
+# are called "CH_model", "DE_model", "FR_model" and "IT_model". However, they have nothing to do with the actual energy
+# systems of the countries these abbreviations hint at.
 
 # %%
 # DataFrame for aggregation from data to model regions
