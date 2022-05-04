@@ -28,6 +28,8 @@ class ModelRun:
         self.miso_parameters = {"datadir" : data_path, \
                                 "scendir" : "data/", \
                                 "resultdir": data_path, \
+                                "logfile": data_path + "/run_miso.log", \
+                                "output": data_path + "/run_miso.lst", \
                                 "optdir": data_path, \
                                 "resultfile": "check"}
         self.gdxdiff_parameters = {}
@@ -91,19 +93,12 @@ class ModelRun:
     def run_model(self):
         miso_call = ['gams', 'run_miso.gms', 'lo=4']
         for key, val in self.miso_parameters.items():
-            if key in ["optdir"]:
+            if key in ["optdir", "logfile", "output"]:
                 miso_call.append('{}={}'.format(key, val))
             else:
                 miso_call.append('--{}={}'.format(key, val))
         run_gams = run(miso_call, shell=True)
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
-        for file in ['run_miso.lst', 'run_miso.log']:
-            origin = open('./' + file,"r")
-            copy = open('./' + self.miso_parameters['resultdir'] + '/' + file,"wt")
-            line = origin.read()
-            copy.write(str(line))
-            origin.close()
-            copy.close()
             
     def compare_results(self):
         if self.trusted_result_file is not None:
