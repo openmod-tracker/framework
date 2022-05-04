@@ -117,7 +117,7 @@ loop ( optiframeToCalc,
 	yearsToFix(years) = no;
     yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
     accYearsSel(accYears) = no;
-    accYearsSel(accYears)$(sum(accYearsStd$sameas(accYears,accYearsStd), 1)) = yes;
+    accYearsSel("horizon") = yes;
     accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;    
 	accYearsToFix(accYears) = no;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
