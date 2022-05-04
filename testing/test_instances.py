@@ -25,7 +25,11 @@ def pytest_generate_tests(metafunc):
 class ModelRun:
     def __init__(self, data_path: str):
         self.data_path = data_path
-        self.miso_parameters = {"datadir" : data_path, "scendir" : "data/", "resultdir": data_path, "resultfile": "check"}
+        self.miso_parameters = {"datadir" : data_path, \
+                                "scendir" : "data/", \
+                                "resultdir": data_path, \
+                                "optdir": data_path, \
+                                "resultfile": "check"}
         self.gdxdiff_parameters = {}
         self.check_symbols = []
         self.config_file = None
@@ -33,11 +37,13 @@ class ModelRun:
         self.run_error = ''
         self.symbol_error = ''
         self.data_error = ''
+        
     def exec(self):
         self.check_files()
         self.read_cfg()
         self.run_model()
         self.compare_results()
+        
     def check_files(self):
         dat_ctr = 0
         for file in os.listdir(self.data_path):
@@ -50,6 +56,7 @@ class ModelRun:
                 dat_ctr += 1
         if dat_ctr < 5:
             raise RuntimeError("Suspiciously few .dat files!")
+            
     def read_cfg(self):
         cfg_files = ['./testing/testing_global.yaml']
         if self.config_file is not None:
@@ -80,11 +87,15 @@ class ModelRun:
                     self.check_symbols += config['check_symbols']
                 if 'skip_symbols' in global_keys:
                     self.check_symbols = list(set(self.check_symbols) - set(config['skip_symbols']))
+                    
     def run_model(self):
         miso_call = ['gams', 'run_miso.gms', 'lo=4']
         for key, val in self.miso_parameters.items():
-            miso_call.append('--{}={}'.format(key, val))
-        run_gams = run(miso_call)
+            if key in ["optdir"]:
+                miso_call.append('{}={}'.format(key, val))
+            else:
+                miso_call.append('--{}={}'.format(key, val))
+        run_gams = run(miso_call, shell=True)
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
         for file in ['run_miso.lst', 'run_miso.log']:
             origin = open('./' + file,"r")
@@ -93,6 +104,7 @@ class ModelRun:
             copy.write(str(line))
             origin.close()
             copy.close()
+            
     def compare_results(self):
         if self.trusted_result_file is not None:
             gdxdiff_call = ['gdxdiff', 'valid.gdx', 'check.gdx']
