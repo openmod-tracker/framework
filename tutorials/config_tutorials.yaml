@@ -1,5 +1,5 @@
 system: # paths to model, data and GAMS directory
-  modelDirectory: "../../"
-  dataDirectory: "./data/"
-  resultDirectory: "./results/"
+  modelDirectory: "../.."
+  dataDirectory: "./data/"  # closing "/" necessary
+  resultDirectory: "./results"  # no closing "/"(!)
   gamsDirectory: "C:/GAMS/34"  # depends on your local installation
