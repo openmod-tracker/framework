@@ -405,8 +405,8 @@ put_utility 'log' / 'Running MGA point ' (ord(mga)-1):0:0 ;
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"))
     = accounting_indicator.l(accNodesModel,accYears,indicator);
     
-    mga_comp(mga) = yes;
 $include %modeldir%/methods_postcalc_def.gms
+    mga_comp(mga) = yes;
     mga_act(mga) = no;
 );
 
