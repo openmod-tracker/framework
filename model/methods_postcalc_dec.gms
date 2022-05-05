@@ -8,7 +8,7 @@ $if not set resultdir        $setglobal resultdir               %gams.workdir%%s
 $if not set resultfile       $setglobal resultfile              miso
 $if not set gdx_mipconverter $setglobal gdx_mipconverter        0
 
-$if not dexist %resultdir% put_utility 'exec' / 'mkdir -p %resultdir%;'
+$if not dexist %resultdir% put_utility 'exec' / 'mkdir -p %resultdir%'
 
 
 set capType / "build", "decom", "total", "lowerLimit", "upperLimit" /;
