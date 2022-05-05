@@ -58,7 +58,8 @@ $if not exist %gams.scrDir%/map_aggregatenodesmodel.csv $log "No set elements fo
 /;
 $offDelim
 $if not exist %gams.scrDir%/map_aggregatenodesmodel.csv aggregateNodesModel(nodesData,nodesModel)$(sameas(nodesData,nodesModel)) = yes;
-
+set map_nodesModel(nodesModel,nodesData);
+option map_nodesModel < aggregateNodesModel;
 
 * ==== model years ====
 * enforce chronological ordering of years by adding dummy years to UEL
@@ -196,6 +197,7 @@ $endif.resilience
 
 
 * ==== links aggregation ====
+
 set pc_transport_linkStartEnd
     /
     start               "Region where the link connection starts"
@@ -296,6 +298,7 @@ $onVerbatim
 $endif.aggregateLinks
 $offVerbatim
 $onOrder
+alias (map_linksModel, links_aggregate);
 
 set aggregateLinksModel(linksData,linksModel);
 option aggregateLinksModel < links_aggregate;
@@ -315,7 +318,7 @@ transport_incidenceModel(nodesModelToCalc,linksModel)
     = 1;
 
 set linksModelToCalc(linksModel);
-option linksModelToCalc < transport_incidenceModel
+option linksModelToCalc < transport_incidenceModel;
 
 
 * ==== sets and mappings for aggregations ====
@@ -373,14 +376,14 @@ alias(accYears,accYears_a,accYears_aa);
 set accYearsSel(accYears);
 
 set accYearsToFix(accYears);
-set map_accNodes(accNodesModel,accNodesModel);
+set map_accNodes(accNodesModel_a,accNodesModel);
 set map_accNodesToCalc(accNodesModel,nodesModel);
 set map_accLinks(accLinksModel,accLinksModel);
 set map_accLinksToCalc(accLinksModel,linksModel);
 set map_accYears(accYears,accYears);
 set map_accYearsToCalc(accYears,years);
 
-set map_accNodesLoad(nodesData,accNodesModel) 
+set map_accNodesLoad(nodesData,accNodesModel)
 / 
 $onDelim
 $if exist %gams.scrDir%/map_accnodes.csv $include %gams.scrDir%/map_accnodes.csv
@@ -415,3 +418,6 @@ map_accLinksToCalc("global",linksModelToCalc) = yes;
 map_accLinksToCalc(accLinksModel,linksModelToCalc)$sameas(accLinksModel,linksModelToCalc) = yes;
 map_accYearsToCalc("horizon",yearsToCalc) = yes;
 map_accYearsToCalc(accYears,yearsToCalc)$sameas(accYears,yearsToCalc) = yes;
+
+set map_nodesAccounting(accNodesModel,accNodesModel_a);
+option map_nodesAccounting < map_accNodes;
