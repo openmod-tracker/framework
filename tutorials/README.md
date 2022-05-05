@@ -36,10 +36,6 @@ Each REMix tutorial is split up in four different parts to simplify the learning
 
 As a matter of fact, part a of the tutorials never needs to be executed itself. It is rather imported in the scripts of the other parts.
 
-In addition to that, you will find three different file types in each tutorial folder. One is a common Python script (.py). This is the script used to created the iPython Notebook (.ipynb) and the PDF file via export. As such, all three files should be identic in content. If for some reason a script does not execute correctly on your machine, you will always have the possibility to check in the respective PDF what the expected behavior would be.
-
-We recommend using the iPython Notebook to do the tutorial, since it provides easy means to directly interact with the model and visualize (intermediate) results on the spot.
-
 ### Basic tutorials
 #### Tutorial 1: Basic model in REMix with electrical demand, conventional and renewable energy sources
  
