@@ -8,15 +8,26 @@ $iftheni.method %method%==resilience
 $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
-$if not set solver     $set solver            cplex
-$if not set optfile    $set optfile           1
-$if not set crossover  $set crossover         0
-$if not set threads    $set threads           4
-$if not set accuracy   $set accuracy          1e-6
-$if not set names      $set names             0
-$if not set rerun      $set rerun             0
-$if not set pathopt    $set pathopt           foresight
-$if not set epgap      $set epgap             1e-3
+$if not set solver      $set solver      cplex
+$if not set equlist     $set equlist     0
+$if not set solvelink   $set solvelink   0
+$if not set optfile     $set optfile     1
+$if not set holdfixed   $set holdfixed   1
+$if not set barrier     $set barrier     1
+$if not set lpmethod    $set lpmethod    5
+$if not set crossover   $set crossover   0
+$if not set threads     $set threads     4
+$if not set parallel    $set parallel    1
+$if not set accuracy    $set accuracy    1e-6
+$if not set names       $set names       0
+$if not set rerun       $set rerun       0
+$if not set pathopt     $set pathopt     foresight
+$if not set epgap       $set epgap       1e-3
+
+
+* ==== debug options ====
+$ife %debug%<>0         $set barrier     0
+$ife %debug%<>0         $set names       1
 
 
 * ==== setup optimization ====
@@ -33,6 +44,8 @@ option MIP = %solver%;
 option reslim = 259200;
 option optcr = %epgap%;
 miso.optfile = %optfile%;
+miso.solveLink = %solvelink%;
+miso.holdFixed = %holdfixed%;
 
 
 * ==== configure optionfiles ====
@@ -41,7 +54,8 @@ $iftheni.solver %solver%==cplex
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
-$ife %debug%=0 put "lpmethod 4" /;
+$ife %barrier%=1 put "lpmethod 4" /;
+$ife %barrier%=0 put "lpmethod %lpmethod%" /;
 put "predual -1" /;
 $ife %rerun%=0 put "rerun no" /;
 put "startalg 4" /;
@@ -116,7 +130,7 @@ loop ( optiframeToCalc,
 	yearsToFix(years) = no;
     yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
     accYearsSel(accYears) = no;
-    accYearsSel(accYears)$(sum(accYearsStd$sameas(accYears,accYearsStd), 1)) = yes;
+    accYearsSel("horizon") = yes;
     accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;    
 	accYearsToFix(accYears) = no;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;

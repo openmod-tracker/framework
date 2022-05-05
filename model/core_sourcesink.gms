@@ -49,6 +49,7 @@ $if not exist %gams.scrDir%/sourcesink_timeseries.csv $log "No time series for s
 
 parameter sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
 option sourcesink_timeSeriesIn < sourcesink_timeSeriesLoad;
+option clear = sourcesink_timeSeriesLoad;
 
 
 set pc_sourcesink_annualSum
@@ -88,6 +89,7 @@ sourcesink_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_te
     = round(
     sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
             sourcesink_timeSeriesIn(timeModelToCalc,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 6);
+option clear = sourcesink_timeSeriesIn;
 
 set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
@@ -111,6 +113,8 @@ sourcesink_flow.fx(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs
     $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         AND sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"usesFixedProfile") = 1 )
     = sourcesink_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"fixed");
+
+option clear = sourcesink_timeSeries;
 
 
 * ==== declaration of equations ====

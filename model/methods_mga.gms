@@ -17,7 +17,7 @@ $if not set names         $set names             0
 $if not set rerun         $set rerun             0
 $if not set pathopt       $set pathopt           foresight
 $if not set alternatives  $set alternatives      5
-$if not set mgafactor     $set mgafactor         1.025
+$if not set mgafactor     $set mgafactor         1.03
 
 
 * ==== mga options ====
@@ -105,11 +105,18 @@ $endif.solver
 loop ( optiframeToCalc,
     yearsSel(years) = no;
     yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
+    yearsToFix(years) = no;
     yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+    accYearsSel(accYears) = no;
+    accYearsSel("horizon") = yes;
+    accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;
+    accYearsToFix(accYears) = no;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
+    timeModelSel(timeModel) = no;
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
+    nodesModelSel(nodesModel) = no;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
-    
+
 * Fix decision for years previously optimized in case of myopic or foresight 
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
@@ -337,93 +344,15 @@ mga_indicators(indicator)
 parameter mga_weights(mga, indicator);
 
 embeddedCode Python:
-# https://stackoverflow.com/questions/57123194/how-to-distribute-points-evenly-on-the-surface-of-hyperspheres-in-higher-dimensi
 
-    from itertools import count, islice
-    from math import cos, gamma, pi, sin, sqrt
-    from typing import Callable, Iterator, List
-    
-    def int_sin_m(x: float, m: int) -> float:
-        """Computes the integral of sin^m(t) dt from 0 to x recursively"""
-        if m == 0:
-            return x
-        elif m == 1:
-            return 1 - cos(x)
-        else:
-            return (m - 1) / m * int_sin_m(x, m - 2) - cos(x) * sin(x) ** (
-                m - 1
-            ) / m
-    
-    def primes() -> Iterator[int]:
-        """Returns an infinite generator of prime numbers"""
-        yield from (2, 3, 5, 7)
-        composites = {}
-        ps = primes()
-        next(ps)
-        p = next(ps)
-        assert p == 3
-        psq = p * p
-        for i in count(9, 2):
-            if i in composites:  # composite
-                step = composites.pop(i)
-            elif i < psq:  # prime
-                yield i
-                continue
-            else:  # composite, = p*p
-                assert i == psq
-                step = 2 * p
-                p = next(ps)
-                psq = p * p
-            i += step
-            while i in composites:
-                i += step
-            composites[i] = step
-    
-    def inverse_increasing(
-        func: Callable[[float], float],
-        target: float,
-        lower: float,
-        upper: float,
-        atol: float = 1e-10,
-        ) -> float:
-        """Returns func inverse of target between lower and upper
-        inverse is accurate to an absolute tolerance of atol, and
-        must be monotonically increasing over the interval lower
-        to upper    
-        """
-        mid = (lower + upper) / 2
-        approx = func(mid)
-        while abs(approx - target) > atol:
-            if approx > target:
-                upper = mid
-            else:
-                lower = mid
-            mid = (upper + lower) / 2
-            approx = func(mid)
-        return mid
-
-    def uniform_hypersphere(d: int, n: int) -> List[List[float]]:
-        """Generate n points over the d dimensional hypersphere"""
-        assert d > 1
-        assert n > 0
-        points = [[1 for _ in range(d)] for _ in range(n)]
-        for i in range(n):
-            t = 2 * pi * i / n
-            points[i][0] *= sin(t)
-            points[i][1] *= cos(t)
-        for dim, prime in zip(range(2, d), primes()):
-            offset = sqrt(prime)
-            mult = gamma(dim / 2 + 0.5) / gamma(dim / 2) / sqrt(pi)
-    
-            def dim_func(y):
-                return mult * int_sin_m(y, dim - 1)
-    
-            for i in range(n):
-                deg = inverse_increasing(dim_func, i * offset % 1, 0, pi)
-                for j in range(dim):
-                    points[i][j] *= sin(deg)
-                points[i][dim] *= cos(deg)
-        return points
+    try:
+        from miso.pytools.mga import uniform_hypersphere
+    except ImportError:
+        from sys import path
+        model_dir = Path(r'%modeldir% '.strip()).as_posix()
+        if model_dir not in path:
+            path.append(model_dir)
+        from pytools.mga import uniform_hypersphere
 
     points = list(gams.get("mga"))
     indicators = list(gams.get("mga_indicators"))
@@ -475,8 +404,8 @@ put_utility 'log' / 'Running MGA point ' (ord(mga)-1):0:0 ;
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"))
     = accounting_indicator.l(accNodesModel,accYears,indicator);
     
-    mga_comp(mga) = yes;
 $include %modeldir%/methods_postcalc_def.gms
+    mga_comp(mga) = yes;
     mga_act(mga) = no;
 );
 
