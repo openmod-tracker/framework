@@ -5,7 +5,7 @@
 $onVerbatim
 $iftheni.method %method%==resilience
 
-$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%;'
+$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
 $if not set solver     $set solver            cplex
