@@ -7,8 +7,7 @@ stages:
 test-miso:
   stage: test
   script:
-    - pytest testing/test_*.py --junitxml=report.xml
-#    - pytest --workers 4 testing/test_*.py --junitxml=report.xml
+    - pytest --workers 4 testing/test_*.py --junitxml=report.xml
   rules:
     - if: $RUN_TESTS == "0"
       when: never
