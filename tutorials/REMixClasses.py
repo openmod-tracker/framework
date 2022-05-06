@@ -120,26 +120,30 @@ class REMixDatFiles:
         )
 
         converter_capacityParam = merge_dfs(model_data.list_converter_capacityParam)
-        converter_capacityParam.round(3).to_dat(
-            f"{model_data.scen_dir}/converter_capacityParam.dat"
-        )
+        if not converter_capacityParam.empty:
+            converter_capacityParam.round(3).to_dat(
+                f"{model_data.scen_dir}/converter_capacityParam.dat"
+            )
 
         converter_coefficient = merge_dfs(model_data.list_converter_coefficient)
-        converter_coefficient.round(3).to_dat(
-            f"{model_data.scen_dir}/converter_coefficient.dat"
-        )
+        if not converter_coefficient.empty:
+            converter_coefficient.round(3).to_dat(
+                f"{model_data.scen_dir}/converter_coefficient.dat"
+            )
 
         converter_coefficientProfile = merge_dfs(
             model_data.list_converter_coefficientProfile
         )
-        converter_coefficientProfile.round(4).to_dat(
-            f"{model_data.scen_dir}/converter_coefficientProfile.dat"
-        )
+        if not converter_coefficientProfile.empty:
+            converter_coefficientProfile.round(4).to_dat(
+                f"{model_data.scen_dir}/converter_coefficientProfile.dat"
+            )
 
         converter_techParam = merge_dfs(model_data.list_converter_techParam)
-        converter_techParam.round(3).to_dat(
-            f"{model_data.scen_dir}/converter_techParam.dat"
-        )
+        if not converter_techParam.empty:
+            converter_techParam.round(3).to_dat(
+                f"{model_data.scen_dir}/converter_techParam.dat"
+            )
 
         return {
             "converter_coefficient": converter_coefficient,
@@ -151,62 +155,72 @@ class REMixDatFiles:
         accounting_converterActivities = merge_dfs(
             model_data.list_accounting_converterActivity
         )
-        accounting_converterActivities.round(3).to_dat(
-            f"{model_data.scen_dir}/accounting_converterActivity.dat"
-        )
+        if not accounting_converterActivities.empty:
+            accounting_converterActivities.round(3).to_dat(
+                f"{model_data.scen_dir}/accounting_converterActivity.dat"
+            )
 
         accounting_converterStartup = merge_dfs(
             model_data.list_accounting_converterStartup
         )
-        accounting_converterStartup.round(3).to_dat(
-            f"{model_data.scen_dir}/accounting_converterStartup.dat"
-        )
+        if not accounting_converterStartup.empty:
+            accounting_converterStartup.round(3).to_dat(
+                f"{model_data.scen_dir}/accounting_converterStartup.dat"
+            )
 
         accounting_converterUnits = merge_dfs(model_data.list_accounting_converterUnits)
-        accounting_converterUnits.round(3).to_dat(
-            f"{model_data.scen_dir}/accounting_converterUnits.dat"
-        )
+        if not accounting_converterUnits.empty:
+            accounting_converterUnits.round(3).to_dat(
+                f"{model_data.scen_dir}/accounting_converterUnits.dat"
+            )
 
         accounting_indicatorBounds = merge_dfs(
             model_data.list_accounting_indicatorBounds
         )
-        accounting_indicatorBounds.round(3).to_dat(
-            f"{model_data.scen_dir}/accounting_indicatorBounds.dat"
-        )
+        if not accounting_indicatorBounds.empty:
+            accounting_indicatorBounds.round(3).to_dat(
+                f"{model_data.scen_dir}/accounting_indicatorBounds.dat"
+            )
 
         accounting_indicatorBoundsLines = merge_dfs(
             model_data.list_accounting_indicatorBoundsLines
         )
-        accounting_indicatorBoundsLines.round(3).to_dat(
-            f"{model_data.scen_dir}/accounting_indicatorBoundsLines.dat"
-        )
+        if not accounting_indicatorBoundsLines.empty:
+            accounting_indicatorBoundsLines.round(3).to_dat(
+                f"{model_data.scen_dir}/accounting_indicatorBoundsLines.dat"
+            )
 
         accounting_perIndicator = merge_dfs(model_data.list_accounting_perIndicator)
-        accounting_perIndicator.round(3).to_dat(
-            f"{model_data.scen_dir}/accounting_perIndicator.dat"
-        )
+        if not accounting_perIndicator.empty:
+            accounting_perIndicator.round(3).to_dat(
+                f"{model_data.scen_dir}/accounting_perIndicator.dat"
+            )
 
         accounting_sourcesinkFlow = merge_dfs(model_data.list_accounting_sourcesinkFlow)
-        accounting_sourcesinkFlow.round(3).to_dat(
-            f"{model_data.scen_dir}/accounting_sourcesinkFlow.dat"
-        )
+        if not accounting_sourcesinkFlow.empty:
+            accounting_sourcesinkFlow.round(3).to_dat(
+                f"{model_data.scen_dir}/accounting_sourcesinkFlow.dat"
+            )
 
         accounting_storageUnits = merge_dfs(model_data.list_accounting_storageUnits)
-        accounting_storageUnits.round(3).to_dat(
-            f"{model_data.scen_dir}/accounting_storageUnits.dat"
-        )
+        if not accounting_storageUnits.empty:
+            accounting_storageUnits.round(3).to_dat(
+                f"{model_data.scen_dir}/accounting_storageUnits.dat"
+            )
 
         accounting_transportDistance = merge_dfs(
             model_data.list_accounting_transportDistance
         )
-        accounting_transportDistance.round(3).to_dat(
-            f"{model_data.scen_dir}/accounting_transportDistance.dat"
-        )
+        if not accounting_transportDistance.empty:
+            accounting_transportDistance.round(3).to_dat(
+                f"{model_data.scen_dir}/accounting_transportDistance.dat"
+            )
 
         accounting_transportLines = merge_dfs(model_data.list_accounting_transportLines)
-        accounting_transportLines.round(3).to_dat(
-            f"{model_data.scen_dir}/accounting_transportLines.dat"
-        )
+        if not accounting_transportLines.empty:
+            accounting_transportLines.round(3).to_dat(
+                f"{model_data.scen_dir}/accounting_transportLines.dat"
+            )
 
         return {
             "accounting_converterActivities": accounting_converterActivities,
@@ -221,38 +235,44 @@ class REMixDatFiles:
     def write_sourcesink_parameters(self, model_data):
         # source-sink parameters
         sourcesink_annualSum = merge_dfs(model_data.list_sourcesink_annualSum)
-        sourcesink_annualSum.round(3).to_dat(
-            f"{model_data.scen_dir}/sourcesink_annualSum.dat"
-        )
+        if not sourcesink_annualSum.empty:
+            sourcesink_annualSum.round(3).to_dat(
+                f"{model_data.scen_dir}/sourcesink_annualSum.dat"
+            )
 
         sourcesink_config = merge_dfs(model_data.list_sourcesink_config)
-        sourcesink_config.round(3).to_dat(
-            f"{model_data.scen_dir}/sourcesink_config.dat"
-        )
+        if not sourcesink_config.empty:
+            sourcesink_config.round(3).to_dat(
+                f"{model_data.scen_dir}/sourcesink_config.dat"
+            )
 
         sourcesink_timeSeries = concat_ts(model_data.list_sourcesink_timeSeries)
-        sourcesink_timeSeries.round(3).to_dat(
-            f"{model_data.scen_dir}/sourcesink_timeSeries.dat"
-        )
+        if not sourcesink_timeSeries.empty:
+            sourcesink_timeSeries.round(3).to_dat(
+                f"{model_data.scen_dir}/sourcesink_timeSeries.dat"
+            )
 
         return {"sourcesink_config": sourcesink_config}
 
     def write_storage_parameters(self, model_data):
         # storage parameters
         storage_reservoirParam = merge_dfs(model_data.list_storage_reservoirParam)
-        storage_reservoirParam.round(3).to_dat(
-            f"{model_data.scen_dir}/storage_reservoirParam.dat"
-        )
+        if not storage_reservoirParam.empty:
+            storage_reservoirParam.round(3).to_dat(
+                f"{model_data.scen_dir}/storage_reservoirParam.dat"
+            )
 
         storage_sizeParam = merge_dfs(model_data.list_storage_sizeParam)
-        storage_sizeParam.round(3).to_dat(
-            f"{model_data.scen_dir}/storage_sizeParam.dat"
-        )
+        if not storage_sizeParam.empty:
+            storage_sizeParam.round(3).to_dat(
+                f"{model_data.scen_dir}/storage_sizeParam.dat"
+            )
 
         storage_techParam = merge_dfs(model_data.list_storage_techParam)
-        storage_techParam.round(3).to_dat(
-            f"{model_data.scen_dir}/storage_techParam.dat"
-        )
+        if not storage_techParam.empty:
+            storage_techParam.round(3).to_dat(
+                f"{model_data.scen_dir}/storage_techParam.dat"
+            )
 
         return {"storage_reservoirParam": storage_reservoirParam}
 
@@ -261,57 +281,68 @@ class REMixDatFiles:
 
         # # corridor parameters
         transport_distanceParam = merge_dfs(model_data.list_transport_distanceParam)
-        transport_distanceParam.round(3).to_dat(
-            f"{model_data.scen_dir}/transport_distanceParam.dat"
-        )
+        if not transport_distanceParam.empty:
+            transport_distanceParam.round(3).to_dat(
+                f"{model_data.scen_dir}/transport_distanceParam.dat"
+            )
 
         transport_linkStartEnd = merge_dfs(model_data.list_transport_linkStartEnd)
-        transport_linkStartEnd.round(3).to_dat(
-            f"{model_data.scen_dir}/transport_linkStartEnd.dat"
-        )
+        if not transport_linkStartEnd.empty:
+            transport_linkStartEnd.round(3).to_dat(
+                f"{model_data.scen_dir}/transport_linkStartEnd.dat"
+            )
 
-        linksData = sorted(list(set(transport_linkStartEnd.index.get_level_values(0))))
-        with open(f"{model_data.scen_dir}/set_linksData.dat", "w") as f:
-            for i in linksData:
-                f.write("{}\n".format(i))
+            linksData = sorted(
+                list(set(transport_linkStartEnd.index.get_level_values(0)))
+            )
+            with open(f"{model_data.scen_dir}/set_linksData.dat", "w") as f:
+                for i in linksData:
+                    f.write("{}\n".format(i))
 
         # # network parameters
         transport_coefficient = merge_dfs(model_data.list_transport_coefficient)
-        transport_coefficient.round(3).to_dat(
-            f"{model_data.scen_dir}/transport_coefficient.dat"
-        )
+        if not transport_coefficient.empty:
+            transport_coefficient.round(3).to_dat(
+                f"{model_data.scen_dir}/transport_coefficient.dat"
+            )
 
         transport_coefPerDistance = merge_dfs(model_data.list_transport_coefPerDistance)
-        transport_coefPerDistance.round(3).to_dat(
-            f"{model_data.scen_dir}/transport_coefPerDistance.dat"
-        )
+        if not transport_coefPerDistance.empty:
+            transport_coefPerDistance.round(3).to_dat(
+                f"{model_data.scen_dir}/transport_coefPerDistance.dat"
+            )
 
         transport_coefPerFlow = merge_dfs(model_data.list_transport_coefPerFlow)
-        transport_coefPerFlow.round(3).to_dat(
-            f"{model_data.scen_dir}/transport_coefPerFlow.dat"
-        )
+        if not transport_coefPerFlow.empty:
+            transport_coefPerFlow.round(3).to_dat(
+                f"{model_data.scen_dir}/transport_coefPerFlow.dat"
+            )
 
         transport_gridSegments = merge_dfs(model_data.list_transport_gridSegments)
-        transport_gridSegments.round(3).to_dat(
-            f"{model_data.scen_dir}/transport_gridSegments.dat"
-        )
+        if not transport_gridSegments.empty:
+            transport_gridSegments.round(3).to_dat(
+                f"{model_data.scen_dir}/transport_gridSegments.dat"
+            )
 
         transport_linesParam = merge_dfs(model_data.list_transport_linesParam)
-        transport_linesParam.round(3).to_dat(
-            f"{model_data.scen_dir}/transport_linesParam.dat"
-        )
+        if not transport_linesParam.empty:
+            transport_linesParam.round(3).to_dat(
+                f"{model_data.scen_dir}/transport_linesParam.dat"
+            )
 
         transport_reactPerDistance = merge_dfs(
             model_data.list_transport_reactPerDistance
         )
-        transport_reactPerDistance.round(3).to_dat(
-            f"{model_data.scen_dir}/transport_reactPerDistance.dat"
-        )
+        if not transport_reactPerDistance.empty:
+            transport_reactPerDistance.round(3).to_dat(
+                f"{model_data.scen_dir}/transport_reactPerDistance.dat"
+            )
 
         transport_techParam = merge_dfs(model_data.list_transport_techParam)
-        transport_techParam.round(3).to_dat(
-            f"{model_data.scen_dir}/transport_techParam.dat"
-        )
+        if not transport_techParam.empty:
+            transport_techParam.round(3).to_dat(
+                f"{model_data.scen_dir}/transport_techParam.dat"
+            )
 
         return {
             "transport_techParam": transport_techParam,
@@ -333,9 +364,9 @@ class REMixDatFiles:
                 )
             )
 
-        with open(f"{model_data.scen_dir}/set_activities.dat", "w") as f:
-            for i in activities:
-                f.write("{}\n".format(i))
+            with open(f"{model_data.scen_dir}/set_activities.dat", "w") as f:
+                for i in activities:
+                    f.write("{}\n".format(i))
 
     def write_derived_set_commodities(self, model_data, dfs_converter, dfs_indicator):
         commodities = []
@@ -369,9 +400,10 @@ class REMixDatFiles:
                 )
             )
 
-        with open(f"{model_data.scen_dir}/set_commodities.dat", "w") as f:
-            for i in commodities:
-                f.write("{}\n".format(i))
+        if len(commodities) > 0:  # only write file if there are indicators
+            with open(f"{model_data.scen_dir}/set_commodities.dat", "w") as f:
+                for i in commodities:
+                    f.write("{}\n".format(i))
 
     def write_derived_set_converter_techs(self, model_data, dfs_converter):
         converter_techs = []
@@ -388,9 +420,9 @@ class REMixDatFiles:
                 )
             )
 
-        with open(f"{model_data.scen_dir}/set_converter_techs.dat", "w") as f:
-            for i in converter_techs:
-                f.write("{}\n".format(i))
+            with open(f"{model_data.scen_dir}/set_converter_techs.dat", "w") as f:
+                for i in converter_techs:
+                    f.write("{}\n".format(i))
 
     def write_derived_set_gridsegments(self, model_data, dfs_transport):
         gridsegments = []
@@ -407,9 +439,9 @@ class REMixDatFiles:
                 )
             )
 
-        with open(f"{model_data.scen_dir}/set_gridsegments.dat", "w") as f:
-            for i in gridsegments:
-                f.write("{}\n".format(i))
+            with open(f"{model_data.scen_dir}/set_gridsegments.dat", "w") as f:
+                for i in gridsegments:
+                    f.write("{}\n".format(i))
 
     def write_derived_set_indicators(self, model_data, dfs_indicator):
         indicators = []
@@ -525,9 +557,10 @@ class REMixDatFiles:
                 )
             )
 
-        with open(f"{model_data.scen_dir}/set_indicators.dat", "w") as f:
-            for i in indicators:
-                f.write("{}\n".format(i))
+        if len(indicators) > 0:  # only write file if there are indicators
+            with open(f"{model_data.scen_dir}/set_indicators.dat", "w") as f:
+                for i in indicators:
+                    f.write("{}\n".format(i))
 
     def write_derived_set_sourcesink_techs(self, model_data, dfs_sourcesink):
         sourcesink_techs = []
@@ -538,9 +571,9 @@ class REMixDatFiles:
                 list(set(dfs_sourcesink["sourcesink_config"].index.get_level_values(2)))
             )
 
-        with open(f"{model_data.scen_dir}/set_sourcesink_techs.dat", "w") as f:
-            for i in sourcesink_techs:
-                f.write("{}\n".format(i))
+            with open(f"{model_data.scen_dir}/set_sourcesink_techs.dat", "w") as f:
+                for i in sourcesink_techs:
+                    f.write("{}\n".format(i))
 
     def write_derived_set_storage_techs(self, model_data, dfs_storage):
         storage_techs = []
@@ -553,9 +586,9 @@ class REMixDatFiles:
                 )
             )
 
-        with open(f"{model_data.scen_dir}/set_storage_techs.dat", "w") as f:
-            for i in storage_techs:
-                f.write("{}\n".format(i))
+            with open(f"{model_data.scen_dir}/set_storage_techs.dat", "w") as f:
+                for i in storage_techs:
+                    f.write("{}\n".format(i))
 
     def write_derived_set_transport_techs(self, model_data, dfs_transport):
         transport_techs = []
@@ -568,9 +601,9 @@ class REMixDatFiles:
                 )
             )
 
-        with open(f"{model_data.scen_dir}/set_transport_techs.dat", "w") as f:
-            for i in transport_techs:
-                f.write("{}\n".format(i))
+            with open(f"{model_data.scen_dir}/set_transport_techs.dat", "w") as f:
+                for i in transport_techs:
+                    f.write("{}\n".format(i))
 
     def write_all(self, model_data):
         model_data_customNames = self.give_custom_names(model_data)
