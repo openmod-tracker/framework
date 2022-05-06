@@ -8,7 +8,7 @@
 from misotools.misoio import merge_dfs, concat_ts
 
 # %% [markdown]
-# ## Initialising lists for REMix structure
+# ## Initializing lists for REMix structure
 class REMixStructure:
     """This class sets up all lists necessary to build a full energy system model
     in REMix as empty lists. These are used in the model-building process to collect
@@ -17,8 +17,9 @@ class REMixStructure:
     """
 
     def __init__(self):
-        # initialising empty lists to fill with Pandas DataFrames, i.e. the model data
+        # initializing empty lists to fill with Pandas DataFrames, i.e. the model data
         self.config = None
+        self.scen_dir = "./data"
         self.list_accounting_indicatorBounds = []
         self.list_accounting_indicatorBoundsLines = []
         self.list_accounting_converterStartup = []
@@ -37,7 +38,6 @@ class REMixStructure:
         self.list_nodesAggr = []
         self.list_nodesData = []
         self.list_nodesModel = self.list_nodesData
-        self.scen_dir = "./data"
         self.list_sourcesink_annualSum = []
         self.list_sourcesink_config = []
         self.list_sourcesink_timeSeries = []
@@ -60,10 +60,7 @@ class REMixStructure:
 # %% [markdown]
 # ## DataFrames to *.dat files
 
-# TODO: Questions to Ben:
-# 5. How to rename all techs and commodities in model_data?
-
-
+# %%
 class REMixDatFiles:
     """This class writes the model data collected in the REMixStructure object to *.dat files.
     These serve as input for the GAMS optimisation model.
@@ -117,9 +114,7 @@ class REMixDatFiles:
 
     def write_converter_parameters(self, model_data):
         # converter parameters
-        converter_activityProfile = merge_dfs(
-            model_data.list_converter_activityProfile
-        )
+        converter_activityProfile = merge_dfs(model_data.list_converter_activityProfile)
         converter_activityProfile.round(4).to_dat(
             f"{model_data.scen_dir}/converter_activityProfile.dat"
         )
@@ -153,12 +148,16 @@ class REMixDatFiles:
 
     def write_indicator_parameters(self, model_data):
         # indicator parameters
-        accounting_converterActivities = merge_dfs(model_data.list_accounting_converterActivity)
+        accounting_converterActivities = merge_dfs(
+            model_data.list_accounting_converterActivity
+        )
         accounting_converterActivities.round(3).to_dat(
             f"{model_data.scen_dir}/accounting_converterActivity.dat"
         )
 
-        accounting_converterStartup = merge_dfs(model_data.list_accounting_converterStartup)
+        accounting_converterStartup = merge_dfs(
+            model_data.list_accounting_converterStartup
+        )
         accounting_converterStartup.round(3).to_dat(
             f"{model_data.scen_dir}/accounting_converterStartup.dat"
         )
@@ -168,12 +167,16 @@ class REMixDatFiles:
             f"{model_data.scen_dir}/accounting_converterUnits.dat"
         )
 
-        accounting_indicatorBounds = merge_dfs(model_data.list_accounting_indicatorBounds)
+        accounting_indicatorBounds = merge_dfs(
+            model_data.list_accounting_indicatorBounds
+        )
         accounting_indicatorBounds.round(3).to_dat(
             f"{model_data.scen_dir}/accounting_indicatorBounds.dat"
         )
 
-        accounting_indicatorBoundsLines = merge_dfs(model_data.list_accounting_indicatorBoundsLines)
+        accounting_indicatorBoundsLines = merge_dfs(
+            model_data.list_accounting_indicatorBoundsLines
+        )
         accounting_indicatorBoundsLines.round(3).to_dat(
             f"{model_data.scen_dir}/accounting_indicatorBoundsLines.dat"
         )
@@ -193,7 +196,9 @@ class REMixDatFiles:
             f"{model_data.scen_dir}/accounting_storageUnits.dat"
         )
 
-        accounting_transportDistance = merge_dfs(model_data.list_accounting_transportDistance)
+        accounting_transportDistance = merge_dfs(
+            model_data.list_accounting_transportDistance
+        )
         accounting_transportDistance.round(3).to_dat(
             f"{model_data.scen_dir}/accounting_transportDistance.dat"
         )
@@ -221,7 +226,9 @@ class REMixDatFiles:
         )
 
         sourcesink_config = merge_dfs(model_data.list_sourcesink_config)
-        sourcesink_config.round(3).to_dat(f"{model_data.scen_dir}/sourcesink_config.dat")
+        sourcesink_config.round(3).to_dat(
+            f"{model_data.scen_dir}/sourcesink_config.dat"
+        )
 
         sourcesink_timeSeries = concat_ts(model_data.list_sourcesink_timeSeries)
         sourcesink_timeSeries.round(3).to_dat(
@@ -238,10 +245,14 @@ class REMixDatFiles:
         )
 
         storage_sizeParam = merge_dfs(model_data.list_storage_sizeParam)
-        storage_sizeParam.round(3).to_dat(f"{model_data.scen_dir}/storage_sizeParam.dat")
+        storage_sizeParam.round(3).to_dat(
+            f"{model_data.scen_dir}/storage_sizeParam.dat"
+        )
 
         storage_techParam = merge_dfs(model_data.list_storage_techParam)
-        storage_techParam.round(3).to_dat(f"{model_data.scen_dir}/storage_techParam.dat")
+        storage_techParam.round(3).to_dat(
+            f"{model_data.scen_dir}/storage_techParam.dat"
+        )
 
         return {"storage_reservoirParam": storage_reservoirParam}
 
@@ -255,7 +266,9 @@ class REMixDatFiles:
         )
 
         transport_linkStartEnd = merge_dfs(model_data.list_transport_linkStartEnd)
-        transport_linkStartEnd.round(3).to_dat(f"{model_data.scen_dir}/transport_linkStartEnd.dat")
+        transport_linkStartEnd.round(3).to_dat(
+            f"{model_data.scen_dir}/transport_linkStartEnd.dat"
+        )
 
         linksData = sorted(list(set(transport_linkStartEnd.index.get_level_values(0))))
         with open(f"{model_data.scen_dir}/set_linksData.dat", "w") as f:
@@ -288,7 +301,9 @@ class REMixDatFiles:
             f"{model_data.scen_dir}/transport_linesParam.dat"
         )
 
-        transport_reactPerDistance = merge_dfs(model_data.list_transport_reactPerDistance)
+        transport_reactPerDistance = merge_dfs(
+            model_data.list_transport_reactPerDistance
+        )
         transport_reactPerDistance.round(3).to_dat(
             f"{model_data.scen_dir}/transport_reactPerDistance.dat"
         )
@@ -313,9 +328,7 @@ class REMixDatFiles:
             activities = sorted(
                 list(
                     set(
-                        dfs_converter[
-                            "converter_coefficient"
-                        ].index.get_level_values(2)
+                        dfs_converter["converter_coefficient"].index.get_level_values(2)
                     )
                 )
             )
@@ -366,7 +379,13 @@ class REMixDatFiles:
         # set_converter_techs.dat
         if not dfs_converter["converter_capacityParam"].empty:
             converter_techs = sorted(
-                list(set(dfs_converter["converter_capacityParam"].index.get_level_values(2)))
+                list(
+                    set(
+                        dfs_converter["converter_capacityParam"].index.get_level_values(
+                            2
+                        )
+                    )
+                )
             )
 
         with open(f"{model_data.scen_dir}/set_converter_techs.dat", "w") as f:
@@ -379,7 +398,13 @@ class REMixDatFiles:
         # set_gridsegments.dat
         if not dfs_transport["transport_gridSegments"].empty:
             gridsegments = sorted(
-                list(set(dfs_transport["transport_gridSegments"].index.get_level_values(0)))
+                list(
+                    set(
+                        dfs_transport["transport_gridSegments"].index.get_level_values(
+                            0
+                        )
+                    )
+                )
             )
 
         with open(f"{model_data.scen_dir}/set_gridsegments.dat", "w") as f:
@@ -393,19 +418,40 @@ class REMixDatFiles:
         if not dfs_indicator["accounting_perIndicator"].empty:
             indicators = sorted(
                 list(
-                    set(indicators + list(dfs_indicator["accounting_perIndicator"].index.get_level_values(0)))
+                    set(
+                        indicators
+                        + list(
+                            dfs_indicator[
+                                "accounting_perIndicator"
+                            ].index.get_level_values(0)
+                        )
+                    )
                 )
             )
             indicators = sorted(
                 list(
-                    set(indicators + list(dfs_indicator["accounting_perIndicator"].index.get_level_values(1)))
+                    set(
+                        indicators
+                        + list(
+                            dfs_indicator[
+                                "accounting_perIndicator"
+                            ].index.get_level_values(1)
+                        )
+                    )
                 )
             )
 
         if not dfs_indicator["accounting_converterActivities"].empty:
             indicators = sorted(
                 list(
-                    set(indicators + list(dfs_indicator["accounting_converterActivities"].index.get_level_values(0)))
+                    set(
+                        indicators
+                        + list(
+                            dfs_indicator[
+                                "accounting_converterActivities"
+                            ].index.get_level_values(0)
+                        )
+                    )
                 )
             )
 
@@ -414,7 +460,11 @@ class REMixDatFiles:
                 list(
                     set(
                         indicators
-                        + list(dfs_indicator["accounting_indicatorBounds"].index.get_level_values(2))
+                        + list(
+                            dfs_indicator[
+                                "accounting_indicatorBounds"
+                            ].index.get_level_values(2)
+                        )
                     )
                 )
             )
@@ -424,7 +474,11 @@ class REMixDatFiles:
                 list(
                     set(
                         indicators
-                        + list(dfs_indicator["accounting_indicatorBoundsLines"].index.get_level_values(2))
+                        + list(
+                            dfs_indicator[
+                                "accounting_indicatorBoundsLines"
+                            ].index.get_level_values(2)
+                        )
                     )
                 )
             )
@@ -434,7 +488,11 @@ class REMixDatFiles:
                 list(
                     set(
                         indicators
-                        + list(dfs_indicator["accounting_converterStartup"].index.get_level_values(0))
+                        + list(
+                            dfs_indicator[
+                                "accounting_converterStartup"
+                            ].index.get_level_values(0)
+                        )
                     )
                 )
             )
@@ -444,7 +502,11 @@ class REMixDatFiles:
                 list(
                     set(
                         indicators
-                        + list(dfs_indicator["accounting_converterUnits"].index.get_level_values(0))
+                        + list(
+                            dfs_indicator[
+                                "accounting_converterUnits"
+                            ].index.get_level_values(0)
+                        )
                     )
                 )
             )
@@ -454,7 +516,11 @@ class REMixDatFiles:
                 list(
                     set(
                         indicators
-                        + list(dfs_indicator["accounting_sourcesinkFlow"].index.get_level_values(0))
+                        + list(
+                            dfs_indicator[
+                                "accounting_sourcesinkFlow"
+                            ].index.get_level_values(0)
+                        )
                     )
                 )
             )
@@ -482,7 +548,9 @@ class REMixDatFiles:
         # set_storage_techs.dat
         if not dfs_storage["storage_reservoirParam"].empty:
             storage_techs = sorted(
-                list(set(dfs_storage["storage_reservoirParam"].index.get_level_values(2)))
+                list(
+                    set(dfs_storage["storage_reservoirParam"].index.get_level_values(2))
+                )
             )
 
         with open(f"{model_data.scen_dir}/set_storage_techs.dat", "w") as f:
@@ -495,7 +563,9 @@ class REMixDatFiles:
         # set_transport_techs.dat
         if not dfs_transport["transport_techParam"].empty:
             transport_techs = sorted(
-                list(set(dfs_transport["transport_techParam"].index.get_level_values(0)))
+                list(
+                    set(dfs_transport["transport_techParam"].index.get_level_values(0))
+                )
             )
 
         with open(f"{model_data.scen_dir}/set_transport_techs.dat", "w") as f:
@@ -511,7 +581,9 @@ class REMixDatFiles:
         dfs_storage = self.write_storage_parameters(model_data_customNames)
         dfs_transport = self.write_transport_parameters(model_data_customNames)
         self.write_derived_set_activities(model_data_customNames, dfs_converter)
-        self.write_derived_set_commodities(model_data_customNames, dfs_converter, dfs_indicator)
+        self.write_derived_set_commodities(
+            model_data_customNames, dfs_converter, dfs_indicator
+        )
         self.write_derived_set_converter_techs(model_data_customNames, dfs_converter)
         self.write_derived_set_gridsegments(model_data_customNames, dfs_transport)
         self.write_derived_set_indicators(model_data_customNames, dfs_indicator)
