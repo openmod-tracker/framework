@@ -3,6 +3,7 @@
 node_modules
 *.gdx
 *.opt
+*.o99
 *.lst
 *.log
 *.~gm

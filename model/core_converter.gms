@@ -106,7 +106,7 @@ $if not exist %gams.scrDir%/converter_activityprofile.csv $log "No time series f
 ;
 parameter converter_activityProfileIn(timeModel,nodesData,years,converter_techs,pc_converter_activityProfile);
 option converter_activityProfileIn < converter_activityProfileLoad;
-
+option clear = converter_activityProfileLoad;
 
 option clear = converter_activityProfileLoad;
 
