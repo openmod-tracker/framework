@@ -2,9 +2,8 @@
 # # Classes and functions to handle model input data
 
 # %%
-# go into branch "packaged" of miso-tools on https://gitlab.dlr.de/miso/miso-tools
-# activate your environment and do:
-# pip install .
+# install misotools in environment:
+# pip install git+https://gitlab.dlr.de/miso/miso-tools.git@39f37085dde0bd6aba495e0a68f0ec4f436ce288
 from misotools.misoio import merge_dfs, concat_ts
 
 # %% [markdown]
