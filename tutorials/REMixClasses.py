@@ -2,6 +2,10 @@
 # # Classes and functions to handle model input data
 
 # %%
+# import dependencies
+import os
+import pandas as pd
+
 # install misotools in environment:
 # pip install git+https://gitlab.dlr.de/miso/miso-tools.git@39f37085dde0bd6aba495e0a68f0ec4f436ce288
 from misotools.misoio import merge_dfs, concat_ts
@@ -622,3 +626,83 @@ class REMixDatFiles:
         self.write_derived_set_sourcesink_techs(model_data_customNames, dfs_sourcesink)
         self.write_derived_set_storage_techs(model_data, dfs_storage)
         self.write_derived_set_transport_techs(model_data_customNames, dfs_transport)
+
+
+# %% [markdown]
+# ## *.dat files to REMixStructure object
+
+# %%
+class DatFiles2REMixStructure:
+    """This class enables to read in a set of *.dat files in REMix format and transfers it into a REMixStructure object.
+    This allows to build up on and easily extend an existing REMix model.
+
+    Example usage:
+        m = REMixStructure()
+        DatFiles2REMixStructure().read_all(m, "./tutorial_01/data/")
+
+    will give a filled REMixStructure object m that can be extended and/or (partially) overwritten.
+    """
+
+    def __init__(self):
+        pass
+
+    def read_all(self, m, data_path):
+
+        file_names = os.listdir(data_path)
+        data_dict = {
+            "list_" + file_name[:-4]: self.read_dat(os.path.join(data_path + file_name))
+            for file_name in file_names
+        }
+
+        for key, value in data_dict.items():
+            setattr(m, key, value)
+
+        return m
+
+    def read_dat(self, file):
+        """Function to transform *.dat files back to *.csv files. Written by Eugenio Arellano and slightly adjusted.
+
+        Args:
+            file (dat): *.dat file
+
+        Returns:
+            file (csv): *.csv file with the same content as the input file
+        """
+        if os.stat(file).st_size == 0:
+            return None
+
+        skiplines = []
+        with open(file) as f:
+            skiplines.extend(ln for ln, line in enumerate(f) if line.startswith("*"))
+        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
+
+        if isinstance(df.index, pd.RangeIndex):
+            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
+            df = df.set_index(list(df.columns))
+            df = self.remove_index_names(df)
+
+        if isinstance(df.index, pd.MultiIndex):
+            drop_index_levels = list(range(1, len(df.index.levels), 2))
+            df.index = df.index.droplevel(drop_index_levels)
+
+            for i in range(len(df.index.levels)):
+                idx = df.index.levels[i].astype(str)
+                df.index = df.index.set_levels(idx, level=i)
+
+        return df
+
+    def remove_index_names(self, df):
+        """Function to remove the names of multi-indeces in Pandas DataFrames
+
+        Args:
+            df (Pandas DataFrame):
+                any Pandas DataFrame with single or especially multi-index that
+                have index names
+
+        Returns:
+            df (Pandas DataFrame):
+                Pandas DataFrame without index names
+        """
+        df.index.names = ["" for _ in df.index.names]
+
+        return df
