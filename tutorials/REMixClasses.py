@@ -647,7 +647,6 @@ class DatFiles2REMixStructure:
         pass
 
     def read_all(self, m, data_path):
-
         file_names = os.listdir(data_path)
         data_dict = {
             "list_" + file_name[:-4]: self.read_dat(os.path.join(data_path + file_name))
