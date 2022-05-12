@@ -106,6 +106,7 @@ timeseries = pd.read_csv("../_input/timeseries.csv", index_col=0)
 # systems of the countries these abbreviations hint at.
 
 # %%
+# "map_aggregateNodesModel.dat"
 # DataFrame for aggregation from data to model regions
 m.list_nodesAggr = pd.DataFrame(
     [
@@ -121,11 +122,15 @@ m.list_nodesAggr["aggregate"] = ""
 m.list_nodesAggr.columns = [""]
 
 # Get the data and model regions based on the mapping
+# "set_nodesData.dat"
 m.list_nodesData = list(sorted(set(m.list_nodesAggr.index.get_level_values(0))))
+# "set_nodesModel" & "set_nodesModelSel"
 m.list_nodesModel = list(sorted(set(m.list_nodesAggr.index.get_level_values(1))))
 
 # Set the years to be considered in the model and the years to be optimized
+# "set_years"
 m.list_years = [1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050]
+# "set_yearsSel"
 m.list_yearsToCalc = [2030]
 # %% [markdown]
 # ## Setting the objective function and indicator bounds
