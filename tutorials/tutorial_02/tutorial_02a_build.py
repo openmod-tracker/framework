@@ -11,7 +11,6 @@
 
 # %%
 # import dependencies
-import os
 import sys
 import pathlib
 import pandas as pd
@@ -29,8 +28,6 @@ from tutorial_01a_build import m
 model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
-gams_dir = m.config["system"]["gamsDirectory"]
-os.environ["GAMS_DIR"] = gams_dir
 
 # define often-used shortcut
 idx = pd.IndexSlice

@@ -2,7 +2,7 @@
 # # Tutorial 1 - Part b: running the model
 #
 # In the first script of this tutorial (`tutorial_01a_model.py`), we configured our model and saved its parameters in
-# the REMixStructure object "m". In the following steps, .dat files are written, which are used as inputs to the GAMS
+# the REMixStructure object "m". In the following steps, *.dat files are written, which are used as inputs to the GAMS
 # optimization. Both steps are explained in detail in this part b of the tutorial.
 
 # %%
@@ -16,7 +16,7 @@ from misotools.misoio import runrealcmd
 p = pathlib.Path("../").absolute()
 sys.path.append(p.as_posix())
 
-from REMixClasses import REMixDatFiles  # FIXME: maybe package one day and include in remixtools (misotools)
+from remixclasses import write_remix_dat_files  # FIXME: maybe package one day and include in remixtools (misotools)
 
 # %% [markdown]
 # ## Import of the model we built in tutorial_01a_model.py
@@ -40,8 +40,9 @@ os.environ["GAMS_DIR"] = gams_dir
 # writing the files.
 
 # %%
-# write all *.dat files by just initialising class with filled REMixStructure object "m"
-REMixDatFiles(m)
+# write all *.dat files to `tutorial_01/data/` by giving REMixStructure object "m" to write_remix_dat_files
+remixDatFiles = write_remix_dat_files()
+remixDatFiles(m)
 # %% [markdown]
 # ## Executing optimization model in GAMS
 #

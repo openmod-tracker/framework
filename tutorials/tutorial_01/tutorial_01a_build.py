@@ -10,6 +10,9 @@
 # We will build a first base model to be used in later tutorials to build up on and include other energy system
 # components (like energy storage and transportation) as well as technologies (e.g. electric vehicles) and concepts
 # (e.g. demand response, resilience).
+#
+# DISCLAIMER: The way we are importing the REMixStructure object `m` in this and the following tutorials is prone to
+# cause problems. It works in this special case, but we are and want to make aware that this is not best practice.
 
 # %% [markdown]
 # ## Setting up Python
@@ -21,7 +24,6 @@
 
 # %%
 # importing dependencies
-import os
 import sys
 import pathlib
 import pandas as pd
@@ -32,7 +34,7 @@ import yaml
 p = pathlib.Path("../").absolute()
 sys.path.append(p.as_posix())
 
-from REMixClasses import REMixStructure  # FIXME: maybe package one day and include in remixtools (misotools)
+from remixclasses import REMixStructure  # FIXME: maybe package one day and include in remixtools (misotools)
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -63,6 +65,10 @@ idx = pd.IndexSlice
 # %%
 # initialize model structure of REMix
 m = REMixStructure()
+# %% [markdown]
+# In our REMix tutorials, we are working with a config file (`config_tutorials.yaml`). This might seem exaggerated at
+# first sight, but allows for an easy extension of the model afterwards. For now, it is sufficient to adapt the GAMS
+# path according your system configuration for the tutorials to be successfully executed.
 # %%
 # load model configuration
 with open("../config_tutorials.yaml", "r") as file:
@@ -72,8 +78,6 @@ with open("../config_tutorials.yaml", "r") as file:
 model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
-gams_dir = m.config["system"]["gamsDirectory"]
-os.environ["GAMS_DIR"] = gams_dir
 
 # load input data
 timeseries = pd.read_csv("../_input/timeseries.csv", index_col=0)

@@ -1,21 +1,21 @@
-name: remixtutorials  # FIXME: change name to remix for open-source publication?
+name: remixtutorials
 channels:
   - conda-forge
 dependencies:
   - python=3.9  # need to fix to 3.9 because of gdxcc package
-  - ipykernel
+  - ipykernel  # FIXME: not strictly necessary -> take out for OS publication
   - mamba  # FIXME: take out for open-source publication?
   - matplotlib
   - networkx
   - numpy
   - pandas
-  - pip
+  - pip  # FIXME: test if really necessary to include to install pip packages with mamba
   - pyyaml
   - scipy
   - tabulate
   - xarray
   - pip:
     - gdxcc  # last update on May 21, 2021
-    - git+https://gitlab.dlr.de/miso/miso-tools.git@f7cc8a3c15cca0c879b484af50b5a0041adb54dc  # misotools FIXME: once its correctly named (remixtools?)and packaged
-    # adding miso-validation at some stage?
+    - git+https://gitlab.dlr.de/miso/miso-tools.git@f7cc8a3c15cca0c879b484af50b5a0041adb54dc  # misotools FIXME: once its correctly named (remixtools?) and packaged
+    # FIXME: adding miso-validation at some stage? -> add tutorial on it?
     

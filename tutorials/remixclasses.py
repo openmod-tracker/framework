@@ -64,21 +64,23 @@ class REMixStructure:
 # ## DataFrames to *.dat files
 
 # %%
-class REMixDatFiles:
+class write_remix_dat_files:
     """This class writes the model data collected in the REMixStructure object to *.dat files.
-    These serve as input for the GAMS optimisation model.
+    These serve as input for the GAMS optimization model.
     """
 
-    def __init__(self, model_data, write_all=True):
+    def __call__(self, model_data, write_all=True):
         """Args:
-        model_data (REMixStructure object)
+            model_data (REMixStructure object)
+
+            write_all (method of this class)
         """
         if not write_all:
             print("This is interesting. What do you want me to do now instead?")
         else:
             self.write_all(model_data)
 
-    def give_custom_names(self, model_data):
+    def __give_custom_names(self, model_data):
         """Rename technologies and commodities according to user specifications
         set in config.yaml.
         """
@@ -89,7 +91,7 @@ class REMixDatFiles:
         return model_data
         # return model_data_renamed
 
-    def write_independent_sets_and_mapping(self, model_data):
+    def __write_independent_sets_and_mapping(self, model_data):
         # sets and aggregation mapping, basis for all models
         model_data.list_nodesAggr.to_dat(
             f"{model_data.scen_dir}/map_aggregateNodesModel.dat"
@@ -115,7 +117,7 @@ class REMixDatFiles:
             for i in model_data.list_yearsToCalc:
                 f.write("{}\n".format(i))
 
-    def write_converter_parameters(self, model_data):
+    def __write_converter_parameters(self, model_data):
         # converter parameters
         converter_activityProfile = merge_dfs(model_data.list_converter_activityProfile)
         converter_activityProfile.round(4).to_dat(
@@ -153,7 +155,7 @@ class REMixDatFiles:
             "converter_capacityParam": converter_capacityParam,
         }
 
-    def write_indicator_parameters(self, model_data):
+    def __write_indicator_parameters(self, model_data):
         # indicator parameters
         accounting_converterActivities = merge_dfs(
             model_data.list_accounting_converterActivity
@@ -235,7 +237,7 @@ class REMixDatFiles:
             "accounting_sourcesinkFlow": accounting_sourcesinkFlow,
         }
 
-    def write_sourcesink_parameters(self, model_data):
+    def __write_sourcesink_parameters(self, model_data):
         # source-sink parameters
         sourcesink_annualSum = merge_dfs(model_data.list_sourcesink_annualSum)
         if not sourcesink_annualSum.empty:
@@ -257,7 +259,7 @@ class REMixDatFiles:
 
         return {"sourcesink_config": sourcesink_config}
 
-    def write_storage_parameters(self, model_data):
+    def __write_storage_parameters(self, model_data):
         # storage parameters
         storage_reservoirParam = merge_dfs(model_data.list_storage_reservoirParam)
         if not storage_reservoirParam.empty:
@@ -279,7 +281,7 @@ class REMixDatFiles:
 
         return {"storage_reservoirParam": storage_reservoirParam}
 
-    def write_transport_parameters(self, model_data):
+    def __write_transport_parameters(self, model_data):
         # transport parameters
 
         # # corridor parameters
@@ -354,7 +356,7 @@ class REMixDatFiles:
 
     # %%
     # sets derived from parameters
-    def write_derived_set_activities(self, model_data, dfs_converter):
+    def __write_derived_set_activities(self, model_data, dfs_converter):
         activities = []
 
         # set_activities.dat
@@ -371,7 +373,7 @@ class REMixDatFiles:
                 for i in activities:
                     f.write("{}\n".format(i))
 
-    def write_derived_set_commodities(self, model_data, dfs_converter, dfs_indicator):
+    def __write_derived_set_commodities(self, model_data, dfs_converter, dfs_indicator):
         commodities = []
 
         # set_commodities.dat
@@ -408,7 +410,7 @@ class REMixDatFiles:
                 for i in commodities:
                     f.write("{}\n".format(i))
 
-    def write_derived_set_converter_techs(self, model_data, dfs_converter):
+    def __write_derived_set_converter_techs(self, model_data, dfs_converter):
         converter_techs = []
 
         # set_converter_techs.dat
@@ -427,7 +429,7 @@ class REMixDatFiles:
                 for i in converter_techs:
                     f.write("{}\n".format(i))
 
-    def write_derived_set_gridsegments(self, model_data, dfs_transport):
+    def __write_derived_set_gridsegments(self, model_data, dfs_transport):
         gridsegments = []
 
         # set_gridsegments.dat
@@ -446,7 +448,7 @@ class REMixDatFiles:
                 for i in gridsegments:
                     f.write("{}\n".format(i))
 
-    def write_derived_set_indicators(self, model_data, dfs_indicator):
+    def __write_derived_set_indicators(self, model_data, dfs_indicator):
         indicators = []
 
         # set_indicators.dat
@@ -565,7 +567,7 @@ class REMixDatFiles:
                 for i in indicators:
                     f.write("{}\n".format(i))
 
-    def write_derived_set_sourcesink_techs(self, model_data, dfs_sourcesink):
+    def __write_derived_set_sourcesink_techs(self, model_data, dfs_sourcesink):
         sourcesink_techs = []
 
         # set_sourcesink_techs.dat
@@ -578,7 +580,7 @@ class REMixDatFiles:
                 for i in sourcesink_techs:
                     f.write("{}\n".format(i))
 
-    def write_derived_set_storage_techs(self, model_data, dfs_storage):
+    def __write_derived_set_storage_techs(self, model_data, dfs_storage):
         storage_techs = []
 
         # set_storage_techs.dat
@@ -593,7 +595,7 @@ class REMixDatFiles:
                 for i in storage_techs:
                     f.write("{}\n".format(i))
 
-    def write_derived_set_transport_techs(self, model_data, dfs_transport):
+    def __write_derived_set_transport_techs(self, model_data, dfs_transport):
         transport_techs = []
 
         # set_transport_techs.dat
@@ -609,47 +611,44 @@ class REMixDatFiles:
                     f.write("{}\n".format(i))
 
     def write_all(self, model_data):
-        model_data_customNames = self.give_custom_names(model_data)
-        self.write_independent_sets_and_mapping(model_data_customNames)
-        dfs_converter = self.write_converter_parameters(model_data_customNames)
-        dfs_indicator = self.write_indicator_parameters(model_data_customNames)
-        dfs_sourcesink = self.write_sourcesink_parameters(model_data_customNames)
-        dfs_storage = self.write_storage_parameters(model_data_customNames)
-        dfs_transport = self.write_transport_parameters(model_data_customNames)
-        self.write_derived_set_activities(model_data_customNames, dfs_converter)
-        self.write_derived_set_commodities(
+        model_data_customNames = self.__give_custom_names(model_data)
+        self.__write_independent_sets_and_mapping(model_data_customNames)
+        dfs_converter = self.__write_converter_parameters(model_data_customNames)
+        dfs_indicator = self.__write_indicator_parameters(model_data_customNames)
+        dfs_sourcesink = self.__write_sourcesink_parameters(model_data_customNames)
+        dfs_storage = self.__write_storage_parameters(model_data_customNames)
+        dfs_transport = self.__write_transport_parameters(model_data_customNames)
+        self.__write_derived_set_activities(model_data_customNames, dfs_converter)
+        self.__write_derived_set_commodities(
             model_data_customNames, dfs_converter, dfs_indicator
         )
-        self.write_derived_set_converter_techs(model_data_customNames, dfs_converter)
-        self.write_derived_set_gridsegments(model_data_customNames, dfs_transport)
-        self.write_derived_set_indicators(model_data_customNames, dfs_indicator)
-        self.write_derived_set_sourcesink_techs(model_data_customNames, dfs_sourcesink)
-        self.write_derived_set_storage_techs(model_data, dfs_storage)
-        self.write_derived_set_transport_techs(model_data_customNames, dfs_transport)
+        self.__write_derived_set_converter_techs(model_data_customNames, dfs_converter)
+        self.__write_derived_set_gridsegments(model_data_customNames, dfs_transport)
+        self.__write_derived_set_indicators(model_data_customNames, dfs_indicator)
+        self.__write_derived_set_sourcesink_techs(model_data_customNames, dfs_sourcesink)
+        self.__write_derived_set_storage_techs(model_data, dfs_storage)
+        self.__write_derived_set_transport_techs(model_data_customNames, dfs_transport)
 
 
 # %% [markdown]
 # ## *.dat files to REMixStructure object
 
 # %%
-class DatFiles2REMixStructure:
+class write_dat_files_to_remix_structure:
     """This class enables to read in a set of *.dat files in REMix format and transfers it into a REMixStructure object.
     This allows to build up on and easily extend an existing REMix model.
 
     Example usage:
         m = REMixStructure()
-        DatFiles2REMixStructure().read_all(m, "./tutorial_01/data/")
+        write_dat_files_to_remix_structure(m, "./tutorial_01/data/")
 
     will give a filled REMixStructure object m that can be extended and/or (partially) overwritten.
     """
 
-    def __init__(self):
-        pass
-
-    def read_all(self, m, data_path):
+    def __call__(self, m, data_path):
         file_names = os.listdir(data_path)
         data_dict = {
-            "list_" + file_name[:-4]: self.read_dat(os.path.join(data_path + file_name))
+            "list_" + file_name[:-4]: self.__read_dat(os.path.join(data_path + file_name))
             for file_name in file_names
         }
 
@@ -658,7 +657,7 @@ class DatFiles2REMixStructure:
 
         return m
 
-    def read_dat(self, file):
+    def __read_dat(self, file):
         """Function to transform *.dat files back to *.csv files. Written by Eugenio Arellano and slightly adjusted.
 
         Args:
@@ -678,7 +677,7 @@ class DatFiles2REMixStructure:
         if isinstance(df.index, pd.RangeIndex):
             df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
             df = df.set_index(list(df.columns))
-            df = self.remove_index_names(df)
+            df = self.__remove_index_names(df)
 
         if isinstance(df.index, pd.MultiIndex):
             drop_index_levels = list(range(1, len(df.index.levels), 2))
@@ -690,7 +689,7 @@ class DatFiles2REMixStructure:
 
         return df
 
-    def remove_index_names(self, df):
+    def __remove_index_names(self, df):
         """Function to remove the names of multi-indeces in Pandas DataFrames
 
         Args:
