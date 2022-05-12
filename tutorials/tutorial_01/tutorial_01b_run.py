@@ -51,8 +51,8 @@ REMixDatFiles(m)
 # command, e.g.:
 #
 # ```
-# cd /c/work/miso/miso-plain/
-# gams run_miso.gms lo=3 --scendir=tutorials/tutorial_01/data/
+# cd /c/work/miso/miso-plain
+# gams run_miso.gms lo=3 --scendir=tutorials/tutorial_01/data
 # ```
 #
 # Be aware that the paths to the directories defined at the beginning of this tutorial are used to run the
@@ -62,9 +62,6 @@ REMixDatFiles(m)
 # The (optional) arguments used in the GAMS call are explained below.
 
 # %%
-# create results directory if not existing yet
-if not os.path.exists(result_dir):
-    os.makedirs(result_dir)
 # running GAMS from a Python script
 runrealcmd(
     "cd {} && gams run_miso.gms lo=3 --scendir={} --resultdir={} --resultfile=tutorial_01 --postcalc=1 --roundts=1".format(
@@ -76,7 +73,7 @@ runrealcmd(
 # %% [markdown]
 # ### Explanation for command line arguments to GAMS function call
 #
-# `lo=3`: log option of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write out
+# `lo=3`: "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write out
 # a log file)
 #
 # `--scendir=...` : instruction to look for *.dat files in a specific directory

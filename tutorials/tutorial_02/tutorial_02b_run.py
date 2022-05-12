@@ -25,9 +25,7 @@ os.environ["GAMS_DIR"] = gams_dir
 # %%
 # writing *.dat files to `tutorial_02/data/` directory
 REMixDatFiles(m)
-# create results directory if not existing yet
-if not os.path.exists(result_dir):
-    os.makedirs(result_dir)
+
 # running GAMS from a Python script
 runrealcmd(
     "cd {} && gams run_miso.gms lo=3 --scendir={} --resultdir={} --resultfile=tutorial_02 --postcalc=1 --roundts=1 --names=1".format(
