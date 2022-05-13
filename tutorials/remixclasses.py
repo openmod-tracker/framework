@@ -64,7 +64,7 @@ class REMixStructure:
 # ## DataFrames to *.dat files
 
 # %%
-class write_remix_dat_files:
+class REMixDatFiles:
     """This class writes the model data collected in the REMixStructure object to *.dat files.
     These serve as input for the GAMS optimization model.
     """
@@ -634,15 +634,16 @@ class write_remix_dat_files:
 # ## *.dat files to REMixStructure object
 
 # %%
-class write_dat_files_to_remix_structure:
+class DatFiles2REMixStructure:
     """This class enables to read in a set of *.dat files in REMix format and transfers it into a REMixStructure object.
     This allows to build up on and easily extend an existing REMix model.
 
     Example usage:
-        m = REMixStructure()
+        m = REMixStructure()  # initialize REMixStructure object
+        write_dat_files_to_remix_structure = DatFiles2REMixStructure()  # initialize this class
         write_dat_files_to_remix_structure(m, "./tutorial_01/data/")
 
-    will give a filled REMixStructure object m that can be extended and/or (partially) overwritten.
+    will give a filled REMixStructure object "m" that can be extended and/or (partially) overwritten.
     """
 
     def __call__(self, m, data_path):

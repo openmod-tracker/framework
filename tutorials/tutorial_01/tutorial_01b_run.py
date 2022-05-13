@@ -16,7 +16,9 @@ from misotools.misoio import runrealcmd
 p = pathlib.Path("../").absolute()
 sys.path.append(p.as_posix())
 
-from remixclasses import write_remix_dat_files  # FIXME: maybe package one day and include in remixtools (misotools)
+from remixclasses import REMixDatFiles  # FIXME: maybe package one day and include in remixtools (misotools)
+# initialize REMixDatFiles class
+write_remix_dat_files = REMixDatFiles()
 
 # %% [markdown]
 # ## Import of the model we built in tutorial_01a_model.py
@@ -41,8 +43,7 @@ os.environ["GAMS_DIR"] = gams_dir
 
 # %%
 # write all *.dat files to `tutorial_01/data/` by giving REMixStructure object "m" to write_remix_dat_files
-remixDatFiles = write_remix_dat_files()
-remixDatFiles(m)
+write_remix_dat_files(m)
 # %% [markdown]
 # ## Executing optimization model in GAMS
 #
