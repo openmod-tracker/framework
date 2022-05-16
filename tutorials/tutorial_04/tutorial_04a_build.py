@@ -80,25 +80,25 @@ idx = pd.IndexSlice
 
 # Annual electricity demand of the overall car park of the corresponding vehicle technology and region [TWh/a]
 ev_annual_demand = {
-    'DE_BW': 4.4753,
-    'DE_BY': 5.5913,
-    'DE_TH': 0.8451,
-    'DE_HE': 2.4732}
+    'CH_data': 4.4753,
+    'DE_data': 5.5913,
+    'FR_data': 0.8451,
+    'IT_data': 2.4732}
 
 # vehicles/node (ideally differs per model year)
 vehicle_number = {
-    'DE_BW': 1714.436,
-    'DE_BY': 2141.963,
-    'DE_TH': 323.748,
-    'DE_HE': 947.455}
+    'CH_data': 1714.436,
+    'DE_data': 2141.963,
+    'FR_data': 323.748,
+    'IT_data': 947.455}
 
 # AvailabilityVehicleToGrid = Share of electric cars equipped with uni or bi-directional charging control [%/100].
 # Note that all cars without uni- or bi-directional charging control are charged according to the uncontrolled profile.
 smartcharging_share = {
-    'DE_BW': 0.8,
-    'DE_BY': 0.8,
-    'DE_TH': 0.8,
-    'DE_HE': 0.8}
+    'CH_data': 0.8,
+    'DE_data': 0.8,
+    'FR_data': 0.8,
+    'IT_data': 0.8}
 
 ev_uncontrolled_vehicle_number = {key: round(
     value*(1-smartcharging_share[key]), 4) for key, value in vehicle_number.items()}
@@ -108,18 +108,18 @@ ev_controlled_vehicle_number = {key: round(
 # %%
 # number of vehicles per model node -> used to calculate the converter upper limit from timeseries & vehicles
 ev_parameters = pd.DataFrame(index=pd.MultiIndex.from_product(
-    [['DE_BW', 'DE_BY', 'DE_TH', 'DE_HE'], [2050], ["EVs_UC", "EVs_CC"]]))
+    [['CH_data', 'DE_data', 'FR_data', 'IT_data'], [2050], ["EVs_UC", "EVs_CC"]]))
 # vehicles/node (ideally differs per model year)
-ev_parameters.loc[idx['DE_BW', :, "EVs_UC"], idx["EVs_Number"]] = ev_uncontrolled_vehicle_number['DE_BW']
-ev_parameters.loc[idx['DE_BY', :, "EVs_UC"], idx["EVs_Number"]] = ev_uncontrolled_vehicle_number['DE_BY']
-ev_parameters.loc[idx['DE_TH', :, "EVs_UC"], idx["EVs_Number"]] = ev_uncontrolled_vehicle_number['DE_TH']
-ev_parameters.loc[idx['DE_HE', :, "EVs_UC"], idx["EVs_Number"]] = ev_uncontrolled_vehicle_number['DE_HE']
+ev_parameters.loc[idx['CH_data', :, "EVs_UC"], idx["EVs_Number"]] = ev_uncontrolled_vehicle_number['CH_data']
+ev_parameters.loc[idx['DE_data', :, "EVs_UC"], idx["EVs_Number"]] = ev_uncontrolled_vehicle_number['DE_data']
+ev_parameters.loc[idx['FR_data', :, "EVs_UC"], idx["EVs_Number"]] = ev_uncontrolled_vehicle_number['FR_data']
+ev_parameters.loc[idx['IT_data', :, "EVs_UC"], idx["EVs_Number"]] = ev_uncontrolled_vehicle_number['IT_data']
 
 # vehicles/node (ideally differs per model year)
-ev_parameters.loc[idx['DE_BW', :, "EVs_CC"], idx["EVs_Number"]] = ev_controlled_vehicle_number['DE_BW']
-ev_parameters.loc[idx['DE_BY', :, "EVs_CC"], idx["EVs_Number"]] = ev_controlled_vehicle_number['DE_BY']
-ev_parameters.loc[idx['DE_TH', :, "EVs_CC"], idx["EVs_Number"]] = ev_controlled_vehicle_number['DE_TH']
-ev_parameters.loc[idx['DE_HE', :, "EVs_CC"], idx["EVs_Number"]] = ev_controlled_vehicle_number['DE_HE']
+ev_parameters.loc[idx['CH_data', :, "EVs_CC"], idx["EVs_Number"]] = ev_controlled_vehicle_number['CH_data']
+ev_parameters.loc[idx['DE_data', :, "EVs_CC"], idx["EVs_Number"]] = ev_controlled_vehicle_number['DE_data']
+ev_parameters.loc[idx['FR_data', :, "EVs_CC"], idx["EVs_Number"]] = ev_controlled_vehicle_number['FR_data']
+ev_parameters.loc[idx['IT_data', :, "EVs_CC"], idx["EVs_Number"]] = ev_controlled_vehicle_number['IT_data']
 
 ev_parameters.index.names = ['region', 'year', 'tech']
 ev_parameters
@@ -131,7 +131,7 @@ df_ev_converter_tech = pd.DataFrame(index=pd.MultiIndex.from_product([["EVs_CC"]
 df_ev_converter_tech.loc[idx[["EVs_CC"], :], idx["lifeTime"]] = 15
 df_ev_converter_tech.loc[idx[["EVs_CC"], :], idx["activityUpperLimit"]] = 1
 
-m.list_converter_techs.append(df_ev_converter_tech)
+m.list_converter_techParam.append(df_ev_converter_tech)
 df_ev_converter_tech
 
 # converter from energy system to the storage
@@ -143,7 +143,7 @@ df_ev_converter_act.loc[idx["EVs_CC", :, "Discharge", "Elec"], idx["coefficient"
 df_ev_converter_act.loc[idx["EVs_CC", :, "Discharge", "EV_Stored"], idx["coefficient"]] = -0.99
 
 df_ev_converter_act.dropna(how="all", inplace=True)
-m.list_converter_act.append(df_ev_converter_act)
+m.list_converter_coefficient.append(df_ev_converter_act)
 df_ev_converter_act
 
 # %%
