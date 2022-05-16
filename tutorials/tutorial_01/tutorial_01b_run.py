@@ -8,24 +8,17 @@
 # %%
 # importing dependencies
 import os
-import sys
-import pathlib
 from misotools.misoio import runrealcmd
-
-# import the function to write out all *.dat files
-p = pathlib.Path("../").absolute()
-sys.path.append(p.as_posix())
-
-from remixclasses import REMixDatFiles  # FIXME: maybe package one day and include in remixtools (misotools)
-# initialize REMixDatFiles class
-write_remix_dat_files = REMixDatFiles()
-
+from misotools.remixclasses import REMixDatFiles
 # %% [markdown]
 # ## Import of the model we built in tutorial_01a_model.py
 
 # %%
 # loading model built in tutorial_01a_model.py
 from tutorial_01a_build import m
+
+# initialize REMixDatFiles class
+write_remix_dat_files = REMixDatFiles()
 
 # loading necessary parameters
 model_dir = m.config["system"]["modelDirectory"]

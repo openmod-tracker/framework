@@ -5,16 +5,10 @@
 # %%
 # importing dependencies
 import os
-import sys
-import pathlib
 from misotools.misoio import runrealcmd
+from misotools.remixclasses import REMixDatFiles
 from tutorial_02a_build import m
 
-# import the function to write out all *.dat files
-p = pathlib.Path("../").absolute()
-sys.path.append(p.as_posix())
-
-from remixclasses import REMixDatFiles  # FIXME: maybe package one day and include in remixtools (misotools)
 # initialize REMixDatFiles class
 write_remix_dat_files = REMixDatFiles()
 

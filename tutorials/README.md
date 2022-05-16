@@ -1,11 +1,11 @@
 # REMix tutorials
 
 This repository contains tutorials on building basic models in the energy system modeling framework REMix. This is done with Python (although the framework itself is written in GAMS).
-To get started with the tutorials head over to https://miso.pages.gitlab.dlr.de/docs for the complete guides.
+To get an overview and quick introduction of the tutorial content, head over to https://miso.pages.gitlab.dlr.de/docs/tutorial-overview.html for the complete guides.
 
 ## Setup
 
-To be able to do the tutorials, you need to have a working REMix installation on your machine. Make sure you follow the installation instructions on https://miso.pages.gitlab.dlr.de/docs/tutorials/tutorials-overview.html first.
+To be able to do the tutorials, you need to have a working REMix installation on your machine. Make sure you follow the installation instructions on https://miso.pages.gitlab.dlr.de/docs/setup/install-miso.html first.
 
 After that, we recommend to set up a dedicated environment to run the REMix tutorials in. If you are using Anaconda, Miniforge or Mambaforge, you can use the tutorial_env.yaml to do so by executing
 

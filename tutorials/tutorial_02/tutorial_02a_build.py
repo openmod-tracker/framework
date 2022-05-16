@@ -15,10 +15,6 @@ import sys
 import pathlib
 import pandas as pd
 
-# import the function to write out all *.dat files
-p = pathlib.Path("../").absolute()
-sys.path.append(p.as_posix())
-
 # load REMixStructure object "m" for the base model from tutorial_01a_build.py
 p1 = pathlib.Path("../tutorial_01/").absolute()
 sys.path.append(p1.as_posix())
