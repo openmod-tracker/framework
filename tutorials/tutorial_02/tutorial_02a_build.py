@@ -11,14 +11,9 @@
 
 # %%
 # import dependencies
-import os
 import sys
 import pathlib
 import pandas as pd
-
-# import the function to write out all *.dat files
-p = pathlib.Path("../").absolute()
-sys.path.append(p.as_posix())
 
 # load REMixStructure object "m" for the base model from tutorial_01a_build.py
 p1 = pathlib.Path("../tutorial_01/").absolute()
@@ -29,8 +24,6 @@ from tutorial_01a_build import m
 model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
-gams_dir = m.config["system"]["gamsDirectory"]
-os.environ["GAMS_DIR"] = gams_dir
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -59,28 +52,28 @@ idx = pd.IndexSlice
 
 # %%
 # "converter_techParam.dat"
-df_storage_converter_tech = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["Battery"], m.yearsToCalc])
+converter_techParam = pd.DataFrame(
+    index=pd.MultiIndex.from_product([["Battery"], m.list_yearsToCalc])
 )
-df_storage_converter_tech.loc[idx[["Battery"], :], "lifeTime"] = 25
-df_storage_converter_tech.loc[idx[["Battery"], :], "activityUpperLimit"] = 1
+converter_techParam.loc[idx[["Battery"], :], "lifeTime"] = 25
+converter_techParam.loc[idx[["Battery"], :], "activityUpperLimit"] = 1
 
-m.list_converter_techs.append(df_storage_converter_tech)
-df_storage_converter_tech
+m.list_converter_techParam.append(converter_techParam)
+converter_techParam
 # %%
 # "converter_capacityParam.dat"
-df_storage_converter_units = pd.DataFrame(
+converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["CH_data", "DE_data", "FR_Data", "IT_data"], m.yearsToCalc, ["Battery"]]
+        [m.list_nodesData, m.list_yearsToCalc, ["Battery"]]
     )
 )
-df_storage_converter_units.loc[
+converter_capacityParam.loc[
     idx["DE_data", :, "Battery"], "unitsUpperLimit"
 ] = 30  # GWh_el
-df_storage_converter_units.dropna(inplace=True)
+converter_capacityParam.dropna(inplace=True)
 
-m.list_converter_units.append(df_storage_converter_units)
-df_storage_converter_units
+m.list_converter_capacityParam.append(converter_capacityParam)
+converter_capacityParam
 # %% [markdown]
 # In contrast to the previous modeling of converter units for conventional power plants, we now need to define a
 # reversible activity. In this example, we can both charge and discharge our lithium-ion battery with the same power
@@ -96,55 +89,55 @@ df_storage_converter_units
 
 # %%
 # "converter_coefficient.dat"
-df_storage_converter_coef = pd.DataFrame(
+converter_coefficient = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Battery"], m.yearsToCalc, ["Charge", "Discharge"], ["Elec", "Elec_LiIon"]]
+        [["Battery"], m.list_yearsToCalc, ["Charge", "Discharge"], ["Elec", "Elec_LiIon"]]
     )
 )
 
-df_storage_converter_coef.loc[
+converter_coefficient.loc[
     idx["Battery", :, "Charge", "Elec"], "coefficient"
 ] = -1  # GWh_el
-df_storage_converter_coef.loc[
+converter_coefficient.loc[
     idx["Battery", :, "Charge", "Elec_LiIon"], "coefficient"
 ] = 0.95  # GWh_el in LiIon
-df_storage_converter_coef.loc[
+converter_coefficient.loc[
     idx["Battery", :, "Discharge", "Elec"], "coefficient"
 ] = 1  # GWh_el
-df_storage_converter_coef.loc[
+converter_coefficient.loc[
     idx["Battery", :, "Discharge", "Elec_LiIon"], "coefficient"
 ] = -1.05  # GWh_el in LiIon
-df_storage_converter_coef.dropna(how="all", inplace=True)
+converter_coefficient.dropna(how="all", inplace=True)
 
-m.list_converter_coef.append(df_storage_converter_coef)
-df_storage_converter_coef
+m.list_converter_coefficient.append(converter_coefficient)
+converter_coefficient
 # %%
 # "accounting_converterUnits.dat"
-df_indicators_units = pd.DataFrame(
+accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["Battery"], m.yearsToCalc]
+        [["Invest", "OMFix"], ["global"], ["Battery"], m.list_yearsToCalc]
     )
 ).sort_index()
 
-df_indicators_units.loc[
+accounting_converterUnits.loc[
     idx["Invest", "global", "Battery", 2030], "perUnitBuild"
 ] = 50  # Mio EUR / unit
-df_indicators_units.loc[
+accounting_converterUnits.loc[
     idx["Invest", "global", "Battery", 2030], "useAnnuity"
 ] = 1  # binary yes/no
-df_indicators_units.loc[
+accounting_converterUnits.loc[
     idx["Invest", "global", "Battery", 2030], "amorTime"
 ] = 25  # years
-df_indicators_units.loc[
+accounting_converterUnits.loc[
     idx["Invest", "global", "Battery", 2030], "interest"
 ] = 0.06  # percent
-df_indicators_units.loc[
+accounting_converterUnits.loc[
     idx["OMFix", "global", "Battery", 2030], "perUnitTotal"
 ] = 0.75  # Mio. EUR per unit and year
-df_indicators_units.fillna(0, inplace=True)
+accounting_converterUnits.fillna(0, inplace=True)
 
-m.list_indicators_perConv.append(df_indicators_units)
-df_indicators_units
+m.list_accounting_converterUnits.append(accounting_converterUnits)
+accounting_converterUnits
 # %% [markdown]
 # ### The storage reservoir
 #
@@ -155,59 +148,58 @@ df_indicators_units
 
 # %%
 # "storage_techParam.dat"
-df_storage_reservoir_tech = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["Battery"], m.yearsToCalc])
+storage_techParam = pd.DataFrame(
+    index=pd.MultiIndex.from_product([["Battery"], m.list_yearsToCalc])
 )
-df_storage_reservoir_tech.loc[idx[["Battery"], :], "lifeTime"] = 25
-df_storage_reservoir_tech.loc[idx[["Battery"], :], "levelUpperLimit"] = 1
+storage_techParam.loc[idx[["Battery"], :], "lifeTime"] = 25
+storage_techParam.loc[idx[["Battery"], :], "levelUpperLimit"] = 1
 
-m.list_storage_techs.append(df_storage_reservoir_tech)
-df_storage_reservoir_tech
+m.list_storage_techParam.append(storage_techParam)
+storage_techParam
 # %%
 # "storage_reservoirParam.dat"
 # installed storage reservoir units
-df_storage_reservoir_units = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["DE_data"], m.yearsToCalc, ["Battery"]])
+storage_reservoirParam = pd.DataFrame(
+    index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Battery"]])
 )
-df_storage_reservoir_units.loc[idx[:, :, "Battery"], "unitsUpperLimit"] = 30  # GW
+storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # GW
 
-m.list_storage_units.append(df_storage_reservoir_units)
-df_storage_reservoir_units
+m.list_storage_reservoirParam.append(storage_reservoirParam)
+storage_reservoirParam
 # %% [markdown]
 # Now we need to associate the storage units with a commodity and a rated capacity.
 
 # %%
 # "storage_sizeParam.dat"
 # size of each storage unit
-df_storage_reservoir_size = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["Battery"], m.yearsToCalc, ["Elec_LiIon"]])
+storage_sizeParam = pd.DataFrame(
+    index=pd.MultiIndex.from_product([["Battery"], m.list_yearsToCalc, ["Elec_LiIon"]])
 )
-df_storage_reservoir_size.loc[idx["Battery", :, "Elec_LiIon"], "size"] = 8  # GWh_ch
-df_storage_reservoir_size.dropna(inplace=True)
+storage_sizeParam.loc[idx["Battery", :, "Elec_LiIon"], "size"] = 8  # GWh_ch
+storage_sizeParam.dropna(inplace=True)
 
-m.list_storage_size.append(df_storage_reservoir_size)
-df_storage_reservoir_size
+m.list_storage_sizeParam.append(storage_sizeParam)
+storage_sizeParam
 # %%
 # "accounting_storageUnits.dat"
 # accounting for costs of storage
-df_storage_reservoir_cost = pd.DataFrame(
+accounting_storageUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["Battery"], m.yearsToCalc]
+        [["Invest", "OMFix"], ["global"], ["Battery"], m.list_yearsToCalc]
     )
 )
 
-df_storage_reservoir_cost.loc[idx["Invest", :, :, :], "perUnitBuild"] = (
+accounting_storageUnits.loc[idx["Invest", :, :, :], "perUnitBuild"] = (
     105.5 * 8
 )  # Since our storage unit can store 8 GWh we need to scale the Mio  EUR / GWh value with 8
-df_storage_reservoir_cost.loc[idx["Invest", :, :, :], "useAnnuity"] = 1
-df_storage_reservoir_cost.loc[idx["Invest", :, :, :], "amorTime"] = 25
-df_storage_reservoir_cost.loc[idx["Invest", :, :, :], "interest"] = 0.06
-df_storage_reservoir_cost.loc[idx["OMFix", :, :, :], "perUnitTotal"] = 105.5 * 8 * 0.015
-df_storage_reservoir_cost.fillna(0, inplace=True)
+accounting_storageUnits.loc[idx["Invest", :, :, :], "useAnnuity"] = 1
+accounting_storageUnits.loc[idx["Invest", :, :, :], "amorTime"] = 25
+accounting_storageUnits.loc[idx["Invest", :, :, :], "interest"] = 0.06
+accounting_storageUnits.loc[idx["OMFix", :, :, :], "perUnitTotal"] = 105.5 * 8 * 0.015
+accounting_storageUnits.fillna(0, inplace=True)
 
-m.list_indicators_perStor.append(df_storage_reservoir_cost)
-df_storage_reservoir_cost
-
+m.list_accounting_storageUnits.append(accounting_storageUnits)
+accounting_storageUnits
 # %% [markdown]
 # That's it. We have successfully added a lithium-ion battery as storage technology to our model. We can now run the
 # script to write the *.dat files with the model definition and start a GAMS optimization run (part b).

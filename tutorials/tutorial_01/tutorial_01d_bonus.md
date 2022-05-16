@@ -112,7 +112,7 @@ You can assume the following techno-economical data:
 ```
 Life time: 20 years
 Elec output per hour and unit: 1 GWh_el
-Investment cost:  2550.0 Mio EUR / unit
+Investment cost: 2550.0 Mio EUR / unit
 Amortisation time: 25 years
 Interest rate: 4.8 %
 Fix operation and maintenance cost: 67.5 Mio EUR / year and unit

@@ -4,7 +4,9 @@ module.exports = {
     base: '/' + process.env.PAGES_URL + '/',
     dest: 'public',
     theme: 'antdocs',
-    
+    head: [
+        ['link', { rel: 'stylesheet', href: 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.5.1/katex.min.css' }]
+    ],
     themeConfig: {
         logo: '/miso.png',
         
@@ -113,5 +115,9 @@ module.exports = {
                 }
             ]
         }
+    },
+    extendMarkdown: md => {
+        md.set({ breaks: true })
+        md.use(require('markdown-it-katex'))
     }
 }

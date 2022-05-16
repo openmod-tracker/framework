@@ -5,16 +5,19 @@
 $onVerbatim
 $iftheni.method %method%==solve
 
-$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %gams.optdir%"
-$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %gams.optdir%"
+$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
 $if not set solver      $set solver      cplex
+$if not set equlist     $set equlist     0
+$if not set solvelink   $set solvelink   0
 $if not set optfile     $set optfile     1
 $if not set holdfixed   $set holdfixed   1
 $if not set barrier     $set barrier     1
+$if not set lpmethod    $set lpmethod    5
 $if not set crossover   $set crossover   0
 $if not set threads     $set threads     4
+$if not set parallel    $set parallel    1
 $if not set accuracy    $set accuracy    1e-6
 $if not set names       $set names       0
 $if not set rerun       $set rerun       0
@@ -25,15 +28,15 @@ $if not set barorder    $set barorder    -1
 $if not set presolve    $set presolve    -1
 
 * ==== debug options ====
-$ife %debug%<>0         $set barrier           0
-$ife %debug%<>0         $set names             1
+$ife %debug%<>0         $set barrier     0
+$ife %debug%<>0         $set names       1
 
 
 * ==== setup optimization ====
-if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
-   option limrow=100000, limcol=100000;
+if ((sum(nodesModelToCalc, 1)>40 or sum(timeModelToCalc, 1)>50) and not %equlist%,
+   option limRow=0, limCol=0, solPrint=off;
 else
-   option limrow=0, limcol=0, solprint=off;
+   option limRow=100000, limCol=100000, solPrint=on;
 );
 
 $setenv GDXCOMPRESS 1
@@ -41,8 +44,9 @@ $setenv GDXCOMPRESS 1
 option mip = %solver%;
 option reslim = 604800;
 option optcr = %epgap%;
-miso.optfile = %optfile%;
-miso.holdfixed = %holdfixed%;
+miso.optFile = %optfile%;
+miso.solveLink = %solvelink%;
+miso.holdFixed = %holdfixed%;
 
 
 * ==== configure optionfiles ====
@@ -53,11 +57,13 @@ put opt;
 $ife %names%=0 put "names no" /;
 $ife %rerun%=0 put "rerun no" /;
 $ife %barrier%=1 put "lpmethod 4" /;
+$ife %barrier%=0 put "lpmethod %lpmethod%%" /;
 put "predual -1" /;
 put "startalg 4" /;
 put "epgap %epgap%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %threads%" /;
+put "parallelmode %parallel%" /;
 put "barepcomp %accuracy%" /;
 $if set randomseed put "randomseed %randomseed%" /;
 $if set cpumask put "cpumask %cpumask%" /;
@@ -115,7 +121,7 @@ loop ( optiframeToCalc,
     yearsToFix(years) = no;
     yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
     accYearsSel(accYears) = no;
-    accYearsSel(accYears)$(sum(accYearsStd$sameas(accYears,accYearsStd), 1)) = yes;
+    accYearsSel("horizon") = yes;
     accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;
     accYearsToFix(accYears) = no;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;

@@ -3,7 +3,7 @@
 
 
 $onVerbatim
-$if not set opfmethod        $setglobal opfmethod         kirchhoff 
+$if not set opfmethod        $setglobal opfmethod         angle 
 
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $log Core_transport: Using Kirchhoff DC optimal power flow
@@ -340,41 +340,21 @@ $offVerbatim
 
 * Generate cycles based on the network for the Kirchhoff approach
 parameter transport_Cmat(cycles,linksModel,years,gridSegments);
-
-if( sum(gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments), 1) > 0,
 embeddedCode Python:
-    import numpy as np
-    import pandas as pd
-    import networkx as nx
-    idx = pd.IndexSlice
+    try:
+        from miso.pytools.transport import build_cmat
+    except ImportError:
+        from sys import path
+        model_dir = Path(r'%modeldir% '.strip()).as_posix()
+        if model_dir not in path:
+            path.append(model_dir)
+        from pytools.transport import build_cmat
 
     inc = gams.get("transport_incidenceSegments")
-    df = pd.DataFrame(inc)
-    df.index = pd.MultiIndex.from_tuples(df[0]).swaplevel(i=0, j=1)
-    df = df[1].reset_index().replace({-1:"start", 1:"end"})
-    df = df.set_index(["level_2", "level_3", "level_0", 1]).unstack()
-    df.columns = df.columns.get_level_values(1)
-
-    C_mat = []
-    for year in (list(set(df.index.get_level_values(0)))):
-        for seg in (list(set(df.index.get_level_values(1)))):
-            df_seg = df.loc[idx[year,seg,:], idx[:]]
-            network = nx.from_pandas_edgelist(df_seg, source="start", target="end")
-            network_d = nx.from_pandas_edgelist(df_seg, source="start", target="end", create_using=nx.DiGraph)
-            cycles = list(nx.minimum_cycle_basis(network)) # We want the least amount of edges
-
-            for i, c in enumerate(cycles): 
-                c_o = sorted(nx.find_cycle(network_d.subgraph(c), orientation="ignore")) 
-                for j in c_o: 
-                    e = str(df_seg[np.logical_and.reduce([df_seg["start"].isin(j[0:2]), df_seg["end"].isin(j[0:2])])].index.values[0][2]) 
-                    if c_o[0][2] == 'forward':
-                        C_mat.append((("c{}".format(i+1), e, year, seg), +1 if j[2] == 'forward' else -1))
-                    else:
-                        C_mat.append((("c{}".format(i+1), e, year, seg), +1 if j[2] != 'forward' else -1))
-
+    C_mat = build_cmat(inc)
     gams.set("transport_Cmat", C_mat)
 endEmbeddedCode transport_Cmat
-);
+
 $onVerbatim
 $endif.opfmethod
 $offVerbatim

@@ -7,20 +7,20 @@ $iftheni.method %method%==pips
 
 * ==== global options ====
 $if not set holdfixed     $set holdfixed     1
+$if not set equlist       $set equlist       0
+$if not set solvelink     $set solvelink     0
 $if not set timeblocks    $set timeblocks    2190
-$if not set checkanno     $set checkanno     1
 $if not set splitgdx      $set splitgdx      0
 $if not set gdxname       $set gdxname       miso
-$if not set keepvenames   $set keepvenames   1
-$if not set keepuels      $set keepuels      1
 $if not set blockdir      $set blockdir      %gams.workdir%%system.dirsep%blocks
 $if not set writelp       $set writelp       0
 $if not set writemps      $set writemps      0
+$if not set gdxnames      $set gdxnames      0
+$if not set gdxuels       $set gdxuels       0
+$if not set gdxdict       $set gdxdict       1
+$if not set optfile       $set optfile       1
 
-$setglobal gdxsuffix
-$ife %keepvenames%==1 $setglobal gdxsuffix %gdxsuffix%_jacobian
-$ife %keepvenames%==0 $setglobal gdxsuffix %gdxsuffix%_noVEnames
-$ife %keepuels%==0    $setglobal gdxsuffix %gdxsuffix%_noUELs
+$ife %checkanno%==1       $set gdxuels       1
 
 $setEnv GDXCONVERT v7
 $setEnv GDXCOMPRESS 1
@@ -83,7 +83,6 @@ $onorder
 
 
 * ==== annotation helpers ====
-
 set accouting_indicatorsFromTime(accNodesModel,accYears,indicator);
 accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
     $( sum ((nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
@@ -98,11 +97,29 @@ accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
                     and sameas(yearsToCalc,accYears)), 1 ) > 0
     ) = yes;
 
-set timeModelLinked_helper(blocks,timeModel);
-set timeModelLinked(timeModel);
-timeModelLinked_helper(blocks,timeModelToCalc)
+
+* ==== time model linked (tml) mappings ====
+set tml_ext(blocks,timeModel);
+set tml(timeModel);
+tml_ext(blocks,timeModelToCalc)
     $(blockAssignments_time(blocks,timeModelToCalc) xor blockAssignments_time(blocks,timeModelToCalc--1)) = yes;
-option timeModelLinked<timeModelLinked_helper;
+option tml<tml_ext;
+
+* minUptime-1 due to consideration of current timestep
+set tml_uptime_ext(blocks,timeModel,converter_techs,vintage);
+set tml_uptime(timeModel,converter_techs,vintage);
+tml_uptime_ext(blocks,timeModelToCalc,converter_hasMinDowntime(converter_techs,vintage))
+    $(blockAssignments_time(blocks,timeModelToCalc) xor blockAssignments_time(blocks,timeModelToCalc--(converter_techParam(converter_techs,vintage,"minUptime")-1)))
+    = yes;
+option tml_uptime < tml_uptime_ext;
+
+* minDowntime-1 due to consideration of current timestep
+set tml_downtime_ext(blocks,timeModel,converter_techs,vintage);
+set tml_downtime(timeModel,converter_techs,vintage);
+tml_downtime_ext(blocks,timeModelToCalc,converter_hasMinUptime(converter_techs,vintage))
+    $(blockAssignments_time(blocks,timeModelToCalc) xor blockAssignments_time(blocks,timeModelToCalc--(converter_techParam(converter_techs,vintage,"minDowntime")-1)))
+    = yes;
+option tml_downtime < tml_downtime_ext;
 
 
 * ==== annotation ====
@@ -110,23 +127,29 @@ option timeModelLinked<timeModelLinked_helper;
 converter_unitsOnline.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-converter_unitsOnline_MIP.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
 converter_activity.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
         $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+
+converter_unitsOnline_MIP.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and converter_techParam(converter_techs,vintage,"mipDispatch"))
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
 converter_unitsUsingActivity_MIP.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
-        $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+        $(converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+            and converter_techParam(converter_techs,vintage,"mipDispatch"))
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+
+converter_unitStartups.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and converter_techParam(converter_techs,vintage,"mipDispatch"))
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+converter_unitShutdowns.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and converter_techParam(converter_techs,vintage,"mipDispatch"))
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 
 Eq_converter_unitsOnline.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_converter_unitsOnlineMIP.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_converter_unitsOnlineUC.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_converter_activityUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
@@ -135,35 +158,68 @@ Eq_converter_activityUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCa
 Eq_converter_activityLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_converter_noOnlineIdle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+Eq_converter_activityFixedLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);    
+
+Eq_converter_unitsOnlineMIP.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+            and converter_techParam(converter_techs,vintage,"mipDispatch"))
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_unitsOnlineUC.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and converter_techParam(converter_techs,vintage,"mipDispatch")) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_noOnlineIdle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and converter_techParam(converter_techs,vintage,"mipDispatch"))
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+
+Eq_converter_minUptime.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and converter_techParam(converter_techs,vintage,"mipDispatch")
+            and converter_techParam(converter_techs,vintage,"minUptime"))
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_converter_minUptime.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and converter_techParam(converter_techs,vintage,"mipDispatch")
+            and converter_techParam(converter_techs,vintage,"minUptime")
+            and tml_uptime(timeModelToCalc,converter_techs,vintage))
+    = annot_blockLast;
+Eq_converter_minDowntime.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and converter_techParam(converter_techs,vintage,"mipDispatch")
+            and converter_techParam(converter_techs,vintage,"minDowntime")) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_converter_minDowntime.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
+        $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+            and converter_techParam(converter_techs,vintage,"mipDispatch")
+            and converter_techParam(converter_techs,vintage,"minDowntime")
+            and tml_downtime(timeModelToCalc,converter_techs,vintage))
+    = annot_blockLast;
+
 Eq_converter_activityUpperLimitPartLoad.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
-        $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+        $(converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+            and converter_techParam(converter_techs,vintage,"mipDispatch")) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_converter_activityLowerLimitPartLoad.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
-        $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
+        $(converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+            and converter_techParam(converter_techs,vintage,"mipDispatch"))
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-    
+
 Eq_converter_activityStartups.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
-    = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_converter_activityShutdowns.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_converter_activityStartups.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-            and timeModelLinked(timeModelToCalc))
+            and tml(timeModelToCalc))
     = annot_blockLast;
 Eq_converter_activityShutdowns.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
+        $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_converter_activityShutdowns.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-            and timeModelLinked(timeModelToCalc)) 
+            and tml(timeModelToCalc))
     = annot_blockLast;
 
 
@@ -241,41 +297,48 @@ Eq_balance_commodities.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commod
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 Eq_balance_commodities.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
     $( balance_usedStorage(nodesModelToCalc,yearsToCalc,commodity)
-        and timeModelLinked(timeModelToCalc) )        
+        and tml(timeModelToCalc) )        
     = annot_blockLast;
-
 
 Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
-        $(activeIndicators(accNodesModel,accYears,indicator)
-            and (accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
-                or sameas(accYears,"horizon")))
+        $( activeIndicators(accNodesModel,accYears,indicator)
+            and accouting_indicatorsFromTime(accNodesModel,accYears,indicator) 
+            and sum(nodesModelToCalc$(sameas(nodesModelToCalc, accNodesModel)), 1)
+            and sum(yearsToCalc$(sameas(yearsToCalc, accYears)), 1))
     = annot_blockLast;
+
 
 * ==== write jacobian ====
 yearsSel(years)$yearsToCalc(years) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
-if (sum(nodesModelSel, 1)>40 or sum(timeModelSel, 1)>50,
-   option limrow=0, limcol=0, solprint=off;
+if ((sum(nodesModelToCalc, 1)>40 or sum(timeModelToCalc, 1)>50) and not %equlist%,
+   option limRow=0, limCol=0, solPrint=off;
 else
-   option limrow=100000, limcol=100000, solprint=on;
+   option limRow=100000, limCol=100000, solPrint=on;
 );
 
 $setenv GDXCOMPRESS 1
 
-option MIP = ConvertD;
-miso.optfile = 1;
-miso.holdfixed = %holdfixed%;
+option MIP = Convert;
 
 $onVerbatim
-$if not dexist %blockdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %blockdir%"
-$if not dexist %blockdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %blockdir%"
-file opt / "%gams.optdir%convertd.opt" /;
+miso.optFile = %optfile%;
+miso.solveLink = %solvelink%;
+miso.holdFixed = %holdfixed%;
+miso.priorOpt = 1;
+
+$if not dexist %blockdir% put_utility 'exec' / 'mkdir -p %blockdir%'
+file opt / "%gams.optdir%convert.opt" /;
 put opt;
-put "jacobian %blockdir%/%gdxname%%gdxsuffix%.gdx" /;
-$ife %WRITELP%==1 put "cplexLP %blockdir%/%gdxname%%gdxsuffix%.lp" /;
-$ife %WRITEMPS%==1 put "cplexMPS %blockdir%/%gdxname%%gdxsuffix%.mps" /;
+put "DumpGDX %blockdir%/%gdxname%.gdx" /;
+$ife %WRITELP%==1 put "cplexLP %blockdir%/%gdxname%.lp" /;
+$ife %WRITEMPS%==1 put "cplexMPS %blockdir%/%gdxname%.mps" /;
+$ife %gdxnames%=0 put "GDXNames 0" /;
+$ife %gdxuels%=0 put "GDXUELs 0" /;
+put "GDXHessian 0" /;
+put "GDXQuadratic 0" /;
 putclose;
 $offVerbatim
 
@@ -283,8 +346,6 @@ $offVerbatim
 yearsSel(years) = no;
 yearsSel(years)$yearsToCalc(years) = yes;
 yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
-accYearsSel(accYears) = no;
-accYearsSel(accYears)$(sum(accYearsStd$sameas(accYears,accYearsStd), 1)) = yes;
 accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;
 accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
@@ -317,17 +378,21 @@ solve miso maximizing accounting_objective using MIP;
 * ==== check and split jacobian ====
 
 $onVerbatim
-$ifthene.checkanno %CHECKANNO%==1
+$ifthene.checkanno %checkanno%==1
 scalar maxStages; maxStages = sum(blocksToCalc, 1) + 2;
-put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=%BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
+put_utility 'shell' / 'gams %gams.scrDir%checkanno.gms profile=%gams.profile% --jacFileName=%blockdir%/%gdxname%.gdx lo=4 --maxStages=' maxStages:0:0 ' --skipFix=1';
 $endif.checkanno
 
-$ifthene.splitgdx %SPLITGDX%==1
+$ifthene.gdxdict %gdxdict%==1
+execute "mv -f  %gams.scrDir%/gamsdict.dat %blockdir%/%gdxname%_dict.gdx"
+$endif.gdxdict
+
+$ifthene.splitgdx %splitgdx%==1
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
 scalar nbFiles; nbFiles = nbBlocks + 100;
-put_utility 'shell' / 'ulimit -S -n ' nbFiles:0:0 '; gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx';
-execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.gdx"
-execute "rm %BLOCKDIR%/%GDXNAME%%GDXSUFFIX%.map"
+put_utility 'shell' / 'ulimit -S -n ' nbFiles:0:0 '; gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %blockdir%/%gdxname%.gdx';
+put_utility 'exec' / 'rm %blockdir%/%gdxname%.gdx'
+put_utility 'exec' / 'rm %blockdir%/%gdxname%.map'
 $endif.splitgdx
 
 $endif.method

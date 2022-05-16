@@ -2,22 +2,13 @@
 # # Tutorial 1 - Part b: running the model
 #
 # In the first script of this tutorial (`tutorial_01a_model.py`), we configured our model and saved its parameters in
-# the REMixStructure object "m". In the following steps, .dat files are written, which are used as inputs to the GAMS
+# the REMixStructure object "m". In the following steps, *.dat files are written, which are used as inputs to the GAMS
 # optimization. Both steps are explained in detail in this part b of the tutorial.
 
 # %%
 # importing dependencies
-import os
-import sys
-import pathlib
 from misotools.misoio import runrealcmd
-
-# import the function to write out all *.dat files
-p = pathlib.Path("../").absolute()
-sys.path.append(p.as_posix())
-
-from REMixClasses import REMixDatFiles  # FIXME: maybe package one day and include in remixtools (misotools)
-
+from misotools.remixclasses import REMixDatFiles
 # %% [markdown]
 # ## Import of the model we built in tutorial_01a_model.py
 
@@ -25,12 +16,13 @@ from REMixClasses import REMixDatFiles  # FIXME: maybe package one day and inclu
 # loading model built in tutorial_01a_model.py
 from tutorial_01a_build import m
 
+# initialize REMixDatFiles class
+write_remix_dat_files = REMixDatFiles()
+
 # loading necessary parameters
 model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
-gams_dir = m.config["system"]["gamsDirectory"]
-os.environ["GAMS_DIR"] = gams_dir
 # %% [markdown]
 # ## Appending the DataFrames
 #
@@ -40,8 +32,8 @@ os.environ["GAMS_DIR"] = gams_dir
 # writing the files.
 
 # %%
-# write all *.dat files by just initialising class with filled REMixStructure object "m"
-REMixDatFiles(m)
+# write all *.dat files to `tutorial_01/data/` by giving REMixStructure object "m" to write_remix_dat_files
+write_remix_dat_files(m)
 # %% [markdown]
 # ## Executing optimization model in GAMS
 #
@@ -51,8 +43,8 @@ REMixDatFiles(m)
 # command, e.g.:
 #
 # ```
-# cd /c/work/miso/miso-plain/
-# gams run_miso.gms lo=3 --scendir=tutorials/tutorial_01/data/
+# cd /c/work/miso/miso-plain
+# gams run_miso.gms lo=3 --scendir=tutorials/tutorial_01/data
 # ```
 #
 # Be aware that the paths to the directories defined at the beginning of this tutorial are used to run the
@@ -62,9 +54,6 @@ REMixDatFiles(m)
 # The (optional) arguments used in the GAMS call are explained below.
 
 # %%
-# create results directory if not existing yet
-if not os.path.exists(result_dir):
-    os.makedirs(result_dir)
 # running GAMS from a Python script
 runrealcmd(
     "cd {} && gams run_miso.gms lo=3 --scendir={} --resultdir={} --resultfile=tutorial_01 --postcalc=1 --roundts=1".format(
@@ -76,7 +65,7 @@ runrealcmd(
 # %% [markdown]
 # ### Explanation for command line arguments to GAMS function call
 #
-# `lo=3`: log option of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write out
+# `lo=3`: "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write out
 # a log file)
 #
 # `--scendir=...` : instruction to look for *.dat files in a specific directory

@@ -19,7 +19,7 @@ result_dir = m.config["system"]["resultDirectory"]
 idx = pd.IndexSlice
 # %%
 # read in the output *.gdx file from the optimization in GAMS
-dfs_results = oREMixGDX(filePath=result_dir + "tutorial_02.gdx")
+dfs_results = oREMixGDX(filePath=result_dir + "/tutorial_02.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 
