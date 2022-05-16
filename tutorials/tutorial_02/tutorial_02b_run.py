@@ -4,7 +4,6 @@
 # For further explanations on what happens in this part of the model execution, refer to tutorial_01b_run.py.
 # %%
 # importing dependencies
-import os
 from misotools.misoio import runrealcmd
 from misotools.remixclasses import REMixDatFiles
 from tutorial_02a_build import m
@@ -16,8 +15,6 @@ write_remix_dat_files = REMixDatFiles()
 model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
-gams_dir = m.config["system"]["gamsDirectory"]
-os.environ["GAMS_DIR"] = gams_dir
 # %%
 # write all *.dat files to `tutorial_02/data/` directory by giving REMixStructure object "m" to write_remix_dat_files
 write_remix_dat_files(m)
