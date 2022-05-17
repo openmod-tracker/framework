@@ -5,11 +5,11 @@
 # %%
 # importing dependencies
 from misotools.misoio import runrealcmd
-from misotools.remixclasses import REMixDatFiles
+from misotools.remixclasses import REMixStructure2DatFiles
 from tutorial_02a_build import m
 
-# initialize REMixDatFiles class
-write_remix_dat_files = REMixDatFiles()
+# initialize REMixStructure2DatFiles class
+write_remix_dat_files = REMixStructure2DatFiles()
 
 # loading paths to model directories from config.yaml (saved in base model)
 model_dir = m.config["system"]["modelDirectory"]
