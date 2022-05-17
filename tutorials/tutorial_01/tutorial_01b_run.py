@@ -8,7 +8,7 @@
 # %%
 # importing dependencies
 from misotools.misoio import runrealcmd
-from misotools.remixclasses import REMixDatFiles
+from misotools.remixclasses import REMixStructure2DatFiles
 # %% [markdown]
 # ## Import of the model we built in tutorial_01a_model.py
 
@@ -16,8 +16,8 @@ from misotools.remixclasses import REMixDatFiles
 # loading model built in tutorial_01a_model.py
 from tutorial_01a_build import m
 
-# initialize REMixDatFiles class
-write_remix_dat_files = REMixDatFiles()
+# initialize REMixStructure2DatFiles class
+write_remix_dat_files = REMixStructure2DatFiles()
 
 # loading necessary parameters
 model_dir = m.config["system"]["modelDirectory"]
