@@ -16,6 +16,6 @@ dependencies:
   - xarray
   - pip:
     - gdxcc  # last update on May 21, 2021
-    - git+https://gitlab.dlr.de/miso/miso-tools.git@e842bdbbe650429ddbaaf06f14c1449b1b73a29c  # misotools FIXME: once its correctly named (remixtools?) and packaged
+    - pip install git+https://gitlab.dlr.de/miso/miso-tools.git@1f49cdab1ee643966792e6d7a6792de21b3d3a9c  # misotools FIXME: once its correctly named (remixtools?) and packaged
     # FIXME: adding miso-validation at some stage? -> add tutorial on it?
     
