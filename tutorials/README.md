@@ -21,7 +21,7 @@ in the Miniforge prompt (mambaforge).
 
 ### Configuration
 
-Before being able to run the tutorials on your local machine, you have to adopt the config_tutorials.md once to your individual setup. Usually (i.e. if you cloned the REMix repository and did not change file paths afterwards), this means changing the paths to your local GAMS installation.
+Before being able to run the tutorials on your local machine, you have to adopt the config_tutorials.md once to your individual setup. Usually—i.e. (1) if you cloned the REMix repository and did not change file paths afterwards; and (2) if you set you system environment variables for GAMS according to the instructions (https://miso.pages.gitlab.dlr.de/docs/setup/requirements.html)—, you can keep it as it is.
 
 Additionally, for the REMix tutorials to run successfully you need to make sure you configure the IDE of your choice (if you use one) that it runs from the directory of the file you are executing. Otherwise, the relative paths set will not work for you and you will have to adjust them.
 

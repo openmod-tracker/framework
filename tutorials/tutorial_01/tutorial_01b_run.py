@@ -7,7 +7,6 @@
 
 # %%
 # importing dependencies
-import os
 from misotools.misoio import runrealcmd
 from misotools.remixclasses import REMixDatFiles
 # %% [markdown]
@@ -24,8 +23,6 @@ write_remix_dat_files = REMixDatFiles()
 model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
-gams_dir = m.config["system"]["gamsDirectory"]
-os.environ["GAMS_DIR"] = gams_dir
 # %% [markdown]
 # ## Appending the DataFrames
 #
