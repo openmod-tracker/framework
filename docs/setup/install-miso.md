@@ -7,10 +7,10 @@ lang: en-US
 
 ## Enable Python libraries in the GAMS installations
 
-To make full use of all REMix features we need additional libraries such as networkx for the calculation of linear optimal power flow cycles based on the incidence matrices of the networks. The most straightforward way is to just install the required packages directly into the Python distribution which comes alongside the GAMS installation.
+To make full use of all REMix features we need additional libraries such as `networkx` for the calculation of linear optimal power flow cycles based on the incidence matrices of the networks. The most straightforward way is to just install the required packages directly into the Python distribution which comes alongside the GAMS installation.
 
 ``` bash
-# find the GAMSPython folder 
+# find the GMSPython folder 
 cd /c/GAMS/34/GMSPython
 
 # download the python script to install pip
@@ -28,31 +28,27 @@ curl https://bootstrap.pypa.io/get-pip.py > get-pip.py
 Alternatively you can also create a standalone Python environment to be used in the GAMS-embedded code sections, however this way is currently not recommended due to being more error-prone.
 
 ``` bash
-# create a new environment at C:\Users\<user>\.conda\envs\miso
-conda create -n miso Python=3.6
+# create a new environment at C:\Users\<user>\.conda\envs\miso (or your custom installation directory)
+conda create -n miso Python=3.9 networkx pandas
 
 # activate the new environment
 conda activate miso
 
-# install pandas and networkx as packages
-pip install networkx pandas
-
 # install the GAMS libraries into the environment
-python C:\GAMS\win64\32.1\apifiles\Python\api_36\setup.py install   # for older installations of GAMS
-python C:\GAMS\34\apifiles\Python\api_36\setup.py install           # for newer installations of GAMS
+python C:\GAMS\#VERSION#\apifiles\Python\api_39\setup.py install
 ```
 
-For newer versions of networkx and pandas it might be necessary to run `pip install dataclasses` additionally for the miso environment to properly run.
+The installation of the GAMS libraries into our `miso` environment in some cases might not finish correctly. A few protected files might not be copied. For your environment to run correctly, you have to do that manually. To do so, navigate to the Python `build/lib` directory of your local GAMS installation with the your desired Python version, e.g. `C:/GAMS/38/apifiles/Python/api_39/build/lib`. Besides others, you will find some files with the naming pattern `_...cc.pyd` in there. Copy them into the `Lib/site-packages/` directory of your `miso` environment, e.g. `C:mambaforge-data/envs/miso/Lib/site-packages/`. After you have done so, everything should run correctly.
 
-Starting with GAMS version 31.2 it is possible to link to a custom environment using the gamsconfig.yaml file. 
-Create a new file called gamsconfig in your GAMS directory (usually located at C:\GAMS\win64\version#\ or C:\GAMS\version#\) with the following content:
+We now still need to link GAMS to our newly created custom environment using a gamsconfig file. To do so, create a new file called `gamsconfig.yaml` in your GAMS directory (usually located at `C:\GAMS\#VERSION#\`) with the following content:
 
 ``` 
 environmentVariables:
   - GMSPYTHONLIB:
-      value: C:\Users\<user>\.conda\envs\miso\python36.dll
+      value: C:\Users\<user>\.conda\envs\miso\python39.dll
 ```
-Remember to replace the `<user>` part with your actual personal DLR user name or to replace the entire file path when your environment is  stored in another folder.
+
+Remember to replace the `<user>` part with your actual personal DLR user name or to replace the entire file path in case your environment is  stored in another folder.
 
 For older versions of GAMS you can find the instructions on how to link your Python environment in the 
 [GAMS documentation](https://www.gams.com/latest/docs/UG_EmbeddedCode.html#UG_EmbeddedCode_UsingAnExternalPython3Installation)
