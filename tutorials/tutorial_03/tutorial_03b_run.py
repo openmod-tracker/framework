@@ -14,17 +14,17 @@ from tutorial_03a_build import m
 p = pathlib.Path("../").absolute()
 sys.path.append(p.as_posix())
 
-from REMixClasses import REMixDatFiles  # FIXME: maybe package one day and include in remixtools (misotools)
+from misotools.remixclasses import REMixDatFiles, REMixStructure
 
 # loading paths to model directories from config.yaml (saved in base model)
 model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
-gams_dir = m.config["system"]["gamsDirectory"]
-os.environ["GAMS_DIR"] = gams_dir
+
 # %%
 # writing *.dat files to `tutorial_03/data/` directory
-REMixDatFiles(m)
+to_dat = REMixDatFiles()
+to_dat(m)
 # create results directory if not existing yet
 if not os.path.exists(result_dir):
     os.makedirs(result_dir)

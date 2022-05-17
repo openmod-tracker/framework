@@ -13,6 +13,7 @@ import os
 import sys
 import pathlib
 import pandas as pd
+import numpy as np
 
 # import the function to write out all *.dat files
 p = pathlib.Path("../").absolute()
@@ -27,8 +28,8 @@ from tutorial_02a_build import m
 model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
-gams_dir = m.config["system"]["gamsDirectory"]
-os.environ["GAMS_DIR"] = gams_dir
+# gams_dir = m.config["system"]["gamsDirectory"]
+# os.environ["GAMS_DIR"] = gams_dir
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -57,7 +58,7 @@ idx = pd.IndexSlice
 # %% 
 # First we need to set up the link connections in the data by defining the starting and ending node of each link
 link_names = ["DE__FR", "FR__CH", "DE__CH", "CH__IT"]
-data_nodes = m.nodesData
+data_nodes = m.list_nodesData
 
 link_connections = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, data_nodes]))
 link_connections.loc[idx["DE__FR","DE_data"], ["start"]] = 1
@@ -88,19 +89,19 @@ link_lengths.loc[idx["DE__CH","sea"], ["distance"]] = 0.0
 link_lengths.loc[idx["CH__IT","sea"], ["distance"]] = 0.0
 #link_lengths = link_lengths.dropna()
 
-m.list_transport_distance.append(link_lengths)
+m.list_transport_distanceParam.append(link_lengths)
 link_lengths
 
 # %%
 # With the line corridors now defined, we can start adding lines to be optimized to the model.
-years_to_calc = m.yearsToCalc
+years_to_calc = m.list_yearsToCalc
 transport_techs = ["HVDC"]
 
 link_caps = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, years_to_calc, transport_techs]))
 link_caps.loc[:, ["linesUpperLimit"]] = 100 # Allow to build 15 GW for all links as the upper limit
 #link_caps = link_caps.fillna(0)
 
-m.list_transport_lines.append(link_caps)
+m.list_transport_linesParam.append(link_caps)
 link_caps
 
 # %%
@@ -109,7 +110,7 @@ tech_params = pd.DataFrame(index=pd.MultiIndex.from_product([transport_techs, ye
 tech_params["lifeTime"] = 40
 tech_params.loc[:, "flowUpperLimit"] = 1
 
-m.list_transport_techs.append(tech_params)
+m.list_transport_techParam.append(tech_params)
 tech_params
 
 # %%
@@ -119,7 +120,7 @@ commodity = ['Elec']
 transport_coefficient = pd.DataFrame(index=pd.MultiIndex.from_product([transport_techs, years_to_calc, commodity]))
 transport_coefficient["coefficient"] = 1 # GWh / h 
 
-m.list_transport_coef.append(transport_coefficient)
+m.list_transport_coefficient.append(transport_coefficient)
 transport_coefficient
 
 # %%
@@ -136,7 +137,7 @@ coef_per_dist = pd.DataFrame(index=pd.MultiIndex.from_product([transport_techs, 
 coef_per_dist.loc[idx[:,:,:,"land"], idx["coefPerDistance"]] = -0.00004 # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km distance
 coef_per_dist.loc[idx[:,:,:,"sea"], idx["coefPerDistance"]] = -0.00003
 
-m.list_transport_coefPerDist.append(coef_per_dist)
+m.list_transport_coefPerDistance.append(coef_per_dist)
 coef_per_dist
 
 # %%
@@ -152,7 +153,7 @@ link_indicators.loc[idx["Invest", 'global'], "useAnnuity"] = 1
 link_indicators.loc[idx["OMFix", 'global'], "perLineTotal"] = 1.8
 link_indicators = link_indicators.fillna(0)
 
-m.list_indicators_perLine.append(link_indicators)
+m.list_accounting_transportLines.append(link_indicators)
 link_indicators
 
 # %%
@@ -171,7 +172,7 @@ indicators_distance.loc[idx["Invest",'global',:,:,"sea"], "useAnnuity"] = 1
 indicators_distance.loc[idx["OMFix",'global',:,:,"sea"], "perDistanceTotal"] = 0.00975
 indicators_distance = indicators_distance.fillna(0)
 
-m.list_indicators_perDistance.append(indicators_distance)
+m.list_accounting_transportDistance.append(indicators_distance)
 indicators_distance
 
 # %%
@@ -193,15 +194,84 @@ demand_IT_FR_CH["commodity"] = "Elec"
 demand_IT_FR_CH["type"] = "fixed"
 demand_IT_FR_CH = demand_IT_FR_CH.set_index(["years", "techs", "commodity", "type"], append=True)
 
-m.list_sourcesink_ts.append(demand_IT_FR_CH)
+m.list_sourcesink_timeSeries.append(demand_IT_FR_CH)
 demand_IT_FR_CH
-m.list_sourcesink_ts
+m.list_sourcesink_timeSeries
+
 # %%
 # "sourcesink_config.dat" (demand configuration)
 demand_cfg = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["IT_data", 'FR_data', 'CH_data'], m.yearsToCalc, ["Demand"], ["Elec"]])
+    index=pd.MultiIndex.from_product([["IT_data", 'FR_data', 'CH_data'], m.list_yearsToCalc, ["Demand"], ["Elec"]])
 )
 demand_cfg["usesFixedProfile"] = 1
 
-m.list_sourcesink_cfg.append(demand_cfg)
+m.list_sourcesink_config.append(demand_cfg)
 demand_cfg
+# %%
+# Add converter capacities to the data nodes of France, Switzerland and Italy.
+converter_capacityParam = pd.DataFrame(
+    index=pd.MultiIndex.from_product(
+        [m.list_nodesData, m.list_yearsToCalc, ["CCGT", "PV", "Wind_onshore"]]
+    )
+)
+converter_capacityParam.loc[idx[("FR_data", "CH_data", "IT_data"), :, "CCGT"], "unitsUpperLimit"] = 100  # GW_el
+converter_capacityParam.loc[idx[("FR_data", "CH_data", "IT_data"), :, "CCGT"], "unitsLowerLimit"] = 0  # GW_el
+
+m.list_converter_capacityParam.append(converter_capacityParam)
+converter_capacityParam
+
+
+# %%
+# "sourcesink_annualSum.dat"
+# limiting the annual sum of fuel imports into a model region
+sourcesink_annualSum = pd.DataFrame(
+    index=pd.MultiIndex.from_product(
+        [m.list_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+    )
+)
+sourcesink_annualSum.loc[idx[("FR_data", "CH_data", "IT_data"), :, :, :], "upper"] = np.inf
+sourcesink_annualSum.dropna(inplace=True)
+
+m.list_sourcesink_annualSum.append(sourcesink_annualSum)
+sourcesink_annualSum
+# %%
+# "sourcesink_config.dat" (import configuration)
+sourcesink_config = pd.DataFrame(
+    index=pd.MultiIndex.from_product(
+        [m.list_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+    )
+)
+sourcesink_config.loc[idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesUpperSum"] = 1
+sourcesink_config.loc[idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesLowerProfile"] = 1
+sourcesink_config.dropna(inplace=True)
+
+m.list_sourcesink_config.append(sourcesink_config)
+sourcesink_config
+
+
+# %%
+# "sourcesink_annualSum.dat"
+# limiting annual sum of carbon emissions
+sourcesink_annualSum = pd.DataFrame(
+    index=pd.MultiIndex.from_product(
+        [m.list_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
+    )
+)
+sourcesink_annualSum.loc[idx[("FR_data", "CH_data", "IT_data"), :, :, :], "lower"] = -np.inf
+sourcesink_annualSum.dropna(inplace=True)
+
+m.list_sourcesink_annualSum.append(sourcesink_annualSum)
+sourcesink_annualSum
+# %%
+# "sourcesink_config.dat" (emission configuration)
+sourcesink_config = pd.DataFrame(
+    index=pd.MultiIndex.from_product(
+        [m.list_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
+    )
+)
+sourcesink_config.loc[idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesLowerSum"] = 1
+sourcesink_config.loc[idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesUpperProfile"] = 1
+sourcesink_config.dropna(inplace=True)
+
+m.list_sourcesink_config.append(sourcesink_config)
+sourcesink_config
