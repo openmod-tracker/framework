@@ -15,6 +15,8 @@ This is a new dummy-category for containing all technology-oriented descriptions
 
 [Concentrating Solar Power (CSP)](./technologies/csp.md)
 
+[Conventional Power Plants](./technologies/conv_power_plants.md)
+
 [Direct Current Grid](./technologies/dc_grid.md)
 
 [Electric and Heat Storage](./technologies/storage.md)
@@ -24,6 +26,8 @@ This is a new dummy-category for containing all technology-oriented descriptions
 [Electric Heat Pumps](./technologies/electric_heat_pump.md)
 
 [Electric Vehicles](./technologies/electric_vehicles.md)
+
+[Electricity Demand](./technologies/electric_demand.md)
 
 [Fuel Boiler Technology](./technologies/fuel_boiler.md)
 

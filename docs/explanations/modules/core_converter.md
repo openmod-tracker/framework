@@ -11,8 +11,8 @@ The code for the converter is included in core_converter.gms.
 
 ## Advanced features
 
-You can find a more detailed explanation of the [MIP features](https://miso.pages.gitlab.dlr.de/docs/explanations/features/MIP.html).
-There is also a more detailed explanation on the modeling of outages at the [resilience section](https://miso.pages.gitlab.dlr.de/docs/explanations/features/resilience.html#translating-the-effects-of-an-earthquake-into-model-parameters).
+You can find a more detailed explanation of the [MIP features](https://miso.pages.gitlab.dlr.de/docs/explanations/methods/advanced_method_MIP.html).
+There is also a more detailed explanation on the modeling of outages at the [resilience section](https://miso.pages.gitlab.dlr.de/docs/explanations/methods/advanced_method_resilience.html).
 
 In the following table you can see which modifications you have to make to your data to use the different features.
 
@@ -58,9 +58,9 @@ _(deprecated name: converter_activityParam.dat)_
 
 ### converter_capacityParam.dat
 
-**Set dependency:** nodesData, years, converter_techs, converter_capacity_Parameter
+**Set dependency:** nodesData, years, converter_techs, converter_capacity_parameter
 
-| converter_capacity_Parameter | Requirement | Explanation |
+| converter_capacity_parameter | Requirement | Explanation |
 | ------ | ------ | ------ |
 | unitsBuild | optional | Exogenously given units to be built in a given year. Can be used for path optimization. |
 | unitsLowerLimit | required | Lower limit on total units for all vintage classes. This parameter indicates the minimum number of units that need to be expanded by the optimizer. This can be used to indicate the units that are already existing. |
@@ -70,9 +70,9 @@ _(deprecated name: converter_activityParam.dat)_
 
 ### converter_techParam.dat
 
-**Set dependency:** converter_techs, vintage, converter_tech_Parameter
+**Set dependency:** converter_techs, vintage, converter_tech_parameter
 
-| converter_tech_Parameter | Requirement | Explanation |
+| converter_tech_parameter | Requirement | Explanation |
 | ------ | ------ | ------ |
 | lifeTime | required | Technical life time of the unit for calculating decommissioning. A life time of zero means that the technology is not available. |
 | freeDecom | optional | Allow decommissioning of the unit before the end of the technical life time. |
@@ -90,9 +90,9 @@ _(deprecated name: converter_activityParam.dat)_
 
 ### converter_activityProfile.dat
 
-**Set requirements:** nodesData, converter_techs, vintage, converter_activityProfile_Parameter, timeModel
+**Set requirements:** nodesData, converter_techs, vintage, converter_activityProfile_parameter, timeModel
 
-| converter_activityProfile_Parameter | Requirement | Explanation |
+| converter_activityProfile_parameter | Requirement | Explanation |
 | ------ | ------ | ------ |
 | lower | optional | Lower profile for converter activity. |
 | upper | optional | Upper profile for converter activity. |

@@ -75,10 +75,12 @@ module.exports = {
                             sidebarDepth: 1,
                             children: [
                                 'explanations/technologies/csp',
+                                'explanations/technologies/conv_power_plants',
                                 'explanations/technologies/dc_grid',
                                 'explanations/technologies/electric_boiler',
                                 'explanations/technologies/electric_heat_pump',
                                 'explanations/technologies/electric_vehicles',
+                                'explanations/technologies/electric_demand',
                                 'explanations/technologies/fuel_boiler',
                                 'explanations/technologies/storage',
                                 'explanations/technologies/transportation',
