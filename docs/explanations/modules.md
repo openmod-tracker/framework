@@ -1,6 +1,7 @@
 ---
 title: Modules
-lang: en-US
+lang: en-UK
+sidebarDepth: 2
 ---
 
 # Modules
@@ -8,18 +9,16 @@ lang: en-US
 REMix consists of several sub-parts we refer to as "modules" in the following. There are currently three so-called framework modules, seven core modules and six methods modules as shown in the figure below.
 
 <p align="center">  
-  <img src="./img/modelparts.png" height="400">
+  <img src="../img/modelparts.png" height="400">
 </p>
 
 ### Table of contents
 
-[framework_data-inheritance.gms](./modules/framework_data-inheritance.md)
+[MISO framework](./modules/framework_miso.md)
 
-[framework_miso.gms](./modules/framework_miso.md)
+[Sets](./modules/framework_sets.md)
 
-[framework_sets.gms](./modules/framework_sets.md)
-
-[core_converter.gms](./modules/core_converter.md)
+[Converters](./modules/core_converter.md)
 
 
 
