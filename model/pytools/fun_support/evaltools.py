@@ -4,28 +4,50 @@ import os
 from subprocess import Popen, PIPE
 
 
-def run_remix_model(model_dir: str, data_path: str, result_path: str, result_file: str, *clargs: str):
-    remix_parameters = {"scendir" : data_path, "resultdir": result_path, "resultfile": result_file}
-    remix_call = ['gams', 'run_miso.gms']
+def run_remix_model(
+    model_dir: str, data_path: str, result_path: str, result_file="remix", *clargs: str
+):
+    """Function to run REMix model
+
+    Args:
+        model_dir (str): relative or absolute path to REMix model directory
+        data_path (str): path to data directory relative to model_dir
+        result_path (str): path to results directory relative to model_dir
+        result_file (str): _description_
+
+        example usage:
+            run_remix_model(model_dir, data_path, )
+    """
+    remix_parameters = {
+        "scendir": data_path,
+        "resultdir": result_path,
+        "resultfile": result_file,
+    }
+    remix_call = ["gams", "run_miso.gms"]
+
     for key, val in remix_parameters.items():
-        remix_call.append('--{}={}'.format(key, val))
+        remix_call.append("--{}={}".format(key, val))
+
     if clargs:
-        for arg in clargs:
-            remix_call.append(arg)
+        remix_call.extend(iter(clargs))
+
     cwd = os.getcwd()
     os.chdir(model_dir)
-    try: 
+
+    try:
         process = Popen(remix_call, stdout=PIPE)
     except process.returncode == 0:
         os.chdir(cwd)
+
     os.chdir(cwd)
+
     # Poll process.stdout to show stdout live
     while True:
         output = process.stdout.readline()
         if process.poll() is not None:
             break
         if output:
-            print(output.strip().decode('ascii'))
+            print(output.strip().decode("ascii"))
 
 
 def read_remix_gdx_all(gdx_path):
@@ -77,5 +99,3 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
     df = df.set_index(df.columns.to_list()[:-1])
 
     return df
-
-
