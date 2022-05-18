@@ -152,5 +152,6 @@ no-changes:
         - model/**/*
         - docs/**/*
       when: never
+    - when: on_success
   script:
     - date
