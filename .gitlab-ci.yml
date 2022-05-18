@@ -1,6 +1,5 @@
 stages:
   - test
-  - metrics
   - docs
   - trigger-docs
   - trigger-docs-test
@@ -32,7 +31,9 @@ test-miso:
       - metrics.txt
 
 check-metrics:
-  stage: metrics
+  stage: test
+  needs:
+    - test-miso
   script:
     - pytest testing/test_*.py --junitxml=report.xml --mode=metrics
   artifacts:
