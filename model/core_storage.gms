@@ -50,7 +50,6 @@ integer variables
   storage_unitsTotal_MIP(nodesModel,years,storage_techs,vintage
     ) "Total integer number of active storage units in the system"
 
-alias(years, yearsCom);
 positive variables
   storage_unitsBuild(nodesModel,years,storage_techs,vintage
     ) "Number of storage units built" 
