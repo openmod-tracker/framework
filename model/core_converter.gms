@@ -1,5 +1,6 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
+
 * // # core_converter
 * // The equations in this file describe the converters in the model. 
 

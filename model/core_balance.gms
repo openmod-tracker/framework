@@ -1,8 +1,8 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
-
-* ==== declaration of equations ====
+* // # core_balance
+* // The equations in this file describe the commodity balancing in the model. 
 
 Equations
   Eq_balance_commodities(timeModel,nodesModel,years,commodity
@@ -52,8 +52,11 @@ balance_usedBalance(nodesModel,years,commodity)
     = yes;
 
 
-* ==== definition of equations ====
+* ==== equation definition ====
 
+* // ### Balance commodities
+* // Balancing of commidities for all model regions, time steps, and years
+* // {Eq_balance_commodities}
 Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commodity)
     $balance_usedBalance(nodesModelSel,yearsSel,commodity)
     ..
@@ -111,8 +114,6 @@ Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,comm
         sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity))
     =e=
     0;
-
-
 
 
 * ==== model definition ====
