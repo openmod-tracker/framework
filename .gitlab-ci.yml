@@ -1,5 +1,6 @@
 stages:
   - test
+  - metrics
   - docs
   - trigger-docs
   - trigger-docs-test
@@ -7,7 +8,7 @@ stages:
 test-miso:
   stage: test
   script:
-    - pytest --workers 4 testing/test_*.py --junitxml=report.xml
+    - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve
   rules:
     - if: $RUN_TESTS == "0"
       when: never
@@ -23,10 +24,24 @@ test-miso:
     when: always
     reports:
       junit: report.xml
+      metrics: metrics.txt
     paths:
       - testing/**/*.lst
       - testing/**/*.log
       - testing/**/diffile.gdx
+      - metrics.txt
+
+check-metrics:
+  stage: metrics
+  script:
+    - pytest testing/test_*.py --junitxml=report.xml --mode=metrics
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+      metrics: metrics.txt
+    paths:
+      - metrics.txt
 
 model2tex:
   stage: docs

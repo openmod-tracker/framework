@@ -6,6 +6,7 @@ import yaml
 import pytest
 import re
 import sys
+import time
 from subprocess import run, PIPE
 
 def pytest_generate_tests(metafunc):
@@ -16,15 +17,23 @@ def pytest_generate_tests(metafunc):
              for cur_dir in dirs
              if not (cur_dir.startswith('_') or cur_dir == 'data') and os.path.isdir(os.path.join(root, cur_dir, 'data'))]
         criterion = metafunc.config.getoption("--specific")
+        mode = metafunc.config.getoption("--mode")
+        if mode == '.' or mode == 'solve':
+            mode = 'solve'
+            f = open('./metrics.txt', 'w')
+            f.write('# TYPE runtime gauge\n')
+            f.close()
         tc_list_selected = []
         for tc in tc_list:
             if tc.find(criterion) > -1:
                 tc_list_selected.append(tc)
         metafunc.parametrize('testcase_path', tc_list_selected)
+        metafunc.parametrize('mode', [mode])
 
 class ModelRun:
-    def __init__(self, data_path: str):
+    def __init__(self, data_path: str, mode: str):
         self.data_path = data_path
+        self.mode = mode
         self.miso_parameters = {"datadir" : data_path, \
                                 "scendir" : "data/", \
                                 "resultdir": data_path, \
@@ -39,13 +48,60 @@ class ModelRun:
         self.run_error = ''
         self.symbol_error = ''
         self.data_error = ''
-        
+        self.metrics = {}
+
     def exec(self):
         self.check_files()
         self.read_cfg()
-        self.run_model()
-        self.compare_results()
-        
+        if self.mode == 'solve':
+            self.run_model()
+            self.compare_results()
+        if self.mode == 'metrics':
+            self.compare_metrics()
+
+    def compare_metrics(self):
+        file = open('./metrics.txt', 'r')
+        all_metrics = file.readlines()
+        file.close()
+        assert len(all_metrics) > 0
+        for metric, metric_requirement in self.metrics.items():
+            metric_found = False
+            for cur_metric in all_metrics:
+                if cur_metric.find(metric) == 0 and cur_metric.find('{{tc="{}"}}'.format(self.data_path)) == len(metric):
+                    metric_found = True
+                    space_pos = cur_metric.find(' ')
+                    recorded_metric_val = cur_metric[space_pos+1:-1]
+                    comp_op = 'eq'
+                    try:
+                        recorded_metric_val = float(recorded_metric_val)
+                    except:
+                        raise Exception("Metric value {} in metrics.txt cannot be converted to float.".format(recorded_metric_val))
+                    try:
+                        metric_requirement = float(metric_requirement)
+                    except:
+                        try:
+                            comp_op = metric_requirement[:1]
+                            metric_requirement = float(metric_requirement[1:])
+                        except:
+                            try:
+                                comp_op = metric_requirement[:2]
+                                metric_requirement = float(metric_requirement[2:])
+                            except:
+                                raise Exception("Could not translate {} into valid metric criterion".format(metric_requirement))
+
+                    if comp_op in ['eq', '=', '==']:
+                        assert recorded_metric_val == metric_requirement
+                    if comp_op in ['<=', 'le']:
+                        assert recorded_metric_val <= metric_requirement
+                    if comp_op in ['<', 'lt', 'l']:
+                        assert recorded_metric_val < metric_requirement
+                    if comp_op in ['>=', 'ge']:
+                        assert recorded_metric_val >= metric_requirement
+                    if comp_op in ['>', 'gt', 'g']:
+                        assert recorded_metric_val > metric_requirement
+            if not metric_found:
+                raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.data_path))
+
     def check_files(self):
         dat_ctr = 0
         for file in os.listdir(self.data_path):
@@ -87,9 +143,14 @@ class ModelRun:
                             self.run_error = config['error_messages']['data']
                 if 'check_symbols' in global_keys:
                     self.check_symbols += config['check_symbols']
+                    self.check_symbols = list(set(self.check_symbols))
                 if 'skip_symbols' in global_keys:
                     self.check_symbols = list(set(self.check_symbols) - set(config['skip_symbols']))
-                    
+                if 'metrics' in global_keys:
+                    if config['metrics'] is not None:
+                        for key, val in config['metrics'].items():
+                            self.metrics[key] = val
+
     def run_model(self):
         miso_call = ['gams', 'run_miso.gms', 'lo=4']
         for key, val in self.miso_parameters.items():
@@ -97,7 +158,12 @@ class ModelRun:
                 miso_call.append('{}={}'.format(key, val))
             else:
                 miso_call.append('--{}={}'.format(key, val))
+        start_time = time.time()
         run_gams = run(miso_call)
+        run_time = time.time() - start_time
+        f = open('./metrics.txt', 'a')
+        f.write('runtime{{tc="{}"}} {:1.3f}\n'.format(self.data_path, run_time))
+        f.close()
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
             
     def compare_results(self):
@@ -137,6 +203,7 @@ class ModelRun:
             assert len(error_list) == 0, '\n## Data comparison failed' + error_report
 
 #@pytest.mark.parametrize("testcase_path", ['testing/instances/pips', 'testing/instances/ieee_dcopf'])
-def testcase(testcase_path):
-    curTC = ModelRun(testcase_path)
+def testcase(testcase_path, mode):
+#    record_xml_attribute("assertions", "REQ-1234")
+    curTC = ModelRun(testcase_path, mode)
     curTC.exec()
