@@ -48,7 +48,7 @@ pd.DataFrame.to_dat = to_dat
 
 
 def run_remix_model(
-    model_dir: str, data_path: str, result_path: str, result_file="remix", *clargs: str
+    model_dir: str, data_dir: str, scen_dir: str, result_dir: str, result_file="remix", *clargs: str
 ):
     """Function to run REMix model
 
@@ -62,8 +62,9 @@ def run_remix_model(
             run_remix_model(model_dir, data_path, )
     """
     remix_parameters = {
-        "scendir": data_path,
-        "resultdir": result_path,
+        "datadir": os.path.abspath(data_dir),
+        "scendir": scen_dir,
+        "resultdir": os.path.abspath(result_dir),
         "resultfile": result_file,
     }
     remix_call = ["gams", "run_miso.gms"]
