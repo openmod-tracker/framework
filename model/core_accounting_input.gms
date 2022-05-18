@@ -1,9 +1,8 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
-
+* // # core_accounting_input
 
 * ==== collect input data from future interface modules ====
-* // # core_accounting_input
 * // ## Input Files
 $offListing
 $onEmpty

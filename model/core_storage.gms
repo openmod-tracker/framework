@@ -1,6 +1,6 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
-
+* // # core_storage
 
 * ==== declaration of variables ====
 
@@ -22,7 +22,6 @@ positive variables
 
 
 * ==== collect input data from future interface modules ====
-* // # core_storage
 * // ## Input Files
 $onEmpty
 $offListing
