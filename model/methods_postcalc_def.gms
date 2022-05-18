@@ -482,11 +482,11 @@ storage_caps_ext(%selscen%map_accNodesToCalc(accNodesModel,nodesModelToCalc),map
 
 storage_caps_ext(%selscen%map_accNodesToCalc(accNodesModel,nodesModelToCalc),map_accYearsToCalc(accYears,years),storage_techs(techs),vintage,commodity,"total_degraded")
     $(storage_usedCom(storage_techs,vintage,commodity)
-        and (storage_techParam(storage_techs,vintage,"capacityDecayYear") > 0
-             or storage_techParam(storage_techs,vintage,"useChargeDecay")))
-    = sum((decay_states,yearsCom), (storage_decayParam(storage_techs,vintage,decay_states,"remainingCapacity")
-                                    - (years.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"capacityDecayYear"))
-                                    * storage_unitsStateTracker.l(nodesModelToCalc,years,yearsCom,storage_techs,vintage,decay_states)
+        and (storage_techParam(storage_techs,vintage,"annualDegradation") > 0
+             or storage_techParam(storage_techs,vintage,"usageDegradation")))
+    = sum((degradation_states,yearsCom), (storage_degradationParam(storage_techs,vintage,degradation_states,"remainingCapacity")
+                                    - (years.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"annualDegradation"))
+                                    * storage_unitsStateTracker.l(nodesModelToCalc,years,yearsCom,storage_techs,vintage,degradation_states)
                                     * storage_sizeParam(storage_techs,vintage,commodity,"size"));
 
 storage_caps(%selscen%accNodesModel,accYears,storage_techs(techs),commodity,capType)
