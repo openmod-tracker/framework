@@ -498,13 +498,11 @@ Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
     converter_unitsTotal(nodesModelSel,years,converter_techs,vintage)
     =e=
     converter_unitsTotal(nodesModelSel,years-1,converter_techs,vintage)
-        $(converter_usedTech(nodesModelSel,years-1,converter_techs,vintage)
-            or converter_usedTech(nodesModelSel,years-1,converter_techs,vintage))
+        $converter_usedTech(nodesModelSel,years-1,converter_techs,vintage)
     + converter_unitsBuild(nodesModelSel,years,converter_techs,vintage)
         $converter_availTech(nodesModelSel,years,converter_techs,vintage)
     - converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)
-        $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
-            or converter_usedTech(nodesModelSel,years-1,converter_techs,vintage));
+        $converter_usedTech(nodesModelSel,years,converter_techs,vintage);
 
 * Eq_converter_unitsBalance(nodesModelSel,yearsSel,converter_techs,vintage)
 *     $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
