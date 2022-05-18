@@ -136,7 +136,7 @@ def get_parsed_equation(raw_equation):
 
 def write_readme(file_list):
     HEAD = """---
-title: Technical Information
+title: Technical Documentation
 lang: en-US
 ---
 

@@ -57,7 +57,7 @@ module.exports = {
                     ]
                 },
                 {
-                    title: 'Technical information',
+                    title: 'Technical Documentation',
                     collapsable: true,
                     sidebarDepth: 1,
                     children: tech_children
