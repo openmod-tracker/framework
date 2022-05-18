@@ -5,10 +5,7 @@
 # import dependencies
 import os
 import pandas as pd
-
-# install misotools in environment:
-# pip install git+https://gitlab.dlr.de/miso/miso-tools.git@39f37085dde0bd6aba495e0a68f0ec4f436ce288
-from misotools.misoio import merge_dfs, concat_ts
+from evaltools import merge_dfs, concat_ts
 
 # %% [markdown]
 # ## Initializing lists for REMix structure
@@ -61,6 +58,12 @@ class REMixStructure:
         self.list_transport_techParam = []
         self.list_years = []
         self.list_yearsToCalc = []
+
+    def show_attributes(self):
+        dir(self)
+
+    def show_methods(self):
+        dir(self)
 
 
 # %% [markdown]
