@@ -905,6 +905,9 @@ Eq_converter_activityLowerLimitDetailedPartLoadMinReq(timeModelSel,nodesModelSel
 
 
 * Simple one-activity-per-unit partial load equations
+* // ### Converter MIP Units Activity Upper Limit Partial Load Balance
+* // Enforce MIP units partial load upper limit.
+* // {Eq_converter_activityUpperLimitPartLoad} 
 Eq_converter_activityUpperLimitPartLoad(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
   $( converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity)
         and ((converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1)
@@ -916,7 +919,10 @@ Eq_converter_activityUpperLimitPartLoad(timeModelSel,nodesModelSel,yearsSel,conv
   min(converter_activityRequirements(converter_techs,vintage,activity,"maxLoad"), 
         converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper"))
         * converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity);
-    
+
+* // ### Converter MIP Units Activity Lower Limit Partial Load Balance
+* // Enforce MIP units partial load lower limit.
+* // {Eq_converter_activityLowerLimitPartLoad}     
 Eq_converter_activityLowerLimitPartLoad(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
   $( converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity)
         and ((converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1)
@@ -929,6 +935,9 @@ Eq_converter_activityLowerLimitPartLoad(timeModelSel,nodesModelSel,yearsSel,conv
         converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"lower"))
         * converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity);
 
+* // ### Converter MIP Units Idle Online Units
+* // Counts idle online units at every timestep
+* // {Eq_converter_noOnlineIdle}    
 Eq_converter_noOnlineIdle(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
   $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and ((converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1)
@@ -940,6 +949,9 @@ Eq_converter_noOnlineIdle(timeModelSel,nodesModelSel,yearsSel,converter_techs,vi
     sum(activity$converter_usedAct(converter_techs,vintage,activity), 
           converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity));
 
+* // ### Converter MIP Units Idle Online Units Partial load
+* // Counts idle online units at every timestep
+* // {Eq_converter_noOnlineIdleDetailedPartLoad}  
 Eq_converter_noOnlineIdleDetailedPartLoad(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
   $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
         and ((converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1)
@@ -950,7 +962,10 @@ Eq_converter_noOnlineIdleDetailedPartLoad(timeModelSel,nodesModelSel,yearsSel,co
     =l=
     sum(activity$converter_usedAct(converter_techs,vintage,activity), 
           converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity));
-  
+
+* // ### Converter MIP activity model limit
+* // Converter activity model limit 
+* // {Eq_converter_activityModeLimit}  
 Eq_converter_activityModeLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
   $( converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity)
         and ((converter_techParam(converter_techs,vintage,"mipPartialLoadMin") = 1)
