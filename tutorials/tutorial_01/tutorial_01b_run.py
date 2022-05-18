@@ -6,16 +6,16 @@
 # optimization. Both steps are explained in detail in this part b of the tutorial.
 
 # %%
+# loading model built in `tutorial_01a_build.py`
+from tutorial_01a_build import m
+
 # importing dependencies
 from misotools.misoio import runrealcmd
-from misotools.remixclasses import REMixStructure2DatFiles
+from remixclasses import REMixStructure2DatFiles
 # %% [markdown]
 # ## Import of the model we built in tutorial_01a_model.py
 
 # %%
-# loading model built in tutorial_01a_model.py
-from tutorial_01a_build import m
-
 # initialize REMixStructure2DatFiles class
 write_remix_dat_files = REMixStructure2DatFiles()
 

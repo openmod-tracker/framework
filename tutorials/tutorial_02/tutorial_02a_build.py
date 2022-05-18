@@ -10,15 +10,16 @@
 # filled from that tutorial and adding a storage technology to it.
 
 # %%
-# import dependencies
+# load REMixStructure object `m` for the base model from `tutorial_01a_build.py`
 import sys
 import pathlib
-import pandas as pd
-
-# load REMixStructure object `m` for the base model from `tutorial_01a_build.py`
 p1 = pathlib.Path("../tutorial_01/").absolute()
 sys.path.append(p1.as_posix())
+
 from tutorial_01a_build import m
+
+# importing other dependencies
+import pandas as pd
 
 # loading paths to model directories from config.yaml (saved in base model)
 model_dir = m.config["system"]["modelDirectory"]

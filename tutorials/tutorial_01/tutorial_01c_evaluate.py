@@ -10,15 +10,16 @@
 # Alternatively, you can use the code in the following sections for accessing the output files. Apart from examples on
 # how to visualize chosen results with Python, some ideas on how to interpret them are given.
 #
-# First, we need to read in the results from the `*.gdx file` (after importing all necessary dependencies).
+# First, we need to read in the results from the `*.gdx` file (after importing all necessary dependencies).
 
 # %%
-# importing dependencies
+# loading model built in `tutorial_01a_build.py`
+from tutorial_01a_build import m
+
+# importing other dependencies
 import pandas as pd
 import matplotlib.pyplot as plt
-from misotools.remixgdx import oREMixGDX
-# loading model built in `tutorial_01a_model.py`
-from tutorial_01a_build import m
+from evaltools import read_remix_gdx_all
 
 result_dir = m.config["system"]["resultDirectory"]
 
@@ -26,7 +27,7 @@ result_dir = m.config["system"]["resultDirectory"]
 idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
-dfs_results = oREMixGDX(filePath=result_dir + "/tutorial_01.gdx")
+results = read_remix_gdx_all(result_dir + "/tutorial_01.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 #
@@ -34,7 +35,8 @@ dfs_results = oREMixGDX(filePath=result_dir + "/tutorial_01.gdx")
 
 # %%
 # convert converter capacities to a Pandas DataFrame
-df_caps = dfs_results["converter_caps"].to_dataframe("").copy()
+df_caps = results["converter_caps"]
+
 print(df_caps.loc[idx[:, :, :, "Elec", "total"], :])
 # %% [markdown]
 # ### Evaluating generation and demand profiles
@@ -45,7 +47,7 @@ print(df_caps.loc[idx[:, :, :, "Elec", "total"], :])
 
 # %%
 # convert commodity balances to a Pandas DataFrame
-df_commodities = dfs_results["commodity_balance"].to_dataframe("").copy()
+df_commodities = results["commodity_balance"]
 
 df_generation = (
     df_commodities[df_commodities > 0]
@@ -102,9 +104,7 @@ plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
 ax2 = ax1.twinx()
-df_demand.iloc[timeslice].mul(-1).plot(
-    kind="line", stacked=True, ax=ax2, color="black"
-)
+df_demand.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
 plt.legend(loc=(0.8, 1.05))
 plt.ylabel("Demand in GWh_el")
 ax2.set_ylim(ax1.get_ylim())
@@ -121,9 +121,7 @@ plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
 ax2 = ax1.twinx()
-df_demand.iloc[timeslice].mul(-1).plot(
-    kind="line", stacked=True, ax=ax2, color="black"
-)
+df_demand.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
 plt.legend(loc=(0.8, 1.05))
 plt.ylabel("Demand in GWh_el")
 ax2.set_ylim(ax1.get_ylim())

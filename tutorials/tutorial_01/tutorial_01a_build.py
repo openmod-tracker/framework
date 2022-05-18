@@ -24,10 +24,16 @@
 
 # %%
 # importing dependencies
-from misotools.remixclasses import REMixStructure
 import numpy as np
 import pandas as pd
 import yaml
+
+import sys
+import pathlib
+p = pathlib.Path("../../model/pytools/fun_support/").absolute()
+sys.path.append(p.as_posix())
+
+from remixclasses import REMixStructure
 
 # define often-used shortcut
 idx = pd.IndexSlice

@@ -6,26 +6,28 @@
 # generation profiles.
 
 # %%
-# importing dependencies
+# loading model built in `tutorial_02a_build.py`
+from tutorial_02a_build import m
+
+# importing other dependencies
 import pandas as pd
 import matplotlib.pyplot as plt
-from misotools.remixgdx import oREMixGDX
-# loading model built in tutorial_01a_model.py
-from tutorial_02a_build import m
+from evaltools import read_remix_gdx_all
 
 result_dir = m.config["system"]["resultDirectory"]
 
 # define often-used shortcut
 idx = pd.IndexSlice
 # %%
-# read in the output *.gdx file from the optimization in GAMS
-dfs_results = oREMixGDX(filePath=result_dir + "/tutorial_02.gdx")
+# read in the output `*.gdx` file from the optimization in GAMS
+results = read_remix_gdx_all(result_dir + "/tutorial_02.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 
 # %%
 # convert converter capacities to a Pandas DataFrame
-df_caps = dfs_results["converter_caps"].to_dataframe("").copy()
+df_caps = results["converter_caps"]
+
 print(df_caps.loc[idx[:, :, :, "Elec", "total"], :])
 # %% [markdown]
 # ### Evaluating generation profiles with storage possibility
@@ -36,7 +38,7 @@ print(df_caps.loc[idx[:, :, :, "Elec", "total"], :])
 
 # %%
 # convert commodity balances to a Pandas DataFrame
-df_commodities = dfs_results["commodity_balance"].to_dataframe("").copy()
+df_commodities = results["commodity_balance"]
 
 # filter for all electricity balances
 df_elec = (
@@ -75,7 +77,7 @@ print(
 )
 # %%
 # reading in data for plotting storage levels
-df_storlvl = dfs_results["storage_level_out"].to_dataframe("").copy()
+df_storlvl = results["storage_level_out"]
 df_storlvl = df_storlvl.unstack(3).droplevel([1, 2, 3])
 df_storlvl.columns = df_storlvl.columns.get_level_values(1)
 # %%

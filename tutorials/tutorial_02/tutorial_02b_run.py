@@ -3,10 +3,12 @@
 #
 # For further explanations on what happens in this part of the model execution, refer to tutorial_01b_run.py.
 # %%
-# importing dependencies
-from misotools.misoio import runrealcmd
-from misotools.remixclasses import REMixStructure2DatFiles
+# loading model built in `tutorial_02a_build.py`
 from tutorial_02a_build import m
+
+# importing other dependencies
+from misotools.misoio import runrealcmd
+from remixclasses import REMixStructure2DatFiles
 
 # initialize REMixStructure2DatFiles class
 write_remix_dat_files = REMixStructure2DatFiles()
