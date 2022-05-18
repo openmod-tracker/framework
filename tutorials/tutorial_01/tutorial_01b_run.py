@@ -2,20 +2,20 @@
 # # Tutorial 1 - Part b: running the model
 #
 # In the first script of this tutorial (`tutorial_01a_model.py`), we configured our model and saved its parameters in
-# the REMixStructure object "m". In the following steps, *.dat files are written, which are used as inputs to the GAMS
+# the REMixStructure object `m`. In the following steps, `*.dat` files are written, which are used as inputs to the GAMS
 # optimization. Both steps are explained in detail in this part b of the tutorial.
 
 # %%
+# loading model built in `tutorial_01a_build.py`
+from tutorial_01a_build import m
+
 # importing dependencies
 from misotools.misoio import runrealcmd
-from misotools.remixclasses import REMixStructure2DatFiles
+from remixclasses import REMixStructure2DatFiles
 # %% [markdown]
 # ## Import of the model we built in tutorial_01a_model.py
 
 # %%
-# loading model built in tutorial_01a_model.py
-from tutorial_01a_build import m
-
 # initialize REMixStructure2DatFiles class
 write_remix_dat_files = REMixStructure2DatFiles()
 
@@ -27,19 +27,19 @@ result_dir = m.config["system"]["resultDirectory"]
 # ## Appending the DataFrames
 #
 # In this section we collect the DataFrames from the previous sections and convert
-# them to .dat files inside the folder which was specified in the beginning. Also
+# them to `*.dat` files inside the folder which was specified in the beginning. Also
 # note that most of the DataFrames will be rounded to 3 digits automatically before
 # writing the files.
 
 # %%
-# write all *.dat files to `tutorial_01/data/` by giving REMixStructure object "m" to write_remix_dat_files
+# write all *.dat files to `tutorial_01/data/` by giving REMixStructure object `m` to `write_remix_dat_files`
 write_remix_dat_files(m)
 # %% [markdown]
 # ## Executing optimization model in GAMS
 #
 # In this section, the model we built above is finally executed and optimized using GAMS. We do that from this
-# Python script using the function "runrealcmd" from the REMix tools package. The model can also be optimized from
-# a terminal of choice. To do this instead, open up a terminal and call the run_miso.gms file via the `gams`
+# Python script using the function `runrealcmd` from the REMix tools package. The model can also be optimized from
+# a terminal of choice. To do this instead, open up a terminal and call the `run_miso.gms` file via the `gams`
 # command, e.g.:
 #
 # ```

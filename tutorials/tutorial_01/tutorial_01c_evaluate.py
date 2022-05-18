@@ -10,23 +10,24 @@
 # Alternatively, you can use the code in the following sections for accessing the output files. Apart from examples on
 # how to visualize chosen results with Python, some ideas on how to interpret them are given.
 #
-# First, we need to read in the results from the *.gdx file (after importing all necessary dependencies).
+# First, we need to read in the results from the `*.gdx` file (after importing all necessary dependencies).
 
 # %%
-# importing dependencies
+# loading model built in `tutorial_01a_build.py`
+from tutorial_01a_build import m
+
+# importing other dependencies
 import pandas as pd
 import matplotlib.pyplot as plt
-from misotools.remixgdx import oREMixGDX
-# loading model built in tutorial_01a_model.py
-from tutorial_01a_build import m
+from evaltools import read_remix_gdx_all
 
 result_dir = m.config["system"]["resultDirectory"]
 
 # define often-used shortcut
 idx = pd.IndexSlice
 # %%
-# read in the output *.gdx file from the optimization in GAMS
-dfs_results = oREMixGDX(filePath=result_dir + "/tutorial_01.gdx")
+# read in the output `*.gdx` file from the optimization in GAMS
+results = read_remix_gdx_all(result_dir + "/tutorial_01.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 #
@@ -34,8 +35,9 @@ dfs_results = oREMixGDX(filePath=result_dir + "/tutorial_01.gdx")
 
 # %%
 # convert converter capacities to a Pandas DataFrame
-df_caps = dfs_results["converter_caps"].to_dataframe("").copy()
-print(df_caps.loc[idx[:, :, :, "Elec", "total"], :])
+caps = results["converter_caps"]
+
+print(caps.loc[idx[:, :, :, "Elec", "total"], :])
 # %% [markdown]
 # ### Evaluating generation and demand profiles
 #
@@ -45,10 +47,10 @@ print(df_caps.loc[idx[:, :, :, "Elec", "total"], :])
 
 # %%
 # convert commodity balances to a Pandas DataFrame
-df_commodities = dfs_results["commodity_balance"].to_dataframe("").copy()
+commodities = results["commodity_balance"]
 
-df_generation = (
-    df_commodities[df_commodities > 0]
+generation = (
+    commodities[commodities > 0]
     .loc[idx[:, "DE_model", "2030", :, "Elec"], :]
     .dropna()
     .groupby(["timeModel", "techs"])
@@ -56,10 +58,10 @@ df_generation = (
     .unstack("techs")
     .fillna(0)
 )
-df_generation.columns = df_generation.columns.get_level_values(1)
+generation.columns = generation.columns.get_level_values(1)
 
-df_demand = (
-    df_commodities[df_commodities < 0]
+demand = (
+    commodities[commodities < 0]
     .loc[idx[:, "DE_model", "2030", :, "Elec"], :]
     .dropna()
     .groupby(["timeModel", "techs"])
@@ -67,7 +69,7 @@ df_demand = (
     .unstack("techs")
     .fillna(0)
 )
-df_demand.columns = df_demand.columns.get_level_values(1)
+demand.columns = demand.columns.get_level_values(1)
 # %% [markdown]
 # Pandas allows us to get a quick statistical look into datasets via the .describe() method. This is especially
 # helpful for timeseries data.
@@ -76,7 +78,7 @@ df_demand.columns = df_demand.columns.get_level_values(1)
 # theoretically possible maximum feed-in.
 
 # %%
-print(df_generation.describe())
+print(generation.describe())
 # %% [markdown]
 # Another helpful tool for analyzing the system operation is running averages. Here we use Pandas to calculate the
 # running average per week (168 hours) in order to find out the week with the highest and lowest PV feed-in and
@@ -86,10 +88,10 @@ print(df_generation.describe())
 # Finding out the week with the highest / lowest feed-in can be done by applying a rolling mean with an interval of
 # 168 hours (the result of the calculation outputs the last hour of the interval)
 print(
-    df_generation["PV"].rolling(168).mean().argmax()
+    generation["PV"].rolling(168).mean().argmax()
 )  # hour with the highest electricity feed-in
 print(
-    df_generation["PV"].rolling(168).mean().argmin()
+    generation["PV"].rolling(168).mean().argmin()
 )  # hour with the lowest electricity feed-in
 # %%
 # plotting week with highest electricity feed-in
@@ -97,38 +99,34 @@ timeslice = range(4435 - 168, 4435)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 ax1.set_title("Week with the highest renewable feed-in")
-df_generation.iloc[timeslice].plot.area(stacked=True, ax=ax1)
+generation.iloc[timeslice].plot.area(stacked=True, ax=ax1)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
 ax2 = ax1.twinx()
-df_demand.iloc[timeslice].mul(-1).plot(
-    kind="line", stacked=True, ax=ax2, color="black"
-)
+demand.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
 plt.legend(loc=(0.8, 1.05))
 plt.ylabel("Demand in GWh_el")
 ax2.set_ylim(ax1.get_ylim())
 
-fig.subplots_adjust(bottom=0.1 * df_demand.index.nlevels)
+fig.subplots_adjust(bottom=0.1 * demand.index.nlevels)
 # %%
 # plotting week with highest electricity feed-in
 timeslice = range(616 - 168, 616)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 ax1.set_title("Week with the lowest renewable feed-in")
-df_generation.iloc[timeslice].plot.area(stacked=True, ax=ax1)
+generation.iloc[timeslice].plot.area(stacked=True, ax=ax1)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
 ax2 = ax1.twinx()
-df_demand.iloc[timeslice].mul(-1).plot(
-    kind="line", stacked=True, ax=ax2, color="black"
-)
+demand.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
 plt.legend(loc=(0.8, 1.05))
 plt.ylabel("Demand in GWh_el")
 ax2.set_ylim(ax1.get_ylim())
 
-fig.subplots_adjust(bottom=0.1 * df_demand.index.nlevels)
+fig.subplots_adjust(bottom=0.1 * demand.index.nlevels)
 plt.show()
 # %% [markdown]
 # This concludes tutorial_01. To get some more insights into REMix, you might want to have a look at the bonus tasks.
