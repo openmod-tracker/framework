@@ -83,7 +83,8 @@ module.exports = {
                                 'explanations/technologies/electric_demand',
                                 'explanations/technologies/fuel_boiler',
                                 'explanations/technologies/storage',
-                                'explanations/technologies/transportation',
+                                'explanations/technologies/power_transmission',
+                                'explanations/technologies/gas_transmission',
                                 'explanations/technologies/variable_renewable_energy'
                             ]
                         },
@@ -108,7 +109,8 @@ module.exports = {
                             children: [
                                 'explanations/modules/framework_miso',
                                 'explanations/modules/framework_sets',
-                                'explanations/modules/core_converter'
+                                'explanations/modules/core_converter',
+                                'explanations/modules/core_transport'
                             ]
                         },
                     ]

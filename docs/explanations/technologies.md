@@ -9,7 +9,7 @@ sidebarDepth: 2
 This is a new dummy-category for containing all technology-oriented descriptions as discussed in the REMix-docu-sprint on 20.04.2022.
 
 
-### Table of contents
+## Table of contents
 
 [Aggregation of Nodes and Links](./technologies/aggregation.md)
 
@@ -33,4 +33,4 @@ This is a new dummy-category for containing all technology-oriented descriptions
 
 [Variable Renewable Energies](./technologies/variable_renewable_energy.md)
 
-[Energy Transportation](./technologies/transportation.md)
+[Power transmission](./technologies/power_transmission.md)
