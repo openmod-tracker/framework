@@ -1,5 +1,7 @@
 # collection of functions to evaluate REMix results
 import gamstransfer as gt
+import os
+from subprocess import Popen, PIPE
 
 
 def run_remix_model(model_dir: str, data_path: str, result_path: str, result_file: str, *clargs: str):
