@@ -22,6 +22,7 @@ positive variables
 
 
 * ==== collect input data from future interface modules ====
+* // # core_storage
 * // ## Input Files
 $onEmpty
 $offListing
