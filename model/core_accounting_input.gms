@@ -3,9 +3,13 @@
 
 
 * ==== collect input data from future interface modules ====
+* // # core_accounting_input
+* // ## Input Files
 $offListing
 $onEmpty
-
+* // ### accounting_converterUnits
+* // Accounting converter units describe accounting coefficients for converter units.
+* // {table_accounting_converterUnits} 
 set pc_accounting_converterUnits 
     /
     perUnitBuild        "Indicator coefficient per new unit"
@@ -22,6 +26,9 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_converterunits.csv $log "No accounting for converter units included"
 ;
 
+* // ### accounting_converterActivity
+* // Accounting converter activity describe accounting coefficients for units activities.
+* // {table_accounting_converterActivity} 
 set pc_accounting_converterActivity
     /
     perActivity         "Indicator coefficient per unit activity"
@@ -33,6 +40,9 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_converteractivity.csv $log "No accounting for converter activities included"
 ;
 
+* // ### accounting_converterStartup
+* // Accounting converter startup describe accounting coefficients for converters startup.
+* // {table_accounting_converterStartup} 
 set pc_accounting_converterStartup 
     /
     perStartup          "Indicator coefficient per unit startup"
@@ -47,6 +57,9 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_converterstartup.csv $log "No accounting for converter startups included"
 ;
 
+* // ### accounting_storageUnits
+* // Accounting storage units describe accounting coefficients for storage unit.
+* // {table_accounting_storageUnits} 
 set pc_accounting_storageUnits 
     /
     perUnitBuild        "Indicator coefficient per new unit"
@@ -63,6 +76,9 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for storage units included"
 ;
 
+* // ### accounting_transportLines
+* // Accounting transport lines describe accounting coefficients for transport lines.
+* // {table_accounting_transportLines} 
 set pc_accounting_transportLines 
     /
     perLineBuild        "Indicator coefficient per new line"
@@ -82,6 +98,9 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_transportlines.csv $log "No accounting for transport lines included"
 ;
 
+* // ### accounting_transportDistance
+* // Accounting transport distance describe accounting coefficients for transport distance.
+* // {table_accounting_transportDistance} 
 set pc_accounting_transportDistance 
     /
     perDistanceBuild    "Indicator coefficient per new line times distance"
@@ -101,6 +120,9 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_transportdistance.csv $log "No accounting for transport distances included"
 ;
 
+* // ### accounting_sourcesinkFlow
+* // Accounting source sink flow describe accounting coefficients for sources and sinks per commodity flow or per peak.
+* // {table_accounting_sourcesinkFlow} 
 set pc_accounting_sourcesinkFlow 
     /
     perFlow             "Indicator coefficient per commodity flow across system boundaries"
@@ -113,6 +135,9 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_sourcesinkflow.csv $log "No accounting for sourcesink flows included"
 ;
 
+* // ### accounting_perIndicator
+* // Accounting per indicator describe accounting coefficients per indicator used for endpoint indicators.
+* // {table_accounting_perIndicator} 
 set pc_accounting_perIndicator
     /
     perIndicator        "Indicator coefficient per indicator used for endpoint indicators"
@@ -124,6 +149,9 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_perindicator.csv $log "No accounting for indicator based indicators included"
 ;
 
+* // ### accounting_indicatorBounds
+* // Accounting indicator bounds describe overall indicator bounds such as the objective value, social discount rate, lower and upper bounds for the indicator etc.
+* // {table_accounting_indicatorBounds} 
 set pc_accounting_indicatorBounds
     /
     obj                 "Set the indicator to be the objective value, -1 for minimization, 1 for maximization"
@@ -146,6 +174,9 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_indicatorbounds.csv $log "No bounds for indicator included - no objective function set!"
 ;
 
+* // ### accounting_indicatorBounds_links
+* // Accounting indicator bounds per links describe fixed, upper and lower values for the indicator for each link.
+* // {table_accounting_indicatorBounds_links} 
 set pc_accounting_indicatorBounds_links
     /
     useFixed            "Use a fixed value for the indicator"
