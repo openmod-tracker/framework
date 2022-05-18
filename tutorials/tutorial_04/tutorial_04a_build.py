@@ -19,7 +19,7 @@
 
 # %%
 # importing dependencies
-from tutorial_01a_build import m
+import os
 import sys
 import pathlib
 import pandas as pd
@@ -32,7 +32,7 @@ sys.path.append(p.as_posix())
 # load REMixStructure object "m" for the base model from tutorial_01a_build.py
 p1 = pathlib.Path("../tutorial_01/").absolute()
 sys.path.append(p1.as_posix())
-
+from tutorial_01a_build import m
 
 # loading paths to model directories from config.yaml (saved in base model)
 model_dir = m.config["system"]["modelDirectory"]
@@ -166,13 +166,13 @@ accounting_converterActivity["perActivity"] = 0
 accounting_converterActivity.loc[idx["OMVar", "EVs_CC", "2050", "Charge"], idx["perActivity"]] = 0.001
 accounting_converterActivity.loc[idx["OMVar", "EVs_CC", "2050", "Discharge"], idx["perActivity"]] = 0.001
 
-m.list_accounting_converterActivity .append(accounting_converterActivity)
+m.list_accounting_converterActivity.append(accounting_converterActivity)
 accounting_converterActivity
 
 # %%
 # read-in timeseries converters (region, tech, year, type, profile)
 # .set_index("cet_cest_timestamp")
-charging_avail = pd.read_csv(data_dir + "vencopy_profiles/vencopy_ChargeAvail_2050.csv")
+charging_avail = pd.read_csv(data_dir + "_input/vencopy_profiles/vencopy_ChargeAvail_2050.csv")
 
 charging_avail.rename(columns={'Unnamed: 0': 'tech', 'Unnamed: 1': 'timestamp'}, inplace=True)
 charging_avail["type"] = "upper"
@@ -295,7 +295,7 @@ accounting_storageUnits
 # it is associated with the converter component of EV storage.
 
 # read-in timeseries for storage upper and lower bound
-SoCMin = pd.read_csv(data_dir + "vencopy_profiles/vencopy_BatMin_2050.csv")
+SoCMin = pd.read_csv(data_dir + "_input/vencopy_profiles/vencopy_BatMin_2050.csv")
 
 SoCMin.rename(columns={'Unnamed: 0': 'tech', 'Unnamed: 1': 'timestamp'}, inplace=True)
 SoCMin["type"] = "lower"
@@ -310,7 +310,7 @@ SoCMin.rename(columns={'value': 'SoCMin', 'variable': 'region'}, inplace=True)
 SoCMin = SoCMin.set_index(["region", "years", "tech", "type", "timestamp"]).unstack(4)
 SoCMin.columns = SoCMin.columns.droplevel(0)
 
-SoCMax = pd.read_csv(data_dir + "vencopy_profiles/vencopy_BatMax_2050.csv")
+SoCMax = pd.read_csv(data_dir + "_input/vencopy_profiles/vencopy_BatMax_2050.csv")
 SoCMax.rename(columns={'Unnamed: 0': 'tech', 'Unnamed: 1': 'timestamp'}, inplace=True)
 SoCMax["type"] = "upper"
 SoCMax["years"] = 2050
@@ -360,6 +360,7 @@ SoCMax_minmax = SoCMax_minmax / 1000
 SoCMin_minmax = SoCMin_minmax.swaplevel(1, 2)
 SoCMax_minmax = SoCMax_minmax.swaplevel(1, 2)
 
+# FIXME: storage list missing
 list_storage_level_ts.append(SoCMin_minmax)
 list_storage_level_ts.append(SoCMax_minmax)
 
@@ -398,7 +399,7 @@ df_converter_tech
 # %%
 # read in timeseries demand driving (region, tech, year, type, profile)
 # .set_index("cet_cest_timestamp")
-demand_driving = pd.read_csv(data_dir + "vencopy_profiles/vencopy_DrivPower_2050.csv")
+demand_driving = pd.read_csv(data_dir + "_input/vencopy_profiles/vencopy_DrivPower_2050.csv")
 
 demand_driving.rename(columns={'Unnamed: 0': 'tech', 'Unnamed: 1': 'timestamp'}, inplace=True)
 demand_driving["type"] = "fixed"
@@ -459,7 +460,7 @@ list_converter_units.append(df_ev_converter_units)
 # EV Storage Converter (Charging Infrastucture - Energy System) for uncontrolled charging (UC)
 # read-in timeseries converters (region, tech, year, type, profile)
 # .set_index("cet_cest_timestamp")
-charging_avail_uc = pd.read_csv(data_dir + "vencopy_profiles/vencopy_UncontrCharge_2050.csv")
+charging_avail_uc = pd.read_csv(data_dir + "_input/vencopy_profiles/vencopy_UncontrCharge_2050.csv")
 
 charging_avail_uc.rename(columns={'Unnamed: 0': 'tech', 'Unnamed: 1': 'timestamp'}, inplace=True)
 charging_avail_uc["type"] = "fixed"
