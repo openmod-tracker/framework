@@ -29,4 +29,4 @@ This is a new dummy-category for containing all technology-oriented descriptions
 
 [Variable Renewable Energies](./technologies/variable_renewable_energy.md)
 
-[Energy Transportation](./technologies/transportation.md)
+[Power transmission](./technologies/power_transmission.md)
