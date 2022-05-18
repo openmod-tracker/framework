@@ -140,7 +140,7 @@ title: Technical Documentation
 lang: en-US
 ---
 
-# Technical Information
+# Technical Documentation
 
 ## Table of contents
 """
