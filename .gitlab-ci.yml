@@ -43,23 +43,47 @@ check-metrics:
     paths:
       - metrics.txt
 
-model2tex:
+tech-docs:
   stage: docs
-  script:
-    - gams run_miso.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/miso --roundts=1
-    - model2tex.sh docs/scripts/miso -m miso
+  needs:
+    - model2tex
+  script: 
+  - python ./docs/scripts/parse_model_markdown.py
+  variables:
+    PAGES_BRANCH: $PAGES_BRANCH
   artifacts:
     paths:
-    - docs/scripts/miso.tex
+    - docs/tech/*.md
   rules:
     - if: $RUN_PAGES == "0"
       when: never
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
+        - docs/**/*
         - model/**/*
 
+model2tex:
+  stage: docs
+  script:
+    - gams run_miso.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/miso --roundts=1
+    - model2tex.sh docs/scripts/miso -m miso
+  variables:
+    PAGES_BRANCH: $PAGES_BRANCH
+  rules:
+    - if: $RUN_PAGES == "0"
+      when: never
+    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
+      changes:
+        - docs/**/*
+        - model/**/*
+  artifacts:
+    paths:
+    - docs/scripts/miso.tex
+    
 pages:
   stage: docs
+  needs:
+    - tech-docs
   script:
   - yarn install
   - yarn run build
@@ -72,6 +96,7 @@ pages:
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
         - docs/**/*
+        - model/**/*
   artifacts:
     paths:
     - public
@@ -81,6 +106,7 @@ trigger-docs:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "main"
       changes:
         - docs/**/*
+        - model/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: 
@@ -92,6 +118,7 @@ trigger-docs-test:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "docs-test"
       changes:
         - docs/**/*
+        - model/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: 
