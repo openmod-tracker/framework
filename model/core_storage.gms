@@ -1,46 +1,6 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
-* ==== declaration storage unit degradation states ====
-Set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
-$onmulti
-$onempty
-Set degradation_states "user definded unit states" / 
-$ondelim
-$if exist %gams.scrDir%/set_degradation_states.csv $include %gams.scrDir%/set_degradation_states.csv
-$offdelim
-$if not exist %gams.scrDir%/set_degradation_states.csv $log "No set elements for storage degradation states included."
-/;
-$offempty
-$offmulti
-
-* === declaration of storage unit state of charge
-Alias(soc_statesIn, *);
-set pc_storage_SoCParam 
-    / 
-    SoC             "Nominal SoC of this state."
-    cRate           "Maximum charge rate at current SoC."
-    eRate           "Maximum discharge rate at current SoC."
-    selfdischarge   "selfdischarge rate at current SoC."
-    /;
-$onempty
-table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
-$ondelim
-$if exist %gams.scrDir%/storage_socparam.csv $include %gams.scrDir%/storage_socparam.csv
-$offdelim
-$if not exist %gams.scrDir%/storage_socparam.csv $log "No reservoir state of charge dependent information included"
-;
-
-set soc_states(soc_statesIn);
-soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"cRate")) > 0
-                          or smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"eRate")) > 0) = yes;
-$offempty
-
-set ordered_socs / soc1*soc20 /;
-
-display storage_SoCParam;
-display soc_states;
-display ordered_socs;
 
 * ==== declaration of variables ====
 
@@ -82,7 +42,49 @@ SOS1 variables
     ) "Allow only one range of degradation states per age group and year to enforce sequential degradation state usage."
 ;
 
+
 * ==== collect input data from future interface modules ====
+Set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
+$onmulti
+$onempty
+Set degradation_states "user definded unit states" / 
+$ondelim
+$if exist %gams.scrDir%/set_degradation_states.csv $include %gams.scrDir%/set_degradation_states.csv
+$offdelim
+$if not exist %gams.scrDir%/set_degradation_states.csv $log "No set elements for storage degradation states included."
+/;
+$offempty
+$offmulti
+
+* === declaration of storage unit state of charge
+Alias(soc_statesIn, *);
+set pc_storage_SoCParam 
+    / 
+    SoC             "Nominal SoC of this state."
+    cRate           "Maximum charge rate at current SoC."
+    eRate           "Maximum discharge rate at current SoC."
+    selfdischarge   "selfdischarge rate at current SoC."
+    /;
+$onempty
+table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
+$ondelim
+$if exist %gams.scrDir%/storage_socparam.csv $include %gams.scrDir%/storage_socparam.csv
+$offdelim
+$if not exist %gams.scrDir%/storage_socparam.csv $log "No reservoir state of charge dependent information included"
+;
+
+set soc_states(soc_statesIn);
+soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"cRate")) > 0
+                          or smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"eRate")) > 0) = yes;
+$offempty
+
+set ordered_socs / soc1*soc20 /;
+
+display storage_SoCParam;
+display soc_states;
+display ordered_socs;
+
+
 $onEmpty
 $offListing
 set pc_storage_reservoirParam 
@@ -157,8 +159,23 @@ storage_degradationParam(storage_techs,vintage,"new","maxFullCycles")
     $(smax(degradation_states, storage_degradationParam(storage_techs,vintage,degradation_states,"maxFullCycles")) = 0)
     = inf;
 
+set pc_storage_levelProfile
+    /
+    lower               "Lower profile for storage level"
+    upper               "Upper profile for storage level"
+    fixed               "Fixed profile for storage level"
+    /;
+table storage_levelProfileLoad(nodesData,storage_techs,vintage,pc_storage_levelProfile,timeModel)
+$onDelim
+$if exist %gams.scrDir%/storage_levelprofile.csv $include %gams.scrDir%/storage_levelprofile.csv
+$offDelim
+$if not exist %gams.scrDir%/storage_levelprofile.csv $log "No time series for storage level limits included."
+;
+parameter storage_levelProfileIn(timeModel,nodesData,storage_techs,vintage,pc_storage_levelProfile);
+option storage_levelProfileIn < storage_levelProfileLoad;
 
-* SoC mappings
+
+* === SoC mappings ===
 set storage_usedTechSoCState(storage_techs,vintage,soc_statesIn);
 storage_usedTechSoCState(storage_techs,vintage,soc_states(soc_statesIn))
     $(storage_SoCParam(storage_techs,vintage,soc_states,"eRate") > 0
@@ -200,21 +217,6 @@ storage_bigM(storage_techs,vintage)$(storage_bigM(storage_techs,vintage) = 0) = 
 
 display storage_bigM;
 
-set pc_storage_levelProfile
-    /
-    lower               "Lower profile for storage level"
-    upper               "Upper profile for storage level"
-    fixed               "Fixed profile for storage level"
-    /;
-table storage_levelProfileLoad(nodesData,storage_techs,vintage,pc_storage_levelProfile,timeModel)
-$onDelim
-$if exist %gams.scrDir%/storage_levelprofile.csv $include %gams.scrDir%/storage_levelprofile.csv
-$offDelim
-$if not exist %gams.scrDir%/storage_levelprofile.csv $log "No time series for storage level limits included."
-;
-parameter storage_levelProfileIn(timeModel,nodesData,storage_techs,vintage,pc_storage_levelProfile);
-option storage_levelProfileIn < storage_levelProfileLoad;
-
 
 * === calculate the number of years represented by single year to calc ===
 $onListing
@@ -225,15 +227,6 @@ representedYears(years) = 0.5 *(smin(yearsToCalc$(yearsToCalc.val > years.val or
 display yearsToCalc;
 display representedYears;
 
-* ==== aggregation of time series ====
-* derive upper and lower profiles then aggregate
-set storage_level_hasProfileIn(nodesData,storage_techs,vintage,pc_storage_levelProfile);
-option storage_level_hasProfileIn < storage_levelProfileIn;
-
-set storage_level_hasProfile(nodesModel,storage_techs,vintage,pc_storage_levelProfile);
-storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
-    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            storage_level_hasProfileIn(nodesData,storage_techs,vintage,pc_storage_levelProfile));
 
 * ==== calculation of mappings ====
 
@@ -261,6 +254,30 @@ storage_usedTech(nodesModel,years,storage_techs,vintage)
         and years.val < smax(years_a$storage_availTech(nodesModel,years_a,storage_techs,vintage), 
                                             years_a.val + storage_techParam(storage_techs,vintage,"lifeTime"))
         ) = yes;
+
+* Mapping for used commodities
+set storage_usedCom(storage_techs,vintage,commodity);
+option storage_usedCom < storage_sizeParam;
+
+set storage_usedDegradation(storage_techs,vintage,degradation_states);
+option storage_usedDegradation < storage_degradationParam;
+
+set storage_usedTechCom(nodesModel,years,storage_techs,vintage,commodity);
+storage_usedTechCom(nodesModel,years,storage_techs,vintage,commodity)
+    $(storage_usedTech(nodesModel,years,storage_techs,vintage)
+        and storage_usedCom(storage_techs,vintage,commodity)) 
+    = yes;
+
+
+* ==== aggregation of time series ====
+* derive upper and lower profiles then aggregate
+set storage_level_hasProfileIn(nodesData,storage_techs,vintage,pc_storage_levelProfile);
+option storage_level_hasProfileIn < storage_levelProfileIn;
+
+set storage_level_hasProfile(nodesModel,storage_techs,vintage,pc_storage_levelProfile);
+storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            storage_level_hasProfileIn(nodesData,storage_techs,vintage,pc_storage_levelProfile));
 
 * weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
 parameter storage_levelProfile(timeModel,nodesModel,years,storage_techs,vintage,pc_storage_levelProfile);
@@ -307,19 +324,6 @@ storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,
     = storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"fixed");
 
 
-* Mapping for used commodities
-set storage_usedCom(storage_techs,vintage,commodity);
-option storage_usedCom < storage_sizeParam;
-
-set storage_usedDegradation(storage_techs,vintage,degradation_states);
-option storage_usedDegradation < storage_degradationParam;
-
-set storage_usedTechCom(nodesModel,years,storage_techs,vintage,commodity);
-storage_usedTechCom(nodesModel,years,storage_techs,vintage,commodity)
-    $(storage_usedTech(nodesModel,years,storage_techs,vintage)
-        and storage_usedCom(storage_techs,vintage,commodity)) 
-    = yes;
-
 * ==== parameter modifications ====
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
         $sum(vintage, storage_techParam(storage_techs,vintage,"mipUnits"))
@@ -327,6 +331,7 @@ storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
         $sum(vintage, storage_techParam(storage_techs,vintage,"mipUnits"))
     = ceil(storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit"));
+
 
 * ==== definition of variables ====
 
