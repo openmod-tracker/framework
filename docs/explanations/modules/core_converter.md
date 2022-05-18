@@ -23,7 +23,7 @@ In the following table you can see which modifications you have to make to your 
 | Partial load | The converter_tech_Parameter "mipDispatch" has to be set to 1 in converter_techParam.dat for the technologies and years where you want to make use of the partial load feature. You also have to set a value to the converter_coefficient_parameters "minLoad" and/or "maxLoad" for the according technologies, vintages, activities and commodities. You can then for example set different "coefficient" values for each activity in converter_coefficient.dat. |
 | Outages | You have to include the converter_outageProfile.dat-file and while executing the model you have to set --method=resilience. |
 
-## Config files
+## Parameters
 
 ### set_converter_techs.dat
 In this file all converter technologies are listed that can be used within your model.

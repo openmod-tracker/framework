@@ -9,7 +9,7 @@ sidebarDepth: 2
 On this page and its subpages, all methods that are implemented in REMix are described in detail. They comprise basic methods and advanced methods.
 
 
-### Table of contents
+## Table of contents
 
 [Mixed-Integer Programming (MIP)](./methods/advanced_method_MIP.md)
 
