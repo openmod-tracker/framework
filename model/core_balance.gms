@@ -1,12 +1,25 @@
+* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-License-Identifier: BSD-3-Clause
+
 
 * ==== declaration of equations ====
 
 Equations
-  Eq_balance_commodites(timeModel,nodesModel,years,commodity
+  Eq_balance_commodities(timeModel,nodesModel,years,commodity
     ) "Balance for each commodity used in each time step, region, and year";
 
 
 * ==== calculation of mappings ====
+
+set balance_techComm(techs,commodity);
+balance_techComm(converter_techs(techs),commodity)
+    $sum((vintage,activity)$converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient"), 1) = yes;
+balance_techComm(storage_techs(techs),commodity)
+    $sum((vintage)$storage_sizeParam(storage_techs,vintage,commodity,"size"), 1) = yes;
+balance_techComm(transport_techs(techs),commodity)
+    $sum((vintage)$transport_coefficient(transport_techs,vintage,commodity,"coefficient"), 1) = yes;
+balance_techComm(sourcesink_techs(techs),commodity)
+    $sum((nodesModelToCalc,yearsToCalc)$sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 1) = yes;
 
 set balance_usedConverter(nodesModel,years,commodity);
 set balance_usedStorage(nodesModel,years,commodity);
@@ -41,7 +54,7 @@ balance_usedBalance(nodesModel,years,commodity)
 
 * ==== definition of equations ====
 
-Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commodity)
+Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commodity)
     $balance_usedBalance(nodesModelSel,yearsSel,commodity)
     ..
 *converter
@@ -106,5 +119,5 @@ Eq_balance_commodites(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commo
 
 Model M_core_balance
 /
-  Eq_balance_commodites
+  Eq_balance_commodities
 /;

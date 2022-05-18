@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+# SPDX-License-Identifier: BSD-3-Clause
+
 import os
 import yaml
 import pytest
@@ -31,7 +34,13 @@ class ModelRun:
     def __init__(self, data_path: str, mode: str):
         self.data_path = data_path
         self.mode = mode
-        self.miso_parameters = {"scendir" : data_path + '/data/', "resultdir": data_path, "resultfile": "check"}
+        self.miso_parameters = {"datadir" : data_path, \
+                                "scendir" : "data/", \
+                                "resultdir": data_path, \
+                                "logfile": data_path + "/run_miso.log", \
+                                "output": data_path + "/run_miso.lst", \
+                                "optdir": data_path, \
+                                "resultfile": "check"}
         self.gdxdiff_parameters = {}
         self.check_symbols = []
         self.config_file = None
@@ -40,6 +49,7 @@ class ModelRun:
         self.symbol_error = ''
         self.data_error = ''
         self.metrics = {}
+
     def exec(self):
         self.check_files()
         self.read_cfg()
@@ -47,49 +57,51 @@ class ModelRun:
             self.run_model()
             self.compare_results()
         if self.mode == 'metrics':
-            file = open('./metrics.txt', 'r')
-            all_metrics = file.readlines()
-            file.close()
-            assert len(all_metrics) > 0
-            for metric, metric_requirement in self.metrics.items():
-                metric_found = False
-                for cur_metric in all_metrics:
-                    if cur_metric.find(metric) == 0 and cur_metric.find('{{tc="{}"}}'.format(self.data_path)) == len(metric):
-                        metric_found = True
-                        space_pos = cur_metric.find(' ')
-                        recorded_metric_val = cur_metric[space_pos+1:-1]
-                        comp_op = 'eq'
+            self.compare_metrics()
 
+    def compare_metrics(self):
+        file = open('./metrics.txt', 'r')
+        all_metrics = file.readlines()
+        file.close()
+        assert len(all_metrics) > 0
+        for metric, metric_requirement in self.metrics.items():
+            metric_found = False
+            for cur_metric in all_metrics:
+                if cur_metric.find(metric) == 0 and cur_metric.find('{{tc="{}"}}'.format(self.data_path)) == len(metric):
+                    metric_found = True
+                    space_pos = cur_metric.find(' ')
+                    recorded_metric_val = cur_metric[space_pos+1:-1]
+                    comp_op = 'eq'
+                    try:
+                        recorded_metric_val = float(recorded_metric_val)
+                    except:
+                        raise Exception("Metric value {} in metrics.txt cannot be converted to float.".format(recorded_metric_val))
+                    try:
+                        metric_requirement = float(metric_requirement)
+                    except:
                         try:
-                            recorded_metric_val = float(recorded_metric_val)
-                        except:
-                            raise Exception("Metric value {} in metrics.txt cannot be converted to float.".format(recorded_metric_val))
-
-                        try:
-                            metric_requirement = float(metric_requirement)
+                            comp_op = metric_requirement[:1]
+                            metric_requirement = float(metric_requirement[1:])
                         except:
                             try:
-                                comp_op = metric_requirement[:1]
-                                metric_requirement = float(metric_requirement[1:])
+                                comp_op = metric_requirement[:2]
+                                metric_requirement = float(metric_requirement[2:])
                             except:
-                                try:
-                                    comp_op = metric_requirement[:2]
-                                    metric_requirement = float(metric_requirement[2:])
-                                except:
-                                    raise Exception("Could not translate {} into valid metric criterion".format(metric_requirement))
+                                raise Exception("Could not translate {} into valid metric criterion".format(metric_requirement))
 
-                        if comp_op in ['eq', '=', '==']:
-                            assert recorded_metric_val == metric_requirement
-                        if comp_op in ['<=', 'le']:
-                            assert recorded_metric_val <= metric_requirement
-                        if comp_op in ['<', 'lt', 'l']:
-                            assert recorded_metric_val < metric_requirement
-                        if comp_op in ['>=', 'ge']:
-                            assert recorded_metric_val >= metric_requirement
-                        if comp_op in ['>', 'gt', 'g']:
-                            assert recorded_metric_val > metric_requirement
-                if not metric_found:
-                    raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.data_path))
+                    if comp_op in ['eq', '=', '==']:
+                        assert recorded_metric_val == metric_requirement
+                    if comp_op in ['<=', 'le']:
+                        assert recorded_metric_val <= metric_requirement
+                    if comp_op in ['<', 'lt', 'l']:
+                        assert recorded_metric_val < metric_requirement
+                    if comp_op in ['>=', 'ge']:
+                        assert recorded_metric_val >= metric_requirement
+                    if comp_op in ['>', 'gt', 'g']:
+                        assert recorded_metric_val > metric_requirement
+            if not metric_found:
+                raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.data_path))
+
     def check_files(self):
         dat_ctr = 0
         for file in os.listdir(self.data_path):
@@ -102,6 +114,7 @@ class ModelRun:
                 dat_ctr += 1
         if dat_ctr < 5:
             raise RuntimeError("Suspiciously few .dat files!")
+            
     def read_cfg(self):
         cfg_files = ['./testing/testing_global.yaml']
         if self.config_file is not None:
@@ -137,10 +150,14 @@ class ModelRun:
                     if config['metrics'] is not None:
                         for key, val in config['metrics'].items():
                             self.metrics[key] = val
+
     def run_model(self):
         miso_call = ['gams', 'run_miso.gms', 'lo=4']
         for key, val in self.miso_parameters.items():
-            miso_call.append('--{}={}'.format(key, val))
+            if key in ["optdir", "logfile", "output"]:
+                miso_call.append('{}={}'.format(key, val))
+            else:
+                miso_call.append('--{}={}'.format(key, val))
         start_time = time.time()
         run_gams = run(miso_call)
         run_time = time.time() - start_time
@@ -148,13 +165,7 @@ class ModelRun:
         f.write('runtime{{tc="{}"}} {:1.3f}\n'.format(self.data_path, run_time))
         f.close()
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
-        for file in ['run_miso.lst', 'run_miso.log']:
-            origin = open('./' + file,"r")
-            copy = open('./' + self.miso_parameters['resultdir'] + '/' + file,"wt")
-            line = origin.read()
-            copy.write(str(line))
-            origin.close()
-            copy.close()
+            
     def compare_results(self):
         if self.trusted_result_file is not None:
             gdxdiff_call = ['gdxdiff', 'valid.gdx', 'check.gdx']

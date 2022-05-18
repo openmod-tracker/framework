@@ -1,7 +1,9 @@
 # Ignore GAMS files
 225*/
+node_modules
 *.gdx
 *.opt
+*.o99
 *.lst
 *.log
 *.~gm
@@ -16,3 +18,5 @@ __pycache__
 !/model
 !/testing
 !/cla
+!/docs
+!/misc
