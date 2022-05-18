@@ -48,18 +48,23 @@ pd.DataFrame.to_dat = to_dat
 
 
 def run_remix_model(
-    model_dir: str, data_dir: str, scen_dir: str, result_dir: str, result_file="remix", *clargs: str
+    model_dir: str,
+    data_dir: str,
+    scen_dir: str,
+    result_dir: str,
+    result_file="remix",
+    **clargs: str
 ):
     """Function to run REMix model
 
     Args:
         model_dir (str): relative or absolute path to REMix model directory
-        data_path (str): path to data directory relative to model_dir
-        result_path (str): path to results directory relative to model_dir
-        result_file (str): _description_
+        data_dir (str): path to data directory relative to model_dir
+        result_dir (str): path to results directory relative to model_dir
+        result_file (str): name of results file
 
         example usage:
-            run_remix_model(model_dir, data_path, )
+            run_remix_model(model_dir, data_dir)
     """
     remix_parameters = {
         "datadir": os.path.abspath(data_dir),
@@ -106,19 +111,11 @@ def read_remix_gdx_all(gdx_path):
     """
     gt_container = gt.Container(gdx_path)
     results = {}
-    for symbol in gt_container.data.keys():
-        if gt_container.data[symbol].records is not None:
-            df = gt_container.data[symbol].records
-            df = df.rename(
-                columns={
-                    col: "_".join(col.split("_")[:-1])
-                    for col in df.columns
-                    if "_" in col
-                }
-            )
-            df = df.set_index(df.columns.to_list()[:-1])
+    for gdx_symbol in gt_container.data.keys():
+        if gt_container.data[gdx_symbol].records is not None:
+            df = read_remix_gdx_symbol(gt_container, gdx_symbol)
 
-            results[symbol] = df
+            results[gdx_symbol] = df
 
     return results
 
