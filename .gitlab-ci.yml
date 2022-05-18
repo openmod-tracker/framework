@@ -124,7 +124,7 @@ trigger-docs:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: 
     project: miso/docs
-    branch: docs-test
+    branch: dev
 
 trigger-docs-test:
   rules:
