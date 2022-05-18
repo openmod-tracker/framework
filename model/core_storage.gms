@@ -22,8 +22,12 @@ positive variables
 
 
 * ==== collect input data from future interface modules ====
+* // ## Input Files
 $onEmpty
 $offListing
+* // ### storage_reservoirParam
+* // Storage reservoir parameters describe the expansion boundary conditions for storage.
+* // {table_storage_reservoirParam} 
 set pc_storage_reservoirParam 
     /
     unitsBuild          "Exogenously given units to be built in a given year", 
@@ -43,7 +47,9 @@ parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reser
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam) storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam) sum
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")            smin
 
-
+* // ### storage_techParam
+* // Storage technology parameters describe the operational properties of the storage.
+* // {table_storage_techParam} 
 set pc_storage_techParam
     /
     lifeTime            "Technical life time of the unit for calculating decommissioning.",
@@ -59,6 +65,9 @@ $offDelim
 $if not exist %gams.scrDir%/storage_techparam.csv $log "No technology parameters for storage units included"
 ;
 
+* // ### storage_sizeParam
+* // Storage size parameters set the size and self discharge rate of storage per unit and time step.
+* // {table_storage_levelProfile} 
 set pc_storage_sizeParam 
     / 
     size                "Coefficient for reservoir size per unit."
@@ -71,6 +80,9 @@ $offDelim
 $if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities and losses for storage units included"
 ;
 
+* // ### storage_levelProfile
+* // Storage level profiles set the limits of storage activities at an hourly level.
+* // {table_storage_levelProfile} 
 set pc_storage_levelProfile
     /
     lower               "Lower profile for storage level"
@@ -242,7 +254,10 @@ equations
 
 
 * ==== equation definition ====
-
+* // ## Equations
+* // ### Storage Units Balance
+* // Ensures that the total units are consistent with the built and decommissioned units.
+* // {Eq_storage_unitsBalance} 
 Eq_storage_unitsBalance(nodesModelSel,years,storage_techs,vintage)
     $(storage_usedTech(nodesModelSel,years,storage_techs,vintage)
         or storage_usedTech(nodesModelSel,years-1,storage_techs,vintage))
@@ -272,6 +287,9 @@ Eq_storage_unitsBalance(nodesModelSel,years,storage_techs,vintage)
 *         storage_unitsDecom(nodesModelSel,years,storage_techs,vintage)
 *             $storage_usedTech(nodesModelSel,years,storage_techs,vintage));
 
+* // ### Storage Units Fixed Decommission
+* // Restricts the fixed decommissioning of storage units over the planning period.
+* // {Eq_storage_unitsFixedDecom} 
 Eq_storage_unitsFixedDecom(nodesModelSel,yearsSel(years),storage_techs,vintage)
     $((storage_usedTech(nodesModelSel,years,storage_techs,vintage)
         or storage_usedTech(nodesModelSel,years-1,storage_techs,vintage))
@@ -286,6 +304,9 @@ Eq_storage_unitsFixedDecom(nodesModelSel,yearsSel(years),storage_techs,vintage)
             $(storage_usedTech(nodesModelSel,years_a,storage_techs,vintage)
                 or storage_usedTech(nodesModelSel,years_a-1,storage_techs,vintage)));
 
+* // ### Storage Units Free Decomission
+* // Restricts the free decommissioning of storage units over the planning period.
+* // {Eq_storage_unitsFreeDecom} 
 Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel(years),storage_techs,vintage)
     $((storage_usedTech(nodesModelSel,years,storage_techs,vintage)
         or storage_usedTech(nodesModelSel,years-1,storage_techs,vintage))
@@ -300,6 +321,9 @@ Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel(years),storage_techs,vintage)
             $(storage_usedTech(nodesModelSel,years_a,storage_techs,vintage)
                 or storage_usedTech(nodesModelSel,years_a-1,storage_techs,vintage)));
 
+* // ### Storage Units Lower Limit
+* // Lower bound for the total number of storage units.
+* // {Eq_storage_unitsLowerLimit} 
 Eq_storage_unitsLowerLimit(nodesModelSel,yearsSel,storage_techs)
     $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsLowerLimit') > 0 )
     ..
@@ -307,7 +331,10 @@ Eq_storage_unitsLowerLimit(nodesModelSel,yearsSel,storage_techs)
         storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
     =g= 
     storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"unitsLowerLimit");
-    
+
+* // ### Storage Units Upper Limit
+* // Upper bound for the total number of storage units.
+* // {Eq_storage_unitsUpperLimit}     
 Eq_storage_unitsUpperLimit(nodesModelSel,yearsSel,storage_techs)
     $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsUpperLimit') >= 0
         and storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,'unitsUpperLimit') < +inf )
@@ -317,6 +344,9 @@ Eq_storage_unitsUpperLimit(nodesModelSel,yearsSel,storage_techs)
     =l= 
     storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"unitsUpperLimit");
 
+* // ### Storage Units Total MIP
+* // Fixes the total number of storage units to the corresponding integer variable.
+* // {Eq_storage_unitsTotalMIP} 
 Eq_storage_unitsTotalMIP(nodesModelSel,yearsSel,storage_techs,vintage)
     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
         and storage_techParam(storage_techs,vintage,"mipUnits") = 1 )
@@ -325,7 +355,9 @@ Eq_storage_unitsTotalMIP(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
     storage_unitsTotal_MIP(nodesModelSel,yearsSel,storage_techs,vintage);
 
-
+* // ### Storage Level Lower Limit
+* // Lower limit on the storage level.
+* // {Eq_storage_levelLowerLimit} 
 Eq_storage_levelLowerLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
         and storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"lower") > 0)
@@ -336,6 +368,9 @@ Eq_storage_levelLowerLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
 
+* // ### Storage Level Upper Limit
+* // Upper limit on the storage level.
+* // {Eq_storage_levelUpperLimit} 
 Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
         and storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"upper") >= 0)
