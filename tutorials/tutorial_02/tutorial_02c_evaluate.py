@@ -26,9 +26,9 @@ results = read_remix_gdx_all(result_dir + "/tutorial_02.gdx")
 
 # %%
 # convert converter capacities to a Pandas DataFrame
-df_caps = results["converter_caps"]
+caps = results["converter_caps"]
 
-print(df_caps.loc[idx[:, :, :, "Elec", "total"], :])
+print(caps.loc[idx[:, :, :, "Elec", "total"], :])
 # %% [markdown]
 # ### Evaluating generation profiles with storage possibility
 #
@@ -38,100 +38,100 @@ print(df_caps.loc[idx[:, :, :, "Elec", "total"], :])
 
 # %%
 # convert commodity balances to a Pandas DataFrame
-df_commodities = results["commodity_balance"]
+commodities = results["commodity_balance"]
 
 # filter for all electricity balances
-df_elec = (
-    df_commodities.loc[idx[:, "DE_model", "2030", :, "Elec"], :]
+elec = (
+    commodities.loc[idx[:, "DE_model", "2030", :, "Elec"], :]
     .dropna()
     .groupby(["timeModel", "techs"])
     .sum()
     .unstack("techs")
     .fillna(0)
 )
-df_elec.columns = df_elec.columns.get_level_values(1)
-df_elec = df_elec.loc[:, (df_elec != 0).any()]  # drop columns with only zeros
+elec.columns = elec.columns.get_level_values(1)
+elec = elec.loc[:, (elec != 0).any()]  # drop columns with only zeros
 # %%
 # electricity demand
-df_demand = df_elec.copy().loc[idx[:], "Demand"]
+demand = elec.copy().loc[idx[:], "Demand"]
 
 # generating electricity
-df_positive = df_elec.copy().drop(columns=["Demand"])
-df_positive = df_positive[df_positive > 0].fillna(0)
+positive = elec.copy().drop(columns=["Demand"])
+positive = positive[positive > 0].fillna(0)
 
 # consuming electricity
-df_negative = df_elec.copy().drop(columns=["Demand"])
-df_negative = df_negative[df_negative < 0].fillna(0)
+negative = elec.copy().drop(columns=["Demand"])
+negative = negative[negative < 0].fillna(0)
 # %%
 # Finding out the week with the highest / lowest usage of lithium-ion batteries can be done by applying a rolling mean
 # with an interval of 168 hours (the result of the calculation outputs the last hour of the interval).
 print(
     "The week with the highest usage of lithium-ion batteries ends in hour {}.".format(
-        df_positive[["Battery"]].sum(axis=1).rolling(168).mean().argmax()
+        positive[["Battery"]].sum(axis=1).rolling(168).mean().argmax()
     )
 )
 print(
     "The lowest usage is in the week before hour {}.".format(
-        df_positive[["Battery"]].sum(axis=1).rolling(168).mean().argmin()
+        positive[["Battery"]].sum(axis=1).rolling(168).mean().argmin()
     )
 )
 # %%
 # reading in data for plotting storage levels
-df_storlvl = results["storage_level_out"]
-df_storlvl = df_storlvl.unstack(3).droplevel([1, 2, 3])
-df_storlvl.columns = df_storlvl.columns.get_level_values(1)
+storlvl = results["storage_level_out"]
+storlvl = storlvl.unstack(3).droplevel([1, 2, 3])
+storlvl.columns = storlvl.columns.get_level_values(1)
 # %%
 # week with the highest usage of batteries
 timeslice = range(8692 - 168, 8692)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 ax1.set_title("Week with the highest usage of batteries")
-df_positive.iloc[timeslice].plot.area(stacked=True, ax=ax1)
+positive.iloc[timeslice].plot.area(stacked=True, ax=ax1)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
 ax2 = ax1.twinx()
-df_demand.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
+demand.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
 plt.legend(loc=(0.8, 1.05))
 plt.ylabel("Demand in GWh_el")
 ax2.set_ylim(ax1.get_ylim())
 
-fig.subplots_adjust(bottom=0.1 * df_demand.index.nlevels)
+fig.subplots_adjust(bottom=0.1 * demand.index.nlevels)
 # %%
 # plotting the storage level during the week with the highest battery usage
 fig, ax1 = plt.subplots(figsize=(10, 6))
 ax1.set_title("Storage level during week with the highest usage of batteries")
-df_storlvl.iloc[timeslice].plot.line(stacked=True, ax=ax1)
+storlvl.iloc[timeslice].plot.line(stacked=True, ax=ax1)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Storage level in GWh_el")
 
-fig.subplots_adjust(bottom=0.1 * df_storlvl.index.nlevels)
+fig.subplots_adjust(bottom=0.1 * storlvl.index.nlevels)
 # %%
 # week with the lowest usage of batteries
 timeslice = range(714 - 168, 714)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 ax1.set_title("Week with the lowest usage of batteries")
-df_positive.iloc[timeslice].plot.area(stacked=True, ax=ax1)
+positive.iloc[timeslice].plot.area(stacked=True, ax=ax1)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
 ax2 = ax1.twinx()
-df_demand.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
+demand.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
 plt.legend(loc=(0.8, 1.05))
 plt.ylabel("Demand in GWh_el")
 ax2.set_ylim(ax1.get_ylim())
 
-fig.subplots_adjust(bottom=0.1 * df_demand.index.nlevels)
+fig.subplots_adjust(bottom=0.1 * demand.index.nlevels)
 # %%
 # plotting the storage level during the week with the lowest battery usage
 fig, ax1 = plt.subplots(figsize=(10, 6))
 ax1.set_title("Storage level during week with the lowest usage of batteries")
-df_storlvl.iloc[timeslice].plot.line(stacked=True, ax=ax1)
+storlvl.iloc[timeslice].plot.line(stacked=True, ax=ax1)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Storage level in GWh_el")
 
-fig.subplots_adjust(bottom=0.1 * df_storlvl.index.nlevels)
+fig.subplots_adjust(bottom=0.1 * storlvl.index.nlevels)
 plt.show()
 # %% [markdown]
 # This concludes tutorial_02. To get some more insights into REMix, you might want to have a look at the bonus tasks.
