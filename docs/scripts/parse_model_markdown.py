@@ -49,6 +49,7 @@ def main():
         # Write the output file
         status = write_out(out_md,out_path)
         if status == 0:
+            print("Parsed: {}".format(gams_file))
             readme_list.append(gams_file)
     write_readme(readme_list)
 
