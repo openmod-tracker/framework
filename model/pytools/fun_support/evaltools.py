@@ -2,6 +2,30 @@
 import gamstransfer as gt
 
 
+def run_remix_model(model_dir: str, data_path: str, result_path: str, result_file: str, *clargs: str):
+    remix_parameters = {"scendir" : data_path, "resultdir": result_path, "resultfile": result_file}
+    remix_call = ['gams', 'run_miso.gms']
+    for key, val in remix_parameters.items():
+        remix_call.append('--{}={}'.format(key, val))
+    if clargs:
+        for arg in clargs:
+            remix_call.append(arg)
+    cwd = os.getcwd()
+    os.chdir(model_dir)
+    try: 
+        process = Popen(remix_call, stdout=PIPE)
+    except process.returncode == 0:
+        os.chdir(cwd)
+    os.chdir(cwd)
+    # Poll process.stdout to show stdout live
+    while True:
+        output = process.stdout.readline()
+        if process.poll() is not None:
+            break
+        if output:
+            print(output.strip().decode('ascii'))
+
+
 def read_remix_gdx_all(gdx_path):
     """Function to read in *.gdx file into dictionary of Pandas DataFrames with GAMS Transfer
 
@@ -51,3 +75,5 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
     df = df.set_index(df.columns.to_list()[:-1])
 
     return df
+
+
