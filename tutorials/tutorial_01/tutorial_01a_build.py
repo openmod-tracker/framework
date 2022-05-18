@@ -42,10 +42,10 @@ idx = pd.IndexSlice
 # pd.MultiIndex.from_product method to generate a multi-index (e.g. here 3 index layers with the first describing the
 # indicator, the second describing the indicator used to derive the first indicator and third the years).
 #
-# In the following section, the lists to collect the Pandas DataFrames in are initialised in the REMixStructure object
-# "m" (as in "model"). This object is a container in which we will collect all necessary model data.
+# In the following section, the lists to collect the Pandas DataFrames in are initialized in the REMixStructure object
+# `m` (as in "model"). This object is a container in which we will collect all necessary model data.
 #
-# Not all of the lists initialised with the REMixStructure object "m" will be filled in this first tutorial. This is
+# Not all of the lists initialised with the REMixStructure object `m` will be filled in this first tutorial. This is
 # especially true for storage technologies and energy transportation. These two concepts (and more) will be introduced
 # in later tutorials.
 #
@@ -89,7 +89,7 @@ timeseries = pd.read_csv("../_input/timeseries.csv", index_col=0)
 # should be done in full resolution. However, they can also be aggregated regions such as BeNeLux for aggregating
 # Belgium, Netherlands and Luxembourg.
 # - `list_nodesAggr` : describes the aggregation mapping for data to model regions. This can be a 1:1 mapping (like
-# "CH_data" to "CH_model") or a n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to "DE_model") if multiple
+# `CH_data` to `CH_model`) or a n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to `DE_model`) if multiple
 # data regions should be summed up to a model region.
 #
 # ### Temporal scope
@@ -99,7 +99,7 @@ timeseries = pd.read_csv("../_input/timeseries.csv", index_col=0)
 # optimized.
 #
 # Our model will comprise four regions, also referred to as "nodes", whose names can be arbitrarily chosen. Here, they
-# are called "CH_model", "DE_model", "FR_model" and "IT_model". However, they have nothing to do with the actual energy
+# are called `CH_model`, `DE_model`, `FR_model` and `IT_model`. However, they have nothing to do with the actual energy
 # systems of the countries these abbreviations hint at.
 
 # %%
@@ -135,18 +135,18 @@ m.list_yearsToCalc = [2030]
 # Models in REMix are usually optimized based on a cost-minimization approach. The framework theoretically also allows
 # other approaches.
 #
-# We will use four different types of commodities - electricity, methane, carbon dioxide and system costs. We will use
-# the following units for those commodities:
+# We will use different types of commodities - electricity, methane, carbon dioxide - and system costs as indicator. We
+# will use the following units for these:
 #
 # - Elec : electricity in GWh_el
 # - CH4 : methane in GWh_ch
 # - CO2 : carbon dioxide emissions in tsd. t or kt
 # - Cost (Invest, OMVar, OMFix, CarbonCost, FuelCost) : cost values in million EUR or MEUR
 #
-# In the first DataFrame we define a value for the indicator "SystemCost" and column "obj" to -1 to communicate that we
+# In the first DataFrame we define a value for the indicator `SystemCost` and column `obj` to -1 to communicate that we
 # want to minimize this indicator. Similarly, a value of 1 would indicate a maximization. The first field is used for
-# the regional and year dimensions. The value "global" uses all the regions in the system (in this example CH_model,
-# DE_model, FR_model, IT_model), whereas the value "horizon" takes into account all years in the set "list_yearsToCalc"
+# the regional and year dimensions. The value `global` uses all the regions in the system (in this example CH_model,
+# DE_model, FR_model, IT_model), whereas the value `horizon` takes into account all years in the set `list_yearsToCalc`
 # (here only 2030).
 #
 # We set a social discount rate in the same DataFrame, which will be the default value throughout the model, but can be
@@ -164,16 +164,16 @@ accounting_indicatorBounds["discount"] = 0.07  # social discount rate for the in
 m.list_accounting_indicatorBounds.append(accounting_indicatorBounds)
 accounting_indicatorBounds
 # %% [markdown]
-# We are also setting up the indicators we want to account for as "SystemCost" in the model.
+# We are also setting up the indicators we want to account for as `SystemCost` in the model.
 #
 # Indicators are used for general accounting inside the energy system. For this purpose we introduce an indicator
-# "SystemCost" to reflect the overall costs of the system. This indicator is calculated by summing up the following
+# `SystemCost` to reflect the overall costs of the system. This indicator is calculated by summing up the following
 # individual cost indicators with an equal weighting of 1 in the `accounting_perIndicator` DataFrame.
 #
-# - "Invest" : investment cost for a technology unit (in MEUR/MW)
-# - "OMVar" : variable operation and maintenance cost  (in MEUR/MWh) (not set in this tutorial)
-# - "OMFix" . fix operation and maintenance costs (in MEUR/MW/year)
-# - "FuelCost" : costs for imports of methane into the model regions (in MEUR/MWh)
+# - `Invest` : investment cost for a technology unit (in MEUR/MW)
+# - `OMVar` : variable operation and maintenance cost  (in MEUR/MWh) (not set in this tutorial)
+# - `OMFix` : fix operation and maintenance costs (in MEUR/MW/year)
+# - `FuelCost` : costs for imports of methane into the model regions (in MEUR/MWh)
 
 # %%
 # "accounting_perIndicator.dat"
@@ -244,6 +244,7 @@ converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsUpperLimit"] = 40  # 
 converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsLowerLimit"] = 0  # GW_el
 converter_capacityParam.loc[idx["DE_data", :, "Wind_onshore"], "unitsUpperLimit"] = 60  # GW_el
 converter_capacityParam.loc[idx["DE_data", :, "Wind_onshore"], "unitsLowerLimit"] = 0  # GW_el
+converter_capacityParam.dropna(how="all", inplace=True)
 
 m.list_converter_capacityParam.append(converter_capacityParam)
 converter_capacityParam
@@ -254,7 +255,7 @@ converter_capacityParam
 # For the CCGT technology this means burning methane in order to get electricity and carbon dioxide as a by-product of
 # the combustion process.
 #
-# For the renewable energy sources wind and PV we model the activity "Powergen" as generating electricity with an
+# For the renewable energy sources wind and PV we model the activity `Powergen` as generating electricity with an
 # efficiency of 1, because sun and wind are theoretically infinitely available, so no "fuel" is actually lost in the
 # conversion process. The actual potential for wind and solar energy is also modeled, but later on (as "activities",
 # see below).
@@ -278,15 +279,15 @@ converter_coefficient.loc[idx["CCGT", :, :, "CO2"], "coefficient"] = 0.320  # kt
 converter_coefficient.loc[idx["PV", :, :, "Elec"], "coefficient"] = 1  # GWh_el
 
 converter_coefficient.loc[idx["Wind_onshore", :, :, "Elec"], "coefficient"] = 1  # GWh_el
-
 converter_coefficient.dropna(how="all", inplace=True)
+
 m.list_converter_coefficient.append(converter_coefficient)
 converter_coefficient
 # %% [markdown]
 # Since we now introduced a conversion unit that runs on variable renewable energy, we need to limit the profile for
 # the activity on the potential feed-in. We can do this in a similar way to adding the electrical demand profile.
 #
-# The values in the timeseries.csv are given in mega watt (MW) of electrical feed-in. We need to normalize them to
+# The values in the `timeseries.csv` are given in mega watt (MW) of electrical feed-in. We need to normalize them to
 # values between 0 and 1. This normalized profile describes the maximum activity per unit of power plant.
 #
 # Example: 10 PV units with 1 GW rated capacity each (as specified by the activity parameter) with an activity profile
@@ -333,7 +334,7 @@ accounting_converterUnits.loc[
 accounting_converterUnits.loc[idx["Invest", "global", "CCGT", 2030], "amorTime"] = 30  # years
 accounting_converterUnits.loc[
     idx["Invest", "global", "CCGT", 2030], "interest"
-] = 0.06  # percent
+] = 0.06  # percent/100
 accounting_converterUnits.loc[
     idx["OMFix", "global", "CCGT", 2030], "perUnitTotal"
 ] = 28.0  # Mio EUR per unit
@@ -364,9 +365,9 @@ accounting_converterUnits
 #
 # ### Adding a demand time series as sink
 #
-# In this part, we set a demand for the data node "DE_data" (which is aggregated to the model node "DE_model") only.
+# In this part, we set a demand for the data node `DE_data` (which is aggregated to the model node `DE_model`) only.
 # The region name and year have to be included in the `list_nodesAggr` and `list_years` defined in the beginning. The
-# name for the source-sink technology (here: "Demand") can be freely chosen.
+# name for the source-sink technology (here: `Demand`) can be freely chosen.
 #
 # We need to specify that the demand is applied to the electrical commodity and that this timeseries needs to be
 # matched exactly on an hour-by-hour level.
@@ -383,18 +384,18 @@ sourcesink_timeSeries = sourcesink_timeSeries.div(1e3).mul(-1)
 sourcesink_timeSeries = sourcesink_timeSeries.T
 
 # add columns and set them as index
-sourcesink_timeSeries["region"] = "DE_data"
+sourcesink_timeSeries["nodesData"] = "DE_data"
 sourcesink_timeSeries["years"] = 2030
 sourcesink_timeSeries["techs"] = "Demand"
 sourcesink_timeSeries["commodity"] = "Elec"
 sourcesink_timeSeries["type"] = "fixed"
-sourcesink_timeSeries = sourcesink_timeSeries.set_index(["region", "years", "techs", "commodity", "type"])
+sourcesink_timeSeries = sourcesink_timeSeries.set_index(["nodesData", "years", "techs", "commodity", "type"])
 
 m.list_sourcesink_timeSeries.append(sourcesink_timeSeries)
 sourcesink_timeSeries
 # %% [markdown]
 # Now that we have created the time series, we need to create a config with the information that the created timeseries
-# should go into the model as fixed profiles.
+# is going to be integrated into the model as fixed profile.
 
 # %%
 # "sourcesink_config.dat" (demand configuration)
@@ -409,9 +410,9 @@ sourcesink_config
 # %% [markdown]
 # ### Add sources for fuels and sinks for carbon emissions
 #
-# Since CCGT uses CH4 as a fuel, we need to allow import of CH4 for the model region DE_model (since the technology is
+# Since CCGT uses CH4 as a fuel, we need to allow import of CH4 for the model region `DE_model` (since the technology is
 # only installed there). This is very similar to the source-sink technology we used for the electrical demand. However,
-# in this case we want to be able to import an unlimited amount of fuel at a fixed price of 0.0306 million EU/ GWh_ch.
+# in this case we want to be able to import an unlimited amount of fuel at a fixed price of 0.0306 million EUR/GWh_ch.
 # By adding a lower profile of 0, we ensure the model cannot export fuel to make money.
 
 # %%

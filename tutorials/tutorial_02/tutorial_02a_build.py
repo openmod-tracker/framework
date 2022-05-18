@@ -6,7 +6,7 @@
 # energies was mainly limited by the feed-in time series. As a next step, in this tutorial we include technologies to
 # store the electrical energy from the volatile renewable sources and thus add a flexibility.
 #
-# As mentioned during tutorial_01, we will use it as a base model here by simply importing the REMixStructure object "m"
+# As mentioned during tutorial_01, we will use it as a base model here by simply importing the REMixStructure object `m`
 # filled from that tutorial and adding a storage technology to it.
 
 # %%
@@ -15,7 +15,7 @@ import sys
 import pathlib
 import pandas as pd
 
-# load REMixStructure object "m" for the base model from tutorial_01a_build.py
+# load REMixStructure object `m` for the base model from `tutorial_01a_build.py`
 p1 = pathlib.Path("../tutorial_01/").absolute()
 sys.path.append(p1.as_posix())
 from tutorial_01a_build import m
@@ -30,7 +30,7 @@ idx = pd.IndexSlice
 # %% [markdown]
 # ## Adding a storage technology
 #
-# After loading the model and dependencies from our base model (i.e. tutorial_01.py), we can now simply add the
+# After loading the model and dependencies from our base model (i.e. `tutorial_01.py`), we can now simply add the
 # components of the storage.
 #
 # Storage technologies are typically comprised of two parts:
@@ -77,7 +77,7 @@ converter_capacityParam
 # %% [markdown]
 # In contrast to the previous modeling of converter units for conventional power plants, we now need to define a
 # reversible activity. In this example, we can both charge and discharge our lithium-ion battery with the same power
-# unit. Therefore, we add both activities---"Charge" and "Discharge"---and use the coefficients to model the
+# unit. Therefore, we add both activities---`Charge` and `Discharge`---and use the coefficients to model the
 # corresponding losses.
 #
 # We can also use two different converters for charging and discharging. This is necessary when wanting to better
@@ -130,7 +130,7 @@ accounting_converterUnits.loc[
 ] = 25  # years
 accounting_converterUnits.loc[
     idx["Invest", "global", "Battery", 2030], "interest"
-] = 0.06  # percent
+] = 0.06  # percent/100
 accounting_converterUnits.loc[
     idx["OMFix", "global", "Battery", 2030], "perUnitTotal"
 ] = 0.75  # Mio. EUR per unit and year

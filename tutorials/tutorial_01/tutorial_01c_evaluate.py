@@ -10,14 +10,14 @@
 # Alternatively, you can use the code in the following sections for accessing the output files. Apart from examples on
 # how to visualize chosen results with Python, some ideas on how to interpret them are given.
 #
-# First, we need to read in the results from the *.gdx file (after importing all necessary dependencies).
+# First, we need to read in the results from the `*.gdx file` (after importing all necessary dependencies).
 
 # %%
 # importing dependencies
 import pandas as pd
 import matplotlib.pyplot as plt
 from misotools.remixgdx import oREMixGDX
-# loading model built in tutorial_01a_model.py
+# loading model built in `tutorial_01a_model.py`
 from tutorial_01a_build import m
 
 result_dir = m.config["system"]["resultDirectory"]
@@ -25,7 +25,7 @@ result_dir = m.config["system"]["resultDirectory"]
 # define often-used shortcut
 idx = pd.IndexSlice
 # %%
-# read in the output *.gdx file from the optimization in GAMS
+# read in the output `*.gdx` file from the optimization in GAMS
 dfs_results = oREMixGDX(filePath=result_dir + "/tutorial_01.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
