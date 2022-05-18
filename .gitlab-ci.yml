@@ -3,6 +3,7 @@ stages:
   - docs
   - trigger-docs
   - trigger-docs-test
+  - no-changes
 
 test-miso:
   stage: test
@@ -136,3 +137,20 @@ trigger-docs-test:
   trigger: 
     project: miso/docs-test
     branch: docs-test
+
+no-changes:
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - testing/**/*
+        - model/**/*
+        - docs/**/*
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - testing/**/*
+        - model/**/*
+        - docs/**/*
+      when: never
+  script:
+    - date
