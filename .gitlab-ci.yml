@@ -140,6 +140,8 @@ trigger-docs-test:
 
 no-changes:
   rules:
+    - if: $RUN_TESTS == "0"
+      when: never
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       when: on_success
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
