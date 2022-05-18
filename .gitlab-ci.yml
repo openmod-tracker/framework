@@ -33,9 +33,20 @@ test-miso:
 check-metrics:
   stage: test
   needs:
-    - test-miso
+    - job: test-miso
   script:
     - pytest testing/test_*.py --junitxml=report.xml --mode=metrics
+  rules:
+    - if: $RUN_TESTS == "0"
+      when: never
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - testing/**/*
+        - model/**/*
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - testing/**/*
+        - model/**/*
   artifacts:
     when: always
     reports:
@@ -43,25 +54,6 @@ check-metrics:
       metrics: metrics.txt
     paths:
       - metrics.txt
-
-tech-docs:
-  stage: docs
-  needs:
-    - model2tex
-  script: 
-  - python ./docs/scripts/parse_model_markdown.py
-  variables:
-    PAGES_BRANCH: $PAGES_BRANCH
-  artifacts:
-    paths:
-    - docs/tech/*.md
-  rules:
-    - if: $RUN_PAGES == "0"
-      when: never
-    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
-      changes:
-        - docs/**/*
-        - model/**/*
 
 model2tex:
   stage: docs
@@ -80,11 +72,30 @@ model2tex:
   artifacts:
     paths:
     - docs/scripts/miso.tex
+
+tech-docs:
+  stage: docs
+  needs:
+    - job: model2tex
+  script: 
+  - python ./docs/scripts/parse_model_markdown.py
+  variables:
+    PAGES_BRANCH: $PAGES_BRANCH
+  artifacts:
+    paths:
+    - docs/tech/*.md
+  rules:
+    - if: $RUN_PAGES == "0"
+      when: never
+    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
+      changes:
+        - docs/**/*
+        - model/**/*
     
 pages:
   stage: docs
   needs:
-    - tech-docs
+    - job: tech-docs
   script:
   - yarn install
   - yarn run build
