@@ -7,7 +7,7 @@ lang: en-US
 
 For the installation of REMix the following software installations are required:
 - GAMS (version 36.1 or above)
-- Python 3.6 (or Anaconda/Miniconda to manage multiple Python environments)
+- Python 3.9 (or Anaconda/Miniconda to manage multiple Python environments)
 
 
 ## Activating the GAMS license
