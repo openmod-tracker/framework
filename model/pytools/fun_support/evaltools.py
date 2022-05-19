@@ -50,30 +50,49 @@ pd.DataFrame.to_dat = to_dat
 def run_remix_model(
     modeldir: str,
     datadir: str,
-    scendir: ".",
-    resultdir: "./results",
+    scendir=".",
+    resultdir="./results",
     resultfile="remix",
     lo=3,
-    roundts=1,
     names=0,
     postcalc=1,
+    roundts=1,
     **kwargs
 ):
     """Function to run REMix model
 
     Args:
-        modeldir (str): relative or absolute path to REMix model directory
-        datadir (str): path to data directory relative to model_dir
-        scendir (str): instruction to look for *.dat files in a specific directory
-        resultdir (str): path to results directory relative to model_dir
-        resultfile (str): name of results file
-        lo (int): "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write out a log file)
-        roundts (binary): instruction to automatically round after-comma digits in large time series files where necessary to successfully read them in
-        names (binary): instruction to give out actual variable names in case of error
-        postcalc (binary): instruction to do a post-calculation
+        modeldir (str):
+            relative or absolute path to REMix model directory
 
-        example usage:
-            run_remix_model(modeldir=modeldir, datadir=datadir)
+        datadir (str):
+            path to data directory relative to model_dir
+
+        scendir (str):
+            instruction to look for *.dat files in a specific directory
+
+        resultdir (str):
+            path to results directory relative to model_dir
+
+        resultfile (str):
+            name of results file
+
+        lo (int):
+            "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write
+            out a log file)
+
+        names (binary):
+            instruction to give out actual variable names in case of error
+
+        postcalc (binary):
+            instruction to do a post-calculation
+
+        roundts (binary):
+            instruction to automatically round after-comma digits in large time series files where necessary to
+            successfully read them in
+
+    example usage:
+        run_remix_model(modeldir="../..", datadir="./data", resultdir="./results", resultfile="results", names=1)
     """
     remix_parameters = {
         "datadir": os.path.abspath(datadir),
@@ -83,16 +102,16 @@ def run_remix_model(
         "lo": lo,
         "roundts": roundts,
         "names": names,
-        "postcalc": postcalc
+        "postcalc": postcalc,
     }
-    
+
     if kwargs:
-        for key,val in kwargs.items():
-            remix_parameters[key] = val 
+        for key, val in kwargs.items():
+            remix_parameters[key] = val
 
     remix_call = ["gams", "run_miso.gms"]
-    gams_options = ['lo', 'dumpopt', 'action']
-    
+    gams_options = ["lo", "dumpopt", "action"]
+
     for key, val in remix_parameters.items():
         if key in gams_options:
             remix_call.append("{}={}".format(key, val))
@@ -116,8 +135,6 @@ def run_remix_model(
             break
         if output:
             print(output.strip().decode("ascii"))
-
-
 
 
 def read_remix_gdx_all(gdx_path):
