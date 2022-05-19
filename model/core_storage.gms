@@ -1,9 +1,7 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
-
 * ==== declaration of variables ====
-
 integer variables
   storage_unitsTotal_MIP(nodesModel,years,storage_techs,vintage
     ) "Total integer number of active storage units in the system"
@@ -42,22 +40,7 @@ SOS1 variables
     ) "Allow only one range of degradation states per age group and year to enforce sequential degradation state usage."
 ;
 
-
-* ==== collect input data from future interface modules ====
-Set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
-$onmulti
-$onempty
-Set degradation_states "user definded unit states" / 
-$ondelim
-$if exist %gams.scrDir%/set_degradation_states.csv $include %gams.scrDir%/set_degradation_states.csv
-$offdelim
-$if not exist %gams.scrDir%/set_degradation_states.csv $log "No set elements for storage degradation states included."
-/;
-$offempty
-$offmulti
-
 * === declaration of storage unit state of charge
-Alias(soc_statesIn, *);
 set pc_storage_SoCParam 
     / 
     SoC             "Nominal SoC of this state."
@@ -76,16 +59,7 @@ $if not exist %gams.scrDir%/storage_socparam.csv $log "No reservoir state of cha
 set soc_states(soc_statesIn);
 soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"cRate")) > 0
                           or smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"eRate")) > 0) = yes;
-$offempty
 
-set ordered_socs / soc1*soc20 /;
-
-display storage_SoCParam;
-display soc_states;
-display ordered_socs;
-
-
-$onEmpty
 $offListing
 set pc_storage_reservoirParam 
     /
@@ -181,17 +155,14 @@ storage_usedTechSoCState(storage_techs,vintage,soc_states(soc_statesIn))
     $(storage_SoCParam(storage_techs,vintage,soc_states,"eRate") > 0
       and storage_SoCParam(storage_techs,vintage,soc_states,"cRate") > 0) 
     = yes;
-    
-display storage_usedTechSoCState;
 
 set storage_validSoCRange(storage_techs,vintage);
 storage_validSoCRange(storage_techs,vintage)
     = smax(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_SoCParam(storage_techs,vintage,soc_states,"SoC")) = 1
       and smin(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_SoCParam(storage_techs,vintage,soc_states,"SoC")) = 0;
 
-display storage_validSoCRange;
-
 * === Translate SoC parameters to ordered SoC-set ===
+set ordered_socs / soc1*soc20 /;
 alias(soc_states, soc_states_c);
 parameter storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam);
 storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam)
@@ -200,23 +171,17 @@ storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam)
                                                            and storage_usedTechSoCState(storage_techs,vintage,soc_states_c)), 1)
                       and storage_usedTechSoCState(storage_techs,vintage,soc_states)),
           storage_SoCParam(storage_techs,vintage,soc_states,pc_storage_SoCParam));
-display storage_SoCParam_ordered;
 
 set storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs);
 storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs)
     $(storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"eRate") > 0
       and storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"cRate") > 0) 
     = yes;
-display storage_usedTechSoCStateOrdered;
-
 
 parameter storage_bigM(storage_techs,vintage);
 storage_bigM(storage_techs,vintage) = smax((nodesModel,years), storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit"));
 storage_bigM(storage_techs,vintage)$(storage_bigM(storage_techs,vintage) = INF) = 10000;
 storage_bigM(storage_techs,vintage)$(storage_bigM(storage_techs,vintage) = 0) = 10000;
-
-display storage_bigM;
-
 
 * === calculate the number of years represented by single year to calc ===
 $onListing
@@ -224,9 +189,6 @@ alias(yearsToCalc, yearsToCalc_a)
 parameter representedYears(years);
 representedYears(years) = 0.5 *(smin(yearsToCalc$(yearsToCalc.val > years.val or yearsToCalc.val = smax(yearsToCalc_a, yearsToCalc_a.val)), yearsToCalc.val)
                                 - smax(yearsToCalc$(yearsToCalc.val < years.val or yearsToCalc.val = smin(yearsToCalc_a, yearsToCalc_a.val)), yearsToCalc.val));
-display yearsToCalc;
-display representedYears;
-
 
 * ==== calculation of mappings ====
 

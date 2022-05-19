@@ -196,6 +196,19 @@ $if not exist %gams.scrDir%/set_resilience_outages.csv $log "No set elements for
 /;
 $endif.resilience
 
+* ==== degradation states (storage) ====
+Set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
+$onmulti
+Set degradation_states "user definded unit states" / 
+$ondelim
+$if exist %gams.scrDir%/set_degradation_states.csv $include %gams.scrDir%/set_degradation_states.csv
+$offdelim
+$if not exist %gams.scrDir%/set_degradation_states.csv $log "No set elements for storage degradation states included."
+/;
+$offmulti
+
+* ==== states of charge (storage) ====
+Alias(soc_statesIn, *);
 
 * ==== links aggregation ====
 
