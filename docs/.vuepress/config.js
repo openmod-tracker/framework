@@ -97,10 +97,6 @@ module.exports = {
                         'tutorials/tutorial-02',
                         'tutorials/tutorial-03',
                         'tutorials/tutorial-04',
-                        'tutorials/tutorial-05',
-                        'tutorials/tutorial-06',
-                        'tutorials/tutorial-07',
-                        'tutorials/tutorial-08'
                     ]
                 },
                 
