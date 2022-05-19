@@ -38,8 +38,10 @@ idx = pd.IndexSlice
 # After loading the model and dependencies from our base model, we can now simply add the components of the transport
 # technology. In this tutorial, this will be a high-voltage direct current ("HVDC") grid.
 
-# %%
+# %% [markdown]
 # First we need to set up the link connections in the data by defining the starting and ending node of each link
+# %%
+# transport_linkStartEnd.dat
 link_names = ["DE__FR", "FR__CH", "DE__CH", "CH__IT"]
 data_nodes = m.list_nodesData
 
@@ -58,8 +60,10 @@ link_connections = link_connections.dropna(how="all").fillna(0)
 
 m.list_transport_linkStartEnd.append(link_connections)
 link_connections
-# %%
+# %% [markdown]
 # Next we define the lengths for each corridor. Here we can use different terrain types.
+# %%
+# transport_distanceParam.dat
 terrains = ["land", "sea"]
 
 link_lengths = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, terrains]))
@@ -75,46 +79,52 @@ link_lengths.loc[idx["CH__IT", "sea"], ["distance"]] = 0.0
 
 m.list_transport_distanceParam.append(link_lengths)
 link_lengths
-# %%
+# %% [markdown]
 # With the line corridors now defined, we can start adding lines to be optimized to the model.
-years_to_calc = m.list_yearsToCalc
+# %%
+# "list_transport_linesParam.dat"
 transport_techs = ["HVDC"]
 
 link_caps = pd.DataFrame(
-    index=pd.MultiIndex.from_product([link_names, years_to_calc, transport_techs])
+    index=pd.MultiIndex.from_product([link_names, m.list_yearsToCalc, transport_techs])
 )
 link_caps.loc[
     :, ["linesUpperLimit"]
 ] = 100  # Allow to build 15 GW for all links as the upper limit
-# link_caps = link_caps.fillna(0)
 
 m.list_transport_linesParam.append(link_caps)
 link_caps
-# %%
+# %% [markdown]
 # Define the technology information of the network
+# %%
+# "transport_techParam.dat"
 tech_params = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, years_to_calc])
+    index=pd.MultiIndex.from_product([transport_techs, m.list_yearsToCalc])
 )
 tech_params["lifeTime"] = 40
 tech_params.loc[:, "flowUpperLimit"] = 1
 
 m.list_transport_techParam.append(tech_params)
 tech_params
-# %%
+# %% [markdown]
 # Define the commodity and rated capacity of the network technology
+# %%
+# "transport_coefficient.dat"
 commodity = ["Elec"]
 
 transport_coefficient = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, years_to_calc, commodity])
+    index=pd.MultiIndex.from_product([transport_techs, m.list_yearsToCalc, commodity])
 )
 transport_coefficient["coefficient"] = 1  # GWh / h
 
 m.list_transport_coefficient.append(transport_coefficient)
 transport_coefficient
-# %%
+# %% [markdown]
 # Define the losses for the converter stations
+# %%
+# "transport_coefPerFlow.dat"
 coef_per_flow = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, years_to_calc, commodity])
+    index=pd.MultiIndex.from_product([transport_techs, m.list_yearsToCalc, commodity])
 )
 coef_per_flow[
     "coefPerFlow"
@@ -123,11 +133,13 @@ coef_per_flow[
 m.list_transport_coefPerFlow.append(coef_per_flow)
 coef_per_flow
 
-# %%
+# %% [markdown]
 # Define the losses for the lines per km
+# %%
+# "transport_coefPerDistance.dat"
 coef_per_dist = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [transport_techs, years_to_calc, commodity, terrains]
+        [transport_techs, m.list_yearsToCalc, commodity, terrains]
     )
 )
 coef_per_dist.loc[
@@ -139,15 +151,17 @@ coef_per_dist.loc[idx[:, :, :, "sea"], idx["coefPerDistance"]] = -0.00003
 
 m.list_transport_coefPerDistance.append(coef_per_dist)
 coef_per_dist
-# %%
+# %% [markdown]
 # Define indicators for each line built
 # (for HVDC this is an AC/DC converter station at the beginning and end of the line)
+# %%
+# "accounting_transportLines.dat"
 cost_indicators = ["Invest", "OMFix"]
 area = ["global"]
 
 link_indicators = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, transport_techs, years_to_calc]
+        [cost_indicators, area, transport_techs, m.list_yearsToCalc]
     )
 )
 link_indicators.loc[idx["Invest", "global"], "perLineBuild"] = 180
@@ -159,11 +173,13 @@ link_indicators = link_indicators.fillna(0)
 
 m.list_accounting_transportLines.append(link_indicators)
 link_indicators
-# %%
+# %% [markdown]
 # Define indicators for each line-km built (this needs the additional set for terrain modifiers, such as land and sea)
+# %%
+# "accounting_transportDistance.dat"
 indicators_distance = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, transport_techs, years_to_calc, terrains]
+        [cost_indicators, area, transport_techs, m.list_yearsToCalc, terrains]
     )
 )
 indicators_distance.loc[
@@ -190,9 +206,40 @@ indicators_distance = indicators_distance.fillna(0)
 m.list_accounting_transportDistance.append(indicators_distance)
 indicators_distance
 
+# %% [markdown]
+### Adding additional demand and converters to the model
+# Add profiles for PV and Wind onshore in for data nodes of France, Switzerland and Italy.
 # %%
-# Add demand for IT, FR and CH, therefore the HVDC grid won't be useless.
+# "converter_activityProfile.dat"
 timeseries = pd.read_csv("../_input/timeseries.csv", index_col=0)
+
+for data_node in ["CH_data", "FR_data", "IT_data"]:
+
+    converter_activityProfile = timeseries[["PV", "Wind_onshore"]]
+
+    # convert from MW to GW
+    converter_activityProfile = converter_activityProfile.div(1e3).T
+
+    converter_activityProfile = converter_activityProfile.div(
+        converter_activityProfile.max(axis=1), axis=0
+    )
+    converter_activityProfile.index.names = ["techs"]
+
+    converter_activityProfile["region"] = data_node
+    converter_activityProfile["years"] = 2030
+    converter_activityProfile["type"] = "upper"
+    converter_activityProfile = converter_activityProfile.reset_index().set_index(
+        ["region", "years", "techs", "type"]
+    )
+
+    m.list_converter_activityProfile.append(converter_activityProfile)
+
+m.list_converter_activityProfile
+converter_activityProfile
+# %% [markdown]
+# Add demand data nodes of France, Switzerland and Italy.
+# %%
+# "sourcesink_timeSeries.dat"
 demand_IT_FR_CH = timeseries[["demand_IT", "demand_FR", "demand_CH"]]
 
 demand_IT_FR_CH = demand_IT_FR_CH.div(1e3).mul(-1)
@@ -202,7 +249,7 @@ demand_IT_FR_CH = demand_IT_FR_CH.T
 demand_IT_FR_CH = demand_IT_FR_CH.rename(
     index={"demand_IT": "IT_data", "demand_FR": "FR_data", "demand_CH": "CH_data"}
 )
-# %%
+
 # add columns and set them as index
 demand_IT_FR_CH["years"] = 2030
 demand_IT_FR_CH["techs"] = "Demand"
@@ -214,7 +261,7 @@ demand_IT_FR_CH = demand_IT_FR_CH.set_index(
 
 m.list_sourcesink_timeSeries.append(demand_IT_FR_CH)
 demand_IT_FR_CH
-# %%
+# %% 
 # "sourcesink_config.dat" (demand configuration)
 demand_cfg = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -225,8 +272,10 @@ demand_cfg["usesFixedProfile"] = 1
 
 m.list_sourcesink_config.append(demand_cfg)
 demand_cfg
-# %%
+# %% [markdown]
 # Add converter capacities to the data nodes of France, Switzerland and Italy.
+# %%
+# "converter_capacityParam.dat"
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.list_nodesData, m.list_yearsToCalc, ["CCGT", "PV", "Wind_onshore"]]
@@ -234,16 +283,30 @@ converter_capacityParam = pd.DataFrame(
 )
 converter_capacityParam.loc[
     idx[("FR_data", "CH_data", "IT_data"), :, "CCGT"], "unitsUpperLimit"
-] = 100  # GW_el
+] = 50  # GW_el
 converter_capacityParam.loc[
     idx[("FR_data", "CH_data", "IT_data"), :, "CCGT"], "unitsLowerLimit"
 ] = 0  # GW_el
+converter_capacityParam.loc[
+    idx[("FR_data", "CH_data", "IT_data"), :, "Wind_onshore"], "unitsUpperLimit"
+] = 100  # GW_el
+converter_capacityParam.loc[
+    idx[("FR_data", "CH_data", "IT_data"), :, "Wind_onshore"], "unitsLowerLimit"
+] = 0  # GW_el
+converter_capacityParam.loc[
+    idx[("FR_data", "CH_data", "IT_data"), :, "PV"], "unitsUpperLimit"
+] = 100  # GW_el
+converter_capacityParam.loc[
+    idx[("FR_data", "CH_data", "IT_data"), :, "PV"], "unitsLowerLimit"
+] = 0  # GW_el
+
+converter_capacityParam = converter_capacityParam.dropna(how="all")
 
 m.list_converter_capacityParam.append(converter_capacityParam)
 converter_capacityParam
-# %%
-# "sourcesink_annualSum.dat"
+# %% 
 # limiting the annual sum of fuel imports into a model region
+# "sourcesink_annualSum.dat"
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.list_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
@@ -256,25 +319,8 @@ sourcesink_annualSum.dropna(inplace=True)
 
 m.list_sourcesink_annualSum.append(sourcesink_annualSum)
 sourcesink_annualSum
-# %%
-# "sourcesink_config.dat" (import configuration)
-sourcesink_config = pd.DataFrame(
-    index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
-    )
-)
-sourcesink_config.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesUpperSum"
-] = 1
-sourcesink_config.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesLowerProfile"
-] = 1
-sourcesink_config.dropna(inplace=True)
 
-m.list_sourcesink_config.append(sourcesink_config)
-sourcesink_config
-# %%
-# "sourcesink_annualSum.dat"
+# %% 
 # limiting annual sum of carbon emissions
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -288,7 +334,7 @@ sourcesink_annualSum.dropna(inplace=True)
 
 m.list_sourcesink_annualSum.append(sourcesink_annualSum)
 sourcesink_annualSum
-# %%
+# %% 
 # "sourcesink_config.dat" (emission configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -305,3 +351,21 @@ sourcesink_config.dropna(inplace=True)
 
 m.list_sourcesink_config.append(sourcesink_config)
 sourcesink_config
+
+# %%
+sourcesink_config = pd.DataFrame(
+    index=pd.MultiIndex.from_product(
+        [m.list_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+    )
+)
+sourcesink_config.loc[
+    idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesUpperSum"
+] = 1
+sourcesink_config.loc[
+    idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesLowerProfile"
+] = 1
+sourcesink_config.dropna(inplace=True)
+
+m.list_sourcesink_config.append(sourcesink_config)
+sourcesink_config
+
