@@ -1,5 +1,6 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
+* // # core_accounting_equations
 
 
 * ==== declaration of variables ====
@@ -55,7 +56,11 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
   ;
 
 
-* ==== definition of equations ====
+* ==== equations definition ====
+* // ## Equations
+* // ### Accounting Indicator Calculation
+* // Calculates the indicators for each model node for converters, sources and sinks, transport, storage and variable indicators.
+* // {Eq_accounting_indicatorCalc} 
 Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
     ..
@@ -257,7 +262,9 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             * accounting_sourcesinkFlow(indicator_a,nodesModelSel,yearsSel,sourcesink_techs,commodity,"perFlow") )
     );
 
-
+* // ### Accounting Indicator Calculation Links
+* // Calculates the indicators for each link for converters, sources and sinks, transport, storage and variable indicators.
+* // {Eq_accounting_indicatorCalc_links}
 Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
     $activeIndicators_links(linksModelToCalc,yearsSel,indicator)
     ..
@@ -333,7 +340,9 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
                 + accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perFlowAgainst")))
         );
 
-
+* // ### Accounting Objective
+* // Calculates the indicators for the objective.
+* // {Eq_accounting_objective} 
 Eq_accounting_objective
     ..
     accounting_objective

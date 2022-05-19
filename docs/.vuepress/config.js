@@ -1,3 +1,9 @@
+const dirTree = require('directory-tree');
+const path = require('path');
+
+const technical = dirTree(path.join(__dirname, '../tech'), {extensions:/\.md/});
+const tech_children = !(technical == null) ? technical.children.map(children =>path.parse(children.name).name !== 'README' ? "tech/" + path.parse(children.name).name : '') : []
+
 module.exports = {
     title: 'REMix-MISO',
     description: 'Documentation of the MISO energy system model running on GitLab Pages',
@@ -49,6 +55,12 @@ module.exports = {
                         'setup/install-miso',
                         'setup/miso-lab'
                     ]
+                },
+                {
+                    title: 'Technical Documentation',
+                    collapsable: true,
+                    sidebarDepth: 1,
+                    children: tech_children
                 },
                  {
                     title: 'Explanations',

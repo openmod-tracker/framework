@@ -1,8 +1,8 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
-
-* ==== declaration of equations ====
+* // # core_balance
+* // The equations in this file describe the commodity balancing in the model. 
 
 Equations
   Eq_balance_commodities(timeModel,nodesModel,years,commodity
@@ -52,8 +52,11 @@ balance_usedBalance(nodesModel,years,commodity)
     = yes;
 
 
-* ==== definition of equations ====
+* ==== equation definition ====
 
+* // ### Balance commodities
+* // Balancing of commidities for all model regions, time steps, and years
+* // {Eq_balance_commodities}
 Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commodity)
     $balance_usedBalance(nodesModelSel,yearsSel,commodity)
     ..
@@ -63,7 +66,7 @@ Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,comm
                 AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) ),
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
             * converter_coefficientProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity) 
-		+ converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+        + converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
             * converter_coefficient(converter_techs,vintage,activity,commodity,"constant"))
 
 * storages
@@ -71,7 +74,7 @@ Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,comm
             $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
                 and storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
         storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")) 
+            - storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
         - storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity))
 
 * transport
@@ -111,8 +114,6 @@ Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,comm
         sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity))
     =e=
     0;
-
-
 
 
 * ==== model definition ====

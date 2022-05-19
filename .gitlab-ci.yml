@@ -3,11 +3,12 @@ stages:
   - docs
   - trigger-docs
   - trigger-docs-test
+  - no-changes
 
 test-miso:
   stage: test
   script:
-    - pytest --workers 4 testing/test_*.py --junitxml=report.xml
+    - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve
   rules:
     - if: $RUN_TESTS == "0"
       when: never
@@ -23,28 +24,79 @@ test-miso:
     when: always
     reports:
       junit: report.xml
+      metrics: metrics.txt
     paths:
       - testing/**/*.lst
       - testing/**/*.log
       - testing/**/diffile.gdx
+      - metrics.txt
+
+check-metrics:
+  stage: test
+  needs:
+    - job: test-miso
+  script:
+    - pytest testing/test_*.py --junitxml=report.xml --mode=metrics
+  rules:
+    - if: $RUN_TESTS == "0"
+      when: never
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - testing/**/*
+        - model/**/*
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - testing/**/*
+        - model/**/*
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+      metrics: metrics.txt
+    paths:
+      - metrics.txt
 
 model2tex:
   stage: docs
   script:
     - gams run_miso.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/miso --roundts=1
     - model2tex.sh docs/scripts/miso -m miso
-  artifacts:
-    paths:
-    - docs/scripts/miso.tex
+  variables:
+    PAGES_BRANCH: $PAGES_BRANCH
   rules:
     - if: $RUN_PAGES == "0"
       when: never
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
+        - docs/**/*
         - model/**/*
+  artifacts:
+    paths:
+    - docs/scripts/miso.tex
 
+tech-docs:
+  stage: docs
+  needs:
+    - job: model2tex
+  script: 
+  - python ./docs/scripts/parse_model_markdown.py
+  variables:
+    PAGES_BRANCH: $PAGES_BRANCH
+  artifacts:
+    paths:
+    - docs/tech/*.md
+  rules:
+    - if: $RUN_PAGES == "0"
+      when: never
+    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
+      changes:
+        - docs/**/*
+        - model/**/*
+    
 pages:
   stage: docs
+  needs:
+    - job: tech-docs
   script:
   - yarn install
   - yarn run build
@@ -57,28 +109,54 @@ pages:
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
         - docs/**/*
+        - model/**/*
   artifacts:
     paths:
     - public
 
 trigger-docs:
   rules:
-    - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "dev"
       changes:
         - docs/**/*
+        - model/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: 
     project: miso/docs
-    branch: docs-test
+    branch: dev
 
 trigger-docs-test:
   rules:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "docs-test"
       changes:
         - docs/**/*
+        - model/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: 
     project: miso/docs-test
     branch: docs-test
+
+no-changes:
+  rules:
+    - if: $RUN_TESTS == "0"
+      when: never
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      when: on_success
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - testing/**/*
+        - model/**/*
+        - docs/**/*
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: on_success
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - testing/**/*
+        - model/**/*
+        - docs/**/*
+      when: never
+  script:
+    - date
