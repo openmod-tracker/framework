@@ -1,6 +1,7 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
-
+* // # core_transport
+* // The equations in this file describe the commodity transport in the model. 
 
 $onVerbatim
 $if not set opfmethod        $setglobal opfmethod         angle 
@@ -44,6 +45,10 @@ variables
 * ==== collect input data from future interface modules ====
 $offListing
 $onEmpty
+
+* // ### transport_linesParam
+* // Transport line parameters describe the unit building and decommissioning of transport lines.
+* // {table_transport_linesParam} 
 set pc_transport_linesParam
     /
     linesBuild          "Exogenously given lines to be built in a given year",
@@ -60,6 +65,9 @@ $offDelim
 $if not exist %gams.scrDir%/transport_linesparam.csv $log "No bounds for transport lines included"
 ;
 
+* // ### transport_techParam
+* // Transport tech parameters describe the operational properties of the transport lines.
+* // {table_transport_techParam} 
 set pc_transport_techParam
     /
     lifeTime            "Technical life time of the unit for calculating decommissioning.",
@@ -76,6 +84,9 @@ $offDelim
 $if not exist %gams.scrDir%/transport_techparam.csv $log "No technology parameters for transport lines included"
 ;
 
+* // ### transport_coefficient
+* // Transport coefficients describe the flow properties of the tranport lines.
+* // {table_transport_coefficient} 
 set pc_transport_coefficient
     /
     coefficient         "Coefficient for maximum commodity flow per line."
@@ -91,6 +102,9 @@ $offdelim
 $if not exist %gams.scrDir%/transport_coefficient.csv $log "No coefficients for maximum commodity flow included"
 ;
 
+* // ### transport_coefPerFlow
+* // Transport coefficients per flow describe the effect of flow events on transport lines.
+* // {table_transport_coefficient} 
 set pc_transport_coefPerFlow
     /
     coefPerFlow         "Coefficients for losses and gains per flow."
@@ -102,6 +116,9 @@ $offdelim
 $if not exist %gams.scrDir%/transport_coefperflow.csv $log "No coefficients for losses and gains per flow included"
 ;
 
+* // ### transport_coefPerDistance
+* // Transport coefficients per flow describe the effect of flow events on transport lines as function of the distance.
+* // {table_transport_coefPerDistance} 
 set pc_transport_coefPerDistance
     /
     coefPerDistance     "Coefficients for losses and gains per flow times distance."
@@ -113,6 +130,9 @@ $offdelim
 $if not exist %gams.scrDir%/transport_coefperdistance.csv $log "No coefficients for losses and gains per flow times distance included"
 ;
 
+* // ### transport_reactPerDistance
+* // Transport coefficients per flow describe the effect of flow events on transport lines as function of the distance.
+* // {table_transport_reactPerDistance} 
 set pc_transport_reactPerDistance
     /
     reactPerDistance    "Electrical reactance per distance."
@@ -124,6 +144,9 @@ $offdelim
 $if not exist %gams.scrDir%/transport_reactperdistance.csv $log "No electrical reactance per distance included"
 ;
 
+* // ### transport_lossParam(Deprecated)
+* // Transport loss parameters describe length specific losses per technology.
+* // {table_transport_lossParam} 
 set pc_transport_lossParam 
     /
     specLoss            "Deprecated with 0.2.0: Length-specific loss per technology and distance type."
@@ -136,7 +159,9 @@ $offDelim
 $if not exist %gams.scrDir%/transport_lossparam.csv $log "No losses per distance for transport lines included"
 ;
 
-
+* // ### transport_distanceParam
+* // Describe distance information of the lines.
+* // {table_transport_distanceParam} 
 set pc_transport_distanceParam
     /
     distance            "Physical distance between two regions"
@@ -148,7 +173,9 @@ $offDelim
 $if not exist %gams.scrDir%/transport_distanceparam.csv $log "No distances for transport lines included"
 ;
 
-
+* // ### transport_gridSegments
+* // Describe grid segment information.
+* // {table_transport_gridSegments} 
 set pc_transport_gridSegments
     /
     useDCopf            "Use DC optimal power flow for the grid segment with all contained link and transport technology combinations"
@@ -425,7 +452,10 @@ equations
 
 
 * ==== equation definition ====
-
+* // ## Equations
+* // ### Transport Lines Balance
+* // Ensures that the transport between nodes is balanced.
+* // {Eq_transport_linesBalance} 
 Eq_transport_linesBalance(linksModelToCalc,years,transport_techs,vintage)
     $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
         or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
@@ -433,13 +463,11 @@ Eq_transport_linesBalance(linksModelToCalc,years,transport_techs,vintage)
     transport_linesTotal(linksModelToCalc,years,transport_techs,vintage)
     =e=
     transport_linesTotal(linksModelToCalc,years-1,transport_techs,vintage)
-        $(transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage)
-            or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
+        $(transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
   + transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
         $transport_availTech(linksModelToCalc,years,transport_techs,vintage)
     - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
-        $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
-            or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage));
+        $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
 
 * Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
 *     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
@@ -454,7 +482,10 @@ Eq_transport_linesBalance(linksModelToCalc,years,transport_techs,vintage)
 *             and years.val > yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
 *         transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
 *             $transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
-            
+
+* // ### Transport Lines Fixed Decommissioning
+* // Balances fixed line decommissioning.
+* // {Eq_transport_linesFixedDecom}             
 Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel(years),transport_techs,vintage)
     $((transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
         or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
@@ -469,6 +500,9 @@ Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel(years),transport_techs,vi
             $(transport_usedTech(linksModelToCalc,years_a,transport_techs,vintage)
                 or transport_usedTech(linksModelToCalc,years_a-1,transport_techs,vintage)));
 
+* // ### Transport Lines Free Decommissioning
+* // Balances free line decommissioning.
+* // {Eq_transport_linesFreeDecom}   
 Eq_transport_linesFreeDecom(linksModelToCalc,yearsSel(years),transport_techs,vintage)
     $((transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
         or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
@@ -483,7 +517,9 @@ Eq_transport_linesFreeDecom(linksModelToCalc,yearsSel(years),transport_techs,vin
             $(transport_usedTech(linksModelToCalc,years_a,transport_techs,vintage)
                 or transport_usedTech(linksModelToCalc,years_a-1,transport_techs,vintage)));
 
-
+* // ### Transport Lines Lower Limit
+* // Ensures line capacity lower limits.
+* // {Eq_transport_linesLowerLimit}   
 Eq_transport_linesLowerLimit(linksModelToCalc,yearsSel,transport_techs)
     $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesLowerLimit') > 0 )
     ..
@@ -492,6 +528,9 @@ Eq_transport_linesLowerLimit(linksModelToCalc,yearsSel,transport_techs)
     =g=
     transport_linesParam(linksModelToCalc,yearsSel,transport_techs,"linesLowerLimit");
 
+* // ### Transport Lines Upper Limit
+* // Ensures line capacity upper limits.
+* // {Eq_transport_linesUpperLimit}   
 Eq_transport_linesUpperLimit(linksModelToCalc,yearsSel,transport_techs)
     $(transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') >= 0 
         and transport_linesParam(linksModelToCalc,yearsSel,transport_techs,'linesUpperLimit') < +inf )
@@ -500,7 +539,10 @@ Eq_transport_linesUpperLimit(linksModelToCalc,yearsSel,transport_techs)
         transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage))
     =l=
     transport_linesParam(linksModelToCalc,yearsSel,transport_techs,"linesUpperLimit");
-    
+
+* // ### Transport Lines Total MIP
+* // Ensures number of MIP lines.
+* // {Eq_transport_linesTotalMIP}   
 Eq_transport_linesTotalMIP(linksModelToCalc,yearsSel,transport_techs,vintage)
     $(transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
         and transport_techParam(transport_techs,vintage,"mipLines"))
@@ -509,7 +551,9 @@ Eq_transport_linesTotalMIP(linksModelToCalc,yearsSel,transport_techs,vintage)
     =e=
     transport_linesTotal_MIP(linksModelToCalc,yearsSel,transport_techs,vintage);
 
-
+* // ### Transport Lines Flow Along Upper Limit
+* // Ensures lines flow along upper limit.
+* // {Eq_transport_flowAlongUpperLimit}   
 Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
     ..
@@ -522,6 +566,9 @@ $iftheni.functionality %method%==resilience
 $endif.functionality
     ;
 
+* // ### Transport Lines Flow Against Upper Limit
+* // Ensures lines flow against upper limit.
+* // {Eq_transport_flowAgainstUpperLimit}   
 Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage)
     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
     ..
@@ -549,6 +596,9 @@ option transport_usedOpfSegments < transport_usedOpf;
 $onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $offVerbatim
+* // ### Transport DC optimal flow cycle flows
+* // Optimal flow cycles.
+* // {Eq_transport_dcopf_cycleFlows}   
 Eq_transport_dcopf_cycleFlows(timeModelSel,yearsSel,cycles,gridSegments)
     $transport_usedOpfSegments(yearsSel,gridSegments)
     ..
@@ -564,6 +614,9 @@ Eq_transport_dcopf_cycleFlows(timeModelSel,yearsSel,cycles,gridSegments)
 $onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
 $offVerbatim
+* // ### Transport DC optimal flow angle flows
+* // Angle flows.
+* // {Eq_transport_dcopf_cycleFlows}   
 Eq_transport_dcopf_angleFlows(timeModelSel,linksModelToCalc,yearsSel,gridSegments)
     $transport_usedOpfLines(linksModelToCalc,yearsSel,gridSegments)
     ..

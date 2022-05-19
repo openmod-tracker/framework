@@ -11,7 +11,7 @@ To make full use of all REMix features we need additional libraries such as `net
 
 ``` bash
 # find the GMSPython folder 
-cd /c/GAMS/34/GMSPython
+cd /c/GAMS/36/GMSPython
 
 # download the python script to install pip
 curl https://bootstrap.pypa.io/get-pip.py > get-pip.py
@@ -56,7 +56,8 @@ For older versions of GAMS you can find the instructions on how to link your Pyt
 
 ## Setting up the REMix source code and tutorials
 
-The current source code of REMix is versioned in the DLR GitLab repository. To download a copy, clone the repository to a folder of your choice.
+The current source code of REMix is versioned in the DLR GitLab repository. 
+To download a copy, clone the repository to a folder of your choice.
 This can be done by right-clicking and opening the git bash terminal at your preferred location.
 
 For using the model and tutorials out-of-the-box the following folder structure is recommended: 

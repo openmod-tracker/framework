@@ -5,3 +5,6 @@ miso_parameters:
 
 gdxdiff_parameters:
   Eps: 1e-5
+
+metrics:
+  runtime: <=50

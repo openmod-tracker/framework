@@ -20,3 +20,8 @@ __pycache__
 !/cla
 !/docs
 !/misc
+# Docs ignores
+docs/tech/*.md
+docs/scripts/
+!docs/scripts/*.py
+!docs/scripts/miso.json

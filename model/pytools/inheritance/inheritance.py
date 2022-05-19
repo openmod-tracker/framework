@@ -48,7 +48,7 @@ def read_dat(file):
         df.index = df.index.droplevel(drop_index_levels)
         for i in range(len(df.index.levels)):
             idx = df.index.levels[i].astype(str)
-            df.index.set_levels(idx, level=i, inplace=True)
+            df.index.set_levels(idx, level=i)
     return df
 
 

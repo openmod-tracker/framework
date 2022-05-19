@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 # SPDX-License-Identifier: BSD-3-Clause
-
 import pytest
 
 def pytest_addoption(parser):
     parser.addoption("--specific", action="store", default=".")
+    parser.addoption("--mode", action="store", default=".")
