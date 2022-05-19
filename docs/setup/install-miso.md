@@ -56,7 +56,8 @@ For older versions of GAMS you can find the instructions on how to link your Pyt
 
 ## Setting up the REMix source code and tutorials
 
-The current source code of REMix is versioned in the DLR GitLab repository. To download a copy, clone the repository to a folder of your choice.
+The current source code of REMix is versioned in the DLR GitLab repository. 
+To download a copy, clone the repository to a folder of your choice.
 This can be done by right-clicking and opening the git bash terminal at your preferred location.
 
 For using the model and tutorials out-of-the-box the following folder structure is recommended: 
