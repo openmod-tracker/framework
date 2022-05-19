@@ -1,38 +1,190 @@
 # collection of functions to evaluate REMix results
-import gamstransfer as gt
+import numpy as np
+import pandas as pd
+from pathlib import Path
 import os
 from subprocess import Popen, PIPE
+import gamstransfer as gt
+
+
+def merge_dfs(df_list):
+    """Function to merge list of Pandas DataFrames to one common DataFrame
+
+    Args:
+        df_list (list of pd.DataFrames):
+            list of Pandas DataFrames
+
+    Returns:
+        pd.DataFrame: single Pandas DataFrame
+    """
+    if len(df_list) > 0:
+        df_out = pd.concat(df_list, axis=0)
+        df_out = df_out.groupby(level=list(range(df_out.index.nlevels))).agg("last")
+        df_out = df_out.fillna(0).sort_index()
+    else:
+        df_out = pd.DataFrame()
+
+    return df_out
+
+
+def concat_ts(df_list):
+    """Function to concatenate time series from list of Pandas DataFrames
+
+    Args:
+        df_list (list of pd.DataFrame):
+            list of Pandas DataFrames
+
+    Returns:
+        pd.DataFrame: single Pandas DataFrame
+    """
+    df_out = pd.DataFrame()
+
+    if len(df_list) > 0:
+        idx = pd.MultiIndex.from_tuples(np.concatenate([i.index for i in df_list]))
+        col = df_list[0].columns
+        data = np.concatenate([i.to_numpy() for i in df_list])
+        df_out = pd.DataFrame(data=data, index=idx, columns=col).dropna().astype(float)
+
+    return df_out
+
+
+def read_dat(self, file):
+    """Function to read *.dat files into Pandas DataFrames.
+
+    Args:
+        file (dat): *.dat file
+
+    Returns:
+        Pandas DataFrame (pd.DataFrame): same content as the input *.dat file
+    """
+    if os.stat(file).st_size == 0:
+        return None
+
+    skiplines = []
+    with open(file) as f:
+        skiplines.extend(ln for ln, line in enumerate(f) if line.startswith("*"))
+    df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
+
+    if isinstance(df.index, pd.RangeIndex):
+        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
+        df = df.set_index(list(df.columns))
+        df = self.__remove_index_names(df)
+
+    if isinstance(df.index, pd.MultiIndex):
+        drop_index_levels = list(range(1, len(df.index.levels), 2))
+        df.index = df.index.droplevel(drop_index_levels)
+
+        for i in range(len(df.index.levels)):
+            idx = df.index.levels[i].astype(str)
+            df.index = df.index.set_levels(idx, level=i)
+
+    return df
+
+
+def to_dat(df, fname):
+    """Function to transform Pandas DataFrames to *.dat files
+
+    Args:
+        df (pd.DataFrame):
+            Pandas DataFrame
+
+        fname (str):
+            file name; path to file the Pandas DataFrame is supposed to be written to
+    """
+    Path(fname).parent.mkdir(parents=True, exist_ok=True)
+    df_out = df.copy()
+
+    if isinstance(df_out.index, pd.MultiIndex):
+        idx_gms = pd.Index(
+            [" . ".join(map(str, df_out.iloc[i].name)) for i in range(len(df_out))]
+        )
+        df_out.set_index(idx_gms, inplace=True)
+
+    with open(fname, "w") as outData:
+        if not df.empty:
+            outData.write(df_out.to_string(index_names=False, sparsify=False))
+        else:
+            outData.write("")
+
+
+pd.DataFrame.to_dat = to_dat
 
 
 def run_remix_model(
-    model_dir: str, data_path: str, result_path: str, result_file="remix", *clargs: str
+    modeldir: str,
+    datadir: str,
+    scendir=".",
+    resultdir="./results",
+    resultfile="remix",
+    lo=3,
+    names=0,
+    postcalc=1,
+    roundts=1,
+    keep=0,
+    **kwargs,
 ):
     """Function to run REMix model
 
     Args:
-        model_dir (str): relative or absolute path to REMix model directory
-        data_path (str): path to data directory relative to model_dir
-        result_path (str): path to results directory relative to model_dir
-        result_file (str): _description_
+        modeldir (str):
+            relative or absolute path to REMix model directory
 
-        example usage:
-            run_remix_model(model_dir, data_path, )
+        datadir (str):
+            path to data directory relative to model_dir
+
+        scendir (str):
+            instruction to look for *.dat files in a specific directory
+
+        resultdir (str):
+            path to results directory relative to model_dir
+
+        resultfile (str):
+            name of results file
+
+        lo (int):
+            "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write
+            out a log file)
+
+        names (binary):
+            instruction to give out actual variable names in case of error
+
+        postcalc (binary):
+            instruction to do a post-calculation
+
+        roundts (binary):
+            instruction to automatically round after-comma digits in large time series files where necessary to
+            successfully read them in
+
+    example usage:
+        run_remix_model(modeldir="../..", datadir="./data", resultdir="./results", resultfile="results", names=1)
     """
     remix_parameters = {
-        "scendir": data_path,
-        "resultdir": result_path,
-        "resultfile": result_file,
+        "datadir": os.path.abspath(datadir),
+        "scendir": scendir,
+        "resultdir": os.path.abspath(resultdir),
+        "resultfile": resultfile,
+        "lo": lo,
+        "roundts": roundts,
+        "names": names,
+        "postcalc": postcalc,
+        "keep": keep,
     }
+
+    if kwargs:
+        for key, val in kwargs.items():
+            remix_parameters[key] = val
+
     remix_call = ["gams", "run_miso.gms"]
+    gams_options = ["lo", "dumpopt", "action"]
 
     for key, val in remix_parameters.items():
-        remix_call.append("--{}={}".format(key, val))
-
-    if clargs:
-        remix_call.extend(iter(clargs))
+        if key in gams_options:
+            remix_call.append("{}={}".format(key, val))
+        else:
+            remix_call.append("--{}={}".format(key, val))
 
     cwd = os.getcwd()
-    os.chdir(model_dir)
+    os.chdir(os.path.abspath(modeldir))
 
     try:
         process = Popen(remix_call, stdout=PIPE)
@@ -62,19 +214,11 @@ def read_remix_gdx_all(gdx_path):
     """
     gt_container = gt.Container(gdx_path)
     results = {}
-    for symbol in gt_container.data.keys():
-        if gt_container.data[symbol].records is not None:
-            df = gt_container.data[symbol].records
-            df = df.rename(
-                columns={
-                    col: "_".join(col.split("_")[:-1])
-                    for col in df.columns
-                    if "_" in col
-                }
-            )
-            df = df.set_index(df.columns.to_list()[:-1])
+    for gdx_symbol in gt_container.data.keys():
+        if gt_container.data[gdx_symbol].records is not None:
+            df = read_remix_gdx_symbol(gt_container, gdx_symbol)
 
-            results[symbol] = df
+            results[gdx_symbol] = df
 
     return results
 

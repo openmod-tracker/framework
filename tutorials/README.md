@@ -17,11 +17,12 @@ in your Anaconda Powershell or
 
 in the Miniforge prompt (mambaforge).
 
-This will create the `remixtutorials` environment on your system, in which you have to copy the GAMS Python files to complete the setup. This can be done as follows (for Python 3.9):
+This will create the `remixtutorials` environment on your system, in which you have to copy the GAMS Python files to complete the setup. This can be done as follows from your terminal (for Python 3.9):
 
 ```
+set SETUPTOOLS_USE_DISTUTILS=stdlib
 cd C:/GAMS/<GAMS_version_number>/apifiles/Python/api_39
-C:/<path_to_envs>/envs/remixtutorials/python.exe setup.py install
+C:/<path_to_envs_folder>/envs/remixtutorials/python.exe setup.py install
 ```
 
 If needed, visit https://www.gams.com/latest/docs/API_PY_TUTORIAL.html#PY_COPY_GAMS_FILES_TO_PYTHON_INSTALLATION for a more detailed explanation.

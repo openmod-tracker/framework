@@ -10,8 +10,9 @@
 from tutorial_01a_build import m
 
 # importing dependencies
-from misotools.misoio import runrealcmd
 from remixclasses import REMixStructure2DatFiles
+from evaltools import run_remix_model
+
 # %% [markdown]
 # ## Import of the model we built in tutorial_01a_model.py
 
@@ -54,32 +55,36 @@ write_remix_dat_files(m)
 # The (optional) arguments used in the GAMS call are explained below.
 
 # %%
-# running GAMS from a Python script
-runrealcmd(
-    "cd {} && gams run_miso.gms lo=3 --scendir={} --resultdir={} --resultfile=tutorial_01 --postcalc=1 --roundts=1".format(
-        model_dir,
-        "tutorials/tutorial_01" + data_dir.split(".")[1],
-        "tutorials/tutorial_01" + result_dir.split(".")[1],
-    )
+# running GAMS from Python script
+run_remix_model(
+    modeldir=model_dir,
+    datadir=data_dir,
+    resultdir=result_dir,
+    resultfile="tutorial_01",
+    lo=3,
+    postcalc=1,
+    roundts=1,
 )
+
 # %% [markdown]
 # ### Explanation for command line arguments to GAMS function call
 #
-# `lo=3`: "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write out
-# a log file)
+# `lo=3` : log option of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4`
+#          will write out a log file)
 #
-# `--scendir=...` : instruction to look for *.dat files in a specific directory
+# `scendir=...` : instruction to look for `*.dat` files in a specific directory
 #
-# `--resultdir=...` : instruction to store the resulting *.gdx file in a specific directory
+# `resultdir=...` : instruction to store the resulting `*.gdx` file in a specific directory
 #
-# `--resultfile=...` : allows to give a custom name to the output *.gdx file
+# `resultfile=...` : allows to give a custom name to the output `*.gdx` file
 #
-# `--postcalc=1` : instruction to do a post-calculation
+# `postcalc=1` : instruction to do a post-calculation
 #
-# `--names=1` : instruction to give out actual variable names in case of error messages
+# `names=1` : instruction to give out actual variable names in case of error messages
 #
-# `--roundts=1` : instruction to automatically round after-comma digits in large time series files where necessary to
+# `roundts=1` : instruction to automatically round after-comma digits in large time series files where necessary to
 # successfully read them in
+#
 #
 # #### If the model is infeasible or a run crashes
 #
@@ -88,11 +93,7 @@ runrealcmd(
 #
 # You can open that file in an editor (it will be stored in the model_dir) and look for the error message.
 # Alternatively, you can also use the commandline tool grep to search for the pattern "**** Exec Error"  in the
-# file to see what is wrong:
-#
-# `runrealcmd('grep "\*\*\*\* Exec Error" {}/run_remix.lst -C3'.format(model_dir))`
-#
-# You can try that out when doing the bonus tasks at the end of this tutorial.
+# file to see what is wrong.
 #
 #
 # ### Evaluation of results

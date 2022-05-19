@@ -1,19 +1,19 @@
 # %% [markdown]
 # # Tutorial 2 - Part b: running the model
 #
-# For further explanations on what happens in this part of the model execution, refer to tutorial_01b_run.py.
+# For further explanations on what happens in this part of the model execution, refer to `tutorial_01b_run.py`.
 # %%
 # loading model built in `tutorial_02a_build.py`
 from tutorial_02a_build import m
 
 # importing other dependencies
-from misotools.misoio import runrealcmd
 from remixclasses import REMixStructure2DatFiles
+from evaltools import run_remix_model
 
 # initialize REMixStructure2DatFiles class
 write_remix_dat_files = REMixStructure2DatFiles()
 
-# loading paths to model directories from config.yaml (saved in base model)
+# loading paths to model directories from `config_tutorials.yaml` (saved in base model)
 model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
@@ -21,13 +21,16 @@ result_dir = m.config["system"]["resultDirectory"]
 # write all *.dat files to `tutorial_02/data/` directory by giving REMixStructure object "m" to write_remix_dat_files
 write_remix_dat_files(m)
 
-# running GAMS from a Python script
-runrealcmd(
-    "cd {} && gams run_miso.gms lo=3 --scendir={} --resultdir={} --resultfile=tutorial_02 --postcalc=1 --roundts=1 --names=1".format(
-        model_dir,
-        "tutorials/tutorial_02" + data_dir.split(".")[1],
-        "tutorials/tutorial_02" + result_dir.split(".")[1],
-    )
+# running GAMS from Python script
+run_remix_model(
+    modeldir=model_dir,
+    datadir=data_dir,
+    resultdir=result_dir,
+    resultfile="tutorial_02",
+    lo=3,
+    names=1,
+    postcalc=1,
+    roundts=1,
 )
 
 # %% [markdown]
