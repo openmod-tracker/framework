@@ -361,8 +361,8 @@ SoCMin_minmax = SoCMin_minmax.swaplevel(1, 2)
 SoCMax_minmax = SoCMax_minmax.swaplevel(1, 2)
 
 # FIXME: storage list missing
-list_storage_level_ts.append(SoCMin_minmax)
-list_storage_level_ts.append(SoCMax_minmax)
+m. list_storage_level_ts.append(SoCMin_minmax)
+m.list_storage_level_ts.append(SoCMax_minmax)
 
 SoCMin_minmax
 
@@ -376,25 +376,25 @@ SoCMin_minmax
 # [ ] Define indicator for conv
 # [x] Define indicator for act
 # Defining a converter, which converts EV stored electricity into electricity for driving (actual demand - fixed)
-converter_activityProfile = pd.DataFrame(index=pd.MultiIndex.from_product(
+converter_coefficientProfile = pd.DataFrame(index=pd.MultiIndex.from_product(
     [["EVs"], ["2050"], ["Discharge_Driving"], ["EV_Stored", "driving_energy"]]))
-converter_activityProfile.loc[idx["EVs", :, "Discharge_Driving",
+converter_coefficientProfile.loc[idx["EVs", :, "Discharge_Driving",
                                   "EV_Stored"], idx["coefficient"]] = -1.05  # EV_storage to EVs
-converter_activityProfile.loc[idx["EVs", :, "Discharge_Driving", "driving_energy"],
+converter_coefficientProfile.loc[idx["EVs", :, "Discharge_Driving", "driving_energy"],
                               idx["coefficient"]] = 1  # Actual Demand for driving
 
-converter_activityProfile.dropna(how="all", inplace=True)
+converter_coefficientProfile.dropna(how="all", inplace=True)
 
-list_converter_activityProfile.append(converter_activityProfile)
-converter_activityProfile
+m.list_converter_coefficientProfile.append(converter_coefficientProfile)
+converter_coefficientProfile
 
 # converter for driving
-df_converter_tech = pd.DataFrame(index=pd.MultiIndex.from_product([["EVs"], [2050]]))
-df_converter_tech.loc[idx[["EVs"], :], idx["lifeTime"]] = 15
-df_converter_tech.loc[idx[["EVs"], :], idx["activityUpperLimit"]] = 1
+converter_techParam = pd.DataFrame(index=pd.MultiIndex.from_product([["EVs"], [2050]]))
+converter_techParam.loc[idx[["EVs"], :], idx["lifeTime"]] = 15
+converter_techParam.loc[idx[["EVs"], :], idx["activityUpperLimit"]] = 1
 
-list_converter_techs.append(df_converter_tech)
-df_converter_tech
+m.list_converter_techParam.append(converter_techParam)
+converter_techParam
 
 # %%
 # read in timeseries demand driving (region, tech, year, type, profile)
@@ -424,9 +424,10 @@ vehicle_number_numpy = np.array(list(vehicle_number.values())).reshape(4, 1)
 demand_driving_scaled_numpy = -(demand_driving_numpy*vehicle_number_numpy)
 demand_driving_scaled = pd.DataFrame(demand_driving_scaled_numpy,
                                      columns=demand_driving.columns, index=demand_driving.index)
-demand_driving_scaled = demand_driving_scaled / 1000
+sourcesink_timeSeries = demand_driving_scaled / 1000
 
-list_sourcesink_ts.append(demand_driving_scaled)
+m.list_sourcesink_timeSeries.append(sourcesink_timeSeries)
+sourcesink_timeSeries
 
 # %%
 # demand configuration (sets fixed profile for demand for propulsion)
@@ -434,7 +435,7 @@ idx_array = [list(set(demand_driving.index.get_level_values(i))) for i in range(
 df_driving_demand_cfg = pd.DataFrame(index=pd.MultiIndex.from_product(idx_array))
 df_driving_demand_cfg.loc[idx[:, :, :, :], idx["usesFixedProfile"]] = 1
 
-list_sourcesink_cfg.append(df_driving_demand_cfg)
+m.list_sourcesink_config.append(df_driving_demand_cfg)
 
 df_driving_demand_cfg
 
@@ -476,7 +477,7 @@ charging_avail_uc.rename(columns={'value': 'chargingAvailabililty', 'variable': 
 charging_avail_uc = charging_avail_uc.set_index(["region", "tech", "years", "type", "timestamp"]).unstack(4)
 charging_avail_uc.columns = charging_avail_uc.columns.droplevel(0)
 
-list_converter_act_ts.append(charging_avail_uc)
+m.list_converter_activityProfile.append(charging_avail_uc)
 
 charging_avail_uc
 
@@ -516,7 +517,7 @@ charging_avail_uc_scaled_numpy = charging_avail_uc_scaled_numpy/max_capacity_uc_
 charging_avail_uc_minmax = pd.DataFrame(charging_avail_uc_scaled_numpy,
                                         columns=charging_avail_uc_scaled.columns, index=charging_avail_uc_scaled.index)
 
-list_converter_act_ts.append(charging_avail_uc_minmax)
+list_converter_activityProfile.append(charging_avail_uc_minmax)
 
 # %%
 # define UC (uncontrolled charging) converter
