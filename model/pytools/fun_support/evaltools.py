@@ -8,26 +8,89 @@ import gamstransfer as gt
 
 
 def merge_dfs(df_list):
+    """Function to merge list of Pandas DataFrames to one common DataFrame
+
+    Args:
+        df_list (list of pd.DataFrames):
+            list of Pandas DataFrames
+
+    Returns:
+        pd.DataFrame: single Pandas DataFrame
+    """
     if len(df_list) > 0:
         df_out = pd.concat(df_list, axis=0)
         df_out = df_out.groupby(level=list(range(df_out.index.nlevels))).agg("last")
         df_out = df_out.fillna(0).sort_index()
     else:
         df_out = pd.DataFrame()
+
     return df_out
 
 
 def concat_ts(df_list):
+    """Function to concatenate time series from list of Pandas DataFrames
+
+    Args:
+        df_list (list of pd.DataFrame):
+            list of Pandas DataFrames
+
+    Returns:
+        pd.DataFrame: single Pandas DataFrame
+    """
     df_out = pd.DataFrame()
+
     if len(df_list) > 0:
         idx = pd.MultiIndex.from_tuples(np.concatenate([i.index for i in df_list]))
         col = df_list[0].columns
         data = np.concatenate([i.to_numpy() for i in df_list])
         df_out = pd.DataFrame(data=data, index=idx, columns=col).dropna().astype(float)
+
     return df_out
 
 
+def read_dat(self, file):
+    """Function to read *.dat files into Pandas DataFrames.
+
+    Args:
+        file (dat): *.dat file
+
+    Returns:
+        Pandas DataFrame (pd.DataFrame): same content as the input *.dat file
+    """
+    if os.stat(file).st_size == 0:
+        return None
+
+    skiplines = []
+    with open(file) as f:
+        skiplines.extend(ln for ln, line in enumerate(f) if line.startswith("*"))
+    df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
+
+    if isinstance(df.index, pd.RangeIndex):
+        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
+        df = df.set_index(list(df.columns))
+        df = self.__remove_index_names(df)
+
+    if isinstance(df.index, pd.MultiIndex):
+        drop_index_levels = list(range(1, len(df.index.levels), 2))
+        df.index = df.index.droplevel(drop_index_levels)
+
+        for i in range(len(df.index.levels)):
+            idx = df.index.levels[i].astype(str)
+            df.index = df.index.set_levels(idx, level=i)
+
+    return df
+
+
 def to_dat(df, fname):
+    """Function to transform Pandas DataFrames to *.dat files
+
+    Args:
+        df (pd.DataFrame):
+            Pandas DataFrame
+
+        fname (str):
+            file name; path to file the Pandas DataFrame is supposed to be written to
+    """
     Path(fname).parent.mkdir(parents=True, exist_ok=True)
     df_out = df.copy()
 

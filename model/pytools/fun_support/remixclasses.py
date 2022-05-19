@@ -4,8 +4,7 @@
 # %%
 # import dependencies
 import os
-import pandas as pd
-from evaltools import merge_dfs, concat_ts
+from evaltools import read_dat, merge_dfs, concat_ts
 
 # %% [markdown]
 # ## Initializing lists for REMix structure
@@ -694,7 +693,7 @@ class DatFiles2REMixStructure:
         )
         data_dict = {
             "list_"
-            + file_name[:-4]: self.__read_dat(os.path.join(data_path, file_name))
+            + file_name[:-4]: read_dat(os.path.join(data_path, file_name))
             for file_name in file_names
         }
 
@@ -702,38 +701,6 @@ class DatFiles2REMixStructure:
             setattr(self.m, key, value)
 
         return self.m
-
-    def __read_dat(self, file):
-        """Function to transform *.dat files back to *.csv files. Written by Eugenio Arellano and slightly adjusted.
-
-        Args:
-            file (dat): *.dat file
-
-        Returns:
-            file (csv): *.csv file with the same content as the input file
-        """
-        if os.stat(file).st_size == 0:
-            return None
-
-        skiplines = []
-        with open(file) as f:
-            skiplines.extend(ln for ln, line in enumerate(f) if line.startswith("*"))
-        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
-
-        if isinstance(df.index, pd.RangeIndex):
-            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
-            df = df.set_index(list(df.columns))
-            df = self.__remove_index_names(df)
-
-        if isinstance(df.index, pd.MultiIndex):
-            drop_index_levels = list(range(1, len(df.index.levels), 2))
-            df.index = df.index.droplevel(drop_index_levels)
-
-            for i in range(len(df.index.levels)):
-                idx = df.index.levels[i].astype(str)
-                df.index = df.index.set_levels(idx, level=i)
-
-        return df
 
     def __remove_index_names(self, df):
         """Function to remove the names of multi-indeces in Pandas DataFrames
