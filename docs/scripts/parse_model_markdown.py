@@ -23,6 +23,7 @@ def main():
     # Construct map of equations
     equations_raw, variables_raw, parameters_raw, symbols_raw = extract_tex_data(TEX_FILE)
     equation_dict = build_equation_dictionary(equations_raw)
+    equation_dict = reformat_equations(equation_dict)
     os.makedirs(TARGET_DIRECTORY, exist_ok=True)
     readme_list = []
     for gams_file in file_list:
@@ -134,6 +135,21 @@ def get_parsed_equation(raw_equation):
     equation = [section.strip() for section in equation if section.strip() not in full_exclussion]
     equation = TOP + MID.join(equation) + BOT
     return equation
+
+def reformat_equations(equation_dict):
+    new_dict = {}
+    for k in equation_dict.keys():
+        new_dict[k] = reformat_equation(equation_dict[k])
+    return new_dict
+        
+
+def reformat_equation(equation):
+    # (?s)(\[.*?\])(?=.)
+    equation_noconditions = re.sub(r'(?s)(\[.*?)(?=.\])*\]', "", equation)
+    equation_fixminus2 = re.sub(r'--', "-", equation_noconditions)
+    return equation_fixminus2
+
+
 
 def write_readme(file_list):
     HEAD = """---
