@@ -19,9 +19,11 @@ VRE power plants are represented in MISO by converters. They are a special case 
  
 The variability of an energy source (e.g. wind) is represented by a normalized upper limit profile in temporal resolution (e.g. hourly). Each value has to be in the range between 0 and 1 and represents the share of rated capacity of all installed power plants for a specific technology in a specific data node. This profile limits the respective converter activity in each timestep. 
 
-Power plant capacities comprise of two types of capacities: On the one hand, there are already existing capacities (exogenous input to optimization) representing the available power plant park in each data node. On the other hand, lower and upper bounds for capacities can be given in order to represent political targets or potential limitations, respectively. 
+Power plant capacities comprise of two types of capacities: On the one hand, there are already existing capacities (exogenous input to optimization) representing the available power plant park in each data node. On the other hand, lower and upper limits for capacities can be given in order to represent political targets or potential limitations, respectively. 
 
 Optionally a reduction factor can be given, reducing the converter activity to e.g. 80% of the rated capacity. This refers to the total installed capacity comprising previously available and newly installed capacities. Decommissioning of VRE power plants is accounted for by vintage years. 
+
+For the cost calculation of power plant expansion additional parameters have to be given. These comprise lifetime used for vintaging, a general upper limit for the activity, specific investment per installed capacity, economic amortization time, the technology-specific interest rate and fix operation and maintenance costs.
 
 ### Curtailment
 How is curtailment accounted for in MISO?
