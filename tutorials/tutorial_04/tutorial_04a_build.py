@@ -1,13 +1,10 @@
 # %% [markdown]
 # # Tutorial 4 - part a: setting up the model
 #
-# In this tutorial we have a closer look at **electric vehicles**. In the first tutorial we had renewable energies in
-# the system and checked two weeks with the highest and lowest renewable generation. The feed-in from renewable
-# energies was mainly limited by the feed-in time series. As a next step, in this tutorial we include technologies to
-# store the electrical energy from the volatile renewable sources and thus add a flexibility.
+# In this tutorial we have a closer look at **electric vehicles**.
 #
-# As mentioned during tutorial_01, we will use it as a base model here by simply importing the REMixStructure object
-# `m` filled from that tutorial and adding a storage technology to it.
+# We will use the model from tutorial_03 as a base by simply importing the REMixStructure object `m` from there and
+# adding electric vehicles (EVs) to it.
 
 # %% [markdown]
 # ## Setting up Python
@@ -29,10 +26,10 @@ import numpy as np
 p = pathlib.Path("../").absolute()
 sys.path.append(p.as_posix())
 
-# load REMixStructure object "m" for the base model from tutorial_01a_build.py
-p1 = pathlib.Path("../tutorial_01/").absolute()
+# load REMixStructure object `m` for the base model from `tutorial_03a_build.py`
+p1 = pathlib.Path("../tutorial_03/").absolute()
 sys.path.append(p1.as_posix())
-from tutorial_01a_build import m
+from tutorial_03a_build import m
 
 # loading paths to model directories from config.yaml (saved in base model)
 model_dir = m.config["system"]["modelDirectory"]
@@ -107,7 +104,7 @@ ev_controlled_vehicle_number = {
 # number of vehicles per model node -> used to calculate the converter upper limit from timeseries & vehicles
 ev_parameters = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["CH_data", "DE_data", "FR_data", "IT_data"], m.list_yearsToCalc, ["EVs_UC", "EVs_CC"]]
+        [m.list_nodesData, m.list_yearsToCalc, ["EVs_UC", "EVs_CC"]]
     )
 )
 # vehicles/node (ideally differs per model year)
