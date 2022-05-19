@@ -6,7 +6,6 @@ $ifthene.postcalc %postcalc%
 
 * ==== indicator accounting ====
 
-
 indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,techs)
     =
 * == converters ==
@@ -481,6 +480,15 @@ storage_caps_ext(%selscen%map_accNodesToCalc(accNodesModel,nodesModelToCalc),map
     = storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsUpperLimit")
         * storage_size_max(nodesModelToCalc,years,storage_techs,commodity);
 
+storage_caps_ext(%selscen%map_accNodesToCalc(accNodesModel,nodesModelToCalc),map_accYearsToCalc(accYears,years),storage_techs(techs),vintage,commodity,"total_degraded")
+    $(storage_usedCom(storage_techs,vintage,commodity)
+        and (storage_techParam(storage_techs,vintage,"annualDegradation") > 0
+             or storage_techParam(storage_techs,vintage,"usageDegradation")))
+    = sum((degradation_states,yearsCom), (storage_degradationParam(storage_techs,vintage,degradation_states,"remainingCapacity")
+                                    - (years.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"annualDegradation"))
+                                    * storage_unitsStateTracker.l(nodesModelToCalc,years,yearsCom,storage_techs,vintage,degradation_states)
+                                    * storage_sizeParam(storage_techs,vintage,commodity,"size"));
+
 storage_caps(%selscen%accNodesModel,accYears,storage_techs(techs),commodity,capType)
     = sum((nodesModelToCalc,years,vintage)
             $(map_accNodesToCalc(accNodesModel,nodesModelToCalc)
@@ -811,3 +819,4 @@ marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCa
     = round(marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
 
 $endif.postcalc
+

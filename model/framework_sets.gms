@@ -105,14 +105,14 @@ $offDelim
 $if not exist %gams.scrDir%/set_yearssel.csv $log "No set elements for yearsSel included - you need to specify years in order to run the model!"
 /;
 alias (years,years_a,years_aa);
+alias(years, yearsCom);
 alias (yearsToCalc,yearsToCalc_a);
 set yearsToFix(years);
-set yearsSel(years)
+set yearsSel(years);
 
 parameter yearsLen(yearsToCalc);
 yearsLen(yearsToCalc)
     = smin(yearsToCalc_a$(yearsToCalc_a.val > yearsToCalc.val), yearsToCalc_a.val - yearsToCalc.val);
-
 
 * ==== activities ====
 * // ### activity
@@ -234,6 +234,19 @@ $if not exist %gams.scrDir%/set_resilience_outages.csv $log "No set elements for
 /;
 $endif.resilience
 
+* ==== degradation states (storage) ====
+Set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
+$onmulti
+Set degradation_states "user definded unit states" / 
+$ondelim
+$if exist %gams.scrDir%/set_degradation_states.csv $include %gams.scrDir%/set_degradation_states.csv
+$offdelim
+$if not exist %gams.scrDir%/set_degradation_states.csv $log "No set elements for storage degradation states included."
+/;
+$offmulti
+
+* ==== states of charge (storage) ====
+Alias(soc_statesIn, *);
 
 * ==== links aggregation ====
 * // ### transport_linkStartEnd

@@ -66,7 +66,7 @@ Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,comm
                 AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) ),
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
             * converter_coefficientProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity) 
-		+ converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
+        + converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
             * converter_coefficient(converter_techs,vintage,activity,commodity,"constant"))
 
 * storages
@@ -74,7 +74,7 @@ Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,comm
             $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
                 and storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
         storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")) 
+            - storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
         - storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity))
 
 * transport

@@ -165,7 +165,7 @@ class ModelRun:
         f.write('runtime{{tc="{}"}} {:1.3f}\n'.format(self.data_path, run_time))
         f.close()
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
-            
+
     def compare_results(self):
         if self.trusted_result_file is not None:
             gdxdiff_call = ['gdxdiff', 'valid.gdx', 'check.gdx']

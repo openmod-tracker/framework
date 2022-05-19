@@ -8,13 +8,13 @@ $ifthene.postcalc %postcalc%
 $if not set resultdir        $setglobal resultdir               %gams.workdir%%system.dirsep%results
 $if not set resultfile       $setglobal resultfile              miso
 $if not set gdx_mipconverter $setglobal gdx_mipconverter        0
+$if not set gdx_mipstorage   $setglobal gdx_mipstorage          0
 $if not set gdx_r2a          $setglobal gdx_r2a                 1
 
 $if not dexist %resultdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %resultdir%"
 $if not dexist %resultdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %resultdir%"
 
-
-set capType / "build", "decom", "total", "lowerLimit", "upperLimit" /;
+set capType / "build", "decom", "total", "lowerLimit", "upperLimit", "total_degraded" /;
 set balanceType / "netto", "brutto", "positive", "negative", "flh" /
 set r2a_has_converter_cost(indicator,nodesModel,years,techs,vintage,commodity);
 
