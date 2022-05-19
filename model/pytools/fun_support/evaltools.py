@@ -57,7 +57,8 @@ def run_remix_model(
     names=0,
     postcalc=1,
     roundts=1,
-    **kwargs
+    keep=0,
+    **kwargs,
 ):
     """Function to run REMix model
 
@@ -103,6 +104,7 @@ def run_remix_model(
         "roundts": roundts,
         "names": names,
         "postcalc": postcalc,
+        "keep": keep,
     }
 
     if kwargs:
