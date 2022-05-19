@@ -1,0 +1,15 @@
+name: remixtutorials
+channels:
+  - conda-forge
+dependencies:
+  - python=3.9
+  - matplotlib
+  - networkx
+  - numpy
+  - pandas
+  - pyyaml
+  - scipy
+  - tabulate
+  - xarray
+  - basemap  # for tutorial_003, to hopefully be removed at some stage
+    

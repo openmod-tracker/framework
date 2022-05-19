@@ -329,8 +329,7 @@ miso.solveLink = %solvelink%;
 miso.holdFixed = %holdfixed%;
 miso.priorOpt = 1;
 
-$if not dexist %blockdir% $ifi "%system.fileSys%"=="msnt" execute "mkdir %blockdir%"
-$if not dexist %blockdir% $ifi "%system.fileSys%"=="unix" execute "mkdir -p %blockdir%"
+$if not dexist %blockdir% put_utility 'exec' / 'mkdir -p %blockdir%'
 file opt / "%gams.optdir%convert.opt" /;
 put opt;
 put "DumpGDX %blockdir%/%gdxname%.gdx" /;
@@ -392,8 +391,8 @@ $ifthene.splitgdx %splitgdx%==1
 scalar nbBlocks; nbBlocks = sum(blocksToCalc, 1) + 1;
 scalar nbFiles; nbFiles = nbBlocks + 100;
 put_utility 'shell' / 'ulimit -S -n ' nbFiles:0:0 '; gmschk -T -X -g %gams.sysdir% ' nbBlocks:0:0 ' %blockdir%/%gdxname%.gdx';
-execute "rm %blockdir%/%gdxname%.gdx"
-execute "rm %blockdir%/%gdxname%.map"
+put_utility 'exec' / 'rm %blockdir%/%gdxname%.gdx'
+put_utility 'exec' / 'rm %blockdir%/%gdxname%.map'
 $endif.splitgdx
 
 $endif.method

@@ -1,0 +1,7 @@
+# exclude directories
+__pycache__/
+.vscode/
+.ipynb_checkpoints/
+data
+results
+*.code-workspace
