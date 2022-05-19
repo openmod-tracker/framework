@@ -11,7 +11,7 @@ To make full use of all REMix features we need additional libraries such as `net
 
 ``` bash
 # find the GMSPython folder 
-cd /c/GAMS/34/GMSPython
+cd /c/GAMS/36/GMSPython
 
 # download the python script to install pip
 curl https://bootstrap.pypa.io/get-pip.py > get-pip.py
