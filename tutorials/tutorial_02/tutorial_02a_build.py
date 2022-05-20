@@ -70,7 +70,7 @@ converter_capacityParam = pd.DataFrame(
 )
 converter_capacityParam.loc[
     idx["DE_data", :, "Battery"], "unitsUpperLimit"
-] = 30  # GWh_el
+] = 30  # GW_el
 converter_capacityParam.dropna(inplace=True)
 
 m.list_converter_capacityParam.append(converter_capacityParam)
@@ -101,16 +101,16 @@ converter_coefficient = pd.DataFrame(
 
 converter_coefficient.loc[
     idx["Battery", :, "Charge", "Elec"], "coefficient"
-] = -1  # GWh_el
+] = -1  # GW_el
 converter_coefficient.loc[
     idx["Battery", :, "Charge", "Elec_LiIon"], "coefficient"
-] = 0.95  # GWh_el in LiIon
+] = 0.95  # GW_el in LiIon
 converter_coefficient.loc[
     idx["Battery", :, "Discharge", "Elec"], "coefficient"
-] = 1  # GWh_el
+] = 1  # GW_el
 converter_coefficient.loc[
     idx["Battery", :, "Discharge", "Elec_LiIon"], "coefficient"
-] = -1.05  # GWh_el in LiIon
+] = -1.05  # GW_el in LiIon
 converter_coefficient.dropna(how="all", inplace=True)
 
 m.list_converter_coefficient.append(converter_coefficient)
@@ -125,7 +125,7 @@ accounting_converterUnits = pd.DataFrame(
 
 accounting_converterUnits.loc[
     idx["Invest", "global", "Battery", 2030], "perUnitBuild"
-] = 50  # Mio EUR / unit
+] = 50  # million EUR / unit
 accounting_converterUnits.loc[
     idx["Invest", "global", "Battery", 2030], "useAnnuity"
 ] = 1  # binary yes/no
@@ -137,7 +137,7 @@ accounting_converterUnits.loc[
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
     idx["OMFix", "global", "Battery", 2030], "perUnitTotal"
-] = 0.75  # Mio. EUR per unit and year
+] = 0.75  # million EUR per unit and year
 accounting_converterUnits.fillna(0, inplace=True)
 
 m.list_accounting_converterUnits.append(accounting_converterUnits)
@@ -166,7 +166,7 @@ storage_techParam
 storage_reservoirParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Battery"]])
 )
-storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # GW
+storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # units
 
 m.list_storage_reservoirParam.append(storage_reservoirParam)
 storage_reservoirParam
@@ -195,7 +195,7 @@ accounting_storageUnits = pd.DataFrame(
 
 accounting_storageUnits.loc[idx["Invest", :, :, :], "perUnitBuild"] = (
     105.5 * 8
-)  # Since our storage unit can store 8 GWh we need to scale the Mio  EUR / GWh value with 8
+)  # Since our storage unit can store 8 GWh we need to scale the million EUR / GWh value with 8
 accounting_storageUnits.loc[idx["Invest", :, :, :], "useAnnuity"] = 1
 accounting_storageUnits.loc[idx["Invest", :, :, :], "amorTime"] = 25
 accounting_storageUnits.loc[idx["Invest", :, :, :], "interest"] = 0.06
