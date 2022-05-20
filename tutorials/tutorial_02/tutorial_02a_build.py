@@ -160,6 +160,22 @@ storage_techParam.loc[idx[["Battery"], :], "levelUpperLimit"] = 1
 
 m.list_storage_techParam.append(storage_techParam)
 storage_techParam
+# %% [markdown]
+# For the storage size, we need to associate a commodity and a rated capacity for every storage reservoir unit. 
+
+# %%
+# "storage_sizeParam.dat"
+# size of each storage unit
+storage_sizeParam = pd.DataFrame(
+    index=pd.MultiIndex.from_product([["Battery"], m.list_yearsToCalc, ["Elec_LiIon"]])
+)
+storage_sizeParam.loc[idx["Battery", :, "Elec_LiIon"], "size"] = 8  # GWh_ch / unit
+storage_sizeParam.dropna(inplace=True)
+
+m.list_storage_sizeParam.append(storage_sizeParam)
+storage_sizeParam
+# %%
+# Now we can set the storage reservoir upper limit to 30 units, therefore the model can build up to 240 GWh_ch of storage reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
 # %%
 # "storage_reservoirParam.dat"
 # installed storage reservoir units
@@ -170,20 +186,8 @@ storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30
 
 m.list_storage_reservoirParam.append(storage_reservoirParam)
 storage_reservoirParam
-# %% [markdown]
-# Now we need to associate the storage units with a commodity and a rated capacity.
 
-# %%
-# "storage_sizeParam.dat"
-# size of each storage unit
-storage_sizeParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["Battery"], m.list_yearsToCalc, ["Elec_LiIon"]])
-)
-storage_sizeParam.loc[idx["Battery", :, "Elec_LiIon"], "size"] = 8  # GWh_ch
-storage_sizeParam.dropna(inplace=True)
 
-m.list_storage_sizeParam.append(storage_sizeParam)
-storage_sizeParam
 # %%
 # "accounting_storageUnits.dat"
 # accounting for costs of storage
