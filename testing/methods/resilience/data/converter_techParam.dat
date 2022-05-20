@@ -1,0 +1,4 @@
+                        lifeTime  activityUpperLimit  activityLowerLimit  mipDispatch  minDowntime  minUptime
+CONV_generic . 2030         30.0                 1.0                 0.0          0.0          0.0        0.0
+CONV_generic2 . 2030        30.0                 1.0                 0.0          0.0          0.0        0.0
+CONV_LiIon . 2030           30.0                 1.0                 0.0          0.0          0.0        0.0

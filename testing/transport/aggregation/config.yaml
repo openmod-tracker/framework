@@ -1,0 +1,10 @@
+remix_parameters:
+  crossover: 1
+  debug: 2
+  roundts: 1
+
+gdxdiff_parameters:
+  eps: 1e-5
+
+metrics:
+  runtime: <=23

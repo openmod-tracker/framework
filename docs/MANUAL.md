@@ -5,13 +5,13 @@ For a good guide on the basic syntax of markdown see https://www.markdownguide.o
 
 To get a rough idea on which type of documentation to place where, the following table might be helpful:
 
-| Section on GitLab pages (docu type) | Purpose                              | Target group                                          | What / How to document |
-| ------------------------------------|--------------------------------------|-------------------------------------------------------|------------------------|
-| About (Reference)                   | General information                  | Newbies, people who consider using MISO in the future | Summary what MISO is and what can be done with it|
-| Getting started                     | How-to set up a MISO instance        | People wanting to start using MISO and become users   | step-by-step guide for installation of MISO |
-| Explanations                        | Understanding concrete MISO concepts | Advanced users, developers                            | module descriptions: <ul><li>purpose</li><li>required inputs</li><li>constraints and variables</li><li>what can(not) be changed/configured by the user</li></ul> | 
-| Tutorials                           | Learning how to do sth.              | Users that should be introduced to a functionality    | <ul><li>Python scripts with step-by-step instructions on how to prepare the model</li><li>We decide what the docu reader shall know</li></ul> |
-| (How-to)-Guides                     | Learning how to do sth.              | Experienced users                                     | <ul><li>Step-by-step instruction which could be the answer on a user's question</li><li>The user decides what he/she wants to know</li></ul> |
+| Section on GitLab pages (docu type) | Purpose                               | Target group                                           | What / How to document |
+| ------------------------------------|---------------------------------------|--------------------------------------------------------|------------------------|
+| About (Reference)                   | General information                   | Newbies, people who consider using REMix in the future | Summary what REMix is and what can be done with it|
+| Getting started                     | How-to set up a REMix instance        | People wanting to start using REMix and become users   | step-by-step guide for installation of REMix |
+| Explanations                        | Understanding concrete REMix concepts | Advanced users, developers                             | module descriptions: <ul><li>purpose</li><li>required inputs</li><li>constraints and variables</li><li>what can(not) be changed/configured by the user</li></ul> | 
+| Tutorials                           | Learning how to do sth.               | Users that should be introduced to a functionality     | <ul><li>Python scripts with step-by-step instructions on how to prepare the model</li><li>We decide what the docu reader shall know</li></ul> |
+| (How-to)-Guides                     | Learning how to do sth.               | Experienced users                                      | <ul><li>Step-by-step instruction which could be the answer on a user's question</li><li>The user decides what he/she wants to know</li></ul> |
 
 ### Fixing typos and other smaller mistakes
 
@@ -30,11 +30,11 @@ Each page has to start with a level 1 heading (#).
 
 ```yaml
 ---
-title: Installing MISO
+title: Installing REMix
 lang: en-US
 ---
 
-# Installing MISO
+# Installing REMix
 [...]
 ```
 
@@ -55,7 +55,7 @@ mamba activate docs
 Now, if you are not yet in the documentation root directory (which you must git clone before), cd into it to where the yarn.lock file is found. There run:
 
 ```bash
-cd <MISO-PATH>/miso-plain/
+cd <REMix-PATH>/remix/
 yarn install
 yarn vuepress dev docs 
 ```

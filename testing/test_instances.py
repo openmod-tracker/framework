@@ -11,7 +11,7 @@ from subprocess import run, PIPE
 
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:
-        test_path = './testing/instances/'
+        test_path = './testing/'
         tc_list = [os.path.join(root, cur_dir)
              for root, dirs, files in os.walk(test_path)
              for cur_dir in dirs
@@ -34,13 +34,13 @@ class ModelRun:
     def __init__(self, data_path: str, mode: str):
         self.data_path = data_path
         self.mode = mode
-        self.miso_parameters = {"datadir" : data_path, \
-                                "scendir" : "data/", \
-                                "resultdir": data_path, \
-                                "logfile": data_path + "/run_miso.log", \
-                                "output": data_path + "/run_miso.lst", \
-                                "optdir": data_path, \
-                                "resultfile": "check"}
+        self.remix_parameters = {"datadir" : data_path, \
+                                 "scendir" : "data/", \
+                                 "resultdir": data_path, \
+                                 "logfile": data_path + "/run_remix.log", \
+                                 "output": data_path + "/run_remix.lst", \
+                                 "optdir": data_path, \
+                                 "resultfile": "check"}
         self.gdxdiff_parameters = {}
         self.check_symbols = []
         self.config_file = None
@@ -123,11 +123,11 @@ class ModelRun:
             with open(cfg_file) as cur_file:
                 config = yaml.safe_load(cur_file)
                 # read runtime parameters
-                global_keys = list(config.keys());
-                if 'miso_parameters' in global_keys:
-                    if config['miso_parameters'] is not None:
-                        for key, val in config['miso_parameters'].items():
-                            self.miso_parameters[key] = val
+                global_keys = list(config.keys())
+                if 'remix_parameters' in global_keys:
+                    if config['remix_parameters'] is not None:
+                        for key, val in config['remix_parameters'].items():
+                            self.remix_parameters[key] = val
                 if 'gdxdiff_parameters' in global_keys:
                     if config['gdxdiff_parameters'] is not None:
                         for key, val in config['gdxdiff_parameters'].items():
@@ -152,14 +152,14 @@ class ModelRun:
                             self.metrics[key] = val
 
     def run_model(self):
-        miso_call = ['gams', 'run_miso.gms', 'lo=4']
-        for key, val in self.miso_parameters.items():
+        remix_call = ['gams', 'run_remix.gms', 'lo=4']
+        for key, val in self.remix_parameters.items():
             if key in ["optdir", "logfile", "output"]:
-                miso_call.append('{}={}'.format(key, val))
+                remix_call.append('{}={}'.format(key, val))
             else:
-                miso_call.append('--{}={}'.format(key, val))
+                remix_call.append('--{}={}'.format(key, val))
         start_time = time.time()
-        run_gams = run(miso_call)
+        run_gams = run(remix_call)
         run_time = time.time() - start_time
         f = open('./metrics.txt', 'a')
         f.write('runtime{{tc="{}"}} {:1.3f}\n'.format(self.data_path, run_time))
@@ -202,8 +202,6 @@ class ModelRun:
             
             assert len(error_list) == 0, '\n## Data comparison failed' + error_report
 
-#@pytest.mark.parametrize("testcase_path", ['testing/instances/pips', 'testing/instances/ieee_dcopf'])
 def testcase(testcase_path, mode):
-#    record_xml_attribute("assertions", "REQ-1234")
     curTC = ModelRun(testcase_path, mode)
     curTC.exec()

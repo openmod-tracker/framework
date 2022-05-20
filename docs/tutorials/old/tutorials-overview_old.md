@@ -5,7 +5,7 @@ lang: en-US
 
 # Tutorials Overview
 
-These tutorials are iPythonNotebooks and are to be opened with the JupyterLab notebook whose installation process is described in the [Getting started](../setup/miso-lab.md) section of this documentation.
+These tutorials are iPythonNotebooks and are to be opened with the JupyterLab notebook whose installation process is described in the [Getting started](../setup/remix-lab.md) section of this documentation.
 
 [Tutorial 1: Introduction to the Jupyter notebooks](tutorial-01.md)
 

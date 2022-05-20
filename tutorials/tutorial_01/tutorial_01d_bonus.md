@@ -26,10 +26,10 @@ If you caused the error proposed in task (1.1), you will find the following erro
 ```
 1714  ,,lifeTime,activityUpperLimit,lifetime
 ****                                       $172
-**** LINE      1 INCLUDE     C:\work\miso\miso-plain\225d\/converter_techparam.csv
-**** LINE     79 INCLUDE     C:\work\miso\miso-plain\/model/core_converter.gms
-**** LINE     24 INCLUDE     C:\work\miso\miso-plain\/model/framework_miso.gms
-**** LINE     22 INPUT       C:\work\miso\miso-plain\run_miso.gms
+**** LINE      1 INCLUDE     C:\work\remix\framework\225d\/converter_techparam.csv
+**** LINE     79 INCLUDE     C:\work\remix\framework\/model\/core\/converter.gms
+**** LINE     24 INCLUDE     C:\work\remix\framework\/model\/framework\/remix.gms
+**** LINE     22 INPUT       C:\work\remix\framework\run_remix.gms
 **** 172  Element is redefined
 ```
 
