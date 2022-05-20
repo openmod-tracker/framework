@@ -160,6 +160,16 @@ storage_techParam.loc[idx[["Battery"], :], "levelUpperLimit"] = 1
 
 m.list_storage_techParam.append(storage_techParam)
 storage_techParam
+# %%
+# "storage_reservoirParam.dat"
+# installed storage reservoir units
+storage_reservoirParam = pd.DataFrame(
+    index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Battery"]])
+)
+storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # units
+
+m.list_storage_reservoirParam.append(storage_reservoirParam)
+storage_reservoirParam
 # %% [markdown]
 # For the storage size, we need to associate a commodity and a rated capacity for every storage reservoir unit. 
 
