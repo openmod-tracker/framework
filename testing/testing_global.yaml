@@ -18,6 +18,6 @@ check_symbols:
 gdxdiff_parameters:
   Eps: 1e-8
 
-miso_parameters:
+remix_parameters:
   crossover: 1
   #method: "Commented option which will not be recognized by the testing environment."

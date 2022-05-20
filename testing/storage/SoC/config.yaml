@@ -1,0 +1,10 @@
+remix_parameters:
+  crossover: 1
+  gdx_mipstorage: 1
+  accuracy: 1e-12
+
+check_symbols:
+  - storage_unitsSoC
+
+gdxdiff_parameters:
+  Eps: 1e-3

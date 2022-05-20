@@ -40,12 +40,12 @@ write_remix_dat_files(m)
 #
 # In this section, the model we built above is finally executed and optimized using GAMS. We do that from this
 # Python script using the function `runrealcmd` from the REMix tools package. The model can also be optimized from
-# a terminal of choice. To do this instead, open up a terminal and call the `run_miso.gms` file via the `gams`
+# a terminal of choice. To do this instead, open up a terminal and call the `run_remix.gms` file via the `gams`
 # command, e.g.:
 #
 # ```
-# cd /c/work/miso/miso-plain
-# gams run_miso.gms lo=3 --scendir=tutorials/tutorial_01/data
+# cd /c/work/remix/framework
+# gams run_remix.gms lo=3 --scendir=tutorials/tutorial_01/data
 # ```
 #
 # Be aware that the paths to the directories defined at the beginning of this tutorial are used to run the

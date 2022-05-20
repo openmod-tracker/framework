@@ -6,7 +6,7 @@ lang: en-US
 # Resilience instance in REMix
 
 Here, the framework to implement resilience in REMix is explained and the changes made to the model to accommodate additional runs for measuring resilience. 
-While resilience is a broad concept, as highlighted in several scientific works (for example, checkout :[Jesse et al.](https://energsustainsoc.biomedcentral.com/articles/10.1186/s13705-019-0210-7)), the definition used for implementation in MISO is : 
+While resilience is a broad concept, as highlighted in several scientific works (for example, checkout :[Jesse et al.](https://energsustainsoc.biomedcentral.com/articles/10.1186/s13705-019-0210-7)), the definition used for implementation in REMix is : 
 > Resilience is described as a (socio-technical) system’s ability to maintain its services under stress and in turbulent conditions (von Gleich et al. 2010)
 
 The main ingredients to assessing resilience using REMix:
@@ -14,7 +14,7 @@ The main ingredients to assessing resilience using REMix:
 2. Optimization of system operation without foresight of the event
 3. Metric for resilience assessment from REMix results
 
-Quantification of extreme event is reflected in the data project that input data to the REMix codebase. In this case, the [YSSP-resilience](https://gitlab.dlr.de/miso/miso-projects/yssp-resilience) data project is used to support the framework. 
+Quantification of extreme event is reflected in the data project that input data to the REMix codebase. In this case, the [YSSP-resilience](https://gitlab.dlr.de/remix/projects/yssp-resilience) data project is used to support the framework. 
 
 In brief, the setup of the data project is :
 

@@ -25,13 +25,13 @@ Starting your newly created JupyterLab can be done in two ways. First you can op
 
 ```bash
 conda activate lab
-jupyter lab --notebook-dir='C:\work\miso\miso-lab' --browser=firefox
+jupyter lab --notebook-dir='C:\work\remix\remix' --browser=firefox
 ```
 
-Alternatively you can create a starting script at `C:\work\miso\start-miso-lab.bat` with the following content. This way just running the bat file will open up the JuypterLab.
+Alternatively you can create a starting script at `C:\work\remix\start-remix-lab.bat` with the following content. This way just running the bat file will open up the JuypterLab.
 
 ```
-%windir%\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy ByPass -NoExit -Command "& 'C:\ProgramData\Miniconda3\shell\condabin\conda-hook.ps1' ; conda activate lab ; jupyter lab --notebook-dir='C:\work\miso\miso-lab' --browser=firefox"
+%windir%\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy ByPass -NoExit -Command "& 'C:\ProgramData\Miniconda3\shell\condabin\conda-hook.ps1' ; conda activate lab ; jupyter lab --notebook-dir='C:\work\remix\lab' --browser=firefox"
 ```
 
 If everything works as intended, you are ready to begin your REMix journey! Continue the tutorial to learn how to create your own project or head over to the cookbook if you want to learn more about advanced components.

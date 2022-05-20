@@ -16,11 +16,10 @@ __pycache__
 
 # Ignore all folders except model, testing, license agreement docs and tutorials
 /*
-!/model
-!/testing
 !/cla
 !/docs
-!/misc
+!/source
+!/testing
 !/tutorials
 
 # Docs ignores

@@ -43,7 +43,7 @@ Similar to the fuel source we need to specify a sink for our carbon emissions. I
 
 
 ## Running the model
-Unlike in the first tutorial, the model can be run and the results of the optimization can be found in the miso.gdx file in the results folder. Alternatively, you can use the Jupyter notebook for accessing the results_miso.gdx files via the gdxparser. After the run, you will be able to find out the total system costs and analyze how the system costs are split up between investment and fuel costs as well as how many gas turbines are required to fulfill the electricity demand at each hour of the year.
+Unlike in the first tutorial, the model can be run and the results of the optimization can be found in the remix.gdx file in the results folder. Alternatively, you can use the Jupyter notebook for accessing the results/remix.gdx files via gamstransfer. After the run, you will be able to find out the total system costs and analyze how the system costs are split up between investment and fuel costs as well as how many gas turbines are required to fulfill the electricity demand at each hour of the year.
 
 At the end of this tutorial, you should also be able to carry out two hands-on tasks, which involve limiting the number of a specific technology resulting in experiencing a situation of infeasibility of the model run, and adding a new more efficient technology to analyse how the system costs change.
 

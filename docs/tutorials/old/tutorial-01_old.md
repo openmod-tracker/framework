@@ -42,7 +42,7 @@ Note: If you do not provide a file, REMix will just ignore this given feature an
 
 
 ## Running the model
-After all data has been successfully exported, the model can be run with the new dataset. By default, the model run in this tutorial will crash with an error during the execution phase as no optimization target has been specified. Running the model will therefore result in an error message indicating that no objective function has been set. Checking the run_miso.lst file for the Error marker "\\\\\\\\" will allow you to identify the error message.
+After all data has been successfully exported, the model can be run with the new dataset. By default, the model run in this tutorial will crash with an error during the execution phase as no optimization target has been specified. Running the model will therefore result in an error message indicating that no objective function has been set. Checking the run_remix.lst file for the Error marker "\*\*\*\*" will allow you to identify the error message.
 
 
 In Tutorial 2 you will learn how to add an objective function to the optimization and how to add some technologies and timeseries to create a proper optimization model.

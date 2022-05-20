@@ -60,10 +60,10 @@ idx = pd.IndexSlice
 # Energy:
 # State profiles (SoC mon and SoC max) = time series containing the minimum energy level of the vehicle batteries.
 # Profiles can be either in energy units [kWh] or relative to the battery capacity.
-# Activity profile in miso are percentages [0:1] of maximum converter capacity
+# Activity profile in REMix are percentages [0:1] of maximum converter capacity
 # Coefficient profile (dynamic coefficients)
 # Approach: converter vehicle base into capacity base
-# (potentially include this transformation into VencoPy), remove vehicle side from miso, rather a vencopy thing
+# (potentially include this transformation into VencoPy), remove vehicle side from REMix, rather a vencopy thing
 
 # timeseries profiles are normalized, need additional inputs related to EV annual demand to scale and
 # share of controlled charging (CC) & uncontrolled charging (UC)

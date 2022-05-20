@@ -5,8 +5,8 @@ const technical = dirTree(path.join(__dirname, '../tech'), {extensions:/\.md/});
 const tech_children = !(technical == null) ? technical.children.map(children =>path.parse(children.name).name !== 'README' ? "tech/" + path.parse(children.name).name : '') : []
 
 module.exports = {
-    title: 'REMix-MISO',
-    description: 'Documentation of the MISO energy system model running on GitLab Pages',
+    title: 'REMix',
+    description: 'Documentation of the REMix framework for energy system optimization models ',
     base: '/' + process.env.PAGES_URL + '/',
     dest: 'public',
     theme: 'antdocs',
@@ -16,10 +16,10 @@ module.exports = {
     themeConfig: {
         logo: '/miso.png',
         
-        repo: 'https://gitlab.dlr.de/miso/miso-plain',
+        repo: 'https://gitlab.dlr.de/remix/framework',
         repoLabel: 'Contribute!',
     
-        docsRepo: 'https://gitlab.dlr.de/miso/miso-plain',
+        docsRepo: 'https://gitlab.dlr.de/remix/framework',
         docsDir: 'docs',
         docsBranch: process.env.PAGES_BRANCH,
         editLinks: true,
@@ -31,7 +31,7 @@ module.exports = {
             { text: 'Explanations', link: '/explanations/' },
             { text: 'Tutorials', link: '/tutorials/tutorials-overview' },
             { text: 'Guides', link: '/guides/' },
-            { text: 'GitLab', link: 'https://gitlab.dlr.de/miso/miso-plain' }
+            { text: 'GitLab', link: 'https://gitlab.dlr.de/remix/framework' }
         ],
         
         sidebar: {
@@ -52,8 +52,8 @@ module.exports = {
                     sidebarDepth: 1,
                     children: [
                         'setup/requirements',
-                        'setup/install-miso',
-                        'setup/miso-lab'
+                        'setup/install-remix',
+                        'setup/remix-lab'
                     ]
                 },
                 {
@@ -77,18 +77,6 @@ module.exports = {
                                 'explanations/features/transportation',
                                 'explanations/features/MIP',
                                 'explanations/features/resilience'                                
-                            ]
-                        },
-                        {
-                            title: 'Modules',
-                            path: '/explanations/modules/',
-                            collapsable: true,
-                            sidebarDepth: 1,
-                            children: [
-                                'explanations/modules/framework_data-inheritance',
-                                'explanations/modules/framework_miso',
-                                'explanations/modules/framework_sets',
-                                'explanations/modules/core_converter'
                             ]
                         },
                         {
