@@ -38,7 +38,13 @@ transport_caps = results["transport_line_caps"]
 
 transport_caps.loc[idx[:, :, :, "2030", :, "Elec", "total"], :].round(2)
 # %% [markdown]
-# To get a feeling on where we benefit from the electrical network, we can check the annual transferred energy between model nodes. Since the network contains information on the direction of flows, we need to also account for the direction. The energy flow from model region A (nodesModel) to B (nodesModel_a) is defined as positive, whereas the flow from B to A is accounted negative. With the "balanceType" entry we can check for the individual flows from A to B (positive), flows from B to A (negative), annual sum of directed flows (netto = positive + negative), annual sum of energy transferred (brutto = positive - negative), or line utilization (flh = brutto / line capacity).
+# To get a feeling on where we benefit from the electrical network, we can check the annual transferred energy between
+# model nodes. Since the network contains information on the direction of flows, we need to also account for the
+# direction. The energy flow from model region A (nodesModel) to B (nodesModel_a) is defined as positive, whereas the
+# flow from B to A is accounted negative. With the "balanceType" entry we can check for the individual flows from A to
+# B (positive), flows from B to A (negative), annual sum of directed flows (netto = positive + negative), annual sum of
+# energy transferred (brutto = positive - negative), or line utilization (flh = brutto / line capacity).
+
 # %%
 transport_flows = results["transport_line_flows_annual"]
 transport_flows = transport_flows[
@@ -50,10 +56,12 @@ transport_flows = (
 )  # Convert to TWh
 
 transport_flows
-
 # %% [markdown]
-#  We identified Switzerland as the main importing country, so we can further check the behavior of the hourly electricity supply.
+#  We identified `CH_model` as the main importing model region, so we can further check the behavior of the hourly
+# electricity supply.
+
 # %%
+# visualization of of commodity balance for model region CH_model
 commodities = results["commodity_balance"]
 
 elec_CH = (
@@ -76,16 +84,19 @@ negative_CH.columns = negative_CH.columns.get_level_values(1)
 # %% [markdown]
 # Finding out the week with the highest / lowest usage of HVDC
 # (The result of the calculation outputs the last hour of the interval)
+
 # %%
 last_hour_max = positive_CH[["HVDC"]].sum(axis=1).rolling(168).mean().argmax()
 last_hour_min = positive_CH[["HVDC"]].sum(axis=1).rolling(168).mean().argmin()
 # %%
+# visualization of generation in week with highest transmission to model region CH
 timeslice = range(last_hour_max - 168, last_hour_max)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 positive_CH.iloc[timeslice].plot.area(stacked=True, ax=ax1)
 plt.legend(loc="upper left")
 plt.ylabel("Generation in GWh_el")
+plt.title("Generation in week with highest transmission to model region CH")
 
 ax2 = ax1.twinx()
 demand_CH.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
@@ -94,9 +105,6 @@ plt.ylabel("Demand in GWh_el")
 ax2.set_ylim(ax1.get_ylim())
 
 fig.subplots_adjust(bottom=0.1 * demand_CH.index.nlevels)
-
-plt.show()
-
 # %%
 # map defaults and options
 shp_file = "../_input/tutorial"
@@ -122,7 +130,8 @@ plt.rcParams.update({"axes.labelsize": 18})  # label size colormap
 
 figsize_dual = (13.0, 6)
 figsize_single = (7.5, 6)
-
+# %%
+# visualization of renewable generation per model region
 df_annual = results["commodity_balance_annual"]
 df_annual = (
     df_annual.reset_index()
@@ -142,17 +151,38 @@ map_wind = (
 fig = plt.figure(figsize=figsize_dual)
 ax1 = fig.add_subplot(121)
 
-plot_choropleth(map_pv, shp_file, shp_attrcol, lat, lon, title="Power generation from PV", clabel="Energy in TWh", cmap="Oranges", ax=ax1)
+plot_choropleth(
+    map_pv,
+    shp_file,
+    shp_attrcol,
+    lat,
+    lon,
+    title="Power generation from PV",
+    clabel="Energy in TWh",
+    cmap="Oranges",
+    ax=ax1,
+)
 ax2 = fig.add_subplot(122)
-plot_choropleth(map_wind, shp_file, shp_attrcol, lat, lon, title="Power generation from wind", clabel="Energy in TWh", cmap="Blues", ax=ax2)
-plt.show()
-
+plot_choropleth(
+    map_wind,
+    shp_file,
+    shp_attrcol,
+    lat,
+    lon,
+    title="Power generation from wind",
+    clabel="Energy in TWh",
+    cmap="Blues",
+    ax=ax2,
+)
+# %%
+# visualization of energy flows between model regions
 n2n_flow = results["transport_line_flows_annual"]
 n2n_flow = (
     n2n_flow.reset_index()
     .replace({"CH_model": "CH", "DE_model": "DE", "FR_model": "FR", "IT_model": "IT"})
-    .set_index(n2n_flow.index.names) 
+    .set_index(n2n_flow.index.names)
 )
+
 n2n_flow = n2n_flow[n2n_flow != 0].dropna(how="all")
 
 flow_elec = (
@@ -164,6 +194,7 @@ flow_elec = (
     .div(1e3)
     .abs()
 )
+
 flow_elec = flow_elec[flow_elec > 0.1]
 flow_flh = (
     n2n_flow[n2n_flow != 0]
@@ -173,9 +204,8 @@ flow_flh = (
     .sum()
     .abs()
 )
-flow_flh = flow_flh[flow_flh > 10]
 
-# %%
+flow_flh = flow_flh[flow_flh > 10]
 
 fig = plt.figure(figsize=figsize_dual)
 ax1 = fig.add_subplot(121)
@@ -192,6 +222,7 @@ plot_network(
     ax=ax1,
     cbar=True,
 )
+
 ax2 = fig.add_subplot(122)
 plot_network(
     flow_flh,
@@ -209,10 +240,6 @@ plot_network(
 )
 
 plt.show()
-
-
-
-
 # %% [markdown]
 #
 # This concludes the third tutorial! You should now have a fundamental understanding on how to use sources, sinks,
