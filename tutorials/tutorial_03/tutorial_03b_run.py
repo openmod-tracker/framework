@@ -1,7 +1,7 @@
 # %% [markdown]
 # # Tutorial 3 - Part b: running the model
 #
-# For further explanations on what happens in this part of the model execution, refer to tutorial_01b_run.py.
+# For further explanations on what happens in this part of the model execution, refer to `tutorial_01b_run.py`.
 # %%
 # loading model built in `tutorial_03a_build.py`
 from tutorial_03a_build import m
