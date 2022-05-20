@@ -85,8 +85,11 @@ converter_capacityParam
 # represent the real-world difference between the turbine and optional pumps in hydroelectric power plants for example.
 # These can then also have different rated powers.
 #
-# Here, we fill the two activities of our single converter unit for charging and discharging so that each process has an
-# efficiency of 95 %.
+# A storage in REMix per definition has the same input and output commodity. To be able to account for storage losses,
+# it is necessary to define a dummy commodity (here called `Elec_LiIon`), which is only used inside that one technology.
+#
+# In this tutorial, we fill the two activities of our single converter unit for charging and discharging so that each
+# process has an efficiency of 95 %.
 
 # %%
 # "converter_coefficient.dat"
