@@ -14,7 +14,7 @@ from subprocess import run, PIPE
 
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:
-        test_path = './testing/instances/'
+        test_path = './testing/'
         tc_list = [os.path.join(root, cur_dir)
              for root, dirs, files in os.walk(test_path)
              for cur_dir in dirs
@@ -26,7 +26,7 @@ def pytest_generate_tests(metafunc):
                 tc_list_selected.append(tc)
         metafunc.parametrize('testcase_path', tc_list_selected)
 
-def gdx_to_json(gdxfile):
+def gdx_to_json(gdxfile, check_symbols):
     m = gt.Container(gdxfile)
     
     gfunc = np.vectorize(lambda x: float('%.6g' % x))
@@ -34,8 +34,10 @@ def gdx_to_json(gdxfile):
     valid_dict = {}
     
     for sym, obj in m.data.items():
+        if sym not in check_symbols:
+            continue
+
         df = m.data[sym].records
-        print(sym)
         
         if df is None:
             continue
@@ -52,30 +54,34 @@ def gdx_to_json(gdxfile):
             df = pd.DataFrame(df).rename(columns={0:"value"})
         
         has_timeseries = False
-        if len([c for c in df.index.names if "timeModel" in c]) > 0:
+        idx_time = [c for c in df.index.names if "timeModel" in c]
+        if len(idx_time) == 1:
             has_timeseries = True
-            
+        if len(idx_time) > 1:
+            raise("Cannot handle timeseries with multiple time dimensions")
+        
         if has_timeseries:
-            df = df.unstack(0).fillna(0)
+            df = df.unstack(idx_time).fillna(0)
         
         # Remove default values
         if isinstance(obj, gt.Parameter):
-            match_idx = {idx for idx in df.index if idx[-1] in ['value']}
+            match_idx = pd.MultiIndex.from_tuples({idx for idx in df.index})
             if len(match_idx) > 0:
-                df = df.drop((df.loc[pd.MultiIndex.from_tuples(match_idx)] == np.inf).all(axis=1).index)
+                df = df.drop(match_idx[(df.loc[match_idx] == 0).all(axis=1)])
+        
         if isinstance(obj, gt.Variable):
-            match_idx = {idx for idx in df.index if idx[-1] in ['upper']}
+            match_idx = pd.MultiIndex.from_tuples({idx for idx in df.index if idx[-1] in ['upper']})
             if len(match_idx) > 0:
-                df = df.drop((df.loc[pd.MultiIndex.from_tuples(match_idx)] == np.inf).all(axis=1).index)
-            match_idx = {idx for idx in df.index if idx[-1] in ['lower']}
+                df = df.drop(match_idx[(df.loc[pd.MultiIndex.from_tuples(match_idx)] == np.inf).all(axis=1)])
+            match_idx = pd.MultiIndex.from_tuples({idx for idx in df.index if idx[-1] in ['lower']})
             if len(match_idx) > 0:
-                df = df.drop((df.loc[pd.MultiIndex.from_tuples(match_idx)] == -np.inf).all(axis=1).index)
-            match_idx = {idx for idx in df.index if idx[-1] in ['level', 'marginal', 'lower', 'upper']}
+                df = df.drop(match_idx[(df.loc[pd.MultiIndex.from_tuples(match_idx)] == -np.inf).all(axis=1)])
+            match_idx = pd.MultiIndex.from_tuples({idx for idx in df.index if idx[-1] in ['level', 'marginal', 'lower', 'upper']})
             if len(match_idx) > 0:
-                df = df.drop((df.loc[pd.MultiIndex.from_tuples(match_idx)] == 0).all(axis=1).index)
-            match_idx = {idx for idx in df.index if idx[-1] in ['scale']}
+                df = df.drop(match_idx[(df.loc[match_idx] == 0).all(axis=1)])
+            match_idx = pd.MultiIndex.from_tuples({idx for idx in df.index if idx[-1] in ['scale']})
             if len(match_idx) > 0:
-                df = df.drop((df.loc[pd.MultiIndex.from_tuples(match_idx)] == 1).all(axis=1).index)
+                df = df.drop(match_idx[(df.loc[pd.MultiIndex.from_tuples(match_idx)] == 1).all(axis=1)])
         
         df_new = pd.DataFrame(index=df.index)
         df_new["value"] = list(map(gfunc, df.values))
@@ -89,8 +95,7 @@ def gdx_to_json(gdxfile):
     with open(gdxfile.replace(".gdx", ".json"), "w") as outfile:
         json.dump(valid_dict, outfile, indent=2)
 
-def diff_json(vfile, cfile, eps = 1e-8, relEps = 1e-5):
-
+def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
     with open(vfile) as vf:
         valid = json.load(vf)
 
@@ -129,11 +134,11 @@ def diff_json(vfile, cfile, eps = 1e-8, relEps = 1e-5):
 class ModelRun:
     def __init__(self, data_path: str):
         self.data_path = data_path
-        self.miso_parameters = {"datadir" : data_path, \
+        self.remix_parameters = {"datadir" : data_path, \
                                 "scendir" : "data/", \
                                 "resultdir": data_path, \
-                                "logfile": data_path + "/run_miso.log", \
-                                "output": data_path + "/run_miso.lst", \
+                                "logfile": data_path + "/run_remix.log", \
+                                "output": data_path + "/run_remix.lst", \
                                 "optdir": data_path, \
                                 "resultfile": "check"}
         self.diff_parameters = {}
@@ -171,11 +176,11 @@ class ModelRun:
             with open(cfg_file) as cur_file:
                 config = yaml.safe_load(cur_file)
                 # read runtime parameters
-                global_keys = list(config.keys());
-                if 'miso_parameters' in global_keys:
-                    if config['miso_parameters'] is not None:
-                        for key, val in config['miso_parameters'].items():
-                            self.miso_parameters[key] = val
+                global_keys = list(config.keys())
+                if 'remix_parameters' in global_keys:
+                    if config['remix_parameters'] is not None:
+                        for key, val in config['remix_parameters'].items():
+                            self.remix_parameters[key] = val
                 if 'diff_parameters' in global_keys:
                     if config['diff_parameters'] is not None:
                         for key, val in config['diff_parameters'].items():
@@ -199,18 +204,18 @@ class ModelRun:
                     self.check_symbols = list(set(self.check_symbols) - set(config['skip_symbols']))
                     
     def run_model(self):
-        miso_call = ['gams', 'run_miso.gms', 'lo=4']
-        for key, val in self.miso_parameters.items():
+        remix_call = ['gams', 'run_remix.gms', 'lo=4']
+        for key, val in self.remix_parameters.items():
             if key in ["optdir", "logfile", "output"]:
-                miso_call.append('{}={}'.format(key, val))
+                remix_call.append('{}={}'.format(key, val))
             else:
-                miso_call.append('--{}={}'.format(key, val))
-        run_gams = run(miso_call)
+                remix_call.append('--{}={}'.format(key, val))
+        run_gams = run(remix_call)
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
         
     def compare_results(self):
         if self.trusted_result_file is not None:
-            gdx_to_json("{}/check.gdx".format(self.data_path))
+            gdx_to_json("{}/check.gdx".format(self.data_path), self.check_symbols)
             error_list = diff_json("{}/valid.json".format(self.data_path), "{}/check.json".format(self.data_path), **self.diff_parameters)
             
             error_report = ''
