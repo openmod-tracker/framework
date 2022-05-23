@@ -11,7 +11,7 @@ node_modules
 *.lxi
 metrics.txt
 gdiffout.txt
-!valid.gdx
+!valid.json
 __pycache__
 
 # Ignore all folders except model, testing, license agreement docs and tutorials
