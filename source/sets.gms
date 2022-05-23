@@ -434,10 +434,13 @@ set accYearsSel(accYears);
 set accYearsToFix(accYears);
 set map_accNodes(accNodesModel_a,accNodesModel);
 set map_accNodesToCalc(accNodesModel,nodesModel);
+set map_accNodesPostCalc(accNodesModel,nodesModel);
 set map_accLinks(accLinksModel,accLinksModel);
 set map_accLinksToCalc(accLinksModel,linksModel);
+set map_accLinksPostCalc(accNodesModel,nodesModel);
 set map_accYears(accYears,accYears);
 set map_accYearsToCalc(accYears,years);
+set map_accYearsPostCalc(accYears,years);
 
 * // ### map_accNodes
 * // Accounting nodes describes the mapping between model accounting nodes and data nodes.
@@ -476,6 +479,11 @@ map_accLinksToCalc("global",linksModelToCalc) = yes;
 map_accLinksToCalc(accLinksModel,linksModelToCalc)$sameas(accLinksModel,linksModelToCalc) = yes;
 map_accYearsToCalc("horizon",yearsToCalc) = yes;
 map_accYearsToCalc(accYears,yearsToCalc)$sameas(accYears,yearsToCalc) = yes;
+
+* Duplicate sets for postcalc reporting without horizon and accYears
+map_accNodesPostCalc(accNodesModel,nodesModelToCalc) = map_accNodesToCalc(accNodesModel,nodesModelToCalc)
+map_accLinksPostCalc(accLinksModel,linksModelToCalc) = map_accLinksToCalc(accLinksModel,linksModelToCalc)
+map_accYearsPostCalc(accYears,yearsToCalc)$sameas(accYears,yearsToCalc) = yes;
 
 set map_nodesAccounting(accNodesModel,accNodesModel_a);
 option map_nodesAccounting < map_accNodes;
