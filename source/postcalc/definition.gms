@@ -3,9 +3,6 @@
 
 $ifthene.postcalc %postcalc%
 
-* 
-
-
 * ==== indicator accounting ====
 
 indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,techs)
