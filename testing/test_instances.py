@@ -4,111 +4,159 @@
 import os
 import yaml
 import pytest
+import json
 import re
 import sys
-import time
+import numpy as np
+import pandas as pd
+import gamstransfer as gt
 from subprocess import run, PIPE
 
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:
-        test_path = './testing/'
+        test_path = './testing/instances/'
         tc_list = [os.path.join(root, cur_dir)
              for root, dirs, files in os.walk(test_path)
              for cur_dir in dirs
              if not (cur_dir.startswith('_') or cur_dir == 'data') and os.path.isdir(os.path.join(root, cur_dir, 'data'))]
         criterion = metafunc.config.getoption("--specific")
-        mode = metafunc.config.getoption("--mode")
-        if mode == '.' or mode == 'solve':
-            mode = 'solve'
-            f = open('./metrics.txt', 'w')
-            f.write('# TYPE runtime gauge\n')
-            f.close()
         tc_list_selected = []
         for tc in tc_list:
             if tc.find(criterion) > -1:
                 tc_list_selected.append(tc)
         metafunc.parametrize('testcase_path', tc_list_selected)
-        metafunc.parametrize('mode', [mode])
+
+def gdx_to_json(gdxfile):
+    m = gt.Container(gdxfile)
+    
+    gfunc = np.vectorize(lambda x: float('%.6g' % x))
+
+    valid_dict = {}
+    
+    for sym, obj in m.data.items():
+        df = m.data[sym].records
+        print(sym)
+        
+        if df is None:
+            continue
+        
+        if isinstance(obj, gt.Set):
+            df = df.set_index(df.columns.to_list()[:-1])
+            df = pd.DataFrame(df).rename(columns={"element_text":"value"})
+            df["value"] = 1
+        if isinstance(obj, gt.Parameter):
+            df = df.set_index(df.columns.to_list()[:-1])
+        if isinstance(obj, gt.Variable):
+            df = df.set_index(df.columns.to_list()[:-5]).stack()
+            df.index.names = df.index.names[:-1] + ["lmlus"]
+            df = pd.DataFrame(df).rename(columns={0:"value"})
+        
+        has_timeseries = False
+        if len([c for c in df.index.names if "timeModel" in c]) > 0:
+            has_timeseries = True
+            
+        if has_timeseries:
+            df = df.unstack(0).fillna(0)
+        
+        # Remove default values
+        if isinstance(obj, gt.Parameter):
+            match_idx = {idx for idx in df.index if idx[-1] in ['value']}
+            if len(match_idx) > 0:
+                df = df.drop((df.loc[pd.MultiIndex.from_tuples(match_idx)] == np.inf).all(axis=1).index)
+        if isinstance(obj, gt.Variable):
+            match_idx = {idx for idx in df.index if idx[-1] in ['upper']}
+            if len(match_idx) > 0:
+                df = df.drop((df.loc[pd.MultiIndex.from_tuples(match_idx)] == np.inf).all(axis=1).index)
+            match_idx = {idx for idx in df.index if idx[-1] in ['lower']}
+            if len(match_idx) > 0:
+                df = df.drop((df.loc[pd.MultiIndex.from_tuples(match_idx)] == -np.inf).all(axis=1).index)
+            match_idx = {idx for idx in df.index if idx[-1] in ['level', 'marginal', 'lower', 'upper']}
+            if len(match_idx) > 0:
+                df = df.drop((df.loc[pd.MultiIndex.from_tuples(match_idx)] == 0).all(axis=1).index)
+            match_idx = {idx for idx in df.index if idx[-1] in ['scale']}
+            if len(match_idx) > 0:
+                df = df.drop((df.loc[pd.MultiIndex.from_tuples(match_idx)] == 1).all(axis=1).index)
+        
+        df_new = pd.DataFrame(index=df.index)
+        df_new["value"] = list(map(gfunc, df.values))
+        dct = df_new.to_dict()["value"]
+        
+        if has_timeseries:
+            valid_dict[sym] = {".".join(k):list(v) for k,v in dct.items()}
+        else:
+            valid_dict[sym] = {".".join(k):float(v) for k,v in dct.items()}
+    
+    with open(gdxfile.replace(".gdx", ".json"), "w") as outfile:
+        json.dump(valid_dict, outfile, indent=2)
+
+def diff_json(vfile, cfile, eps = 1e-8, relEps = 1e-5):
+
+    with open(vfile) as vf:
+        valid = json.load(vf)
+
+    with open(cfile) as cf:
+        check = json.load(cf)
+    
+    errors = []
+    
+    for sym, dct in valid.items():
+        if sym not in check.keys():
+            errors.append("Symbol {} missing in checkfile".format(sym))
+            continue
+        
+        for k, v in dct.items():
+            if k not in check[sym].keys():
+                if isinstance(v, list):
+                    errors.append("Timeseries {}({}) missing in checkfile".format(sym, k))
+                    continue
+                else:
+                    errors.append("Element {}({}) missing in checkfile".format(sym, k))
+                    continue
+            
+            if isinstance(v, list):
+                if len([(i,j) for i,j in zip(v, check[sym][k]) if abs(i - j) > eps]) > 0:
+                    errors.append("Timeseries {}({}) differs from valid (absolute)\n".format(sym, k))
+                if len([(i,j) for i,j in zip(v, check[sym][k]) if i != 0 if abs(i - j)/abs(i) > relEps]) > 0:
+                    errors.append("Timeseries {}({}) differs from valid (relative)\n".format(sym, k))
+            else:
+                if abs(v - check[sym][k]) > eps:
+                    errors.append("Element {}({}) differs from valid (absolute)\n".format(sym, k))
+                if v != 0:
+                    if abs(v - check[sym][k]) / abs(v) > relEps:
+                        errors.append("Element {}({}) differs from valid (relative)\n".format(sym, k))
+    return errors
 
 class ModelRun:
-    def __init__(self, data_path: str, mode: str):
+    def __init__(self, data_path: str):
         self.data_path = data_path
-        self.mode = mode
-        self.remix_parameters = {"datadir" : data_path, \
-                                 "scendir" : "data/", \
-                                 "resultdir": data_path, \
-                                 "logfile": data_path + "/run_remix.log", \
-                                 "output": data_path + "/run_remix.lst", \
-                                 "optdir": data_path, \
-                                 "resultfile": "check"}
-        self.gdxdiff_parameters = {}
+        self.miso_parameters = {"datadir" : data_path, \
+                                "scendir" : "data/", \
+                                "resultdir": data_path, \
+                                "logfile": data_path + "/run_miso.log", \
+                                "output": data_path + "/run_miso.lst", \
+                                "optdir": data_path, \
+                                "resultfile": "check"}
+        self.diff_parameters = {}
         self.check_symbols = []
         self.config_file = None
         self.trusted_result_file = None
         self.run_error = ''
         self.symbol_error = ''
         self.data_error = ''
-        self.metrics = {}
-
+        
     def exec(self):
         self.check_files()
         self.read_cfg()
-        if self.mode == 'solve':
-            self.run_model()
-            self.compare_results()
-        if self.mode == 'metrics':
-            self.compare_metrics()
-
-    def compare_metrics(self):
-        file = open('./metrics.txt', 'r')
-        all_metrics = file.readlines()
-        file.close()
-        assert len(all_metrics) > 0
-        for metric, metric_requirement in self.metrics.items():
-            metric_found = False
-            for cur_metric in all_metrics:
-                if cur_metric.find(metric) == 0 and cur_metric.find('{{tc="{}"}}'.format(self.data_path)) == len(metric):
-                    metric_found = True
-                    space_pos = cur_metric.find(' ')
-                    recorded_metric_val = cur_metric[space_pos+1:-1]
-                    comp_op = 'eq'
-                    try:
-                        recorded_metric_val = float(recorded_metric_val)
-                    except:
-                        raise Exception("Metric value {} in metrics.txt cannot be converted to float.".format(recorded_metric_val))
-                    try:
-                        metric_requirement = float(metric_requirement)
-                    except:
-                        try:
-                            comp_op = metric_requirement[:1]
-                            metric_requirement = float(metric_requirement[1:])
-                        except:
-                            try:
-                                comp_op = metric_requirement[:2]
-                                metric_requirement = float(metric_requirement[2:])
-                            except:
-                                raise Exception("Could not translate {} into valid metric criterion".format(metric_requirement))
-
-                    if comp_op in ['eq', '=', '==']:
-                        assert recorded_metric_val == metric_requirement
-                    if comp_op in ['<=', 'le']:
-                        assert recorded_metric_val <= metric_requirement
-                    if comp_op in ['<', 'lt', 'l']:
-                        assert recorded_metric_val < metric_requirement
-                    if comp_op in ['>=', 'ge']:
-                        assert recorded_metric_val >= metric_requirement
-                    if comp_op in ['>', 'gt', 'g']:
-                        assert recorded_metric_val > metric_requirement
-            if not metric_found:
-                raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.data_path))
-
+        self.run_model()
+        self.compare_results()
+        
     def check_files(self):
         dat_ctr = 0
         for file in os.listdir(self.data_path):
             if file == 'config.yaml':
                 self.config_file = 'config.yaml'
-            if file == 'valid.gdx':
-                self.trusted_result_file = 'valid.gdx'
+            if file == 'valid.json':
+                self.trusted_result_file = 'valid.json'
         for dat_file in os.listdir(self.data_path + '/data'):
             if dat_file.endswith('.dat'):
                 dat_ctr += 1
@@ -123,15 +171,19 @@ class ModelRun:
             with open(cfg_file) as cur_file:
                 config = yaml.safe_load(cur_file)
                 # read runtime parameters
-                global_keys = list(config.keys())
-                if 'remix_parameters' in global_keys:
-                    if config['remix_parameters'] is not None:
-                        for key, val in config['remix_parameters'].items():
-                            self.remix_parameters[key] = val
-                if 'gdxdiff_parameters' in global_keys:
-                    if config['gdxdiff_parameters'] is not None:
-                        for key, val in config['gdxdiff_parameters'].items():
-                            self.gdxdiff_parameters[key] = val
+                global_keys = list(config.keys());
+                if 'miso_parameters' in global_keys:
+                    if config['miso_parameters'] is not None:
+                        for key, val in config['miso_parameters'].items():
+                            self.miso_parameters[key] = val
+                if 'diff_parameters' in global_keys:
+                    if config['diff_parameters'] is not None:
+                        for key, val in config['diff_parameters'].items():
+                            try:
+                                val = float(val)
+                            except:
+                                pass
+                            self.diff_parameters[key] = val
                 if 'error_messages' in global_keys:
                     if config['error_messages'] is not None:
                         error_keys = list(config['error_messages'].keys())
@@ -143,58 +195,23 @@ class ModelRun:
                             self.run_error = config['error_messages']['data']
                 if 'check_symbols' in global_keys:
                     self.check_symbols += config['check_symbols']
-                    self.check_symbols = list(set(self.check_symbols))
                 if 'skip_symbols' in global_keys:
                     self.check_symbols = list(set(self.check_symbols) - set(config['skip_symbols']))
-                if 'metrics' in global_keys:
-                    if config['metrics'] is not None:
-                        for key, val in config['metrics'].items():
-                            self.metrics[key] = val
-
+                    
     def run_model(self):
-        remix_call = ['gams', 'run_remix.gms', 'lo=4']
-        for key, val in self.remix_parameters.items():
+        miso_call = ['gams', 'run_miso.gms', 'lo=4']
+        for key, val in self.miso_parameters.items():
             if key in ["optdir", "logfile", "output"]:
-                remix_call.append('{}={}'.format(key, val))
+                miso_call.append('{}={}'.format(key, val))
             else:
-                remix_call.append('--{}={}'.format(key, val))
-        start_time = time.time()
-        run_gams = run(remix_call)
-        run_time = time.time() - start_time
-        f = open('./metrics.txt', 'a')
-        f.write('runtime{{tc="{}"}} {:1.3f}\n'.format(self.data_path, run_time))
-        f.close()
+                miso_call.append('--{}={}'.format(key, val))
+        run_gams = run(miso_call)
         assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
-
+        
     def compare_results(self):
         if self.trusted_result_file is not None:
-            gdxdiff_call = ['gdxdiff', 'valid.gdx', 'check.gdx']
-            for key, val in self.gdxdiff_parameters.items():
-                gdxdiff_call.append('{}={}'.format(key, val))
-            run_gdxdiff = run(gdxdiff_call, cwd=self.data_path, stdout=PIPE, universal_newlines=True)
-            text_file = open('{}/gdiffout.txt'.format(self.data_path), "w")
-            n = text_file.write(run_gdxdiff.stdout)
-            text_file.close()
-            error_list = []
-            
-            lines = run_gdxdiff.stdout.split('\n')
-            lines = [line.rstrip('\r').lstrip(' ') for line in lines]
-            for line in lines:
-                relevant_symbol = False
-                error_cause = None
-                error_in_symbol = ("Symbol not found in file 2" in line)
-                error_in_data = ("Data are different" in line)
-                for symbol in self.check_symbols:
-                    matcher = re.compile('^{} '.format(symbol))
-                    re_result = matcher.match(line)
-                    cur_sym_relevant = re_result is not None
-                    relevant_symbol = cur_sym_relevant or relevant_symbol
-                    if cur_sym_relevant:
-                        error_cause = symbol
-                if relevant_symbol and error_in_symbol:
-                    error_list.append('\n' + error_cause + ' is missing: ' + line)
-                if relevant_symbol and error_in_data:
-                    error_list.append('\n' + error_cause + ' contains wrong data: ' + line)
+            gdx_to_json("{}/check.gdx".format(self.data_path))
+            error_list = diff_json("{}/valid.json".format(self.data_path), "{}/check.json".format(self.data_path), **self.diff_parameters)
             
             error_report = ''
             for err in error_list:
@@ -202,6 +219,7 @@ class ModelRun:
             
             assert len(error_list) == 0, '\n## Data comparison failed' + error_report
 
-def testcase(testcase_path, mode):
-    curTC = ModelRun(testcase_path, mode)
+#@pytest.mark.parametrize("testcase_path", ['testing/instances/pips', 'testing/instances/ieee_dcopf'])
+def testcase(testcase_path):
+    curTC = ModelRun(testcase_path)
     curTC.exec()
