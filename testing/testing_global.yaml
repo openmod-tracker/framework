@@ -1,22 +1,17 @@
 check_symbols:
   - converter_caps
-  - commodity_balance
   - commodity_balance_annual
   - indicator_accounting
   - indicator_accounting_detailed
   - transport_line_caps
-  - transport_line_flows
   - transport_line_flows_annual
   - storage_caps
-  - storage_flows
-  - storage_level_out
   - storage_flows_annual
-  - marginals_sourcesink_profile
   - marginals_sourcesink_sum
   - marginals_indicator_bounds
 
-gdxdiff_parameters:
-  Eps: 1e-8
+diff_parameters:
+  eps: 1e-8
 
 remix_parameters:
   crossover: 1

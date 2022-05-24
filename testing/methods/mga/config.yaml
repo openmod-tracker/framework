@@ -4,6 +4,3 @@ remix_parameters:
   mgafactor: 1.03
   crossover: 1
   roundts: 1
-  
-gdxdiff_parameters:
-  releps: 1e-4

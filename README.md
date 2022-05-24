@@ -6,7 +6,7 @@ REMix is addressing research questions in the field of energy system analysis. T
 - Energy system sectors and beyond such as modelling of energy-water-nexus
 - Multi-criteria optimization for ecological and resilience indicators
 
-For the documentation of REMix-MISO see https://miso.pages.gitlab.dlr.de/docs/
+For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/
 
 1. [How to use](#how-to-use)
 2. [Latest publications using REMix](#latest-publications-using-remix)

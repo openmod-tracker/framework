@@ -2,13 +2,6 @@ remix_parameters:
   crossover: 1
   accuracy: 1e-8
   roundts: 1
-  
-skip_symbols:
-  - marginals_sourcesink_profile
-  
-gdxdiff_parameters:
-  eps: 1e-4
-  releps: 1e-8
 
 metrics:
   runtime: <=350

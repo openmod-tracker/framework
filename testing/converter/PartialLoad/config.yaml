@@ -4,7 +4,6 @@ remix_parameters:
   gdx_mipconverter: 1
   
 check_symbols:
-  - converter_unitsUsingActivity_MIP
   - converter_activity
 
 metrics:

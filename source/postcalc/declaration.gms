@@ -8,7 +8,7 @@ $if not set resultdir        $setglobal resultdir               %gams.workdir%%s
 $if not set resultfile       $setglobal resultfile              remix
 $if not set gdx_mipconverter $setglobal gdx_mipconverter        0
 $if not set gdx_mipstorage   $setglobal gdx_mipstorage          0
-$if not set gdx_r2a          $setglobal gdx_r2a                 1
+$if not set gdx_r2a          $setglobal gdx_r2a                 0
 
 $if not dexist %resultdir% put_utility 'exec' / 'mkdir -p %resultdir%'
 
