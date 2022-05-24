@@ -102,7 +102,7 @@ table converter_activityProfileLoad(nodesData,years,converter_techs,pc_converter
 $onDelim
 $if exist %gams.scrDir%/converter_activityprofile.csv $include %gams.scrDir%/converter_activityprofile.csv
 $offDelim
-$if not exist %gams.scrDir%/converter_activityprofile.csv $log "No time series for converter activity limits included."
+$if not exist %gams.scrDir%/converter_activityprofile.csv $log "No profile for converter activity limits included."
 ;
 parameter converter_activityProfileIn(timeModel,nodesData,years,converter_techs,pc_converter_activityProfile);
 option converter_activityProfileIn < converter_activityProfileLoad;
@@ -198,7 +198,7 @@ converter_useRampNeg(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
   = 1;
 
 
-* ==== aggregation of time series ====
+* ==== aggregation of profiles ====
 
 * derive upper and lower profiles then aggregate
 set converter_activity_hasProfileIn(nodesData,years,converter_techs,pc_converter_activityProfile);

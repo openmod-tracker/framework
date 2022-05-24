@@ -803,7 +803,7 @@ r2a_storage_e2p(%selscen%accNodesModel,accYears,storage_techs(techs),vintage,com
 $endif.r2a
 
 
-* ==== round time series to reduce size of gdx ====
+* ==== round profiles to reduce size of gdx ====
 
 commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity)
     $commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity)

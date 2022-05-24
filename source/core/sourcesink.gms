@@ -20,9 +20,9 @@ variables
 * // {table_sourcesink_config}
 set pc_sourcesink_config
     /
-    usesFixedProfile        "Fixed time series for flows from source / to sink"
-    usesLowerProfile        "Lower bound time series for flows from source / to sink"
-    usesUpperProfile        "Upper bound time series for flows from source / to sink"
+    usesFixedProfile        "Fixed profile for flows from source / to sink"
+    usesLowerProfile        "Lower bound profile for flows from source / to sink"
+    usesUpperProfile        "Upper bound profile for flows from source / to sink"
     usesFixedSum            "Fixed annual sum for flows from source / to sink"
     usesLowerSum            "Lower bound annual sum for flows from source / to sink"
     usesUpperSum            "Upper bound annual sum for flows from source / to sink"
@@ -37,29 +37,29 @@ $if not exist %gams.scrDir%/sourcesink_config.csv $log "No config for sources an
 parameter sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config);
 $batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config) sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config) smax
 
-* // ### sourcesink_timeSeries
+* // ### sourcesink_profile
 * // Parameter for the source and sink profiles given as either upper, fixed or lower profile.
-* // {table_sourcesink_timeSeries}
-set pc_sourcesink_timeSeries
+* // {table_sourcesink_profile}
+set pc_sourcesink_profile
     /
     fixed          "Fixed value for flows from source / to sink"
     lower          "Lower bound for flows from source / to sink"
     upper          "Upper bound for flows from source / to sink"
     /;
-table sourcesink_timeSeriesLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries,timeModel)
+table sourcesink_profileLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile,timeModel)
 $onDelim
-$if exist %gams.scrDir%/sourcesink_timeseries.csv $include %gams.scrDir%/sourcesink_timeseries.csv
+$if exist %gams.scrDir%/sourcesink_profile.csv $include %gams.scrDir%/sourcesink_profile.csv
 $offDelim
-$if not exist %gams.scrDir%/sourcesink_timeseries.csv $log "No time series for sources and sinks included"
+$if not exist %gams.scrDir%/sourcesink_profile.csv $log "No profile for sources and sinks included"
 ;
 
-parameter sourcesink_timeSeriesIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
-option sourcesink_timeSeriesIn < sourcesink_timeSeriesLoad;
-option clear = sourcesink_timeSeriesLoad;
+parameter sourcesink_profileIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile);
+option sourcesink_profileIn < sourcesink_profileLoad;
+option clear = sourcesink_profileLoad;
 
 * // ### sourcesink_annualSum
 * // Parameter for the upper, fixed or lower annual sums for the sources and sinks.
-* // {table_sourcesink_timeSeries}
+* // {table_sourcesink_profile}
 set pc_sourcesink_annualSum
     /
     fixed          "Fixed annual sum for flows from source / to sink"
@@ -79,28 +79,28 @@ $offEmpty
 $onListing
 
 
-* // ## Aggregation of time series
-* // Time series are aggregated based on the mapping from data nodes to model nodes.
+* // ## Aggregation of profiles
+* // Profiles are aggregated based on the mapping from data nodes to model nodes.
 
-* ==== aggregation of time series ====
-set sourcesink_usesTimeSeriesIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
-option sourcesink_usesTimeSeriesIn < sourcesink_timeSeriesIn
+* ==== aggregation of profiles ====
+set sourcesink_usesProfileIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile);
+option sourcesink_usesProfileIn < sourcesink_profileIn
 
-set sourcesink_usesTimeSeries(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
-sourcesink_usesTimeSeries(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
+set sourcesink_usesProfile(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_profile);
+sourcesink_usesProfile(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
     $sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc) 
-                        and sourcesink_usesTimeSeriesIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1)
+                        and sourcesink_usesProfileIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)), 1)
     = yes;
 
-* sum up absolute time series
-parameter sourcesink_timeSeries(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_timeSeries);
-sourcesink_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)
+* sum up absolute profiles
+parameter sourcesink_profile(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_profile);
+sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
     $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc) 
-                        and sourcesink_usesTimeSeriesIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 1))
+                        and sourcesink_usesProfileIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)), 1))
     = round(
     sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-            sourcesink_timeSeriesIn(timeModelToCalc,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_timeSeries)), 6);
-option clear = sourcesink_timeSeriesIn;
+            sourcesink_profileIn(timeModelToCalc,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)), 6);
+option clear = sourcesink_profileIn;
 
 set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
@@ -113,21 +113,21 @@ option sourcesink_enabled < sourcesink_config;
 sourcesink_flow.lo(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         AND sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"usesLowerProfile") = 1
-        AND sourcesink_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"lower") > -inf )
-    = sourcesink_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"lower");
+        AND sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"lower") > -inf )
+    = sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"lower");
     
 sourcesink_flow.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         AND sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"usesUpperProfile") = 1 
-        AND sourcesink_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"upper") < inf )
-    = sourcesink_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"upper");
+        AND sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"upper") < inf )
+    = sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"upper");
     
 sourcesink_flow.fx(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         AND sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"usesFixedProfile") = 1 )
-    = sourcesink_timeSeries(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"fixed");
+    = sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"fixed");
 
-option clear = sourcesink_timeSeries;
+option clear = sourcesink_profile;
 
 
 * ==== equation definition ====

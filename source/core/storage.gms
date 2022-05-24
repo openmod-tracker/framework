@@ -157,7 +157,7 @@ table storage_levelProfileLoad(nodesData,storage_techs,vintage,pc_storage_levelP
 $onDelim
 $if exist %gams.scrDir%/storage_levelprofile.csv $include %gams.scrDir%/storage_levelprofile.csv
 $offDelim
-$if not exist %gams.scrDir%/storage_levelprofile.csv $log "No time series for storage level limits included."
+$if not exist %gams.scrDir%/storage_levelprofile.csv $log "No profile for storage level limits included."
 ;
 parameter storage_levelProfileIn(timeModel,nodesData,storage_techs,vintage,pc_storage_levelProfile);
 option storage_levelProfileIn < storage_levelProfileLoad;
@@ -245,7 +245,7 @@ storage_usedTechCom(nodesModel,years,storage_techs,vintage,commodity)
     = yes;
 
 
-* ==== aggregation of time series ====
+* ==== aggregation of profiles ====
 * derive upper and lower profiles then aggregate
 set storage_level_hasProfileIn(nodesData,storage_techs,vintage,pc_storage_levelProfile);
 option storage_level_hasProfileIn < storage_levelProfileIn;
