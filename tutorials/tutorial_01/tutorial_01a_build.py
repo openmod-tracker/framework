@@ -30,7 +30,7 @@ import yaml
 
 import sys
 import pathlib
-p = pathlib.Path("../../model/pytools/fun_support/").absolute()
+p = pathlib.Path("../../source/pytools/fun_support/").absolute()
 sys.path.append(p.as_posix())
 
 from remixclasses import REMixStructure
