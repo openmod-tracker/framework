@@ -34,7 +34,7 @@ $if exist %gams.scrDir%/set_nodesmodel.csv $include %gams.scrDir%/set_nodesmodel
 $offDelim
 $if not exist %gams.scrDir%/set_nodesmodel.csv $log "No set elements for nodesModel included - you need to specify regions in order to run the model!"
 /;
-alias (nodesModel,nodesModel_a)
+alias (nodesModel,nodesModel_a,nodesModel_start,nodesModel_end)
 
 * // ### nodesData
 * // Nodes data describes the model data nodes.
