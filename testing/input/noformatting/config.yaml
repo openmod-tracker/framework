@@ -2,5 +2,5 @@ remix_parameters:
   test: inputdata
   debug: 1
 
-gdxdiff_parameters:
-  Eps: 0
+diff_parameters:
+  eps: 0

@@ -2,10 +2,7 @@ remix_parameters:
   crossover: 1
   gdx_mipconverter: 1
   method: resilience
-  
-skip_symbols:
-  - marginals_sourcesink_profile
-  
+
 check_symbols:
   - converter_unitsOnline
   - converter_activity
