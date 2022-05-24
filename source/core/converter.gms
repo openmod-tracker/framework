@@ -50,7 +50,6 @@ set pc_converter_capacityParam
     unitsBuild          "Exogenously given units to be built in a given year",
     unitsLowerLimit     "Lower limit on total units for all vintage classes",
     unitsUpperLimit     "Upper limit on total number of units of all vintage classes",
-    unitsDelta          "Maximum allowed delta of units per year",
     noExpansion         "Prevent expansion beyond exogenous capacity expansion"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)

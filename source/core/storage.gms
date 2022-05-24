@@ -73,7 +73,6 @@ set pc_storage_reservoirParam
     unitsBuild          "Exogenously given units to be built in a given year", 
     unitsLowerLimit     "Lower limit on total units for all vintage classes", 
     unitsUpperLimit     "Upper limit on total number of units of all vintage classes", 
-    unitsDelta          "Maximum allowed delta of units per year",
     noExpansion         "Prevent expansion beyond exogenous capacity expansion."
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
