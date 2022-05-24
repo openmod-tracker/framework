@@ -9,6 +9,7 @@ node_modules/
 *.~gm
 *.gpr
 *.lxi
+*.json
 metrics.txt
 !valid.json
 */**/__pycache__/

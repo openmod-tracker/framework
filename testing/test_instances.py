@@ -140,8 +140,9 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
     return errors
 
 class ModelRun:
-    def __init__(self, data_path: str):
+    def __init__(self, data_path: str, mode: str):
         self.data_path = data_path
+        self.mode = mode
         self.remix_parameters = {"datadir" : data_path, \
                                 "scendir" : "data/", \
                                 "resultdir": data_path, \
@@ -156,6 +157,7 @@ class ModelRun:
         self.run_error = ''
         self.symbol_error = ''
         self.data_error = ''
+        self.metrics = {}
         
     def exec(self):
         self.check_files()
@@ -211,6 +213,7 @@ class ModelRun:
                             self.run_error = config['error_messages']['data']
                 if 'check_symbols' in global_keys:
                     self.check_symbols += config['check_symbols']
+                    self.check_symbols = list(set(self.check_symbols))
                 if 'skip_symbols' in global_keys:
                     self.check_symbols = list(set(self.check_symbols) - set(config['skip_symbols']))
                 if 'metrics' in global_keys:
@@ -287,6 +290,6 @@ class ModelRun:
             if not metric_found:
                 raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.data_path))
 
-def testcase(testcase_path):
-    curTC = ModelRun(testcase_path)
+def testcase(testcase_path, mode):
+    curTC = ModelRun(testcase_path, mode)
     curTC.exec()
