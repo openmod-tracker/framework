@@ -12,7 +12,7 @@ node_modules
 metrics.txt
 gdiffout.txt
 !valid.gdx
-__pycache__
+**/__pycache__/
 
 # Ignore all folders except model, testing, license agreement docs and tutorials
 /*
