@@ -24,7 +24,7 @@ In this tutorial you will learn how to define the model scope, how to append the
 The model scope describes the fundamental dimensions (spatial and temporal) of the model, e.g. which distinct regions and years are modelled.
 
 **Spatial scope**
-* nodesData - describes the regions for which input data is provided such as time series and capacities for power plants
+* nodesData - describes the regions for which input data is provided such as profiles and capacities for power plants
 * nodesModel - describes the model regions which can be the same as the data regions if the optimization should be done in full resolution. However, these can also be aggregated regions such as BeNeLux for the aggregation of Belgium, the Netherlands and Luxembourg
 * df_nodesAggr - describes the aggregation mapping for data to model regions. This can be a 1:1 mapping or a n:1 mapping if multiple data regions should be summed up to a model region (as defined in nodesModel)
 
@@ -45,4 +45,4 @@ Note: If you do not provide a file, REMix will just ignore this given feature an
 After all data has been successfully exported, the model can be run with the new dataset. By default, the model run in this tutorial will crash with an error during the execution phase as no optimization target has been specified. Running the model will therefore result in an error message indicating that no objective function has been set. Checking the run_remix.lst file for the Error marker "\*\*\*\*" will allow you to identify the error message.
 
 
-In Tutorial 2 you will learn how to add an objective function to the optimization and how to add some technologies and timeseries to create a proper optimization model.
+In Tutorial 2 you will learn how to add an objective function to the optimization and how to add some technologies and profiles to create a proper optimization model.

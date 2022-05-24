@@ -5,7 +5,7 @@ lang: en-UK
 
 # Tutorial 4: Storage technologies for integration of renewable energy sources
 
-In the previous Tutorial 3 you learned how to add renewable energies into the system and analysed the two weeks with the highest and lowest renewable generation. The feed-in from renewable energies was mainly limited by the feed-in time series. In this tutorial we have a closer look at storage technologies and at how to include storages for electrical energy in the model.
+In the previous Tutorial 3 you learned how to add renewable energies into the system and analysed the two weeks with the highest and lowest renewable generation. The feed-in from renewable energies was mainly limited by the feed-in profiles. In this tutorial we have a closer look at storage technologies and at how to include storages for electrical energy in the model.
 
 ## Adding technologies
 

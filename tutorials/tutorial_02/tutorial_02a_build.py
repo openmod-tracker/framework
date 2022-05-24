@@ -3,7 +3,7 @@
 #
 # In this tutorial we have a closer look at **storage technologies**. In the first tutorial we had renewable energies in
 # the system and checked two weeks with the highest and lowest renewable generation. The feed-in from renewable
-# energies was mainly limited by the feed-in time series. As a next step, in this tutorial we include technologies to
+# energies was mainly limited by the feed-in profiles. As a next step, in this tutorial we include technologies to
 # store the electrical energy from the volatile renewable sources and thus add a flexibility.
 #
 # As mentioned during tutorial_01, we will use it as a base model here by simply importing the REMixStructure object `m`

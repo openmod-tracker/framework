@@ -58,14 +58,14 @@ idx = pd.IndexSlice
 # (given in fleet percentage -> need vehicle number per node)
 
 # Energy:
-# State profiles (SoC mon and SoC max) = time series containing the minimum energy level of the vehicle batteries.
+# State profiles (SoC mon and SoC max) = profiles containing the minimum energy level of the vehicle batteries.
 # Profiles can be either in energy units [kWh] or relative to the battery capacity.
 # Activity profile in REMix are percentages [0:1] of maximum converter capacity
 # Coefficient profile (dynamic coefficients)
 # Approach: converter vehicle base into capacity base
 # (potentially include this transformation into VencoPy), remove vehicle side from REMix, rather a vencopy thing
 
-# timeseries profiles are normalized, need additional inputs related to EV annual demand to scale and
+# Profiles are normalized, need additional inputs related to EV annual demand to scale and
 # share of controlled charging (CC) & uncontrolled charging (UC)
 
 # Annual electricity demand of the overall car park of the corresponding vehicle technology and region [TWh/a]
@@ -97,7 +97,7 @@ ev_controlled_vehicle_number = {
     for key, value in vehicle_number.items()
 }
 # %%
-# number of vehicles per model node -> used to calculate the converter upper limit from timeseries & vehicles
+# number of vehicles per model node -> used to calculate the converter upper limit from profiles & vehicles
 ev_parameters = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.list_nodesData, m.list_yearsToCalc, ["EVs_UC", "EVs_CC"]]
@@ -195,7 +195,7 @@ accounting_converterActivity.loc[
 m.list_accounting_converterActivity.append(accounting_converterActivity)
 accounting_converterActivity
 # %%
-# read-in timeseries converters (region, tech, year, type, profile)
+# read-in profiles for converters (region, tech, year, type, profile)
 # .set_index("cet_cest_timestamp")
 charging_avail = pd.read_csv("../_input/vencopy_profiles/vencopy_ChargeAvail_2050.csv")
 
@@ -265,7 +265,7 @@ converter_capacityParam["unitsLowerLimit"] = max_capacity["unitsUpperLimit"]
 m.list_converter_capacityParam.append(converter_capacityParam)
 converter_capacityParam
 # %%
-# scale timeseries
+# scale profiles
 charging_avail_scaled_numpy = charging_avail_scaled.to_numpy()
 max_capacity_numpy = max_capacity.to_numpy()
 
@@ -297,7 +297,7 @@ storage_techParam.loc[
 m.list_storage_techParam.append(storage_techParam)
 storage_techParam
 # %%
-# Annual capacity of EV fleet per node taken from Optimo (timeseries are a percentage of fleet)
+# Annual capacity of EV fleet per node taken from Optimo (profiles are a percentage of fleet)
 # BW 4.473 TWh annual = 4473 GWh annual = 16102800 GJ (/8760*60*60) = 0.5106164383561644 GW
 # BY 5.59 TWh annual = 5590 GWh annual = 20124000 GJ = 0.6381278538812786 GW
 # HE 2.47 TWh annual = 2470 GWh annual = 8892000 GJ = 0.2819634703196347 GW
@@ -352,12 +352,12 @@ accounting_storageUnits = accounting_storageUnits.dropna(how="all").fillna(0)
 m.list_accounting_storageUnits.append(accounting_storageUnits)
 accounting_storageUnits
 # %%
-# Adding EV Storage (SoC) Timeseries
+# Adding EV Storage (SoC) profiles
 # EV Flexible Load
-# The flexible load time series describes the fraction of the capacity that can be shifted at the given time,
+# The flexible load profile describes the fraction of the capacity that can be shifted at the given time,
 # it is associated with the converter component of EV storage.
 
-# read-in timeseries for storage upper and lower bound
+# read-in profiles for storage upper and lower bound
 SoCMin = pd.read_csv("../_input/vencopy_profiles/vencopy_BatMin_2050.csv")
 
 SoCMin.rename(columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True)
@@ -444,7 +444,7 @@ max_SoCMax_scaled = max_SoCMax_scaled / 1000
 
 SoCMin_scaled
 # %%
-# scale timeseries
+# scale profiles
 SoCMin_scaled_numpy = SoCMin_scaled.to_numpy()
 SoCMax_scaled_numpy = SoCMax_scaled.to_numpy()
 
@@ -507,7 +507,7 @@ converter_techParam.loc[idx[["EVs"], :], "activityUpperLimit"] = 1
 m.list_converter_techParam.append(converter_techParam)
 converter_techParam
 # %%
-# read in timeseries demand driving (region, tech, year, type, profile)
+# read in profiles for driving demand  (region, tech, year, type, profile)
 # .set_index("cet_cest_timestamp")
 demand_driving = pd.read_csv("../_input/vencopy_profiles/vencopy_DrivPower_2050.csv")
 
@@ -563,10 +563,10 @@ demand_driving_scaled = pd.DataFrame(
     columns=demand_driving.columns,
     index=demand_driving.index,
 )
-sourcesink_timeSeries = demand_driving_scaled / 1000
+sourcesink_profile = demand_driving_scaled / 1000
 
-m.list_sourcesink_timeSeries.append(sourcesink_timeSeries)
-sourcesink_timeSeries
+m.list_sourcesink_profile.append(sourcesink_profile)
+sourcesink_profile
 # %%
 # demand configuration (sets fixed profile for demand for propulsion)
 idx_array = [
@@ -600,7 +600,7 @@ m.list_converter_capacityParam.append(converter_capacityParam)
 converter_capacityParam
 # %%
 # EV Storage Converter (Charging Infrastucture - Energy System) for uncontrolled charging (UC)
-# read-in timeseries converters (region, tech, year, type, profile)
+# read-in profiles for converters (region, tech, year, type, profile)
 # .set_index("cet_cest_timestamp")
 charging_avail_uc = pd.read_csv(
     "../_input/vencopy_profiles/vencopy_UncontrCharge_2050.csv"
@@ -648,7 +648,7 @@ charging_avail_uc.columns = charging_avail_uc.columns.droplevel(0)
 m.list_converter_activityProfile.append(charging_avail_uc)
 charging_avail_uc
 # %%
-# rescale normalized timeseries by number of vehicles
+# rescale normalized profiles by total number of vehicles
 charging_uc_numpy = charging_avail_uc.to_numpy()
 ev_parameters_numpy = ev_parameters.loc[:, :, "EVs_UC"].to_numpy()
 
@@ -681,7 +681,7 @@ converter_capacityParam = converter_capacityParam / 1000
 m.list_converter_capacityParam.append(converter_capacityParam)
 converter_capacityParam
 # %%
-# scale timeseries
+# scale profiles
 charging_avail_uc_scaled_numpy = charging_avail_uc_scaled.to_numpy()
 max_capacity_uc_numpy = max_capacity_uc.to_numpy()
 

@@ -82,7 +82,7 @@ run_remix_model(
 #
 # `names=1` : instruction to give out actual variable names in case of error messages
 #
-# `roundts=1` : instruction to automatically round after-comma digits in large time series files where necessary to
+# `roundts=1` : instruction to automatically round after-comma digits in large profile files where necessary to
 # successfully read them in
 #
 #

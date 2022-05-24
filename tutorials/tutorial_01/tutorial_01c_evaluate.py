@@ -41,7 +41,7 @@ print(caps.loc[idx[:, :, :, "Elec", "total"], :])
 # %% [markdown]
 # ### Evaluating generation and demand profiles
 #
-# Similar to the capacities we can also check the hourly electricity generation and demand time series. Here we
+# Similar to the capacities we can also check the hourly electricity generation and demand profiles. Here we
 # load the commodity balance, filter for all electricity generation and consumption technologies and plot the
 # generation for one week in spring.
 
@@ -72,7 +72,7 @@ demand = (
 demand.columns = demand.columns.get_level_values(1)
 # %% [markdown]
 # Pandas allows us to get a quick statistical look into datasets via the .describe() method. This is especially
-# helpful for timeseries data.
+# helpful for profile data.
 #
 # Try to find out the average utilization of the renewable energy technologies and compare their generation to the
 # theoretically possible maximum feed-in.

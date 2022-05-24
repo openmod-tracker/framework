@@ -40,7 +40,7 @@ def merge_dfs(df_list):
 
 
 def concat_ts(df_list):
-    """Function to concatenate time series from list of Pandas DataFrames
+    """Function to concatenate profiles from list of Pandas DataFrames
 
     Args:
         df_list (list of pd.DataFrame):
@@ -164,7 +164,7 @@ def run_remix_model(
             instruction to do a post-calculation
 
         roundts (binary):
-            instruction to automatically round after-comma digits in large time series files where necessary to
+            instruction to automatically round after-comma digits in large profile files where necessary to
             successfully read them in
 
     example usage:

@@ -11,7 +11,7 @@ You will also learn how to analyse the system operation based on running average
 
 ## Adding technologies
 
-In REMix a renewable energy technology is a special class of converter technology, which uses an additional feed-in time series compared to the conventional power plants considered in the previous tutorials.
+In REMix a renewable energy technology is a special class of converter technology, which uses an additional feed-in profile compared to the conventional power plants considered in the previous tutorials.
 
 
 **Adding a converter for renewable energy technologies**

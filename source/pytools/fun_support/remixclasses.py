@@ -41,7 +41,7 @@ class REMixStructure:
         self.list_nodesModel = self.list_nodesData
         self.list_sourcesink_annualSum = []
         self.list_sourcesink_config = []
-        self.list_sourcesink_timeSeries = []
+        self.list_sourcesink_profile = []
         self.list_storage_levelProfile = []
         self.list_storage_reservoirParam = []
         self.list_storage_sizeParam = []
@@ -237,9 +237,9 @@ class REMixStructure2DatFiles:
         if not sourcesink_config.empty:
             sourcesink_config.round(3).to_dat(f"{model_data.scen_dir}/sourcesink_config.dat")
 
-        sourcesink_timeSeries = concat_ts(model_data.list_sourcesink_timeSeries)
-        if not sourcesink_timeSeries.empty:
-            sourcesink_timeSeries.round(3).to_dat(f"{model_data.scen_dir}/sourcesink_timeSeries.dat")
+        sourcesink_profile = concat_ts(model_data.list_sourcesink_profile)
+        if not sourcesink_profile.empty:
+            sourcesink_profile.round(3).to_dat(f"{model_data.scen_dir}/sourcesink_profile.dat")
 
         return {"sourcesink_config": sourcesink_config}
 

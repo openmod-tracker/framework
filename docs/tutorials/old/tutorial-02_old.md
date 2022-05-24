@@ -7,7 +7,7 @@ lang: en-US
 
 Starting from this tutorial, there will be two Jupyter notebooks, one for the user to work with and one containing the solution.
 The solution should also contain additional comments to make it more understandable, however the working notebook
-should already give sufficient hints on which commands to use to e.g. read in the csv timeseries.
+should already give sufficient hints on which commands to use to e.g. read in the csv profiles.
 
 In this tutorial you will become familiar with the concept of converter technologies as well as sources and sinks and get a first insight on how to use Python to run REMix and visualize results.
 More specifically, you will implement an electrical demand for one of the model nodes and a gas turbine technology to satisfy it. Finally, you will run the model and evaluate some of the results. 
@@ -26,10 +26,10 @@ Indicators are used for general accounting inside the energy system. To this pur
 This section of the notebook will be used in this and the following tutorials to add new sources, sinks, converters, transport or storage technologies to the system modeled.
 
 
-**Adding a demand time series**
+**Adding a demand profile**
 
-To include a demand time series (in this tutorial for Germany only), we need to create model nodes (in this case the model node is called "DE") and have a file representing a timeseries included in this directory. The region name and year have to be included in the sets defined beforehand. The name for the source-sink technologies (here "Demand") can be freely chosen. Then we need to specify that the demand applies to the electrical commodity and that this time series needs to be matched exactly on an hour-per-hour level.
-After creating the time series, we need to create a config file with the information that the created time series should go into the model as fixed profiles. 
+To include a demand profile (in this tutorial for Germany only), we need to create model nodes (in this case the model node is called "DE") and have a file representing a profile included in this directory. The region name and year have to be included in the sets defined beforehand. The name for the source-sink technologies (here "Demand") can be freely chosen. Then we need to specify that the demand applies to the electrical commodity and that this profile needs to be matched exactly on an hour-per-hour level.
+After creating the profile, we need to create a config file with the information that the created profile should go into the model as fixed profiles. 
 
 **Adding a converter technology**
 
