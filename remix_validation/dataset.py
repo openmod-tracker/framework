@@ -1,0 +1,220 @@
+from .functions import read_dat, get_limited_df, merge_dfs
+import attrs
+from pathlib import Path
+from os.path import join, exists
+from .validator import ValidatorScenario
+from .reports import ReportDataPackage
+from .errors import DuplicateFileError
+from .schemas import TIMESERIESIDS
+
+
+@attrs.define
+class ScenarioData:
+    path: Path = attrs.field(default=None)
+    errors: list = attrs.field(factory=list)
+    files: list = attrs.field(factory=list)
+    name: str = attrs.field(default="base")
+    merge_approach: str = attrs.field(default="update")
+    parent_files: list = attrs.field(default=None)
+    version: str = attrs.field(default="latest")
+    dataframes: dict = attrs.field(default=None)
+    roundts: bool = attrs.field(default=False)
+    validator: ValidatorScenario = attrs.field(init=False)
+    arranged_files: dict = attrs.field(init=False)
+    sets: dict = attrs.field(init=False)
+    parameters: dict = attrs.field(init=False)
+    timeseries: dict = attrs.field(init=False)
+
+    def find_files(self):
+        files = Path(self.path).glob("*.dat")
+        self.files.extend(files)
+
+    def arrange_files(self):
+        """
+        If multiple subscenarios are present, it ensures all file names are lowercase and creates a dictionary with
+        file names, which are the same but belong to different subscenarios.
+        """
+        self.arranged_files = {}
+        for ifile in self.files:
+            file_name = str(Path(ifile).name).lower()
+            if file_name not in self.arranged_files.keys():
+                self.arranged_files[file_name] = []
+            self.arranged_files[file_name].append(ifile)
+
+    def split_parameters_sets(self):
+        self.sets = {k: v for k, v in self.arranged_files.items()
+                     if k.lower().startswith("set_")}
+        parameters = {k: v for k, v in self.arranged_files.items(
+        ) if not k.lower().startswith("set_")}
+        self.parameters = {k: v for k, v in parameters.items() if not any(
+            [identifier in k.lower() for identifier in TIMESERIESIDS])}
+        self.timeseries = {k: v for k, v in parameters.items() if any(
+            [identifier in k.lower() for identifier in TIMESERIESIDS])}
+
+    def search_duplicates(self):
+        duplicates = [str(ifile).lower() for ifile in self.files if len(
+            [f for f in self.files if str(f).lower() == str(ifile).lower()]) > 1]
+        if len(duplicates) > 0:
+            for dup in duplicates:
+                error = DuplicateFileError(filename=dup)
+                self.errors.append(error)
+
+    def inherit(self, output_path, buffer=False):
+        dataframes = self.get_dataframes()
+        sets = dataframes["sets"]
+        parameters = dataframes["parameters"]
+        timeseries = dataframes["timeseries"]
+        for ifile, setlist in sets.items():
+            with open(output_path + "\\" + ifile + ".csv", 'w') as outData:
+                for element in setlist:
+                    outData.write(str(element) + "\n")
+        for ifile, df in parameters.items():
+            df.to_csv(output_path + "\\" + ifile + ".csv")
+        for ifile, df in timeseries.items():
+            df.to_csv(output_path + "\\" + ifile + ".csv")
+        return dataframes if buffer else None
+
+    def inherit_dataframes(self):
+        sets = self.inherit_sets()
+        parameters = self.inherit_parameters()
+        timeseries = self.inherit_timeseries()
+        self.dataframes = {"sets": sets, "parameters": parameters, "timeseries": timeseries}
+
+    def get_dataframes(self):
+        if self.dataframes is None:
+            self.inherit_dataframes()
+        return self.dataframes
+
+    def inherit_sets(self):
+        files = {}
+        for name, path_list in self.sets.items():
+            df = read_dat(path_list[-1])
+            if len(df.index) == 0:
+                setlist = df.columns.tolist()
+            else:
+                setlist = df.index.tolist()
+            if len(setlist) > 0:
+                if isinstance(setlist[0], tuple):
+                    setlist = [" . ".join(i) for i in setlist]
+            files[name.replace(".dat", "").lower()] = setlist
+        return files
+
+    def inherit_parameters(self):
+        files = {}
+        for name, path_list in self.parameters.items():
+            df_list = [read_dat(path) for path in path_list]
+            df_list = [df for df in df_list if df is not None]
+            df = merge_dfs(df_list)
+            files[name.replace(".dat", "").lower()] = df
+        return files
+
+    def inherit_timeseries(self):
+        files = {}
+        for name, path_list in self.timeseries.items():
+            df_list = [read_dat(path) for path in path_list]
+            df_list = [df for df in df_list if df is not None]
+            df = merge_dfs(df_list)
+            if self.roundts:
+                df = get_limited_df(df, name)
+            files[name.replace(".dat", "").lower()] = df
+        return files
+
+    @classmethod
+    def from_path(cls, path, parent_files=None, version="latest", name="base"):
+        instance = cls(path=path, parent_files=parent_files, version=version, name=name)
+        if isinstance(instance.path, str):
+            instance.path = Path(instance.path)
+        if instance.parent_files is not None:
+            instance.files.extend(instance.parent_files)
+        instance.find_files()
+        instance.arrange_files()
+        instance.split_parameters_sets()
+        instance.search_duplicates()
+        return instance
+
+    @classmethod
+    def from_dataframes(cls, dataframes: dict, version="latest", name="default"):
+        return cls(path=None, version=version, name=name, dataframes=dataframes)
+
+
+@attrs.define
+class DataPackage:
+    path: Path = attrs.field(default=None)
+    select_scenarios: list = attrs.field(factory=list)
+    scenarios: dict = attrs.field(factory=dict)
+    version: str = attrs.field(default="latest")
+    report: ReportDataPackage = attrs.field(init=False)
+
+    def __attrs_post_init__(self):
+        if isinstance(self.path, str):
+            self.path = Path(self.path)
+        self.find_scenarios()
+
+    def find_scenarios(self):
+        current = ScenarioData.from_path(self.path, version=self.version)
+        self.scenarios["base"] = current
+        subscenarios = [p for p in Path(self.path).glob("**") if p != Path(self.path)]
+        parent = current
+        for sub in subscenarios:
+            name = Path(sub).name
+            self.exhaust_subscenarios(sub, parent, name)
+
+    def exhaust_subscenarios(self, current_path, parent, name):
+        this = ScenarioData.from_path(
+            current_path, parent_files=parent.files, version=self.version, name=name)
+        self.scenarios[name] = this
+        subscenarios = list(Path(current_path).glob("**"))
+        if len(subscenarios) == 1:
+            return
+        else:
+            for sub in subscenarios:
+                name_part = Path(sub).name
+                self.exhaust_subscenarios(
+                    sub, this, "{}/{}".format(name, name_part))
+
+    def do_inheritance(self, scenario, output_path=None, validate=True, buffer=True):
+        dataframes = self.scenarios[scenario].inherit(
+            output_path=output_path, buffer=buffer) if output_path is not None else self.scenarios[scenario].get_dataframes()
+        return dataframes
+
+    def inherit_all(self, output_path):
+        for scenario in self.scenarios.keys():
+            scenario_output = join(
+                output_path, "{}".format(scenario.replace("/", "_")))
+            if not exists(scenario_output):
+                Path.mkdir(scenario_output)
+            self.do_inheritance(scenario=scenario, output_path=scenario_output)
+
+    def validate(self, output_path=None, selected=None, dataframes=None, ignore_timeseries=False, **kwargs):
+        report = {}
+        report["path"] = str(self.path)
+        report["remixDataVersion"] = self.version
+        report["scenarios"] = []
+        if selected is not None:
+            if isinstance(selected, str):
+                selected = [selected]
+            scenarios = {sc: self.scenarios[sc] for sc in selected}
+        else:
+            scenarios = self.scenarios
+
+        for name, scen in scenarios.items():
+            buffer = False if output_path is None else True
+            if output_path is not None:
+                scenario_output = join(
+                    output_path, "{}".format(name.replace("/", "_")))
+                if not exists(scenario_output):
+                    Path.mkdir(scenario_output)
+            else:
+                scenario_output = None
+            dataframes = self.do_inheritance(
+                scenario=name, output_path=scenario_output, buffer=buffer)
+            validator = ValidatorScenario(dataframes=dataframes, path=scenario_output,
+                                          version=self.scenarios[name].version,
+                                          name=name, input_errors=self.scenarios[name].errors)
+            validator.setup()
+            scenario_report = validator.validate(ignore_timeseries=ignore_timeseries)
+            report["scenarios"].append(scenario_report)
+        self.report = ReportDataPackage(report)
+        if output_path is not None:
+            self.report.to_yaml(join(output_path, "{}.yaml".format("report")))
+        return self.report
