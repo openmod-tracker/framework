@@ -167,7 +167,7 @@ class REMixStructure2DatFiles:
         # # resilience feature
         # converter_outageProfile = merge_dfs(model_data.list_converter_outageProfile)
         # if not converter_outageProfile.empty:
-        #     converter_outageProfile.round(3).to_dat(f"{model_data.scen_dir}/converter_outageProfile.dat") 
+        #     converter_outageProfile.round(3).to_dat(f"{model_data.scen_dir}/converter_outageProfile.dat")
 
         return {
             "converter_coefficient": converter_coefficient,
@@ -195,7 +195,7 @@ class REMixStructure2DatFiles:
 
         accounting_indicatorBounds_links = merge_dfs(model_data.list_accounting_indicatorBounds_links)
         if not accounting_indicatorBounds_links.empty:
-            accounting_indicatorBounds_links.round(3).to_dat(f"{model_data.scen_dir}/accounting_indicatorBounds_links.dat" )
+            accounting_indicatorBounds_links.round(3).to_dat(f"{model_data.scen_dir}/accounting_indicatorBounds_links.dat")
 
         accounting_perIndicator = merge_dfs(model_data.list_accounting_perIndicator)
         if not accounting_perIndicator.empty:
@@ -330,23 +330,24 @@ class REMixStructure2DatFiles:
         # set_activities.dat
         if not dfs_converter["converter_coefficient"].empty:
             activities = dfs_converter["converter_coefficient"].index.get_level_values(2)
-            activities = sorted(list(set(activities))))
+            activities = sorted(list(set(activities)))
 
             with open(f"{model_data.scen_dir}/set_activities.dat", "w") as f:
                 for i in activities:
                     f.write("{}\n".format(i))
-    
+
     def __write_derived_set_commodities(self, model_data, dfs_converter, dfs_indicator):
         commodities = []
 
         # set_commodities.dat
         if not dfs_converter["converter_coefficient"].empty:
-            commodities = commodities + dfs_converter["converter_coefficient"].index.get_level_values(3)
+            commodities += dfs_converter["converter_coefficient"].index.get_level_values(3).to_list()
 
         if not dfs_indicator["accounting_sourcesinkFlow"].empty:
-            commodities = commodities + dfs_indicator["accounting_sourcesinkFlow"].index.get_level_values(3)
+            commodities += dfs_indicator["accounting_sourcesinkFlow"].index.get_level_values(3).to_list()
+
         commodities = sorted(list(set(commodities)))
-        
+
         if len(commodities) > 0:  # only write file if there are indicators
             with open(f"{model_data.scen_dir}/set_commodities.dat", "w") as f:
                 for i in commodities:
@@ -359,7 +360,7 @@ class REMixStructure2DatFiles:
         if not dfs_converter["converter_capacityParam"].empty:
             converter_techs = dfs_converter["converter_capacityParam"].index.get_level_values(2)
             converter_techs = sorted(list(set(converter_techs)))
-            
+
             with open(f"{model_data.scen_dir}/set_converter_techs.dat", "w") as f:
                 for i in converter_techs:
                     f.write("{}\n".format(i))
@@ -381,26 +382,26 @@ class REMixStructure2DatFiles:
 
         # set_indicators.dat
         if not dfs_indicator["accounting_perIndicator"].empty:
-            indicators = indicators + dfs_indicator["accounting_perIndicator"].index.get_level_values(0)
-            indicators = indicators + dfs_indicator["accounting_perIndicator"].index.get_level_values(1)
+            indicators += dfs_indicator["accounting_perIndicator"].index.get_level_values(0).to_list()
+            indicators += dfs_indicator["accounting_perIndicator"].index.get_level_values(1).to_list()
 
         if not dfs_indicator["accounting_converterActivities"].empty:
-            indicators = indicators + dfs_indicator["accounting_converterActivities"].index.get_level_values(0)
+            indicators += dfs_indicator["accounting_converterActivities"].index.get_level_values(0).to_list()
 
         if not dfs_indicator["accounting_indicatorBounds"].empty:
-            indicators = indicators + dfs_indicator["accounting_indicatorBounds"].index.get_level_values(2)
+            indicators += dfs_indicator["accounting_indicatorBounds"].index.get_level_values(2).to_list()
 
         if not dfs_indicator["accounting_indicatorBounds_links"].empty:
-            indicators = indicators + dfs_indicator["accounting_indicatorBounds_links"].index.get_level_values(2)
+            indicators += dfs_indicator["accounting_indicatorBounds_links"].index.get_level_values(2).to_list()
 
         if not dfs_indicator["accounting_converterStartup"].empty:
-            indicators = indicators + dfs_indicator["accounting_converterStartup"].index.get_level_values(0)
+            indicators += dfs_indicator["accounting_converterStartup"].index.get_level_values(0).to_list()
 
         if not dfs_indicator["accounting_converterUnits"].empty:
-            indicators = indicators + list(dfs_indicator["accounting_converterUnits"].index.get_level_values(0)
+            indicators += dfs_indicator["accounting_converterUnits"].index.get_level_values(0).to_list()
 
         if not dfs_indicator["accounting_sourcesinkFlow"].empty:
-            indicators = indicators + list(dfs_indicator["accounting_sourcesinkFlow"].index.get_level_values(0)
+            indicators += dfs_indicator["accounting_sourcesinkFlow"].index.get_level_values(0).to_list()
 
         indicators = sorted(list(set(indicators)))
 
@@ -414,11 +415,11 @@ class REMixStructure2DatFiles:
     #
     #    # set_resilience_outages.dat
     #    if not dfs_converter["converter_outageProfile"].empty:
-    #        outages = outages + list(dfs_converter["converter_outageProfile"].index.get_level_values(0)
+    #        outages += dfs_converter["converter_outageProfile"].index.get_level_values(0).to_list()
     #
     #    if not dfs_transport["transport_outageProfile"].empty:
-    #        outages = outages + list(dfs_transport["transport_outageProfile"].index.get_level_values(0)
-    #        
+    #        outages += dfs_transport["transport_outageProfile"].index.get_level_values(0).to_list()
+    #
     #    if len(outages) > 0:
     #        outages = sorted(list(set(outages)))
     #        with open(f"{model_data.scen_dir}/set_resilience_outages.dat", "w") as f:
@@ -432,7 +433,7 @@ class REMixStructure2DatFiles:
         if not dfs_sourcesink["sourcesink_config"].empty:
             sourcesink_techs = dfs_sourcesink["sourcesink_config"].index.get_level_values(2)
             sourcesink_techs = sorted(list(set(sourcesink_techs)))
-            
+
             with open(f"{model_data.scen_dir}/set_sourcesink_techs.dat", "w") as f:
                 for i in sourcesink_techs:
                     f.write("{}\n".format(i))
@@ -444,7 +445,7 @@ class REMixStructure2DatFiles:
         if not dfs_storage["storage_reservoirParam"].empty:
             storage_techs = dfs_storage["storage_reservoirParam"].index.get_level_values(2)
             storage_techs = sorted(list(set(storage_techs)))
-            
+
             with open(f"{model_data.scen_dir}/set_storage_techs.dat", "w") as f:
                 for i in storage_techs:
                     f.write("{}\n".format(i))
@@ -456,7 +457,7 @@ class REMixStructure2DatFiles:
         if not dfs_transport["transport_techParam"].empty:
             transport_techs = dfs_transport["transport_techParam"].index.get_level_values(0)
             transport_techs = sorted(list(set(transport_techs)))
-            
+
             with open(f"{model_data.scen_dir}/set_transport_techs.dat", "w") as f:
                 for i in transport_techs:
                     f.write("{}\n".format(i))
