@@ -12,7 +12,8 @@ from tutorial_03a_build import m
 # importing dependencies
 import pandas as pd
 import matplotlib.pyplot as plt
-from evaltools import read_remix_gdx_all, plot_network, plot_choropleth
+from evaltools import read_remix_gdx_all
+from remixplots import plot_network, plot_choropleth
 
 result_dir = m.config["system"]["resultDirectory"]
 
