@@ -39,7 +39,7 @@ write_remix_dat_files(m)
 # ## Executing optimization model in GAMS
 #
 # In this section, the model we built above is finally executed and optimized using GAMS. We do that from this
-# Python script using the function `runrealcmd` from the REMix tools package. The model can also be optimized from
+# Python script using the function `run_remix_model` from the REMix pytools. The model can also be optimized from
 # a terminal of choice. To do this instead, open up a terminal and call the `run_remix.gms` file via the `gams`
 # command, e.g.:
 #
@@ -72,18 +72,25 @@ run_remix_model(
 # `lo=3` : log option of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4`
 #          will write out a log file)
 #
-# `scendir=...` : instruction to look for `*.dat` files in a specific directory
+# `modeldir` : path to model directory (can be set relative or absolute)
 #
-# `resultdir=...` : instruction to store the resulting `*.gdx` file in a specific directory
+# `datadir` : instruction to look for `*.dat` files in a specific directory
 #
-# `resultfile=...` : allows to give a custom name to the output `*.gdx` file
+# `scendir` : instruction to look for `*.dat` files in a specific directory; REMix-default: data directory
 #
-# `postcalc=1` : instruction to do a post-calculation
+# `resultdir` : instruction to store the resulting `*.gdx` file in a specific directory
 #
-# `names=1` : instruction to give out actual variable names in case of error messages
+# `resultfile` : allows to give a custom name to the output `*.gdx` file
 #
-# `roundts=1` : instruction to automatically round after-comma digits in large profile files where necessary to
-# successfully read them in
+# `postcalc` : instruction whether to do a post-calculation; REMix-default: 1
+#
+# `names` : instruction to give out actual variable names in case of error messages; REMix-default: 0
+#
+# `roundts` : instruction to automatically round after-comma digits in large time series files where necessary to
+# successfully read them in; REMix-default: 0
+#
+# `keep` : keeps temporary folder with *.csv files built during the model run, might be interesting for debugging
+# purposes; REMix-default: 0
 #
 #
 # #### If the model is infeasible or a run crashes
