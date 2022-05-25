@@ -50,7 +50,6 @@ set pc_converter_capacityParam
     unitsBuild          "Exogenously given units to be built in a given year",
     unitsLowerLimit     "Lower limit on total units for all vintage classes",
     unitsUpperLimit     "Upper limit on total number of units of all vintage classes",
-    unitsDelta          "Maximum allowed delta of units per year",
     noExpansion         "Prevent expansion beyond exogenous capacity expansion"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
@@ -103,7 +102,7 @@ table converter_activityProfileLoad(nodesData,years,converter_techs,pc_converter
 $onDelim
 $if exist %gams.scrDir%/converter_activityprofile.csv $include %gams.scrDir%/converter_activityprofile.csv
 $offDelim
-$if not exist %gams.scrDir%/converter_activityprofile.csv $log "No time series for converter activity limits included."
+$if not exist %gams.scrDir%/converter_activityprofile.csv $log "No profile for converter activity limits included."
 ;
 parameter converter_activityProfileIn(timeModel,nodesData,years,converter_techs,pc_converter_activityProfile);
 option converter_activityProfileIn < converter_activityProfileLoad;
@@ -199,7 +198,7 @@ converter_useRampNeg(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
   = 1;
 
 
-* ==== aggregation of time series ====
+* ==== aggregation of profiles ====
 
 * derive upper and lower profiles then aggregate
 set converter_activity_hasProfileIn(nodesData,years,converter_techs,pc_converter_activityProfile);

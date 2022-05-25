@@ -11,13 +11,13 @@ $onEmpty
 
 table largenumbers_ts(*,*,*)
 $onDelim
-$if exist %gams.scrDir%/largenumbers_timeseries.csv $include %gams.scrDir%/largenumbers_timeseries.csv
+$if exist %gams.scrDir%/largenumbers_profile.csv $include %gams.scrDir%/largenumbers_profile.csv
 $offDelim
 ;
 
 table movingdecimals_ts(*,*,*)
 $onDelim
-$if exist %gams.scrDir%/movingdecimals_timeseries.csv $include %gams.scrDir%/movingdecimals_timeseries.csv
+$if exist %gams.scrDir%/movingdecimals_profile.csv $include %gams.scrDir%/movingdecimals_profile.csv
 $offDelim
 ;
 
@@ -29,19 +29,19 @@ $offDelim
 
 table onlydecimal_ts(*,*,*)
 $onDelim
-$if exist %gams.scrDir%/onlydecimal_timeseries.csv $include %gams.scrDir%/onlydecimal_timeseries.csv
+$if exist %gams.scrDir%/onlydecimal_profile.csv $include %gams.scrDir%/onlydecimal_profile.csv
 $offDelim
 ;
 
 table onlyintegers_ts(*,*,*)
 $onDelim
-$if exist %gams.scrDir%/onlyintegers_timeseries.csv $include %gams.scrDir%/onlyintegers_timeseries.csv
+$if exist %gams.scrDir%/onlyintegers_profile.csv $include %gams.scrDir%/onlyintegers_profile.csv
 $offDelim
 ;
 
 table zerotails_ts(*,*,*)
 $onDelim
-$if exist %gams.scrDir%/zerotails_timeseries.csv $include %gams.scrDir%/zerotails_timeseries.csv
+$if exist %gams.scrDir%/zerotails_profile.csv $include %gams.scrDir%/zerotails_profile.csv
 $offDelim
 ;
 

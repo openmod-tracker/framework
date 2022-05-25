@@ -29,9 +29,9 @@ parameter converter_caps_ext(%scenidx%accNodesModel,nodesModel,accYears,years,te
 
 parameter max_transport_coefficient(techs,commodity);
 parameter min_transport_coefficient(techs,commodity);
-parameter transport_line_caps(%scenidx%nodesModel,nodesModel_a,linksModel,years,techs,commodity,capType);
-parameter transport_line_flows(%scenidx%timeModel,nodesModel,nodesModel_a,linksModel,years,techs,commodity);
-parameter transport_line_flows_annual(%scenidx%nodesModel,nodesModel_a,linksModel,years,techs,commodity,balanceType);
+parameter transport_line_caps(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,capType);
+parameter transport_line_flows(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity);
+parameter transport_line_flows_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType);
 
 parameter storage_size_max(nodesModel,years,techs,commodity);
 parameter storage_size_min(nodesModel,years,techs,commodity);

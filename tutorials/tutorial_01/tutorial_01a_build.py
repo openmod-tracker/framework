@@ -79,7 +79,7 @@ data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
 
 # load input data
-timeseries = pd.read_csv("../_input/timeseries.csv", index_col=0)
+profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # %% [markdown]
 # ## Defining the model scope
 #
@@ -89,7 +89,7 @@ timeseries = pd.read_csv("../_input/timeseries.csv", index_col=0)
 #
 # ### Spatial scope
 #
-# - `list_nodesData` : describes the regions for which input data is provided such as time series and capacities for
+# - `list_nodesData` : describes the regions for which input data is provided such as profiles and capacities for
 # power plants
 # - `list_nodesModel` : describes the model regions which can be the same as the data regions if the optimization
 # should be done in full resolution. However, they can also be aggregated regions such as BeNeLux for aggregating
@@ -227,12 +227,12 @@ converter_techParam.loc[
 converter_techParam.loc[idx["PV"], "lifeTime"] = 20  # years
 converter_techParam.loc[
     idx["PV"], "activityUpperLimit"
-] = 0  # this value will be replaced later on with the normalized feed-in time series
+] = 0  # this value will be replaced later on with the normalized feed-in profile
 
 converter_techParam.loc[idx["Wind_onshore"], "lifeTime"] = 25
 converter_techParam.loc[
     idx["Wind_onshore"], "activityUpperLimit"
-] = 0  # this value will be replaced later on with the normalized feed-in time series
+] = 0  # this value will be replaced later on with the normalized feed-in profile
 
 m.list_converter_techParam.append(converter_techParam)
 converter_techParam
@@ -293,7 +293,7 @@ converter_coefficient
 # Since we now introduced a conversion unit that runs on variable renewable energy, we need to limit the profile for
 # the activity on the potential feed-in. We can do this in a similar way to adding the electrical demand profile.
 #
-# The values in the `timeseries.csv` are given in mega watt (MW) of electrical feed-in. We need to normalize them to
+# The values in the `profiles.csv` are given in mega watt (MW) of electrical feed-in. We need to normalize them to
 # values between 0 and 1. This normalized profile describes the maximum activity per unit of power plant.
 #
 # Example: 10 PV units with 1 GW rated capacity each (as specified by the activity parameter) with an activity profile
@@ -301,8 +301,8 @@ converter_coefficient
 
 # %%
 # "converter_activityProfile.dat"
-# load the timeseries DataFrame, select its PV and Wind_onshore columns
-converter_activityProfile = timeseries[["PV", "Wind_onshore"]]
+# load the profiles DataFrame, select its PV and Wind_onshore columns
+converter_activityProfile = profiles[["PV", "Wind_onshore"]]
 
 # convert from MW to GW
 converter_activityProfile = converter_activityProfile.div(1e3).T
@@ -369,38 +369,38 @@ accounting_converterUnits
 # %% [markdown]
 # ## Sources and sinks
 #
-# ### Adding a demand time series as sink
+# ### Adding a demand profile as sink
 #
 # In this part, we set a demand for the data node `DE_data` (which is aggregated to the model node `DE_model`) only.
 # The region name and year have to be included in the `list_nodesAggr` and `list_years` defined in the beginning. The
 # name for the source-sink technology (here: `Demand`) can be freely chosen.
 #
-# We need to specify that the demand is applied to the electrical commodity and that this timeseries needs to be
+# We need to specify that the demand is applied to the electrical commodity and that this profile needs to be
 # matched exactly on an hour-by-hour level.
 
 # %%
-# "sourcesink_timeSeries.dat"
-# load the timeseries DataFrame, select the demand column
-sourcesink_timeSeries = timeseries[["demand"]]
+# "sourcesink_profile.dat"
+# load the profiles DataFrame, select the demand column
+sourcesink_profile = profiles[["demand"]]
 
 # divide by 1000 to convert to GW, multiply with -1 because this is the
 # REMix convention for accounting for sinks/demand
-sourcesink_timeSeries = sourcesink_timeSeries.div(1e3).mul(-1)
+sourcesink_profile = sourcesink_profile.div(1e3).mul(-1)
 # transpose DataFrame for needed format
-sourcesink_timeSeries = sourcesink_timeSeries.T
+sourcesink_profile = sourcesink_profile.T
 
 # add columns and set them as index
-sourcesink_timeSeries["nodesData"] = "DE_data"
-sourcesink_timeSeries["years"] = 2030
-sourcesink_timeSeries["techs"] = "Demand"
-sourcesink_timeSeries["commodity"] = "Elec"
-sourcesink_timeSeries["type"] = "fixed"
-sourcesink_timeSeries = sourcesink_timeSeries.set_index(["nodesData", "years", "techs", "commodity", "type"])
+sourcesink_profile["nodesData"] = "DE_data"
+sourcesink_profile["years"] = 2030
+sourcesink_profile["techs"] = "Demand"
+sourcesink_profile["commodity"] = "Elec"
+sourcesink_profile["type"] = "fixed"
+sourcesink_profile = sourcesink_profile.set_index(["nodesData", "years", "techs", "commodity", "type"])
 
-m.list_sourcesink_timeSeries.append(sourcesink_timeSeries)
-sourcesink_timeSeries
+m.list_sourcesink_profile.append(sourcesink_profile)
+sourcesink_profile
 # %% [markdown]
-# Now that we have created the time series, we need to create a config with the information that the created timeseries
+# Now that we have created the profile, we need to create a config with the information that the created profile
 # is going to be integrated into the model as fixed profile.
 
 # %%

@@ -69,7 +69,7 @@ $include %sourcedir%/methods/pips.gms
 * if method is solve run the model with commercial solvers
 $include %sourcedir%/methods/solve.gms
 
-* if method is resilience run the model once without and one with functionality time series
+* if method is resilience run the model once without and one with functionality profile
 $include %sourcedir%/methods/resilience.gms
 
 * if method is mga solve the model once and afterwards maximize the distance metric of indicators

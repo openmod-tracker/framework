@@ -34,7 +34,7 @@ $if exist %gams.scrDir%/set_nodesmodel.csv $include %gams.scrDir%/set_nodesmodel
 $offDelim
 $if not exist %gams.scrDir%/set_nodesmodel.csv $log "No set elements for nodesModel included - you need to specify regions in order to run the model!"
 /;
-alias (nodesModel,nodesModel_a)
+alias (nodesModel,nodesModel_a,nodesModel_start,nodesModel_end)
 
 * // ### nodesData
 * // Nodes data describes the model data nodes.
@@ -55,7 +55,7 @@ $if not exist %gams.scrDir%/set_nodesmodelsel.csv $log "No set elements for node
 $offDelim
 $if not exist %gams.scrDir%/set_nodesmodelsel.csv #nodesModel
 /;
-alias (nodesModelToCalc,nodesModelToCalc_a)
+alias (nodesModelToCalc,nodesModelToCalc_a,nodesModelToCalc_start,nodesModelToCalc_end)
 
 set nodesModelSel(nodesModel)
 alias (nodesModelSel,nodesModelSel_a)
@@ -399,7 +399,7 @@ set accNodesModel
   #accNodesLoad
   #nodesModel
 /;
-alias(accNodesModel,accNodesModel_a,accNodesModel_aa);
+alias(accNodesModel,accNodesModel_a,accNodesModel_aa,accNodesModel_aggregation);
 
 set accNodes(accNodesModel) 
 /
@@ -432,7 +432,7 @@ alias(accYears,accYears_a,accYears_aa);
 set accYearsSel(accYears);
 
 set accYearsToFix(accYears);
-set map_accNodes(accNodesModel_a,accNodesModel);
+set map_accNodes(accNodesModel,accNodesModel_aggregation);
 set map_accNodesToCalc(accNodesModel,nodesModel);
 set map_accNodesPostCalc(accNodesModel,nodesModel);
 set map_accLinks(accLinksModel,accLinksModel);
@@ -454,10 +454,10 @@ $if not exist %gams.scrDir%/map_accnodes.csv $log "No set elements for nodesData
 $onListing
 $offEmpty
 
-map_accNodes(accNodesModel_a,accNodesModel)
+map_accNodes(accNodesModel,accNodesModel_aggregation)
     $sum((nodesData, nodesModelToCalc)
-            $( sameas(nodesModelToCalc,accNodesModel_a)
-                and map_accNodesLoad(nodesData,accNodesModel)
+            $( sameas(nodesModelToCalc,accNodesModel)
+                and map_accNodesLoad(nodesData,accNodesModel_aggregation)
                 and aggregateNodesModel(nodesData,nodesModelToCalc)), 1) = yes;
 
 map_accNodes(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
@@ -485,5 +485,5 @@ map_accNodesPostCalc(accNodesModel,nodesModelToCalc) = map_accNodesToCalc(accNod
 map_accLinksPostCalc(accLinksModel,linksModelToCalc) = map_accLinksToCalc(accLinksModel,linksModelToCalc);
 map_accYearsPostCalc(accYears,yearsToCalc)$sameas(accYears,yearsToCalc) = yes;
 
-set map_nodesAccounting(accNodesModel,accNodesModel_a);
+set map_nodesAccounting(accNodesModel_aggregation,accNodesModel);
 option map_nodesAccounting < map_accNodes;

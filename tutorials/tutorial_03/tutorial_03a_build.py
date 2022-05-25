@@ -211,11 +211,11 @@ indicators_distance
 # Add profiles for PV and Wind onshore in for data nodes of France, Switzerland and Italy.
 # %%
 # "converter_activityProfile.dat"
-timeseries = pd.read_csv("../_input/timeseries.csv", index_col=0)
+profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 
 for data_node in ["CH_data", "FR_data", "IT_data"]:
 
-    converter_activityProfile = timeseries[["PV", "Wind_onshore"]]
+    converter_activityProfile = profiles[["PV", "Wind_onshore"]]
 
     # convert from MW to GW
     converter_activityProfile = converter_activityProfile.div(1e3).T
@@ -239,8 +239,8 @@ converter_activityProfile
 # %% [markdown]
 # Add demand data nodes of France, Switzerland and Italy.
 # %%
-# "sourcesink_timeSeries.dat"
-demand_IT_FR_CH = timeseries[["demand_IT", "demand_FR", "demand_CH"]]
+# "sourcesink_profile.dat"
+demand_IT_FR_CH = profiles[["demand_IT", "demand_FR", "demand_CH"]]
 
 demand_IT_FR_CH = demand_IT_FR_CH.div(1e3).mul(-1)
 # transpose DataFrame for needed format
@@ -259,7 +259,7 @@ demand_IT_FR_CH = demand_IT_FR_CH.set_index(
     ["years", "techs", "commodity", "type"], append=True
 )
 
-m.list_sourcesink_timeSeries.append(demand_IT_FR_CH)
+m.list_sourcesink_profile.append(demand_IT_FR_CH)
 demand_IT_FR_CH
 # %% 
 # "sourcesink_config.dat" (demand configuration)

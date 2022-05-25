@@ -101,7 +101,7 @@ already be familiar to you from the terminal outputs of the previous model runs.
 ## (3) Adding a new technology for wind offshore
 
 In addition to photovoltaic and wind onshore, we can also implement offshore wind energy in a similar fashion.
-Just use the timeseries you find for "Wind_onshore" in the timeseries.csv file and multiply all its values with
+Just use the profile you find for "Wind_onshore" in the profiles.csv file and multiply all its values with
 a factor of 1.2 and name the new column "Wind_offshore" (for example).
 
 After you have added the new technology, check how the system costs have changed due to the addition.
@@ -117,7 +117,7 @@ Fix operation and maintenance cost: 67.5 million EUR/year and unit
 ```
 
 Also take a look at the dispatch behavior for the week with the highest / lowest total renewable energy
-generation (you can sum up the PV and Wind generation time series before calculating the running average).
+generation (you can sum up the PV and Wind generation profiles before calculating the running average).
 
 ## (4) Analyse the effects of integration of renewable energies
 
