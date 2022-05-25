@@ -6,7 +6,7 @@
 # generation profiles.
 
 # %%
-# loading model built in `tutorial_03a_model.py`
+# loading model built in `tutorial_03a_build.py`
 from tutorial_03a_build import m
 
 # importing dependencies
