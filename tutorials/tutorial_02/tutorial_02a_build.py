@@ -160,18 +160,8 @@ storage_techParam.loc[idx[["Battery"], :], "levelUpperLimit"] = 1
 
 m.list_storage_techParam.append(storage_techParam)
 storage_techParam
-# %%
-# "storage_reservoirParam.dat"
-# installed storage reservoir units
-storage_reservoirParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Battery"]])
-)
-storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # units
-
-m.list_storage_reservoirParam.append(storage_reservoirParam)
-storage_reservoirParam
 # %% [markdown]
-# For the storage size, we need to associate a commodity and a rated capacity for every storage reservoir unit. 
+# For the storage size, we need to associate a commodity and a rated capacity for every storage reservoir unit.
 
 # %%
 # "storage_sizeParam.dat"
@@ -184,8 +174,10 @@ storage_sizeParam.dropna(inplace=True)
 
 m.list_storage_sizeParam.append(storage_sizeParam)
 storage_sizeParam
-# %%
-# Now we can set the storage reservoir upper limit to 30 units, therefore the model can build up to 240 GWh_ch of storage reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
+# %% [markdown]
+# Now we can set the storage reservoir upper limit to 30 units for a speific model region, therefore the model can
+# build up to 240 GWh_ch of storage reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
+
 # %%
 # "storage_reservoirParam.dat"
 # installed storage reservoir units
@@ -196,8 +188,6 @@ storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30
 
 m.list_storage_reservoirParam.append(storage_reservoirParam)
 storage_reservoirParam
-
-
 # %%
 # "accounting_storageUnits.dat"
 # accounting for costs of storage
