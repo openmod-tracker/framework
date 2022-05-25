@@ -70,7 +70,7 @@ converter_capacityParam = pd.DataFrame(
 )
 converter_capacityParam.loc[
     idx["DE_data", :, "Battery"], "unitsUpperLimit"
-] = 30  # GWh_el
+] = 30  # GW_el
 converter_capacityParam.dropna(inplace=True)
 
 m.list_converter_capacityParam.append(converter_capacityParam)
@@ -85,8 +85,11 @@ converter_capacityParam
 # represent the real-world difference between the turbine and optional pumps in hydroelectric power plants for example.
 # These can then also have different rated powers.
 #
-# Here, we fill the two activities of our single converter unit for charging and discharging so that each process has an
-# efficiency of 95 %.
+# A storage in REMix per definition has the same input and output commodity. To be able to account for storage losses,
+# it is necessary to define a dummy commodity (here called `Elec_LiIon`), which is only used inside that one technology.
+#
+# In this tutorial, we fill the two activities of our single converter unit for charging and discharging so that each
+# process has an efficiency of 95 %.
 
 # %%
 # "converter_coefficient.dat"
@@ -98,16 +101,16 @@ converter_coefficient = pd.DataFrame(
 
 converter_coefficient.loc[
     idx["Battery", :, "Charge", "Elec"], "coefficient"
-] = -1  # GWh_el
+] = -1  # GW_el
 converter_coefficient.loc[
     idx["Battery", :, "Charge", "Elec_LiIon"], "coefficient"
-] = 0.95  # GWh_el in LiIon
+] = 0.95  # GW_el in LiIon
 converter_coefficient.loc[
     idx["Battery", :, "Discharge", "Elec"], "coefficient"
-] = 1  # GWh_el
+] = 1  # GW_el
 converter_coefficient.loc[
     idx["Battery", :, "Discharge", "Elec_LiIon"], "coefficient"
-] = -1.05  # GWh_el in LiIon
+] = -1.05  # GW_el in LiIon
 converter_coefficient.dropna(how="all", inplace=True)
 
 m.list_converter_coefficient.append(converter_coefficient)
@@ -122,7 +125,7 @@ accounting_converterUnits = pd.DataFrame(
 
 accounting_converterUnits.loc[
     idx["Invest", "global", "Battery", 2030], "perUnitBuild"
-] = 50  # Mio EUR / unit
+] = 50  # million EUR / unit
 accounting_converterUnits.loc[
     idx["Invest", "global", "Battery", 2030], "useAnnuity"
 ] = 1  # binary yes/no
@@ -134,7 +137,7 @@ accounting_converterUnits.loc[
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
     idx["OMFix", "global", "Battery", 2030], "perUnitTotal"
-] = 0.75  # Mio. EUR per unit and year
+] = 0.75  # million EUR per unit and year
 accounting_converterUnits.fillna(0, inplace=True)
 
 m.list_accounting_converterUnits.append(accounting_converterUnits)
@@ -157,18 +160,9 @@ storage_techParam.loc[idx[["Battery"], :], "levelUpperLimit"] = 1
 
 m.list_storage_techParam.append(storage_techParam)
 storage_techParam
-# %%
-# "storage_reservoirParam.dat"
-# installed storage reservoir units
-storage_reservoirParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Battery"]])
-)
-storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # GW
-
-m.list_storage_reservoirParam.append(storage_reservoirParam)
-storage_reservoirParam
 # %% [markdown]
-# Now we need to associate the storage units with a commodity and a rated capacity.
+# For the storage size, we need to associate a commodity (here "Elec_LiIon") and a rated capacity for every storage
+# reservoir unit.
 
 # %%
 # "storage_sizeParam.dat"
@@ -176,11 +170,39 @@ storage_reservoirParam
 storage_sizeParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["Battery"], m.list_yearsToCalc, ["Elec_LiIon"]])
 )
-storage_sizeParam.loc[idx["Battery", :, "Elec_LiIon"], "size"] = 8  # GWh_ch
+storage_sizeParam.loc[idx["Battery", :, "Elec_LiIon"], "size"] = 8  # GWh_ch / unit
 storage_sizeParam.dropna(inplace=True)
 
 m.list_storage_sizeParam.append(storage_sizeParam)
 storage_sizeParam
+# %% [markdown]
+# Now we can set the storage reservoir upper limit to 30 units for a speific model region, therefore the model can
+# build up to 240 GWh_ch of storage reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
+
+# %%
+# "storage_reservoirParam.dat"
+# installed storage reservoir units
+storage_reservoirParam = pd.DataFrame(
+    index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Battery"]])
+)
+storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # units
+
+m.list_storage_reservoirParam.append(storage_reservoirParam)
+storage_reservoirParam
+# %%
+# Now we can set the storage reservoir upper limit to 30 units, therefore the model can build up to 240 GWh_ch of storage reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
+# %%
+# "storage_reservoirParam.dat"
+# installed storage reservoir units
+storage_reservoirParam = pd.DataFrame(
+    index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Battery"]])
+)
+storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # units
+
+m.list_storage_reservoirParam.append(storage_reservoirParam)
+storage_reservoirParam
+
+
 # %%
 # "accounting_storageUnits.dat"
 # accounting for costs of storage
@@ -192,7 +214,7 @@ accounting_storageUnits = pd.DataFrame(
 
 accounting_storageUnits.loc[idx["Invest", :, :, :], "perUnitBuild"] = (
     105.5 * 8
-)  # Since our storage unit can store 8 GWh we need to scale the Mio  EUR / GWh value with 8
+)  # Since our storage unit can store 8 GWh we need to scale the million EUR / GWh value with 8
 accounting_storageUnits.loc[idx["Invest", :, :, :], "useAnnuity"] = 1
 accounting_storageUnits.loc[idx["Invest", :, :, :], "amorTime"] = 25
 accounting_storageUnits.loc[idx["Invest", :, :, :], "interest"] = 0.06
