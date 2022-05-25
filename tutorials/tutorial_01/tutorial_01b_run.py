@@ -89,7 +89,7 @@ run_remix_model(
 # `roundts` : instruction to automatically round after-comma digits in large time series files where necessary to
 # successfully read them in; REMix-default: 0
 #
-# `keep` : keeps temporary folder with *.csv files built during the model run, might be interesting for debugging
+# `keep` : keeps temporary folder with `*.csv` files built during the model run, might be interesting for debugging
 # purposes; REMix-default: 0
 #
 #
