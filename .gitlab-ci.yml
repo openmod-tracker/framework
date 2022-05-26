@@ -128,7 +128,7 @@ trigger-docs:
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: 
-    project: miso/docs
+    project: remix/docs
     branch: dev
 
 trigger-docs-test:
@@ -140,7 +140,7 @@ trigger-docs-test:
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: 
-    project: miso/docs-test
+    project: remix/docs-test
     branch: docs-test
 
 no-changes:
