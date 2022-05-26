@@ -27,4 +27,4 @@ gdiffout.txt
 docs/tech/*.md
 docs/scripts/
 !docs/scripts/*.py
-!docs/scripts/miso.json
+!docs/scripts/remix.json
