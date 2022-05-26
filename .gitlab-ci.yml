@@ -15,11 +15,11 @@ test-remix:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
         - testing/**/*
-        - model/**/*
+        - source/**/*
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - testing/**/*
-        - model/**/*
+        - source/**/*
   artifacts:
     when: always
     expire_in: 3 days
@@ -44,11 +44,11 @@ check-metrics:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
         - testing/**/*
-        - model/**/*
+        - source/**/*
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - testing/**/*
-        - model/**/*
+        - source/**/*
   artifacts:
     when: always
     expire_in: 3 days
@@ -71,7 +71,7 @@ model2tex:
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
         - docs/**/*
-        - model/**/*
+        - source/**/*
   artifacts:
     expire_in: 1 day
     paths:
@@ -95,7 +95,7 @@ tech-docs:
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
         - docs/**/*
-        - model/**/*
+        - source/**/*
     
 pages:
   stage: docs
@@ -113,7 +113,7 @@ pages:
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
         - docs/**/*
-        - model/**/*
+        - source/**/*
   artifacts:
     expire_in: 1 hour
     paths:
@@ -124,7 +124,7 @@ trigger-docs:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "dev"
       changes:
         - docs/**/*
-        - model/**/*
+        - source/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: 
@@ -136,7 +136,7 @@ trigger-docs-test:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "docs-test"
       changes:
         - docs/**/*
-        - model/**/*
+        - source/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: 
@@ -152,7 +152,7 @@ no-changes:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
         - testing/**/*
-        - model/**/*
+        - source/**/*
         - docs/**/*
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -160,7 +160,7 @@ no-changes:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - testing/**/*
-        - model/**/*
+        - source/**/*
         - docs/**/*
       when: never
   script:
