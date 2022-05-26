@@ -5,7 +5,7 @@ stages:
   - trigger-docs-test
   - no-changes
 
-test-miso:
+test-remix:
   stage: test
   script:
     - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve
@@ -35,7 +35,7 @@ test-miso:
 check-metrics:
   stage: test
   needs:
-    - job: test-miso
+    - job: test-remix
   script:
     - pytest testing/test_*.py --junitxml=report.xml --mode=metrics
   rules:
@@ -61,8 +61,8 @@ check-metrics:
 model2tex:
   stage: docs
   script:
-    - gams run_miso.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/miso --roundts=1
-    - model2tex.sh docs/scripts/miso -m miso
+    - gams run_remix.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
+    - model2tex.sh docs/scripts/remix -m remix
   variables:
     PAGES_BRANCH: $PAGES_BRANCH
   rules:
@@ -75,7 +75,7 @@ model2tex:
   artifacts:
     expire_in: 1 day
     paths:
-    - docs/scripts/miso.tex
+    - docs/scripts/remix.tex
 
 tech-docs:
   stage: docs
