@@ -19,10 +19,10 @@ and save it to the GAMS directory.
 To check if GAMS is working correctly you can open a terminal and enter "gams". This should prompt the following lines of code:
 
 ``` bash
-*** GAMS Base Module 34.1.0 r644dbd9 Released Jan 29, 2021 WEI x86 64bit/MS Window
+*** GAMS Base Module 36.2.0 r433180e Released Sep 03, 2021 WEI x86 64bit/MS Window
 [...]
 *** The installed license is valid.
-*** Maintenance expiration date (GAMS base module): Nov 19, 2020
+*** Evaluation expiration date (GAMS base module) : Jan 06, 2023
 *** Status: Normal completion
 ```
 
