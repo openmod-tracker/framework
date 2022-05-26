@@ -7,7 +7,7 @@ To get a rough idea on which type of documentation to place where, the following
 
 | Section on GitLab pages (docu type) | Purpose                               | Target group                                           | What / How to document |
 | ------------------------------------|---------------------------------------|--------------------------------------------------------|------------------------|
-| About (Reference)                   | General information                   | Newbies, people who consider using REMix in the future | Summary what REMix is and what can be done with it|
+| About (Reference)                   | General information                   | People interested what REMix does and how we apply it  | Summary what REMix is and what can be done with it|
 | Getting started                     | How-to set up a REMix instance        | People wanting to start using REMix and become users   | step-by-step guide for installation of REMix |
 | Explanations                        | Understanding concrete REMix concepts | Advanced users, developers                             | module descriptions: <ul><li>purpose</li><li>required inputs</li><li>constraints and variables</li><li>what can(not) be changed/configured by the user</li></ul> | 
 | Tutorials                           | Learning how to do sth.               | Users that should be introduced to a functionality     | <ul><li>Python scripts with step-by-step instructions on how to prepare the model</li><li>We decide what the docu reader shall know</li></ul> |
