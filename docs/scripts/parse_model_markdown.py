@@ -6,7 +6,7 @@ import re
 
 MODEL_DIRECTORY = Path("./model/").resolve()
 TARGET_DIRECTORY = Path("./docs/tech").resolve()
-TEX_FILE = Path("./docs/scripts/miso.tex").resolve()
+TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
 DEBUG_EQUATION_TEXT = Path("./docs/scripts/eqs_debug.txt").resolve()
 DEBUG_PLACEHOLDERS = Path("./docs/scripts/pcs_debug.txt").resolve()
 HEADER = "| Name | Description |\n"
