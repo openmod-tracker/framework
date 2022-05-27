@@ -4,7 +4,7 @@ import os
 from glob import glob
 import re
 
-MODEL_DIRECTORY = Path("./model/").resolve()
+SOURCE_DIRECTORY = Path("./source/").resolve()
 TARGET_DIRECTORY = Path("./docs/tech").resolve()
 TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
 DEBUG_EQUATION_TEXT = Path("./docs/scripts/eqs_debug.txt").resolve()
@@ -16,10 +16,10 @@ GENERIC = "| {0} | {1} |\n"
 # %%
 def main():
     file_list = [os.path.join(root, cur_file)
-             for root, dirs, files in os.walk(MODEL_DIRECTORY)
+             for root, dirs, files in os.walk(SOURCE_DIRECTORY)
              for cur_file in files
              if (".gms" in cur_file)]
-    target_files = {s: s.replace(str(MODEL_DIRECTORY),str(TARGET_DIRECTORY)).replace(".gms",".md") for s in file_list}
+    target_files = {s: s.replace(str(SOURCE_DIRECTORY),str(TARGET_DIRECTORY)).replace(".gms",".md") for s in file_list}
     # Construct map of equations
     equations_raw, variables_raw, parameters_raw, symbols_raw = extract_tex_data(TEX_FILE)
     equation_dict = build_equation_dictionary(equations_raw)
@@ -28,7 +28,7 @@ def main():
     readme_list = []
     for gams_file in file_list:
         # Extract data from the .gms files
-        md, tables = extract_model_data(gams_file)
+        md, tables = extract_source_data(gams_file)
         # Construct the markdown file templates
         out_md = "".join([l.strip("\s") for l in md])
         # Construct map of markdowntables
@@ -54,11 +54,11 @@ def main():
             readme_list.append(gams_file)
     write_readme(readme_list)
 
-def extract_model_data(model_file: Path):
-    """Open model_file and extract the markdown templates [markdown],
+def extract_source_data(source_file: Path):
+    """Open source_file and extract the markdown templates [markdown],
     and the raw parameter tables [tables]
     """
-    with open(model_file, "r") as f:
+    with open(source_file, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
     markdown = get_markdown(lines)
