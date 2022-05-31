@@ -17,6 +17,8 @@ set balanceType / "netto", "brutto", "positive", "negative", "flh" /
 set r2a_has_converter_cost(indicator,nodesModel,years,techs,vintage,commodity);
 
 parameter indicator_accounting(%scenidx%accNodesModel,accYears,indicator);
+parameter indicator_accounting_ref(%scenidx%accNodesModel,accYears,indicator);
+parameter indicator_accounting_comp(%scenidx%accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a);
 parameter indicator_accounting_detailed(%scenidx%indicator,nodesModel,years,techs);
 parameter indicator_accounting_links(%scenidx%indicator,nodesModel,nodesModel_a,linksModel,years,techs);
 

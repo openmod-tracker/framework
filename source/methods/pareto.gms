@@ -161,7 +161,6 @@ variable pareto_objective;
 
 parameter pareto_points(pareto);
 pareto_points(pareto) = (%paretofactor% - 1) / %paretopoints% * (ord(pareto) - 1);
-execute_unload "pareto.gdx" pareto_points;
 
 equation Eq_pareto_limitObjective(accNodesModel,accYears,indicator);
 Eq_pareto_limitObjective(accNodesModel,accYears,indicator)
@@ -204,7 +203,7 @@ loop(pareto$(ord(pareto) > 1),
 put_utility 'log' / 'Running pareto point ' (ord(pareto)-1):0:0 ;
     
     solve remix_pareto maximizing pareto_objective using %modeltype%;
-    
+
 $include %sourcedir%/postcalc/definition.gms
     pareto_comp(pareto) = yes;
     pareto_act(pareto) = no;
