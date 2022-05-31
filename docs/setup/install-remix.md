@@ -36,7 +36,7 @@ conda activate remix
 
 # install the GAMS libraries into the environment
 set SETUPTOOLS_USE_DISTUTILS=stdlib
-C:/<path_to_envs_folder>/envs/remix/python.exe C:/GAMS/#GAMSVERSION#/apifiles/Python/api_#PYTHONVERSION#/setup.py install
+<path_to_envs_folder>/envs/remix/python.exe C:/GAMS/#GAMSVERSION#/apifiles/Python/api_#PYTHONVERSION#/setup.py install
 ```
 
 We now still need to link GAMS to our newly created custom environment using a gamsconfig file. To do so, create a new file called `gamsconfig.yaml` in your GAMS directory (usually located at `C:\GAMS\#GAMSVERSION#\`) with the following content:
@@ -44,10 +44,10 @@ We now still need to link GAMS to our newly created custom environment using a g
 ``` 
 environmentVariables:
   - GMSPYTHONLIB:
-      value: C:\Users\<user>\.conda\envs\remix\python#PYTHONVERSION#.dll
+      value: <path_to_envs_folder>\envs\remix\python#PYTHONVERSION#.dll
 ```
 
-Remember to replace the `<user>` part with your actual personal user name and `#PYTHONVERSION#` with the respective numbre or to replace the entire file path in case your environment is stored in another folder. 
+Remember to replace the `<path_to_envs_folder>` part with your actual path and `#PYTHONVERSION#` with the respective number. 
 
 For older versions of GAMS you can find the instructions on how to link your Python environment in the 
 [GAMS documentation](https://www.gams.com/latest/docs/UG_EmbeddedCode.html#UG_EmbeddedCode_UsingAnExternalPython3Installation)
@@ -91,7 +91,7 @@ cd /c/work/remix/framework/
 gams run_remix.gms --scendir=testing/transport/ieee_dcopf/data --debug=1
 ```
 
-This  should return the following objective value: 133290.000000
+This should return the following objective value: 133290.000000
 
 N.B.: This does not work in the Windows Command Prompt. Use the Git Bash or another shell instead.
 
@@ -106,8 +106,4 @@ C:.
     └───remix
         └───framework
         └───projects
-```
-
-Optimal solution found
-Objective:       133290.000000
 ```
