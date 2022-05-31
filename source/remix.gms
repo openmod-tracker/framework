@@ -47,6 +47,8 @@ $iftheni.method %method%==solve
 $log "Solving the REMix model"
 $elseifi.method %method%==resilience
 $log "Solving the REMix model for resilience analysis"
+$elseifi.method %method%==pareto
+$log "Solving the REMix model and generating a pareto front"
 $elseifi.method %method%==mga
 $log "Solving the REMix model and generating alternatives (MGA)"
 $elseifi.method %method%==iternodes
@@ -71,6 +73,9 @@ $include %sourcedir%/methods/solve.gms
 
 * if method is resilience run the model once without and one with functionality profile
 $include %sourcedir%/methods/resilience.gms
+
+* if method is pareto solve the model once and afterwards run multiple points along the pareto front
+$include %sourcedir%/methods/pareto.gms
 
 * if method is mga solve the model once and afterwards maximize the distance metric of indicators
 $include %sourcedir%/methods/mga.gms
