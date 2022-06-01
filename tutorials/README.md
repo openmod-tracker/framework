@@ -1,7 +1,7 @@
 # REMix tutorials
 
 This repository contains tutorials on building basic models in the energy system modeling framework REMix. This is done with Python (although the framework itself is written in GAMS).
-To get an overview and quick introduction of the tutorial content, head over to https://remix.pages.gitlab.dlr.de/docs/tutorial-overview.html for the complete guides.
+To get an overview and quick introduction of the tutorial content, head over to https://remix.pages.gitlab.dlr.de/docs/tutorials/tutorials-overview.html for the complete guides.
 
 ## Setup
 
