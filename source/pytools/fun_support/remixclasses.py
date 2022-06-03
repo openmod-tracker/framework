@@ -59,20 +59,6 @@ class REMixStructure:
         self.list_years = []
         self.list_yearsToCalc = []
 
-    def attributes(self):
-        return list(self.__dict__.keys())
-
-    def content(self):
-        return self.__dict__
-
-    def data_attributes(self):
-        return [lst_name for lst_name in self.attributes() if lst_name.startswith("list_")]
-
-    def methods(self):
-        return list(set(dir(self)) - set(self.attributes()) - set(self.private_methods()))
-
-    def private_methods(self):
-        return [method for method in dir(self) if method.startswith("__")]
 
 # %% [markdown]
 # ## DataFrames to *.dat files
