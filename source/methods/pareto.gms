@@ -147,16 +147,14 @@ put_utility 'log' / 'Running base optimization ';
 
 );
 
+$include %sourcedir%/postcalc/declaration.gms
+$include %sourcedir%/postcalc/definition.gms
+
 
 * ==== modify the model and solve for pareto points ====
 
 * After writing the inital solution to pareto0 reset the active set and run the pareto loop
 pareto_act(pareto) = no;
-
-$include %sourcedir%/postcalc/declaration.gms
-$include %sourcedir%/postcalc/definition.gms
-
-* ==== modify the model and solve for pareto points ====
 
 variable pareto_objective;
 
