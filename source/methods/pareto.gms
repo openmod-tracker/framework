@@ -6,6 +6,10 @@ $iftheni.method %method%==pareto
 
 $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
+* Set additional scenario dimension for postcalc
+$setglobal scenidx pareto,
+$setglobal selscen pareto_act,
+
 * ==== global options ====
 $if not set solver        $set solver            cplex
 $if not set optfile       $set optfile           1
@@ -17,17 +21,6 @@ $if not set rerun         $set rerun             0
 $if not set pathopt       $set pathopt           foresight
 $if not set paretopoints  $set paretopoints      5
 $if not set paretofactor  $set paretofactor      1.05
-
-
-* ==== pareto options ====
-$setglobal scenidx pareto,
-$setglobal selscen pareto_act,
-
-set pareto / pareto0 * pareto%paretopoints% /;
-set pareto_act(pareto);
-set pareto_comp(pareto);
-
-pareto_act(pareto)$(ord(pareto) = 1) = yes;
 
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
    option limrow=100000, limcol=100000;
@@ -60,7 +53,7 @@ putclose;
 file opt_pareto / "%gams.optdir%cplex.o99" /;
 put opt_pareto;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
-put "advind 0" /;
+* put "advind 0" /;
 put "lpmethod 4" /;
 put "startalg 4" /;
 put "rerun no" /;
@@ -152,11 +145,15 @@ put_utility 'log' / 'Running base optimization ';
 
 $include %sourcedir%/postcalc/declaration.gms
 $include %sourcedir%/postcalc/definition.gms
-pareto_comp(pareto)$pareto_act(pareto) = yes;
-pareto_act(pareto) = no;
 
 
-* ==== modify the model and solve for paretopoints ====
+* ==== modify the model and solve for pareto points ====
+
+* Sets for all pareto points and the active point to be run in each loop
+set pareto / pareto0 * pareto%paretopoints% /;
+set pareto_act(pareto);
+pareto_act(pareto)$(ord(pareto) = 1) = yes;
+
 variable pareto_objective;
 
 parameter pareto_points(pareto);
@@ -190,8 +187,6 @@ model remix_pareto
 
 $set modeltype MIP
 
-* run the loop for the configured pareto method
-
 option %modeltype% = %solver%;
 
 remix_pareto.holdFixed = 1;
@@ -205,7 +200,6 @@ put_utility 'log' / 'Running pareto point ' (ord(pareto)-1):0:0 ;
     solve remix_pareto maximizing pareto_objective using %modeltype%;
 
 $include %sourcedir%/postcalc/definition.gms
-    pareto_comp(pareto) = yes;
     pareto_act(pareto) = no;
 );
 
