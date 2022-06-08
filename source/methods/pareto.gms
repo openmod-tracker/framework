@@ -6,11 +6,16 @@ $iftheni.method %method%==pareto
 
 $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
+* ==== global options ====
+
 * Set additional scenario dimension for postcalc
+set pareto / pareto0 * pareto%paretopoints% /;
+set pareto_act(pareto);
+
 $setglobal scenidx pareto,
 $setglobal selscen pareto_act,
+pareto_act(pareto)$(ord(pareto) = 1) = yes;
 
-* ==== global options ====
 $if not set solver        $set solver            cplex
 $if not set optfile       $set optfile           1
 $if not set crossover     $set crossover         0
@@ -55,11 +60,10 @@ put opt_pareto;
 $ife %debug%=0 $ife %names%=0 put "names no" /;
 * put "advind 0" /;
 put "lpmethod 4" /;
-put "startalg 4" /;
 put "rerun no" /;
 $ife %crossover%=0 put "solutiontype 2" /;
 put "threads %threads%" /;
-put "barepcomp 1e-3" /;
+put "barepcomp %accuracy%" /;
 $if set cpumask put "cpumask %cpumask%" /;
 putclose;
 
@@ -81,7 +85,7 @@ $ife %debug%=0 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
 put "method 2" /;
 put "threads %threads%" /;
-put "barconvtol 1e-3" /;
+put "barconvtol %accuracy%" /;
 putclose;
 
 
@@ -149,10 +153,8 @@ $include %sourcedir%/postcalc/definition.gms
 
 * ==== modify the model and solve for pareto points ====
 
-* Sets for all pareto points and the active point to be run in each loop
-set pareto / pareto0 * pareto%paretopoints% /;
-set pareto_act(pareto);
-pareto_act(pareto)$(ord(pareto) = 1) = yes;
+* After writing the inital solution to pareto0 reset the active set and run the pareto loop
+pareto_act(pareto) = no;
 
 variable pareto_objective;
 
