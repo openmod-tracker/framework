@@ -39,8 +39,8 @@ Example: FuelImport
 
 | sourcesink_config_parameter | Example |
 | ------ | ------ |
-| usesLowerProfile | Set to one to make sure that a fuel can not be sold outside of the modeling scope, since the default value for the profile will then be zero (if no profile is further specified). |
-| usesUpperSum |  Set to one to indicate the annual amount of fuel that is availabe. The amount can be specified in sourcesink_annualSum.dat. |
+| usesLowerProfile | Set to 1 to make sure that a fuel can not be sold outside of the modeling scope, since the default value for the profile will then be zero (if no profile is further specified). |
+| usesUpperSum |  Set to 1 to indicate the annual amount of fuel that is availabe. The amount can be specified in sourcesink_annualSum.dat. |
 
 **sourcesink_annualSum.dat**
 
@@ -68,8 +68,8 @@ Example: Powergen (mode in which a converter produces electricity)
 
 | converter_capacity_parameter | Example |
 | ------ | ------ |
-| unitsLowerLimit | Set to two to indicate that two coal power plant units are already existing. |
-| unitsUpperLimit | Set to five to indicate that a maximum of five coal power plants can be available in this region. This means that three units can be optimized. |
+| unitsLowerLimit | Set to 2 to indicate that two coal power plant units are already existing. |
+| unitsUpperLimit | Set to 5 to indicate that a maximum of five coal power plants can be available in this region. This means that three units can be optimized. |
 
 **converter_techParam.dat**
 
@@ -111,5 +111,5 @@ Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
 
 | accounting_perIndicator_parameter | Example |
 | ------ | ------ |
-| perIndicator | Set CarbonCost for CO2 emission to 0.06 to indicate a cost of 0.06 M€/kt_CO2. Futhermore, you can link the different cost components, such as CO2 costs, fuel costs, OMVar, and OMFix, to the total system costs by setting a value of one for each. |
+| perIndicator | Set CarbonCost for CO2 emission to 0.06 to indicate a cost of 0.06 M€/kt_CO2. Futhermore, you can link the different cost components, such as CO2 costs, fuel costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
 
