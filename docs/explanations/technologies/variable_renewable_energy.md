@@ -30,8 +30,82 @@ For the cost calculation of VRE power plant expansion, additional parameters hav
 ### Curtailment
 How is curtailment accounted for in MISO?
 
-### Costs of VRE sources
-Add description of VRE indicators
+## Data
+
+### Source/Sink
+
+In order for the power plants to produce electricity, this commodity needs to be specified as a set. 
+
+**set_commodities.dat**
+Example: Electricity
+
+
+### Converter
+
+The converter represents the VRE power plant, e.g. an onshore wind power plant. It produces electricity with a fixed given activity as an upper limit.
+
+**set_converter_techs.dat**
+Example: wind-onshore
+
+**set_activities.dat**
+Example: Powergen (mode in which a converter produces electricity)
+
+**converter_coefficient.dat**
+
+| converter_coefficient_parameter | Example |
+| ------ | ------ |
+| coefficient | Set the coefficient for the coal in the "Powergen" mode to -2.5 and the coeffient of electricity to one to indicate an efficiency of 40%. |
+
+**converter_capacityParam.dat**
+
+| converter_capacity_parameter | Example |
+| ------ | ------ |
+| unitsLowerLimit | Set to 2 to indicate that two coal power plant units are already existing. |
+| unitsUpperLimit | Set to 5 to indicate that a maximum of five coal power plants can be available in this region. This means that three units can be optimized. |
+
+**converter_techParam.dat**
+
+| converter_tech_parameter | Example |
+| ------ | ------ |
+| activityUpperLimit | Set to 0.9 to indicate an availability factor of 90% for the coal power plant. |
+| lifeTime | Set to 40 to indicate a technical life time of 40 years. |
+
+### Accounting
+
+In the accounting module the costs of the power plant are calculated. In our case, we can also account for the carbon emission as indicator here. (Another option would be to include carbon as commodity to be able to use and/or store the emitted CO2.)
+
+**set_indicators.dat**
+Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
+
+**accounting_sourcesinkFlow.dat**
+
+| accounting_sourcesinkFlow_parameter | Example |
+| ------ | ------ |
+| perFlow | Set to 0.36 for the indicators "CO2" and "FuelImport" to indicate CO2 emissions of 0.36 kt_CO2/GWh for importing coal. Set to 0.01 for the indicators "FuelCost" and "FuelImport" to indicate coal import costs of 0.01M€/GWh. |
+
+**accounting_converterActivity.dat**
+
+| accounting_converterActivity_parameter | Example |
+| ------ | ------ |
+| perActivity | Set OMVar per activity for the coal power plant to 0.001 to indicate the cost of using the power plant, i.e. 0.001M€/GWh. |
+
+**accounting_converterUnits.dat**
+
+| accounting_converterUnits_parameter | Example |
+| ------ | ------ |
+| perUnitBuild | Set to 1500 for "Invest" indicator to specify investment costs 1500M€/GW. |
+| useAnnuity | Set to one for "Invest" indicator to indicate that the cost should be calculated as annuities instead of absolute cost. |
+| amorTime | Set to 40 for "Invest" indicator to use an amortization time of 40 years. |
+| interest | Set to 0.05 for "Invest" indicator to indicate an interest rate of 5% for the calculation of the annuity factor. |
+| perUnitTotal | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60M€/GW. |
+
+**accounting_perIndicator.dat**
+
+| accounting_perIndicator_parameter | Example |
+| ------ | ------ |
+| perIndicator | Set CarbonCost for CO2 emission to 0.06 to indicate a cost of 0.06 M€/kt_CO2. Futhermore, you can link the different cost components, such as CO2 costs, fuel costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
+
+
 
 
 [1] Y. Scholz, 2012. Renewable energy based electricity supply at low costs : development of the REMix model and application for Europe. Dissertation. Online: https://elib.uni-stuttgart.de/bitstream/11682/2032/1/thesis_ysdruck.pdf
