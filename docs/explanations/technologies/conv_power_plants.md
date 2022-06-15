@@ -1,13 +1,13 @@
 ---
-title: "Conventional power plants"
+title: "Thermal power plants"
 lang: en-US
 ---
 
-# Conventional power plants
+# Thermal power plants
 
 ## General
 
-Conventional power plants convert a (fossil) fuel into electricity (and CO$_2$). An example is a coal power plant. In this power plant coal is burned to generate electricity. At the same time, the power plant emits CO$_2$.
+Thermal power plants convert a (fossil) fuel into electricity (and CO2). An example is a coal power plant. In this power plant coal is burned to generate electricity. At the same time, the power plant emits CO2.
 
 ## Modeling in REMix
 
@@ -15,132 +15,101 @@ The core_sourcesink module can provide the fuel needed to run the power plant an
 
 The essential part to model conventionl power plants is the [core_converter module](https://miso.pages.gitlab.dlr.de/docs/explanations/modules/core_converter.html).
 In this module commodities can be converted into other commodities.
-Advanced features, such as the discrete expansion of power plants and unit commitment can be added to the conventional power plants as well. For further informations see [MIP features](https://miso.pages.gitlab.dlr.de/docs/explanations/methods/advanced_method_MIP.html).
+Advanced features, such as the discrete expansion of power plants and unit commitment can be added to the thermal power plants as well. For further informations see [MIP features](https://miso.pages.gitlab.dlr.de/docs/explanations/methods/advanced_method_MIP.html).
 
-Other than that, in the core_accounting module, the costs of the power plants (fuel, OMfix, OMvar, annuity) and the emission of CO$_2$ are accounted for.
+Other than that, in the core_accounting module, the costs of the power plants (fuel, OMfix, OMvar, annuity) and the emission of CO2 are accounted for.
 
-The core_balance module balances the commities involved.
+The core_balance module balances the commities involved in each time step.
 
 ## Data
 
-In this part, the data that is required for modeling conventional power plants is listed and explained for the use-case of a coal power plant. Further optional features can be found in [modules](https://miso.pages.gitlab.dlr.de/docs/explanations/modules.html).
+In this part, the data that is required for modeling thermal power plants is listed and explained for the use-case of a coal power plant. Further optional features can be found in [modules](https://miso.pages.gitlab.dlr.de/docs/explanations/modules.html).
 
 ### Source/Sink
 
 In order to be able run the power plant, the fuel needs to be available. In our case, the coal can be imported from outside the modeling scope by implementing a fuel source.
 
 **set_commodities.dat**
-In this file all commodities are listed that can be used and converted by the converter technologies.
-Examples: Electricity, Coal, ...
+Example: Electricity, Coal
 
 **set_sourcesink_techs.dat**
-In this file sources and sinks for commities are listed.
-Examples: FuelImport, Demand, ...
+Example: FuelImport
 
 **sourcesink_config.dat**
 
-Set dependency: nodesModel, years, sourcesink_techs, commodity, sourcesink_config_parameter
-
-| sourcesink_config_parameter | Explanation |
+| sourcesink_config_parameter | Example |
 | ------ | ------ |
-| usesFixedProfile | A fixed time series for flows from the source or to the sink shall be used. Can be used to include a fixed profile for the electricity demand. The profile can be specified in sourcesink_timeSeries.dat. |
-| usesLowerProfile | A lower bound time series for flows from the source or to the sink shall be used. This can be used to make sure that a fuel can not be sold outside of the modeling scope if no time series is further specified, since the default value for the profile will then be zero. |
-| usesUpperSum |  An upper bound annual sum for flows from the source or to the sink shall be used. This can be used to indicate the annual amount of fuel that is availabe. The amount can be specified in sourcesink_annualSum.dat. |
-
-**sourcesink_timeSeries.dat**
-
-Set dependency: nodesData, years, sourcesink_techs, commodity, sourcesink_timeSeries_parameter, timeModel
-
-| sourcesink_timeSeries_parameter | Explanation |
-| ------ | ------ |
-| fixed | Fixed profile for flows from the source or to the sink. Can be used to indicate a fixed profile for the electricity demand. |
+| usesLowerProfile | Set to one to make sure that a fuel can not be sold outside of the modeling scope, since the default value for the profile will then be zero (if no profile is further specified). |
+| usesUpperSum |  Set to one to indicate the annual amount of fuel that is availabe. The amount can be specified in sourcesink_annualSum.dat. |
 
 **sourcesink_annualSum.dat**
 
-Set dependency: nodesData, years, sourcesink_techs, commodity, sourcesink_annualSum_parameter
-
-| sourcesink_annualSum_parameter | Explanation |
+| sourcesink_annualSum_parameter | Example |
 | ------ | ------ |
-| upper | Upper bound for the annual sum for flows from the source or to the sink. Can be used to indicate the annual amount of fuel that is available. |
+| upper | Set to inf to indicate that an unlimited annual amount of coal is available. |
 
 ### Converter
 
-The converter represents the conventional power plant, so in our case a coal power plant. It converts the imported coal to electricity.
+The converter represents the thermal power plant, so in our case a coal power plant. It converts the imported coal to electricity.
 
 **set_converter_techs.dat**
-The power plant technologies are listed here.
 Example: Coal_PP
 
 **set_activities.dat**
-All modes with which the converter technologies can be operated need to be added here.
 Example: Powergen (mode in which a converter produces electricity)
 
 **converter_coefficient.dat**
 
-Set dependency: converter_techs, vintage, activity, commodity, converter_coefficient_parameter
-
-| converter_coefficient_parameter | Explanation |
+| converter_coefficient_parameter | Example |
 | ------ | ------ |
-| coefficient | This coefficient indicates the used or provided commodities per unit and therefore corresponds to the efficiency of the power plant. Negative values indicate inputs, positive values indicate outputs. |
+| coefficient | Set the coefficient for the coal in the "Powergen" mode to -2.5 and the coeffient of electricity to one to indicate an efficiency of 40%. |
 
 **converter_capacityParam.dat**
 
-Set dependency: nodesData, years, converter_techs, converter_capacity_parameter
-
-| converter_capacity_parameter | Explanation |
+| converter_capacity_parameter | Example |
 | ------ | ------ |
-| unitsLowerLimit | Lower limit on total units. This parameter indicates the minimum number of units that need to be expanded by the optimizer. This can be used to indicate the units that are already existing. |
-| unitsUpperLimit | Upper limit on total number of units of all vintage classes. The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized. |
+| unitsLowerLimit | Set to two to indicate that two coal power plant units are already existing. |
+| unitsUpperLimit | Set to five to indicate that a maximum of five coal power plants can be available in this region. This means that three units can be optimized. |
 
 **converter_techParam.dat**
 
-Set dependency: converter_techs, vintage, converter_tech_parameter
-
-| converter_tech_parameter | Explanation |
+| converter_tech_parameter | Example |
 | ------ | ------ |
-| lifeTime | Technical life time of the unit for calculating decommissioning. A life time of zero means that the technology is not available. |
+| activityUpperLimit | Set to 0.9 to indicate an availability factor of 90% for the coal power plant. |
+| lifeTime | Set to 40 to indicate a technical life time of 40 years. |
 
 ### Accounting
 
-In the accounting module the costs of the power plant are calculated. In our case, we can also account for the carbon emission as indicator here. (Another option would be to include carbon as commodity to be able to use and/or store the emitted CO$_2$.)
+In the accounting module the costs of the power plant are calculated. In our case, we can also account for the carbon emission as indicator here. (Another option would be to include carbon as commodity to be able to use and/or store the emitted CO2.)
 
 **set_indicators.dat**
-In this file all indicators are listed that are needed for accounting.
-Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar, SystemCost...
+Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
 
 **accounting_sourcesinkFlow.dat**
 
-Set dependency: indicator, accNodesData, years, sourcesink_techs, commodity, accounting_sourcesinkFlow_parameter
-
-| accounting_sourcesinkFlow_parameter | Explanation |
+| accounting_sourcesinkFlow_parameter | Example |
 | ------ | ------ |
-| perFlow | Indicator coefficient per commodity flow across system boundaries. You can specify here how much CO$_2$ is emitted per fuel unit that is imported. Furthermore, you can specify the cost of importing fuels here. |
+| perFlow | Set to 0.36 for the indicators "CO2" and "FuelImport" to indicate CO2 emissions of 0.36 kt_CO2/GWh for importing coal. Set to 0.01 for the indicators "FuelCost" and "FuelImport" to indicate coal import costs of 0.01M€/GWh. |
 
 **accounting_converterActivity.dat**
 
-Set dependency: indicator, accNodesData, converter_techs, vintage, activity, accounting_converterActivity_parameter
-
-| accounting_converterActivity_parameter | Explanation |
+| accounting_converterActivity_parameter | Example |
 | ------ | ------ |
-| perActivity | Indicator coefficient per unit activity. You can indicate the OMVar here, i.e. the cost of using the power plant. |
+| perActivity | Set OMVar per activity for the coal power plant to 0.001 to indicate the cost of using the power plant, i.e. 0.001M€/GWh. |
 
 **accounting_converterUnits.dat**
 
-Set dependency: indicator, accNodesData, converter_techs, vintage, accounting_converterUnits_parameter
-
-| accounting_converterUnits_parameter | Explanation |
+| accounting_converterUnits_parameter | Example |
 | ------ | ------ |
-| perUnitBuild | Indicator coefficient per built unit. You can specify the investment costs here. |
-| useAnnuity | Here, you can specify if the cost should be calculated as annuities instead of absolute cost. |
-| amorTime | (Only required for annuity) The time used for the calculation of the annuity factors. |
-| interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors. |
-| perUnitTotal | Indicator coefficient per active unit. You can specify the OMFix costs here. |
+| perUnitBuild | Set to 1500 for "Invest" indicator to specify investment costs 1500M€/GW. |
+| useAnnuity | Set to one for "Invest" indicator to indicate that the cost should be calculated as annuities instead of absolute cost. |
+| amorTime | Set to 40 for "Invest" indicator to use an amortization time of 40 years. |
+| interest | Set to 0.05 for "Invest" indicator to indicate an interest rate of 5% for the calculation of the annuity factor. |
+| perUnitTotal | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60M€/GW. |
 
 **accounting_perIndicator.dat**
 
-Set dependency: indicator,indicator,accNodesData,accYears, accounting_perIndicator_parameter
-
-| accounting_perIndicator_parameter | Explanation |
+| accounting_perIndicator_parameter | Example |
 | ------ | ------ |
-| perIndicator | Indicator coefficient per indicator used for endpoint indicators. You can specify here the costs for emitting CO$_2$. Futhermore, you can link the different cost components, such as CO$_2$ costs, fuel costs, OMVar, and OMFix, to the total system costs. |
+| perIndicator | Set CarbonCost for CO2 emission to 0.06 to indicate a cost of 0.06 M€/kt_CO2. Futhermore, you can link the different cost components, such as CO2 costs, fuel costs, OMVar, and OMFix, to the total system costs by setting a value of one for each. |
 
