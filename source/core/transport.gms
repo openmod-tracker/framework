@@ -253,25 +253,20 @@ parameter transport_outageProfileAll(outage_events,linksModel,years,transport_te
 transport_outageProfileAll(outage_events,linksModelToCalc,yearsToCalc,transport_techs,timeModelToCalc)
     $(transport_outage_hasProfile(outage_events,linksModelToCalc,yearsToCalc,transport_techs)
         and transport_finiteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs))
-    = round(
-    sum(linksData$links_aggregate(linksModelToCalc,linksData),
+    = sum(linksData$links_aggregate(linksModelToCalc,linksData),
             transport_outageProfileIn(outage_events,linksData,yearsToCalc,transport_techs,timeModelToCalc)
             * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"))
     / sum(linksData$links_aggregate(linksModelToCalc,linksData),
-            transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"))
-    , 6 );
+            transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"));
 	
 transport_outageProfileAll(outage_events,linksModelToCalc,yearsToCalc,transport_techs,timeModelToCalc)
     $(transport_outage_hasProfile(outage_events,linksModelToCalc,yearsToCalc,transport_techs)
         and transport_infiniteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs))
-    = round(
-    sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+    = sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                     and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
             transport_outageProfileIn(outage_events,linksData,yearsToCalc,transport_techs,timeModelToCalc))
     / sum(linksData$(links_aggregate(linksModelToCalc,linksData)
-                    and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
-            1)
-    , 6);
+                    and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ), 1);
 $endif.resilience
 $offEmpty
 
@@ -289,14 +284,12 @@ transport_dcopf_Xtech(linksModelToCalc,yearsToCalc,transport_techs,vintage,gridS
     $(transport_gridSegments(linksModelToCalc,transport_techs,gridSegments,"useDCopf")
         and transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"circuits") > 0 
         and sum(distanceType, transport_reactPerDistance(transport_techs,vintage,distanceType,"reactPerDistance")) > 0 )
-    = round(1 / sum(linksData
+    = (1 / sum(linksData
                 $links_aggregate(linksModelToCalc,linksData),
             1 / ( sum(distanceType,
                         transport_distanceParamIn(linksData,distanceType,"distance")
                         * transport_reactPerDistance(transport_techs,vintage,distanceType,"reactPerDistance"))
-                    / transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"circuits"))
-        ), 6);
-
+                    / transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"circuits"))));
 
 * ==== parameter modifications ====
 transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"linesLowerLimit")

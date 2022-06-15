@@ -20,12 +20,16 @@ variables
 * // {table_sourcesink_config}
 set pc_sourcesink_config
     /
-    usesFixedProfile        "Fixed profile for flows from source / to sink"
-    usesLowerProfile        "Lower bound profile for flows from source / to sink"
-    usesUpperProfile        "Upper bound profile for flows from source / to sink"
-    usesFixedSum            "Fixed annual sum for flows from source / to sink"
-    usesLowerSum            "Lower bound annual sum for flows from source / to sink"
-    usesUpperSum            "Upper bound annual sum for flows from source / to sink"
+    usesFixedProfile            "Fixed profile for flows from source / to sink"
+    usesLowerProfile            "Lower bound profile for flows from source / to sink"
+    usesUpperProfile            "Upper bound profile for flows from source / to sink"
+    usesFixedSum                "Fixed annual sum for flows from source / to sink"
+    usesLowerSum                "Lower bound annual sum for flows from source / to sink"
+    usesUpperSum                "Upper bound annual sum for flows from source / to sink"
+    scaleFixProfileWithFixSum   "Given fixed profile will be prepocessed to fit with given fixed annual sum"
+    scaleLowProfileWithLowSum   "Given lower profile will be prepocessed to fit with given lower annual sum"
+    scaleUpProfileWithUpSum     "Given upper profile will be prepocessed to fit with given upper annual sum"
+
     /;
 table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config)
 $onDelim
@@ -78,6 +82,51 @@ $batinclude %aggregateNodes% sourcesink_annualSum(nodesModel,years,sourcesink_te
 $offEmpty
 $onListing
 
+* // ## Aggregation of profiles
+* // Profiles are rescaled based on the annual sum.
+
+set sourcesink_usesProfileScaling(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile);
+sourcesink_usesProfileScaling(nodesData,years,sourcesink_techs,commodity,"fixed")
+    $sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,"scaleFixProfileWithFixSum") = yes;
+sourcesink_usesProfileScaling(nodesData,years,sourcesink_techs,commodity,"lower")
+    $sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,"scaleLowProfileWithLowSum") = yes;
+sourcesink_usesProfileScaling(nodesData,years,sourcesink_techs,commodity,"upper")
+    $sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,"scaleUpProfileWithUpSum") = yes;
+
+parameter sourcesink_ProfileSum(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile);
+sourcesink_ProfileSum(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
+    $sourcesink_usesProfileScaling(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
+    = sum(timeModel, sourcesink_profileIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile));
+
+parameter sourcesink_ProfileAbsSum(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile);
+sourcesink_ProfileAbsSum(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
+    $sourcesink_usesProfileScaling(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
+    = sum(timeModel, abs(sourcesink_profileIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)));
+
+set sourcesink_ProfileScaleError(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile);
+sourcesink_ProfileScaleError(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
+    $(sourcesink_usesProfileScaling(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
+        and sourcesink_ProfileSum(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile) = 0
+        and sourcesink_ProfileAbsSum(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile) > 0)
+    = yes;
+
+abort$sum((nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile), 
+            sourcesink_ProfileScaleError(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)) "One or more profiles cannot be rescaled as their annual sum equals zero!"
+
+* calculate scaling factor for each type
+parameter sourcesink_scalingFactor(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile);
+sourcesink_scalingFactor(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
+    $(sourcesink_ProfileSum(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
+        and sourcesink_usesProfileScaling(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile))
+    = sum(pc_sourcesink_annualSum$sameas(pc_sourcesink_profile,pc_sourcesink_annualSum),
+        sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
+            / sourcesink_ProfileSum(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile));
+
+* rescale profiles
+sourcesink_profileIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
+    $sourcesink_usesProfileScaling(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
+    = sourcesink_profileIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
+        * sourcesink_scalingFactor(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile)
 
 * // ## Aggregation of profiles
 * // Profiles are aggregated based on the mapping from data nodes to model nodes.
@@ -89,7 +138,7 @@ option sourcesink_usesProfileIn < sourcesink_profileIn
 set sourcesink_usesProfile(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_profile);
 sourcesink_usesProfile(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
     $sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc) 
-                        and sourcesink_usesProfileIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)), 1)
+        and sourcesink_usesProfileIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)), 1)
     = yes;
 
 * sum up absolute profiles
@@ -97,9 +146,8 @@ parameter sourcesink_profile(timeModel,nodesModel,years,sourcesink_techs,commodi
 sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
     $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc) 
                         and sourcesink_usesProfileIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)), 1))
-    = round(
-    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
-            sourcesink_profileIn(timeModelToCalc,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)), 6);
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), 
+            sourcesink_profileIn(timeModelToCalc,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile));
 option clear = sourcesink_profileIn;
 
 set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
@@ -112,19 +160,19 @@ option sourcesink_enabled < sourcesink_config;
 
 sourcesink_flow.lo(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        AND sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"usesLowerProfile") = 1
-        AND sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"lower") > -inf )
+        and sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"usesLowerProfile") = 1
+        and sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"lower") > -inf )
     = sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"lower");
     
 sourcesink_flow.up(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        AND sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"usesUpperProfile") = 1 
-        AND sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"upper") < inf )
+        and sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"usesUpperProfile") = 1 
+        and sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"upper") < inf )
     = sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"upper");
     
 sourcesink_flow.fx(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-        AND sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"usesFixedProfile") = 1 )
+        and sourcesink_config(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"usesFixedProfile") = 1 )
     = sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"fixed");
 
 option clear = sourcesink_profile;
