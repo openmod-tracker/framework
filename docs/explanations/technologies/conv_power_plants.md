@@ -11,6 +11,9 @@ Thermal power plants convert a (fossil) fuel into electricity (and CO2). An exam
 
 ## Modeling in REMix
 
+![](../../img/Coal_PP.png)
+<img src="../../img/Coal_PP.png"  width="5" height="5">
+
 The core_sourcesink module can provide the fuel needed to run the power plant and the electricity demand that needs to be met.
 
 The essential part to model conventionl power plants is the [core_converter module](https://miso.pages.gitlab.dlr.de/docs/explanations/modules/core_converter.html).
