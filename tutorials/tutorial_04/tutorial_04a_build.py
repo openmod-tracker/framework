@@ -3,16 +3,8 @@
 #
 # In this tutorial we have a closer look at **electric vehicles**.
 #
-# We will use the model from tutorial_03 as a base by simply importing the REMixStructure object `m` from there and
+# We will use the model from tutorial_03 as a base model by simply importing the REMixStructure object `m` from there and
 # adding electric vehicles (EVs) to it.
-
-# %% [markdown]
-# ## Setting up Python
-#
-# In this first section, we are importing the Python packages needed to run the model and later exemplary evaluation.
-# There are also directories defined where the model data and optimization results will later be stored.
-#
-# For the purpose of the tutorials, we have prepared some dummy data with time profiles that will also be loaded here.
 
 # %%
 # importing dependencies
@@ -34,21 +26,15 @@ result_dir = m.config["system"]["resultDirectory"]
 
 # define often-used shortcut
 idx = pd.IndexSlice
+
+# %% [markdown]
+# In this tutorial, we will both model controlled and uncontrolled charging of the vehicles.
+# Controlled and uncontrolled charging make use of the storage feature in the framework. This means, the vehicle
+# fleet is modeled as a stationary battery storage system (including a storage reservoir and converters for charging
+# and discharging) and a demand profile (a fixed demand that always needs to be satisfied, which represent the actual
+# electricty needed for driving purposes).
+
 # %%
-# Storage Unit
-# Battery Max = SoC upper bound
-# Battery Min = SoC lower bound
-
-# Converters
-# Charging Availability = Maximum Charging Capacity (upper bound) in % of total fleet
-# -> need a parameter accounting for number of cars per region
-
-# Sources-Sinks
-# Driving Power = electricity consumption of EVs
-
-# Uncontrolled Charging
-# Explain it is simply modelled as an additional inflexible demand
-
 # EV Storage Converter (Charging Infrastucture - Energy System) for Controlled Charging (CC)
 
 # Power:
@@ -67,8 +53,10 @@ idx = pd.IndexSlice
 
 # Profiles are normalized, need additional inputs related to EV annual demand to scale and
 # share of controlled charging (CC) & uncontrolled charging (UC)
-
-# Annual electricity demand of the overall car park of the corresponding vehicle technology and region [TWh/a]
+# %% [markdown]
+# First we define the electricity demand of the overall car park of the corresponding vehicle technology
+# and region [TWh/a] and the vehicle number per model node (which ideally differs per model year).
+# %%
 ev_annual_demand = {
     "CH_data": 4.4753,
     "DE_data": 5.5913,
@@ -76,7 +64,6 @@ ev_annual_demand = {
     "IT_data": 2.4732,
 }
 
-# vehicles/node (ideally differs per model year)
 vehicle_number = {
     "CH_data": 1714.436,
     "DE_data": 2141.963,
@@ -84,26 +71,31 @@ vehicle_number = {
     "IT_data": 947.455,
 }
 
-# AvailabilityVehicleToGrid = Share of electric cars equipped with uni or bi-directional charging control [%/100].
+# %% [markdown]
+# Then we deifne the availability of V2G, i.e. the share of electric cars equipped with uni or bi-directional charging
+# [%/100] and calculate the respective number of vehicles per model node, which will then be used to set the
+# the converter upper limit for the profiles
 # Note that all cars without uni- or bi-directional charging control are charged according to the uncontrolled profile.
+# %%
 smartcharging_share = {"CH_data": 0.8, "DE_data": 0.8, "FR_data": 0.8, "IT_data": 0.8}
 
 ev_uncontrolled_vehicle_number = {
     key: round(value * (1 - smartcharging_share[key]), 4)
     for key, value in vehicle_number.items()
 }
+
 ev_controlled_vehicle_number = {
     key: round(value * (smartcharging_share[key]), 4)
     for key, value in vehicle_number.items()
 }
-# %%
-# number of vehicles per model node -> used to calculate the converter upper limit from profiles & vehicles
+
 ev_parameters = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.list_nodesData, m.list_yearsToCalc, ["EVs_UC", "EVs_CC"]]
     )
 )
-# vehicles/node (ideally differs per model year)
+
+# number of uncontrolled charged vehicles
 ev_parameters.loc[
     idx["CH_data", :, "EVs_UC"], "EVs_Number"
 ] = ev_uncontrolled_vehicle_number["CH_data"]
@@ -117,7 +109,7 @@ ev_parameters.loc[
     idx["IT_data", :, "EVs_UC"], "EVs_Number"
 ] = ev_uncontrolled_vehicle_number["IT_data"]
 
-# vehicles/node (ideally differs per model year)
+# number of controlled charged vehicles
 ev_parameters.loc[
     idx["CH_data", :, "EVs_CC"], "EVs_Number"
 ] = ev_controlled_vehicle_number["CH_data"]
@@ -133,8 +125,12 @@ ev_parameters.loc[
 
 ev_parameters.index.names = ["region", "year", "tech"]
 ev_parameters
+
+# %% [markdown]
+# EV Storage Converter (Charging Infrastucture - Energy System) for controlled charging (CC)
+# First we define all converters needed for CC (controlled charging)
+
 # %%
-# define CC (controlled charging) converter
 # technology parameters
 converter_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["EVs_CC"], m.list_yearsToCalc])
@@ -144,7 +140,9 @@ converter_techParam.loc[idx[["EVs_CC"], :], "activityUpperLimit"] = 1
 
 m.list_converter_techParam.append(converter_techParam)
 converter_techParam
-# converter from energy system to the storage
+
+# %%
+# converter coefficients
 converter_coefficient = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [["EVs_CC"], m.list_yearsToCalc, ["Charge", "Discharge"], ["Elec", "EV_Stored"]]
@@ -160,7 +158,9 @@ converter_coefficient.loc[
 converter_coefficient.dropna(how="all", inplace=True)
 m.list_converter_coefficient.append(converter_coefficient)
 converter_coefficient
+
 # %%
+# accounting converter units
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product([["Invest", "OMFix"], ["global"], ["EVs_CC"], m.list_yearsToCalc])
 ).sort_index()
@@ -175,6 +175,7 @@ accounting_converterUnits.fillna(0, inplace=True)
 
 m.list_accounting_converterUnits.append(accounting_converterUnits)
 accounting_converterUnits
+
 # %%
 # Adding operational costs for the activities of the converter
 # (charging infrastructure activities towards energy system)
@@ -209,8 +210,8 @@ charging_avail = charging_avail[
     [
         "DE_BadenWue",
         "DE_Bayern",
-        "DE_Hessen",
         "DE_Thueringen",
+        "DE_Hessen",
         "type",
         "year",
         "tech",
@@ -237,7 +238,9 @@ charging_avail = charging_avail.set_index(
 charging_avail.columns = charging_avail.columns.droplevel(0)
 
 charging_avail
+
 # %%
+# scaling the charging availability based on the number of vehicles
 charging_numpy = charging_avail.to_numpy()
 ev_parameters_numpy = ev_parameters.loc[:, :, "EVs_CC"].to_numpy()
 
@@ -251,8 +254,8 @@ max_capacity = charging_avail_scaled_stack.groupby(["region", "year", "tech"]).a
 max_capacity = max_capacity.rename(columns={0: "unitsUpperLimit"})
 max_capacity = max_capacity / 1000
 max_capacity
-# %%
-# set maximum charging capacity based on vehicle number
+
+# set maximum charging capacity (unitsUpperLimit) based on vehicle number
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.list_nodesData, m.list_yearsToCalc, ["EVs_CC"]]
@@ -264,8 +267,9 @@ converter_capacityParam["unitsLowerLimit"] = max_capacity["unitsUpperLimit"]
 
 m.list_converter_capacityParam.append(converter_capacityParam)
 converter_capacityParam
+
 # %%
-# scale profiles
+# ssetting the converter activity profile
 charging_avail_scaled_numpy = charging_avail_scaled.to_numpy()
 max_capacity_numpy = max_capacity.to_numpy()
 
@@ -280,6 +284,12 @@ converter_activityProfile = converter_activityProfile.swaplevel(i=1, j=2, axis=0
 
 m.list_converter_activityProfile.append(converter_activityProfile)
 converter_activityProfile
+
+# %% [markdown]
+# ## Adding a storage reservoir for the battery fleet
+# Now that we have a converter representing the charging station we need to add a storage reservoir that represent the
+# fleet battery
+
 # %%
 # EV Storage Reservoir
 # technology parameters
@@ -297,12 +307,13 @@ storage_techParam.loc[
 m.list_storage_techParam.append(storage_techParam)
 storage_techParam
 # %%
-# Annual capacity of EV fleet per node taken from Optimo (profiles are a percentage of fleet)
-# BW 4.473 TWh annual = 4473 GWh annual = 16102800 GJ (/8760*60*60) = 0.5106164383561644 GW
-# BY 5.59 TWh annual = 5590 GWh annual = 20124000 GJ = 0.6381278538812786 GW
-# HE 2.47 TWh annual = 2470 GWh annual = 8892000 GJ = 0.2819634703196347 GW
-# TH 0.8451 TWh annual = 845.1 GWh annual = 3042360 GJ = 0.09647260273972602 GW
+# Annual capacity of EV fleet per node
+# CH 4.473 TWh annual = 4473 GWh annual
+# DE 5.59 TWh annual = 5590 GWh annual
+# FR 2.47 TWh annual = 2470 GWh annual
+# IT 0.8451 TWh annual = 845.1 GWh annual
 
+# storage reservoir parameters
 storage_reservoirParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.list_nodesData, m.list_yearsToCalc, ["EV_Storage"]]
@@ -327,7 +338,9 @@ storage_reservoirParam.loc[idx[:, :, "EV_Storage"], "unitsLowerLimit"] = 0
 
 m.list_storage_reservoirParam.append(storage_reservoirParam)
 storage_reservoirParam
+
 # %%
+# storage size parameter
 storage_sizeParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["EV_Storage"], m.list_yearsToCalc, ["EV_Stored"]])
 )
@@ -337,11 +350,13 @@ storage_sizeParam = storage_sizeParam.dropna()
 
 m.list_storage_sizeParam.append(storage_sizeParam)
 storage_sizeParam
+
 # %%
+# accounting for the storage unit
 accounting_storageUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product([["Invest", "OMFix"], ["global"], ["EV_Storage"], m.list_yearsToCalc])
 )
-# Since our storage unit can store 1 GWh we need to scale the Mio  EUR / GWh value with 8
+# Since our storage unit can store 1 GWh we need to scale the Mio  EUR / GWh value
 accounting_storageUnits.loc[idx["Invest", :, :, :], "perUnitBuild"] = 0 * 1
 accounting_storageUnits.loc[idx["Invest", :, :, :], "useAnnuity"] = 1
 accounting_storageUnits.loc[idx["Invest", :, :, :], "amorTime"] = 15
@@ -357,7 +372,7 @@ accounting_storageUnits
 # The flexible load profile describes the fraction of the capacity that can be shifted at the given time,
 # it is associated with the converter component of EV storage.
 
-# read-in profiles for storage upper and lower bound
+# read-in profiles for storage upper and lower bound (SoC min and max)
 SoCMin = pd.read_csv("../_input/vencopy_profiles/vencopy_BatMin_2050.csv")
 
 SoCMin.rename(columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True)
@@ -443,8 +458,8 @@ max_SoCMax_scaled = max_SoCMax_scaled.rename(columns={0: "unitsUpperLimit"})
 max_SoCMax_scaled = max_SoCMax_scaled / 1000
 
 SoCMin_scaled
-# %%
-# scale profiles
+
+# Rescaling of both min and max profiles
 SoCMin_scaled_numpy = SoCMin_scaled.to_numpy()
 SoCMax_scaled_numpy = SoCMax_scaled.to_numpy()
 
@@ -465,47 +480,47 @@ SoCMax_minmax = SoCMax_minmax / 1000
 SoCMin_minmax = SoCMin_minmax.swaplevel(1, 2)
 SoCMax_minmax = SoCMax_minmax.swaplevel(1, 2)
 
-# FIXME: storage list missing
 m.list_storage_levelProfile.append(SoCMin_minmax)
 m.list_storage_levelProfile.append(SoCMax_minmax)
 
-SoCMin_minmax
+
+# %% [markdown]
+# Adding EV Demand for Driving (Sink)
+
+# We now need to add a demand for driving, which represent the power needed for propulsion. It is modelled as a sink
+# which is supplied by a new commodity called 'electricity for driving', which represents the outflow from the vehicle
+# battery to the electric motor.
+
 # %%
-# Adding EV Demand for Driving
-# Power needed for propulsion
-# Fixed demand for propulsion -> sink supplied by new commodity (electricity for driving)
-# Converter for driving -> converter (car)
-# [x] Define converter
-# [x] Define activity for conv
-# [ ] Define indicator for conv
-# [x] Define indicator for act
+# Converter for driving (converter within the car)
+# Define converter, define activity for converter, define indicator for converter and for activity
 # Defining a converter, which converts EV stored electricity into electricity for driving (actual demand - fixed)
-converter_coefficientProfile = pd.DataFrame(
-    index=pd.MultiIndex.from_product(
-        [["EVs"], m.list_yearsToCalc, ["Discharge_Driving"], ["EV_Stored", "driving_energy"]]
-    )
-)
-converter_coefficientProfile.loc[
-    idx["EVs", :, "Discharge_Driving", "EV_Stored"], "coefficient"
-] = -1.05  # EV_storage to EVs
-converter_coefficientProfile.loc[
-    idx["EVs", :, "Discharge_Driving", "driving_energy"], "coefficient"
-] = 1  # Actual Demand for driving
 
-converter_coefficientProfile.dropna(how="all", inplace=True)
-
-m.list_converter_coefficient.append(
-    converter_coefficientProfile
-)  # FIXME: list_converter_coefficient ??
-converter_coefficientProfile
-# %%
-# converter for driving
 converter_techParam = pd.DataFrame(index=pd.MultiIndex.from_product([["EVs"], m.list_yearsToCalc]))
 converter_techParam.loc[idx[["EVs"], :], "lifeTime"] = 15
 converter_techParam.loc[idx[["EVs"], :], "activityUpperLimit"] = 1
 
 m.list_converter_techParam.append(converter_techParam)
 converter_techParam
+
+# %%
+# converter coefficients
+converter_coefficient = pd.DataFrame(
+    index=pd.MultiIndex.from_product(
+        [["EVs"], m.list_yearsToCalc, ["Discharge_Driving"], ["EV_Stored", "driving_energy"]]
+    )
+)
+converter_coefficient.loc[
+    idx["EVs", :, "Discharge_Driving", "EV_Stored"], "coefficient"
+] = -1.05  # EV_storage to EVs
+converter_coefficient.loc[
+    idx["EVs", :, "Discharge_Driving", "driving_energy"], "coefficient"
+] = 1  # Actual Demand for driving
+
+converter_coefficient.dropna(how="all", inplace=True)
+m.list_converter_coefficient.append(converter_coefficient)
+converter_coefficient
+
 # %%
 # read in profiles for driving demand  (region, tech, year, type, profile)
 # .set_index("cet_cest_timestamp")
@@ -567,6 +582,7 @@ sourcesink_profile = demand_driving_scaled / 1000
 
 m.list_sourcesink_profile.append(sourcesink_profile)
 sourcesink_profile
+
 # %%
 # demand configuration (sets fixed profile for demand for propulsion)
 idx_array = [
@@ -578,12 +594,14 @@ df_driving_demand_cfg.loc[idx[:, :, :, :], "usesFixedProfile"] = 1
 
 m.list_sourcesink_config.append(df_driving_demand_cfg)
 df_driving_demand_cfg
+
 # %%
 max_capacity = pd.DataFrame({"unitsUpperLimit": -demand_driving_scaled.T.min()})
 max_capacity = max_capacity.droplevel(-1).droplevel(-1)
 max_capacity.index.names = ["region", "year", "tech"]
 
 max_capacity
+
 # %%
 # "converter_capacityParam.dat"
 # set max charging capacity based on vehicle number
@@ -598,10 +616,80 @@ converter_capacityParam["unitsLowerLimit"] = max_capacity["unitsUpperLimit"].val
 
 m.list_converter_capacityParam.append(converter_capacityParam)
 converter_capacityParam
-# %%
+
+# %% [markdown]
 # EV Storage Converter (Charging Infrastucture - Energy System) for uncontrolled charging (UC)
+
+# Uncontrolled charging is simply modelled as an additional inflexible demand. To this scope, we define a new converter
+# (the charging station) which converts the electricity coming from the electrical grid into Li-Ion stored in the
+# EV fleet battery.
+
+# %%
+# "converter_techParam.dat"
+# define UC (uncontrolled charging) converter
+# technology parameters
+converter_techParam = pd.DataFrame(
+    index=pd.MultiIndex.from_product([["EVs_UC"], m.list_yearsToCalc])
+)
+converter_techParam.loc[idx[["EVs_UC"], :], "lifeTime"] = 15
+converter_techParam.loc[idx[["EVs_UC"], :], "activityUpperLimit"] = 1
+
+m.list_converter_techParam.append(converter_techParam)
+converter_techParam
+# %%
+# "converter_coefficient.dat"
+# converter from energy system to the storage
+converter_coefficient = pd.DataFrame(
+    index=pd.MultiIndex.from_product(
+        [["EVs_UC"], m.list_yearsToCalc, ["Charge"], ["Elec", "EV_Stored"]]
+    )
+)
+converter_coefficient.loc[idx["EVs_UC", :, "Charge", "Elec"], "coefficient"] = -1
+converter_coefficient.loc[
+    idx["EVs_UC", :, "Charge", "EV_Stored"], "coefficient"
+] = 0.95  # eff from grid to battery (eff charging station)
+converter_coefficient.dropna(how="all", inplace=True)
+
+m.list_converter_coefficient.append(converter_coefficient)
+converter_coefficient
+# %%
+accounting_converterUnits = pd.DataFrame(
+    index=pd.MultiIndex.from_product([["Invest", "OMFix"], ["global"], ["EVs_UC"], m.list_yearsToCalc])
+).sort_index()
+accounting_converterUnits.loc[
+    idx["Invest", :, "EVs_UC", :], "perUnitBuild"
+] = 0.0  # Mio EUR / unit
+accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "useAnnuity"] = 1
+accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "amorTime"] = 30
+accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "interest"] = 0.06
+accounting_converterUnits.loc[idx["OMFix", :, "EVs_UC", :], "perUnitTotal"] = 16.0
+accounting_converterUnits.fillna(0, inplace=True)
+
+m.list_accounting_converterUnits.append(accounting_converterUnits)
+accounting_converterUnits
+# %%
+# "accounting_converterActivity.dat"
+# Adding operational costs for the activities of the converter (charging infrastructure activities towards energy
+# system)
+accounting_converterActivity = pd.DataFrame(
+    index=pd.MultiIndex.from_product(
+        [["OMVar"], ["global"], ["EVs_UC"], m.list_yearsToCalc, ["Charge", "Discharge"]]
+    )
+)
+accounting_converterActivity["perActivity"] = 0
+
+# Add values (KEur/MWh)
+accounting_converterActivity.loc[
+    idx["OMVar", :, "EVs_UC", :, "Charge"], "perActivity"
+] = 0.001  # kEur/MWh
+accounting_converterActivity.loc[
+    idx["OMVar", :, "EVs_UC", :, "Discharge"], "perActivity"
+] = 0.001  # kEur/MWh
+
+m.list_accounting_converterActivity.append(accounting_converterActivity)
+accounting_converterActivity
+# %%
 # read-in profiles for converters (region, tech, year, type, profile)
-# .set_index("cet_cest_timestamp")
 charging_avail_uc = pd.read_csv(
     "../_input/vencopy_profiles/vencopy_UncontrCharge_2050.csv"
 )
@@ -694,70 +782,7 @@ charging_avail_uc_minmax = pd.DataFrame(
 
 m.list_converter_activityProfile.append(charging_avail_uc_minmax)
 charging_avail_uc_minmax
-# %%
-# "converter_techParam.dat"
-# define UC (uncontrolled charging) converter
-# technology parameters
-converter_techParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["EVs_UC"], m.list_yearsToCalc])
-)
-converter_techParam.loc[idx[["EVs_UC"], :], "lifeTime"] = 15
-converter_techParam.loc[idx[["EVs_UC"], :], "activityUpperLimit"] = 1
 
-m.list_converter_techParam.append(converter_techParam)
-converter_techParam
-# %%
-# "converter_coefficient.dat"
-# converter from energy system to the storage
-converter_coefficient = pd.DataFrame(
-    index=pd.MultiIndex.from_product(
-        [["EVs_UC"], m.list_yearsToCalc, ["Charge"], ["Elec", "EV_Stored"]]
-    )
-)
-converter_coefficient.loc[idx["EVs_UC", :, "Charge", "Elec"], "coefficient"] = -1
-converter_coefficient.loc[
-    idx["EVs_UC", :, "Charge", "EV_Stored"], "coefficient"
-] = 0.95  # eff from grid to battery (eff charging station)
-converter_coefficient.dropna(how="all", inplace=True)
-
-m.list_converter_coefficient.append(converter_coefficient)
-converter_coefficient
-# %%
-accounting_converterUnits = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["Invest", "OMFix"], ["global"], ["EVs_UC"], m.list_yearsToCalc])
-).sort_index()
-accounting_converterUnits.loc[
-    idx["Invest", :, "EVs_UC", :], "perUnitBuild"
-] = 0.0  # Mio EUR / unit
-accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "amorTime"] = 30
-accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "interest"] = 0.06
-accounting_converterUnits.loc[idx["OMFix", :, "EVs_UC", :], "perUnitTotal"] = 16.0
-accounting_converterUnits.fillna(0, inplace=True)
-
-m.list_accounting_converterUnits.append(accounting_converterUnits)
-accounting_converterUnits
-# %%
-# "accounting_converterActivity.dat"
-# Adding operational costs for the activities of the converter (charging infrastructure activities towards energy
-# system)
-accounting_converterActivity = pd.DataFrame(
-    index=pd.MultiIndex.from_product(
-        [["OMVar"], ["global"], ["EVs_UC"], m.list_yearsToCalc, ["Charge", "Discharge"]]
-    )
-)
-accounting_converterActivity["perActivity"] = 0
-
-# add values
-accounting_converterActivity.loc[
-    idx["OMVar", :, "EVs_UC", :, "Charge"], "perActivity"
-] = 0.001  # kEur/MWh
-accounting_converterActivity.loc[
-    idx["OMVar", :, "EVs_UC", :, "Discharge"], "perActivity"
-] = 0.001  # kEur/MWh
-
-m.list_accounting_converterActivity.append(accounting_converterActivity)
-accounting_converterActivity
 # %% [markdown]
 #
 # That's it. We have successfully added electric vehicles to our model, specifying a share of the fleet whose charging
