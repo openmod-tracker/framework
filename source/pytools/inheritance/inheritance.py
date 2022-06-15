@@ -34,15 +34,26 @@ def read_dat(file):
     if os.stat(file).st_size == 0:
         return None
     skiplines = []
+    comments = False
     with open(file) as f:
         for ln, line in enumerate(f):
             if line.startswith("*"):
                 skiplines.append(ln)
-    df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
+            if '"' in line:
+                comments = True
+    if comments:
+        df = pd.read_csv(file, sep=r".", skiprows=skiplines)
+    else:
+        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
+
     if isinstance(df.index, pd.RangeIndex):
-        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
+        if comments:
+            df = pd.read_csv(file, sep=r".", skiprows=skiplines, header=None)
+        else:
+            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
         df = df.set_index(list(df.columns))
         df.index.names = ["" for i in df.index.names]
+
     if isinstance(df.index, pd.MultiIndex):
         drop_index_levels = list(range(1, len(df.index.levels), 2))
         df.index = df.index.droplevel(drop_index_levels)
@@ -193,3 +204,10 @@ def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, _logger=N
                             data[1].replace("\n", ""),
                         )
                     )
+
+if __name__ == "__main__":
+    file = "C:/work/remix/projects/PowGER/data-2030/set_indicators.dat"
+    # file = "C:/work/remix/projects/PowGER/data-2030/set_commodities.dat"
+    # file = "C:/work/remix/projects/PowGER/data-2030/accounting_storageUnits.dat"
+    print(read_dat(file))
+    
