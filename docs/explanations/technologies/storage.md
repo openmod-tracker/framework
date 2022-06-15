@@ -13,9 +13,7 @@ In the following, basic aspects and features of modelling energy storage in REMi
 According to the overall structure of REMix-MISO, a storage technology can be divided into a converter part and a storage part. 
 This is illustrated in the following example:
 
-<p align="center">  
-  <img src="./img/storage1.png" height="100">
-</p>
+![Explanatory text.](../img/pix.png)
 
 The storage part can be understood as a reservoir storing energy. It is just the storage part that is represented by a *storage_tech* modelled in REMix-MISO. For energy storage, time independent technical parameters like lifetime, rate of self discharge , reservoir size and limitations on storage levels can be explicitly specified and they reflect in the available storage capacity at any time step. 
 
@@ -23,10 +21,6 @@ To mark the limits on charging and discharging, time series of storage level fac
 
 The converter part performs the **charging** and **discharging** activity and converts energy from one form to the form stored and vice versa. While modelling, it is important to specify the converter part specifically as a 'converter_techs' even if it refers to the same technology entity in a physical sense, just as in the example or Li-Ion Battery above. This decoupling adds a flexibility that is particularly important if multiple technologies can be provide the same commodity for storage or if the charging and discharging technologies are different. 
 For example : in hydrogen storage. The electrolyzer is associated only with charging as it converts electricity to hydrogen. The discharging is performed by the fuel cell. 
-
-<p align="center">  
-  <img src="./img/storage2.png" height="100">
-</p>
 
 As for all technologies, the energy capacity for a storage technology and the corresponding converter capacity for every node region modelled can be predefined in the input or determined by a lower and upper bound. Additionally, it is possible to prevent expansion of capacity completely or limit expansion upto a certain extent in a year. 
 
