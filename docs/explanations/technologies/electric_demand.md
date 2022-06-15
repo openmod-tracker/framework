@@ -14,14 +14,20 @@ Demand is represented as a time series with **negative** values as it is the sin
 *Electricity* demand is specified by using the combination of source-sink technology, *Demand* and the commodity, *Electricity*. Thus the commodity *Electricity* has to be declared in the **set_commodities.dat** file.
 This representation is for flexibility and allows easy inclusions of demand for other energy carriers like heat and fuels.  
 
+## Data 
+
 With the required set declarations, the REMix-specific paramters that are used to define electricity demand are :
+
 1. **sourcesink_config** in sourcesink_config.dat
 In this file, the configuration for electricity demand is set up with the following set dependencies: 
 - nodesModel : every node *with a demand* should be specified
 - years :  all modelled years are specified respectively 
 - sourcesink_techs : here it should indicate **Demand**
 - commodity :  specify *Electricity* 
-For the parameter sourcesink_config : we set **usesFixedProfile** as 1. This indicates that electricity demand will be fixed value every time step and not inherited as an upper or lower limit.
+
+| sourcesink_config_parameter | Recommended value |
+| ------ | ------ |
+| usesFixedProfile | Set to 1 to make sure that electricity demand will be fixed value every time step and not inherited as an upper or lower limit.|
 
 2. **sourcesink_timeSeries** in  sourcesink_timeSeries.dat
 
