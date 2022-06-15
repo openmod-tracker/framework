@@ -829,6 +829,14 @@ transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_
     $transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
     = round(transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 6);
 
+storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
+    $storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
+    = round(storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity), 6);
+
+storage_level_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
+    $storage_level_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
+    = round(storage_level_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity), 6);
+
 marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
