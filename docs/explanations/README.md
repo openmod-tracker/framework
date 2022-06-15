@@ -5,7 +5,7 @@ lang: en-US
 
 # Explanations
 
-Welcome to REMix explanations! In this space, we provide in-depth background information on specific technologies relevant to future energy systems and how they can be modeled in REMix. If you haven't worked with REMix yet, please head over to [Tutorials] (tutorials-overview.md) to get a hands-on introduction into the model. 
+Welcome to REMix explanations! In this space, we provide in-depth background information on specific technologies relevant to future energy systems and how they can be modeled in REMix. If you haven't worked with REMix yet, please head over to [Tutorials] (../tutorials/tutorials-overview.md) to get a hands-on introduction into the model. 
 
 Each explanation page provides
 
@@ -33,7 +33,7 @@ We wrote this part for users who
 	* electric vehicle modeling and respective adaptations to storage modeling
 	* combined optimization of dispatch and expansion
 
-If you miss some of the above mentioned features, please head over to [Tutorials] (tutorials-overview.md).
+If you miss some of the above mentioned features, please head over to [Tutorials] (../tutorials/tutorials-overview.md).
 
 The explanations space is structured in three sections. Modules provides an explanatory reference of REMix modeling entities such as converters, buses, sources and sinks. Technologies introduces specific technologies and how they are modeled in REMix. In the section Methods, users find a deeper dive into some additional methods such as Mixed-Integer Programming in REMix. 
 
