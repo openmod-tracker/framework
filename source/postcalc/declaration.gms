@@ -6,6 +6,7 @@ $ifthene.postcalc %postcalc%
 
 $if not set resultdir        $setglobal resultdir               %gams.workdir%%system.dirsep%results
 $if not set resultfile       $setglobal resultfile              remix
+$if not set gdx_roundts      $setglobal gdx_roundts             1
 $if not set gdx_mipconverter $setglobal gdx_mipconverter        0
 $if not set gdx_mipstorage   $setglobal gdx_mipstorage          0
 $if not set gdx_r2a          $setglobal gdx_r2a                 0
