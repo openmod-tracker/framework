@@ -29,7 +29,7 @@ test-remix:
     paths:
       - testing/**/*.lst
       - testing/**/*.log
-      - testing/**/diffile.gdx
+      - testing/**/diff.json
       - metrics.txt
 
 check-metrics:
