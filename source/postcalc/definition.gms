@@ -821,6 +821,7 @@ $endif.r2a
 
 * ==== round profiles to reduce size of gdx ====
 
+$ifthene.roundts %gdx_roundts%
 commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity)
     $commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity)
     = round(commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity), 6);
@@ -840,6 +841,7 @@ storage_level_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,
 marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
+$endif.roundts
 
 $endif.postcalc
 
