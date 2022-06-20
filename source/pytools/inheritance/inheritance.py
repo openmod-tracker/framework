@@ -204,10 +204,3 @@ def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, _logger=N
                             data[1].replace("\n", ""),
                         )
                     )
-
-if __name__ == "__main__":
-    file = "C:/work/remix/projects/PowGER/data-2030/set_indicators.dat"
-    # file = "C:/work/remix/projects/PowGER/data-2030/set_commodities.dat"
-    # file = "C:/work/remix/projects/PowGER/data-2030/accounting_storageUnits.dat"
-    print(read_dat(file))
-    
