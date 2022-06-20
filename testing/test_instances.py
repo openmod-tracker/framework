@@ -104,6 +104,9 @@ def gdx_to_json(gdxfile, check_symbols):
         json.dump(valid_dict, outfile, indent=2)
 
 def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
+    
+    gfunc = lambda x: float('%.8g' % x)
+
     with open(vfile) as vf:
         valid = json.load(vf)
 
@@ -135,18 +138,18 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
             if isinstance(v, list):
                 if len([(i,j) for i,j in zip(v, check[sym][k]) if abs(i - j) > eps]) > 0:
                     errors.append("Timeseries {}({}) differs from valid (absolute)\n".format(sym, k))
-                    diff[sym][k] = [j-i for i,j in zip(v, check[sym][k])]
+                    diff[sym][k] = [gfunc(j-i) for i,j in zip(v, check[sym][k])]
                 if len([(i,j) for i,j in zip(v, check[sym][k]) if i != 0 if abs(i - j)/abs(i) > relEps]) > 0:
                     errors.append("Timeseries {}({}) differs from valid (relative)\n".format(sym, k))
-                    diff[sym][k] = [j-i for i,j in zip(v, check[sym][k])]
+                    diff[sym][k] = [gfunc(j-i) for i,j in zip(v, check[sym][k])]
             else:
                 if abs(v - check[sym][k]) > eps:
                     errors.append("Element {}({}) differs from valid (absolute)\n".format(sym, k))
-                    diff[sym][k] = check[sym][k] - v
+                    diff[sym][k] = gfunc(check[sym][k] - v)
                 if v != 0:
-                    if abs(v - check[sym][k]) / abs(v) > relEps:
+                    if abs(v - check[sym][k]) / abs(v) > relEps and abs(v - check[sym][k]) > eps:
                         errors.append("Element {}({}) differs from valid (relative)\n".format(sym, k))
-                        diff[sym][k] = check[sym][k] - v
+                        diff[sym][k] = gfunc(check[sym][k] - v)
 
     diff = {i:j for i,j in diff.items() if len(j) > 0}
     if len(diff) > 0:
