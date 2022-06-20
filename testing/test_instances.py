@@ -110,33 +110,49 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
     with open(cfile) as cf:
         check = json.load(cf)
     
+    diff = {}
     errors = []
     
     for sym, dct in valid.items():
         if sym not in check.keys():
             errors.append("Symbol {} missing in checkfile".format(sym))
+            diff[sym] = "missing"
             continue
+        else:
+            diff[sym] = {}
         
         for k, v in dct.items():
             if k not in check[sym].keys():
                 if isinstance(v, list):
                     errors.append("Timeseries {}({}) missing in checkfile".format(sym, k))
+                    diff[sym][k] = "missing"
                     continue
                 else:
                     errors.append("Element {}({}) missing in checkfile".format(sym, k))
+                    diff[sym][k] = "missing"
                     continue
             
             if isinstance(v, list):
                 if len([(i,j) for i,j in zip(v, check[sym][k]) if abs(i - j) > eps]) > 0:
                     errors.append("Timeseries {}({}) differs from valid (absolute)\n".format(sym, k))
+                    diff[sym][k] = [j-i for i,j in zip(v, check[sym][k])]
                 if len([(i,j) for i,j in zip(v, check[sym][k]) if i != 0 if abs(i - j)/abs(i) > relEps]) > 0:
                     errors.append("Timeseries {}({}) differs from valid (relative)\n".format(sym, k))
+                    diff[sym][k] = [j-i for i,j in zip(v, check[sym][k])]
             else:
                 if abs(v - check[sym][k]) > eps:
                     errors.append("Element {}({}) differs from valid (absolute)\n".format(sym, k))
+                    diff[sym][k] = check[sym][k] - v
                 if v != 0:
                     if abs(v - check[sym][k]) / abs(v) > relEps:
                         errors.append("Element {}({}) differs from valid (relative)\n".format(sym, k))
+                        diff[sym][k] = check[sym][k] - v
+
+    diff = {i:j for i,j in diff.items() if len(j) > 0}
+    if len(diff) > 0:
+        with open(vfile.replace("valid", "diff"), "w") as outfile:
+            json.dump(diff, outfile, indent=2)
+    
     return errors
 
 class ModelRun:
