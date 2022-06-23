@@ -1,5 +1,9 @@
 # %% [markdown]
 # # Tutorial 4 - Part c: evaluation of results
+#
+# As in tutorial_01, we want to have a quick look at the optimization results. The first part will be an overview of
+# installed capacities again, in the second part we will have a look at the influence that electric vehicles have on the
+# generation profiles.
 
 # %%
 # loading model built in `tutorial_04a_build.py` to access config
@@ -25,98 +29,65 @@ results = read_remix_gdx_all(result_dir + "/tutorial_04.gdx")
 # %%
 # convert converter capacities to a Pandas DataFrame
 caps = results["converter_caps"]
-print(caps.loc[idx[:, :, :, "Elec", "total"], :])
+
+ev_uc_caps = caps.loc[idx[:, :, "EVs_UC", :, "total"], :]
+ev_cc_caps = caps.loc[idx[:, :, "EVs_CC", :, "total"], :]
+
+print(ev_cc_caps)
+print(ev_uc_caps)
 # %% [markdown]
-# ### Evaluating generation and demand profiles
-#
-# Similar to the capacities we can also check the hourly electricity generation and demand profiles. Here we
-# load the commodity balance, filter for all electricity generation and consumption technologies and plot the
-# generation for one week in spring.
+# ### Evaluating EV demand profiles
+
 
 # %%
 # convert commodity balances to a Pandas DataFrame
 commodities = results["commodity_balance"]
+timeslice = range(8692 - 168, 8692)
 
-generation = (
-    commodities[commodities > 0]
-    .loc[idx[:, "DE_model", "2030", :, "Elec"], :]
+# filter for EV storage
+EV_storage = (
+    commodities.loc[idx[:, "DE_model", "2030", ["EVs_CC", "EVs_UC"], "EV_Stored"], :]
     .dropna()
     .groupby(["timeModel", "techs"])
     .sum()
     .unstack("techs")
     .fillna(0)
 )
-generation.columns = generation.columns.get_level_values(1)
+EV_storage.columns = EV_storage.columns.get_level_values(1)
+EV_storage = EV_storage.loc[:, (EV_storage != 0).any()]  # drop columns with only zeros
 
-demand = (
-    commodities[commodities < 0]
-    .loc[idx[:, "DE_model", "2030", :, "Elec"], :]
-    .dropna()
-    .groupby(["timeModel", "techs"])
-    .sum()
-    .unstack("techs")
-    .fillna(0)
-)
-demand.columns = demand.columns.get_level_values(1)
-# %% [markdown]
-# Pandas allows us to get a quick statistical look into datasets via the .describe() method. This is especially
-# helpful for profiles data.
-#
-# Try to find out the average utilization of the renewable energy technologies and compare their generation to the
-# theoretically possible maximum feed-in.
-
-# %%
-print(generation.describe())
-# %% [markdown]
-# Another helpful tool for analyzing the system operation is running averages. Here we use Pandas to calculate the
-# running average per week (168 hours) in order to find out the week with the highest and lowest PV feed-in and
-# plot both to get a visual impression of the hourly system operation.
-
-# %%
-# Finding out the week with the highest / lowest feed-in can be done by applying a rolling mean with an interval of
-# 168 hours (the result of the calculation outputs the last hour of the interval)
-print(
-    generation["PV"].rolling(168).mean().argmax()
-)  # hour with the highest electricity feed-in
-print(
-    generation["PV"].rolling(168).mean().argmin()
-)  # hour with the lowest electricity feed-in
-# %%
-# plotting week with highest electricity feed-in
-timeslice = range(4435 - 168, 4435)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
-ax1.set_title("Week with the highest renewable feed-in")
-generation.iloc[timeslice].plot.area(stacked=True, ax=ax1)
+ax1.set_title("EVs profiles for CC and UC")
+EV_storage.iloc[timeslice].plot.line(ax=ax1)
 plt.legend(loc=(0.0, 1.05))
-plt.ylabel("Generation in GWh_el")
-
-ax2 = ax1.twinx()
-demand.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
-plt.legend(loc=(0.8, 1.05))
 plt.ylabel("Demand in GWh_el")
-ax2.set_ylim(ax1.get_ylim())
 
-fig.subplots_adjust(bottom=0.1 * demand.index.nlevels)
-# %%
-# plotting week with highest electricity feed-in
-timeslice = range(616 - 168, 616)
-
-fig, ax1 = plt.subplots(figsize=(10, 6))
-ax1.set_title("Week with the lowest renewable feed-in")
-generation.iloc[timeslice].plot.area(stacked=True, ax=ax1)
-plt.legend(loc=(0.0, 1.05))
-plt.ylabel("Generation in GWh_el")
-
-ax2 = ax1.twinx()
-demand.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
-plt.legend(loc=(0.8, 1.05))
-plt.ylabel("Demand in GWh_el")
-ax2.set_ylim(ax1.get_ylim())
-
-fig.subplots_adjust(bottom=0.1 * demand.index.nlevels)
+fig.subplots_adjust(bottom=0.1 * EV_storage.index.nlevels)
 plt.show()
+# %%
+# EV demand
+EV_demand = (
+    commodities.loc[idx[:, "DE_model", "2030", "EVs", "driving_energy"], :]
+    .dropna()
+    .groupby(["timeModel", "techs"])
+    .sum()
+    .unstack("techs")
+    .fillna(0)
+)
+EV_demand.columns = EV_demand.columns.get_level_values(1)
+EV_demand = EV_demand.loc[:, (EV_demand != 0).any()]  # drop columns with only zeros
+
+fig, ax1 = plt.subplots(figsize=(10, 6))
+ax1.set_title("EV Demand")
+EV_demand.iloc[timeslice].plot.line(stacked=True, ax=ax1)
+plt.legend(loc=(0.0, 1.05))
+plt.ylabel("Total driving demand EVs")
+
+fig.subplots_adjust(bottom=0.1 * EV_demand.index.nlevels)
+plt.show()
+
+
 # %% [markdown]
-# This concludes tutorial_01. To get some more insights into REMix, you might want to have a look at the bonus tasks.
-# In there, an introduction on how to understand and handle error messages of GAMS is given. Also some examples are
-# given on how to extend the model.
+# This concludes the fourth tutorial. You should now be familiar with implementing in a REMix
+# model electric vehicles, both for a controlled (including V2G) and an uncontrolled charging scenario.

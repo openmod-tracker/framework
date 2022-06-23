@@ -1,7 +1,7 @@
 # REMix tutorials
 
 This repository contains tutorials on building basic models in the energy system modeling framework REMix. This is done with Python (although the framework itself is written in GAMS).
-To get an overview and quick introduction of the tutorial content, head over to https://remix.pages.gitlab.dlr.de/docs/tutorial-overview.html for the complete guides.
+To get an overview and quick introduction of the tutorial content, head over to https://remix.pages.gitlab.dlr.de/docs/tutorials/tutorials-overview.html for the complete guides.
 
 ## Setup
 
@@ -22,7 +22,7 @@ This will create the `remixtutorials` environment on your system, in which you h
 ```
 conda activate remixtutorials
 set SETUPTOOLS_USE_DISTUTILS=stdlib
-C:/<path_to_envs_folder>/envs/remixtutorials/python.exe C:/GAMS/<GAMS_version_number>/apifiles/Python/api_39/setup.py install
+<path_to_envs_folder>/envs/remixtutorials/python.exe C:/GAMS/VERSION#/apifiles/Python/api_39/setup.py install
 ```
 
 If needed, visit https://www.gams.com/latest/docs/API_PY_TUTORIAL.html#PY_COPY_GAMS_FILES_TO_PYTHON_INSTALLATION for a more detailed explanation.
