@@ -238,25 +238,21 @@ converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs)
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
     $( converter_activity_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,pc_converter_activityProfile)
         and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs)) 
-    = round(
-    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_activityProfileIn(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile)
             * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") )
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
-    , 6 );
+            converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"));
 
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
     $( converter_activity_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,pc_converter_activityProfile)
         and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
-    = round(
-    sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+    = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
             converter_activityProfileIn(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
-            1)
-    , 6 );
+            1);
 option clear = converter_activityProfileIn;
 
 * for fixed profiles overwrite upper and lower profile
@@ -277,25 +273,20 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
     $( converter_coefficient_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity)
         and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs) )
-    = round(
-    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_coefficientProfileIn(timeModelToCalc,nodesData,yearsToCalc,converter_techs,vintage,activity,commodity)
             * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") )
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
-    , 6 );
+            converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"));
 
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
     $( converter_coefficient_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity)
         and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
-    = round(
-    sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+    = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
             converter_coefficientProfileIn(timeModelToCalc,nodesData,yearsToCalc,converter_techs,vintage,activity,commodity))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
-                    and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
-            1)
-    , 6 );
+                    and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ), 1);
 
 * ==== outage profiles for resilience ======
 $iftheni.resilience %method%==resilience
@@ -323,25 +314,20 @@ parameter converter_outageProfileAll(outage_events,nodesModel,years,converter_te
 converter_outageProfileAll(outage_events,nodesModelToCalc,yearsToCalc,converter_techs,timeModelToCalc)
     $(converter_outage_hasProfile(outage_events,nodesModelToCalc,yearsToCalc,converter_techs)
         and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
-    = round(
-    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_outageProfileIn(outage_events,nodesData,yearsToCalc,converter_techs,timeModelToCalc)
             * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") )
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
-    , 6 );
+            converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"));
 
 converter_outageProfileAll(outage_events,nodesModelToCalc,yearsToCalc,converter_techs,timeModelToCalc)
     $(converter_outage_hasProfile(outage_events,nodesModelToCalc,yearsToCalc,converter_techs)
         and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
-    = round(
-    sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+    = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
             converter_outageProfileIn(outage_events,nodesData,yearsToCalc,converter_techs,timeModelToCalc))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
-                    and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
-            1)
-    , 6 );
+                    and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ), 1);
 $endif.resilience
 
 * ==== prepare partial load behavior parameters ====

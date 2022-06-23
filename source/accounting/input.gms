@@ -166,6 +166,7 @@ set pc_accounting_indicatorBounds
     integral            "If enabled, the indicator will also be accounted for the years between the year slices"
     endyear             "(Only required for integral indicators) The number of years used for the last year slice or perpetuity" 
     mga                 "Set the indicator to a MGA distance to be maximized"
+    pareto              "Set the seconday indiator for the Pareto front indicator, -1 for minimization, 1 for maximization"
     /;
 table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
 $onDelim
@@ -283,6 +284,9 @@ activeIndicators(accNodesModel,accYears,indicator)
 $iftheni.mga %method%==mga
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga") <> 0
 $endif.mga
+$iftheni.pareto %method%==pareto
+      or accounting_indicatorBounds(accNodesModel,accYears,indicator,"pareto") <> 0
+$endif.pareto
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
@@ -371,12 +375,22 @@ while(compIndicators_pre < compIndicators_post,
     compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
         $(compoundIndicators_act(accNodesModel,accYears,indicator)
             and sum((accNodesModel_a,accYears_a,indicator_a)
-                    $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1))
+                    $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) = 1) 
         = sum((accNodesModel_a,accYears_a,indicator_a)
                 $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)),
+            compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a));
+
+    compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+        $(compoundIndicators_act(accNodesModel,accYears,indicator)
+            and sum((accNodesModel_a,accYears_a,indicator_a)
+                    $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) > 1)
+        = sum((accNodesModel_a,accYears_a,indicator_a)
+                $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)
+                    and not (sameas(accNodesModel, accNodesModel_a) and sameas(accYears, accYears_a) and sameas(indicator, indicator_a))),
             compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a))
         / sum((accNodesModel_a,accYears_a,indicator_a)
-                $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)), 1);
+                $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)
+                    and not (sameas(accNodesModel, accNodesModel_a) and sameas(accYears, accYears_a) and sameas(indicator, indicator_a))), 1);
 
     option compoundIndicators_act < compoundIndicators;
     compIndicators_post = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
@@ -406,12 +420,22 @@ option compoundIndicatorsExt_r < compoundIndicatorsExt;
 compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
     $(compoundIndicators_act(accNodesModel,accYears,indicator)
         and sum((accNodesModel_a,accYears_a,indicator_a)
-                $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1))
+                $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) = 1) 
     = sum((accNodesModel_a,accYears_a,indicator_a)
             $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)),
+        compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a));
+
+compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+    $(compoundIndicators_act(accNodesModel,accYears,indicator)
+        and sum((accNodesModel_a,accYears_a,indicator_a)
+                $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) > 1)
+    = sum((accNodesModel_a,accYears_a,indicator_a)
+            $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)
+                and not (sameas(accNodesModel, accNodesModel_a) and sameas(accYears, accYears_a) and sameas(indicator, indicator_a))),
         compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a))
     / sum((accNodesModel_a,accYears_a,indicator_a)
-            $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)), 1);
+            $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)
+                and not (sameas(accNodesModel, accNodesModel_a) and sameas(accYears, accYears_a) and sameas(indicator, indicator_a))), 1);
 
 * Remove all accounting regions and accounting years
 compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -430,7 +454,9 @@ compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,i
 
 * ==== compound indicators for the post calculation ==== 
 parameter compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a);
-compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator) = 1;
+compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
+    $(sum(nodesModelToCalc$map_accNodesToCalc(accNodesModel,nodesModelToCalc), 1)
+        and sum(yearsToCalc$map_accYearsToCalc(accYears,yearsToCalc), 1)) = 1;
 
 set compoundIndicatorsFull_act(accNodesModel,accYears,indicator);
 option compoundIndicatorsFull_act < compoundIndicatorsFull;
@@ -461,12 +487,22 @@ while(compIndicators_pre < compIndicators_post,
     compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
         $(compoundIndicatorsFull_act(accNodesModel,accYears,indicator)
             and sum((accNodesModel_a,accYears_a,indicator_a)
-                    $compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1))
+                    $compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) = 1)
         = sum((accNodesModel_a,accYears_a,indicator_a)
                 $(compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)),
+            compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a));
+
+    compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+        $(compoundIndicatorsFull_act(accNodesModel,accYears,indicator)
+            and sum((accNodesModel_a,accYears_a,indicator_a)
+                    $compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) > 1)
+        = sum((accNodesModel_a,accYears_a,indicator_a)
+                $(compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)
+                    and not (sameas(accNodesModel, accNodesModel_a) and sameas(accYears, accYears_a) and sameas(indicator, indicator_a))),
             compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a))
         / sum((accNodesModel_a,accYears_a,indicator_a)
-                $(compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)), 1);
+                $(compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)
+                    and not (sameas(accNodesModel, accNodesModel_a) and sameas(accYears, accYears_a) and sameas(indicator, indicator_a))), 1);
 
     option compoundIndicatorsFull_act < compoundIndicatorsFull;
     compIndicators_post = sum((accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
@@ -496,12 +532,22 @@ option compoundIndicatorsFullExt_r < compoundIndicatorsFullExt;
 compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
     $(compoundIndicatorsFull_act(accNodesModel,accYears,indicator)
         and sum((accNodesModel_a,accYears_a,indicator_a)
-                $compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1))
+                $compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) = 1)
     = sum((accNodesModel_a,accYears_a,indicator_a)
             $(compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)),
+        compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a));
+
+compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+    $(compoundIndicatorsFull_act(accNodesModel,accYears,indicator)
+        and sum((accNodesModel_a,accYears_a,indicator_a)
+                $compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) > 1)
+    = sum((accNodesModel_a,accYears_a,indicator_a)
+            $(compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)
+                and not (sameas(accNodesModel, accNodesModel_a) and sameas(accYears, accYears_a) and sameas(indicator, indicator_a))),
         compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a))
     / sum((accNodesModel_a,accYears_a,indicator_a)
-            $(compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)), 1);
+            $(compoundIndicatorsFullExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)
+                and not (sameas(accNodesModel, accNodesModel_a) and sameas(accYears, accYears_a) and sameas(indicator, indicator_a))), 1);
 
 * Remove all accounting regions and accounting years
 compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)

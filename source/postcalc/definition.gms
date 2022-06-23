@@ -179,7 +179,6 @@ indicator_accounting(%selscen%accNodesModel,accYears,indicator)
     $sum((accNodesModel_a,accYears_a,indicator_a)
             $compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1)
     =
-* Indirect indicators
     + sum((accNodesModel_a,accYears_a,indicator_a)
             $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
                 and variableIndicators(accNodesModel_a,accYears_a,indicator_a)),
@@ -195,6 +194,23 @@ indicator_accounting(%selscen%accNodesModel,accYears,indicator)
                 indicator_accounting_detailed(%selscen%indicator_a,nodesModelToCalc,yearsToCalc,techs))))
     ;
 
+indicator_accounting_comp(%selscen%accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+    $compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+    =
+        compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        * accounting_indicator.l(accNodesModel_a,accYears_a,indicator_a)
+            $variableIndicators(accNodesModel_a,accYears_a,indicator_a)
+
+        + compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        * (sum((nodesModelToCalc,yearsToCalc,techs)
+                $(sameas(accNodesModel_a, nodesModelToCalc)
+                    and sameas(accYears_a, yearsToCalc)),
+                indicator_accounting_detailed(%selscen%indicator_a,nodesModelToCalc,yearsToCalc,techs)))
+    ;
+
+indicator_accounting_ref(%selscen%accNodesModel,accYears,indicator)
+    $accounting_indicator.l(accNodesModel,accYears,indicator)
+    = accounting_indicator.l(accNodesModel,accYears,indicator);
 
 * ==== line specific indicator accounting ====
 
@@ -805,6 +821,7 @@ $endif.r2a
 
 * ==== round profiles to reduce size of gdx ====
 
+$ifthene.roundts %gdx_roundts%
 commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity)
     $commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity)
     = round(commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity), 6);
@@ -813,9 +830,18 @@ transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_
     $transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
     = round(transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 6);
 
+storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
+    $storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
+    = round(storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity), 6);
+
+storage_level_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
+    $storage_level_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
+    = round(storage_level_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity), 6);
+
 marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     = round(marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
+$endif.roundts
 
 $endif.postcalc
 

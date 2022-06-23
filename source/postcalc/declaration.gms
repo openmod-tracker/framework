@@ -6,6 +6,7 @@ $ifthene.postcalc %postcalc%
 
 $if not set resultdir        $setglobal resultdir               %gams.workdir%%system.dirsep%results
 $if not set resultfile       $setglobal resultfile              remix
+$if not set gdx_roundts      $setglobal gdx_roundts             1
 $if not set gdx_mipconverter $setglobal gdx_mipconverter        0
 $if not set gdx_mipstorage   $setglobal gdx_mipstorage          0
 $if not set gdx_r2a          $setglobal gdx_r2a                 0
@@ -17,6 +18,8 @@ set balanceType / "netto", "brutto", "positive", "negative", "flh" /
 set r2a_has_converter_cost(indicator,nodesModel,years,techs,vintage,commodity);
 
 parameter indicator_accounting(%scenidx%accNodesModel,accYears,indicator);
+parameter indicator_accounting_ref(%scenidx%accNodesModel,accYears,indicator);
+parameter indicator_accounting_comp(%scenidx%accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a);
 parameter indicator_accounting_detailed(%scenidx%indicator,nodesModel,years,techs);
 parameter indicator_accounting_links(%scenidx%indicator,nodesModel,nodesModel_a,linksModel,years,techs);
 

@@ -269,26 +269,21 @@ storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs) = sum(nodesD
 storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),pc_storage_levelProfile)
     $( storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
         and storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs)) 
-    = round(
-    sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             storage_levelProfileIn(timeModelToCalc,nodesData,storage_techs,vintage,pc_storage_levelProfile)
             * storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") )
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"))
-    , 6 );    
+            storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"));    
 
 storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),pc_storage_levelProfile)
     $( storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
         and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
                     storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) = inf )
-    = round(
-    sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+    = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
             storage_levelProfileIn(timeModelToCalc,nodesData,storage_techs,vintage,pc_storage_levelProfile))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
-                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
-            1)
-    , 6 );
+                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ), 1);
 
 * for fixed profiles overwrite upper and lower profile
 storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"lower")
