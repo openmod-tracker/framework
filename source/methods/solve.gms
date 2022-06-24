@@ -56,7 +56,7 @@ put opt;
 $ife %names%=0 put "names no" /;
 $ife %rerun%=0 put "rerun no" /;
 $ife %barrier%=1 put "lpmethod 4" /;
-$ife %barrier%=0 put "lpmethod %lpmethod%%" /;
+$ife %barrier%=0 put "lpmethod %lpmethod%" /;
 put "predual -1" /;
 put "startalg 4" /;
 put "epgap %epgap%" /;
