@@ -31,7 +31,7 @@ idx = pd.IndexSlice
 # %% [markdown]
 # ## Adding a storage technology
 #
-# After loading the model and dependencies from our base model (i.e. `tutorial_01.py`), we can now simply add the
+# After loading the model and dependencies from our base model (i.e. `tutorial_01a_build.py`), we can now simply add the
 # components of the storage.
 #
 # Storage technologies are typically comprised of two parts:
