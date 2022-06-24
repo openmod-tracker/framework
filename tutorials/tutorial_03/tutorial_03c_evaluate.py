@@ -11,6 +11,7 @@ from tutorial_03a_build import m
 
 # importing dependencies
 import pandas as pd
+
 import matplotlib.pyplot as plt
 from evaltools import read_remix_gdx_all
 from remixplots import plot_network, plot_choropleth
@@ -62,7 +63,7 @@ transport_flows
 # electricity supply.
 
 # %%
-# visualization of of commodity balance for model region CH_model
+# visualization of commodity balance for model region CH_model
 commodities = results["commodity_balance"]
 
 elec_CH = (
@@ -190,7 +191,7 @@ flow_elec = (
     n2n_flow[n2n_flow != 0]
     .loc[idx[:, :, :, :, :, "Elec", "netto"]]
     .dropna()
-    .groupby(["nodesModel", "nodesModel_a"])
+    .groupby(["nodesModel_start", "nodesModel_end"])
     .sum()
     .div(1e3)
     .abs()
@@ -201,7 +202,7 @@ flow_flh = (
     n2n_flow[n2n_flow != 0]
     .loc[idx[:, :, :, :, :, "Elec", "flh"]]
     .dropna()
-    .groupby(["nodesModel", "nodesModel_a"])
+    .groupby(["nodesModel_start", "nodesModel_end"])
     .sum()
     .abs()
 )
