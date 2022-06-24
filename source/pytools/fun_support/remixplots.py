@@ -57,7 +57,7 @@ def plot_choropleth(
     for info, shape in zip(m.map_layer_info, m.map_layer):
         if info[shp_attrcol] not in patches.keys():
             patches[info[shp_attrcol]] = []
-        patches[info[shp_attrcol]].append(Polygon(np.array(shape), True))
+        patches[info[shp_attrcol]].append(Polygon(shape, True))
 
     cmap = matplotlib.cm.get_cmap(cmap)
     if limits is None:
@@ -147,7 +147,7 @@ def plot_network(
     for info, shape in zip(m.map_layer_info, m.map_layer):
         if info[shp_attrcol] not in patches.keys():
             patches[info[shp_attrcol]] = []
-        patches[info[shp_attrcol]].append(Polygon(np.array(shape), True))
+        patches[info[shp_attrcol]].append(Polygon(shape, True))
 
     for ikey in patches.keys():
         ax.add_collection(
