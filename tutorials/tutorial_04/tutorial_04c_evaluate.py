@@ -22,7 +22,7 @@ idx = pd.IndexSlice
 # read in the output `*.gdx` file from the optimization in GAMS
 results = read_remix_gdx_all(result_dir + "/tutorial_04.gdx")
 # %% [markdown]
-# ### Evaluating converter capacities
+# ## Evaluating converter capacities
 #
 # In a first step, we have a look at the installed capacities of the converter technologies in the model.
 
@@ -36,8 +36,7 @@ ev_cc_caps = caps.loc[idx[:, :, "EVs_CC", :, "total"], :]
 print(ev_cc_caps)
 print(ev_uc_caps)
 # %% [markdown]
-# ### Evaluating EV demand profiles
-
+# ## Evaluating EV demand profiles
 
 # %%
 # convert commodity balances to a Pandas DataFrame
@@ -86,8 +85,7 @@ plt.ylabel("Total driving demand EVs")
 
 fig.subplots_adjust(bottom=0.1 * EV_demand.index.nlevels)
 plt.show()
-
-
 # %% [markdown]
+#
 # This concludes the fourth tutorial. You should now be familiar with implementing in a REMix
 # model electric vehicles, both for a controlled (including V2G) and an uncontrolled charging scenario.
