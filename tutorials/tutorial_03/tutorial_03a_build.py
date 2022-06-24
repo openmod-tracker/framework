@@ -205,9 +205,8 @@ indicators_distance = indicators_distance.fillna(0)
 
 m.list_accounting_transportDistance.append(indicators_distance)
 indicators_distance
-
 # %% [markdown]
-### Adding additional demand and converters to the model
+# ## Adding additional demand and converters to the model
 # Add profiles for PV and Wind onshore in for data nodes of France, Switzerland and Italy.
 # %%
 # "converter_activityProfile.dat"
@@ -261,7 +260,7 @@ demand_IT_FR_CH = demand_IT_FR_CH.set_index(
 
 m.list_sourcesink_profile.append(demand_IT_FR_CH)
 demand_IT_FR_CH
-# %% 
+# %%
 # "sourcesink_config.dat" (demand configuration)
 demand_cfg = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -304,7 +303,7 @@ converter_capacityParam = converter_capacityParam.dropna(how="all")
 
 m.list_converter_capacityParam.append(converter_capacityParam)
 converter_capacityParam
-# %% 
+# %%
 # limiting the annual sum of fuel imports into a model region
 # "sourcesink_annualSum.dat"
 sourcesink_annualSum = pd.DataFrame(
@@ -320,7 +319,7 @@ sourcesink_annualSum.dropna(inplace=True)
 m.list_sourcesink_annualSum.append(sourcesink_annualSum)
 sourcesink_annualSum
 
-# %% 
+# %%
 # limiting annual sum of carbon emissions
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -334,7 +333,7 @@ sourcesink_annualSum.dropna(inplace=True)
 
 m.list_sourcesink_annualSum.append(sourcesink_annualSum)
 sourcesink_annualSum
-# %% 
+# %%
 # "sourcesink_config.dat" (emission configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -368,4 +367,3 @@ sourcesink_config.dropna(inplace=True)
 
 m.list_sourcesink_config.append(sourcesink_config)
 sourcesink_config
-
