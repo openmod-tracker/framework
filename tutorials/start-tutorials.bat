@@ -1,0 +1,1 @@
+%windir%\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy ByPass -NoExit -Command "& 'C:\mambaforge\shell\condabin\conda-hook.ps1' ; conda activate remixtutorials ; jupyter lab --notebook-dir='C:\work\remix\framework\tutorials' --browser=firefox"
