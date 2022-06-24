@@ -1,7 +1,7 @@
 # %% [markdown]
 # # Tutorial 1 - Part b: running the model
 #
-# In the first script of this tutorial (`tutorial_01a_model.py`), we configured our model and saved its parameters in
+# In the first script of this tutorial (`tutorial_01a_build.py`), we configured our model and saved its parameters in
 # the REMixStructure object `m`. In the following steps, `*.dat` files are written, which are used as inputs to the GAMS
 # optimization. Both steps are explained in detail in this part b of the tutorial.
 
@@ -12,9 +12,8 @@ from tutorial_01a_build import m
 # importing dependencies
 from remixclasses import REMixStructure2DatFiles
 from evaltools import run_remix_model
-
 # %% [markdown]
-# ## Import of the model we built in tutorial_01a_model.py
+# ## Import of the model we built in tutorial_01a_build.py
 
 # %%
 # initialize REMixStructure2DatFiles class
@@ -65,7 +64,6 @@ run_remix_model(
     postcalc=1,
     roundts=1,
 )
-
 # %% [markdown]
 # ### Explanation for command line arguments to GAMS function call
 #
