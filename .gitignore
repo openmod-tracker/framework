@@ -12,11 +12,11 @@ node_modules/
 *.json
 metrics.txt
 gdiffout.txt
-!valid.json
 **/__pycache__/
 
 # Ignore all folders except model, testing, license agreement docs and tutorials
 /*
+!valid.json
 !/cla
 !/docs
 !/source
