@@ -53,8 +53,10 @@ set pc_sourcesink_profile
 table sourcesink_profileLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile,timeModel)
 $onDelim
 $if exist %gams.scrDir%/sourcesink_profile.csv $include %gams.scrDir%/sourcesink_profile.csv
-$offDelim
-$if not exist %gams.scrDir%/sourcesink_profile.csv $log "No profile for sources and sinks included"
+$if not exist %gams.scrDir%/sourcesink_profile.csv $if exist %gams.scrDir%/sourcesink_timeseries.csv $include %gams.scrDir%/sourcesink_timeseries.csv
+$if not exist %gams.scrDir%/sourcesink_profile.csv $if exist %gams.scrDir%/sourcesink_timeseries.csv $log "Project is still using the old file name sourcesink_timeseries.dat, please change it to sourcesink_profile.dat in the future."
+$offdelim
+$if not exist %gams.scrDir%/sourcesink_profile.csv $if not exist %gams.scrDir%/sourcesink_timeseries.csv $log "No profile for sources and sinks included."
 ;
 
 parameter sourcesink_profileIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile);
