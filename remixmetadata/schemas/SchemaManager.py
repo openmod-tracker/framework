@@ -26,6 +26,13 @@ class SchemaManager:
         schemas["version"] = version if version != "latest" else PurePath(latest_version).parts[-1]
         return schemas
 
+    def get_json_schema(self, version="latest"):
+        schemas = self.get_schemas(version=version)
+        resources = [{"name": k, "schema": v} for k,v in schemas.items() if k != "version"]
+        json_schema = {"name": "REMix data v{}".format(schemas["version"]),
+                       "resources": resources}
+        return json_schema
+
     @staticmethod
     def find_schema_paths(path):
         schema_paths = glob(os.path.join(path, "*.schema.yaml"))
