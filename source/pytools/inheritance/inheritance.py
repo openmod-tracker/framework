@@ -1,4 +1,5 @@
 import glob, os
+from click import FileError
 import pandas as pd
 import numpy as np
 from pathlib import Path
@@ -62,6 +63,32 @@ def read_dat(file):
             df.index.set_levels(idx, level=i)
     return df
 
+def read_csv(file):
+    """This function expects that the index columns are empty."""
+    if os.stat(file).st_size == 0:
+        return None
+    df = pd.read_csv(file)
+    if len(df.columns) == 1:
+        df = pd.read_csv(file, header=None)
+        df[0] = df[0].astype(str)
+        df = df.set_index(0)
+        if any(df.index.str.contains(" . ")):
+            df = pd.read_csv(file, header=None, sep=r" . ").set_index([0,1])
+    else:
+        index_cols = [col for col in df.columns if "Unnamed" in col]
+        index_length = len(index_cols)
+        df = df.set_index(index_cols)
+        df.index.names = [None] * index_length
+    return df
+
+def read_file(file):
+    if ".csv" in file:
+        df = read_csv(file)
+    elif ".dat" in file:
+        df = read_dat(file)
+    else:
+        raise FileError("File extension is not valid")
+    return df
 
 def merge_dfs(df_list):
     if len(df_list) > 0:
@@ -72,10 +99,18 @@ def merge_dfs(df_list):
         df_out = pd.DataFrame()
     return df_out
 
-def get_paths_per_file(base_path, scen_dir):
+def get_paths_per_file(base_path, scen_dir, _logger):
     """Get all the paths associated with a file extension"""
     scen_list = ["/".join(Path(scen_dir).parts[:i]) for i, p in enumerate([""] + list(Path(scen_dir).parts))]
-    file_list = [glob.glob(base_path + "/" + scen_part + "/*.dat") for scen_part in scen_list]
+    dat_list = [glob.glob(base_path + "/" + scen_part + "/*.dat") for scen_part in scen_list]
+    csv_list = [glob.glob(base_path + "/" + scen_part + "/*.csv") for scen_part in scen_list]
+    if len([dat for dat_scen in dat_list for dat in dat_scen]) == 0:
+        file_list = csv_list
+        assert len(csv_list) > 0, "No files found, aborting."
+        if _logger is not None:
+            _logger("No .dat files found, loading .csv files")
+    else:
+        file_list = dat_list
     file_list = [i for j in file_list for i in j]
     file_list_lower = {}
 
@@ -97,7 +132,7 @@ def get_paths_per_file(base_path, scen_dir):
 
 def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, _logger=None):
     """Main inheritance loop"""
-    paths_per_file = get_paths_per_file(base_path, scen_dir)
+    paths_per_file = get_paths_per_file(base_path, scen_dir, _logger)
 
     for file, path_list in paths_per_file.items():
         start_time = time.time()
@@ -146,15 +181,14 @@ def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, _logger=N
 
         if not cache_up_to_date:
             if not (file.startswith("set_")):
-                df_list = [read_dat(path) for path in path_list]
+                df_list = [read_file(path) for path in path_list]
                 df_list = [df for df in df_list if df is not None]
                 df = merge_dfs(df_list)
             else:
                 if len(path_list) > 1:
                     if _logger is not None:
                         _logger("{} was inherited from {}".format(file, path_list[-1]))
-                df = read_dat(path_list[-1])
-
+                df = read_file(path_list[-1])
             if df is not None:
                 if len(df.index) == 0 and len(df.columns) == 0:
                     continue

@@ -195,10 +195,10 @@ class ModelRun:
             if file == 'valid.json':
                 self.trusted_result_file = 'valid.json'
         for dat_file in os.listdir(self.data_path + '/data'):
-            if dat_file.endswith('.dat'):
+            if dat_file.endswith('.dat') or dat_file.endswith('.csv') :
                 dat_ctr += 1
         if dat_ctr < 5:
-            raise RuntimeError("Suspiciously few .dat files!")
+            raise RuntimeError("Suspiciously few .dat/.csv files!")
 
     def read_cfg(self):
         cfg_files = ['./testing/testing_global.yaml']
