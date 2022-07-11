@@ -182,7 +182,7 @@ class DataPackage:
             scenario_output = join(
                 output_path, "{}".format(scenario.replace("/", "_")))
             if not exists(scenario_output):
-                Path.mkdir(scenario_output)
+                Path(scenario_output).mkdir(parents=True, exist_ok=True)
             self.do_inheritance(scenario=scenario, output_path=scenario_output)
 
     def validate(self, output_path=None, selected=None, dataframes=None, ignore_timeseries=False, **kwargs):
@@ -203,7 +203,7 @@ class DataPackage:
                 scenario_output = join(
                     output_path, "{}".format(name.replace("/", "_")))
                 if not exists(scenario_output):
-                    Path.mkdir(scenario_output)
+                    Path(scenario_output).mkdir(parents=True, exist_ok=True)
             else:
                 scenario_output = None
             dataframes = self.do_inheritance(
