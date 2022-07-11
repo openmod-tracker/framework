@@ -159,9 +159,9 @@ def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, _logger=N
                     _logger("No data merging needed. All files named {} are identical".format(file))
             else:
                 file_can_be_cached = True
-                cache_dat_file = cache_path + "/" + file.replace(".dat", ".cache")
-                md5_file = cache_dat_file + "_md5"
-                if Path(md5_file).is_file() and Path(cache_dat_file).is_file():
+                cached_file = cache_path + "/" + file.replace(".dat", ".cache").replace(".csv", ".cache")
+                md5_file = cached_file + "_md5"
+                if Path(md5_file).is_file() and Path(cached_file).is_file():
                     md5_cache_file = open(md5_file, "r")
                     cached_md5_list = [entry.replace("\n", "") for entry in md5_cache_file.readlines()]
                     md5_cache_file.close()
@@ -173,7 +173,7 @@ def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, _logger=N
                         if cache_up_to_date:
                             if _logger is not None:
                                 _logger("Valid cache found for {}!".format(file))
-                            load_cached_csv = cache_dat_file
+                            load_cached_csv = cached_file
                         else:
                             if _logger is not None:
                                 _logger("Outdated cache found for {}. Skipping...".format(file))
@@ -218,8 +218,8 @@ def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, _logger=N
                         with open(md5_file, "w") as outData:
                             for element in md5_list:
                                 outData.write(str(element) + "\n")
-                        df.to_csv(cache_dat_file)
-                        with open(cache_dat_file + "_time", "w") as outData:
+                        df.to_csv(cached_file)
+                        with open(cached_file + "_time", "w") as outData:
                             outData.write("{:1.3f}".format(stop_time - start_time) + "\n")
                             outData.write("{:1.3f}".format(stop_md5 - start_md5) + "\n")
 
