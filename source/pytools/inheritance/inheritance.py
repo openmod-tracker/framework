@@ -106,7 +106,7 @@ def get_paths_per_file(base_path, scen_dir, _logger):
     csv_list = [glob.glob(base_path + "/" + scen_part + "/*.csv") for scen_part in scen_list]
     if len([dat for dat_scen in dat_list for dat in dat_scen]) == 0:
         file_list = csv_list
-        assert len(csv_list) > 0, "No files found, aborting."
+        assert len([csv for csv_scen in csv_list for csv in csv_scen]) > 0, "No files found, aborting."
         if _logger is not None:
             _logger("No .dat files found, loading .csv files")
     else:
