@@ -1,5 +1,4 @@
 import glob, os
-from click import FileError
 import pandas as pd
 import numpy as np
 from pathlib import Path
@@ -87,7 +86,7 @@ def read_file(file):
     elif ".dat" in file:
         df = read_dat(file)
     else:
-        raise FileError("File extension is not valid")
+        assert 1 == 0, "File extension not valid"
     return df
 
 def merge_dfs(df_list):
