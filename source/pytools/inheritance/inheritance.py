@@ -72,12 +72,13 @@ def merge_dfs(df_list):
         df_out = pd.DataFrame()
     return df_out
 
-
-def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, _logger=None):
+def get_paths_per_file(base_path, scen_dir):
+    """Get all the paths associated with a file extension"""
     scen_list = ["/".join(Path(scen_dir).parts[:i]) for i, p in enumerate([""] + list(Path(scen_dir).parts))]
     file_list = [glob.glob(base_path + "/" + scen_part + "/*.dat") for scen_part in scen_list]
     file_list = [i for j in file_list for i in j]
     file_list_lower = {}
+
     for f in file_list:
         if f.lower() not in file_list_lower.keys():
             file_list_lower[f.lower()] = []
@@ -91,6 +92,12 @@ def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, _logger=N
         if Path(file).name.lower() not in paths_per_file.keys():
             paths_per_file[Path(file).name.lower()] = []
         paths_per_file[Path(file).name.lower()].append(file)
+
+    return paths_per_file
+
+def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, _logger=None):
+    """Main inheritance loop"""
+    paths_per_file = get_paths_per_file(base_path, scen_dir)
 
     for file, path_list in paths_per_file.items():
         start_time = time.time()
