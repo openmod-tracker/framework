@@ -10,6 +10,8 @@ def default_dataframes(version="latest"):
     schemas = {k.lower(): v for k, v in schemas.items()}
     _parameters = {k: v for k, v in schemas.items(
         ) if not k.lower().startswith("set_")}
+    _parameters = {k: v for k, v in _parameters.items(
+        ) if not k.lower() == "version"}
     parameters = {k: DataFrame() for k, v in _parameters.items() if not any(
             [identifier in k.lower() for identifier in TIMESERIESIDS])}
     timeseries = {k: DataFrame() for k, v in _parameters.items() if any(
