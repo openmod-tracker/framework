@@ -1,4 +1,4 @@
-from .functions import read_dat, get_limited_df, merge_dfs
+from .functions import read_dat, get_limited_df, merge_dfs, to_dat
 import attrs
 from pathlib import Path
 from os.path import join, exists
@@ -6,7 +6,6 @@ from .validator import ValidatorScenario
 from .reports import ReportDataPackage
 from .errors import DuplicateFileError
 from .schemas import TIMESERIESIDS
-
 
 @attrs.define
 class ScenarioData:
@@ -45,7 +44,9 @@ class ScenarioData:
         self.sets = {k: v for k, v in self.arranged_files.items()
                      if k.lower().startswith("set_")}
         parameters = {k: v for k, v in self.arranged_files.items(
-        ) if not k.lower().startswith("set_")}
+        ) if not (k.lower().startswith("set_"))}
+        parameters = {k: v for k, v in parameters.items(
+        ) if not k.lower() == "version"}
         self.parameters = {k: v for k, v in parameters.items() if not any(
             [identifier in k.lower() for identifier in TIMESERIESIDS])}
         self.timeseries = {k: v for k, v in parameters.items() if any(
@@ -59,19 +60,29 @@ class ScenarioData:
                 error = DuplicateFileError(filename=dup)
                 self.errors.append(error)
 
-    def inherit(self, output_path, buffer=False):
+    def inherit(self, output_path, buffer=False, format="csv"):
         dataframes = self.get_dataframes()
         sets = dataframes["sets"]
         parameters = dataframes["parameters"]
         timeseries = dataframes["timeseries"]
+        extension = ".dat" if format == "dat" else ".csv"
         for ifile, setlist in sets.items():
-            with open(output_path + "\\" + ifile + ".csv", 'w') as outData:
+            filename = ifile + extension
+            with open(join(output_path,filename), 'w') as outData:
                 for element in setlist:
                     outData.write(str(element) + "\n")
         for ifile, df in parameters.items():
-            df.to_csv(output_path + "\\" + ifile + ".csv")
+            filename = ifile + extension
+            if extension == ".dat":
+                to_dat(df, join(output_path,filename))                
+            else:
+                df.to_csv(join(output_path,filename))
         for ifile, df in timeseries.items():
-            df.to_csv(output_path + "\\" + ifile + ".csv")
+            filename = ifile + extension
+            if extension == ".dat":
+                to_dat(df, join(output_path,filename))               
+            else:
+                df.to_csv(join(output_path,filename))
         return dataframes if buffer else None
 
     def inherit_dataframes(self):
