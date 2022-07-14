@@ -42,26 +42,6 @@ SOS1 variables
     ) "Allow only one range of degradation states per age group and year to enforce sequential degradation state usage."
 ;
 
-* === declaration of storage unit state of charge
-set pc_storage_SoCParam 
-    / 
-    SoC             "Nominal SoC of this state."
-    cRate           "Maximum charge rate at current SoC."
-    eRate           "Maximum discharge rate at current SoC."
-    selfdischarge   "selfdischarge rate at current SoC."
-    /;
-$onempty
-table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
-$ondelim
-$if exist %gams.scrDir%/storage_socparam.csv $include %gams.scrDir%/storage_socparam.csv
-$offdelim
-$if not exist %gams.scrDir%/storage_socparam.csv $log "No reservoir state of charge dependent information included"
-;
-
-set soc_states(soc_statesIn);
-soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"cRate")) > 0
-                          or smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"eRate")) > 0) = yes;
-
 
 * ==== collect input data from future interface modules ====
 * // ## Input Files
@@ -125,6 +105,28 @@ $if exist %gams.scrDir%/storage_sizeparam.csv $include %gams.scrDir%/storage_siz
 $offDelim
 $if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities and losses for storage units included"
 ;
+
+* // ### storage_SoCParam
+* // Storage state-of-charge (SoC) parameters describe SOC-dependent storage characteristics.
+* // {table_storage_SoCParam} 
+set pc_storage_SoCParam 
+    / 
+    SoC             "Nominal SoC of this state."
+    cRate           "Maximum charge rate at current SoC."
+    eRate           "Maximum discharge rate at current SoC."
+    selfdischarge   "selfdischarge rate at current SoC."
+    /;
+$onempty
+table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
+$ondelim
+$if exist %gams.scrDir%/storage_socparam.csv $include %gams.scrDir%/storage_socparam.csv
+$offdelim
+$if not exist %gams.scrDir%/storage_socparam.csv $log "No reservoir state of charge dependent information included"
+;
+
+set soc_states(soc_statesIn);
+soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"cRate")) > 0
+                          or smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"eRate")) > 0) = yes;
 
 * // ### storage_degradationParam
 * // Storage degradation parameters describe the degradation of the storage.
