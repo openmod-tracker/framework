@@ -112,7 +112,7 @@ $if not exist %gams.scrDir%/storage_techparam.csv $log "No technology parameters
 
 * // ### storage_sizeParam
 * // Storage size parameters set the size and self discharge rate of storage per unit and time step.
-* // {table_storage_levelProfile} 
+* // {table_storage_sizeParam} 
 set pc_storage_sizeParam 
     / 
     size                "Coefficient for reservoir size per unit."
