@@ -126,6 +126,9 @@ $offDelim
 $if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities and losses for storage units included"
 ;
 
+* // ### storage_degradationParam
+* // Storage degradation parameters describe the degradation of the storage.
+* // {table_storage_degradationParam} 
 set pc_storage_degradationParam 
     / 
     remainingCapacity   "Coefficient of remaining reservoir capacity per unit in given degradation state."
