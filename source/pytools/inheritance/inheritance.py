@@ -96,19 +96,38 @@ def merge_dfs(df_list):
         df_out = pd.DataFrame()
     return df_out
 
-def get_paths_per_file(base_path, scen_dir, _logger):
+def get_paths_per_file(base_path, scen_dir, fileformat, _logger):
     """Get all the paths associated with a file extension"""
     scen_list = ["/".join(Path(scen_dir).parts[:i]) for i, p in enumerate([""] + list(Path(scen_dir).parts))]
     dat_list = [glob.glob(base_path + "/" + scen_part + "/*.dat") for scen_part in scen_list]
     csv_list = [glob.glob(base_path + "/" + scen_part + "/*.csv") for scen_part in scen_list]
-    if len([dat for dat_scen in dat_list for dat in dat_scen]) == 0:
-        file_list = csv_list
-        assert len([csv for csv_scen in csv_list for csv in csv_scen]) > 0, "No files found, aborting."
-        if _logger is not None:
-            _logger("No .dat files found, loading .csv files")
+    len_dat = len([dat for dat_scen in dat_list for dat in dat_scen])
+    len_csv = len([csv for csv_scen in csv_list for csv in csv_scen])
+    if fileformat=="dat":
+        if len_dat == 0:
+            if _logger is not None:
+                _logger("No .dat files found, loading .csv files")
+            file_list = csv_list
+        else:
+            if _logger is not None:
+                _logger("Loading .dat files")
+            file_list = dat_list
+    elif fileformat=="csv":
+        if len_csv == 0:
+            if _logger is not None:
+                _logger("No .csv files found, loading .dat files")
+            file_list = dat_list
+        else:
+            if _logger is not None:
+                _logger("Loading .csv files")
+            file_list = csv_list
     else:
-        file_list = dat_list
+        if _logger is not None:
+            _logger("Format not valid, attempting to find .dat files")
+        file_list = dat_list if len_dat != 0 else csv_list
+
     file_list = [i for j in file_list for i in j]
+    assert len(file_list) > 0, "No files found, aborting."
     file_list_lower = {}
 
     for f in file_list:
@@ -127,9 +146,9 @@ def get_paths_per_file(base_path, scen_dir, _logger):
 
     return paths_per_file
 
-def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, _logger=None):
+def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, fileformat="dat", _logger=None):
     """Main inheritance loop"""
-    paths_per_file = get_paths_per_file(base_path, scen_dir, _logger)
+    paths_per_file = get_paths_per_file(base_path, scen_dir, fileformat, _logger)
 
     for file, path_list in paths_per_file.items():
         start_time = time.time()
