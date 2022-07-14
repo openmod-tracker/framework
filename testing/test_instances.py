@@ -22,17 +22,22 @@ def pytest_generate_tests(metafunc):
              if not (cur_dir.startswith('_') or cur_dir == 'data') and os.path.isdir(os.path.join(root, cur_dir, 'data'))]
         criterion = metafunc.config.getoption("--specific")
         mode = metafunc.config.getoption("--mode")
+        keep = metafunc.config.getoption("--keep")
         if mode == '.' or mode == 'solve':
             mode = 'solve'
             f = open('./metrics.txt', 'w')
             f.write('# TYPE runtime gauge\n')
             f.close()
         tc_list_selected = []
+        keep = int(int(keep) == 1) if keep.isnumeric() else 0
+        if len(tc_list_selected) > 1:
+            keep = 0
         for tc in tc_list:
             if tc.find(criterion) > -1:
                 tc_list_selected.append(tc)
         metafunc.parametrize('testcase_path', tc_list_selected)
         metafunc.parametrize('mode', [mode])
+        metafunc.parametrize('keep', [keep])
 
 def gdx_to_json(gdxfile, check_symbols):
     m = gt.Container(gdxfile)
@@ -159,9 +164,10 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
     return errors
 
 class ModelRun:
-    def __init__(self, data_path: str, mode: str):
+    def __init__(self, data_path: str, mode: str, keep: int):
         self.data_path = data_path
         self.mode = mode
+        self.keep = keep
         self.remix_parameters = {"datadir" : data_path, \
                                 "scendir" : "data/", \
                                 "resultdir": data_path, \
@@ -241,7 +247,8 @@ class ModelRun:
                             self.metrics[key] = val
 
     def run_model(self):
-        remix_call = ['gams', 'run_remix.gms', 'lo=4']
+        keep_call = "keep={}".format(self.keep)
+        remix_call = ['gams', 'run_remix.gms', 'lo=4', keep_call]
         for key, val in self.remix_parameters.items():
             if key in ["optdir", "logfile", "output"]:
                 remix_call.append('{}={}'.format(key, val))
@@ -309,6 +316,6 @@ class ModelRun:
             if not metric_found:
                 raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.data_path))
 
-def testcase(testcase_path, mode):
-    curTC = ModelRun(testcase_path, mode)
+def testcase(testcase_path, mode, keep):
+    curTC = ModelRun(testcase_path, mode, keep)
     curTC.exec()
