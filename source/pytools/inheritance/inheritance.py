@@ -71,8 +71,6 @@ def read_csv(file):
         df = pd.read_csv(file, header=None)
         df[0] = df[0].astype(str)
         df = df.set_index(0)
-        if any(df.index.str.contains(" . ")):
-            df = pd.read_csv(file, header=None, sep=r" . ").set_index([0,1])
     else:
         index_cols = [col for col in df.columns if "Unnamed" in col]
         index_length = len(index_cols)
