@@ -42,9 +42,11 @@ class REMixStructure:
         self.list_sourcesink_annualSum = []
         self.list_sourcesink_config = []
         self.list_sourcesink_profile = []
+        self.list_storage_degradationParam = []
         self.list_storage_levelProfile = []
         self.list_storage_reservoirParam = []
         self.list_storage_sizeParam = []
+        self.list_storage_SoCParam = []
         self.list_storage_techParam = []
         self.list_transport_coefficient = []
         self.list_transport_coefPerDistance = []
@@ -106,8 +108,8 @@ class REMixStructure2DatFiles:
         """
         # rename all techs and commodities in model_data according to usr specifications
         # TODO
-        # model_data.config["commodityNames"] -> user-defined names for commodities
-        # model_data.config["technologyNames"] -> user-defined names for technologies
+        # model_data.config["plotting"]["customCommodityNames"] -> user-defined names for commodities
+        # model_data.config["plotting"]["customTechnologyNames"] -> user-defined names for technologies
         return model_data
         # return model_data_renamed
 
@@ -255,11 +257,20 @@ class REMixStructure2DatFiles:
 
         storage_sizeParam = merge_dfs(model_data.list_storage_sizeParam)
         if not storage_sizeParam.empty:
-            storage_sizeParam.round(3).to_dat(f"{model_data.scen_dir}/storage_sizeParam.dat")
+            storage_sizeParam.round(6).to_dat(f"{model_data.scen_dir}/storage_sizeParam.dat")
 
         storage_techParam = merge_dfs(model_data.list_storage_techParam)
         if not storage_techParam.empty:
             storage_techParam.round(3).to_dat(f"{model_data.scen_dir}/storage_techParam.dat")
+
+        # storage state of charge and degradation features
+        storage_SoCParam = merge_dfs(model_data.list_storage_SoCParam)
+        if not storage_SoCParam.empty:
+            storage_SoCParam.round(6).to_dat(f"{model_data.scen_dir}/storage_SoCParam.dat")
+
+        storage_degradationParam = merge_dfs(model_data.list_storage_degradationParam)
+        if not storage_SoCParam.empty:
+            storage_degradationParam.round(3).to_dat(f"{model_data.scen_dir}/storage_degradationParam.dat")
 
         return {"storage_reservoirParam": storage_reservoirParam}
 
