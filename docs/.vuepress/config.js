@@ -75,8 +75,7 @@ module.exports = {
                             sidebarDepth: 1,
                             children: [
                                 'explanations/features/transportation',
-                                'explanations/features/MIP',
-                                'explanations/features/resilience'                                
+                                'explanations/features/MIP',                               
                             ]
                         },
                         {

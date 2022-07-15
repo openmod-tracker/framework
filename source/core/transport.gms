@@ -513,9 +513,6 @@ Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transpor
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-$iftheni.functionality %method%==resilience
-    * (1 - transport_outageProfileSel(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
-$endif.functionality
     ;
 
 * // ### Transport Lines Flow Against Upper Limit
@@ -528,9 +525,6 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-$iftheni.functionality %method%==resilience
-    * (1 - transport_outageProfileSel(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
-$endif.functionality
     ;
 
 set transport_usedOpf(linksModel,years,gridSegments,transport_techs,vintage);

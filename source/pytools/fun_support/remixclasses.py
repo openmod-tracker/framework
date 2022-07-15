@@ -33,7 +33,6 @@ class REMixStructure:
         self.list_converter_capacityParam = []
         self.list_converter_coefficient = []
         self.list_converter_coefficientProfile = []
-        # self.list_converter_outageProfile = []  # resilience feature (not yet tested)
         self.list_converter_techParam = []
         # self.list_nodesAcc = []  # accounting nodes feature (not yet tested)
         self.list_nodesAggr = []
@@ -53,7 +52,6 @@ class REMixStructure:
         self.list_transport_gridSegments = []
         self.list_transport_linesParam = []
         self.list_transport_linkStartEnd = []
-        # self.list_transport_outageProfile = []  # resilience feature (not yet tested)
         self.list_transport_reactPerDistance = []
         self.list_transport_techParam = []
         self.list_years = []
@@ -164,15 +162,9 @@ class REMixStructure2DatFiles:
         if not converter_techParam.empty:
             converter_techParam.round(3).to_dat(f"{model_data.scen_dir}/converter_techParam.dat")
 
-        # # resilience feature
-        # converter_outageProfile = merge_dfs(model_data.list_converter_outageProfile)
-        # if not converter_outageProfile.empty:
-        #     converter_outageProfile.round(3).to_dat(f"{model_data.scen_dir}/converter_outageProfile.dat")
-
         return {
             "converter_coefficient": converter_coefficient,
             "converter_capacityParam": converter_capacityParam,
-            # "converter_outageProfile": converter_outageProfile,  # resilience feature
         }
 
     def __write_indicator_parameters(self, model_data):
@@ -309,17 +301,9 @@ class REMixStructure2DatFiles:
         if not transport_techParam.empty:
             transport_techParam.round(4).to_dat(f"{model_data.scen_dir}/transport_techParam.dat")
 
-        # # resilience feature
-        # transport_outageProfile = merge_dfs(model_data.list_transport_outageProfile)
-        # if not transport_outageProfile.empty:
-        #     transport_outageProfile.round(4).to_dat(
-        #         f"{model_data.scen_dir}/transport_outageProfile.dat"
-        #     )
-
         return {
             "transport_techParam": transport_techParam,
             "transport_gridSegments": transport_gridSegments,
-            # "transport_outageProfile": transport_outageProfile,  # resilience feature
         }
 
     # %%
@@ -409,22 +393,6 @@ class REMixStructure2DatFiles:
             with open(f"{model_data.scen_dir}/set_indicators.dat", "w") as f:
                 for i in indicators:
                     f.write("{}\n".format(i))
-
-    # def __write_derived_set_resilience_outages(self, model_data, dfs_converter, dfs_transport):
-    #    outages = []
-    #
-    #    # set_resilience_outages.dat
-    #    if not dfs_converter["converter_outageProfile"].empty:
-    #        outages += dfs_converter["converter_outageProfile"].index.get_level_values(0).to_list()
-    #
-    #    if not dfs_transport["transport_outageProfile"].empty:
-    #        outages += dfs_transport["transport_outageProfile"].index.get_level_values(0).to_list()
-    #
-    #    if len(outages) > 0:
-    #        outages = sorted(list(set(outages)))
-    #        with open(f"{model_data.scen_dir}/set_resilience_outages.dat", "w") as f:
-    #            for i in outages:
-    #                f.write("{}\n".format(i))
 
     def __write_derived_set_sourcesink_techs(self, model_data, dfs_sourcesink):
         sourcesink_techs = []

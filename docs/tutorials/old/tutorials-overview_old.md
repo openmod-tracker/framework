@@ -21,8 +21,6 @@ These tutorials are iPythonNotebooks and are to be opened with the JupyterLab no
 
 [Tutorial 7: Electric vehicles](tutorial-07.md)
 
-[Tutorial 8: Resilience](tutorial-08.md)
-
 # Planned tutorials
 
 * Using multi-input multi-output modeling for synthetic fuels (direct air capture, electrolyzer, Sabatier reaction)

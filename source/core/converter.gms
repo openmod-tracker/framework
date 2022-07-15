@@ -702,9 +702,6 @@ Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vin
   converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
   =e=
   converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
-$iftheni.functionality %method%==resilience
-    * (1 - converter_outageProfileSel(nodesModelSel,yearsSel,converter_techs,timeModelSel))
-$endif.functionality
     ;
 
 * // ### Converter MIP Units Shutting Down
@@ -717,9 +714,6 @@ Eq_converter_unitsOnlineUC(timeModelSel,nodesModelSel,yearsSel,converter_techs,v
   converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
   =l=
   converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
-$iftheni.functionality %method%==resilience
-    * (1 - converter_outageProfileSel(nodesModelSel,yearsSel,converter_techs,timeModelSel))
-$endif.functionality
     ;
 $endif.pips
 
