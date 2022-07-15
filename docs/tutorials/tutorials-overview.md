@@ -31,5 +31,5 @@ In the part "Tutorials on more advanced concepts" the focus is less on introduci
 
 [Tutorial 5: Demand response](tutorial-05.md)
 
-[Tutorial 6: Target versus myopic versus path optimization](tutorial-07.md)
+[Tutorial 6: Target versus myopic versus path optimization](tutorial-06.md)
 
