@@ -37,7 +37,6 @@ The availability of appropriate data is the central point you need to care about
 - [START-EU](https://gitlab.dlr.de/remix/projects/start-eu) an European model to investigate coupling of energy demand sectors (power, heat, transport) and energy carriers (electricity, green synthetic fuels)
 - [NTVR-LCA](https://gitlab.dlr.de/remix/projects/ntvr-lca) a model to analyze the impact of indirect carbon emissions of energy technologies for the transformation of the energy system
 - [YSSP](https://gitlab.dlr.de/remix/projects/yssp) a German model of the power sector for analyses on transmission grid level
-- [YSSP-resilience](https://gitlab.dlr.de/remix/projects/yssp-resilience) a German model of the power sector focused on outages of power plants and power lines in a multi-stage optimization approach 
 - [IEEE-24bus](https://gitlab.dlr.de/remix/projects/ieee-rts-24-bus-system) a generic power system model based on one of the IEEE reliability test cases 
 - [REFuels](https://gitlab.dlr.de/remix/projects/refuels) a site specific optimization model for production of green kerosene for the aviation sector in Brazil
 

@@ -227,14 +227,6 @@ $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for s
 /;
 
 
-* ==== outage events (resilience method) ====
-$ifthen.resilience %method%==resilience
-set outage_events(*) /
-$if exist %gams.scrDir%/set_resilience_outages.csv $include %gams.scrDir%/set_resilience_outages.csv
-$if not exist %gams.scrDir%/set_resilience_outages.csv $log "No set elements for outage events included."
-/;
-$endif.resilience
-
 * ==== degradation states (storage) ====
 Set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
 $onmulti
