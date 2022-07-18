@@ -14,5 +14,3 @@ On this page, all features that are implemented in REMix are described in detail
 [Energy transportation](./features/transportation.md)
 
 [Mixed-Integer Programming (MIP)](./features/MIP.md)
-
-[Resilience instance in REMix](./features/resilience.md)
