@@ -73,6 +73,17 @@ $if not exist %gams.scrDir%/map_aggregatenodesmodel.csv aggregateNodesModel(node
 set map_nodesModel(nodesModel,nodesData);
 option map_nodesModel < aggregateNodesModel;
 
+* validate all nodesModelSel are a subset of aggregateNodesModel
+set validate_nodesModelToCalc(nodesModel);
+validate_nodesModelToCalc(nodesModel)
+    $nodesModelToCalc(nodesModel) = yes;
+validate_nodesModelToCalc(nodesModel)
+    $sum(nodesData$aggregateNodesModel(nodesData,nodesModel), 1) = no;
+
+display$sum(nodesModel$validate_nodesModelToCalc(nodesModel), 1) "Not all nodesModel to be calculated have been mapped from nodesData. Check the map_aggregatenodesmodel for the following entries:"
+display$sum(nodesModel$validate_nodesModelToCalc(nodesModel), 1) validate_nodesModelToCalc;
+abort$sum(nodesModel$validate_nodesModelToCalc(nodesModel), 1) "Error encountered during mapping of modelNodes. See the lst file for a detailed description."
+
 * ==== model years ====
 * enforce chronological ordering of years by adding dummy years to UEL
 set dummy_year_ordering          / 1900*2200 /;
