@@ -164,7 +164,7 @@ class DataPackage:
     def find_scenarios(self):
         current = ScenarioData.from_path(self.path, version=self.version)
         self.scenarios["base"] = current
-        subscenarios = [p for p in Path(self.path).glob("**") if p != Path(self.path)]
+        subscenarios = [p for p in Path(self.path).iterdir() if (p != Path(self.path)) and (p.is_dir())]
         parent = current
         for sub in subscenarios:
             name = Path(sub).name
@@ -174,8 +174,8 @@ class DataPackage:
         this = ScenarioData.from_path(
             current_path, parent_files=parent.files, version=self.version, name=name)
         self.scenarios[name] = this
-        subscenarios = list(Path(current_path).glob("**"))
-        if len(subscenarios) == 1:
+        subscenarios = [c for c in list(Path(current_path).glob("**")) if (c != current_path) and (c.is_dir())] #list(Path(current_path).glob("**"))
+        if len(subscenarios) == 0:
             return
         else:
             for sub in subscenarios:
