@@ -79,9 +79,9 @@ def read_csv(file):
     return df
 
 def read_file(file):
-    if ".csv" in file:
+    if file.endswith(".csv"):
         df = read_csv(file)
-    elif ".dat" in file:
+    elif file.endswith(".dat"):
         df = read_dat(file)
     else:
         assert 1 == 0, "File extension not valid"
