@@ -158,13 +158,13 @@ set pc_storage_levelProfile
     upper               "Upper profile for storage level"
     fixed               "Fixed profile for storage level"
     /;
-table storage_levelProfileLoad(nodesData,storage_techs,vintage,pc_storage_levelProfile,timeModel)
+table storage_levelProfileLoad(nodesData,years,storage_techs,pc_storage_levelProfile,timeModel)
 $onDelim
 $if exist %gams.scrDir%/storage_levelprofile.csv $include %gams.scrDir%/storage_levelprofile.csv
 $offDelim
 $if not exist %gams.scrDir%/storage_levelprofile.csv $log "No profile for storage level limits included."
 ;
-parameter storage_levelProfileIn(timeModel,nodesData,storage_techs,vintage,pc_storage_levelProfile);
+parameter storage_levelProfileIn(timeModel,nodesData,years,storage_techs,pc_storage_levelProfile);
 option storage_levelProfileIn < storage_levelProfileLoad;
 
 
@@ -252,13 +252,13 @@ storage_usedTechCom(nodesModel,years,storage_techs,vintage,commodity)
 
 * ==== aggregation of profiles ====
 * derive upper and lower profiles then aggregate
-set storage_level_hasProfileIn(nodesData,storage_techs,vintage,pc_storage_levelProfile);
+set storage_level_hasProfileIn(nodesData,years,storage_techs,pc_storage_levelProfile);
 option storage_level_hasProfileIn < storage_levelProfileIn;
 
-set storage_level_hasProfile(nodesModel,storage_techs,vintage,pc_storage_levelProfile);
-storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
+set storage_level_hasProfile(nodesModel,years,storage_techs,pc_storage_levelProfile);
+storage_level_hasProfile(nodesModelToCalc,yearsToCalc,storage_techs,pc_storage_levelProfile)
     = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            storage_level_hasProfileIn(nodesData,storage_techs,vintage,pc_storage_levelProfile));
+            storage_level_hasProfileIn(nodesData,yearsToCalc,storage_techs,pc_storage_levelProfile));
 
 * weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
 parameter storage_levelProfile(timeModel,nodesModel,years,storage_techs,vintage,pc_storage_levelProfile);
@@ -272,31 +272,31 @@ storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs) = sum(nodesD
                                                  and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) < inf;
 
 storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),pc_storage_levelProfile)
-    $( storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
+    $( storage_level_hasProfile(nodesModelToCalc,yearsToCalc,storage_techs,pc_storage_levelProfile)
         and storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs))
     = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            storage_levelProfileIn(timeModelToCalc,nodesData,storage_techs,vintage,pc_storage_levelProfile)
+            storage_levelProfileIn(timeModelToCalc,nodesData,yearsToCalc,storage_techs,pc_storage_levelProfile)
             * storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") )
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"));
 
 storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),pc_storage_levelProfile)
-    $( storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,pc_storage_levelProfile)
+    $( storage_level_hasProfile(nodesModelToCalc,yearsToCalc,storage_techs,pc_storage_levelProfile)
         and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
                     storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) = inf )
     = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
-            storage_levelProfileIn(timeModelToCalc,nodesData,storage_techs,vintage,pc_storage_levelProfile))
+            storage_levelProfileIn(timeModelToCalc,nodesData,yearsToCalc,storage_techs,pc_storage_levelProfile))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ), 1);
 
 * for fixed profiles overwrite upper and lower profile
 storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"lower")
-    $storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,"fixed")
+    $storage_level_hasProfile(nodesModelToCalc,yearsToCalc,storage_techs,"fixed")
     = storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"fixed");
 
 storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"upper")
-    $storage_level_hasProfile(nodesModelToCalc,storage_techs,vintage,"fixed")
+    $storage_level_hasProfile(nodesModelToCalc,yearsToCalc,storage_techs,"fixed")
     = storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"fixed");
 
 
