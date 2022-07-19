@@ -240,14 +240,13 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
     df = df.rename(columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col})
     df = df.set_index(df.columns.to_list()[:-1])
 
-    if "timeModel" in df.index.names:
-        if "timeModel" in gt_container.data:
-            timeidx = pd.Index(gt_container.data["timeModel"].records["uni_0"].cat.categories.values)
-            idx = [sorted(set(df.index.get_level_values(i))) for i in range(len(df.index.levels))]
-            timeloc = [i for i in df.index.names].index("timeModel")
-            idx[timeloc] = timeidx
-            idx_new = pd.MultiIndex.from_product(idx)
-            df = df.reindex(idx_new).fillna(0)
+    if "timeModel" in df.index.names and "timeModel" in gt_container.data:
+        timeidx = pd.Index(gt_container.data["timeModel"].records["uni_0"].cat.categories.values)
+        idx = [sorted(set(df.index.get_level_values(i))) for i in range(len(df.index.levels))]
+        timeloc = list(df.index.names).index("timeModel")
+        idx[timeloc] = timeidx
+        idx_new = pd.MultiIndex.from_product(idx)
+        df = df.reindex(idx_new).fillna(0)
 
     return df
 
