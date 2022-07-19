@@ -241,11 +241,19 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
     df = df.set_index(df.columns.to_list()[:-1])
 
     if "timeModel" in df.index.names and "timeModel" in gt_container.data:
+        lvl_pre = list(range(len(df.index.names))[:df.index.names.index("timeModel")])
+        lvl_time = [df.index.names.index("timeModel")]
+        lvl_post = list(range(len(df.index.names))[df.index.names.index("timeModel"):][1:])
+        lvl_reorder = lvl_time + lvl_pre + lvl_post
+
         timeidx = pd.Index(gt_container.data["timeModel"].records["uni_0"].cat.categories.values)
-        idx = [sorted(set(df.index.get_level_values(i))) for i in range(len(df.index.levels))]
-        timeloc = list(df.index.names).index("timeModel")
-        idx[timeloc] = timeidx
-        idx_new = pd.MultiIndex.from_product(idx)
+        mi = pd.MultiIndex.from_product([timeidx, df.index.droplevel(lvl_time).unique().to_list()])
+
+        mi_time = mi.get_level_values(0)
+        mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
+
+        idx_new = pd.MultiIndex.from_arrays([mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))])
+        idx_new = idx_new.reorder_levels(lvl_reorder)
         idx_new.names = df.index.names
         df = df.reindex(idx_new).fillna(0)
 
