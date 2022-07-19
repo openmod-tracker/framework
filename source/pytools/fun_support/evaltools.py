@@ -201,7 +201,7 @@ def run_remix_model(
             print(output.strip().decode("ascii"))
 
 
-def read_remix_gdx_all(gdx_path, with_defaults_time=True):
+def read_remix_gdx_all(gdx_path):
     """Function to read in *.gdx file into dictionary of Pandas DataFrames with GAMS Transfer
 
     Args:
@@ -214,35 +214,16 @@ def read_remix_gdx_all(gdx_path, with_defaults_time=True):
     Returns:
         dictionary of Pandas DataFrames: in shape to run with REMix evaluation scripts
     """
-    # symbols containing time series
-    ts_symbols = [
-        "commodity_balance", "marginals_sourcesink_profile",
-        "storage_flows", "storage_level_out"
-    ]
-
     gt_container = gt.Container(gdx_path)
     results = {}
-    if with_defaults_time:
-        # get the timesteps of some timeModel column (how to improve this)
-        snapshots = gt_container.data["commodity_balance"].records[
-            "timeModel_0"
-        ].cat.categories.values
     for gdx_symbol in gt_container.data.keys():
         if gt_container.data[gdx_symbol].records is not None:
-            if with_defaults_time and gdx_symbol in ts_symbols:
-                df = read_remix_gdx_symbol(
-                    gt_container, gdx_symbol,
-                    with_defaults_time, snapshots
-                )
-            else:
-                df = read_remix_gdx_symbol(gt_container, gdx_symbol)
-
+            df = read_remix_gdx_symbol(gt_container, gdx_symbol)
             results[gdx_symbol] = df
-
     return results
 
 
-def read_remix_gdx_symbol(gt_container, gdx_symbol, with_defaults_time=False, snapshots=[]):
+def read_remix_gdx_symbol(gt_container, gdx_symbol, with_defaults_time=False):
     """Function to read in gdx files into Pandas DataFrames with GAMS Transfer
 
     Args:
@@ -255,64 +236,21 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol, with_defaults_time=False, sn
         with_defaults_time (bool):
             get a dataframe including the default values (0.0) in time series
 
-        snapshots (ndarray):
-            the array of all timesteps available in the data
-
     Returns:
         Pandas DataFrame: in shape to run with REMix evaluation scripts
     """
-    df = gt_container.data[gdx_symbol].records.copy()
-    df = df.rename(
-        columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col}
-    )
-    # get the unique column combinations except the timeModel and value
-    if with_defaults_time:
-        cols = df.columns.to_list()[1:-1]
-        combinations = df[cols].drop_duplicates()
 
+    df = gt_container.data["storage_level_out"].records.copy()
+    df = df.rename(columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col})
     df = df.set_index(df.columns.to_list()[:-1])
 
-    if with_defaults_time:
-        idx = pd.IndexSlice
-        missing_entries = None
-        for combination in combinations.values:
-            # search for the existing snapshots of the particular combination
-            snaps = df.loc[
-                idx[
-                    :, combination[0], combination[1], combination[2],
-                    combination[3]
-                ]
-            ].index.to_numpy()
-            # if existing snapshots for this combination are fewer than all snapshots
-            if snaps.size < snapshots.size:
-                # compare both arrays
-                search = np.searchsorted(snaps, snapshots)
-                if search[-1] == snaps.size:
-                    # if the last snapshot is not missing, take the last
-                    # n last snapshots from all snapshots instead of from the
-                    # existing ones of this combination
-                    start = search[search < snaps.size]
-                    end = search[search == snaps.size]
-                    snaps = np.r_[snaps[start], snapshots[-end.size:]]
-                else:
-                    snaps = snaps[search]
-
-                # filter for missing data
-                missing = snapshots[snaps != snapshots]
-                # append timeModel column to the left of other columns
-                new_data = np.c_[missing, np.tile(combination, (missing.size, 1))]
-
-                if missing_entries is None:
-                    # assign missing entries to first dataset
-                    missing_entries = new_data
-                else:
-                    # append more rows below existing missing entries
-                    missing_entries = np.r_[missing_entries, new_data]
-
-        # save new indices in DataFrame and append to existing df
-        df2 = pd.DataFrame(index=missing_entries)
-        df2["value"] = 0
-        df = pd.concat([df, df2]).sort_index()
+    if "timeModel" in df.index.names:
+        timeidx = pd.Index(gt_container.data["timeModel"].records["uni_0"].cat.categories.values)
+        idx = [sorted(set(df.index.get_level_values(i))) for i in range(len(df.index.levels))]
+        timeloc = [i for i in df.index.names].index("timeModel")
+        idx[timeloc] = timeidx
+        idx_new = pd.MultiIndex.from_product(idx)
+        df = df.reindex(idx_new).fillna(0)
 
     return df
 
