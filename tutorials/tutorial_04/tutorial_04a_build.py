@@ -477,8 +477,6 @@ SoCMax_minmax = pd.DataFrame(
 
 SoCMin_minmax = SoCMin_minmax / 1000
 SoCMax_minmax = SoCMax_minmax / 1000
-SoCMin_minmax = SoCMin_minmax.swaplevel(1, 2)
-SoCMax_minmax = SoCMax_minmax.swaplevel(1, 2)
 
 m.list_storage_levelProfile.append(SoCMin_minmax)
 m.list_storage_levelProfile.append(SoCMax_minmax)
