@@ -246,6 +246,7 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
         timeloc = list(df.index.names).index("timeModel")
         idx[timeloc] = timeidx
         idx_new = pd.MultiIndex.from_product(idx)
+        idx_new.names = df.index.names
         df = df.reindex(idx_new).fillna(0)
 
     return df
