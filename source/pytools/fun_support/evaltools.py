@@ -208,9 +208,6 @@ def read_remix_gdx_all(gdx_path):
         gdx_path (str):
             path to result.gdx file
 
-        with_defaults_time (bool):
-            get dataframes including the default values (0.0) in all time series
-
     Returns:
         dictionary of Pandas DataFrames: in shape to run with REMix evaluation scripts
     """
@@ -219,11 +216,13 @@ def read_remix_gdx_all(gdx_path):
     for gdx_symbol in gt_container.data.keys():
         if gt_container.data[gdx_symbol].records is not None:
             df = read_remix_gdx_symbol(gt_container, gdx_symbol)
+
             results[gdx_symbol] = df
+
     return results
 
 
-def read_remix_gdx_symbol(gt_container, gdx_symbol, with_defaults_time=False):
+def read_remix_gdx_symbol(gt_container, gdx_symbol):
     """Function to read in gdx files into Pandas DataFrames with GAMS Transfer
 
     Args:
@@ -233,14 +232,11 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol, with_defaults_time=False):
         gdx_symbol (str):
             string of gdx_symbol in REMix model output, e.g. "converter_caps", "commodity_balance", ...
 
-        with_defaults_time (bool):
-            get a dataframe including the default values (0.0) in time series
-
     Returns:
         Pandas DataFrame: in shape to run with REMix evaluation scripts
     """
 
-    df = gt_container.data["storage_level_out"].records.copy()
+    df = gt_container.data[gdx_symbol].records.copy()
     df = df.rename(columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col})
     df = df.set_index(df.columns.to_list()[:-1])
 
