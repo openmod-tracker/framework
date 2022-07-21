@@ -339,7 +339,7 @@ class REMixStructure2DatFiles:
             commodities += dfs_converter["converter_coefficient"].index.get_level_values(3).to_list()
 
         if not dfs_indicator["accounting_sourcesinkFlow"].empty:
-            commodities += dfs_indicator["accounting_sourcesinkFlow"].index.get_level_values(3).to_list()
+            commodities += dfs_indicator["accounting_sourcesinkFlow"].index.get_level_values(4).to_list()
 
         commodities = sorted(list(set(commodities)))
 
