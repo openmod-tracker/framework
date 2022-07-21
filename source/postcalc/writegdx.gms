@@ -5,9 +5,18 @@ $onVerbatim
 $ifthene.postcalc %postcalc%
 
 execute_unload "%resultdir%%system.dirsep%%resultfile%.gdx"
+    timeModel
+    nodesModel
+    linksModel
     indicator
     commodity
     techs
+    accNodesModel
+    accYears
+
+    map_nodesModel
+    map_linksModel
+    map_nodesAccounting
 
     indicator_accounting
     indicator_accounting_ref
@@ -47,10 +56,6 @@ $endif.gdx_mipstorage
     marginals_sourcesink_profile
     marginals_sourcesink_sum
     marginals_indicator_bounds
-
-    map_nodesModel
-    map_linksModel
-    map_nodesAccounting
     
 $iftheni.r2a %gdx_r2a%==1
     r2a_annuity_cost_converter
@@ -64,6 +69,5 @@ $iftheni.r2a %gdx_r2a%==1
     r2a_storage_e2p
 $endif.r2a
     ;
-
 $endif.postcalc
 $offVerbatim
