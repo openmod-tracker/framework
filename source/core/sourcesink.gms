@@ -64,8 +64,8 @@ option sourcesink_profileIn < sourcesink_profileLoad;
 option clear = sourcesink_profileLoad;
 
 * // ### sourcesink_annualSum
-* // Parameter for the upper, fixed or lower annual sums for the sources and sinks.
-* // {table_sourcesink_profile}
+* // Value for the upper, fixed or lower annual sums for the sources and sinks.
+* // {table_sourcesink_annualSum}
 set pc_sourcesink_annualSum
     /
     fixed          "Fixed annual sum for flows from source / to sink"
@@ -158,7 +158,7 @@ option sourcesink_enabled < sourcesink_config;
 
 * ==== declaration of variables ====
 * // ## Bounding of variables
-* // Source sink variables with either a lower, fixed, or upper profile are bounded to their respective profiles given by the input parameters.
+* // Source-sink variables with either a lower, fixed, or upper profile are bounded to their respective profiles given by the input parameters.
 
 sourcesink_flow.lo(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)

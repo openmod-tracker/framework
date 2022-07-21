@@ -86,7 +86,7 @@ $if not exist %gams.scrDir%/transport_techparam.csv $log "No technology paramete
 ;
 
 * // ### transport_coefficient
-* // Transport coefficients describe the flow properties of the tranport lines.
+* // Transport coefficients describe the flow properties of the transport lines.
 * // {table_transport_coefficient} 
 set pc_transport_coefficient
     /
@@ -105,7 +105,7 @@ $if not exist %gams.scrDir%/transport_coefficient.csv $log "No coefficients for 
 
 * // ### transport_coefPerFlow
 * // Transport coefficients per flow describe the effect of flow events on transport lines.
-* // {table_transport_coefficient} 
+* // {table_transport_coefPerFlow} 
 set pc_transport_coefPerFlow
     /
     coefPerFlow         "Coefficients for losses and gains per flow."
@@ -118,7 +118,7 @@ $if not exist %gams.scrDir%/transport_coefperflow.csv $log "No coefficients for 
 ;
 
 * // ### transport_coefPerDistance
-* // Transport coefficients per flow describe the effect of flow events on transport lines as function of the distance.
+* // Transport coefficients per distance describe the effect of flow events on transport lines as function of the distance.
 * // {table_transport_coefPerDistance} 
 set pc_transport_coefPerDistance
     /
@@ -132,7 +132,7 @@ $if not exist %gams.scrDir%/transport_coefperdistance.csv $log "No coefficients 
 ;
 
 * // ### transport_reactPerDistance
-* // Transport coefficients per flow describe the effect of flow events on transport lines as function of the distance.
+* // Transport reactance per distance can be given for electrical power lines.
 * // {table_transport_reactPerDistance} 
 set pc_transport_reactPerDistance
     /
@@ -145,8 +145,8 @@ $offdelim
 $if not exist %gams.scrDir%/transport_reactperdistance.csv $log "No electrical reactance per distance included"
 ;
 
-* // ### transport_lossParam(Deprecated)
-* // Transport loss parameters describe length specific losses per technology.
+* // ### transport_lossParam (deprecated)
+* // Transport loss parameters describe length-specific losses per technology.
 * // {table_transport_lossParam} 
 set pc_transport_lossParam 
     /
@@ -161,7 +161,7 @@ $if not exist %gams.scrDir%/transport_lossparam.csv $log "No losses per distance
 ;
 
 * // ### transport_distanceParam
-* // Describe distance information of the lines.
+* // Transport distance parameters define the length of transmission lines.
 * // {table_transport_distanceParam} 
 set pc_transport_distanceParam
     /
@@ -175,7 +175,7 @@ $if not exist %gams.scrDir%/transport_distanceparam.csv $log "No distances for t
 ;
 
 * // ### transport_gridSegments
-* // Describe grid segment information.
+* // Used to specify calculation method for certain grid segments.
 * // {table_transport_gridSegments} 
 set pc_transport_gridSegments
     /

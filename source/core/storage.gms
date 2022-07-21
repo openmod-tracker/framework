@@ -114,7 +114,7 @@ set pc_storage_SoCParam
     SoC             "Nominal SoC of this state."
     cRate           "Maximum charge rate at current SoC."
     eRate           "Maximum discharge rate at current SoC."
-    selfdischarge   "selfdischarge rate at current SoC."
+    selfdischarge   "self-discharge rate at current SoC."
     /;
 $onempty
 table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
