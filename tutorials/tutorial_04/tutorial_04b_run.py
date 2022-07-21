@@ -18,7 +18,7 @@ model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
 # %%
-# write all *.dat files to `tutorial_02/data/` directory by giving REMixStructure object "m" to write_remix_dat_files
+# write all *.dat files to `tutorial_04/data/` directory
 write_remix_dat_files(m)
 
 # running GAMS from Python script

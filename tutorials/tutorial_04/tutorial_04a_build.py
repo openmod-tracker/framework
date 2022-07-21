@@ -3,8 +3,8 @@
 #
 # In this tutorial we have a closer look at **electric vehicles**.
 #
-# We will use the model from tutorial_03 as a base model by simply importing the REMixStructure object `m` from there and
-# adding electric vehicles (EVs) to it.
+# We will use the model from tutorial_03 as a base model by simply importing the REMixStructure object `m` from there
+# and adding electric vehicles (EVs) to it.
 
 # %%
 # importing dependencies
@@ -31,7 +31,7 @@ idx = pd.IndexSlice
 # Controlled and uncontrolled charging make use of the storage feature in the framework. This means, the vehicle
 # fleet is modeled as a stationary battery storage system (including a storage reservoir and converters for charging
 # and discharging) and a demand profile (a fixed demand that always needs to be satisfied, which represent the actual
-# electricty needed for driving purposes).
+# electricity needed for driving purposes).
 
 # %%
 # EV Storage Converter (Charging Infrastucture - Energy System) for Controlled Charging (CC)
@@ -48,7 +48,7 @@ idx = pd.IndexSlice
 # Activity profile in REMix are percentages [0:1] of maximum converter capacity
 # Coefficient profile (dynamic coefficients)
 # Approach: converter vehicle base into capacity base
-# (potentially include this transformation into VencoPy), remove vehicle side from REMix, rather a vencopy thing
+# (potentially include this transformation into VencoPy), remove vehicle side from REMix, rather a VencoPy thing
 
 # Profiles are normalized, need additional inputs related to EV annual demand to scale and
 # share of controlled charging (CC) & uncontrolled charging (UC)
