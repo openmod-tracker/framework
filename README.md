@@ -40,7 +40,7 @@ helps, and credit will always be given.
 ### Feedback and bug reports
 
 If you encounter a bug in the software, we appreciate if you open an
-[issue](https://gitlab.com/dlr-ve/framework/-/issues). Please include to
+[issue](https://gitlab.com/dlr-ve/framework/-/issues). Please include the
 following information:
 
 * Your operating system name and version.
@@ -52,25 +52,24 @@ following information:
 If you have an idea for a new feature, you can open an issue request as well.
 Please
 
-* Describe what the feature aims to do and how it should work.
-* Try to narrow down the feature as much as possible, to make implementation
+* describe what the feature aims to do and how it should work.
+* try to narrow down the feature as much as possible, to make implementation
   easier.
 
 ### Improve the documentation
 
 Improving the documentation is a very simple start to contribution. If you spot
-any mistakes or typos in the documentation we invite you to create a merge
+any mistakes or typos in the documentation, we invite you to create a merge
 request. In order to do that, please fork the repository and upload the
 changes to your fork (as described below).
 
 ### Collaborating with merge request
 
 General information on [merge requests](https://docs.gitlab.com/ee/user/project/merge_requests/)
-are provided in the offical gitlab documentation. To create a merge request on
-REMix, you should
+are provided in the offical GitLab documentation.
 
 To create a merge request on REMix/framework, first create a fork of the
-repository in your own account. To clone the fork and keep it in sync with the
+repository in your own account. To clone the repository and keep it in sync with the
 REMix repository, you should follow this workflow:
 
 ```bash
@@ -102,7 +101,7 @@ git fetch upstream
 git pull upstream dev --rebase
 ```
 
-Use the `--rebase` comand to avoid merge commits fo every upstream pull. If you
+Use the `--rebase` command to avoid merge commits for every upstream pull. If you
 want to make changes to REMix:
 
 * Rebase your local dev branch from the REMix dev branch as described above.
@@ -125,7 +124,7 @@ python -m pytest
 ```
 
 If you want to add your own tests, you can add them in the testing subdirectory.
-Please reach out to the developers, if you encounter any issues with this.
+Please reach out to the developers if you encounter any issues with this.
 
 ## Authors and contributors
 
