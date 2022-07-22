@@ -31,7 +31,7 @@ idx = pd.IndexSlice
 # %% [markdown]
 # ## Adding a storage technology
 #
-# After loading the model and dependencies from our base model (i.e. `tutorial_01.py`), we can now simply add the
+# After loading the model and dependencies from our base model (i.e. `tutorial_01a_build.py`), we can now simply add the
 # components of the storage.
 #
 # Storage technologies are typically comprised of two parts:
@@ -176,7 +176,7 @@ storage_sizeParam.dropna(inplace=True)
 m.list_storage_sizeParam.append(storage_sizeParam)
 storage_sizeParam
 # %% [markdown]
-# Now we can set the storage reservoir upper limit to 30 units for a speific model region, therefore the model can
+# Now we can set the storage reservoir upper limit to 30 units for a specific model region, therefore the model can
 # build up to 240 GWh_ch of storage reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
 
 # %%
@@ -186,23 +186,10 @@ storage_reservoirParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Battery"]])
 )
 storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # units
+storage_reservoirParam.dropna(inplace=True)
 
 m.list_storage_reservoirParam.append(storage_reservoirParam)
 storage_reservoirParam
-# %%
-# Now we can set the storage reservoir upper limit to 30 units, therefore the model can build up to 240 GWh_ch of storage reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
-# %%
-# "storage_reservoirParam.dat"
-# installed storage reservoir units
-storage_reservoirParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Battery"]])
-)
-storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # units
-
-m.list_storage_reservoirParam.append(storage_reservoirParam)
-storage_reservoirParam
-
-
 # %%
 # "accounting_storageUnits.dat"
 # accounting for costs of storage

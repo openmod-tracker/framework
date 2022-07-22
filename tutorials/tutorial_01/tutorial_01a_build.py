@@ -430,6 +430,7 @@ sourcesink_annualSum = pd.DataFrame(
     )
 )
 sourcesink_annualSum.loc[idx["DE_data", :, :, :], "upper"] = np.inf
+sourcesink_annualSum.loc[idx["DE_data", :, :, :], "lower"] = 0
 sourcesink_annualSum.dropna(inplace=True)
 
 m.list_sourcesink_annualSum.append(sourcesink_annualSum)

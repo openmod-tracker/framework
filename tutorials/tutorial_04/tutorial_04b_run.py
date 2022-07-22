@@ -3,7 +3,7 @@
 #
 # For further explanations on what happens in this part of the model execution, refer to `tutorial_01b_run.py`.
 # %%
-# loading model built in `tutorial_02a_build.py`
+# loading model built in `tutorial_04a_build.py`
 from tutorial_04a_build import m
 
 # importing other dependencies
@@ -18,7 +18,7 @@ model_dir = m.config["system"]["modelDirectory"]
 data_dir = m.config["system"]["dataDirectory"]
 result_dir = m.config["system"]["resultDirectory"]
 # %%
-# write all *.dat files to `tutorial_02/data/` directory by giving REMixStructure object "m" to write_remix_dat_files
+# write all *.dat files to `tutorial_04/data/` directory
 write_remix_dat_files(m)
 
 # running GAMS from Python script
@@ -32,7 +32,6 @@ run_remix_model(
     postcalc=1,
     roundts=1,
 )
-
 # %% [markdown]
 # These few lines are everything that is needed to run a REMix model once the data is set up. For the evaluation of
 # results head over to part c of this tutorial.
