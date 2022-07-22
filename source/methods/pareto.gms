@@ -153,7 +153,7 @@ $include %sourcedir%/postcalc/definition.gms
 
 * ==== modify the model and solve for pareto points ====
 
-* After writing the inital solution to pareto0 reset the active set and run the pareto loop
+* After writing the initial solution to pareto0 reset the active set and run the pareto loop
 pareto_act(pareto) = no;
 
 variable pareto_objective;
