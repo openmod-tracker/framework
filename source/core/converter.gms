@@ -75,7 +75,7 @@ set pc_converter_techParam
     activityLowerLimit      "Lower limit for the sum of all activity factors.",
     activityUpperLimit      "Upper limit for the sum of all activity factors.",
     activityRampLimit       "Maximum change of total activity per unit and time step.",
-    startupLimit            "Number of startups allowed per unit.",
+    startupLimit            "Number of startups allowed per unit in an optimization interval (e.g. year).",
     minUptime               "Minimum number of simulation intervals a unit is required to remain online after startup.",
     minDowntime             "Minimum number of simulation intervals a unit is required to remain offline after shutdown.",
     mipPartialLoadMin       "This parameter indicates if at least one of the units' activities has a minimum load requirement.",
