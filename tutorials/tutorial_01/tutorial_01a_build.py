@@ -9,7 +9,7 @@
 #
 # We will build a first base model to be used in later tutorials to build up on and include other energy system
 # components (like energy storage and transportation) as well as technologies (e.g. electric vehicles) and concepts
-# (e.g. demand response, resilience).
+# (e.g. demand response).
 #
 # DISCLAIMER: The way we are importing the REMixStructure object `m` in this and the following tutorials is prone to
 # cause problems. It works in this special case, but we are and want to make aware that this is not best practice.

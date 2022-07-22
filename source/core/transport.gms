@@ -86,7 +86,7 @@ $if not exist %gams.scrDir%/transport_techparam.csv $log "No technology paramete
 ;
 
 * // ### transport_coefficient
-* // Transport coefficients describe the flow properties of the tranport lines.
+* // Transport coefficients describe the flow properties of the transport lines.
 * // {table_transport_coefficient} 
 set pc_transport_coefficient
     /
@@ -105,7 +105,7 @@ $if not exist %gams.scrDir%/transport_coefficient.csv $log "No coefficients for 
 
 * // ### transport_coefPerFlow
 * // Transport coefficients per flow describe the effect of flow events on transport lines.
-* // {table_transport_coefficient} 
+* // {table_transport_coefPerFlow} 
 set pc_transport_coefPerFlow
     /
     coefPerFlow         "Coefficients for losses and gains per flow."
@@ -118,7 +118,7 @@ $if not exist %gams.scrDir%/transport_coefperflow.csv $log "No coefficients for 
 ;
 
 * // ### transport_coefPerDistance
-* // Transport coefficients per flow describe the effect of flow events on transport lines as function of the distance.
+* // Transport coefficients per distance describe the effect of flow events on transport lines as function of the distance.
 * // {table_transport_coefPerDistance} 
 set pc_transport_coefPerDistance
     /
@@ -132,7 +132,7 @@ $if not exist %gams.scrDir%/transport_coefperdistance.csv $log "No coefficients 
 ;
 
 * // ### transport_reactPerDistance
-* // Transport coefficients per flow describe the effect of flow events on transport lines as function of the distance.
+* // Transport reactance per distance can be given for electrical power lines.
 * // {table_transport_reactPerDistance} 
 set pc_transport_reactPerDistance
     /
@@ -145,8 +145,8 @@ $offdelim
 $if not exist %gams.scrDir%/transport_reactperdistance.csv $log "No electrical reactance per distance included"
 ;
 
-* // ### transport_lossParam(Deprecated)
-* // Transport loss parameters describe length specific losses per technology.
+* // ### transport_lossParam (deprecated)
+* // Transport loss parameters describe length-specific losses per technology.
 * // {table_transport_lossParam} 
 set pc_transport_lossParam 
     /
@@ -161,7 +161,7 @@ $if not exist %gams.scrDir%/transport_lossparam.csv $log "No losses per distance
 ;
 
 * // ### transport_distanceParam
-* // Describe distance information of the lines.
+* // Transport distance parameters define the length of transmission lines.
 * // {table_transport_distanceParam} 
 set pc_transport_distanceParam
     /
@@ -175,7 +175,7 @@ $if not exist %gams.scrDir%/transport_distanceparam.csv $log "No distances for t
 ;
 
 * // ### transport_gridSegments
-* // Describe grid segment information.
+* // Used to specify calculation method for certain grid segments.
 * // {table_transport_gridSegments} 
 set pc_transport_gridSegments
     /
@@ -226,48 +226,6 @@ transport_finiteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs)
 set transport_infiniteUnitLimit(linksModel,years,transport_techs);
 transport_infiniteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs) 
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit")) = inf;
-
-* ==== outage profiles for resilience =====
-$iftheni.resilience %method%==resilience
-parameter transport_outageProfileSel(linksModel,years,transport_techs,timeModel);
-
-$onEmpty
-table transport_outageProfileIn(outage_events,linksData,years,transport_techs,timeModel)
-$ondelim
-$if exist %gams.scrDir%/transport_outageprofile.csv $include %gams.scrDir%/transport_outageprofile.csv
-$if not exist %gams.scrDir%/transport_outageprofile.csv $if exist %gams.scrDir%/transport_linesfunctionalityparam.csv $include %gams.scrDir%/transport_linesfunctionalityparam.csv
-$if not exist %gams.scrDir%/transport_outageprofile.csv $if exist %gams.scrDir%/transport_linesfunctionalityparam.csv $log "Project is still using the old file name transport_linesFunctionalityParam.dat, please change it to transport_outageProfile.dat in the future."
-$offdelim
-$if not exist %gams.scrDir%/transport_outageprofile.csv $if not exist %gams.scrDir%/transport_linesfunctionalityparam.csv $log "No coefficients for transport line outages included."
-;
-
-set transport_outage_hasProfileIn(outage_events,linksData,years,transport_techs);
-option transport_outage_hasProfileIn < transport_outageProfileIn;
-
-set transport_outage_hasProfile(outage_events,linksModel,years,transport_techs);
-transport_outage_hasProfile(outage_events,linksModelToCalc,years,transport_techs)
-    = sum(linksData$links_aggregate(linksModelToCalc,linksData),
-            transport_outage_hasProfileIn(outage_events,linksData,years,transport_techs));
-
-parameter transport_outageProfileAll(outage_events,linksModel,years,transport_techs,timeModel);
-transport_outageProfileAll(outage_events,linksModelToCalc,yearsToCalc,transport_techs,timeModelToCalc)
-    $(transport_outage_hasProfile(outage_events,linksModelToCalc,yearsToCalc,transport_techs)
-        and transport_finiteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs))
-    = sum(linksData$links_aggregate(linksModelToCalc,linksData),
-            transport_outageProfileIn(outage_events,linksData,yearsToCalc,transport_techs,timeModelToCalc)
-            * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"))
-    / sum(linksData$links_aggregate(linksModelToCalc,linksData),
-            transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"));
-	
-transport_outageProfileAll(outage_events,linksModelToCalc,yearsToCalc,transport_techs,timeModelToCalc)
-    $(transport_outage_hasProfile(outage_events,linksModelToCalc,yearsToCalc,transport_techs)
-        and transport_infiniteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs))
-    = sum(linksData$(links_aggregate(linksModelToCalc,linksData)
-                    and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
-            transport_outageProfileIn(outage_events,linksData,yearsToCalc,transport_techs,timeModelToCalc))
-    / sum(linksData$(links_aggregate(linksModelToCalc,linksData)
-                    and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ), 1);
-$endif.resilience
 $offEmpty
 
 parameter transport_distanceParam(linksModel,distanceType,pc_transport_distanceParam);
@@ -555,9 +513,6 @@ Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transpor
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-$iftheni.functionality %method%==resilience
-    * (1 - transport_outageProfileSel(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
-$endif.functionality
     ;
 
 * // ### Transport Lines Flow Against Upper Limit
@@ -570,9 +525,6 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
     =l=
     transport_techParam(transport_techs,vintage,"flowUpperLimit")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-$iftheni.functionality %method%==resilience
-    * (1 - transport_outageProfileSel(linksModelToCalc,yearsSel,transport_techs,timeModelSel))
-$endif.functionality
     ;
 
 set transport_usedOpf(linksModel,years,gridSegments,transport_techs,vintage);

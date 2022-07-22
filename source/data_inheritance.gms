@@ -6,6 +6,7 @@ $iftheni.doInheritance not "%system.FE%"==".dmp"
 
 $if not set roundts  $setglobal roundts   0
 $if not set cache    $setglobal cache     0
+$if not set format    $setglobal format   "dat"
 $offVerbatim
 
 * pandas based data inheritance reading in the dat files, merging them and writing csv files in the scrdir
@@ -25,7 +26,7 @@ $onEmbeddedCode  Python:
     base_path = Path(r'%datadir% '.strip()).as_posix()
     scen_dir = Path(r'%scendir% '.strip()).as_posix()
 
-    main_inheritance(scr_dir, base_path, scen_dir, roundts=%roundts%, cache=%cache%, _logger=gams.printLog)
+    main_inheritance(scr_dir, base_path, scen_dir, roundts=%roundts%, cache=%cache%, fileformat="%format%", _logger=gams.printLog)
 
 $offEmbeddedCode
 ;

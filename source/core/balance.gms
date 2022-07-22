@@ -55,12 +55,12 @@ balance_usedBalance(nodesModel,years,commodity)
 * ==== equation definition ====
 
 * // ### Balance commodities
-* // Balancing of commidities for all model regions, time steps, and years
+* // Balancing of commodities for all model regions, time steps, and years
 * // {Eq_balance_commodities}
 Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,commodity)
     $balance_usedBalance(nodesModelSel,yearsSel,commodity)
     ..
-*converter
+* converter
     sum((converter_techs,vintage,activity)
             $( converter_coefficientProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity) <> 0
                 AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) ),

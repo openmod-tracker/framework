@@ -53,8 +53,10 @@ set pc_sourcesink_profile
 table sourcesink_profileLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile,timeModel)
 $onDelim
 $if exist %gams.scrDir%/sourcesink_profile.csv $include %gams.scrDir%/sourcesink_profile.csv
-$offDelim
-$if not exist %gams.scrDir%/sourcesink_profile.csv $log "No profile for sources and sinks included"
+$if not exist %gams.scrDir%/sourcesink_profile.csv $if exist %gams.scrDir%/sourcesink_timeseries.csv $include %gams.scrDir%/sourcesink_timeseries.csv
+$if not exist %gams.scrDir%/sourcesink_profile.csv $if exist %gams.scrDir%/sourcesink_timeseries.csv $log "Project is still using the old file name sourcesink_timeseries.dat, please change it to sourcesink_profile.dat in the future."
+$offdelim
+$if not exist %gams.scrDir%/sourcesink_profile.csv $if not exist %gams.scrDir%/sourcesink_timeseries.csv $log "No profile for sources and sinks included."
 ;
 
 parameter sourcesink_profileIn(timeModel,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile);
@@ -62,8 +64,8 @@ option sourcesink_profileIn < sourcesink_profileLoad;
 option clear = sourcesink_profileLoad;
 
 * // ### sourcesink_annualSum
-* // Parameter for the upper, fixed or lower annual sums for the sources and sinks.
-* // {table_sourcesink_profile}
+* // Value for the upper, fixed or lower annual sums for the sources and sinks.
+* // {table_sourcesink_annualSum}
 set pc_sourcesink_annualSum
     /
     fixed          "Fixed annual sum for flows from source / to sink"
@@ -156,7 +158,7 @@ option sourcesink_enabled < sourcesink_config;
 
 * ==== declaration of variables ====
 * // ## Bounding of variables
-* // Source sink variables with either a lower, fixed, or upper profile are bounded to their respective profiles given by the input parameters.
+* // Source-sink variables with either a lower, fixed, or upper profile are bounded to their respective profiles given by the input parameters.
 
 sourcesink_flow.lo(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $( sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)

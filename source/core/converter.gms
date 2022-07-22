@@ -43,7 +43,7 @@ positive variables
 $offListing
 $onEmpty
 * // ### converter_capacityParam
-* // Capactiy parameters describe the expansion boundary conditions.
+* // Capacity parameters describe the expansion boundary conditions.
 * // {table_converter_capacityParam} 
 set pc_converter_capacityParam
     /
@@ -68,13 +68,13 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 * // {table_converter_techParam} 
 set pc_converter_techParam
     /
-    lifeTime                "Technical lifetime of the unit for calculating decommissioning.",
+    lifeTime                "Technical life time of the unit for calculating decommissioning.",
     freeDecom               "Allow decommissioning of the unit before the end of the technical life time.",
     mipUnits                "Model the units of the technology as integer values.",
     mipDispatch             "Track online state of units as integer values.",
     activityLowerLimit      "Lower limit for the sum of all activity factors.",
     activityUpperLimit      "Upper limit for the sum of all activity factors.",
-    activityRampLimit       "Maximum change of total activity per unit and timestep.",
+    activityRampLimit       "Maximum change of total activity per unit and time step.",
     startupLimit            "Number of startups allowed per unit.",
     minUptime               "Minimum number of simulation intervals a unit is required to remain online after startup.",
     minDowntime             "Minimum number of simulation intervals a unit is required to remain offline after shutdown.",
@@ -90,7 +90,7 @@ $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology paramete
 ;
 
 * // ### converter_activityProfile
-* // Activity profiles set the limits of converter activities at an hourly level.
+* // Activity profiles set the limits of converter activities per time step.
 * // {table_converter_activityProfile} 
 set pc_converter_activityProfile
     /
@@ -288,48 +288,6 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ), 1);
 
-* ==== outage profiles for resilience ======
-$iftheni.resilience %method%==resilience
-parameter converter_outageProfileSel(nodesModel,years,converter_techs,timeModel);
-
-table converter_outageProfileIn(outage_events,nodesData,years,converter_techs,timeModel)
-$ondelim
-$if exist %gams.scrDir%/converter_outageprofile.csv $include %gams.scrDir%/converter_outageprofile.csv
-$if not exist %gams.scrDir%/converter_outageprofile.csv $if exist %gams.scrDir%/converter_functionalityparam.csv $include %gams.scrDir%/converter_functionalityparam.csv
-$if not exist %gams.scrDir%/converter_outageprofile.csv $if exist %gams.scrDir%/converter_functionalityparam.csv $log "Project is still using the old file name converter_functionalityParam.dat, please change it to converter_outageProfile.dat in the future."
-$offdelim
-$if not exist %gams.scrDir%/converter_outageprofile.csv $if not exist %gams.scrDir%/converter_functionalityparam.csv $log "No coefficients for converter outages included."
-;
-
-set converter_outage_hasProfileIn(outage_events,nodesData,years,converter_techs);
-option converter_outage_hasProfileIn < converter_outageProfileIn;
-
-set converter_outage_hasProfile(outage_events,nodesModel,years,converter_techs);
-converter_outage_hasProfile(outage_events,nodesModelToCalc,years,converter_techs)
-    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            converter_outage_hasProfileIn(outage_events,nodesData,years,converter_techs));
-
-parameter converter_outageProfileAll(outage_events,nodesModel,years,converter_techs,timeModel);
-
-converter_outageProfileAll(outage_events,nodesModelToCalc,yearsToCalc,converter_techs,timeModelToCalc)
-    $(converter_outage_hasProfile(outage_events,nodesModelToCalc,yearsToCalc,converter_techs)
-        and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
-    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            converter_outageProfileIn(outage_events,nodesData,yearsToCalc,converter_techs,timeModelToCalc)
-            * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") )
-    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"));
-
-converter_outageProfileAll(outage_events,nodesModelToCalc,yearsToCalc,converter_techs,timeModelToCalc)
-    $(converter_outage_hasProfile(outage_events,nodesModelToCalc,yearsToCalc,converter_techs)
-        and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
-    = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
-                    and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
-            converter_outageProfileIn(outage_events,nodesData,yearsToCalc,converter_techs,timeModelToCalc))
-    / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
-                    and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ), 1);
-$endif.resilience
-
 * ==== prepare partial load behavior parameters ====
 
 * set disabled max load requirements to 1 to avoid excessive logical expressions later on
@@ -388,7 +346,7 @@ converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpper
     $sum(vintage, converter_techParam(converter_techs,vintage,"mipUnits"))
     = ceil(converter_capacityParam(nodesModelToCalc,yearsToCalc,converter_techs,"unitsUpperLimit"));
 
-* ==== scalars and sets for minuptime and mindowntime ====
+* ==== scalars and sets for minUptime and minDowntime ====
 
 scalar converter_maxUptimeReq;
 converter_maxUptimeReq = smax((converter_techs,vintage), converter_techParam(converter_techs,vintage,"minUptime"));
@@ -402,7 +360,7 @@ downtimeSearchRange(timeModelToCalc) = ord(timeModelToCalc) <= converter_maxDown
 
 * ==== definition of variables ====
 
-* Initialise Variables for UnitBuild and UnitDecom (necessary for pathOpt fixing)
+* Initialise variables for unitsBuild and unitsDecom (necessary for pathOpt fixing)
 converter_unitsBuild.l(nodesModel,years,converter_techs,vintage)
     $converter_availTech(nodesModel,years,converter_techs,vintage)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild");
@@ -508,7 +466,7 @@ equations
 * ==== equation definition ====
 * // ## Equations
 * // ### Converter Units Balance
-* // Ensures that the total units are consistent with the built and decomised units.
+* // Ensures that the total units are consistent with the built and decommissioned units.
 * // {Eq_converter_unitsBalance} 
 Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
@@ -537,7 +495,7 @@ Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
 *         converter_unitsDecom(nodesModelSel,years,converter_techs,vintage)
 *             $converter_usedTech(nodesModelSel,years,converter_techs,vintage));
 
-* // ### Converter Units Fixed Decomission
+* // ### Converter Units Fixed Decommission
 * // Restricts the fixed decommissioning of units over the planning period.
 * // {Eq_converter_unitsFixedDecom} 
 Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel(years),converter_techs,vintage)
@@ -554,7 +512,7 @@ Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel(years),converter_techs,vinta
             $(converter_usedTech(nodesModelSel,years_a,converter_techs,vintage)
                 or converter_usedTech(nodesModelSel,years_a-1,converter_techs,vintage)));
 
-* // ### Converter Units Free Decomission
+* // ### Converter Units Free Decommission
 * // Restricts the free decommissioning of units over the planning period.
 * // {Eq_converter_unitsFreeDecom} 
 Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel(years),converter_techs,vintage)
@@ -744,9 +702,6 @@ Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vin
   converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
   =e=
   converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
-$iftheni.functionality %method%==resilience
-    * (1 - converter_outageProfileSel(nodesModelSel,yearsSel,converter_techs,timeModelSel))
-$endif.functionality
     ;
 
 * // ### Converter MIP Units Shutting Down
@@ -759,9 +714,6 @@ Eq_converter_unitsOnlineUC(timeModelSel,nodesModelSel,yearsSel,converter_techs,v
   converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
   =l=
   converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
-$iftheni.functionality %method%==resilience
-    * (1 - converter_outageProfileSel(nodesModelSel,yearsSel,converter_techs,timeModelSel))
-$endif.functionality
     ;
 $endif.pips
 
@@ -834,8 +786,8 @@ Eq_converter_minDowntime(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,co
 	converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage) 
     - converter_unitsOnline(timeModelToCalc,nodesModelSel,yearsSel,converter_techs,vintage);
 
-* this equation is meant to cause the units to activate particular mode counters to gain access to the corresponding activities
-* activities are allowed to be used on units with stricter activity requirements but not the other way around
+* This equation is meant to cause the units to activate particular mode counters to gain access to the corresponding activities.
+* Activities are allowed to be used on units with stricter activity requirements but not the other way around.
 alias(activity, act);
 
 * // ### Converter MIP Units Activity Upper Limit Minimum Required Load
@@ -877,9 +829,9 @@ Eq_converter_activityUpperLimitDetailedPartLoadMaxReq(timeModelSel,nodesModelSel
           converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper"))
           * converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,act));
 
-* this equation is meant to enforce the lower limit requirements of activities in use
-* loads produced by activities with less strict requirements can contribute to the minimum load requirement of strict activities but not the other way around
-* because these activities can only run on units in the respectively strict activation state
+* This equation is meant to enforce the lower limit requirements of activities in use.
+* Loads produced by activities with less strict requirements can contribute to the minimum load requirement of strict activities but not the other way around,
+* because these activities can only run on units in the respectively strict activation state.
 
 * // ### Converter MIP Units Activity Lower Limit Minimum Required Load
 * // Enforce sufficient activity coefficients of activities to justify all active modes.
@@ -934,7 +886,7 @@ Eq_converter_activityLowerLimitPartLoad(timeModelSel,nodesModelSel,yearsSel,conv
         * converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity);
 
 * // ### Converter MIP Units Idle Online Units
-* // Counts idle online units at every timestep
+* // Counts idle online units at every time step
 * // {Eq_converter_noOnlineIdle}    
 Eq_converter_noOnlineIdle(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
   $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -948,7 +900,7 @@ Eq_converter_noOnlineIdle(timeModelSel,nodesModelSel,yearsSel,converter_techs,vi
           converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity));
 
 * // ### Converter MIP Units Idle Online Units Partial load
-* // Counts idle online units at every timestep
+* // Counts idle online units at every time step
 * // {Eq_converter_noOnlineIdleDetailedPartLoad}  
 Eq_converter_noOnlineIdleDetailedPartLoad(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
   $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)

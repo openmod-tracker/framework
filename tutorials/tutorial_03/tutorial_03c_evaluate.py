@@ -247,5 +247,5 @@ plt.show()
 # This concludes the third tutorial! You should now have a fundamental understanding on how to use sources, sinks,
 # converters, storages and transport networks in REMix. These build the basics for working with energy system models.
 #
-# In the following tutorials, specific functions will be introduced such as demand response modeling, the integration
-# of electric vehicles and the resilience module of REMix.
+# In the following tutorials, specific functions will be introduced such as demand response modeling and the integration
+# of electric vehicles.
