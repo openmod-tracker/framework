@@ -146,7 +146,8 @@ class REMixStructure2DatFiles:
     def __write_converter_parameters(self, model_data):
         # converter parameters
         converter_activityProfile = merge_dfs(model_data.list_converter_activityProfile)
-        converter_activityProfile.round(4).to_dat(f"{model_data.scen_dir}/converter_activityProfile.dat")
+        if not converter_activityProfile.empty:
+            converter_activityProfile.round(4).to_dat(f"{model_data.scen_dir}/converter_activityProfile.dat")
 
         converter_capacityParam = merge_dfs(model_data.list_converter_capacityParam)
         if not converter_capacityParam.empty:
