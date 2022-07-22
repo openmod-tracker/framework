@@ -8,7 +8,7 @@
 $offListing
 $onEmpty
 * // ### accounting_converterUnits
-* // Accounting converter units describe accounting coefficients for converter units.
+* // Comprises coefficients to account for costs of converter units.
 * // {table_accounting_converterUnits} 
 set pc_accounting_converterUnits 
     /
@@ -27,7 +27,7 @@ $if not exist %gams.scrDir%/accounting_converterunits.csv $log "No accounting fo
 ;
 
 * // ### accounting_converterActivity
-* // Accounting converter activity describe accounting coefficients for units activities.
+* // Comprises coefficients to account for costs that arise through activities performed by units.
 * // {table_accounting_converterActivity} 
 set pc_accounting_converterActivity
     /
@@ -41,7 +41,7 @@ $if not exist %gams.scrDir%/accounting_converteractivity.csv $log "No accounting
 ;
 
 * // ### accounting_converterStartup
-* // Accounting converter startup describe accounting coefficients for converters startup.
+* // Comprises coefficients to account for costs arising from converter unit startups and/or ramping.
 * // {table_accounting_converterStartup} 
 set pc_accounting_converterStartup 
     /
@@ -58,7 +58,7 @@ $if not exist %gams.scrDir%/accounting_converterstartup.csv $log "No accounting 
 ;
 
 * // ### accounting_storageUnits
-* // Accounting storage units describe accounting coefficients for storage unit.
+* // Comprises coefficients to account for costs of storage units.
 * // {table_accounting_storageUnits} 
 set pc_accounting_storageUnits 
     /
@@ -77,7 +77,7 @@ $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for 
 ;
 
 * // ### accounting_transportLines
-* // Accounting transport lines describe accounting coefficients for transport lines.
+* // Comprises coefficients to account for costs arising from building and using transport lines per line built.
 * // {table_accounting_transportLines} 
 set pc_accounting_transportLines 
     /
@@ -99,7 +99,7 @@ $if not exist %gams.scrDir%/accounting_transportlines.csv $log "No accounting fo
 ;
 
 * // ### accounting_transportDistance
-* // Accounting transport distance describe accounting coefficients for transport distance.
+* // Comprises coefficients to account for costs arising from building and using transport lines relative to the line lengths.
 * // {table_accounting_transportDistance} 
 set pc_accounting_transportDistance 
     /
@@ -121,7 +121,7 @@ $if not exist %gams.scrDir%/accounting_transportdistance.csv $log "No accounting
 ;
 
 * // ### accounting_sourcesinkFlow
-* // Accounting source sink flow describe accounting coefficients for sources and sinks per commodity flow or per peak.
+* // Comprises coefficients to account for costs arising from sources and sinks per commodity flow or per peak.
 * // {table_accounting_sourcesinkFlow} 
 set pc_accounting_sourcesinkFlow 
     /
