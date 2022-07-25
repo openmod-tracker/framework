@@ -4,6 +4,7 @@ stages:
   - trigger-docs
   - trigger-docs-test
   - no-changes
+  - release
 
 test-remix:
   stage: test
@@ -165,3 +166,34 @@ no-changes:
       when: never
   script:
     - date
+
+build-notebooks:
+  stage: release
+  script:
+    - jupytext --to ipynb **/tutorial*.py
+  artifacts:
+    paths:
+    - tutorials/**/*.ipynb
+    - zip -r jupyter-notebooks.zip tutorials/**/*.ipynb
+    expire_in: 1 day
+  only:
+    - tags
+
+release-tag:
+  stage: release
+  needs:
+    - job: build-notebooks
+      artifacts: true  
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "Running the release job."
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: 'Release $CI_COMMIT_TAG'
+    description: 'Release created using the release-cli.'
+ # assets:
+ #   links:
+ #     - name: 'Jupyter notebooks'
+ #       url: 'jupyter-notebooks.zip'
+ #       filepath: 'jupyter-notebooks.zip'
