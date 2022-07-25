@@ -143,11 +143,11 @@ $offdelim
 $if not exist %gams.scrDir%/storage_degradationparam.csv $log "No reservoir degradation states included"
 ;
 * Set default new state parameters if no usable states are present
-storage_degradationParam(storage_techs,vintage,"new","remainingCapacity") = 1.0;
-storage_degradationParam(storage_techs,vintage,"new","maxFullCycles") = 0;
-storage_degradationParam(storage_techs,vintage,"new","maxFullCycles")
-    $(smax(degradation_states, storage_degradationParam(storage_techs,vintage,degradation_states,"maxFullCycles")) = 0)
-    = inf;
+* storage_degradationParam(storage_techs,vintage,"new","remainingCapacity") = 1.0;
+* storage_degradationParam(storage_techs,vintage,"new","maxFullCycles") = 0;
+* storage_degradationParam(storage_techs,vintage,"new","maxFullCycles")
+*     $(smax(degradation_states, storage_degradationParam(storage_techs,vintage,degradation_states,"maxFullCycles")) = 0)
+*     = inf;
 
 * // ### storage_levelProfile
 * // Storage level profiles set the limits of storage activities at an hourly level.
@@ -526,34 +526,44 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     =l=
     storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"upper")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
-    * sum((degradation_states,yearsCom)$storage_usedDegradation(storage_techs,vintage,degradation_states), (storage_degradationParam(storage_techs,vintage,degradation_states,"remainingCapacity")
-                                    - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"annualDegradation"))
-                                    * storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states));
+    * sum((degradation_states,yearsCom)$storage_usedDegradation(storage_techs,vintage,degradation_states), 
+            (storage_degradationParam(storage_techs,vintage,degradation_states,"remainingCapacity")
+              - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"annualDegradation"))
+              * storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states));
 
 Eq_storage_unitsBalanceStates(nodesModelSel,yearsSel,storage_techs,vintage)
-    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage))
+    $(storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
+      and sum(degradation_states$storage_usedDegradation(storage_techs,vintage,degradation_states), 1))
     ..
     storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
-    sum((yearsCom,degradation_states)$storage_usedDegradation(storage_techs,vintage,degradation_states), storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states));
+    sum((yearsCom,degradation_states)$storage_usedDegradation(storage_techs,vintage,degradation_states), 
+          storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states));
 
 Eq_storage_unitsUpperLimitPerState(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage)
-    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage))
+    $(storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
+        and sum(degradation_states$storage_usedDegradation(storage_techs,vintage,degradation_states), 1))
     ..
-    sum(degradation_states$storage_usedDegradation(storage_techs,vintage,degradation_states), storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states)
-            + sum(years$(years.val <= yearsSel.val), storage_unitsStateTrackerDecom(nodesModelSel,years,yearsCom,storage_techs,vintage,degradation_states)))
+    sum(degradation_states$storage_usedDegradation(storage_techs,vintage,degradation_states), 
+          storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states)
+          + sum(years$(years.val <= yearsSel.val), 
+                storage_unitsStateTrackerDecom(nodesModelSel,years,yearsCom,storage_techs,vintage,degradation_states)))
     =e=
     storage_unitsBuild(nodesModelSel,yearsCom,storage_techs,vintage)$(yearsCom.val <= yearsSel.val);
 
-Eq_storage_unitsInaccessibleStates(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states)
-    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) and ((yearsCom.val > yearsSel.val) or not storage_usedDegradation(storage_techs,vintage,degradation_states)))
-    ..
-    storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states) =e= 0;
-
-Eq_storage_unitsInaccessibleStatesDecom(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states)
-    $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) and ((yearsCom.val >= yearsSel.val) or not storage_usedDegradation(storage_techs,vintage,degradation_states)))
-    ..
-    storage_unitsStateTrackerDecom(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states) =e= 0;
+* Eq_storage_unitsInaccessibleStates(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states)
+*     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) 
+*         and ((yearsCom.val > yearsSel.val) 
+*               or not storage_usedDegradation(storage_techs,vintage,degradation_states)))
+*     ..
+*     storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states) =e= 0;
+* 
+* Eq_storage_unitsInaccessibleStatesDecom(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states)
+*     $( storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) 
+*         and ((yearsCom.val >= yearsSel.val) 
+*               or not storage_usedDegradation(storage_techs,vintage,degradation_states)))
+*     ..
+*     storage_unitsStateTrackerDecom(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states) =e= 0;
 
 alias(degradation_states, dc_states);
 Eq_storage_unitsStatesNoRecovery(nodesModelSel,yearsSel(yearsToCalc),yearsCom,storage_techs,vintage,degradation_states)
@@ -561,11 +571,13 @@ Eq_storage_unitsStatesNoRecovery(nodesModelSel,yearsSel(yearsToCalc),yearsCom,st
       and yearsToCalc.val > yearsCom.val
       and storage_usedDegradation(storage_techs,vintage,degradation_states))
     ..
-    sum(dc_states$(storage_usedDegradation(storage_techs,vintage,dc_states) and storage_degradationParam(storage_techs,vintage,dc_states,"maxFullCycles") <= storage_degradationParam(storage_techs,vintage,degradation_states,"maxFullCycles")),
+    sum(dc_states$(storage_usedDegradation(storage_techs,vintage,dc_states) 
+              and storage_degradationParam(storage_techs,vintage,dc_states,"maxFullCycles") <= storage_degradationParam(storage_techs,vintage,degradation_states,"maxFullCycles")),
             storage_unitsStateTracker(nodesModelSel,yearsToCalc,yearsCom,storage_techs,vintage,dc_states)
             + sum(years$(years.val <= yearsToCalc.val), storage_unitsStateTrackerDecom(nodesModelSel,years,yearsCom,storage_techs,vintage,dc_states)))
     =l=
-    sum(dc_states$(storage_usedDegradation(storage_techs,vintage,dc_states) and storage_degradationParam(storage_techs,vintage,dc_states,"maxFullCycles") <= storage_degradationParam(storage_techs,vintage,degradation_states,"maxFullCycles")),
+    sum(dc_states$(storage_usedDegradation(storage_techs,vintage,dc_states) 
+                    and storage_degradationParam(storage_techs,vintage,dc_states,"maxFullCycles") <= storage_degradationParam(storage_techs,vintage,degradation_states,"maxFullCycles")),
             storage_unitsStateTracker(nodesModelSel,yearsToCalc-1,yearsCom,storage_techs,vintage,dc_states)
             + sum(years$(years.val < yearsToCalc.val), storage_unitsStateTrackerDecom(nodesModelSel,years,yearsCom,storage_techs,vintage,dc_states)));
 
@@ -578,9 +590,11 @@ Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
     + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs")
     - storage_sizeParam(storage_techs,vintage,commodity,"size")
-    * sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_unitsSoC(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
-                                                                               * storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
-                                                                               * storage_SoCParam(storage_techs,vintage,soc_states,"selfdischarge"))$storage_validSoCRange(storage_techs,vintage);
+    * sum(soc_states$(storage_usedTechSoCState(storage_techs,vintage,soc_states)
+                        and storage_validSoCRange(storage_techs,vintage)), 
+            storage_unitsSoC(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
+            * storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
+            * storage_SoCParam(storage_techs,vintage,soc_states,"selfdischarge"));
 
 Eq_storage_cRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
@@ -620,9 +634,10 @@ Eq_storage_levelUpperLimitPerAge(timeModelSel,nodesModelSel,yearsSel,yearsCom,st
     =l=
     storage_techParam(storage_techs,vintage,"levelUpperLimit")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
-    * sum(degradation_states, (storage_degradationParam(storage_techs,vintage,degradation_states,"remainingCapacity")
-                                    - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"annualDegradation"))
-                                    * storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states));
+    * sum(degradation_states, 
+            (storage_degradationParam(storage_techs,vintage,degradation_states,"remainingCapacity")
+              - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"annualDegradation"))
+              * storage_unitsStateTracker(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,degradation_states));
 
 alias(years, prev_years);
 Eq_storage_chargeBasedDegradationDistribution(nodesModelSel,yearsSel,yearsCom,storage_techs,vintage,commodity)
@@ -751,8 +766,8 @@ Model M_storage
   Eq_storage_losses
   Eq_storage_unitsBalanceStates
   Eq_storage_unitsUpperLimitPerState
-  Eq_storage_unitsInaccessibleStates
-  Eq_storage_unitsInaccessibleStatesDecom
+*  Eq_storage_unitsInaccessibleStates
+*  Eq_storage_unitsInaccessibleStatesDecom
   Eq_storage_unitsStatesNoRecovery
   Eq_storage_cRateLimit
   Eq_storage_eRateLimit

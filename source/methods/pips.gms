@@ -240,13 +240,19 @@ Eq_sourcesink_useUpperSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,co
 storage_level.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+storage_losses.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
     
 Eq_storage_levelLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc); 
 Eq_storage_levelUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-    = annot_blockStage(timeModelToCalc,yearsToCalc); 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_storage_losses.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
 
 
 transport_flowAlong.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
