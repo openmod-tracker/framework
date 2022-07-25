@@ -307,9 +307,7 @@ Eq_balance_commodities.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commod
 
 Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
         $( activeIndicators(accNodesModel,accYears,indicator)
-            and accouting_indicatorsFromTime(accNodesModel,accYears,indicator) 
-            and sum(nodesModelToCalc$(sameas(nodesModelToCalc, accNodesModel)), 1)
-            and sum(yearsToCalc$(sameas(yearsToCalc, accYears)), 1))
+            and accouting_indicatorsFromTime(accNodesModel,accYears,indicator))
     = annot_blockLast;
 
 
@@ -348,9 +346,9 @@ putclose;
 $offVerbatim
 
 * Always calculate all yearsToCalc
-yearsSel(years) = no;
 yearsSel(years)$yearsToCalc(years) = yes;
 yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+accYearsSel("horizon") = yes;
 accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;
 accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
@@ -361,10 +359,12 @@ converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
     = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
 converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
     = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+
 storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
     = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
     = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+
 transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
     = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
 transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
