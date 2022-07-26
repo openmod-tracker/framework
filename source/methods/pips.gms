@@ -80,23 +80,6 @@ annot_blockStage_x(yearsToCalc,timeModelToCalc)
 option annot_blockStage < annot_blockStage_x;
 $onorder
 
-
-* ==== annotation helpers ====
-set accouting_indicatorsFromTime(accNodesModel,accYears,indicator);
-accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
-    $( sum ((nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
-                $(accounting_converterActivity(indicator,nodesModelToCalc,converter_techs,vintage,activity,"perActivity")
-                    and converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
-                    and sameas(nodesModelToCalc,accNodesModel)
-                    and sameas(yearsToCalc,accYears)), 1 ) > 0
-      or sum ((nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-                $(accounting_sourcesinkFlow(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"perFlow")
-                    and sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-                    and sameas(nodesModelToCalc,accNodesModel)
-                    and sameas(yearsToCalc,accYears)), 1 ) > 0
-    ) = yes;
-
-
 * ==== time model linked (tml) mappings ====
 set tml_ext(blocks,timeModel);
 set tml(timeModel);
@@ -306,8 +289,7 @@ Eq_balance_commodities.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commod
     = annot_blockLast;
 
 Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
-        $( activeIndicators(accNodesModel,accYears,indicator)
-            and accouting_indicatorsFromTime(accNodesModel,accYears,indicator))
+    $activeIndicators(accNodesModel,accYears,indicator)
     = annot_blockLast;
 
 
