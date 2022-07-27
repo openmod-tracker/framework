@@ -26,7 +26,6 @@ One strong assumption of optimization models is that they implicitly have the pe
 
 ### Disruptive events
 To plan energy systems which are also robust against disruptive events you may want to consider these events also in your model. However, due to the perfect foresight (see above), disruptions cannot be simply added by appropriately changing the input parameters of your model.
-
 ## Expansion planning
 
 ### Target Systems
