@@ -69,55 +69,20 @@ module.exports = {
                     sidebarDepth: 1,
                     children: [
                         {
-                            title: 'Technologies',
-                            path: '/explanations/technologies/',
+                            title: 'Features',
+                            path: '/explanations/features/',
                             collapsable: true,
                             sidebarDepth: 1,
                             children: [
-<<<<<<< HEAD
-                                'explanations/technologies/csp',
-                                'explanations/technologies/conv_power_plants',
-                                'explanations/technologies/dc_grid',
-                                'explanations/technologies/electric_boiler',
-                                'explanations/technologies/electric_heat_pump',
-                                'explanations/technologies/electric_vehicles',
-                                'explanations/technologies/electric_demand',
-                                'explanations/technologies/fuel_boiler',
-                                'explanations/technologies/storage',
-                                'explanations/technologies/power_transmission',
-                                'explanations/technologies/gas_transmission',
-                                'explanations/technologies/variable_renewable_energy'
-                            ]
-                        },
-			{
-                            title: 'Methods',
-                            path: '/explanations/methods/',
-                            collapsable: true,
-                            sidebarDepth: 1,
-                            children: [
-                                'explanations/methods/basic_method_aggregation',
-                                'explanations/methods/basic_method_data-inheritance',
-                                'explanations/methods/basic_method_indicators',
-                                'explanations/methods/advanced_method_MIP',
-                                'explanations/methods/advanced_method_resilience'
+                                'explanations/features/transportation',
+                                'explanations/features/MIP',                               
                             ]
                         },
                         {
-                            title: 'Modules',
-                            path: '/explanations/modules/',
-                            collapsable: true,
-                            sidebarDepth: 1,
-                            children: [
-                                'explanations/modules/framework_miso',
-                                'explanations/modules/framework_sets',
-                                'explanations/modules/core_converter',
-                                'explanations/modules/core_transport'
-=======
-                                'explanations/features/transportation',
-                                'explanations/features/MIP',                               
->>>>>>> dev
-                            ]
-                        },
+                            title: 'Glossary',
+							path: '/explanations/glossary',
+							collapsable: true
+                        }
                     ]
                 },
                 
