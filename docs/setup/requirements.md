@@ -53,5 +53,3 @@ To check if GAMS is working correctly you can open a Git Bash and enter `gams`. 
 ## Adding GAMS as environment variable
 
 To use the python package gdxpandas you need to additionally set environment variables. Search in the Windows menu for `Edit environment variables for your account` or `Umgebungsvariablen für dieses Konto bearbeiten` depending on your language settings. In the upper part, create a new user variable called `GAMS_DIR` and give it the value `C:\GAMS\VERSION#;C:\GAMS\VERSION#\gbin` replacing `VERSION#` with your installed version of GAMS.
-
-Pipeline
