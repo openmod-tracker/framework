@@ -93,9 +93,10 @@ def parse_markdown_table(raw):
     return name, table
 
 def target_directory(original_dir, ):
-    file_name = original_dir.replace(str(SOURCE_DIRECTORY), "").strip("\\").replace("\\","_").replace(".gms",".md")
+    file_name = Path(original_dir).name.replace(".gams", ".md")
     target_dir = TARGET_DIRECTORY.joinpath(file_name)
     return target_dir
+
 def write_out(chunk, filepath):
     if len(chunk) != 0:
         with open(filepath, "w") as fil:
