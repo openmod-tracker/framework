@@ -19,7 +19,7 @@ def main():
              for root, dirs, files in os.walk(SOURCE_DIRECTORY)
              for cur_file in files
              if (".gms" in cur_file)]
-    target_files = {s: s.replace(str(SOURCE_DIRECTORY),str(TARGET_DIRECTORY)).replace(".gms",".md") for s in file_list}
+    target_files = {s: target_directory(s) for s in file_list}
     # Construct map of equations
     equations_raw, variables_raw, parameters_raw, symbols_raw = extract_tex_data(TEX_FILE)
     equation_dict = build_equation_dictionary(equations_raw)
@@ -92,6 +92,10 @@ def parse_markdown_table(raw):
         table += GENERIC.format(*element)
     return name, table
 
+def target_directory(original_dir, ):
+    file_name = original_dir.replace(str(SOURCE_DIRECTORY), "").strip("\\").replace("\\","_").replace(".gms",".md")
+    target_dir = TARGET_DIRECTORY.joinpath(file_name)
+    return target_dir
 def write_out(chunk, filepath):
     if len(chunk) != 0:
         with open(filepath, "w") as fil:
