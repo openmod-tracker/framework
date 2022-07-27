@@ -6,7 +6,7 @@ REMix is addressing research questions in the field of energy system analysis. T
 - Energy system sectors and beyond such as modelling of energy-water-nexus
 - Multi-criteria optimization for ecological and resilience indicators
 
-For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/
+For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/.
 
 1. [How to use](#how-to-use)
 2. [Latest publications using REMix](#latest-publications-using-remix)
@@ -17,16 +17,15 @@ For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/
 
 ## How to use
 
-To run a REMix model users need a recent [GAMS](https://www.gams.com/)
-installation. Additionally a data project is required which contains the
-parametrization of the model scope and technologies. We provide an
+To run a REMix model, users need a recent [GAMS](https://www.gams.com/)
+installation (version 37 or above). Additionally a data project is required which contains the parametrization of the model scope and technologies. We provide an
 [example project](https://gitlab.com/dlr-ve/remix/example-project) based on
 a dataset generated from ... which can be used to gain first experience with
 running the REMix optimization model.
 
 ### Installation
 
-We provide a installation script, which automatically sets up a python
+We provide an installation script, which automatically sets up a Python
 environment, installs REMix and connects your GAMS installation to it. You can
 find the script `setup_remix.sh` in the `install` folder of this repository.
 Please make sure you have GAMS and conda (or mamba) installed on your machine.
@@ -48,7 +47,7 @@ remix/
 Create a new directory `remix` on your machine. Copy the `setup_remix.sh`
 into that directory and open it in a text editor. Then, add the path to your
 conda installation at the top following the template provided as comment. After
-that, run the installtion script.
+that, run the installation script.
 
 ```bash
 bash setup_remix.sh
@@ -82,11 +81,11 @@ git pull -r
 Checkout the desired branch of REMix and pull the latest changes. Branches
 available are:
 
-* main: Latest stable release of REMix. API breaking changes will be announced.
-* dev: Development branch, which is mostly stable. API breaking changes can be
+* main: Latest stable release of REMix. API-breaking changes will be announced.
+* dev: Development branch, which is mostly stable. API-breaking changes can be
   included into this branch without any prior notice.
 * all others: Specific changes to implement single features or fix bugs. These
-  branches are typically under active development and it is not ensured  (see below to get the list of branches available).
+  branches are typically under active development and are not ensured (see below to get the list of branches available).
 * specific version: You can checkout a specific version of REMix, e.g. `0.7.0`.
 
 To do this, for example use
@@ -104,7 +103,7 @@ git pull -r
 ## Contribute to REMix
 
 Contributions are welcome, and they are greatly appreciated! Every little bit
-helps, and credit will always be given. Please reach out to the developers, if
+helps, and credit will always be given. Please reach out to the developers if
 you encounter any issues.
 
 ### Feedback and bug reports
@@ -129,14 +128,14 @@ Please
 ### Improve the documentation
 
 Improving the documentation is a very simple start to contribution. If you spot
-any mistakes or typos in the documentation we invite you to create a merge
+any mistakes or typos in the documentation, we invite you to create a merge
 request. In order to do that, please fork the repository, upload the changes to
 your fork and open a merge request (as described below).
 
 ### Collaborating with merge request
 
 General information on [merge requests](https://docs.gitlab.com/ee/user/project/merge_requests/)
-are provided in the offical gitlab documentation. To create a merge request on
+are provided in the offical GitLab documentation. To create a merge request on
 REMix, first create a fork of the repository in your own account. To clone the
 fork and keep it in sync with the REMix repository, we encourage you to follow
 below workflow:
