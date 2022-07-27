@@ -5,8 +5,7 @@ lang: en-US
 
 # Explanations
 
-This is the landing page for the Explanations section. 
-
+This is the landing page for the Explanations section.
 
 ## Table of contents
 

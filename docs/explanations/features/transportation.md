@@ -1,14 +1,9 @@
 ---
-title: "core_transport.gms"
+title: "Energy transportation"
 lang: en-UK
 ---
 
 # Energy transportation
-
-The energy transportation module serves as the basis for building multi-regional energy system optimization models.
-
-## General concept
-## Advanced features
 
 In more complex energy system models we also need to consider transport of commodities between model regions. 
 In the corresponding Tutorial 5, we look at a simple transportation model for electricity, but also more complex networks such as directional gas grids or linear optimal power flow modelling is possible in REMix.
@@ -19,7 +14,7 @@ The figure below shows an example of the transport of an arbitrary commodity fro
 
 ![Overview on transport concept in REMix](../../img/tutorial-05_transport.png)
 
-## Parameters
+## Transport parameters
 
 There are several parameters that can be defined for the transport of commodities.
 
