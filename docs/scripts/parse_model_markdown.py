@@ -47,6 +47,9 @@ def main():
         out_md = out_md.format(**placeholders)
         # Find the output path using a map
         out_path = target_files[gams_file]
+        # Add md header
+        title = " ".join(Path(out_path).stem.split("_")).capitalize()
+        out_md = add_header(out_md, title)
         # Write the output file
         status = write_out(out_md,out_path)
         if status == 0:
@@ -158,12 +161,19 @@ def reformat_equation(equation):
     equation_fixminus2 = re.sub(r'--', "-", equation_noconditions)
     return equation_fixminus2
 
-
+def add_header(md, title):
+    head = """---
+title: {}
+lang: en-UK
+---
+""".format(title)
+    out_md = head + md if len(md) != 0 else md
+    return out_md
 
 def write_readme(file_list):
     HEAD = """---
 title: Technical Documentation
-lang: en-US
+lang: en-UK
 ---
 
 # Technical Documentation
