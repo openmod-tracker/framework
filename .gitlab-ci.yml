@@ -78,21 +78,6 @@ model2tex:
     paths:
     - docs/scripts/remix.tex
 
-model2tex:
-  stage: docs
-  script:
-    - gams run_remix.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
-    - model2tex.sh docs/scripts/remix -m remix
-  artifacts:
-    paths:
-    - docs/scripts/miso.tex
-  rules:
-    - if: $RUN_PAGES == "0"
-      when: never
-    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
-      changes:
-        - model/**/*
-
 tech-docs:
   stage: docs
   needs:
