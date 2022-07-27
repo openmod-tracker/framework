@@ -19,7 +19,7 @@ def main():
              for root, dirs, files in os.walk(SOURCE_DIRECTORY)
              for cur_file in files
              if (".gms" in cur_file)]
-    target_files = {s: s.replace(str(SOURCE_DIRECTORY),str(TARGET_DIRECTORY)).replace(".gms",".md") for s in file_list}
+    target_files = {s: target_directory(s) for s in file_list}
     # Construct map of equations
     equations_raw, variables_raw, parameters_raw, symbols_raw = extract_tex_data(TEX_FILE)
     equation_dict = build_equation_dictionary(equations_raw)
@@ -47,6 +47,9 @@ def main():
         out_md = out_md.format(**placeholders)
         # Find the output path using a map
         out_path = target_files[gams_file]
+        # Add md header
+        title = " ".join(Path(out_path).stem.split("_")).capitalize()
+        out_md = add_header(out_md, title)
         # Write the output file
         status = write_out(out_md,out_path)
         if status == 0:
@@ -91,6 +94,15 @@ def parse_markdown_table(raw):
     for element in elements:
         table += GENERIC.format(*element)
     return name, table
+
+def target_directory(original_dir, ):
+    source_name = SOURCE_DIRECTORY.name
+    original_path = Path(original_dir)
+    parent = original_path.parent.name
+    file_name = original_path.name.replace(".gms", ".md")
+    new_name = "_".join([parent,file_name]) if parent != source_name else file_name
+    target_dir = TARGET_DIRECTORY.joinpath(new_name)
+    return target_dir
 
 def write_out(chunk, filepath):
     if len(chunk) != 0:
@@ -149,12 +161,19 @@ def reformat_equation(equation):
     equation_fixminus2 = re.sub(r'--', "-", equation_noconditions)
     return equation_fixminus2
 
-
+def add_header(md, title):
+    head = """---
+title: {}
+lang: en-UK
+---
+""".format(title)
+    out_md = head + md if len(md) != 0 else md
+    return out_md
 
 def write_readme(file_list):
     HEAD = """---
 title: Technical Documentation
-lang: en-US
+lang: en-UK
 ---
 
 # Technical Documentation
