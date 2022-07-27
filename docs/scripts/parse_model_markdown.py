@@ -93,8 +93,12 @@ def parse_markdown_table(raw):
     return name, table
 
 def target_directory(original_dir, ):
-    file_name = Path(original_dir).name.replace(".gams", ".md")
-    target_dir = TARGET_DIRECTORY.joinpath(file_name)
+    source_name = SOURCE_DIRECTORY.name
+    original_path = Path(original_dir)
+    parent = original_path.parent.name
+    file_name = original_path.name.replace(".gms", ".md")
+    new_name = "_".join([parent,file_name]) if parent != source_name else file_name
+    target_dir = TARGET_DIRECTORY.joinpath(new_name)
     return target_dir
 
 def write_out(chunk, filepath):
