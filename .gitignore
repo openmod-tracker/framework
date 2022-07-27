@@ -19,6 +19,7 @@ gdiffout.txt
 !valid.json
 !/cla
 !/docs
+!/install
 !/source
 !/testing
 !/tutorials
