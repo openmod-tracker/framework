@@ -1,13 +1,8 @@
 ---
-title: "Tutorial 6: Demand Response"
-lang: en-UK
+title: "Tutorial 6: ..."
+lang: en-US
 ---
 
-# Tutorial 6: Demand response
-
-Demand Response is...
-
-## Adding technologies
+# Tutorial 6: ...
 
 ...
-

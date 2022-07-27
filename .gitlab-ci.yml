@@ -3,30 +3,80 @@ stages:
   - docs
   - trigger-docs
   - trigger-docs-test
+  - no-changes
+  - release
 
-test-miso:
+test-remix:
   stage: test
   script:
-    - pytest --workers 4 testing/test_*.py --junitxml=report.xml
+    - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve
   rules:
     - if: $RUN_TESTS == "0"
       when: never
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
         - testing/**/*
-        - model/**/*
+        - source/**/*
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - testing/**/*
-        - model/**/*
+        - source/**/*
   artifacts:
     when: always
+    expire_in: 3 days
     reports:
       junit: report.xml
+      metrics: metrics.txt
     paths:
       - testing/**/*.lst
       - testing/**/*.log
-      - testing/**/diffile.gdx
+      - testing/**/diff.json
+      - metrics.txt
+
+check-metrics:
+  stage: test
+  needs:
+    - job: test-remix
+  script:
+    - pytest testing/test_*.py --junitxml=report.xml --mode=metrics
+  rules:
+    - if: $RUN_TESTS == "0"
+      when: never
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - testing/**/*
+        - source/**/*
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - testing/**/*
+        - source/**/*
+  artifacts:
+    when: always
+    expire_in: 3 days
+    reports:
+      junit: report.xml
+      metrics: metrics.txt
+    paths:
+      - metrics.txt
+
+model2tex:
+  stage: docs
+  script:
+    - gams run_remix.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
+    - model2tex.sh docs/scripts/remix -m remix
+  variables:
+    PAGES_BRANCH: $PAGES_BRANCH
+  rules:
+    - if: $RUN_PAGES == "0"
+      when: never
+    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
+      changes:
+        - docs/**/*
+        - source/**/*
+  artifacts:
+    expire_in: 1 day
+    paths:
+    - docs/scripts/remix.tex
 
 model2tex:
   stage: docs
@@ -46,12 +96,13 @@ model2tex:
 tech-docs:
   stage: docs
   needs:
-    - model2tex
+    - job: model2tex
   script: 
   - python ./docs/scripts/parse_model_markdown.py
   variables:
     PAGES_BRANCH: $PAGES_BRANCH
   artifacts:
+    expire_in: 1 day
     paths:
     - docs/tech/*.md
   rules:
@@ -60,12 +111,12 @@ tech-docs:
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
         - docs/**/*
-        - model/**/*
+        - source/**/*
     
 pages:
   stage: docs
   needs:
-    - tech-docs
+    - job: tech-docs
   script:
   - yarn install
   - yarn run build
@@ -78,31 +129,86 @@ pages:
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
       changes:
         - docs/**/*
-        - model/**/*
+        - source/**/*
   artifacts:
+    expire_in: 1 hour
     paths:
     - public
 
 trigger-docs:
   rules:
-    - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "dev"
       changes:
         - docs/**/*
-        - model/**/*
+        - source/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: 
-    project: miso/docs
-    branch: docs-test
+    project: remix/docs
+    branch: dev
 
 trigger-docs-test:
   rules:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "docs-test"
       changes:
         - docs/**/*
-        - model/**/*
+        - source/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
   trigger: 
-    project: miso/docs-test
+    project: remix/docs-test
     branch: docs-test
+
+no-changes:
+  rules:
+    - if: $RUN_TESTS == "0"
+      when: never
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      when: on_success
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - testing/**/*
+        - source/**/*
+        - docs/**/*
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: on_success
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - testing/**/*
+        - source/**/*
+        - docs/**/*
+      when: never
+  script:
+    - date
+
+build-notebooks:
+  stage: release
+  script:
+    - jupytext --to ipynb **/tutorial*.py
+  artifacts:
+    paths:
+    - tutorials/**/*.ipynb
+    - zip -r jupyter-notebooks.zip tutorials/**/*.ipynb
+    expire_in: 1 day
+  only:
+    - tags
+
+release-tag:
+  stage: release
+  needs:
+    - job: build-notebooks
+      artifacts: true  
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "Running the release job."
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: 'Release $CI_COMMIT_TAG'
+    description: 'Release created using the release-cli.'
+ # assets:
+ #   links:
+ #     - name: 'Jupyter notebooks'
+ #       url: 'jupyter-notebooks.zip'
+ #       filepath: 'jupyter-notebooks.zip'

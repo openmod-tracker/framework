@@ -1,0 +1,165 @@
+* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-License-Identifier: BSD-3-Clause
+
+$onVerbatim
+$iftheni.method %method%==solve
+
+$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
+
+* ==== global options ====
+$if not set solver      $set solver      cplex
+$if not set equlist     $set equlist     0
+$if not set solvelink   $set solvelink   0
+$if not set optfile     $set optfile     1
+$if not set holdfixed   $set holdfixed   1
+$if not set barrier     $set barrier     1
+$if not set lpmethod    $set lpmethod    5
+$if not set crossover   $set crossover   0
+$if not set threads     $set threads     4
+$if not set parallel    $set parallel    1
+$if not set accuracy    $set accuracy    1e-6
+$if not set names       $set names       0
+$if not set rerun       $set rerun       0
+$if not set pathopt     $set pathopt     foresight
+$if not set epgap       $set epgap       1e-3
+
+$if not set barorder    $set barorder    -1
+$if not set presolve    $set presolve    -1
+
+* ==== debug options ====
+$ife %debug%<>0         $set barrier     0
+$ife %debug%<>0         $set names       1
+
+
+* ==== setup optimization ====
+if ((sum(nodesModelToCalc, 1)>40 or sum(timeModelToCalc, 1)>50) and not %equlist%,
+   option limRow=0, limCol=0, solPrint=off;
+else
+   option limRow=100000, limCol=100000, solPrint=on;
+);
+
+$setenv GDXCOMPRESS 1
+
+option mip = %solver%;
+option reslim = 604800;
+option optcr = %epgap%;
+remix.optFile = %optfile%;
+remix.solveLink = %solvelink%;
+remix.holdFixed = %holdfixed%;
+
+
+* ==== configure optionfiles ====
+
+$iftheni.solver %solver%==cplex
+file opt / "%gams.optdir%cplex.opt" /;
+put opt;
+$ife %names%=0 put "names no" /;
+$ife %rerun%=0 put "rerun no" /;
+$ife %barrier%=1 put "lpmethod 4" /;
+$ife %barrier%=0 put "lpmethod %lpmethod%" /;
+put "predual -1" /;
+put "startalg 4" /;
+put "epgap %epgap%" /;
+$ife %crossover%=0 put "solutiontype 2" /;
+put "threads %threads%" /;
+put "parallelmode %parallel%" /;
+put "barepcomp %accuracy%" /;
+$if set randomseed put "randomseed %randomseed%" /;
+$if set cpumask put "cpumask %cpumask%" /;
+putclose;
+
+$elseifi.solver %solver%==gurobi
+file opt / "%gams.optdir%gurobi.opt" /;
+put opt;
+$ife %names%=0 put "names no" /;
+$ife %rerun%=1 put "rerun 1" /;
+$ife %barrier%=1 put "method 2" /;
+put "barorder %barorder%" /;
+put "presolve %presolve%" /;
+put "mipgap %epgap%" /;
+$ife %crossover%=0 put "crossover 0" /;
+put "threads %threads%" /;
+put "barconvtol %accuracy%" /;
+putclose;
+
+$elseifi.solver %solver%==xpress
+file opt / "%gams.optdir%xpress.opt" /;
+put opt;
+$ife %rerun%=1 put "rerun 1" /;
+$ife %barrier%=1 put "algorithm barrier" /;
+$ife %crossover%=0 put "crossover 0" /;
+put "threads %threads%" /;
+put "barGapStop %accuracy%" /;
+putclose;
+
+$elseifi.solver %solver%==convert
+file opt / "%gams.optdir%convert.opt" /;
+put opt;
+put "CplexLP %gams.optdir%remix.lp" /;
+put "CplexMPS %gams.optdir%remix.mps" /;
+put "Dict %gams.optdir%dict.txt" /;
+putclose;
+
+$elseifi.solver %solver%==scip
+file opt / "%gams.optdir%scip.opt" /;
+put opt;
+put 'gams/interactive = "write prob remix.cip quit"' /;
+putclose;
+
+$else.solver
+$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert."
+
+$endif.solver
+
+
+* ==== solve the problem ====
+
+loop ( optiframeToCalc,
+    yearsSel(years) = no;
+    yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
+    yearsToFix(years) = no;
+    yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+    accYearsSel(accYears) = no;
+    accYearsSel("horizon") = yes;
+    accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;
+    accYearsToFix(accYears) = no;
+    accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
+    timeModelSel(timeModel) = no;
+    timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
+    nodesModelSel(nodesModel) = no;
+    nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
+    
+* Fix decision for years previously optimized in case of myopic or foresight 
+    converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
+        = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+    converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
+        = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+
+    storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
+        = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+    storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
+        = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+        
+    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
+        = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
+        = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+
+    accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
+        = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
+
+* Optimize and log values
+    if (opti_sense < 0,
+    solve remix minimizing accounting_objective using mip;
+    else
+    solve remix maximizing accounting_objective using mip;
+    );
+
+    put_utility 'log' / 'Model status ' remix.modelstat:0:0;
+    put_utility 'log' / 'Objective value ' accounting_objective.l:0:3;
+
+);
+
+$onVerbatim
+$endif.method
+$offVerbatim

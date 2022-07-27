@@ -1,0 +1,4 @@
+system: # paths to model, data and GAMS directory
+  modelDirectory: "../.."
+  dataDirectory: "./data"
+  resultDirectory: "./results"

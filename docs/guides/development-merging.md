@@ -31,7 +31,7 @@ To provide your developments to others and allow them to use and build upon your
 To make sure no accidental changes end up in the main branch this requires a so called merge request where you also get some feedback on the code you created.
 
 
-Merge requests can only be initiated via the web interface at https://gitlab.dlr.de/miso/miso-plain/-/merge_requests.
+Merge requests can only be initiated via the web interface at https://gitlab.dlr.de/remix/framework/-/merge_requests.
 When you start a new merge request you will be prompted for several infomation:
 
 
