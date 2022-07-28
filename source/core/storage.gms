@@ -89,7 +89,11 @@ $if exist %gams.scrDir%/storage_techparam.csv $include %gams.scrDir%/storage_tec
 $offDelim
 $if not exist %gams.scrDir%/storage_techparam.csv $log "No technology parameters for storage units included"
 ;
-
+set storage_hasDegradation(storage_techs,vintage);
+storage_hasDegradation
+  $storage_techParam(storage_techs,vintage,"usageDegradation")
+  = yes;
+  
 * // ### storage_sizeParam
 * // Storage size parameters set the size and self discharge rate of storage per unit and time step.
 * // {table_storage_sizeParam} 
@@ -142,9 +146,6 @@ $if exist %gams.scrDir%/storage_degradationparam.csv $include %gams.scrDir%/stor
 $offdelim
 $if not exist %gams.scrDir%/storage_degradationparam.csv $log "No reservoir degradation states included"
 ;
-set storage_hasDegradation(storage_techs,vintage);
-option storage_hasDegradation < storage_degradationParam;
-
 set storage_usedDegradation(storage_techs,vintage,degradation_states);
 option storage_usedDegradation < storage_degradationParam;
 
