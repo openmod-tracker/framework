@@ -51,7 +51,7 @@ def main():
         status = write_out(out_md,out_path)
         if status == 0:
             print("Parsed: {}".format(gams_file))
-            readme_list.append(gams_file)
+            readme_list.append(out_path.name)
     write_readme(readme_list)
 
 def extract_source_data(source_file: Path):
