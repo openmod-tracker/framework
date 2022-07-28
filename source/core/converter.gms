@@ -69,7 +69,6 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 set pc_converter_techParam
     /
     lifeTime                "Technology Lifetime|Technical life time of the unit for calculating decommissioning.|minimum:0",
-    lifeTime                "Technology Lifetime|Technical life time of the unit for calculating decommissioning.|minimum:0",
     freeDecom               "Free Decommissioning|Allow decommissioning of the unit before the end of the technical life time.|enum:[0,1]",
     mipUnits                "MIP Units|Model the units of the technology as integer values.|enum:[0,1]",
     mipDispatch             "MIP Dispatch|Track online state of units as integer values.|enum:[0,1]",
