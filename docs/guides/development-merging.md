@@ -167,10 +167,10 @@ check the "changes" tab in your merge request to verify you have only changed
 files you wanted to change.
 
 ---
+**Where to find what code in REMix framework**
 
 After getting to know, how to collaborate, we will quickly show, where you can
 make changes in REMix. The graph below gives you an overview on the
-
 
 ```
 remix/
@@ -183,6 +183,8 @@ remix/
 |   ├── testing/
 |   |   ├── ...
 ```
+
+---
 
 ### Improve the documentation
 

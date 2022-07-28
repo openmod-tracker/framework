@@ -33,7 +33,8 @@ remix/
 ## Semi-Automatic installation
 
 You can use the `setup_remix.sh` shellscript provided in the
-[gitlab repository](https://gitlab.com/dlr-ve/remix/framework/-/tree/main/install), which automatically
+[gitlab repository](https://gitlab.com/dlr-ve/remix/framework/-/tree/main/install),
+which automatically
 
 * sets up a Python environment (`remix-env`),
 * installs REMix to that environment and
@@ -98,7 +99,8 @@ available are:
 * dev: Development branch, which is mostly stable. API-breaking changes can be
   included into this branch without any prior notice.
 * all others: Specific changes to implement single features or fix bugs. These
-  branches are typically under active development and are not ensured (see below to get the list of branches available).
+  branches are typically under active development and are not ensured (see below
+  to get the list of branches available).
 * specific version: You can checkout a specific version of REMix, e.g. `0.7.0`.
 
 Check out any branch by using
