@@ -89,10 +89,10 @@ git pull upstream dev --rebase
 ```
 
 We use the `--rebase` command to avoid merge commits for every upstream pull.
-If you want to make changes to REMix you can now follow these steps:
+If you want to make changes to REMix, you can now follow these steps:
 
 * Rebase your local `dev` branch from the REMix `dev` branch as described above.
-* Checkout a new branch from your local dev branch. The name of the branch
+* Checkout a new branch from your local `dev` branch. The name of the branch
   should start with
   * `fix/` if you want to fix something in the code.
   * `features/` if you want to add a new feature.
@@ -107,15 +107,15 @@ If you want to make changes to REMix you can now follow these steps:
 
 ### Merge request workflow
 
-When you start a new merge request you will be prompted for several infomation:
+When you start a new merge request, you will be prompted for several information:
 
 1. Define which branch of your fork should be merged into which branch of the
    framework.
 2. Provide the information required by GitLab:
-   * Give a meaningful `Title` to the merge request, that briefly summarizes
+   * Give a meaningful `Title` to the merge request, which briefly summarizes
      the changes applied. If it is still work in progress, you can mark it a
      draft by adding `Draft:` as prefix for the title.
-   * In the `Description` you should provide a short desciption on what the new
+   * In the `Description` you should provide a short description on what the new
      code does, what additional input files are needed or what new symbols are
      added to the gdx. This will help the reviewers to better understand your
      changes.
@@ -124,7 +124,7 @@ When you start a new merge request you will be prompted for several infomation:
    * For `Reviewers` put someone who also works with REMix and is familiar with
      either your or similar topics (e.g. transportation networks).
    * `Milestones` and `Labels` are currently not required.
-3. After submitting the merge request gitlab will automatically try to
+3. After submitting the merge request GitLab will automatically try to
    temporarily merge the code and run the testcases. You should get either the
    information that the code can be merged or that there are merge conflicts.
 4. If your code can be merged and you verified all of your changes, remember to
@@ -143,7 +143,7 @@ When you start a new merge request you will be prompted for several infomation:
 
 If you encounter merge conflicts, the best way to handle them is to locally
 pull your main branch to an up-to-date state, switch to your development
-branch and merge the main branch onto your develpment branch.
+branch and merge the main branch onto your development branch.
 
 ```bash
 git checkout main
@@ -155,7 +155,7 @@ git merge --no-ff main
 Now you will get a notification in which files the merge conflicts have occured
 and have to decide for each conflict which version of the code from either your
 branch or the main branch is the correct one. If you resolved the merge
-conflict in a file, you need to manually confirm it using the git add command.
+conflict in a file, you need to manually confirm it using the `git add` command.
 After you have resolved all merge conflicts you can commit your code again and
 push it to remote - your merge request will automatically update itself and
 ideally show you that it can now be merged.
@@ -163,14 +163,15 @@ ideally show you that it can now be merged.
 ---
 
 To verify what changes are applied to the code, it is also quite helpful to
-check the "changes" tab in your merge request to verify you have only changed
+check the `"changes"` tab in your merge request to verify you have only changed
 files you wanted to change.
 
 ---
 **Where to find what code in REMix framework**
 
-After getting to know, how to collaborate, we will quickly show, where you can
-make changes in REMix. The graph below gives you an overview on the
+After getting to know how to collaborate, we will quickly show where you can
+make changes in REMix. The graph below gives you an overview on the recommended
+folder structure:
 
 ```
 remix/
@@ -195,21 +196,21 @@ documentation can be found in the `docs` subdirectory of `framework`.
 
 ### Implement pre- or postprocessing tools (Python)
 
-The pre- and postprocessing of any model instance is done using python. In the
-framework folder structure, you will find the pytools subdirectory which
-contains all python code required for pre- and postprocessing the model
+The pre- and postprocessing of any model instance is done using Python. In the
+framework folder structure, you will find the `pytools/` subdirectory which
+contains all Python code required for pre- and postprocessing the model
 instance and to start an optimization run.
 
 ### Implement new core features or fix bugs (GAMS)
 
 The core of REMix is written in GAMS and can be found in the same place as the
-python code (source subdirectory).
+Python code (source subdirectory).
 
 ## Software tests
 
 Lastly, to ensure changes made in the code do not break with existing code and
-to verify the implemented features provide results as expected automatic
-software tests are carried out. This helps, to make future development,
+to verify the implemented features provide results as expected, automatic
+software tests are carried out. This helps to make future development,
 application and understanding of the code better. If you make changes to REMix
 core components or in the pre- and postprocessing, we encourage you to write
 testcases and a short documentation about options, parameters and how to use
@@ -217,7 +218,7 @@ them properly.
 
 A merge request will automatically run these tests. However, you can run the
 tests on your local machine as well prior to opening the merge request. To do
-that, in your python environment with REMix installed install the `pytest`
+that, in your Python environment with REMix installed install the `pytest`
 package and then run
 
 ```bash
