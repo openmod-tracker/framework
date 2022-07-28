@@ -47,10 +47,10 @@ $onEmpty
 * // {table_converter_capacityParam} 
 set pc_converter_capacityParam
     /
-    unitsBuild          "Exogenously given units to be built in a given year",
-    unitsLowerLimit     "Lower limit on total units for all vintage classes",
-    unitsUpperLimit     "Upper limit on total number of units of all vintage classes",
-    noExpansion         "Prevent expansion beyond exogenous capacity expansion"
+    unitsBuild          "Units Build|Exogenously given units to be built in a given year|minimum:0",
+    unitsLowerLimit     "Units Lower Limit|Lower limit on total units for all vintage classes|minimum:0;lessThan:[unitsBuild,unitsUpperLimit]",
+    unitsUpperLimit     "Units Upper Limit|Upper limit on total number of units of all vintage classes|minimum:0;moreThan:[unitsBuild]",
+    noExpansion         "No Expansion|Prevent expansion beyond exogenous capacity expansion|enum:[0,1]"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
 $onDelim
@@ -68,19 +68,20 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 * // {table_converter_techParam} 
 set pc_converter_techParam
     /
-    lifeTime                "Technical life time of the unit for calculating decommissioning.",
-    freeDecom               "Allow decommissioning of the unit before the end of the technical life time.",
-    mipUnits                "Model the units of the technology as integer values.",
-    mipDispatch             "Track online state of units as integer values.",
-    activityLowerLimit      "Lower limit for the sum of all activity factors.",
-    activityUpperLimit      "Upper limit for the sum of all activity factors.",
-    activityRampLimit       "Maximum change of total activity per unit and time step.",
-    startupLimit            "Number of startups allowed per unit.",
-    minUptime               "Minimum number of simulation intervals a unit is required to remain online after startup.",
-    minDowntime             "Minimum number of simulation intervals a unit is required to remain offline after shutdown.",
-    mipPartialLoadMin       "This parameter indicates if at least one of the units' activities has a minimum load requirement.",
-    mipPartialLoadMax       "This parameter indicates if at least one of the units' activities has a maximum load requirement.",
-    mipDetailedPartialLoad  "Units in a certain mode can access all activities which do not require a stricter mode. This increases computational complexity."
+    lifeTime                "Technology Lifetime|Technical life time of the unit for calculating decommissioning.|minimum:0",
+    lifeTime                "Technology Lifetime|Technical life time of the unit for calculating decommissioning.|minimum:0",
+    freeDecom               "Free Decommissioning|Allow decommissioning of the unit before the end of the technical life time.|enum:[0,1]",
+    mipUnits                "MIP Units|Model the units of the technology as integer values.|enum:[0,1]",
+    mipDispatch             "MIP Dispatch|Track online state of units as integer values.|enum:[0,1]",
+    activityLowerLimit      "Activity Lower Limit|Lower limit for the sum of all activity factors.|minimum:0",
+    activityUpperLimit      "Activity Upper Limit|Upper limit for the sum of all activity factors.|minimum:0",
+    activityRampLimit       "Activity Ramping Limit|Maximum change of total activity per unit and time step.|minimum:0",
+    startupLimit            "Startup Limit|Number of startups allowed per unit.|minimum:0",
+    minUptime               "Minimum Uptime|Minimum number of simulation intervals a unit is required to remain online after startup.|minimum:0",
+    minDowntime             "Minimum Downtime|Minimum number of simulation intervals a unit is required to remain offline after shutdown.|minimum:0",
+    mipPartialLoadMin       "MIP Partial Load Minimum|This parameter indicates if at least one of the units' activities has a minimum load requirement.|minimum:0",
+    mipPartialLoadMax       "MIP Partial Load Maximum|This parameter indicates if at least one of the units' activities has a maximum load requirement.|minimum:0",
+    mipDetailedPartialLoad  "MIP Detailed Partial Load|Units in a certain mode can access all activities which do not require a stricter mode. This increases computational complexity.|enum:[0,1]"
     /;
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
 $onDelim
@@ -94,9 +95,9 @@ $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology paramete
 * // {table_converter_activityProfile} 
 set pc_converter_activityProfile
     /
-    lower               "Lower profile for converter activity"
-    upper               "Upper profile for converter activity"
-    fixed               "Fixed profile for converter activity"
+    lower               "Lower profile|Lower profile for converter activity"
+    upper               "Upper profile|Upper profile for converter activity"
+    fixed               "Fixed profile|Fixed profile for converter activity"
     /;
 table converter_activityProfileLoad(nodesData,years,converter_techs,pc_converter_activityProfile,timeModel)
 $onDelim

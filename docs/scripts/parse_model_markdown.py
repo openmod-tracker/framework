@@ -9,10 +9,10 @@ TARGET_DIRECTORY = Path("./docs/tech").resolve()
 TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
 DEBUG_EQUATION_TEXT = Path("./docs/scripts/eqs_debug.txt").resolve()
 DEBUG_PLACEHOLDERS = Path("./docs/scripts/pcs_debug.txt").resolve()
-HEADER = "| Name | Description |\n"
-SEPARATOR =  "| ------ | ------ |\n"
-GENERIC = "| {0} | {1} |\n"
-
+HEADER = "| Name | Title | Description | Constraints | \n"
+SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | \n"
+GENERIC = "| {0} | {1} | {2} | {3} |\n"
+TABLE_LENGTH = 4
 # %%
 def main():
     file_list = [os.path.join(root, cur_file)
@@ -88,11 +88,15 @@ def parse_markdown_table(raw):
     name = raw_list[0].replace("* //", "").strip().replace("{","").replace("}","")
     elements = [l.strip() for l in raw_list if len(l.strip()) != 0]
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+",e)]
-    elements = [re.sub("\s\s+", ",",e).split(",") for e in elements]
+    # Temporal match until i replace all the commas with "|"
+    elements = [re.sub("\s\s+", ",",e).split(",") if "|" not in e else  re.sub("\s\s+", "|",e).strip(",").split("|") for e in elements]
+    # Final code
+    #elements = [re.sub("\s\s+", ",",e).split("|").strip(",") for e in elements]
     elements = [[sub.replace("\"", "") for sub in e if len(sub)>0] for e in elements]
     table = "\n" + HEADER + SEPARATOR
     for element in elements:
-        table += GENERIC.format(*element)
+        padded = [element[i] if i < len(element) else "---" for i in range(TABLE_LENGTH) ]
+        table += GENERIC.format(*padded)
     return name, table
 
 def target_directory(original_dir, ):
