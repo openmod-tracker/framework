@@ -47,9 +47,9 @@ $onEmpty
 * // {table_converter_capacityParam} 
 set pc_converter_capacityParam
     /
-    unitsBuild          "Units Build|Exogenously given units to be built in a given year.|minimum:0"
+    unitsBuild          "Units Build|Exogenously given units to be built in a given year.|minimum:0;lessThan:[unitsUpperLimit]"
     unitsLowerLimit     "Units Lower Limit|Lower limit on total units for all vintage classes.|minimum:0;lessThan:[unitsBuild,unitsUpperLimit]"
-    unitsUpperLimit     "Units Upper Limit|Upper limit on total number of units of all vintage classes.|minimum:0;moreThan:[unitsBuild]"
+    unitsUpperLimit     "Units Upper Limit|Upper limit on total number of units of all vintage classes.|minimum:0"
     noExpansion         "No Expansion|Prevent expansion beyond exogenous capacity expansion.|enum:[0,1]"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
