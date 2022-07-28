@@ -1,14 +1,11 @@
 # %%
-from pathlib import PurePath, Path
-import os 
-from glob import glob
+from pathlib import Path
+import os
 import re
 
 SOURCE_DIRECTORY = Path("./source/").resolve()
 TARGET_DIRECTORY = Path("./docs/tech").resolve()
 TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
-DEBUG_EQUATION_TEXT = Path("./docs/scripts/eqs_debug.txt").resolve()
-DEBUG_PLACEHOLDERS = Path("./docs/scripts/pcs_debug.txt").resolve()
 HEADER = "| Name | Title | Description | Constraints | \n"
 SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | \n"
 GENERIC = "| {0} | {1} | {2} | {3} |\n"
