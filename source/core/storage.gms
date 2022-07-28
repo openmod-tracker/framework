@@ -90,10 +90,10 @@ $offDelim
 $if not exist %gams.scrDir%/storage_techparam.csv $log "No technology parameters for storage units included"
 ;
 set storage_hasDegradation(storage_techs,vintage);
-storage_hasDegradation
+storage_hasDegradation(storage_techs,vintage)
   $storage_techParam(storage_techs,vintage,"usageDegradation")
   = yes;
-  
+
 * // ### storage_sizeParam
 * // Storage size parameters set the size and self discharge rate of storage per unit and time step.
 * // {table_storage_sizeParam} 
