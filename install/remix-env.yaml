@@ -1,4 +1,4 @@
-name: remix-env
+name: remix
 channels:
   - conda-forge
 dependencies:
