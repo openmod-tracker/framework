@@ -36,7 +36,7 @@ You can use the `setup_remix.sh` shellscript provided in the
 [gitlab repository](https://gitlab.com/dlr-ve/remix/framework/-/tree/main/install),
 which automatically
 
-* sets up a Python environment (`remix-env`),
+* sets up a Python environment (`remix`),
 * installs REMix to that environment and
 * connects your GAMS installation to it.
 

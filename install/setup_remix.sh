@@ -65,10 +65,10 @@ else
 fi
 
 # Setup the Python environment
-if { conda env list | grep 'remix-env'; } >/dev/null 2>&1; then
-  echo "# Found existing remix-env environment - skipping creation"
+if { conda env list | grep 'remix'; } >/dev/null 2>&1; then
+  echo "# Found existing remix environment - skipping creation"
   eval "$(conda shell.bash hook)"
-  conda activate remix-env
+  conda activate remix
   pythondir=$(dirname $(which python))
   pythondirwin=$(echo $pythondir | sed -e 's/^\///' -e 's/\//\\/g' -e 's/\\/:\\/')
 else
@@ -77,7 +77,7 @@ else
   echo "# Creating Python environment"
   $pakman env create -f remix-env.yaml
   eval "$(conda shell.bash hook)"
-  conda activate remix-env
+  conda activate remix
   pythondir=$(dirname $(which python))
   pythondirwin=$(echo $pythondir | sed -e 's/^\///' -e 's/\//\\/g' -e 's/\\/:\\/')
   
