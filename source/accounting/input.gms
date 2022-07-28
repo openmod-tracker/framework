@@ -103,12 +103,12 @@ $if not exist %gams.scrDir%/accounting_transportlines.csv $log "No accounting fo
 * // {table_accounting_transportDistance} 
 set pc_accounting_transportDistance 
     /
-    perDistanceBuild    "Indicator per new line and distance|Indicator coefficient per new line times distance"
-    perDistanceDecom    "Indicator per decommissioned line and distance|Indicator coefficient per decommissioned line times distance"
-    perDistanceTotal    "Indicator per existing line and distance|Indicator coefficient per existing line times distance"
-    perFlow             "Indicator per flow and distance on a line|Indicator coefficient per flow times distance on a line independent of direction"
-    perFlowAlong        "Indicator per flow and distance along the line|Indicator coefficient per flow times distance along the direction of the line"
-    perFlowAgainst      "Indicator per flow and distance against the line|Indicator coefficient per flow times distance against the direction of the line"
+    perDistanceBuild    "Indicator per new line and distance|Indicator coefficient per new line times distance|"
+    perDistanceDecom    "Indicator per decommissioned line and distance|Indicator coefficient per decommissioned line times distance|"
+    perDistanceTotal    "Indicator per existing line and distance|Indicator coefficient per existing line times distance|"
+    perFlow             "Indicator per flow and distance on a line|Indicator coefficient per flow times distance on a line independent of direction|"
+    perFlowAlong        "Indicator per flow and distance along the line|Indicator coefficient per flow times distance along the direction of the line|"
+    perFlowAgainst      "Indicator per flow and distance against the line|Indicator coefficient per flow times distance against the direction of the line|"
     useAnnuity          "Use Annuity|Specify if the cost should be calculated as annuities instead of absolute cost|enum:[0,1]"
     amorTime            "Amortization Time|(Only required for annuity) The time used for the calculation of the annuity factors|minimum:0;needs:[useAnnuity]"
     interest            "Interest|(Only required for annuity) The interest rate used for the calculation of the annuity factors|needs:[useAnnuity]"
