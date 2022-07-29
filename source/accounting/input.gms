@@ -155,7 +155,7 @@ $if not exist %gams.scrDir%/accounting_perindicator.csv $log "No accounting for 
 set pc_accounting_indicatorBounds
     /
     obj                 "Indicator Objective|Set the indicator to be the objective value, -1 for minimization, 1 for maximization.|enum:[1,0,-1]"
-    isVariable          "Indicator as variable|Allows to declare an indicator as a free variable instead of an indirect variable.|enum[0,1]"
+    isVariable          "Indicator as variable|Allows to declare an indicator as a free variable instead of an indirect variable.|enum:[0,1]"
     useFixed            "Use Fixed Value|Use a fixed value for the indicator.|enum:[0,1]"
     fixedValue          "Fixed Value|Value to be fixed for the indicator.|"
     useLower            "Use Lower Value|Use a lower bound for the indicator.|enum:[0,1]"
