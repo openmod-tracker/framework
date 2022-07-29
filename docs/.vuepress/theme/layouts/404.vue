@@ -31,7 +31,8 @@ const msgs = [
   `Something went terribly wrong.`,
   `It seems that you have lost your way.`,
   `You found yourself in a dark path`,
-  `Try other alternatives.`
+  `Try other alternatives.`,
+  `This is an unexpected scenario.`
 ]
 
 export default {
