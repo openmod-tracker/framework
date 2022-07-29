@@ -2,8 +2,8 @@ const dirTree = require('directory-tree');
 const path = require('path');
 
 const technical = dirTree(path.join(__dirname, '../tech'), {extensions:/\.md/});
-const tech_children = !(technical == null) ? technical.children.map(children =>path.parse(children.name).name !== 'README' ? "tech/" + path.parse(children.name).name : '') : []
-
+const tech_children_pre = !(technical == null) ? technical.children.map(children =>path.parse(children.name).name !== 'README' ? "tech/" + path.parse(children.name).name : '') : []
+const tech_children = tech_children_pre.filter(tech => tech !='')
 module.exports = {
     title: 'REMix',
     description: 'Documentation of the REMix framework for energy system optimization models ',
@@ -58,6 +58,7 @@ module.exports = {
                 },
                 {
                     title: 'Technical Documentation',
+                    path: '/tech/',
                     collapsable: true,
                     sidebarDepth: 1,
                     children: tech_children

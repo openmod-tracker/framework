@@ -258,8 +258,8 @@ Alias(soc_statesIn, *);
 * // {table_transport_linkStartEnd} 
 set pc_transport_linkStartEnd
     /
-    start               "Region where the link connection starts"
-    end                 "Region where the link connection ends"
+    start               "Link start|Region where the link connection starts|enum[0,1]"
+    end                 "Link end|Region where the link connection ends|enum[0,1]"
     /;
 table transport_linkStartEndLoad(linksData,nodesData,pc_transport_linkStartEnd)
 $onDelim
