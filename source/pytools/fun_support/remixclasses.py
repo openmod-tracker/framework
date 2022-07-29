@@ -34,7 +34,7 @@ class REMixStructure:
         self.list_converter_coefficient = []
         self.list_converter_coefficientProfile = []
         self.list_converter_techParam = []
-        # self.list_nodesAcc = []  # accounting nodes feature (not yet tested)
+        self.list_nodesAccMap = []
         self.list_nodesAggr = []
         self.list_nodesData = []
         self.list_nodesModel = self.list_nodesData
@@ -135,13 +135,14 @@ class REMixStructure2DatFiles:
             for i in model_data.list_yearsToCalc:
                 f.write("{}\n".format(i))
 
-        # # accounting nodes feature (not yet tested)
-        # if not list_nodesAcc.empty:
-        #     model_data.list_nodesAcc.to_dat(f"{model_data.scen_dir}/map_accNodes.dat")
-        #
-        #     with open(f"{model_data.scen_dir}/set_accNodes.dat", "w") as f:
-        #         for i in model_data.list_accNodes:
-        #             f.write("{}\n".format(i))
+        # accounting nodes
+        if not model_data.list_nodesAccMap.empty:
+            model_data.list_nodesAccMap.to_dat(f"{model_data.scen_dir}/map_accNodes.dat")
+            list_nodesAcc = list(sorted(set(model_data.list_nodesAccMap.index.get_level_values(1))))
+
+            with open(f"{model_data.scen_dir}/set_accNodes.dat", "w") as f:
+                for i in list_nodesAcc:
+                    f.write("{}\n".format(i))
 
     def __write_converter_parameters(self, model_data):
         # converter parameters
