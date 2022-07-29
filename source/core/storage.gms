@@ -105,7 +105,7 @@ $if exist %gams.scrDir%/storage_sizeparam.csv $include %gams.scrDir%/storage_siz
 $offDelim
 $if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities and losses for storage units included"
 ;
-
+$onempty
 * // ### storage_SoCParam
 * // Storage state-of-charge (SoC) parameters describe SOC-dependent storage characteristics.
 * // {table_storage_SoCParam} 
@@ -116,7 +116,6 @@ set pc_storage_SoCParam
     eRate           "Minimum charge rate|Maximum discharge rate at current SoC.|"
     selfdischarge   "Self discharge (SoC)|self-discharge rate at current SoC.|"
     /;
-$onempty
 table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
 $ondelim
 $if exist %gams.scrDir%/storage_socparam.csv $include %gams.scrDir%/storage_socparam.csv
