@@ -40,15 +40,13 @@ which automatically
 * installs REMix to that environment and
 * connects your GAMS installation to it.
 
-To make use of this script, first create a new directory, e.g. `remix`, on your
-machine and copy `setup_remix.sh` to that folder. Next, modify the following
-variables at the very top of the script to match your system's specifications:
-
-* `gamsver` , e.g. 37 or 38
-* path to the conda or mamba python installation by adjusting the example path.
-
-Finally, you can run the installation script with a terminal (linux) or a git
-bash (windows). The installation might take a couple of minutes.
+To make use of this script, please make sure both,
+[GAMS](https://www.gams.com/latest/docs/UG_MAIN.html#UG_INSTALL) and
+[conda or mamba](https://stackoverflow.com/questions/44597662/conda-command-is-not-recognized-on-windows-10)
+are in your PATH. Find a. First create a new directory, e.g. `remix`, on your
+machine and copy `setup_remix.sh` to that folder. You can run the installation
+script with a terminal (linux) or a git bash (windows). The installation might
+take a couple of minutes.
 
 ```bash
 bash setup_remix.sh

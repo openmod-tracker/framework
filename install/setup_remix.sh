@@ -2,28 +2,6 @@
 basedir=$(pwd)
 
 user=$(whoami)
-gamsver=38
-
-# If gams is not found - can be either C or D drive,
-# findthisgams opens up a new window which has to be confirmed
-# export PATH=/c/GAMS/$gamsver:$PATH
-# $(dirname $(which gams))/findthisgams.exe
-
-# If mamba is not found
-# export PATH=$PATH:/c/Users/$user/AppData/Local
-# export PATH=$PATH:/c/Users/$user/AppData/Local/mambaforge
-
-# If conda is not found - first location to search for
-# export PATH=$PATH:/c/Users/$user/Anaconda3/
-# export PATH=$PATH:/c/Users/$user/Anaconda3/bin
-# export PATH=$PATH:/c/Users/$user/Anaconda3/Scripts
-# export PATH=$PATH:/c/Users/$user/Anaconda3/Library/bin
-
-# If conda is not found - second location to search for
-export PATH=$PATH:/c/Users/$user/AppData/Local/miniforge3/
-export PATH=$PATH:/c/Users/$user/AppData/Local/miniforge3/bin
-export PATH=$PATH:/c/Users/$user/AppData/Local/miniforge3/Scripts
-export PATH=$PATH:/c/Users/$user/AppData/Local/miniforge3/Library/bin
 
 # Check for GAMS and mamba installations
 if command -v gams; then
@@ -80,14 +58,14 @@ else
   conda activate remix
   pythondir=$(dirname $(which python))
   pythondirwin=$(echo $pythondir | sed -e 's/^\///' -e 's/\//\\/g' -e 's/\\/:\\/')
-  
+
   # Setup the GAMS bindings
   echo "# Setting up GAMS Python bindings"
   cd $gamsdir/apifiles/Python/api_39
   set SETUPTOOLS_USE_DISTUTILS=stdlib
   python setup.py install
   cp -r $gamsdir/apifiles/Python/api_39/build/lib/* $pythondir/Lib/.
-  
+
   # Setup the GAMS embedded code config
   cd $gamsdir
   echo "# Setting up GAMS embedded code config"
