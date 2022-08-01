@@ -88,10 +88,7 @@ def get_fields(chunk):
     name = raw_list[0].replace("* //", "").strip().replace("{","").replace("}","")
     elements = [l.strip() for l in raw_list if len(l.strip()) != 0]
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+",e)]
-    # Temporal match until i replace all the commas with "|"
-    elements = [re.sub("\s\s+", ",",e).split(",") if "|" not in e else  re.sub("\s\s+", "|",e).strip(",").split("|") for e in elements]
-    # Final code
-    #elements = [re.sub("\s\s+", ",",e).split("|").strip(",") for e in elements]
+    elements = [re.sub("\s\s+", "|",e).strip(",").split("|") for e in elements]
     elements = [[sub.replace("\"", "") for sub in e if len(sub)>0] for e in elements]
 
     fields = [{k:v for k,v in zip(KEYS,element)} for element in elements]
@@ -219,5 +216,6 @@ def build_map_schemas(map_, sets, equalities):
     fields = [{"name":m, "title":set_maps[m][0], "type":"string"} for m in map_[0:-1]]
     foreignKeys = [{"fields":[m], "reference": {"fields": [m], "resource": set_maps[m][1]}} for m in map_[0:-1]]
     return map_[-1], {"fields": fields, "foreignKeys": foreignKeys}
+    
 if __name__ == "__main__":
     main()
