@@ -50,9 +50,9 @@ SOS1 variables
 * // {table_storage_reservoirParam}
 set pc_storage_reservoirParam
     /
-    unitsBuild          "Exogenously given units to be built in a given year",
-    unitsLowerLimit     "Lower limit on total units for all vintage classes",
-    unitsUpperLimit     "Upper limit on total number of units of all vintage classes",
+    unitsBuild          "Exogenously given units to be built in a given year.",
+    unitsLowerLimit     "Lower limit on total number of units for all vintage classes.",
+    unitsUpperLimit     "Upper limit on total number of units for all vintage classes.",
     noExpansion         "Prevent expansion beyond exogenous capacity expansion."
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
@@ -77,9 +77,9 @@ set pc_storage_techParam
     levelLowerLimit              "Factor per unit for the lower limit of the storage level.",
     levelUpperLimit              "Factor per unit for the upper limit of the storage level.",
     annualDegradation            "Yearly reduction of upper limit due to storage unit degradation.",
-    usageDegradation             "Indicate whether the storage unit has charge based degradation states.",
-    sequentialDegradationStates  "The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time",
-    sequentialSoC                "The unit states of charge have to be used in sequential order and can only involve two neighboring SoC at any time",
+    usageDegradation             "Indicate whether the storage unit has charge-based degradation states.",
+    sequentialDegradationStates  "The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time.",
+    sequentialSoC                "The unit states of charge have to be used in sequential order and can only involve two neighboring SoCs at any time.",
     maxCRate                     "Maximum charging rate in unit capacities per hour.",
     maxERate                     "Maximum discharging rate in unit capacities per hour."
     /;
@@ -134,7 +134,7 @@ soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage
 set pc_storage_degradationParam 
     / 
     remainingCapacity   "Coefficient of remaining reservoir capacity per unit in given degradation state."
-    maxFullCycles       "maximum number of full charge cycles a unit can remain in the given state."
+    maxFullCycles       "Maximum number of full charge cycles a unit can remain in the given state."
     /;
 table storage_degradationParam(storage_techs,vintage,degradation_states,pc_storage_degradationParam)
 $ondelim
