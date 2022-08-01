@@ -10,7 +10,7 @@ TARGET_DIRECTORY = Path("remixmetadata/schemas/{}".format(MODEL_VERSION)).resolv
 YEARTYPES= []
 KEYS = ["name", "title", "description", "constraints"]
 VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
-
+REPEAT_SUFFIXES = ["_left", "_right"]
 def main():
     file_list = [os.path.join(root, cur_file)
              for root, dirs, files in os.walk(SOURCE_DIRECTORY)
@@ -31,21 +31,21 @@ def main():
         fields_fks = [parse_data(t) for t in tables]
         schemas = [build_schemas(f, set_data, set_equalities) for f in fields_fks]
 
-
-
-        for n, s in map_schemas:
+        for n, s in schemas:
             filepath = TARGET_DIRECTORY / "{}.schema.yaml".format(n)
             with open(filepath, 'w') as output:
                 yaml.dump(s, output, sort_keys=False, default_flow_style =False)
 
+    for n, s in map_schemas:
+        filepath = TARGET_DIRECTORY / "{}.schema.yaml".format(n)
+        with open(filepath, 'w') as output:
+            yaml.dump(s, output, sort_keys=False, default_flow_style =False)
+
     for n, s in set_schemas:
         filepath = TARGET_DIRECTORY / "{}.schema.yaml".format(n)
         with open(filepath, 'w') as output:
             yaml.dump(s, output, sort_keys=False, default_flow_style =False)
-    for n, s in set_schemas:
-        filepath = TARGET_DIRECTORY / "{}.schema.yaml".format(n)
-        with open(filepath, 'w') as output:
-            yaml.dump(s, output, sort_keys=False, default_flow_style =False)
+
 
 def target_directory(original_dir, ):
     source_name = SOURCE_DIRECTORY.name
@@ -126,7 +126,19 @@ def build_schemas(name_fields_fks, set_data, equalities):
     name, fields, fks = name_fields_fks
     fks = [fk if fk not in equalities.keys() else equalities[fk] for fk in fks ]
     set_maps = {s[0]: s[1:] for s in set_data if s[0] in fks}
-
+    if any([len([k for k in fks if k == f]) > 1 for f in fks]):
+        repeated = set([f for f in fks if len([k for k in fks if k == f]) > 1])
+        for r in repeated:
+            if len([k for k in fks if k == r]) > 2:
+                raise ValueError
+            else:
+                new_fks = [r + REPEAT_SUFFIXES[i] for i in range(2)]
+                for nf in new_fks:
+                    set_maps[nf] = set_maps[r]
+                fks = [f for f in fks if f != r]
+                new_fks.extend(fks)
+                fks = new_fks
+                
     foreign_key_fields = [{"name": fk, "title": set_maps[fk][0], "type":"string"} for fk in fks]
     for fkf in foreign_key_fields:
         if fkf["name"] in YEARTYPES:
