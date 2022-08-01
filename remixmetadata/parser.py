@@ -11,6 +11,8 @@ YEARTYPES= []
 KEYS = ["name", "title", "description", "constraints"]
 VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
 REPEAT_SUFFIXES = ["_left", "_right"]
+PROFILE_FIELDS = ["fixed", "lower", "upper"]
+
 def main():
     file_list = [os.path.join(root, cur_file)
              for root, dirs, files in os.walk(SOURCE_DIRECTORY)
@@ -19,17 +21,20 @@ def main():
     os.makedirs(TARGET_DIRECTORY, exist_ok=True)
     sets_file = next(f for f in file_list if Path(f).stem == "sets")
     set_data = get_all_sets(sets_file)
-    set_schemas = [build_set_schema(s) for s in set_data]
+    set_profile = get_profile_set(sets_file)
     set_maps = get_all_maps(sets_file)
     set_unions =get_all_unions(sets_file)
+    set_data.extend(set_unions)
+    set_data.extend(set_profile)
+    set_schemas = [build_set_schema(s) for s in set_data]
     set_equalities = get_all_eqs(sets_file)
     map_schemas = [build_map_schemas(m, set_data, set_equalities) for m in set_maps]
-    set_data.extend(set_unions)
+    
     for gams_file in file_list:
         # Extract data from the .gms files
         tables = extract_source_data(gams_file)
         fields_fks = [parse_data(t) for t in tables]
-        schemas = [build_schemas(f, set_data, set_equalities) for f in fields_fks]
+        schemas = [build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks]
 
         for n, s in schemas:
             filepath = TARGET_DIRECTORY / "{}.schema.yaml".format(n)
@@ -122,10 +127,13 @@ def parse_data(raw):
     foreign_keys = get_fks(raw)
     return name, fields, foreign_keys
 
-def build_schemas(name_fields_fks, set_data, equalities):
+def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     name, fields, fks = name_fields_fks
+    has_profiletypes = any([f["name"] in PROFILE_FIELDS for f in fields]) and "profile" in name.lower()
     fks = [fk if fk not in equalities.keys() else equalities[fk] for fk in fks ]
-    set_maps = {s[0]: s[1:] for s in set_data if s[0] in fks}
+    if has_profiletypes:
+        fks.insert(-1, "profileTypes")
+    set_maps = {s[0]: s for s in set_data if s[0] in fks}
     if any([len([k for k in fks if k == f]) > 1 for f in fks]):
         repeated = set([f for f in fks if len([k for k in fks if k == f]) > 1])
         for r in repeated:
@@ -138,13 +146,13 @@ def build_schemas(name_fields_fks, set_data, equalities):
                 fks = [f for f in fks if f != r]
                 new_fks.extend(fks)
                 fks = new_fks
-                
-    foreign_key_fields = [{"name": fk, "title": set_maps[fk][0], "type":"string"} for fk in fks]
+    fields = [f for f in fields if f["name"] not in PROFILE_FIELDS] if has_profiletypes else fields           
+    foreign_key_fields = [{"name": fk, "title": set_maps[fk][1], "type":"string"} for fk in fks]
     for fkf in foreign_key_fields:
         if fkf["name"] in YEARTYPES:
             fkf["type"] = "number"
 
-    schema_fks = [{"fields":[fk], "reference": {"fields": [fk], "resource":set_maps[fk][1]}} for fk in fks]
+    schema_fks = [{"fields":[fk], "reference": {"fields": [set_maps[fk][0]], "resource":set_maps[fk][2]}} for fk in fks]
     foreign_key_fields.extend(fields)
     schema = {"fields": foreign_key_fields, "foreignKeys": schema_fks}
     return name, schema 
@@ -156,6 +164,14 @@ def get_all_sets(filename):
     sets = re.findall(r'(?s)(\*\*\s+\/\/\s+SET.*?)(?=.csv)', chunk, re.IGNORECASE)
     sets_data = [s.split(r"SET:")[-1].strip().split("|") for s in sets]
     return sets_data
+
+def get_profile_set(filename):
+    with open(filename, "r") as f:
+        lines = f.readlines()
+    chunk = "".join(lines)
+    sets = re.findall(r'(?s)(\*\*\s+\/\/\s+PROFILE.*?)(?=.csv)', chunk, re.IGNORECASE)
+    profile_set = [s.split(r"PROFILE:")[-1].strip().split("|") for s in sets]
+    return profile_set
 
 def build_set_schema(set_data):
     name, title, extension = set_data
