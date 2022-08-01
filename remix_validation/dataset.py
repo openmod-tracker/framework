@@ -1,4 +1,4 @@
-from .functions import read_dat, get_limited_df, merge_dfs, to_dat
+from .functions import get_limited_df, merge_dfs, to_dat, read_file
 import attrs
 from pathlib import Path
 from os.path import join, exists
@@ -99,7 +99,7 @@ class ScenarioData:
     def inherit_sets(self):
         files = {}
         for name, path_list in self.sets.items():
-            df = read_dat(path_list[-1])
+            df = read_file(path_list[-1])
             if len(df.index) == 0:
                 setlist = df.columns.tolist()
             else:
@@ -113,7 +113,7 @@ class ScenarioData:
     def inherit_parameters(self):
         files = {}
         for name, path_list in self.parameters.items():
-            df_list = [read_dat(path) for path in path_list]
+            df_list = [read_file(path) for path in path_list]
             df_list = [df for df in df_list if df is not None]
             df = merge_dfs(df_list)
             files[name.replace(".dat", "").lower()] = df
@@ -122,7 +122,7 @@ class ScenarioData:
     def inherit_timeseries(self):
         files = {}
         for name, path_list in self.timeseries.items():
-            df_list = [read_dat(path) for path in path_list]
+            df_list = [read_file(path) for path in path_list]
             df_list = [df for df in df_list if df is not None]
             df = merge_dfs(df_list)
             if self.roundts:
