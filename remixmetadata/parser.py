@@ -12,6 +12,7 @@ KEYS = ["name", "title", "description", "constraints"]
 VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
 REPEAT_SUFFIXES = ["_left", "_right"]
 PROFILE_FIELDS = ["fixed", "lower", "upper"]
+PROFILE_VALUE = {"name": "Value", "title": "Profile values", "type":"number"}
 
 def main():
     file_list = [os.path.join(root, cur_file)
@@ -33,7 +34,14 @@ def main():
     for gams_file in file_list:
         # Extract data from the .gms files
         tables = extract_source_data(gams_file)
+        
         fields_fks = [parse_data(t) for t in tables]
+        # NOT GENERAL == UGLY
+        if "converter" in gams_file:
+            coeff_profile_dom = find_other(gams_file, start_pattern=r"table\sconverter\_coefficientProfileLoad", end_pattern=r"\)\n")
+            ffk_coeffprofile = ("converter_coefficientprofile", [], coeff_profile_dom)
+            fields_fks.extend([ffk_coeffprofile])
+        # END OF UGLYINESS
         schemas = [build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks]
 
         for n, s in schemas:
@@ -114,6 +122,15 @@ def get_tables(chunk):
     all_tables = [dom[0] for dom in all_tables]
     return all_tables
 
+def find_other(filename, start_pattern, end_pattern):
+    with open(filename, "r") as f:
+        lines = f.readlines()
+    chunk = "".join(lines)
+    parameters = re.findall(r'(?s)({}.*?)(?={})'.format(start_pattern, end_pattern), chunk, re.IGNORECASE)
+    domain = parameters[0]
+    domain = domain.split("(")[-1].split(",")
+    return domain
+
 def parse_data(raw):
     """Transform the list of parameter strings into fields of the schema.
     """
@@ -127,13 +144,17 @@ def parse_data(raw):
 def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     name, fields, fks = name_fields_fks
     has_profiletypes = any([f["name"] in PROFILE_FIELDS for f in fields]) and "profile" in name.lower()
-    fks = [fk if fk not in equalities.keys() else equalities[fk] for fk in fks ]
     if has_profiletypes:
         fks.insert(-1, "profileTypes")
-    set_maps = {s[0]: s for s in set_data if s[0] in fks}
+    fks_temp = [fk if fk not in equalities.keys() else equalities[fk] for fk in fks ]
+    set_maps = {s[0]: s for s in set_data if s[0] in fks_temp}
+    for old, new in equalities.items():
+        if old in fks:
+            set_maps[old] = set_maps[new]
     if any([len([k for k in fks if k == f]) > 1 for f in fks]):
         repeated = set([f for f in fks if len([k for k in fks if k == f]) > 1])
         for r in repeated:
+            #indices = [i for i, x in enumerate(fks) if x == r]
             if len([k for k in fks if k == r]) > 2:
                 raise ValueError
             else:
@@ -144,12 +165,15 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
                 new_fks.extend(fks)
                 fks = new_fks
     fields = [f for f in fields if f["name"] not in PROFILE_FIELDS] if has_profiletypes else fields           
+    if "profile" in name.lower():
+        fields.extend([PROFILE_VALUE])
     foreign_key_fields = [{"name": fk, "title": set_maps[fk][1], "type":"string"} for fk in fks]
     for fkf in foreign_key_fields:
         if fkf["name"] in YEARTYPES:
             fkf["type"] = "number"
 
     schema_fks = [{"fields":[fk], "reference": {"fields": [set_maps[fk][0]], "resource":set_maps[fk][2]}} for fk in fks]
+    
     foreign_key_fields.extend(fields)
     schema = {"fields": foreign_key_fields, "foreignKeys": schema_fks}
     return name, schema 
