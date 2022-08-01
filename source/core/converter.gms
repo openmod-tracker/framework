@@ -129,7 +129,7 @@ $offdelim
 $if not exist %gams.scrDir%/converter_coefficient.csv $if not exist %gams.scrDir%/converter_activityparam.csv $log "No coefficients for converter activities included"
 ;
 
-* // ### converter_coefficient profile
+* // ### converter_coefficientprofile
 * // Converter coefficient profiles are used to assign coefficient values to individual time steps.
 table converter_coefficientProfileLoad(nodesData,years,converter_techs,vintage,activity,commodity,timeModel)
 $ondelim
