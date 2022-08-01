@@ -25,7 +25,10 @@ class ScenarioData:
     timeseries: dict = attrs.field(init=False)
 
     def find_files(self):
-        files = Path(self.path).glob("*.dat")
+        files = list(Path(self.path).glob("*.dat"))
+        if len(files) == 0:
+            files = list(Path(self.path).glob("*.csv"))
+        files = [str(p) for p in files]
         self.files.extend(files)
 
     def arrange_files(self):
@@ -107,7 +110,7 @@ class ScenarioData:
             if len(setlist) > 0:
                 if isinstance(setlist[0], tuple):
                     setlist = [" . ".join(i) for i in setlist]
-            files[name.replace(".dat", "").lower()] = setlist
+            files[name.replace(".dat", "").replace(".csv", "").lower()] = setlist
         return files
 
     def inherit_parameters(self):
@@ -116,7 +119,7 @@ class ScenarioData:
             df_list = [read_file(path) for path in path_list]
             df_list = [df for df in df_list if df is not None]
             df = merge_dfs(df_list)
-            files[name.replace(".dat", "").lower()] = df
+            files[name.replace(".dat", "").replace(".csv", "").lower()] = df
         return files
 
     def inherit_timeseries(self):
@@ -127,7 +130,7 @@ class ScenarioData:
             df = merge_dfs(df_list)
             if self.roundts:
                 df = get_limited_df(df, name)
-            files[name.replace(".dat", "").lower()] = df
+            files[name.replace(".dat", "").replace(".csv", "").lower()] = df
         return files
 
     @classmethod
