@@ -415,7 +415,7 @@ $if exist %gams.scrDir%/set_accnodes.csv $include %gams.scrDir%/set_accnodes.csv
 $offDelim
 $if not exist %gams.scrDir%/set_accnodes.csv $log "No set elements for accounting nodes included."
 /;
-** // UNION: accNodesData|Accounting and data nodes|accnodesdata.csv
+** // UNION: accNodesData|Accounting and data nodes|set_accnodesdata.csv
 set accNodesData
 /
   #accNodesLoad
@@ -470,7 +470,7 @@ set map_accYears(accYears,accYears);
 set map_accYearsToCalc(accYears,years);
 set map_accYearsPostCalc(accYears,years);
 
-** // MAP: nodesData|accNodesModel|map_accnodes.csv
+** // MAP: nodesData|accNodes|map_accnodes.csv
 * // ### map_accNodes
 * // Accounting nodes describes the mapping between model accounting nodes and data nodes.
 set map_accNodesLoad(nodesData,accNodesModel)
@@ -516,3 +516,9 @@ map_accYearsPostCalc(accYears,yearsToCalc)$sameas(accYears,yearsToCalc) = yes;
 
 set map_nodesAccounting(accNodesModel_aggregation,accNodesModel);
 option map_nodesAccounting < map_accNodes;
+
+* ==== Generic sets  ====
+* These set names are repeated across different profile parameters.
+* they are not strictly related to each other  and are not input data but
+* are needed to validation.
+** // PROFILE: profileTypes|Profile Types|set_profileTypes.csv
