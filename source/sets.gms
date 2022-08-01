@@ -115,7 +115,7 @@ $if exist %gams.scrDir%/set_years.csv $include %gams.scrDir%/set_years.csv
 $offDelim
 $if not exist %gams.scrDir%/set_years.csv $log "No set elements for years included - you need to specify years in order to run the model!"
 /;
-** // SET: yearsToCalc|Years to calculate|set_years.csv
+** // SET: yearsToCalc|Years to calculate|set_yearssel.csv
 * // ### yearsToCalc
 * // Years to calculate describes the subset of years the model calculates.
 set yearsToCalc(years) /
