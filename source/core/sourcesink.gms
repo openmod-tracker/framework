@@ -26,9 +26,9 @@ set pc_sourcesink_config
     usesFixedSum                "Fixed annual sum for flows from source / to sink"
     usesLowerSum                "Lower bound annual sum for flows from source / to sink"
     usesUpperSum                "Upper bound annual sum for flows from source / to sink"
-    scaleFixProfileWithFixSum   "Given fixed profile will be prepocessed to fit with given fixed annual sum"
-    scaleLowProfileWithLowSum   "Given lower profile will be prepocessed to fit with given lower annual sum"
-    scaleUpProfileWithUpSum     "Given upper profile will be prepocessed to fit with given upper annual sum"
+    scaleFixProfileWithFixSum   "Given fixed profile will be preprocessed to fit with given fixed annual sum"
+    scaleLowProfileWithLowSum   "Given lower profile will be preprocessed to fit with given lower annual sum"
+    scaleUpProfileWithUpSum     "Given upper profile will be preprocessed to fit with given upper annual sum"
 
     /;
 table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config)
