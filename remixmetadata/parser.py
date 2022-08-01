@@ -7,7 +7,7 @@ import yaml
 SOURCE_DIRECTORY = Path("C:/Work/02_REMix/framework/source").resolve()
 MODEL_VERSION = "0.7.0"
 TARGET_DIRECTORY = Path("remixmetadata/schemas/{}".format(MODEL_VERSION)).resolve()
-YEARTYPES= []
+YEARTYPES= ["years", "vintage", "yearsToCalc",]
 KEYS = ["name", "title", "description", "constraints"]
 VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
 REPEAT_SUFFIXES = ["_left", "_right"]
@@ -167,7 +167,9 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     fields = [f for f in fields if f["name"] not in PROFILE_FIELDS] if has_profiletypes else fields           
     if "profile" in name.lower():
         fields.extend([PROFILE_VALUE])
-    foreign_key_fields = [{"name": fk, "title": set_maps[fk][1], "type":"string"} for fk in fks]
+
+    typer = lambda x: "number" if x in YEARTYPES else "string"
+    foreign_key_fields = [{"name": fk, "title": set_maps[fk][1], "type":typer(fk)} for fk in fks]
     for fkf in foreign_key_fields:
         if fkf["name"] in YEARTYPES:
             fkf["type"] = "number"
@@ -196,11 +198,12 @@ def get_profile_set(filename):
 
 def build_set_schema(set_data):
     name, title, extension = set_data
+    type = "string" if name not in YEARTYPES else "number"
     schema = {"fields":[
                 {
                     "name": name,
                     "title": title,
-                    "type": "string",
+                    "type": type,
                     "constraints": {
                         "unique": True
                     }
