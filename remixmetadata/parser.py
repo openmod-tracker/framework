@@ -10,6 +10,7 @@ TARGET_DIRECTORY = Path("remixmetadata/schemas/{}".format(MODEL_VERSION)).resolv
 YEARTYPES= []
 KEYS = ["name", "title", "description", "constraints"]
 VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
+
 def main():
     file_list = [os.path.join(root, cur_file)
              for root, dirs, files in os.walk(SOURCE_DIRECTORY)
