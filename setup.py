@@ -2,14 +2,13 @@
 # -*- encoding: utf-8 -*-
 
 import io
-import re
 from glob import glob
 from os.path import basename
 from os.path import dirname
 from os.path import join
 from os.path import splitext
 
-from setuptools import find_packages
+from setuptools import find_namespace_packages
 from setuptools import setup
 
 
@@ -27,10 +26,11 @@ setup(
     author='TBA',
     author_email='TBA',
     url='https://gitlab.com/remix/framework',
-    packages=find_packages('src'),
+    packages=find_namespace_packages('src'),
     package_dir={'': 'src'},
     py_modules=[splitext(basename(path))[0] for path in glob('src/*.py')],
     include_package_data=True,
+    package_data={'': ['src/*.gms']},
     zip_safe=False,
     classifiers=[
         # complete classifier list: http://pypi.python.org/pypi?%3Aaction=list_classifiers
