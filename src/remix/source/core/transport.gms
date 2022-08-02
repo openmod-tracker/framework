@@ -321,13 +321,13 @@ $offVerbatim
 parameter transport_Cmat(cycles,linksModel,years,gridSegments);
 embeddedCode Python:
     try:
-        from remix.pytools.transport import build_cmat
+        from remix.transport import build_cmat
     except ImportError:
         from sys import path
         model_dir = Path(r'%sourcedir% '.strip()).as_posix()
         if model_dir not in path:
             path.append(model_dir)
-        from pytools.transport import build_cmat
+        from transport import build_cmat
 
     inc = gams.get("transport_incidenceSegments")
     C_mat = build_cmat(inc)

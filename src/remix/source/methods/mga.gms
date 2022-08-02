@@ -345,13 +345,13 @@ parameter mga_weights(mga, indicator);
 embeddedCode Python:
 
     try:
-        from remix.pytools.mga import uniform_hypersphere
+        from remix.mga import uniform_hypersphere
     except ImportError:
         from sys import path
         model_dir = Path(r'%sourcedir% '.strip()).as_posix()
         if model_dir not in path:
             path.append(model_dir)
-        from pytools.mga import uniform_hypersphere
+        from mga import uniform_hypersphere
 
     points = list(gams.get("mga"))
     indicators = list(gams.get("mga_indicators"))
