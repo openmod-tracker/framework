@@ -19,6 +19,8 @@ metrics.txt
 # Ignore all folders except model, testing, license agreement docs and tutorials
 /*
 !valid.json
+!setup.*
+!pyproject.toml
 !/cla
 !/docs
 !/src
