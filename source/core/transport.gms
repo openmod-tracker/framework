@@ -48,7 +48,7 @@ $offListing
 $onEmpty
 
 * // ### transport_linesParam
-* // Transport line parameters describe the unit building and decommissioning of transport lines.
+* // Transport line parameters describe the lines building and decommissioning of transport lines.
 * // {table_transport_linesParam} 
 set pc_transport_linesParam
     /
@@ -71,8 +71,8 @@ $if not exist %gams.scrDir%/transport_linesparam.csv $log "No bounds for transpo
 * // {table_transport_techParam} 
 set pc_transport_techParam
     /
-    lifeTime            "Technical life time of the unit for calculating decommissioning.",
-    freeDecom           "Allow decommissioning of the unit before the end of the technical life time.",
+    lifeTime            "Technical life time of the lines for calculating decommissioning.",
+    freeDecom           "Allow decommissioning of the lines before the end of the technical life time.",
     mipLines            "Model the lines of the technology as integer values.",
     flowUnidirectional  "Allow lines to be used in only one direction (start to end).",
     flowLowerLimit      "Lower limit for the flow factor per line.",
@@ -218,13 +218,13 @@ transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesPa
 
 * === parameters for profile aggregation ===
 
-set transport_finiteUnitLimit(linksModel,years,transport_techs);
-transport_finiteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs) 
+set transport_finiteLineLimit(linksModel,years,transport_techs);
+transport_finiteLineLimit(linksModelToCalc,yearsToCalc,transport_techs) 
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit")) > 0
         and sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit")) < inf;
 
-set transport_infiniteUnitLimit(linksModel,years,transport_techs);
-transport_infiniteUnitLimit(linksModelToCalc,yearsToCalc,transport_techs) 
+set transport_infiniteLineLimit(linksModel,years,transport_techs);
+transport_infiniteLineLimit(linksModelToCalc,yearsToCalc,transport_techs) 
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit")) = inf;
 $offEmpty
 
@@ -267,12 +267,12 @@ transport_availTech(linksModel,years,transport_techs,vintage)
         and transport_techParam(transport_techs,vintage_a,"lifeTime") > 0), vintage_a.val))
     = yes;
 
-* Technologies to optimize become unavailable if they have an unitsUpperLimit of 0
+* Technologies to optimize become unavailable if they have an linesUpperLimit of 0
 transport_availTech(linksModelToCalc,years,transport_techs,vintage)
     $(yearsToCalc(years) and transport_linesParam(linksModelToCalc,years,transport_techs,"linesUpperLimit") = 0 )
     = no;
 
-* Technologies already built become unavailable if they have an unitsBuild of 0
+* Technologies already built become unavailable if they have an linesBuild of 0
 transport_availTech(linksModelToCalc,years,transport_techs,vintage)
     $( ( not yearsToCalc(years)) and transport_linesParam(linksModelToCalc,years,transport_techs,"linesBuild") = 0 )
     = no;
@@ -344,28 +344,73 @@ transport_enableMIP = sum(transport_usedTech(linksModelToCalc,yearsToCalc,transp
 
 * ==== definition of variables ====
 
-* Initialise Variables for UnitBuild and UnitDecom (necessary for pathOpt fixing)
-transport_linesBuild.l(linksModel,years,transport_techs,vintage) = 0;
+* Initialise variables for linesBuild
 transport_linesBuild.l(linksModel,years,transport_techs,vintage)
-        $transport_availTech(linksModel,years,transport_techs,vintage)
+    $transport_availTech(linksModel,years,transport_techs,vintage)
     = transport_linesParam(linksModel,years,transport_techs,"linesBuild");
-transport_linesBuild.lo(linksModel,yearsToCalc,transport_techs,vintage) 
+transport_linesBuild.lo(linksModel,yearsToCalc,transport_techs,vintage)
     $transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
-    = transport_linesParam(linksModel,yearsToCalc,transport_techs,'linesBuild');
+    = transport_linesBuild.l(linksModel,yearsToCalc,transport_techs,vintage);
 transport_linesBuild.fx(linksModel,years,transport_techs,vintage)
-        $transport_linesParam(linksModel,years,transport_techs,"noExpansion")
+    $transport_linesParam(linksModel,years,transport_techs,"noExpansion")
     = transport_linesBuild.l(linksModel,years,transport_techs,vintage);
 
+* Initialise variables for linesDecom
 transport_linesDecom.l(linksModel,years,transport_techs,vintage)
-    = sum(years_a$(years_a.val <= years.val - transport_techParam(transport_techs,vintage,'LifeTime')),
+    $transport_usedTech(linksModel,years,transport_techs,vintage)
+    = sum((years_a,years_aa)$(sameas(years-1, years_aa)
+                      and years_a.val > years_aa.val - transport_techParam(transport_techs,vintage,'LifeTime')
+                      and years_a.val <= years.val - transport_techParam(transport_techs,vintage,'LifeTime')
+                      and transport_availTech(linksModel,years_a,transport_techs,vintage)),
         transport_linesBuild.l(linksModel,years_a,transport_techs,vintage));
-transport_linesDecom.l(linksModel,years,transport_techs,vintage)
-    = transport_linesDecom.l(linksModel,years,transport_techs,vintage)
-    - sum(years_a$(years_a.val < years.val),
-        transport_linesDecom.l(linksModel,years_a,transport_techs,vintage));
-transport_linesDecom.l(linksModel,years,transport_techs,vintage)
-    $(transport_linesDecom.l(linksModel,years,transport_techs,vintage) < 0) = 0;
 
+transport_linesDecom.lo(linksModel,yearsToCalc,transport_techs,vintage)
+    $transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
+    = transport_linesDecom.l(linksModel,yearsToCalc,transport_techs,vintage)
+
+* Calculate planned lines expansion
+parameter transport_linesPlanned(linksModel,years,transport_techs,vintage);
+transport_linesPlanned(linksModel,years,transport_techs,vintage) = 0;
+loop(years,
+  transport_linesPlanned(linksModel,years,transport_techs,vintage)
+    =
+    transport_linesPlanned(linksModel,years-1,transport_techs,vintage)
+        $transport_usedTech(linksModel,years-1,transport_techs,vintage)
+    + transport_linesBuild.lo(linksModel,years,transport_techs,vintage)
+        $transport_availTech(linksModel,years,transport_techs,vintage)
+    - transport_linesDecom.lo(linksModel,years,transport_techs,vintage)
+        $transport_usedTech(linksModel,years,transport_techs,vintage);
+);
+
+* Calculate if planned lines expansion is bounded by upper and lower limits
+set transport_lineBoundsFixed(linksModel,years,transport_techs);
+transport_lineBoundsFixed(linksModel,years,transport_techs)
+  $(sum(vintage$transport_usedTech(linksModel,years,transport_techs,vintage), 
+        transport_linesPlanned(linksModel,years,transport_techs,vintage))
+    = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit")
+  and sum(vintage$transport_usedTech(linksModel,years,transport_techs,vintage), 
+        transport_linesPlanned(linksModel,years,transport_techs,vintage))
+    = transport_linesParam(linksModel,years,transport_techs,"linesLowerLimit"))
+  = yes;
+
+* Fix linesBuild, linesDecom, linesTotal if levels are predetermined by upper and lower limits
+transport_linesBuild.fx(linksModel,years,transport_techs,vintage)
+  $(transport_availTech(linksModel,years,transport_techs,vintage)
+    and transport_lineBoundsFixed(linksModel,years,transport_techs))
+  = transport_linesBuild.lo(linksModel,years,transport_techs,vintage);
+transport_linesDecom.fx(linksModel,years,transport_techs,vintage)
+  $(transport_usedTech(linksModel,years,transport_techs,vintage)
+    and transport_lineBoundsFixed(linksModel,years,transport_techs))
+  = transport_linesDecom.lo(linksModel,years,transport_techs,vintage);
+transport_linesTotal.fx(linksModel,years,transport_techs,vintage)
+  $(transport_usedTech(linksModel,years,transport_techs,vintage)
+    and transport_lineBoundsFixed(linksModel,years,transport_techs))
+  = transport_linesParam(linksModel,years,transport_techs,"linesLowerLimit");
+
+transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
+    $(transport_usedTech(linksModel,years,transport_techs,vintage)
+      and transport_techParam(transport_techs,vintage,"miplines") = 1)
+    = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
 
 * Fix all flow against if only flowUnidirectional is allowed
 
@@ -409,8 +454,10 @@ equations
 * // Ensures that the transport between nodes is balanced.
 * // {Eq_transport_linesBalance} 
 Eq_transport_linesBalance(linksModelToCalc,years,transport_techs,vintage)
-    $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
-        or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
+    $((transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+          or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
+        and years.val <= smax(yearsToCalc, yearsToCalc.val)
+        and not transport_lineBoundsFixed(linksModelToCalc,years,transport_techs))
     ..
     transport_linesTotal(linksModelToCalc,years,transport_techs,vintage)
     =e=
@@ -421,53 +468,40 @@ Eq_transport_linesBalance(linksModelToCalc,years,transport_techs,vintage)
     - transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
         $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
 
-* Eq_transport_linesBalance(linksModelToCalc,yearsSel,transport_techs,vintage)
-*     $transport_usedTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-*     ..
-*     transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-*     =e=
-*     sum(years$(years.val <= yearsSel.val
-*             and years.val > yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
-*         transport_linesBuild(linksModelToCalc,years,transport_techs,vintage)
-*             $transport_availTech(linksModelToCalc,years,transport_techs,vintage))
-*     - sum(years$(years.val <= yearsSel.val
-*             and years.val > yearsSel.val - transport_techParam(transport_techs,vintage,'LifeTime')),
-*         transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
-*             $transport_usedTech(linksModelToCalc,years,transport_techs,vintage));
-
 * // ### Transport Lines Fixed Decommissioning
 * // Balances fixed line decommissioning.
 * // {Eq_transport_linesFixedDecom}             
 Eq_transport_linesFixedDecom(linksModelToCalc,yearsSel(years),transport_techs,vintage)
-    $((transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
-        or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
-        and not transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
+    $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+        and not transport_techParam(transport_techs,vintage,"freeDecom") = 1 
+        and not transport_lineBoundsFixed(linksModelToCalc,years,transport_techs))
     ..
-    sum(years_a$(years_a.val <= years.val - transport_techParam(transport_techs,vintage,'LifeTime')),
-        transport_linesBuild(linksModelToCalc,years_a,transport_techs,vintage)
-            $transport_availTech(linksModelToCalc,years_a,transport_techs,vintage))
+    transport_linesDecom(linksModelToCalc,years,transport_techs,vintage)
     =e=
-    sum(years_a$(years_a.val <= years.val),
-        transport_linesDecom(linksModelToCalc,years_a,transport_techs,vintage)
-            $(transport_usedTech(linksModelToCalc,years_a,transport_techs,vintage)
-                or transport_usedTech(linksModelToCalc,years_a-1,transport_techs,vintage)));
+    sum((years_a,years_aa)$(sameas(years-1, years_aa)
+                        and years_a.val > years_aa.val - transport_techParam(transport_techs,vintage,'LifeTime')
+                        and years_a.val <= years.val - transport_techParam(transport_techs,vintage,'LifeTime')
+                        and transport_availTech(linksModelToCalc,years_a,transport_techs,vintage)),
+          transport_linesBuild(linksModelToCalc,years_a,transport_techs,vintage));
 
 * // ### Transport Lines Free Decommissioning
 * // Balances free line decommissioning.
 * // {Eq_transport_linesFreeDecom}   
 Eq_transport_linesFreeDecom(linksModelToCalc,yearsSel(years),transport_techs,vintage)
-    $((transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
-        or transport_usedTech(linksModelToCalc,years-1,transport_techs,vintage))
-        and transport_techParam(transport_techs,vintage,"freeDecom") = 1 )
+    $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
+        and transport_techParam(transport_techs,vintage,"freeDecom") = 1)
     ..
-    sum(years_a$(years_a.val <= years.val - transport_techParam(transport_techs,vintage,'LifeTime')),
-        transport_linesBuild(linksModelToCalc,years_a,transport_techs,vintage)
-            $transport_availTech(linksModelToCalc,years_a,transport_techs,vintage))
-    =l=
-    sum(years_a$(years_a.val <= years.val),
-        transport_linesDecom(linksModelToCalc,years_a,transport_techs,vintage)
-            $(transport_usedTech(linksModelToCalc,years_a,transport_techs,vintage)
-                or transport_usedTech(linksModelToCalc,years_a-1,transport_techs,vintage)));
+    sum((years_a,years_aa)$(sameas(years-1, years_aa)
+                        and years_a.val > years_aa.val - transport_techParam(transport_techs,vintage,'LifeTime')
+                        and years_a.val < years.val
+                        and transport_usedTech(linksModelToCalc,years_a,transport_techs,vintage)),
+          transport_linesDecom(linksModelToCalc,years_a,transport_techs,vintage))
+    =e=
+    sum((years_a,years_aa)$(sameas(years-1, years_aa)
+                        and years_a.val > years_aa.val - transport_techParam(transport_techs,vintage,'LifeTime')
+                        and years_a.val <= years.val
+                        and transport_availTech(linksModelToCalc,years_a,transport_techs,vintage)),
+          transport_linesBuild(linksModelToCalc,years_a,transport_techs,vintage));
 
 * // ### Transport Lines Lower Limit
 * // Ensures line capacity lower limits.

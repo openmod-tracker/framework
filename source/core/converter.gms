@@ -360,7 +360,7 @@ downtimeSearchRange(timeModelToCalc) = ord(timeModelToCalc) <= converter_maxDown
 
 * ==== definition of variables ====
 
-* Initialise variables for unitsBuild and unitsDecom (necessary for pathOpt fixing)
+* Initialise variables for unitsBuild
 converter_unitsBuild.l(nodesModel,years,converter_techs,vintage)
     $converter_availTech(nodesModel,years,converter_techs,vintage)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild");
@@ -371,6 +371,7 @@ converter_unitsBuild.fx(nodesModel,years,converter_techs,vintage)
     $converter_capacityParam(nodesModel,years,converter_techs,"noExpansion")
     = converter_unitsBuild.l(nodesModel,years,converter_techs,vintage);
 
+* Initialise variables for unitsDecom
 converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
     $converter_usedTech(nodesModel,years,converter_techs,vintage)
     = sum((years_a,years_aa)$(sameas(years-1, years_aa)
@@ -383,6 +384,7 @@ converter_unitsDecom.lo(nodesModel,yearsToCalc,converter_techs,vintage)
     $converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage)
     = converter_unitsDecom.l(nodesModel,yearsToCalc,converter_techs,vintage)
 
+* Calculate planned unit expansion
 parameter converter_unitPlanned(nodesModel,years,converter_techs,vintage);
 converter_unitPlanned(nodesModel,years,converter_techs,vintage) = 0;
 loop(years,
@@ -396,6 +398,7 @@ loop(years,
         $converter_usedTech(nodesModel,years,converter_techs,vintage);
 );
 
+* Calculate if planned unit expansion is bounded by upper and lower limits
 set converter_unitBoundsFixed(nodesModel,years,converter_techs);
 converter_unitBoundsFixed(nodesModel,years,converter_techs)
   $(sum(vintage$converter_usedTech(nodesModel,years,converter_techs,vintage), 
@@ -406,6 +409,7 @@ converter_unitBoundsFixed(nodesModel,years,converter_techs)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit"))
   = yes;
 
+* Fix unitsBuild, unitsDecom, unitsTotal if levels are predetermined by upper and lower limits
 converter_unitsBuild.fx(nodesModel,years,converter_techs,vintage)
   $(converter_availTech(nodesModel,years,converter_techs,vintage)
     and converter_unitBoundsFixed(nodesModel,years,converter_techs))
