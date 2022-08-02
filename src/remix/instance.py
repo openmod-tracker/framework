@@ -40,7 +40,7 @@ class REMixInstance:
         self.list_converter_coefficient = []
         self.list_converter_coefficientProfile = []
         self.list_converter_techParam = []
-        # self.list_nodesAcc = []  # accounting nodes feature (not yet tested)
+        self.list_nodesAccMap = []
         self.list_nodesAggr = []
         self.list_nodesData = []
         self.list_nodesModel = self.list_nodesData
@@ -151,13 +151,14 @@ class REMixInstance:
                 for i in self.list_yearsToCalc:
                     f.write("{}\n".format(i))
 
-        # # accounting nodes feature (not yet tested)
-        # if not list_nodesAcc.empty:
-        #     model_data.list_nodesAcc.to_dat(f"{model_data.scen_dir}/map_accNodes.dat")
-        #
-        #     with open(f"{model_data.scen_dir}/set_accNodes.dat", "w") as f:
-        #         for i in model_data.list_accNodes:
-        #             f.write("{}\n".format(i))
+        # accounting nodes
+        if not self.list_nodesAccMap.empty:
+            self.list_nodesAccMap.to_dat(f"{self.scen_dir}/map_accNodes.dat")
+            list_nodesAcc = list(sorted(set(self.list_nodesAccMap.index.get_level_values(1))))
+
+            with open(f"{self.scen_dir}/set_accNodes.dat", "w") as f:
+                for i in list_nodesAcc:
+                    f.write("{}\n".format(i))
 
     def __write_converter_parameters(self):
         # converter parameters
