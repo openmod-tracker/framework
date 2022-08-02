@@ -15,9 +15,32 @@ Why does this file exist, and why not put this in __main__?
   Also see (1) from http://click.pocoo.org/5/setuptools/#setuptools-integration
 """
 import click
+from .helpers import run_remix
 
 
 @click.command()
-@click.argument('names', nargs=-1)
-def main(names):
-    click.echo(repr(names))
+@click.option("--datadir", default='./data', type=str)
+@click.option("--resultdir", default='./results', type=str)
+@click.option("--scendir", default='.', type=str)
+@click.option("--resultfile", default='./remix', type=str)
+@click.option("--lo", default=3, type=int)
+@click.option("--names", default=0, type=int)
+@click.option("--postcalc", default=1, type=int)
+@click.option("--roundts", default=1, type=int)
+@click.option("--keep", default=0, type=int)
+def main(
+    datadir,
+    resultdir,
+    scendir,
+    resultfile,
+    lo,
+    names,
+    postcalc,
+    roundts,
+    keep,
+):
+    run_remix(
+      datadir=datadir, resultdir=resultdir, scendir=scendir,
+      resultfile=resultfile, lo=lo, names=names, postcalc=postcalc,
+      roundts=roundts, keep=keep
+    )
