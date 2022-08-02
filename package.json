@@ -1,7 +1,7 @@
 {
   "name": "remix-docs",
   "version": "0.1.0",
-  "description": "Documentation for the MISO framework.",
+  "description": "Documentation for the REMix framework.",
   "main": "index.js",
   "author": "wetz_mn",
   "license": "MIT",
