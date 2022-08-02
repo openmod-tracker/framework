@@ -1,11 +1,14 @@
-import glob, os
-import pandas as pd
-import numpy as np
-from pathlib import Path
-import math
+import glob
 import hashlib
+import os
 import time
 from io import StringIO
+from pathlib import Path
+
+import pandas as pd
+
+from .helpers import merge_dfs
+from .helpers import read_dat
 
 
 def get_limited_df(df, file, _logger=None):
@@ -30,38 +33,6 @@ def get_limited_df(df, file, _logger=None):
     return df_new
 
 
-def read_dat(file):
-    if os.stat(file).st_size == 0:
-        return None
-    skiplines = []
-    comments = False
-    with open(file) as f:
-        for ln, line in enumerate(f):
-            if line.startswith("*"):
-                skiplines.append(ln)
-            if '"' in line:
-                comments = True
-    if comments:
-        df = pd.read_csv(file, sep=r".", skiprows=skiplines)
-    else:
-        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
-
-    if isinstance(df.index, pd.RangeIndex):
-        if comments:
-            df = pd.read_csv(file, sep=r".", skiprows=skiplines, header=None)
-        else:
-            df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
-        df = df.set_index(list(df.columns))
-        df.index.names = ["" for i in df.index.names]
-
-    if isinstance(df.index, pd.MultiIndex):
-        drop_index_levels = list(range(1, len(df.index.levels), 2))
-        df.index = df.index.droplevel(drop_index_levels)
-        for i in range(len(df.index.levels)):
-            idx = df.index.levels[i].astype(str)
-            df.index.set_levels(idx, level=i)
-    return df
-
 def read_csv(file):
     """This function expects that the index columns are empty."""
     if os.stat(file).st_size == 0:
@@ -78,6 +49,7 @@ def read_csv(file):
         df.index.names = [None] * index_length
     return df
 
+
 def read_file(file):
     if file.endswith(".csv"):
         df = read_csv(file)
@@ -87,14 +59,6 @@ def read_file(file):
         assert 1 == 0, "File extension not valid"
     return df
 
-def merge_dfs(df_list):
-    if len(df_list) > 0:
-        df_out = pd.concat(df_list, axis=0)
-        df_out = df_out.groupby(level=[i for i in range(df_out.index.nlevels)]).agg("last")
-        df_out = df_out.fillna(0).sort_index()
-    else:
-        df_out = pd.DataFrame()
-    return df_out
 
 def get_paths_per_file(base_path, scen_dir, fileformat, _logger):
     """Get all the paths associated with a file extension"""
@@ -103,7 +67,7 @@ def get_paths_per_file(base_path, scen_dir, fileformat, _logger):
     csv_list = [glob.glob(base_path + "/" + scen_part + "/*.csv") for scen_part in scen_list]
     len_dat = len([dat for dat_scen in dat_list for dat in dat_scen])
     len_csv = len([csv for csv_scen in csv_list for csv in csv_scen])
-    if fileformat=="dat":
+    if fileformat == "dat":
         if len_dat == 0:
             if _logger is not None:
                 _logger("No .dat files found, loading .csv files")
@@ -112,7 +76,7 @@ def get_paths_per_file(base_path, scen_dir, fileformat, _logger):
             if _logger is not None:
                 _logger("Loading .dat files")
             file_list = dat_list
-    elif fileformat=="csv":
+    elif fileformat == "csv":
         if len_csv == 0:
             if _logger is not None:
                 _logger("No .csv files found, loading .dat files")
@@ -145,6 +109,7 @@ def get_paths_per_file(base_path, scen_dir, fileformat, _logger):
         paths_per_file[Path(file).name.lower()].append(file)
 
     return paths_per_file
+
 
 def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, fileformat="dat", _logger=None):
     """Main inheritance loop"""

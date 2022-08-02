@@ -15,6 +15,7 @@ def int_sin_m(x: float, m: int) -> float:
             m - 1
         ) / m
 
+
 def primes() -> Iterator[int]:
     """Returns an infinite generator of prime numbers"""
     yield from (2, 3, 5, 7)
@@ -40,6 +41,7 @@ def primes() -> Iterator[int]:
             i += step
         composites[i] = step
 
+
 def inverse_increasing(
     func: Callable[[float], float],
     target: float,
@@ -50,7 +52,7 @@ def inverse_increasing(
     """Returns func inverse of target between lower and upper
     inverse is accurate to an absolute tolerance of atol, and
     must be monotonically increasing over the interval lower
-    to upper    
+    to upper
     """
     mid = (lower + upper) / 2
     approx = func(mid)
@@ -62,6 +64,7 @@ def inverse_increasing(
         mid = (upper + lower) / 2
         approx = func(mid)
     return mid
+
 
 def uniform_hypersphere(d: int, n: int) -> List[List[float]]:
     """Generate n points over the d dimensional hypersphere"""
