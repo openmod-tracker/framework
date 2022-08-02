@@ -91,7 +91,8 @@ $if not exist %gams.scrDir%/storage_techparam.csv $log "No technology parameters
 ;
 set storage_hasDegradation(storage_techs,vintage);
 storage_hasDegradation(storage_techs,vintage)
-  $storage_techParam(storage_techs,vintage,"usageDegradation")
+  $(storage_techParam(storage_techs,vintage,"annualDegradation")
+    or storage_techParam(storage_techs,vintage,"usageDegradation"))
   = yes;
 
 * // ### storage_sizeParam
@@ -520,9 +521,9 @@ Eq_storage_levelUpperLimit(timeModelSel,nodesModelSel,yearsSel,storage_techs,vin
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
 
-* // ### Storage Level Upper Limit
-* // Upper limit on the storage level.
-* // {Eq_storage_levelUpperLimit}
+* // ### Storage Level Upper Limit (degradation)
+* // Upper limit on the storage level if the storage technology accounts for degradation.
+* // {Eq_storage_levelUpperLimit_degradation}
 Eq_storage_levelUpperLimit_degradation(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
         and storage_hasDegradation(storage_techs,vintage)
