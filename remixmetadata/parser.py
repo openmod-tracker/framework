@@ -7,7 +7,7 @@ import yaml
 SOURCE_DIRECTORY = Path("C:/Work/02_REMix/framework/source").resolve()
 MODEL_VERSION = "0.7.0"
 TARGET_DIRECTORY = Path("remixmetadata/schemas/{}".format(MODEL_VERSION)).resolve()
-YEARTYPES= ["years", "vintage", "yearsToCalc",]
+YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
 KEYS = ["name", "title", "description", "constraints"]
 VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
 REPEAT_SUFFIXES = ["_left", "_right"]
