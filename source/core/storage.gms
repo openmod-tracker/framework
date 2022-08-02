@@ -147,8 +147,6 @@ $if exist %gams.scrDir%/storage_degradationparam.csv $include %gams.scrDir%/stor
 $offdelim
 $if not exist %gams.scrDir%/storage_degradationparam.csv $log "No reservoir degradation states included"
 ;
-set storage_usedDegradation(storage_techs,vintage,degradation_states);
-option storage_usedDegradation < storage_degradationParam;
 
 * Set default new state parameters if no usable states are present
 storage_degradationParam(storage_techs,vintage,"new","remainingCapacity")
@@ -159,6 +157,9 @@ storage_degradationParam(storage_techs,vintage,"new","maxFullCycles")
   $(storage_hasDegradation(storage_techs,vintage)
       and smax(degradation_states, storage_degradationParam(storage_techs,vintage,degradation_states,"maxFullCycles")) = 0)
   = inf;
+
+set storage_usedDegradation(storage_techs,vintage,degradation_states);
+option storage_usedDegradation < storage_degradationParam;
 
 * // ### storage_levelProfile
 * // Storage level profiles set the limits of storage activities at an hourly level.
@@ -192,21 +193,21 @@ storage_validSoCRange(storage_techs,vintage)
       and smin(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_SoCParam(storage_techs,vintage,soc_states,"SoC")) = 0;
 
 * === Translate SoC parameters to ordered SoC-set ===
-set ordered_socs / soc1*soc20 /;
-alias(soc_states, soc_states_c);
-parameter storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam);
-storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam)
-    $storage_validSoCRange(storage_techs,vintage)
-    = sum(soc_states$(ord(ordered_socs) = sum(soc_states_c$(storage_SoCParam(storage_techs,vintage,soc_states_c,"SoC") <= storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
-                                                           and storage_usedTechSoCState(storage_techs,vintage,soc_states_c)), 1)
-                      and storage_usedTechSoCState(storage_techs,vintage,soc_states)),
-          storage_SoCParam(storage_techs,vintage,soc_states,pc_storage_SoCParam));
-
-set storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs);
-storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs)
-    $(storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"eRate") > 0
-      and storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"cRate") > 0)
-    = yes;
+* set ordered_socs / soc1*soc20 /;
+* alias(soc_states, soc_states_c);
+* parameter storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam);
+* storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam)
+*     $storage_validSoCRange(storage_techs,vintage)
+*     = sum(soc_states$(ord(ordered_socs) = sum(soc_states_c$(storage_SoCParam(storage_techs,vintage,soc_states_c,"SoC") <= storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
+*                                                            and storage_usedTechSoCState(storage_techs,vintage,soc_states_c)), 1)
+*                       and storage_usedTechSoCState(storage_techs,vintage,soc_states)),
+*           storage_SoCParam(storage_techs,vintage,soc_states,pc_storage_SoCParam));
+* 
+* set storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs);
+* storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs)
+*     $(storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"eRate") > 0
+*       and storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"cRate") > 0)
+*     = yes;
 
 parameter storage_bigM(storage_techs,vintage);
 storage_bigM(storage_techs,vintage) = smax((nodesModel,years), storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit"));
@@ -407,7 +408,6 @@ equations
     ) "Limit discharging rate based on unit capacity."
   ;
 
-
 * ==== equation definition ====
 * // ## Equations
 * // ### Storage Units Balance
@@ -532,6 +532,7 @@ Eq_storage_levelUpperLimit_degradation(timeModelSel,nodesModelSel,yearsSel,stora
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =l=
     storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"upper")
+    * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * sum((degradation_states,yearsCom)$storage_usedDegradation(storage_techs,vintage,degradation_states), 
             (storage_degradationParam(storage_techs,vintage,degradation_states,"remainingCapacity")
               - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"annualDegradation"))
