@@ -8,7 +8,7 @@ from . import __remixpath__
 from .helpers import concat_ts
 from .helpers import merge_dfs
 from .helpers import read_dat
-from .cli import main as run_remix
+from .helpers import run_remix
 
 
 class REMixInstance:
