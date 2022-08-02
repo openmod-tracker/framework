@@ -152,11 +152,11 @@ option storage_usedDegradation < storage_degradationParam;
 
 * Set default new state parameters if no usable states are present
 storage_degradationParam(storage_techs,vintage,"new","remainingCapacity")
-  $storage_hasDegradation(storage_techs,vintage) = 1.0;
+  $storage_techParam(storage_techs,vintage,"usageDegradation") = 1.0;
 storage_degradationParam(storage_techs,vintage,"new","maxFullCycles")
-  $storage_hasDegradation(storage_techs,vintage) = 0;
+  $storage_techParam(storage_techs,vintage,"usageDegradation") = 0;
 storage_degradationParam(storage_techs,vintage,"new","maxFullCycles")
-  $(storage_hasDegradation(storage_techs,vintage)
+  $(storage_techParam(storage_techs,vintage,"usageDegradation")
       and smax(degradation_states, storage_degradationParam(storage_techs,vintage,degradation_states,"maxFullCycles")) = 0)
   = inf;
 
