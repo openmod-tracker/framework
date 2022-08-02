@@ -23,9 +23,7 @@ setup(
     version='0.0.0',
     license='BSD-3-Clause',
     description='REMix framework',
-    long_description='{}\n{}'.format(
-        re.compile('^.. start-badges.*^.. end-badges', re.M | re.S).sub('', read('README.md'))
-    ),
+    long_description='TBD',
     author='TBA',
     author_email='TBA',
     url='https://gitlab.com/remix/framework',
