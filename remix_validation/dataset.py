@@ -13,12 +13,10 @@ class ScenarioData:
     errors: list = attrs.field(factory=list)
     files: list = attrs.field(factory=list)
     name: str = attrs.field(default="base")
-    merge_approach: str = attrs.field(default="update")
     parent_files: list = attrs.field(default=None)
     version: str = attrs.field(default="latest")
     dataframes: dict = attrs.field(default=None)
     roundts: bool = attrs.field(default=False)
-    validator: ValidatorScenario = attrs.field(init=False)
     arranged_files: dict = attrs.field(init=False)
     sets: dict = attrs.field(init=False)
     parameters: dict = attrs.field(init=False)
@@ -33,8 +31,9 @@ class ScenarioData:
 
     def arrange_files(self):
         """
-        If multiple subscenarios are present, it ensures all file names are lowercase and creates a dictionary with
-        file names, which are the same but belong to different subscenarios.
+        If multiple subscenarios are present, it ensures all file names are
+        lowercase and creates a dictionary with file names, which are the same
+        but belong to different subscenarios.
         """
         self.arranged_files = {}
         for ifile in self.files:
@@ -57,7 +56,8 @@ class ScenarioData:
 
     def search_duplicates(self):
         duplicates = [str(ifile).lower() for ifile in self.files if len(
-            [f for f in self.files if str(f).lower() == str(ifile).lower()]) > 1]
+            [f for f in self.files 
+             if str(f).lower() == str(ifile).lower()]) > 1]
         if len(duplicates) > 0:
             for dup in duplicates:
                 error = DuplicateFileError(filename=dup)
@@ -92,7 +92,8 @@ class ScenarioData:
         sets = self.inherit_sets()
         parameters = self.inherit_parameters()
         timeseries = self.inherit_timeseries()
-        self.dataframes = {"sets": sets, "parameters": parameters, "timeseries": timeseries}
+        self.dataframes = {"sets": sets, "parameters": parameters,
+                           "timeseries": timeseries}
 
     def get_dataframes(self):
         if self.dataframes is None:
@@ -110,7 +111,8 @@ class ScenarioData:
             if len(setlist) > 0:
                 if isinstance(setlist[0], tuple):
                     setlist = [" . ".join(i) for i in setlist]
-            files[name.replace(".dat", "").replace(".csv", "").lower()] = setlist
+            _name = name.replace(".dat", "").replace(".csv", "").lower()
+            files[_name] = setlist
         return files
 
     def inherit_parameters(self):
@@ -135,7 +137,8 @@ class ScenarioData:
 
     @classmethod
     def from_path(cls, path, parent_files=None, version="latest", name="base"):
-        instance = cls(path=path, parent_files=parent_files, version=version, name=name)
+        instance = cls(path=path, parent_files=parent_files, 
+                       version=version, name=name)
         if isinstance(instance.path, str):
             instance.path = Path(instance.path)
         if instance.parent_files is not None:
@@ -167,7 +170,8 @@ class DataPackage:
     def find_scenarios(self):
         current = ScenarioData.from_path(self.path, version=self.version)
         self.scenarios["base"] = current
-        subscenarios = [p for p in Path(self.path).iterdir() if (p != Path(self.path)) and (p.is_dir())]
+        subscenarios = [p for p in Path(self.path).iterdir() 
+                        if (p != Path(self.path)) and (p.is_dir())]
         parent = current
         for sub in subscenarios:
             name = Path(sub).name
@@ -175,9 +179,11 @@ class DataPackage:
 
     def exhaust_subscenarios(self, current_path, parent, name):
         this = ScenarioData.from_path(
-            current_path, parent_files=parent.files, version=self.version, name=name)
+            current_path, parent_files=parent.files, 
+            version=self.version, name=name)
         self.scenarios[name] = this
-        subscenarios = [c for c in list(Path(current_path).glob("**")) if (c != current_path) and (c.is_dir())] #list(Path(current_path).glob("**"))
+        subscenarios = [c for c in list(Path(current_path).glob("**")) 
+                        if (c != current_path) and (c.is_dir())] 
         if len(subscenarios) == 0:
             return
         else:
@@ -186,9 +192,12 @@ class DataPackage:
                 self.exhaust_subscenarios(
                     sub, this, "{}/{}".format(name, name_part))
 
-    def do_inheritance(self, scenario, output_path=None, validate=True, buffer=True):
-        dataframes = self.scenarios[scenario].inherit(
-            output_path=output_path, buffer=buffer) if output_path is not None else self.scenarios[scenario].get_dataframes()
+    def do_inheritance(self, scenario, output_path=None, buffer=True):
+        if output_path is not None:
+            dataframes = self.scenarios[scenario].inherit(
+                output_path=output_path, buffer=buffer)
+        else:
+            dataframes = self.scenarios[scenario].get_dataframes()
         return dataframes
 
     def inherit_all(self, output_path):
@@ -199,7 +208,8 @@ class DataPackage:
                 Path(scenario_output).mkdir(parents=True, exist_ok=True)
             self.do_inheritance(scenario=scenario, output_path=scenario_output)
 
-    def validate(self, output_path=None, selected=None, dataframes=None, ignore_timeseries=False, **kwargs):
+    def validate(self, output_path=None, selected=None, 
+                 dataframes=None, ignore_timeseries=False, **kwargs):
         report = {}
         report["path"] = str(self.path)
         report["remixDataVersion"] = self.version
@@ -211,7 +221,7 @@ class DataPackage:
         else:
             scenarios = self.scenarios
 
-        for name, scen in scenarios.items():
+        for name, _ in scenarios.items():
             buffer = False if output_path is None else True
             if output_path is not None:
                 scenario_output = join(
@@ -222,11 +232,15 @@ class DataPackage:
                 scenario_output = None
             dataframes = self.do_inheritance(
                 scenario=name, output_path=scenario_output, buffer=buffer)
-            validator = ValidatorScenario(dataframes=dataframes, path=scenario_output,
-                                          version=self.scenarios[name].version,
-                                          name=name, input_errors=self.scenarios[name].errors)
+            validator = ValidatorScenario(
+                                    dataframes=dataframes,
+                                    path=scenario_output,
+                                    version=self.scenarios[name].version,
+                                    name=name, 
+                                    input_errors=self.scenarios[name].errors)
             validator.setup()
-            scenario_report = validator.validate(ignore_timeseries=ignore_timeseries)
+            scenario_report = validator.validate(
+                                            ignore_timeseries=ignore_timeseries)
             report["scenarios"].append(scenario_report)
         self.report = ReportDataPackage(report)
         if output_path is not None:
