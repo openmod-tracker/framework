@@ -81,6 +81,13 @@ class ScenarioData:
                 self.errors.append(error)
 
     def inherit(self, output_path, buffer=False, format="csv"):
+        """Main inheritance method. Converts dataframes into .csv or .dat files.
+
+        Arguments:
+            output_path : Directory where the scenario will be written to.
+            buffer : If true, this function will return the dataframes.
+            format : Format of the inherited files.
+        """
         dataframes = self.get_dataframes()
         sets = dataframes["sets"]
         parameters = dataframes["parameters"]
@@ -193,10 +200,15 @@ class ScenarioData:
 
 @attrs.define
 class DataPackage:
+    """REMix data package. Container of one or more scenarios.
+
+    Attributes:
+        path : Main directory of the package.
+        version : List of files contained in the object.  
+    """
     path: Path = attrs.field(default=None)
-    select_scenarios: list = attrs.field(factory=list)
-    scenarios: dict = attrs.field(factory=dict)
     version: str = attrs.field(default="latest")
+    scenarios: dict = attrs.field(factory=dict)
     report: ReportDataPackage = attrs.field(init=False)
 
     def __attrs_post_init__(self):
@@ -230,6 +242,12 @@ class DataPackage:
                     sub, this, "{}/{}".format(name, name_part))
 
     def inherit_scenario(self, scenario, output_path=None):
+        """Inherit one scenario of the input files.
+
+        Arguments:
+            scenario : Name of inherited scenario.
+            output_path : If given will write files to this path.  
+        """
         if output_path is not None:
             dataframes = self.scenarios[scenario].inherit(
                 output_path=output_path, buffer=True)
@@ -238,6 +256,11 @@ class DataPackage:
         return dataframes
 
     def inherit_all(self, output_path):
+        """Inherit all scenarios in the package to individual directories.
+
+        Arguments:
+            output_path : Main target directory.
+        """
         for scenario in self.scenarios.keys():
             scenario_output = join(
                 output_path, "{}".format(scenario.replace("/", "_")))
@@ -246,7 +269,14 @@ class DataPackage:
             self.inherit_scenario(scenario=scenario, output_path=scenario_output)
 
     def validate(self, output_path=None, selected=None, 
-                 dataframes=None, ignore_timeseries=False):
+                 ignore_timeseries=False):
+        """Validates scenarios all or some scenarios of the package.
+
+        Arguments:
+            output_path : If given, will imherit files to this path.
+            selected : String or list of strings with scenarios to validate.
+            ignore_timeseries : If true, time series will not be validated.
+        """
         report = {}
         report["path"] = str(self.path)
         report["remixDataVersion"] = self.version
