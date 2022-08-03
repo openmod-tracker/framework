@@ -2,9 +2,15 @@ from remixmetadata.schemas import SchemaManager
 from pandas import DataFrame
 from .functions import build_timeseries_range
 
-TIMESERIESIDS = ["profile", "timeseries"]
+PROFILEIDS = ["profile", "timeseries"]
+
 
 sm = SchemaManager()
+
+
+is_timeseries = lambda name: any([identifier in name.lower() 
+                                    for identifier in PROFILEIDS])
+is_map = lambda name: "map_" in name.lower()
 
 def default_dataframes(version="latest", index_names=False):
     schemas = sm.get_schemas(version)
@@ -14,14 +20,16 @@ def default_dataframes(version="latest", index_names=False):
     _parameters = {k: v for k, v in _parameters.items(
         ) if not k.lower() == "version"}
     parameters = {k: empty_dataframe(v, index_names) 
-                  for k, v in _parameters.items() if not any(
-            [identifier in k.lower() for identifier in TIMESERIESIDS])}
+                  for k, v in _parameters.items() 
+                  if not (is_timeseries(k) or is_map(k))}
     timeseries = {k: empty_profile(v, index_names) 
-                  for k, v in _parameters.items() if any(
-            [identifier in k.lower() for identifier in TIMESERIESIDS])}
-    sets =  {k: [] for k, v in schemas.items()
+                  for k, v in _parameters.items() if is_timeseries(k)}
+    maps = {k: empty_profile(v, index_names) 
+                  for k, v in _parameters.items() if is_map(k)}
+    sets =  {k: [] for k, _ in schemas.items()
                      if k.lower().startswith("set_")}
-    return {"sets": sets, "parameters": parameters, "timeseries": timeseries}
+    return {"sets": sets, "parameters": parameters, 
+            "timeseries": timeseries, "maps": maps}
 
 
 def empty_dataframe(schema, index_names=False):
