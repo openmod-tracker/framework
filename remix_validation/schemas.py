@@ -13,9 +13,11 @@ def default_dataframes(version="latest", index_names=False):
         ) if not k.lower().startswith("set_")}
     _parameters = {k: v for k, v in _parameters.items(
         ) if not k.lower() == "version"}
-    parameters = {k: empty_dataframe(v, index_names) for k, v in _parameters.items() if not any(
+    parameters = {k: empty_dataframe(v, index_names) 
+                  for k, v in _parameters.items() if not any(
             [identifier in k.lower() for identifier in TIMESERIESIDS])}
-    timeseries = {k: empty_profile(v, index_names) for k, v in _parameters.items() if any(
+    timeseries = {k: empty_profile(v, index_names) 
+                  for k, v in _parameters.items() if any(
             [identifier in k.lower() for identifier in TIMESERIESIDS])}
     sets =  {k: [] for k, v in schemas.items()
                      if k.lower().startswith("set_")}
@@ -25,13 +27,21 @@ def default_dataframes(version="latest", index_names=False):
 def empty_dataframe(schema, index_names=False):
     df = DataFrame({col["name"]: [] for col in schema["fields"]})
     df = df.set_index([fk["fields"][0] for fk in schema["foreignKeys"]])
-    df.index.names = df.index.names if index_names else [None] * len(df.index.levels)
+    if index_names:
+        df.index.names = df.index.names
+    else:
+        df.index.names = [None] * len(df.index.levels)
     return df
 
 def empty_profile(schema, index_names=False):
     df = DataFrame({col["name"]: [] for col in schema["fields"]})
-    df = df.set_index([fk["fields"][0] for fk in schema["foreignKeys"] if fk["fields"][0].lower() != "timemodel"] )
-    df.index.names = df.index.names if index_names else [None] * len(df.index.levels)
+    df = df.set_index([fk["fields"][0] 
+                     for fk in schema["foreignKeys"] 
+                     if fk["fields"][0].lower() != "timemodel"] )                
+    if index_names:
+        df.index.names = df.index.names
+    else:
+        df.index.names = [None] * len(df.index.levels)
     names = build_timeseries_range()
     profile = DataFrame(columns=names, index=df.index)
     return profile
