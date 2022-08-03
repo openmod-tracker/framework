@@ -9,6 +9,23 @@ from .schemas import TIMESERIESIDS
 
 @attrs.define
 class ScenarioData:
+    """REMix scenario dataset.
+
+    This class main function is to contain a REMix scenario dataset.
+    It is mainly designed to be used with its .from_path() method which
+    parses a filepath containing .dat or .csv files into a dictionary
+    of dataframes.
+
+    Attributes:
+        path : Path where the items input files are located.
+        errors : List containing reading errors.
+        files : List of files contained in the object.
+        name : Name of the scenario.
+        parent_files : Files of parent scenario.
+        version : REMix model version.
+        dataframes: Dataframes contained in the object.
+        roundts : If true the output functions will round time series values.   
+    """
     path: Path = attrs.field(default=None)
     errors: list = attrs.field(factory=list)
     files: list = attrs.field(factory=list)
@@ -22,14 +39,14 @@ class ScenarioData:
     parameters: dict = attrs.field(init=False)
     timeseries: dict = attrs.field(init=False)
 
-    def find_files(self):
+    def _find_files(self):
         files = list(Path(self.path).glob("*.dat"))
         if len(files) == 0:
             files = list(Path(self.path).glob("*.csv"))
         files = [str(p) for p in files]
         self.files.extend(files)
 
-    def arrange_files(self):
+    def _arrange_files(self):
         """
         If multiple subscenarios are present, it ensures all file names are
         lowercase and creates a dictionary with file names, which are the same
@@ -42,7 +59,7 @@ class ScenarioData:
                 self.arranged_files[file_name] = []
             self.arranged_files[file_name].append(ifile)
 
-    def split_parameters_sets(self):
+    def _split_parameters_sets(self):
         self.sets = {k: v for k, v in self.arranged_files.items()
                      if k.lower().startswith("set_")}
         parameters = {k: v for k, v in self.arranged_files.items(
@@ -54,7 +71,7 @@ class ScenarioData:
         self.timeseries = {k: v for k, v in parameters.items() if any(
             [identifier in k.lower() for identifier in TIMESERIESIDS])}
 
-    def search_duplicates(self):
+    def _search_duplicates(self):
         duplicates = [str(ifile).lower() for ifile in self.files if len(
             [f for f in self.files 
              if str(f).lower() == str(ifile).lower()]) > 1]
@@ -88,19 +105,14 @@ class ScenarioData:
                 df.to_csv(join(output_path,filename))
         return dataframes if buffer else None
 
-    def inherit_dataframes(self):
-        sets = self.inherit_sets()
-        parameters = self.inherit_parameters()
-        timeseries = self.inherit_timeseries()
+    def _inherit_dataframes(self):
+        sets = self._inherit_sets()
+        parameters = self._inherit_parameters()
+        timeseries = self._inherit_timeseries()
         self.dataframes = {"sets": sets, "parameters": parameters,
                            "timeseries": timeseries}
 
-    def get_dataframes(self):
-        if self.dataframes is None:
-            self.inherit_dataframes()
-        return self.dataframes
-
-    def inherit_sets(self):
+    def _inherit_sets(self):
         files = {}
         for name, path_list in self.sets.items():
             df = read_file(path_list[-1])
@@ -115,7 +127,7 @@ class ScenarioData:
             files[_name] = setlist
         return files
 
-    def inherit_parameters(self):
+    def _inherit_parameters(self):
         files = {}
         for name, path_list in self.parameters.items():
             df_list = [read_file(path) for path in path_list]
@@ -124,7 +136,7 @@ class ScenarioData:
             files[name.replace(".dat", "").replace(".csv", "").lower()] = df
         return files
 
-    def inherit_timeseries(self):
+    def _inherit_timeseries(self):
         files = {}
         for name, path_list in self.timeseries.items():
             df_list = [read_file(path) for path in path_list]
@@ -135,23 +147,48 @@ class ScenarioData:
             files[name.replace(".dat", "").replace(".csv", "").lower()] = df
         return files
 
+    def get_dataframes(self):
+        """Method to get this scenario dataframes."""
+        if self.dataframes is None:
+            self._inherit_dataframes()
+        return self.dataframes
+
     @classmethod
     def from_path(cls, path, parent_files=None, version="latest", name="base"):
+        """Factory method to create an instance of ScenarioData from a 
+        filepath. 
+
+        Arguments:
+            path : String or path of the input files to be parsed. 
+            parent_files : Files of a parent scenario.
+            version : REMix model version, defaults to latest.
+            name : name of the scenario, defaults to base.
+        """
         instance = cls(path=path, parent_files=parent_files, 
                        version=version, name=name)
         if isinstance(instance.path, str):
             instance.path = Path(instance.path)
         if instance.parent_files is not None:
             instance.files.extend(instance.parent_files)
-        instance.find_files()
-        instance.arrange_files()
-        instance.split_parameters_sets()
-        instance.search_duplicates()
+        instance._find_files()
+        instance._arrange_files()
+        instance._split_parameters_sets()
+        instance._search_duplicates()
         return instance
 
     @classmethod
-    def from_dataframes(cls, dataframes: dict, version="latest", name="default"):
-        return cls(path=None, version=version, name=name, dataframes=dataframes)
+    def from_dataframes(cls, dataframes: dict, 
+                        version="latest", name="default"):
+        """Factory method to create an instance of ScenarioData from a 
+        dictionary of dataframes. 
+
+        Arguments:
+            dataframes : Dictionary of input dataframes.
+            version : REMix model version, defaults to latest.
+            name : name of the scenario, defaults to default.
+        """
+        return cls(path=None, version=version, name=name, 
+                   dataframes=dataframes)
 
 
 @attrs.define
@@ -192,10 +229,10 @@ class DataPackage:
                 self.exhaust_subscenarios(
                     sub, this, "{}/{}".format(name, name_part))
 
-    def do_inheritance(self, scenario, output_path=None, buffer=True):
+    def inherit_scenario(self, scenario, output_path=None):
         if output_path is not None:
             dataframes = self.scenarios[scenario].inherit(
-                output_path=output_path, buffer=buffer)
+                output_path=output_path, buffer=True)
         else:
             dataframes = self.scenarios[scenario].get_dataframes()
         return dataframes
@@ -206,10 +243,10 @@ class DataPackage:
                 output_path, "{}".format(scenario.replace("/", "_")))
             if not exists(scenario_output):
                 Path(scenario_output).mkdir(parents=True, exist_ok=True)
-            self.do_inheritance(scenario=scenario, output_path=scenario_output)
+            self.inherit_scenario(scenario=scenario, output_path=scenario_output)
 
     def validate(self, output_path=None, selected=None, 
-                 dataframes=None, ignore_timeseries=False, **kwargs):
+                 dataframes=None, ignore_timeseries=False):
         report = {}
         report["path"] = str(self.path)
         report["remixDataVersion"] = self.version
@@ -221,8 +258,7 @@ class DataPackage:
         else:
             scenarios = self.scenarios
 
-        for name, _ in scenarios.items():
-            buffer = False if output_path is None else True
+        for name in scenarios.keys():
             if output_path is not None:
                 scenario_output = join(
                     output_path, "{}".format(name.replace("/", "_")))
@@ -230,8 +266,8 @@ class DataPackage:
                     Path(scenario_output).mkdir(parents=True, exist_ok=True)
             else:
                 scenario_output = None
-            dataframes = self.do_inheritance(
-                scenario=name, output_path=scenario_output, buffer=buffer)
+            dataframes = self.inherit_scenario(
+                                scenario=name, output_path=scenario_output)
             validator = ValidatorScenario(
                                     dataframes=dataframes,
                                     path=scenario_output,
