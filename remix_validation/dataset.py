@@ -1,3 +1,14 @@
+# -*- coding: utf-8 -*-
+"""REMix datasets.
+
+This module contains class definitons of objects used to handle REMix instances
+input data.
+
+Todo:
+    * Integrate REMix functions get_limited_df, merge_dfs, to_dat, read_file
+      directly fromthe framework code.
+    * Decouple parallel classes to transform this in an independent module.
+"""
 from .functions import get_limited_df, merge_dfs, to_dat, read_file
 import attrs
 from pathlib import Path
