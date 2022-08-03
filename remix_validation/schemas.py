@@ -1,7 +1,7 @@
 from remixmetadata.schemas import SchemaManager
-from pandas import DataFrame, Series
+from pandas import DataFrame
 from .functions import build_timeseries_range
-# Importing schema manager
+
 TIMESERIESIDS = ["profile", "timeseries"]
 
 sm = SchemaManager()
