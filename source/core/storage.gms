@@ -51,8 +51,8 @@ SOS1 variables
 set pc_storage_reservoirParam
     /
     unitsBuild          "Units Build|Exogenously given units to be built in a given year.|minimum:0",
-    unitsLowerLimit     "Units Lower Limit|Lower limit on total units for all vintage classes.|minimum:0;lessThan:[unitsBuild,unitsUpperLimit]",
-    unitsUpperLimit     "Units Upper Limit|Upper limit on total number of units of all vintage classes.|minimum:0;moreThan:[unitsBuild]",
+    unitsLowerLimit     "Units Lower Limit|Lower limit on total number of units for all vintage classes.|minimum:0;lessThan:[unitsBuild,unitsUpperLimit]",
+    unitsUpperLimit     "Units Upper Limit|Upper limit on total number of units for all vintage classes.|minimum:0;moreThan:[unitsBuild]",
     noExpansion         "No Expansion|Prevent expansion beyond exogenous capacity expansion.|enum:[0,1]"
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
@@ -77,9 +77,9 @@ set pc_storage_techParam
     levelLowerLimit              "Storage level lower limit|Factor per unit for the lower limit of the storage level.|"
     levelUpperLimit              "Storage level upper limit|Factor per unit for the upper limit of the storage level.|"
     annualDegradation            "Annual Degradation|Yearly reduction of upper limit due to storage unit degradation.|"
-    usageDegradation             "Usage Degradation|Indicate whether the storage unit has charge based degradation states.|enum:[0,1]"
-    sequentialDegradationStates  "Sequential Degradation States|The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time|"
-    sequentialSoC                "Sequential SoC|The unit states of charge have to be used in sequential order and can only involve two neighboring SoC at any time|"
+    usageDegradation             "Usage Degradation|Indicate whether the storage unit has charge-based degradation states.|enum:[0,1]"
+    sequentialDegradationStates  "Sequential Degradation States|The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time.|"
+    sequentialSoC                "Sequential SoC|The unit states of charge have to be used in sequential order and can only involve two neighboring SoCs at any time.|"
     maxCRate                     "Max Charging Rate|Maximum charging rate in unit capacities per hour.|"
     maxERate                     "Max Discharging Rate|Maximum discharging rate in unit capacities per hour.|minimum:0"
     /;
@@ -133,7 +133,7 @@ soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage
 set pc_storage_degradationParam 
     / 
     remainingCapacity   "Remaining capacity coefficient|Coefficient of remaining reservoir capacity per unit in given degradation state.|"
-    maxFullCycles       "Maximum full charge cycles|maximum number of full charge cycles a unit can remain in the given state.|"
+    maxFullCycles       "Maximum full charge cycles|Maximum number of full charge cycles a unit can remain in the given state.|"
     /;
 table storage_degradationParam(storage_techs,vintage,degradation_states,pc_storage_degradationParam)
 $ondelim

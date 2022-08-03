@@ -165,7 +165,7 @@ $if not exist %gams.scrDir%/transport_lossparam.csv $log "No losses per distance
 * // {table_transport_distanceParam} 
 set pc_transport_distanceParam
     /
-    distance            "Distance|Physical distance between two regions|minimum:0"
+    distance            "Distance|Physical distance between two regions.|minimum:0"
     /;
 table transport_distanceParamIn(linksData,distanceType,pc_transport_distanceParam)
 $onDelim
