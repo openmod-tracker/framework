@@ -15,16 +15,16 @@ module.exports = {
     ],
     themeConfig: {
         logo: '/miso.png',
-        
+
         repo: 'https://gitlab.dlr.de/remix/framework',
         repoLabel: 'Contribute!',
-    
+
         docsRepo: 'https://gitlab.dlr.de/remix/framework',
         docsDir: 'docs',
         docsBranch: process.env.PAGES_BRANCH,
         editLinks: true,
         editLinkText: 'Help us improve this page!',
-        
+
         nav: [
             { text: 'About', link: '/about/introduction' },
             { text: 'Getting started', link: '/setup/requirements' },
@@ -33,7 +33,7 @@ module.exports = {
             { text: 'Guides', link: '/guides/' },
             { text: 'GitLab', link: 'https://gitlab.dlr.de/remix/framework' }
         ],
-        
+
         sidebar: {
             '/': [
                 {
@@ -76,7 +76,7 @@ module.exports = {
                             sidebarDepth: 1,
                             children: [
                                 'explanations/features/transportation',
-                                'explanations/features/MIP',                               
+                                'explanations/features/MIP',
                             ]
                         },
                         {
@@ -86,7 +86,7 @@ module.exports = {
                         }
                     ]
                 },
-                
+
                 {
                     title: 'Tutorials',
                     collapsable: true,
@@ -99,7 +99,7 @@ module.exports = {
                         'tutorials/tutorial-04',
                     ]
                 },
-                
+
                 {
                     title: 'Guides',
                     collapsable: true,
@@ -112,8 +112,8 @@ module.exports = {
             ]
         }
     },
+    mardown: { breaks: false },
     extendMarkdown: md => {
-        md.set({ breaks: true })
         md.use(require('markdown-it-katex'))
     }
 }
