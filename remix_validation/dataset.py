@@ -16,7 +16,7 @@ from os.path import join, exists
 from .validator import ValidatorScenario
 from .reports import ReportDataPackage
 from .errors import DuplicateFileError
-from .schemas import TIMESERIESIDS
+from .schemas import is_timeseries, is_map
 
 @attrs.define
 class ScenarioData:
@@ -49,6 +49,7 @@ class ScenarioData:
     sets: dict = attrs.field(init=False)
     parameters: dict = attrs.field(init=False)
     timeseries: dict = attrs.field(init=False)
+    maps: dict = attrs.field(init=False)
 
     def _find_files(self):
         files = list(Path(self.path).glob("*.dat"))
@@ -77,10 +78,11 @@ class ScenarioData:
         ) if not (k.lower().startswith("set_"))}
         parameters = {k: v for k, v in parameters.items(
         ) if not k.lower() == "version"}
-        self.parameters = {k: v for k, v in parameters.items() if not any(
-            [identifier in k.lower() for identifier in TIMESERIESIDS])}
-        self.timeseries = {k: v for k, v in parameters.items() if any(
-            [identifier in k.lower() for identifier in TIMESERIESIDS])}
+        self.parameters = {k: v for k, v in parameters.items() 
+                           if not (is_timeseries(k) or is_map(k))}
+        self.timeseries = {k: v for k, v in parameters.items() 
+                           if is_timeseries(k)}
+        self.maps = {k: v for k, v in parameters.items() if is_map(k)}
 
     def _search_duplicates(self):
         duplicates = [str(ifile).lower() for ifile in self.files if len(
@@ -103,32 +105,29 @@ class ScenarioData:
         sets = dataframes["sets"]
         parameters = dataframes["parameters"]
         timeseries = dataframes["timeseries"]
+        maps = dataframes["maps"]
         extension = ".dat" if format == "dat" else ".csv"
         for ifile, setlist in sets.items():
             filename = ifile + extension
             with open(join(output_path,filename), 'w') as outData:
                 for element in setlist:
                     outData.write(str(element) + "\n")
-        for ifile, df in parameters.items():
-            filename = ifile + extension
-            if extension == ".dat":
-                to_dat(df, join(output_path,filename))                
-            else:
-                df.to_csv(join(output_path,filename))
-        for ifile, df in timeseries.items():
-            filename = ifile + extension
-            if extension == ".dat":
-                to_dat(df, join(output_path,filename))               
-            else:
-                df.to_csv(join(output_path,filename))
+        for element in [parameters, timeseries, maps]:                
+            for ifile, df in element.items():
+                filename = ifile + extension
+                if extension == ".dat":
+                    to_dat(df, join(output_path,filename))                
+                else:
+                    df.to_csv(join(output_path,filename))           
         return dataframes if buffer else None
 
     def _inherit_dataframes(self):
         sets = self._inherit_sets()
         parameters = self._inherit_parameters()
         timeseries = self._inherit_timeseries()
+        maps = self._inherit_maps()
         self.dataframes = {"sets": sets, "parameters": parameters,
-                           "timeseries": timeseries}
+                           "timeseries": timeseries, "maps": maps}
 
     def _inherit_sets(self):
         files = {}
@@ -148,6 +147,15 @@ class ScenarioData:
     def _inherit_parameters(self):
         files = {}
         for name, path_list in self.parameters.items():
+            df_list = [read_file(path) for path in path_list]
+            df_list = [df for df in df_list if df is not None]
+            df = merge_dfs(df_list)
+            files[name.replace(".dat", "").replace(".csv", "").lower()] = df
+        return files
+
+    def _inherit_maps(self):
+        files = {}
+        for name, path_list in self.maps.items():
             df_list = [read_file(path) for path in path_list]
             df_list = [df for df in df_list if df is not None]
             df = merge_dfs(df_list)
