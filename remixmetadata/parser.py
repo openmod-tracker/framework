@@ -97,7 +97,7 @@ def get_fields(chunk):
     elements = [l.strip() for l in raw_list if len(l.strip()) != 0]
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+",e)]
     elements = [re.sub("\s\s+", "|",e).strip(",").split("|") for e in elements]
-    elements = [[sub.replace("\"", "") for sub in e if len(sub)>0] for e in elements]
+    elements = [[sub.replace("\"", "").strip(" ") for sub in e if len(sub)>0] for e in elements]
 
     fields = [{k:v for k,v in zip(KEYS,element)} for element in elements]
     for field in fields:
