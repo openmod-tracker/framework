@@ -86,7 +86,7 @@ def parse_markdown_table(raw):
     elements = [l.strip() for l in raw_list if len(l.strip()) != 0]
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+",e)]
     elements = [re.sub("\s+\"", "|",e).strip(",").split("|") for e in elements]
-    elements = [[sub.replace("\"", "") for sub in e if len(sub)>0] for e in elements]
+    elements = [[sub.replace("\"", "").strip(" ") for sub in e if len(sub)>0] for e in elements]
     table = "\n" + HEADER + SEPARATOR
     for element in elements:
         padded = [element[i] if i < len(element) else "---" for i in range(TABLE_LENGTH) ]

@@ -20,15 +20,15 @@ variables
 * // {table_sourcesink_config}
 set pc_sourcesink_config
     /
-    usesFixedProfile            "Uses fixed profile timeseries|Fixed profile for flows from source / to sink|enum:[0,1]"
-    usesLowerProfile            "Uses lower profile timeseries|Lower bound profile for flows from source / to sink|enum:[0,1]"
-    usesUpperProfile            "Uses upper profile timeseries|Upper bound profile for flows from source / to sink|enum:[0,1]"
-    usesFixedSum                "Uses fixed sum|Fixed annual sum for flows from source / to sink|enum:[0,1]"
-    usesLowerSum                "Uses lower sum|Lower bound annual sum for flows from source / to sink|enum:[0,1]"
-    usesUpperSum                "Uses upper sum|Upper bound annual sum for flows from source / to sink|enum:[0,1]"
-    scaleFixProfileWithFixSum   "Scale fixed profile with sum|Given fixed profile will be preprocessed to fit with given fixed annual sum|enum:[0,1]"
-    scaleLowProfileWithLowSum   "Scale lower profile with sum|Given lower profile will be preprocessed to fit with given lower annual sum|enum:[0,1]"
-    scaleUpProfileWithUpSum     "Scale upper profile with sum|Given upper profile will be preprocessed to fit with given upper annual sum|enum:[0,1]"
+    usesFixedProfile            "Uses fixed profile timeseries | Fixed profile for flows from source / to sink | enum:[0,1]"
+    usesLowerProfile            "Uses lower profile timeseries | Lower bound profile for flows from source / to sink | enum:[0,1]"
+    usesUpperProfile            "Uses upper profile timeseries | Upper bound profile for flows from source / to sink | enum:[0,1]"
+    usesFixedSum                "Uses fixed sum | Fixed annual sum for flows from source / to sink | enum:[0,1]"
+    usesLowerSum                "Uses lower sum | Lower bound annual sum for flows from source / to sink | enum:[0,1]"
+    usesUpperSum                "Uses upper sum | Upper bound annual sum for flows from source / to sink | enum:[0,1]"
+    scaleFixProfileWithFixSum   "Scale fixed profile with sum | Given fixed profile will be preprocessed to fit with given fixed annual sum | enum:[0,1]"
+    scaleLowProfileWithLowSum   "Scale lower profile with sum | Given lower profile will be preprocessed to fit with given lower annual sum | enum:[0,1]"
+    scaleUpProfileWithUpSum     "Scale upper profile with sum | Given upper profile will be preprocessed to fit with given upper annual sum | enum:[0,1]"
 
     /;
 table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config)
@@ -46,9 +46,9 @@ $batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs
 * // {table_sourcesink_profile}
 set pc_sourcesink_profile
     /
-    fixed          "Fixed profile|Fixed value for flows from source / to sink|"
-    lower          "Lower profile|Lower bound for flows from source / to sink|"
-    upper          "Upper profile|Upper bound for flows from source / to sink|"
+    fixed          "Fixed profile | Fixed value for flows from source / to sink|"
+    lower          "Lower profile | Lower bound for flows from source / to sink|"
+    upper          "Upper profile | Upper bound for flows from source / to sink|"
     /;
 table sourcesink_profileLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile,timeModel)
 $onDelim
@@ -68,9 +68,9 @@ option clear = sourcesink_profileLoad;
 * // {table_sourcesink_annualSum}
 set pc_sourcesink_annualSum
     /
-    fixed          "Fixed annual sum|Fixed annual sum for flows from source / to sink|excludes:[upper,lower]"
-    lower          "Lower annual sum|Lower bound annual sum for flows from source / to sink|lessThan:[upper]"
-    upper          "Upper annual sum|Upper bound annual sum for flows from source / to sink|"
+    fixed          "Fixed annual sum | Fixed annual sum for flows from source / to sink | excludes:[upper,lower]"
+    lower          "Lower annual sum | Lower bound annual sum for flows from source / to sink | lessThan:[upper]"
+    upper          "Upper annual sum | Upper bound annual sum for flows from source / to sink|"
     /;
 table sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
 $onDelim
