@@ -16,8 +16,8 @@ set pc_accounting_converterUnits
     perUnitDecom        "Indicator per decommissioned unit | Indicator coefficient per decommissioned unit|"
     perUnitTotal        "Indicator per existing unit | Indicator coefficient per existing unit|"
     useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | enum:[0,1]"
-    amorTime            "Amortization Time|(Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:[useAnnuity]"
-    interest            "Interest|(Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:[useAnnuity]"
+    amorTime            "Amortization Time| (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:[useAnnuity]"
+    interest            "Interest| (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:[useAnnuity]"
     /;
 table accounting_converterUnitsIn(indicator,accNodesData,converter_techs,vintage,pc_accounting_converterUnits)
 $onDelim
@@ -66,8 +66,8 @@ set pc_accounting_storageUnits
     perUnitDecom        "Indicator per decommissioned unit | Indicator coefficient per decommissioned unit"
     perUnitTotal        "Indicator per existing unit | Indicator coefficient per existing unit"
     useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | enum:[0,1]"
-    amorTime            "Amortisation Time|(Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:[useAnnuity]"
-    interest            "Interest|(Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:[useAnnuity]"
+    amorTime            "Amortisation Time| (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:[useAnnuity]"
+    interest            "Interest| (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:[useAnnuity]"
     /;
 table accounting_storageUnitsIn(indicator,accNodesData,storage_techs,vintage,pc_accounting_storageUnits)
 $onDelim
@@ -88,8 +88,8 @@ set pc_accounting_transportLines
     perFlowAlong        "Indicator per flow along the line | Indicator coefficient per flow along the direction of the line|"
     perFlowAgainst      "Indicator per flow against the line | Indicator coefficient per flow against the direction of the line|"
     useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | enum:[0,1]"
-    amorTime            "Amortisation Time|(Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:[useAnnuity]"
-    interest            "Interest|(Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:[useAnnuity]"
+    amorTime            "Amortisation Time| (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:[useAnnuity]"
+    interest            "Interest| (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:[useAnnuity]"
     /;
 table accounting_transportLinesIn(indicator,accLinksData,transport_techs,vintage,pc_accounting_transportLines)
 $onDelim
@@ -110,8 +110,8 @@ set pc_accounting_transportDistance
     perFlowAlong        "Indicator per flow and distance along the line | Indicator coefficient per flow times distance along the direction of the line|"
     perFlowAgainst      "Indicator per flow and distance against the line | Indicator coefficient per flow times distance against the direction of the line|"
     useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | enum:[0,1]"
-    amorTime            "Amortization Time|(Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:[useAnnuity]"
-    interest            "Interest|(Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:[useAnnuity]"
+    amorTime            "Amortization Time| (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:[useAnnuity]"
+    interest            "Interest| (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:[useAnnuity]"
     /;
 table accounting_transportDistanceIn(indicator,accLinksData,transport_techs,vintage,distanceType,pc_accounting_transportDistance)
 $onDelim
@@ -164,7 +164,7 @@ set pc_accounting_indicatorBounds
     upperValue          "Upper Value | Value of the upper bound for the indicator.|"
     discount            "Discount | The social discount rate for the indicator.|"
     integral            "Integral Indicator | If enabled, the indicator will also be accounted for the years between the year slices. | enum:[0,1]"
-    endyear             "End Year for Integral|(Only required for integral indicators) The number of years used for the last year slice or perpetuity.|"
+    endyear             "End Year for Integral| (Only required for integral indicators) The number of years used for the last year slice or perpetuity.|"
     mga                 "Modelling to Generate Alternatives (MGA)|Set the indicator to a MGA distance to be maximized. | enum:[0,1]"
     pareto              "Pareto front indicator | Set the seconday indicator for the Pareto front indicator, -1 for minimization, 1 for maximization. | enum:[1,0,-1]"
     /;
