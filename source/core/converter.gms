@@ -115,10 +115,10 @@ option clear = converter_activityProfileLoad;
 * // {table_converter_coefficient} 
 set pc_converter_coefficient
     / 
-    coefficient         "Converter Coefficients | Coefficients for commodities per activity. Negative values indicate inputs, positive values outputs.|"
-    constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load.|"
-    minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity.|"
-    maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity.|"
+    coefficient         "Converter Coefficients | Coefficients for commodities per activity. Negative values indicate inputs, positive values outputs. | "
+    constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load. | "
+    minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity. | "
+    maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity. | "
     /;
 table converter_coefficient(converter_techs,vintage,activity,commodity,pc_converter_coefficient)
 $ondelim

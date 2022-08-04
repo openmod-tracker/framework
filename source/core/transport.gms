@@ -91,8 +91,8 @@ $if not exist %gams.scrDir%/transport_techparam.csv $log "No technology paramete
 set pc_transport_coefficient
     /
     coefficient         "Coefficient | Coefficient for maximum commodity flow per line. | minimum:0"
-    size                "Capacity per line | Deprecated with 0.2.0: Rated capacity and commodity per line.|"
-    fixedLoss           "Fixed loss | Deprecated with 0.2.0: Fixed loss per line independent of line length.|"
+    size                "Capacity per line | Deprecated with 0.2.0: Rated capacity and commodity per line. | "
+    fixedLoss           "Fixed loss | Deprecated with 0.2.0: Fixed loss per line independent of line length. | "
     /;
 table transport_coefficient(transport_techs,vintage,commodity,pc_transport_coefficient)
 $ondelim
@@ -108,7 +108,7 @@ $if not exist %gams.scrDir%/transport_coefficient.csv $log "No coefficients for 
 * // {table_transport_coefPerFlow} 
 set pc_transport_coefPerFlow
     /
-    coefPerFlow         "Coefficient per flow | Coefficients for losses and gains per flow.|"
+    coefPerFlow         "Coefficient per flow | Coefficients for losses and gains per flow. | "
     /;
 table transport_coefPerFlow(transport_techs,vintage,commodity,pc_transport_coefPerFlow)
 $ondelim
@@ -122,7 +122,7 @@ $if not exist %gams.scrDir%/transport_coefperflow.csv $log "No coefficients for 
 * // {table_transport_coefPerDistance} 
 set pc_transport_coefPerDistance
     /
-    coefPerDistance     "Coefficient per distance | Coefficients for losses and gains per flow times distance.|"
+    coefPerDistance     "Coefficient per distance | Coefficients for losses and gains per flow times distance. | "
     /;
 table transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,pc_transport_coefPerDistance)
 $ondelim
@@ -136,7 +136,7 @@ $if not exist %gams.scrDir%/transport_coefperdistance.csv $log "No coefficients 
 * // {table_transport_reactPerDistance} 
 set pc_transport_reactPerDistance
     /
-    reactPerDistance    "Reactance per distance | Electrical reactance per distance.|"
+    reactPerDistance    "Reactance per distance | Electrical reactance per distance. | "
     /;
 table transport_reactPerDistance(transport_techs,vintage,distanceType,pc_transport_reactPerDistance)
 $ondelim
@@ -150,8 +150,8 @@ $if not exist %gams.scrDir%/transport_reactperdistance.csv $log "No electrical r
 * // {table_transport_lossParam} 
 set pc_transport_lossParam 
     /
-    specLoss            "Specific loss | Deprecated with 0.2.0: Length-specific loss per technology and distance type.|"
-    specReactance       "Specific reactance | Deprecated with 0.2.0: Length-specific reactance per technology and distance type.|"
+    specLoss            "Specific loss | Deprecated with 0.2.0: Length-specific loss per technology and distance type. | "
+    specReactance       "Specific reactance | Deprecated with 0.2.0: Length-specific reactance per technology and distance type. | "
     /;
 table transport_lossParam(transport_techs,vintage,distanceType,pc_transport_lossParam)
 $onDelim
