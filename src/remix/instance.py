@@ -152,7 +152,7 @@ class REMixInstance:
                     f.write("{}\n".format(i))
 
         # accounting nodes
-        if not self.list_nodesAccMap.empty:
+        if len(self.list_nodesAccMap) > 0:
             self.list_nodesAccMap.to_dat(f"{self.scen_dir}/map_accNodes.dat")
             list_nodesAcc = list(sorted(set(self.list_nodesAccMap.index.get_level_values(1))))
 
