@@ -74,8 +74,15 @@ Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,comm
             $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
                 and storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
         storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-            - storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-        - storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity))
+        - storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+$iftheni.pips %method%==pips
+        + storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+            * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
+        - storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs")
+$else.pips
+        - storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+$endif.pips
+        )
 
 * transport
     + sum((linksModel,transport_techs,vintage)

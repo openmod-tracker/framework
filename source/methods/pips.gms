@@ -80,23 +80,6 @@ annot_blockStage_x(yearsToCalc,timeModelToCalc)
 option annot_blockStage < annot_blockStage_x;
 $onorder
 
-
-* ==== annotation helpers ====
-set accouting_indicatorsFromTime(accNodesModel,accYears,indicator);
-accouting_indicatorsFromTime(accNodesModel,accYears,indicator)
-    $( sum ((nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity) 
-                $(accounting_converterActivity(indicator,nodesModelToCalc,converter_techs,vintage,activity,"perActivity")
-                    and converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage) 
-                    and sameas(nodesModelToCalc,accNodesModel)
-                    and sameas(yearsToCalc,accYears)), 1 ) > 0
-      or sum ((nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) 
-                $(accounting_sourcesinkFlow(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"perFlow")
-                    and sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
-                    and sameas(nodesModelToCalc,accNodesModel)
-                    and sameas(yearsToCalc,accYears)), 1 ) > 0
-    ) = yes;
-
-
 * ==== time model linked (tml) mappings ====
 set tml_ext(blocks,timeModel);
 set tml(timeModel);
@@ -240,13 +223,19 @@ Eq_sourcesink_useUpperSum.stage(nodesModelToCalc,yearsToCalc,sourcesink_techs,co
 storage_level.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
+storage_losses.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
     
 Eq_storage_levelLowerLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     = annot_blockStage(timeModelToCalc,yearsToCalc); 
 Eq_storage_levelUpperLimit.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-    = annot_blockStage(timeModelToCalc,yearsToCalc); 
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
+Eq_storage_losses.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        $storage_usedTechCom(nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    = annot_blockStage(timeModelToCalc,yearsToCalc);
 
 
 transport_flowAlong.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
@@ -300,10 +289,7 @@ Eq_balance_commodities.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,commod
     = annot_blockLast;
 
 Eq_accounting_indicatorCalc.stage(accNodesModel,accYears,indicator)
-        $( activeIndicators(accNodesModel,accYears,indicator)
-            and accouting_indicatorsFromTime(accNodesModel,accYears,indicator) 
-            and sum(nodesModelToCalc$(sameas(nodesModelToCalc, accNodesModel)), 1)
-            and sum(yearsToCalc$(sameas(yearsToCalc, accYears)), 1))
+    $activeIndicators(accNodesModel,accYears,indicator)
     = annot_blockLast;
 
 
@@ -342,9 +328,9 @@ putclose;
 $offVerbatim
 
 * Always calculate all yearsToCalc
-yearsSel(years) = no;
 yearsSel(years)$yearsToCalc(years) = yes;
 yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+accYearsSel("horizon") = yes;
 accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;
 accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
@@ -355,10 +341,12 @@ converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
     = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
 converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
     = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+
 storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
     = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
     = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+
 transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
     = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
 transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
