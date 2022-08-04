@@ -94,9 +94,9 @@ $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology paramete
 * // {table_converter_activityProfile} 
 set pc_converter_activityProfile
     /
-    lower               "Lower profile | Lower profile for converter activity|"
-    upper               "Upper profile | Upper profile for converter activity|"
-    fixed               "Fixed profile | Fixed profile for converter activity|"
+    lower               "Lower profile | Lower profile for converter activity |"
+    upper               "Upper profile | Upper profile for converter activity |"
+    fixed               "Fixed profile | Fixed profile for converter activity |"
     /;
 table converter_activityProfileLoad(nodesData,years,converter_techs,pc_converter_activityProfile,timeModel)
 $onDelim
@@ -115,10 +115,10 @@ option clear = converter_activityProfileLoad;
 * // {table_converter_coefficient} 
 set pc_converter_coefficient
     / 
-    coefficient         "Converter Coefficients | Coefficients for commodities per activity. Negative values indicate inputs, positive values outputs. | "
-    constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load. | "
-    minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity. | "
-    maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity. | "
+    coefficient         "Converter Coefficients | Coefficients for commodities per activity. Negative values indicate inputs, positive values outputs. |"
+    constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load. |"
+    minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity. |"
+    maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity. |"
     /;
 table converter_coefficient(converter_techs,vintage,activity,commodity,pc_converter_coefficient)
 $ondelim

@@ -46,9 +46,9 @@ $batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs
 * // {table_sourcesink_profile}
 set pc_sourcesink_profile
     /
-    fixed          "Fixed profile | Fixed value for flows from source / to sink|"
-    lower          "Lower profile | Lower bound for flows from source / to sink|"
-    upper          "Upper profile | Upper bound for flows from source / to sink|"
+    fixed          "Fixed profile | Fixed value for flows from source / to sink |"
+    lower          "Lower profile | Lower bound for flows from source / to sink |"
+    upper          "Upper profile | Upper bound for flows from source / to sink |"
     /;
 table sourcesink_profileLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile,timeModel)
 $onDelim
@@ -70,7 +70,7 @@ set pc_sourcesink_annualSum
     /
     fixed          "Fixed annual sum | Fixed annual sum for flows from source / to sink | excludes:[upper,lower]"
     lower          "Lower annual sum | Lower bound annual sum for flows from source / to sink | lessThan:[upper]"
-    upper          "Upper annual sum | Upper bound annual sum for flows from source / to sink|"
+    upper          "Upper annual sum | Upper bound annual sum for flows from source / to sink |"
     /;
 table sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
 $onDelim
