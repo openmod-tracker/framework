@@ -274,7 +274,13 @@ $offmulti
 ** // SET: soc_statesIn | States of charge | set_soc.csv
 * // ### soc_statesIn
 * // States of charge.
-Alias(soc_statesIn, *);
+set soc_statesIn(*) 
+/
+$onDelim
+$if exist %gams.scrDir%/set_soc.csv $include %gams.scrDir%/set_soc.csv
+$offDelim
+$if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
+/;
 
 * ==== links aggregation ====
 * // ### transport_linkStartEnd
