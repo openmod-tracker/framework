@@ -122,7 +122,7 @@ class REMixStructure2DatFiles:
                 f.write("{}\n".format(i))
 
         # accounting nodes
-        if not model_data.list_nodesAccMap.empty:
+        if len(model_data.list_nodesAccMap) > 0:
             model_data.list_nodesAccMap.to_dat(f"{model_data.scen_dir}/map_accNodes.dat")
             list_nodesAcc = list(sorted(set(model_data.list_nodesAccMap.index.get_level_values(1))))
 
