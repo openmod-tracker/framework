@@ -51,6 +51,10 @@ class ScenarioData:
     parameters: dict = attrs.field(init=False)
     timeseries: dict = attrs.field(init=False)
     maps: dict = attrs.field(init=False)
+    set: dict = attrs.field(init=False)
+    parameter: dict = attrs.field(init=False)
+    profile: dict = attrs.field(init=False)
+    map: dict = attrs.field(init=False)
 
     def _find_files(self):
         files = list(Path(self.path).glob("*.dat"))
@@ -94,6 +98,22 @@ class ScenarioData:
                 error = DuplicateFileError(filename=dup)
                 self.errors.append(error)
 
+    def _assign_attributes(self, descriptor=None):
+        if descriptor is None:
+            short_sets = {k.replace("set_", ""):v for k, v in self.dataframes["sets"].items()}
+            self.set = Container(short_sets, "Sets")
+            self.parameter = Container(self.dataframes["parameters"], "Parameters")
+            self.profile = Container(self.dataframes["timeseries"], "Profiles")
+            short_maps = {k.replace("map_", ""):v for k, v in self.dataframes["maps"].items()}
+            self.map = Container(short_maps, "Maps")
+        else:
+            short_sets = {k.replace("set_", ""):v for k, v in descriptor["sets"].items()}
+            self.set = Container(short_sets, "Sets")
+            self.parameter = Container(descriptor["parameters"], "Parameters")
+            self.profile = Container(descriptor["timeseries"], "Profiles")
+            short_maps = {k.replace("map_", ""):v for k, v in descriptor["maps"].items()}
+            self.map = Container(short_maps, "Maps")           
+
     def inherit(self, output_path, buffer=False, format="csv"):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
@@ -102,14 +122,16 @@ class ScenarioData:
             buffer : If true, this function will return the dataframes.
             format : Format of the inherited files.
         """
-        dataframes = self.get_dataframes()
-        sets = dataframes["sets"]
-        parameters = dataframes["parameters"]
-        timeseries = dataframes["timeseries"]
-        maps = dataframes["maps"]
+        #dataframes = self.get_dataframes()
+        sets = self.set.serialize()
+        sets = {f"set_{k}":v for k, v in sets.items()}
+        parameters = self.parameter.serialize()
+        timeseries = self.profile.serialize()
+        maps = self.map.serialize()
+        maps = {f"map_{k}":v for k, v in maps.items()}
         extension = ".dat" if format == "dat" else ".csv"
         for ifile, setlist in sets.items():
-            filename = ifile + extension
+            filename = "set_" + ifile + extension
             with open(join(output_path,filename), 'w') as outData:
                 for element in setlist:
                     outData.write(str(element) + "\n")
@@ -119,7 +141,9 @@ class ScenarioData:
                 if extension == ".dat":
                     to_dat(df, join(output_path,filename))                
                 else:
-                    df.to_csv(join(output_path,filename))           
+                    df.to_csv(join(output_path,filename))      
+        dataframes = {"sets": sets, "maps": maps, 
+                      "parameters": parameters, "timeseries": timeseries}
         return dataframes if buffer else None
 
     def _inherit_dataframes(self):
@@ -201,6 +225,8 @@ class ScenarioData:
         instance._arrange_files()
         instance._split_parameters_sets()
         instance._search_duplicates()
+        instance._inherit_dataframes()
+        instance._assign_attributes()
         return instance
 
     @classmethod
@@ -233,9 +259,36 @@ class ScenarioData:
                 raise KeyError("the keys: {0} are not valid".format(
                                 mssn))
             dataframes = distribute_dictionary(dataframes)
-        return cls(path=None, version=version, name=name, 
+        instance = cls(path=None, version=version, name=name, 
                    dataframes=dataframes)
+        instance._assign_attributes(descriptor=dataframes)
+        return instance
 
+    @classmethod
+    def init(cls, version="latest"):
+        latest_df = default_dataframes(version=version, column_names=True)
+        instance = cls.from_dataframes(latest_df)
+        return instance
+
+class Container:
+    def __init__(self, descriptor, name="Container"):
+        self.name = name
+        if not isinstance(descriptor, dict):
+            raise TypeError("To initialize Container a dictionary was expected")
+        for k, v in descriptor.items():
+            setattr(self, k, v)
+    def __repr__(self):
+        _attrs = [a for a in dir(self) if not a.startswith('__') and not callable(getattr(self, a))]
+        _attrs = [a for a in _attrs if a != "name"]
+        return f"{self.name} with the following items: {_attrs}"
+    def __str__(self):
+        _attrs = [a for a in dir(self) if not a.startswith('__') and not callable(getattr(self, a))]
+        _attrs = [a for a in _attrs if a != "name"]
+        return f"{self.name} with the following items: {_attrs}"
+    def serialize(self):
+        serialized = self.__dict__.copy()
+        serialized = {s:v for s, v in serialized.items() if s != "name"}
+        return serialized
 
 @attrs.define
 class DataPackage:
