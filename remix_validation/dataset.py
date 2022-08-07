@@ -200,9 +200,19 @@ class ScenarioData:
 
     def get_dataframes(self):
         """Method to get this scenario dataframes."""
-        if self.dataframes is None:
-            self._inherit_dataframes()
+        self.update_dataframes()
         return self.dataframes
+
+    def update_dataframes(self):
+        sets = self.set.serialize()
+        sets = {f"set_{k}":v for k, v in sets.items()}
+        parameters = self.parameter.serialize()
+        timeseries = self.profile.serialize()
+        maps = self.map.serialize()
+        maps = {f"map_{k}":v for k, v in maps.items()}
+        dataframes = {"sets": sets, "maps": maps, 
+                      "parameters": parameters, "timeseries": timeseries}
+        self.dataframes = dataframes
 
     @classmethod
     def from_path(cls, path, parent_files=None, version="latest", name="base"):
@@ -249,7 +259,6 @@ class ScenarioData:
                     mssn = "[" + " ".join(missing).strip(" ") + "]"
                     raise KeyError("the keys: {0} at {1} are not valid".format(
                                    mssn, element))
-
         else:
             defaults_shallow = default_dataframes(version=version, flat=True)
             missing = [ky for ky in dataframes.keys() 
