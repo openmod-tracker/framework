@@ -17,6 +17,7 @@ from .validator import ValidatorScenario
 from .reports import ReportDataPackage
 from .errors import DuplicateFileError
 from .schemas import is_timeseries, is_map
+from .schemas import default_dataframes, distribute_dictionary
 
 @attrs.define
 class ScenarioData:
@@ -213,6 +214,25 @@ class ScenarioData:
             version : REMix model version, defaults to latest.
             name : name of the scenario, defaults to default.
         """
+        defaults_deep = default_dataframes(version=version, flat=False)
+        if dataframes.keys() == defaults_deep.keys():
+            for element in dataframes.keys():
+                missing = [ky for ky in dataframes[element].keys() 
+                           if ky not in defaults_deep[element].keys()]
+                if len(missing) > 0:
+                    mssn = "[" + " ".join(missing).strip(" ") + "]"
+                    raise KeyError("the keys: {0} at {1} are not valid".format(
+                                   mssn, element))
+
+        else:
+            defaults_shallow = default_dataframes(version=version, flat=True)
+            missing = [ky for ky in dataframes.keys() 
+                        if ky not in defaults_shallow.keys()]
+            if len(missing) > 0:
+                mssn = "[" + " ".join(missing).strip(" ") + "]"
+                raise KeyError("the keys: {0} are not valid".format(
+                                mssn))
+            dataframes = distribute_dictionary(dataframes)
         return cls(path=None, version=version, name=name, 
                    dataframes=dataframes)
 
