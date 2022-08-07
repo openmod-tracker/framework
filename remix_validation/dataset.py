@@ -122,13 +122,11 @@ class ScenarioData:
             buffer : If true, this function will return the dataframes.
             format : Format of the inherited files.
         """
-        #dataframes = self.get_dataframes()
-        sets = self.set.serialize()
-        sets = {f"set_{k}":v for k, v in sets.items()}
-        parameters = self.parameter.serialize()
-        timeseries = self.profile.serialize()
-        maps = self.map.serialize()
-        maps = {f"map_{k}":v for k, v in maps.items()}
+        dataframes = self.get_dataframes()
+        sets = dataframes["sets"]
+        parameters = dataframes["parameters"]
+        timeseries = dataframes["timeseries"]
+        maps = dataframes["maps"]
         extension = ".dat" if format == "dat" else ".csv"
         for ifile, setlist in sets.items():
             filename = "set_" + ifile + extension
@@ -275,6 +273,7 @@ class ScenarioData:
 
     @classmethod
     def init(cls, version="latest"):
+        # TODO: Implement "Simple" model method.
         latest_df = default_dataframes(version=version, column_names=True)
         instance = cls.from_dataframes(latest_df)
         return instance
