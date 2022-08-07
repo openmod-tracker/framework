@@ -50,10 +50,10 @@ SOS1 variables
 * // {table_storage_reservoirParam}
 set pc_storage_reservoirParam
     /
-    unitsBuild          "Exogenously given units to be built in a given year",
-    unitsLowerLimit     "Lower limit on total units for all vintage classes",
-    unitsUpperLimit     "Upper limit on total number of units of all vintage classes",
-    noExpansion         "Prevent expansion beyond exogenous capacity expansion."
+    unitsBuild          "Units Build | Exogenously given units to be built in a given year. | minimum:0",
+    unitsLowerLimit     "Units Lower Limit | Lower limit on total number of units for all vintage classes. | minimum:0;lessThan:[unitsBuild,unitsUpperLimit]",
+    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units for all vintage classes. | minimum:0;moreThan:[unitsBuild]",
+    noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion. | enum:[0,1]"
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $onDelim
@@ -71,17 +71,17 @@ $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_tec
 * // {table_storage_techParam}
 set pc_storage_techParam
     /
-    lifeTime                     "Technical lifetime of the unit for calculating decommissioning.",
-    freeDecom                    "Allow decommissioning of the unit before the end of the technical life time.",
-    mipUnits                     "Model the units of the technology as integer values.",
-    levelLowerLimit              "Factor per unit for the lower limit of the storage level.",
-    levelUpperLimit              "Factor per unit for the upper limit of the storage level.",
-    annualDegradation            "Yearly reduction of upper limit due to storage unit degradation.",
-    usageDegradation             "Indicate whether the storage unit has charge based degradation states.",
-    sequentialDegradationStates  "The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time",
-    sequentialSoC                "The unit states of charge have to be used in sequential order and can only involve two neighboring SoC at any time",
-    maxCRate                     "Maximum charging rate in unit capacities per hour.",
-    maxERate                     "Maximum discharging rate in unit capacities per hour."
+    lifeTime                     "Technical lifetime | Technical lifetime of the unit for calculating decommissioning. | minimum:0"
+    freeDecom                    "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time. | enum:[0,1]"
+    mipUnits                     "MIP units | Model the units of the technology as integer values. | enum:[0,1]"
+    levelLowerLimit              "Storage level lower limit | Factor per unit for the lower limit of the storage level. |"
+    levelUpperLimit              "Storage level upper limit | Factor per unit for the upper limit of the storage level. |"
+    annualDegradation            "Annual Degradation | Yearly reduction of upper limit due to storage unit degradation. |"
+    usageDegradation             "Usage Degradation | Indicate whether the storage unit has charge-based degradation states. | enum:[0,1]"
+    sequentialDegradationStates  "Sequential Degradation States | The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time. |"
+    sequentialSoC                "Sequential SoC | The unit states of charge have to be used in sequential order and can only involve two neighboring SoCs at any time. |"
+    maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour. |"
+    maxERate                     "Max Discharging Rate | Maximum discharging rate in unit capacities per hour. | minimum:0"
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
 $onDelim
@@ -100,9 +100,9 @@ storage_hasDegradation(storage_techs,vintage)
 * // {table_storage_sizeParam} 
 set pc_storage_sizeParam 
     / 
-    size                "Coefficient for reservoir size per unit."
-    selfdischarge       "Rate of self discharge per time step relative to the current state of charge."
-    selfdischargeAbs    "Absolute rate of self discharge per time step."
+    size                "Size coefficient | Coefficient for reservoir size per unit. | minimum:0"
+    selfdischarge       "Self discharge rate | Rate of self discharge per time step relative to the current state of charge. |"
+    selfdischargeAbs    "Absolute self discharge | Absolute rate of self discharge per time step. |"
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
 $onDelim
@@ -110,18 +110,17 @@ $if exist %gams.scrDir%/storage_sizeparam.csv $include %gams.scrDir%/storage_siz
 $offDelim
 $if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities and losses for storage units included"
 ;
-
+$onempty
 * // ### storage_SoCParam
 * // Storage state-of-charge (SoC) parameters describe SOC-dependent storage characteristics.
 * // {table_storage_SoCParam} 
 set pc_storage_SoCParam 
     / 
-    SoC             "Nominal SoC of this state."
-    cRate           "Maximum charge rate at current SoC."
-    eRate           "Maximum discharge rate at current SoC."
-    selfdischarge   "self-discharge rate at current SoC."
+    SoC             "State of charge | Nominal SoC of this state. |"
+    cRate           "Maximum charge rate | Maximum charge rate at current SoC. |"
+    eRate           "Minimum charge rate | Maximum discharge rate at current SoC. |"
+    selfdischarge   "Self discharge (SoC)|self-discharge rate at current SoC. |"
     /;
-$onempty
 table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
 $ondelim
 $if exist %gams.scrDir%/storage_socparam.csv $include %gams.scrDir%/storage_socparam.csv
@@ -138,8 +137,8 @@ soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage
 * // {table_storage_degradationParam} 
 set pc_storage_degradationParam
     / 
-    remainingCapacity   "Coefficient of remaining reservoir capacity per unit in given degradation state."
-    maxFullCycles       "maximum number of full charge cycles a unit can remain in the given state."
+    remainingCapacity   "Remaining capacity coefficient | Coefficient of remaining reservoir capacity per unit in given degradation state. |"
+    maxFullCycles       "Maximum full charge cycles | Maximum number of full charge cycles a unit can remain in the given state. |"
     /;
 table storage_degradationParam(storage_techs,vintage,degradation_states,pc_storage_degradationParam)
 $ondelim
@@ -147,8 +146,6 @@ $if exist %gams.scrDir%/storage_degradationparam.csv $include %gams.scrDir%/stor
 $offdelim
 $if not exist %gams.scrDir%/storage_degradationparam.csv $log "No reservoir degradation states included"
 ;
-set storage_usedDegradation(storage_techs,vintage,degradation_states);
-option storage_usedDegradation < storage_degradationParam;
 
 * Set default new state parameters if no usable states are present
 storage_degradationParam(storage_techs,vintage,"new","remainingCapacity")
@@ -160,14 +157,17 @@ storage_degradationParam(storage_techs,vintage,"new","maxFullCycles")
       and smax(degradation_states, storage_degradationParam(storage_techs,vintage,degradation_states,"maxFullCycles")) = 0)
   = inf;
 
+set storage_usedDegradation(storage_techs,vintage,degradation_states);
+option storage_usedDegradation < storage_degradationParam;
+
 * // ### storage_levelProfile
 * // Storage level profiles set the limits of storage activities at an hourly level.
 * // {table_storage_levelProfile}
 set pc_storage_levelProfile
     /
-    lower               "Lower profile for storage level"
-    upper               "Upper profile for storage level"
-    fixed               "Fixed profile for storage level"
+    lower               "Lower storage level profile | Lower profile for storage level. |"
+    upper               "Upper storage level profile | Upper profile for storage level. |"
+    fixed               "Fixed storage level profile | Fixed profile for storage level. |"
     /;
 table storage_levelProfileLoad(nodesData,years,storage_techs,pc_storage_levelProfile,timeModel)
 $onDelim
@@ -192,21 +192,21 @@ storage_validSoCRange(storage_techs,vintage)
       and smin(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states), storage_SoCParam(storage_techs,vintage,soc_states,"SoC")) = 0;
 
 * === Translate SoC parameters to ordered SoC-set ===
-set ordered_socs / soc1*soc20 /;
-alias(soc_states, soc_states_c);
-parameter storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam);
-storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam)
-    $storage_validSoCRange(storage_techs,vintage)
-    = sum(soc_states$(ord(ordered_socs) = sum(soc_states_c$(storage_SoCParam(storage_techs,vintage,soc_states_c,"SoC") <= storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
-                                                           and storage_usedTechSoCState(storage_techs,vintage,soc_states_c)), 1)
-                      and storage_usedTechSoCState(storage_techs,vintage,soc_states)),
-          storage_SoCParam(storage_techs,vintage,soc_states,pc_storage_SoCParam));
-
-set storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs);
-storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs)
-    $(storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"eRate") > 0
-      and storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"cRate") > 0)
-    = yes;
+* set ordered_socs / soc1*soc20 /;
+* alias(soc_states, soc_states_c);
+* parameter storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam);
+* storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,pc_storage_SoCParam)
+*     $storage_validSoCRange(storage_techs,vintage)
+*     = sum(soc_states$(ord(ordered_socs) = sum(soc_states_c$(storage_SoCParam(storage_techs,vintage,soc_states_c,"SoC") <= storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
+*                                                            and storage_usedTechSoCState(storage_techs,vintage,soc_states_c)), 1)
+*                       and storage_usedTechSoCState(storage_techs,vintage,soc_states)),
+*           storage_SoCParam(storage_techs,vintage,soc_states,pc_storage_SoCParam));
+* 
+* set storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs);
+* storage_usedTechSoCStateOrdered(storage_techs,vintage,ordered_socs)
+*     $(storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"eRate") > 0
+*       and storage_SoCParam_ordered(storage_techs,vintage,ordered_socs,"cRate") > 0)
+*     = yes;
 
 parameter storage_bigM(storage_techs,vintage);
 storage_bigM(storage_techs,vintage) = smax((nodesModel,years), storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit"));
@@ -453,7 +453,6 @@ equations
     ) "Limit discharging rate based on unit capacity."
   ;
 
-
 * ==== equation definition ====
 * // ## Equations
 * // ### Storage Units Balance
@@ -581,6 +580,7 @@ Eq_storage_levelUpperLimit_degradation(timeModelSel,nodesModelSel,yearsSel,stora
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =l=
     storage_levelProfile(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,"upper")
+    * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * sum((degradation_states,yearsCom)$storage_usedDegradation(storage_techs,vintage,degradation_states), 
             (storage_degradationParam(storage_techs,vintage,degradation_states,"remainingCapacity")
               - (yearsSel.val - yearsCom.val) * storage_techParam(storage_techs,vintage,"annualDegradation"))

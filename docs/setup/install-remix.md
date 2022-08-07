@@ -5,105 +5,107 @@ lang: en-US
 
 # Installing REMix
 
-## Enable Python libraries in the GAMS installations
+In this section you will learn how to set up your local machine to create and
+run REMix models. The workflow provided here assumes, that you have
 
-To make full use of all REMix features we need additional libraries such as `networkx` for the calculation of linear optimal power flow cycles based on the incidence matrices of the networks. The most straightforward way is to just install the required packages directly into the Python distribution which comes alongside the GAMS installation.
+* a recent [GAMS](https://www.gams.com/) installation (version 37 or above) and
+* a conda or mamba python installation.
 
-``` bash
-# find the GMSPython folder 
-cd /c/GAMS/#GAMSVERSION#/GMSPython
-
-# download the python script to install pip
-curl https://bootstrap.pypa.io/get-pip.py > get-pip.py
-
-# run install pip with the GAMS Python executable
-./python get-pip.py
-
-# use pip to install the required packages
-./Scripts/pip install networkx
-```
-
-## Alternative: Use GAMS with an external Python environment
-
-Alternatively you can also create a standalone Python environment to be used in the GAMS-embedded code sections.
-
-``` bash
-# create a new environment at C:\Users\<user>\.conda\envs\remix (or your custom installation directory)
-conda create -n remix Python networkx pandas
-
-# activate the new environment
-conda activate remix
-
-# install the GAMS libraries into the environment
-set SETUPTOOLS_USE_DISTUTILS=stdlib
-<path_to_envs_folder>/envs/remix/python.exe C:/GAMS/#GAMSVERSION#/apifiles/Python/api_#PYTHONVERSION#/setup.py install
-```
-
-We now still need to link GAMS to our newly created custom environment using a gamsconfig file. To do so, create a new file called `gamsconfig.yaml` in your GAMS directory (usually located at `C:\GAMS\#GAMSVERSION#\`) with the following content:
-
-``` 
-environmentVariables:
-  - GMSPYTHONLIB:
-      value: <path_to_envs_folder>\envs\remix\python#PYTHONVERSION#.dll
-```
-
-Remember to replace the `<path_to_envs_folder>` part with your actual path and `#PYTHONVERSION#` with the respective number. 
-
-For older versions of GAMS you can find the instructions on how to link your Python environment in the 
-[GAMS documentation](https://www.gams.com/latest/docs/UG_EmbeddedCode.html#UG_EmbeddedCode_UsingAnExternalPython3Installation)
-
-
-## Setting up the REMix source code and tutorials
-
-The current source code of REMix is versioned in the DLR GitLab repository. 
-To download a copy, clone the repository to a folder of your choice.
-This can be done by right-clicking and opening the Git Bash at your preferred location.
-
-The following will check out the REMix model framework and the corresponding tutorials and tools:
-
-
-``` bash
-cd /c/work/remix/
-git clone https://gitlab.dlr.de/remix/framework.git
-```
-
-This should give you the following folder structure:
+To create and run REMix models after the installation, you will need to set up
+a project folders for every model. We provide numerous
+[tutorials and example projects](https://gitlab.com/dlr-ve/remix/projects),
+which can be used to gain first experience working with the REMix optimization
+framework. Generally, we recommend the following folder structure on your
+computer when working with REMix:
 
 ```
-C:.
-└───work
-    └───remix
-        ├───framework
-            ├───cla
-            ├───docs
-            ├───source
-            ├───testing
-            ├───tutorials
-            ├───run_remix.gms
-            └───...
+remix/
+├── framework/
+│   ├── ...
+│   └── ...
+└── projects/
+    ├── project_1/
+    |   └── ...
+    └── project_2/
+        └── ...
 ```
 
-To test if everything was set up correctly you can run REMix from the terminal with the following commands.
-This will run an instance from the testing set in debug mode (=calculating only the first 8 hours of the year).
+## Semi-Automatic installation
+
+You can use the `setup_remix.sh` shellscript provided in the
+[gitlab repository](https://gitlab.com/dlr-ve/remix/framework/-/tree/main/install),
+which automatically
+
+* sets up a Python environment (`remix`),
+* installs REMix to that environment and
+* connects your GAMS installation to it.
+
+To make use of this script, please make sure both,
+[GAMS](https://www.gams.com/latest/docs/UG_MAIN.html#UG_INSTALL) and
+[conda or mamba](https://stackoverflow.com/questions/44597662/conda-command-is-not-recognized-on-windows-10)
+are in your PATH. Find a. First create a new directory, e.g. `remix`, on your
+machine and copy `setup_remix.sh` to that folder. You can run the installation
+script with a terminal (linux) or a git bash (windows). The installation might
+take a couple of minutes.
 
 ```bash
-cd /c/work/remix/framework/
-gams run_remix.gms --scendir=testing/transport/ieee_dcopf/data --debug=1
+bash setup_remix.sh
 ```
 
-This should return the following objective value: 133290.000000
+In case something went wrong, please have a look at the list of frequent issues
+below:
 
-N.B.: This does not work in the Windows Command Prompt. Use the Git Bash or another shell instead.
+TODO
 
+## Run a REMix model
 
-## Additional remark
+As suggested in the introduction, we recommend creating a directory for your
+projects (e.g. `projects`). You can run the
+[tutorials and example projects](https://gitlab.com/dlr-ve/remix/projects)
+mentionend above by opening a Terminal or git bash in that folder and cloning
+the repository:
 
-To later run your own projects with REMix, the following folder structure is recommended: 
-
+```bash
+git clone https://gitlab.com/dlr-ve/remix/projects
 ```
-C:.
-└───work
-    └───remix
-        └───framework
-        └───projects
+
+To run any of the examples, change into the REMix directory
+
+```bash
+cd ../framework
+gams run_remix.gms --datadir=../projects/example-project-1/ --scendir=data
 ```
+
+The [tutorials section](../tutorials/tutorials-overview.md) of the online
+documentation provides further step-by-step guides on how to set up and run a
+REMix model.
+
+# Update REMix to the latest version
+
+Open a terminal or git bash in the `framework` pull the latest changes:
+
+```bash
+git pull -r
+```
+
+# Use the developer version of REMix
+
+Checkout the desired branch of REMix and pull the latest changes. Branches
+available are:
+
+* main: Latest stable release of REMix. API-breaking changes will be announced.
+* dev: Development branch, which is mostly stable. API-breaking changes can be
+  included into this branch without any prior notice.
+* all others: Specific changes to implement single features or fix bugs. These
+  branches are typically under active development and are not ensured (see below
+  to get the list of branches available).
+* specific version: You can checkout a specific version of REMix, e.g. `0.7.0`.
+
+Check out any branch by using
+
+```bash
+git checkout name-of-the-branch-or-version
+git pull -r
+```
+
+and replacing name-of-the-branch-or-version with, for example, `dev`.

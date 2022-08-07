@@ -2,8 +2,8 @@ const dirTree = require('directory-tree');
 const path = require('path');
 
 const technical = dirTree(path.join(__dirname, '../tech'), {extensions:/\.md/});
-const tech_children = !(technical == null) ? technical.children.map(children =>path.parse(children.name).name !== 'README' ? "tech/" + path.parse(children.name).name : '') : []
-
+const tech_children_pre = !(technical == null) ? technical.children.map(children =>path.parse(children.name).name !== 'README' ? "tech/" + path.parse(children.name).name : '') : []
+const tech_children = tech_children_pre.filter(tech => tech !='')
 module.exports = {
     title: 'REMix',
     description: 'Documentation of the REMix framework for energy system optimization models ',
@@ -15,16 +15,16 @@ module.exports = {
     ],
     themeConfig: {
         logo: '/miso.png',
-        
+
         repo: 'https://gitlab.dlr.de/remix/framework',
         repoLabel: 'Contribute!',
-    
+
         docsRepo: 'https://gitlab.dlr.de/remix/framework',
         docsDir: 'docs',
         docsBranch: process.env.PAGES_BRANCH,
         editLinks: true,
         editLinkText: 'Help us improve this page!',
-        
+
         nav: [
             { text: 'About', link: '/about/introduction' },
             { text: 'Getting started', link: '/setup/requirements' },
@@ -33,7 +33,7 @@ module.exports = {
             { text: 'Guides', link: '/guides/' },
             { text: 'GitLab', link: 'https://gitlab.dlr.de/remix/framework' }
         ],
-        
+
         sidebar: {
             '/': [
                 {
@@ -58,6 +58,7 @@ module.exports = {
                 },
                 {
                     title: 'Technical Documentation',
+                    path: '/tech/',
                     collapsable: true,
                     sidebarDepth: 1,
                     children: tech_children
@@ -75,7 +76,7 @@ module.exports = {
                             sidebarDepth: 1,
                             children: [
                                 'explanations/features/transportation',
-                                'explanations/features/MIP',                               
+                                'explanations/features/MIP',
                             ]
                         },
                         {
@@ -85,7 +86,7 @@ module.exports = {
                         }
                     ]
                 },
-                
+
                 {
                     title: 'Tutorials',
                     collapsable: true,
@@ -98,7 +99,7 @@ module.exports = {
                         'tutorials/tutorial-04',
                     ]
                 },
-                
+
                 {
                     title: 'Guides',
                     collapsable: true,
@@ -111,8 +112,8 @@ module.exports = {
             ]
         }
     },
+    mardown: { breaks: false },
     extendMarkdown: md => {
-        md.set({ breaks: true })
         md.use(require('markdown-it-katex'))
     }
 }
