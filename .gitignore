@@ -18,6 +18,7 @@ metrics.txt
 
 # Ignore all folders except model, testing, license agreement docs and tutorials
 /*
+*.egg-info
 !valid.json
 !setup.*
 !pyproject.toml
