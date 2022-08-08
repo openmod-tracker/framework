@@ -13,7 +13,7 @@ $offVerbatim
 $onEmbeddedCode  Python:
     from pathlib import Path
 
-    from remix import main_inheritance
+    from remix.tools import main_inheritance
 
     scr_dir = Path(r'%gams.scrDir% '.strip()).as_posix()
     base_path = Path(r'%datadir% '.strip()).as_posix()

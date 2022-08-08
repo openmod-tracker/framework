@@ -1,8 +1,15 @@
 # https://stackoverflow.com/questions/57123194/how-to-distribute-points-evenly-on-the-surface-of-hyperspheres-in-higher-dimensi
 
-from itertools import count, islice
-from math import cos, gamma, pi, sin, sqrt
-from typing import Callable, Iterator, List
+from itertools import count
+from math import cos
+from math import gamma
+from math import pi
+from math import sin
+from math import sqrt
+from typing import Callable
+from typing import Iterator
+from typing import List
+
 
 def int_sin_m(x: float, m: int) -> float:
     """Computes the integral of sin^m(t) dt from 0 to x recursively"""

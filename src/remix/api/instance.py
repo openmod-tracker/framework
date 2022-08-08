@@ -4,7 +4,7 @@
 
 import os
 
-from remix import __remixpath__
+from remix import __gamscode__
 from remix.tools.utilities import concat_ts
 from remix.tools.utilities import merge_dfs
 from remix.tools.utilities import read_dat

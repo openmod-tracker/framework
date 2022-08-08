@@ -1,63 +1,11 @@
 import glob
 import hashlib
-import os
 import time
-from io import StringIO
 from pathlib import Path
 
-import pandas as pd
-
+from .utilities import get_limited_df
 from .utilities import merge_dfs
-from .utilities import read_dat
-
-
-def get_limited_df(df, file, _logger=None):
-    """Used to avoid errors related to file width
-    """
-    for digits in [None, 4, 3, 2, 1, 0]:
-        textbuf = StringIO()
-        if digits is None:
-            df_new = df
-            df_new.to_csv(textbuf)
-        else:
-            df_new = df.round(digits)
-            df_new.to_csv(textbuf)
-        lmax = max([len(l) for l in textbuf.getvalue().splitlines()])
-        if lmax < 80e3:
-            if _logger is not None:
-                _logger("Maximum line length {} for file {} - continuing".format(lmax, file))
-            return df_new
-        else:
-            if _logger is not None:
-                _logger("Maximum line length {} for file {} - automatic rounding to fewer digits".format(lmax, file))
-    return df_new
-
-
-def read_csv(file):
-    """This function expects that the index columns are empty."""
-    if os.stat(file).st_size == 0:
-        return None
-    df = pd.read_csv(file)
-    if len(df.columns) == 1:
-        df = pd.read_csv(file, header=None)
-        df[0] = df[0].astype(str)
-        df = df.set_index(0)
-    else:
-        index_cols = [col for col in df.columns if "Unnamed" in col]
-        index_length = len(index_cols)
-        df = df.set_index(index_cols)
-        df.index.names = [None] * index_length
-    return df
-
-
-def read_file(file):
-    if file.endswith(".csv"):
-        df = read_csv(file)
-    elif file.endswith(".dat"):
-        df = read_dat(file)
-    else:
-        assert 1 == 0, "File extension not valid"
-    return df
+from .utilities import read_file
 
 
 def get_paths_per_file(base_path, scen_dir, fileformat, _logger):
