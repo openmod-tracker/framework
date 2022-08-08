@@ -1,17 +1,22 @@
 # SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 # SPDX-License-Identifier: BSD-3-Clause
 
-import os
-import yaml
-import pytest
 import json
+import os
 import re
 import sys
 import time
+from subprocess import PIPE
+from subprocess import run
+
+import gamstransfer as gt
 import numpy as np
 import pandas as pd
-import gamstransfer as gt
-from subprocess import run, PIPE
+import pytest
+import yaml
+
+from remix import __gamscode__
+
 
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:
