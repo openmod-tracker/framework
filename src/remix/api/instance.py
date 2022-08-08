@@ -4,11 +4,11 @@
 
 import os
 
-from . import __remixpath__
-from .helpers import concat_ts
-from .helpers import merge_dfs
-from .helpers import read_dat
-from .helpers import run_remix
+from remix import __remixpath__
+from remix.tools.utilities import concat_ts
+from remix.tools.utilities import merge_dfs
+from remix.tools.utilities import read_dat
+from remix.tools.utilities import run_remix
 
 
 class REMixInstance:

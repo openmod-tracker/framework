@@ -116,20 +116,20 @@ loop ( optiframeToCalc,
     nodesModelSel(nodesModel) = no;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
-* Fix decision for years previously optimized in case of myopic or foresight 
-    converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+* Fix decision for years previously optimized in case of myopic or foresight
+    converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
-    converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+    converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
 
-    storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
-    storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
-    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
 
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
@@ -191,7 +191,7 @@ Eq_mga_obj
             $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"),
         mga_dist(mga_comp,accNodesModel,accYears,indicator))
     / sum((mga_comp,accNodesModel,accYears,indicator)
-            $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"), 
+            $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"),
         1);
 
 equation Eq_mga_distance(mga,accNodesModel,accYears,indicator);
@@ -202,14 +202,14 @@ Eq_mga_distance(mga_comp,accNodesModel,accYears,indicator)
     =e=
     ( accounting_indicator(accNodesModel,accYears,indicator))
     / mga_indicatorPoints(mga_comp,accNodesModel,accYears,indicator)
-    
+
 model remix_mga
-    / 
+    /
     remix
-    - Eq_accounting_objective 
-    + Eq_mga_limitObjective 
+    - Eq_accounting_objective
+    + Eq_mga_limitObjective
     + Eq_mga_distance
-    + Eq_mga_obj 
+    + Eq_mga_obj
     /;
 
 $set modeltype LP
@@ -229,7 +229,7 @@ Eq_mga_obj
         mga_dist_pos(mga_comp,accNodesModel,accYears,indicator)
         + mga_dist_neg(mga_comp,accNodesModel,accYears,indicator))
     / sum((mga_comp,accNodesModel,accYears,indicator)
-            $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"), 
+            $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"),
         1);
 
 equation Eq_mga_bool_pos(mga,accNodesModel,accYears,indicator);
@@ -239,7 +239,7 @@ Eq_mga_bool_pos(mga_comp,accNodesModel,accYears,indicator)
     mga_dist_pos(mga_comp,accNodesModel,accYears,indicator)
     =l=
     10 * mga_dist_bool(mga_comp,accNodesModel,accYears,indicator)
-    
+
 equation Eq_mga_bool_neg(mga,accNodesModel,accYears,indicator);
 Eq_mga_bool_neg(mga_comp,accNodesModel,accYears,indicator)
     $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
@@ -247,7 +247,7 @@ Eq_mga_bool_neg(mga_comp,accNodesModel,accYears,indicator)
     mga_dist_neg(mga_comp,accNodesModel,accYears,indicator)
     =l=
     10 * (1 - mga_dist_bool(mga_comp,accNodesModel,accYears,indicator))
-    
+
 equation Eq_mga_distance(mga,accNodesModel,accYears,indicator);
 Eq_mga_distance(mga_comp,accNodesModel,accYears,indicator)
     $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
@@ -259,16 +259,16 @@ Eq_mga_distance(mga_comp,accNodesModel,accYears,indicator)
     / mga_indicatorPoints(mga_comp,accNodesModel,accYears,indicator)
 
 model remix_mga
-    / 
+    /
     remix
-    - Eq_accounting_objective 
-    + Eq_mga_limitObjective 
+    - Eq_accounting_objective
+    + Eq_mga_limitObjective
     + Eq_mga_bool_pos
     + Eq_mga_bool_neg
     + Eq_mga_distance
-    + Eq_mga_obj 
+    + Eq_mga_obj
     /;
-    
+
 $set modeltype MIP
 
 
@@ -290,7 +290,7 @@ Eq_mga_obj
         mga_dist_pos(mga_comp,accNodesModel,accYears,indicator)
         + mga_dist_neg(mga_comp,accNodesModel,accYears,indicator))
     / sum((mga_comp,indicator)
-            $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"), 
+            $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"),
         1);
 
 equation Eq_mga_bool_pos(mga,accNodesModel,accYears,indicator);
@@ -300,7 +300,7 @@ Eq_mga_bool_pos(mga_comp,accNodesModel,accYears,indicator)
     mga_dist_pos(mga_comp,accNodesModel,accYears,indicator)
     =l=
     10 * mga_dist_bool(mga_comp,accNodesModel,accYears,indicator)
-    
+
 equation Eq_mga_bool_neg(mga,accNodesModel,accYears,indicator);
 Eq_mga_bool_neg(mga_comp,accNodesModel,accYears,indicator)
     $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
@@ -308,7 +308,7 @@ Eq_mga_bool_neg(mga_comp,accNodesModel,accYears,indicator)
     mga_dist_neg(mga_comp,accNodesModel,accYears,indicator)
     =l=
     10 * (1 - mga_dist_bool(mga_comp,accNodesModel,accYears,indicator))
-    
+
 equation Eq_mga_distance(mga,accNodesModel,accYears,indicator);
 Eq_mga_distance(mga_comp,accNodesModel,accYears,indicator)
     $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
@@ -320,14 +320,14 @@ Eq_mga_distance(mga_comp,accNodesModel,accYears,indicator)
     / mga_indicatorPoints(mga_comp,accNodesModel,accYears,indicator)
 
 model remix_mga
-    / 
+    /
     remix
-    - Eq_accounting_objective 
-    + Eq_mga_limitObjective 
+    - Eq_accounting_objective
+    + Eq_mga_limitObjective
     + Eq_mga_bool_pos
     + Eq_mga_bool_neg
     + Eq_mga_distance
-    + Eq_mga_obj 
+    + Eq_mga_obj
     /;
 
 $set modeltype QCP
@@ -344,21 +344,14 @@ parameter mga_weights(mga, indicator);
 
 embeddedCode Python:
 
-    try:
-        from remix.mga import uniform_hypersphere
-    except ImportError:
-        from sys import path
-        model_dir = Path(r'%sourcedir% '.strip()).as_posix()
-        if model_dir not in path:
-            path.append(model_dir)
-        from mga import uniform_hypersphere
+    from remix.tools.mga import uniform_hypersphere
 
     points = list(gams.get("mga"))
     indicators = list(gams.get("mga_indicators"))
-  
+
     data = [[round(i,4) for i in j] for j in uniform_hypersphere(len(indicators), len(points))]
     weights = [((p,m), data[i][j]) for i, p in enumerate(points) for j, m in enumerate(indicators)]
-   
+
     gams.set("mga_weights", weights)
 endEmbeddedCode mga_weights
 
@@ -373,10 +366,10 @@ Eq_mga_hyperray(accNodesModel,accYears,indicator)
     ;
 
 model remix_mga
-    / 
+    /
     remix
-    - Eq_accounting_objective 
-    + Eq_mga_limitObjective 
+    - Eq_accounting_objective
+    + Eq_mga_limitObjective
     + Eq_mga_hyperray
     /;
 
@@ -396,13 +389,13 @@ loop(mga$(ord(mga) > 1),
     mga_act(mga) = yes;
 
 put_utility 'log' / 'Running MGA point ' (ord(mga)-1):0:0 ;
-    
+
     solve remix_mga maximizing mga_objective using %modeltype%;
 
     mga_indicatorPoints(mga,accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"))
     = accounting_indicator.l(accNodesModel,accYears,indicator);
-    
+
 $include %sourcedir%/postcalc/definition.gms
     mga_comp(mga) = yes;
     mga_act(mga) = no;

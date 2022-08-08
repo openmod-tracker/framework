@@ -13,7 +13,7 @@ except (ModuleNotFoundError, ImportError):
 from subprocess import PIPE
 from subprocess import Popen
 
-from . import __remixpath__
+from remix import __remixpath__
 
 
 def run_remix(
@@ -63,7 +63,7 @@ def run_remix(
         datadir = os.path.abspath(remix_instance.config["system"]["dataDirectory"])
         resultdir = os.path.abspath(remix_instance.config["system"]["resultDirectory"])
 
-    sourcedir = os.path.join(__remixpath__, 'source')
+    sourcedir = os.path.join(__remixpath__, 'model/source')
 
     remix_parameters = {
         "datadir": datadir,
@@ -82,7 +82,7 @@ def run_remix(
         for key, val in kwargs.items():
             remix_parameters[key] = val
 
-    remix_call = ["gams", f"{__remixpath__}run_remix.gms"]
+    remix_call = ["gams", f"{__remixpath__}model/run_remix.gms"]
     gams_options = ["lo", "dumpopt", "action"]
 
     for key, val in remix_parameters.items():

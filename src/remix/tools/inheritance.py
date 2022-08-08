@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from .helpers import merge_dfs
-from .helpers import read_dat
+from .utilities import merge_dfs
+from .utilities import read_dat
 
 
 def get_limited_df(df, file, _logger=None):

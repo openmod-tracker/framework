@@ -77,7 +77,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'run_remix = remix.cli:main',
+            'remix = remix.cli.cli:main',
         ]
     },
 )
