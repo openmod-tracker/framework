@@ -173,13 +173,16 @@ class ModelRun:
         self.data_path = data_path
         self.mode = mode
         self.keep = keep
-        self.remix_parameters = {"datadir" : data_path, \
-                                "scendir" : "data/", \
-                                "resultdir": data_path, \
-                                "logfile": data_path + "/run_remix.log", \
-                                "output": data_path + "/run_remix.lst", \
-                                "optdir": data_path, \
-                                "resultfile": "check"}
+        self.remix_parameters = {
+            "sourcedir": os.path.join(__gamscode__, 'source'),
+            "datadir": data_path + "/data",
+            "scendir" : "./",
+            "resultdir": data_path,
+            "logfile": data_path + "/run_remix.log",
+            "output": data_path + "/run_remix.lst",
+            "optdir": data_path,
+            "resultfile": "check"
+        }
         self.diff_parameters = {}
         self.check_symbols = []
         self.config_file = None
@@ -253,7 +256,7 @@ class ModelRun:
 
     def run_model(self):
         keep_call = "keep={}".format(self.keep)
-        remix_call = ['gams', 'run_remix.gms', 'lo=4', keep_call]
+        remix_call = ['gams', f"{__gamscode__}run_remix.gms", 'lo=4', keep_call]
         for key, val in self.remix_parameters.items():
             if key in ["optdir", "logfile", "output"]:
                 remix_call.append('{}={}'.format(key, val))
