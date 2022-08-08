@@ -47,13 +47,13 @@ def run_remix(
             "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write
             out a log file)
 
-        names (binary):
+        names (bool):
             instruction to give out actual variable names in case of error
 
-        postcalc (binary):
+        postcalc (bool):
             instruction to do a post-calculation
 
-        roundts (binary):
+        roundts (bool):
             instruction to automatically round after-comma digits in large profile files where necessary to
             successfully read them in
 
