@@ -1,15 +1,21 @@
 import os
-import sys
 from glob import glob
 from pathlib import PurePath, Path
 import yaml
 import re
+from remix.metadata.parser import main as parse
 
-class SchemaManager:
+LATEST = Path(__file__).parent.joinpath("schemas").joinpath("latest")
+METADATA_EXISTS =  LATEST.exists()
+METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
+if (not METADATA_EXISTS) or METADATA_ISEMPTY:
+    parse()
+        
+
+class Manager:
     def get_schemas(self, version="latest"):
-        schema_path = os.path.join(str(Path(__file__).parent), '*/')
-        available_versions = glob(schema_path)
-        available_versions = [s for s in available_versions if bool(re.search(r"\d*\.\d*\.\d*", s))]
+        available_versions = list(Path(__file__).parent.joinpath("schemas").iterdir())
+        available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or ("latest" in str(s))]
         schema_dict = {PurePath(s).parts[-1]:s for s in available_versions}
         version_values = {self.calculate_value(k): v for k, v in schema_dict.items()}
         latest_version = version_values[max(version_values.keys())]
@@ -46,5 +52,5 @@ class SchemaManager:
 
     @staticmethod
     def calculate_value(string):
-        vals = [int(st) for st in string.split(".")]
-        return vals[0] * 100 + vals[1] * 10 + vals[2] * 1
+        vals = [int(st) for st in string.split(".") if st != "latest"]
+        return vals[0] * 100 + vals[1] * 10 + vals[2] * 1 if string != "latest" else string

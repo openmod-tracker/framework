@@ -1,11 +1,11 @@
-from remixmetadata.schemas import SchemaManager
+from remix.metadata.manager import Manager
 from pandas import DataFrame
-from .functions import build_timeseries_range
+from remix.tools.utilities import build_timeseries_range
 
 PROFILEIDS = ["profile", "timeseries"]
 
 
-sm = SchemaManager()
+sm = Manager()
 
 
 is_timeseries = lambda name: any([identifier in name.lower() 

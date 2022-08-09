@@ -9,15 +9,12 @@ Todo:
       directly fromthe framework code.
     * Decouple parallel classes to transform this in an independent module.
 """
-from .functions import get_limited_df, merge_dfs, to_dat, read_file
+from remix.tools.utilities import get_limited_df, merge_dfs, to_dat, read_file
 import attrs
 from pathlib import Path
-from os.path import join, exists
-from .validator import ValidatorScenario
-from .reports import ReportDataPackage
-from .errors import DuplicateFileError
-from .schemas import is_timeseries, is_map
-from .schemas import default_dataframes, distribute_dictionary
+from os.path import join
+from remix.metadata.schemas import is_timeseries, is_map
+from remix.metadata.schemas import default_dataframes, distribute_dictionary
 
 @attrs.define
 class ScenarioData:
@@ -94,9 +91,7 @@ class ScenarioData:
             [f for f in self.files 
              if str(f).lower() == str(ifile).lower()]) > 1]
         if len(duplicates) > 0:
-            for dup in duplicates:
-                error = DuplicateFileError(filename=dup)
-                self.errors.append(error)
+            raise RuntimeError("Duplicate files found in the input")
 
     def _assign_attributes(self, descriptor=None):
         if descriptor is None:
@@ -297,118 +292,3 @@ class Container:
         serialized = self.__dict__.copy()
         serialized = {s:v for s, v in serialized.items() if s != "name"}
         return serialized
-
-@attrs.define
-class DataPackage:
-    """REMix data package. Container of one or more scenarios.
-
-    Attributes:
-        path : Main directory of the package.
-        version : List of files contained in the object.  
-    """
-    path: Path = attrs.field(default=None)
-    version: str = attrs.field(default="latest")
-    scenarios: dict = attrs.field(factory=dict)
-    report: ReportDataPackage = attrs.field(init=False)
-
-    def __attrs_post_init__(self):
-        if isinstance(self.path, str):
-            self.path = Path(self.path)
-        self.find_scenarios()
-
-    def find_scenarios(self):
-        current = ScenarioData.from_path(self.path, version=self.version)
-        self.scenarios["base"] = current
-        subscenarios = [p for p in Path(self.path).iterdir() 
-                        if (p != Path(self.path)) and (p.is_dir())]
-        parent = current
-        for sub in subscenarios:
-            name = Path(sub).name
-            self.exhaust_subscenarios(sub, parent, name)
-
-    def exhaust_subscenarios(self, current_path, parent, name):
-        this = ScenarioData.from_path(
-            current_path, parent_files=parent.files, 
-            version=self.version, name=name)
-        self.scenarios[name] = this
-        subscenarios = [c for c in list(Path(current_path).glob("**")) 
-                        if (c != current_path) and (c.is_dir())] 
-        if len(subscenarios) == 0:
-            return
-        else:
-            for sub in subscenarios:
-                name_part = Path(sub).name
-                self.exhaust_subscenarios(
-                    sub, this, "{}/{}".format(name, name_part))
-
-    def inherit_scenario(self, scenario, output_path=None):
-        """Inherit one scenario of the input files.
-
-        Arguments:
-            scenario : Name of inherited scenario.
-            output_path : If given will write files to this path.  
-        """
-        if output_path is not None:
-            dataframes = self.scenarios[scenario].inherit(
-                output_path=output_path, buffer=True)
-        else:
-            dataframes = self.scenarios[scenario].get_dataframes()
-        return dataframes
-
-    def inherit_all(self, output_path):
-        """Inherit all scenarios in the package to individual directories.
-
-        Arguments:
-            output_path : Main target directory.
-        """
-        for scenario in self.scenarios.keys():
-            scenario_output = join(
-                output_path, "{}".format(scenario.replace("/", "_")))
-            if not exists(scenario_output):
-                Path(scenario_output).mkdir(parents=True, exist_ok=True)
-            self.inherit_scenario(scenario=scenario, output_path=scenario_output)
-
-    def validate(self, output_path=None, selected=None, 
-                 ignore_timeseries=False):
-        """Validates scenarios all or some scenarios of the package.
-
-        Arguments:
-            output_path : If given, will imherit files to this path.
-            selected : String or list of strings with scenarios to validate.
-            ignore_timeseries : If true, time series will not be validated.
-        """
-        report = {}
-        report["path"] = str(self.path)
-        report["remixDataVersion"] = self.version
-        report["scenarios"] = []
-        if selected is not None:
-            if isinstance(selected, str):
-                selected = [selected]
-            scenarios = {sc: self.scenarios[sc] for sc in selected}
-        else:
-            scenarios = self.scenarios
-
-        for name in scenarios.keys():
-            if output_path is not None:
-                scenario_output = join(
-                    output_path, "{}".format(name.replace("/", "_")))
-                if not exists(scenario_output):
-                    Path(scenario_output).mkdir(parents=True, exist_ok=True)
-            else:
-                scenario_output = None
-            dataframes = self.inherit_scenario(
-                                scenario=name, output_path=scenario_output)
-            validator = ValidatorScenario(
-                                    dataframes=dataframes,
-                                    path=scenario_output,
-                                    version=self.scenarios[name].version,
-                                    name=name, 
-                                    input_errors=self.scenarios[name].errors)
-            validator.setup()
-            scenario_report = validator.validate(
-                                            ignore_timeseries=ignore_timeseries)
-            report["scenarios"].append(scenario_report)
-        self.report = ReportDataPackage(report)
-        if output_path is not None:
-            self.report.to_yaml(join(output_path, "{}.yaml".format("report")))
-        return self.report
