@@ -18,8 +18,11 @@ $abort Transport: No valid DC optimal power flow method
 $endif.opfmethod
 $offVerbatim
 
-* ==== declaration of variables ====
+$offListing
+$onEmpty
 
+
+* ==== declaration of variables ====
 integer variables
   transport_linesTotal_MIP(linksModel,years,transport_techs,vintage
     ) "Total integer number of active transport lines in the system"
@@ -43,10 +46,7 @@ variables
 ;
 
 
-* ==== collect input data from future interface modules ====
-$offListing
-$onEmpty
-
+* // ## Input Files
 * // ### transport_linesParam
 * // Transport line parameters describe the unit building and decommissioning of transport lines.
 * // {table_transport_linesParam} 
