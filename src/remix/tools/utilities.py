@@ -118,11 +118,11 @@ def merge_dfs(df_list):
     """Function to merge list of Pandas DataFrames to one common DataFrame
 
     Args:
-        df_list (list of pd.DataFrames):
+        df_list (list of pandas.DataFrames):
             list of Pandas DataFrames
 
     Returns:
-        pd.DataFrame: single Pandas DataFrame
+        pandas.DataFrame: single Pandas DataFrame
     """
     if len(df_list) > 0:
         df_out = pd.concat(df_list, axis=0)
@@ -138,11 +138,11 @@ def concat_ts(df_list):
     """Function to concatenate profiles from list of Pandas DataFrames
 
     Args:
-        df_list (list of pd.DataFrame):
+        df_list (list):
             list of Pandas DataFrames
 
     Returns:
-        pd.DataFrame: single Pandas DataFrame
+        pandas.DataFrame: single Pandas DataFrame
     """
     df_out = pd.DataFrame()
 
@@ -162,7 +162,7 @@ def read_dat(file):
         file (dat): *.dat file
 
     Returns:
-        Pandas DataFrame (pd.DataFrame): same content as the input *.dat file
+        Pandas DataFrame (pandas.DataFrame): same content as the input *.dat file
     """
     if os.stat(file).st_size == 0:
         return None
@@ -191,7 +191,7 @@ def to_dat(df, fname):
     """Function to transform Pandas DataFrames to *.dat files
 
     Args:
-        df (pd.DataFrame):
+        df (pandas.DataFrame):
             Pandas DataFrame
 
         fname (str):
@@ -218,7 +218,17 @@ pd.DataFrame.to_dat = to_dat
 
 
 def get_limited_df(df, file, _logger=None):
-    """Used to avoid errors related to file width
+    """
+    Limit a DataFrame to 80,000 lines.
+
+    Args:
+        df (pandas.DataFrame): Original DataFrame from raw input data.
+        file (str): Path of the input file
+        _logger (_type_, optional): _description_. Defaults to None.
+
+    Returns:
+        pandas.DataFrame: Rounded data conform with the 80,000 lines limit of
+        GAMS
     """
     for digits in [None, 4, 3, 2, 1, 0]:
         textbuf = StringIO()
@@ -240,7 +250,19 @@ def get_limited_df(df, file, _logger=None):
 
 
 def read_csv(file):
-    """This function expects that the index columns are empty."""
+    """
+    Read input data for a DataFrame from a .csv file.
+
+    Note:
+        This function expects that the index columns are empty.
+
+    Args:
+        file (str): Path to the file
+
+    Returns:
+        pandas.DataFrame: Pandas.DataFrame with the data stored from the .csv
+        file.
+    """
     if os.stat(file).st_size == 0:
         return None
     df = pd.read_csv(file)
@@ -257,6 +279,15 @@ def read_csv(file):
 
 
 def read_file(file):
+    """
+    Read input data for a DataFrame from a .csv or .dat file.
+
+    Args:
+        file (str): Path to the file
+
+    Returns:
+        pandas.DataFrame: Pandas.DataFrame with the data stored from the file.
+    """
     if file.endswith(".csv"):
         df = read_csv(file)
     elif file.endswith(".dat"):
@@ -267,11 +298,20 @@ def read_file(file):
 
 
 def build_timeseries_range(as_list=False):
-        if as_list:
-            steps = [["t{}".format(str(n).zfill(4))] for n in range(1, 8761)]
-        else:
-            steps = ["t{}".format(str(n).zfill(4)) for n in range(1, 8761)]
-        return steps
+    """
+    Build a list for the timesteps of the REMix model.
+
+    Args:
+        as_list (bool, optional): Get the timeseries as list. Defaults to False.
+
+    Returns:
+        list: Timesteps from 1 through 8760
+    """
+    if as_list:
+        steps = [["t{}".format(str(n).zfill(4))] for n in range(1, 8761)]
+    else:
+        steps = ["t{}".format(str(n).zfill(4)) for n in range(1, 8761)]
+    return steps
 
 
 def read_remix_gdx_all(gdx_path):
