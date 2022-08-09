@@ -92,16 +92,13 @@ def run_remix(
         else:
             remix_call.append("--{}={}".format(key, val))
 
-
-    print(remix_call)
-
     cwd = os.getcwd()
     # os.chdir(os.path.abspath(self.config["system"]["modelDirectory"]))
 
     try:
         process = Popen(remix_call, stdout=PIPE)
-    except process.returncode == 0:
-        os.chdir(cwd)
+    except process.returncode != 0:
+        return process.returncode
 
     os.chdir(cwd)
 
@@ -112,6 +109,9 @@ def run_remix(
             break
         if output:
             print(output.strip().decode("ascii"))
+
+    # success
+    return process.returncode
 
 
 def merge_dfs(df_list):
