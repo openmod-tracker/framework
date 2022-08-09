@@ -266,6 +266,14 @@ def read_file(file):
     return df
 
 
+def build_timeseries_range(as_list=False):
+        if as_list:
+            steps = [["t{}".format(str(n).zfill(4))] for n in range(1, 8761)]
+        else:
+            steps = ["t{}".format(str(n).zfill(4)) for n in range(1, 8761)]
+        return steps
+
+
 def read_remix_gdx_all(gdx_path):
     """Function to read in *.gdx file into dictionary of Pandas DataFrames with GAMS Transfer
 
