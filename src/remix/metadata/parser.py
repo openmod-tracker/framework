@@ -2,11 +2,11 @@ import os
 from pathlib import Path
 import re
 import yaml
-
+from remix import __gamscode__, __version__
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
-SOURCE_DIRECTORY = Path("C:/Work/02_REMix/framework/source").resolve()
-MODEL_VERSION = "0.7.0"
-TARGET_DIRECTORY = Path("remixmetadata/schemas/{}".format(MODEL_VERSION)).resolve()
+SOURCE_DIRECTORY =__gamscode__
+MODEL_VERSION = __version__
+TARGET_DIRECTORY = Path(__file__).parent.joinpath("schemas")
 YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
 KEYS = ["name", "title", "description", "constraints"]
 VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
@@ -96,7 +96,7 @@ def get_fields(chunk):
     name = raw_list[0].replace("* //", "").strip().replace("{","").replace("}","")
     elements = [l.strip() for l in raw_list if len(l.strip()) != 0]
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+",e)]
-    elements = [re.sub("\s\s+", "|",e).strip(",").split("|") for e in elements]
+    elements = [re.sub("\s+\"", "|",e).strip(",").split("|") for e in elements]
     elements = [[sub.replace("\"", "").strip(" ") for sub in e if len(sub)>0] for e in elements]
 
     fields = [{k:v for k,v in zip(KEYS,element)} for element in elements]
@@ -186,6 +186,7 @@ def get_all_sets(filename):
     chunk = "".join(lines)
     sets = re.findall(r'(?s)(\*\*\s+\/\/\s+SET.*?)(?=.csv)', chunk, re.IGNORECASE)
     sets_data = [s.split(r"SET:")[-1].strip().split("|") for s in sets]
+    sets_data = [[sub.strip() for sub in s] for s in sets_data]
     return sets_data
 
 def get_profile_set(filename):
@@ -218,6 +219,7 @@ def get_all_maps(filename):
     chunk = "".join(lines)
     maps = re.findall(r'(?s)(\*\*\s+\/\/\s+MAP.*?)(?=.csv)', chunk, re.IGNORECASE)
     map_data = [s.split(r"MAP:")[-1].strip().split("|") for s in maps]
+    map_data = [[sub.strip() for sub in m] for m in map_data]
     return map_data
 
 def get_all_eqs(filename):
@@ -226,6 +228,7 @@ def get_all_eqs(filename):
     chunk = "".join(lines)
     sames = re.findall(r'(?s)(\*\*\s+\/\/\s+SAME.*?)(?=\n)', chunk, re.IGNORECASE)
     sames_data = [s.split(r"SAME:")[-1].strip().split("|") for s in sames]
+    sames_data = [[sub.strip() for sub in s] for s in sames_data]
     sames_data = {s[0]:s[1] for s in sames_data}
     return sames_data
 
@@ -235,6 +238,7 @@ def get_all_unions(filename):
     chunk = "".join(lines)
     unions = re.findall(r'(?s)(\*\*\s+\/\/\s+UNION.*?)(?=.csv)', chunk, re.IGNORECASE)
     union_data = [s.split(r"UNION:")[-1].strip().split("|") for s in unions]
+    union_data = [[sub.strip() for sub in u] for u in union_data]
     return union_data
 
 def build_map_schemas(map_, sets, equalities):
