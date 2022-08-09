@@ -57,7 +57,7 @@ def run_remix(
             instruction to automatically round after-comma digits in large profile files where necessary to
             successfully read them in
 
-    example usage:
+    Examples:
         run_remix_model(modeldir="../..", datadir="./data", resultdir="./results", resultfile="results", names=1)
     """
     if remix_instance is not None:

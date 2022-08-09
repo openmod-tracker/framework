@@ -16,6 +16,7 @@ import pytest
 import yaml
 
 from remix import __gamscode__
+from remix.tools import run_remix
 
 
 def pytest_generate_tests(metafunc):
@@ -255,20 +256,13 @@ class ModelRun:
                             self.metrics[key] = val
 
     def run_model(self):
-        keep_call = "keep={}".format(self.keep)
-        remix_call = ['gams', f"{__gamscode__}run_remix.gms", 'lo=4', keep_call]
-        for key, val in self.remix_parameters.items():
-            if key in ["optdir", "logfile", "output"]:
-                remix_call.append('{}={}'.format(key, val))
-            else:
-                remix_call.append('--{}={}'.format(key, val))
         start_time = time.time()
-        run_gams = run(remix_call)
+        run_gams = run_remix(**self.remix_parameters, keep=self.keep, lo=4)
         run_time = time.time() - start_time
         f = open('./metrics.txt', 'a')
         f.write('runtime{{tc="{}"}} {:1.3f}\n'.format(self.data_path, run_time))
         f.close()
-        assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
+        assert run_gams == 0, "\n## Failed to run model\n{}".format(self.run_error)
 
     def compare_results(self):
         if self.trusted_result_file is not None:
