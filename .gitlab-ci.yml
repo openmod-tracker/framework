@@ -9,7 +9,7 @@ stages:
 test-remix:
   stage: test
   script:
-    - pip install -e .
+    - pip install -e . --no-dependencies
     - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve
   rules:
     - if: $RUN_TESTS == "0"
