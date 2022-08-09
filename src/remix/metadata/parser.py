@@ -5,8 +5,8 @@ import yaml
 from remix import __gamscode__, __version__
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
 SOURCE_DIRECTORY =__gamscode__
-MODEL_VERSION = __version__
-TARGET_DIRECTORY = Path(__file__).parent.joinpath("schemas")
+MODEL_VERSION = "latest"
+TARGET_DIRECTORY = Path(__file__).parent.joinpath("schemas/{}".format(MODEL_VERSION))
 YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
 KEYS = ["name", "title", "description", "constraints"]
 VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
