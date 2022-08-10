@@ -4,8 +4,10 @@
 * // # core_converter
 * // The equations in this file describe the converters in the model. 
 
-* ==== declaration of variables ====
+$offListing
+$onEmpty
 
+* ==== declaration of variables ====
 integer variables
   converter_unitsTotal_MIP(nodesModel,years,converter_techs,vintage
     ) "Total integer number of converter units in the system"
@@ -38,10 +40,7 @@ positive variables
     ) "Number of units going offline"
   ; 
 
-* ==== collect input data from future interface modules ====
 * // ## Input Files
-$offListing
-$onEmpty
 * // ### converter_capacityParam
 * // Capacity parameters describe the expansion boundary conditions.
 * // {table_converter_capacityParam} 
@@ -137,10 +136,11 @@ $if exist %gams.scrDir%/converter_coefficientprofile.csv $include %gams.scrDir%/
 $offdelim
 $if not exist %gams.scrDir%/converter_coefficientprofile.csv $log "No time-dependent coefficients for converter activities included"
 ;
-$offEmpty
-$onListing
 parameter converter_coefficientProfileIn(timeModel,nodesData,years,converter_techs,vintage,activity,commodity);
 option converter_coefficientProfileIn < converter_coefficientProfileLoad;
+
+$offEmpty
+$onListing
 
 
 * ==== calculation of mappings ====

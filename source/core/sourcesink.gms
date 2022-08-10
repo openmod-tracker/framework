@@ -3,6 +3,7 @@
 
 * // # core_sourcesink
 * // The equations in this file describe the sources and sinks in the model.
+
 $offListing
 $onEmpty
 
@@ -11,10 +12,7 @@ variables
   sourcesink_flow(timeModel,nodesModel,years,sourcesink_techs,commodity
     ) "Flows from sources across the system boundary"
 ;
-
-* ==== collect input data from future interface modules ====
 * // ## Input Files
-
 * // ### sourcesink_config
 * // Configuration for sources and sinks with upper, fixed, and lower profiles and with upper, fixed, and lower sums given as bool values.
 * // {table_sourcesink_config}

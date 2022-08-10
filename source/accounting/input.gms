@@ -2,11 +2,12 @@
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # accounting_input
+* // The parameters in this file describe the accounting of indicators in the model. 
 
-* ==== collect input data from future interface modules ====
-* // ## Input Files
 $offListing
 $onEmpty
+
+* // ## Input Files
 * // ### accounting_converterUnits
 * // Comprises coefficients to account for indicators of converter units.
 * // {table_accounting_converterUnits} 

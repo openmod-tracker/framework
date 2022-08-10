@@ -2,6 +2,10 @@
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # core_storage
+* // The equations in this file describe the storages in the model. 
+
+$offListing
+$onEmpty
 
 * ==== declaration of variables ====
 integer variables
@@ -43,7 +47,6 @@ SOS1 variables
 ;
 
 
-* ==== collect input data from future interface modules ====
 * // ## Input Files
 * // ### storage_reservoirParam
 * // Storage reservoir parameters describe the expansion boundary conditions for storage.
@@ -178,6 +181,9 @@ $if not exist %gams.scrDir%/storage_levelprofile.csv $log "No profile for storag
 parameter storage_levelProfileIn(timeModel,nodesData,years,storage_techs,pc_storage_levelProfile);
 option storage_levelProfileIn < storage_levelProfileLoad;
 
+$offEmpty
+$onListing
+
 
 * === SoC mappings ===
 set storage_usedTechSoCState(storage_techs,vintage,soc_statesIn);
@@ -214,7 +220,6 @@ storage_bigM(storage_techs,vintage)$(storage_bigM(storage_techs,vintage) = INF) 
 storage_bigM(storage_techs,vintage)$(storage_bigM(storage_techs,vintage) = 0) = 10000;
 
 * === calculate the number of years represented by single year to calc ===
-$onListing
 alias(yearsToCalc, yearsToCalc_a)
 parameter representedYears(years);
 representedYears(years) = 0.5 *(smin(yearsToCalc$(yearsToCalc.val > years.val or yearsToCalc.val = smax(yearsToCalc_a, yearsToCalc_a.val)), yearsToCalc.val)
