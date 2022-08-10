@@ -21,3 +21,5 @@ minimal example, to reproduce the bug.)
 - GAMS: ()
 - Python: ()
 - OS: ()
+
+\label ~bug
