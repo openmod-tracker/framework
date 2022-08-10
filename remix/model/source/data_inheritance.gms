@@ -13,7 +13,16 @@ $offVerbatim
 $onEmbeddedCode  Python:
     from pathlib import Path
 
-    from remix.tools import main_inheritance
+    try:
+        from remix.tools import main_inheritance
+    except ImportError:
+        from sys import path
+        model_dir = Path(r'%sourcedir% '.strip()).parents[2].as_posix()
+        if model_dir not in path:
+            path.append(model_dir)
+        from remix.tools import main_inheritance
+
+    
 
     scr_dir = Path(r'%gams.scrDir% '.strip()).as_posix()
     base_path = Path(r'%datadir% '.strip()).as_posix()
