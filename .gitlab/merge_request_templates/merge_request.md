@@ -8,8 +8,8 @@
 
 ## Breaking changes
 
-(Please indicate here, if any breaking changes have been made to either the input or output data formats)
+(Please indicate here if any breaking changes have been made to either the input or output data formats)
 
 ## Updated test cases
 
-(Please inidcate here if any test cases have been manually updated and the neccessity to do so)
+(Please indicate here if any test cases have been manually updated and the necessity to do so)
