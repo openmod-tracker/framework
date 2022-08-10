@@ -13,7 +13,7 @@ DEFAULT_REPORT = os.path.join(os.getcwd(), "report.yaml")
 
 filepath = typer.Argument(
     None, help="Filepath you want to validate, defaults to current working directory.")
-model_version = typer.Option("0.4.0", help="REMix version of the data.")
+model_version = typer.Option("latest", help="REMix version of the data.")
 inheritance = typer.Option(
     False, help="Use this option if you want to get the inherited files")
 yaml = typer.Option(
