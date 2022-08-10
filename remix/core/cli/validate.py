@@ -7,7 +7,7 @@ import warnings
 
 from remix.core.cli.main import program
 try:
-    from remix.validation.dataset import DataPackage
+    from remix.validation.package import DataPackage
 except ImportError:
     DataPackage = None
 
