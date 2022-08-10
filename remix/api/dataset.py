@@ -9,6 +9,7 @@ Todo:
       directly fromthe framework code.
     * Decouple parallel classes to transform this in an independent module.
 """
+from pandas import DataFrame
 from remix.tools.utilities import get_limited_df, merge_dfs, to_dat, read_file
 import attrs
 from pathlib import Path
@@ -151,6 +152,7 @@ class ScenarioData:
         files = {}
         for name, path_list in self.sets.items():
             df = read_file(path_list[-1])
+            df = DataFrame() if df is None else df
             if len(df.index) == 0:
                 setlist = df.columns.tolist()
             else:
