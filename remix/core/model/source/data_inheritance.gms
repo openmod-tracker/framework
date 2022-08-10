@@ -17,7 +17,7 @@ $onEmbeddedCode  Python:
         from remix.core.tools import main_inheritance
     except ImportError:
         from sys import path
-        model_dir = Path(r'%sourcedir% '.strip()).parents[2].as_posix()
+        model_dir = Path(r'%sourcedir% '.strip()).parents[3].as_posix()
         if model_dir not in path:
             path.append(model_dir)
         from remix.core.tools import main_inheritance
