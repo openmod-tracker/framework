@@ -10,3 +10,5 @@
 
 (If possible, can you provide a mathematical description of the suggested
 feature.)
+
+/label ~feature request
