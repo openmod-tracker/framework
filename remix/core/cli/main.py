@@ -4,15 +4,15 @@ import pkg_resources
 
 program = typer.Typer()
 
-try:
-    VERSION = pkg_resources.get_distribution("remix.validation")
-except pkg_resources.DistributionNotFound:
-    VERSION = "development"
+# try:
+#     VERSION = pkg_resources.get_distribution("remix.validation")
+# except pkg_resources.DistributionNotFound:
+#     VERSION = "development"
 
 
 def version(value: bool):
     if value:
-        typer.echo(VERSION)
+        # typer.echo(VERSION)
         raise typer.Exit()
 
 

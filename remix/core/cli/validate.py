@@ -1,11 +1,16 @@
 import os
-from .main import program
-from ..dataset import DataPackage
 import typer
 from typing import Optional
 import petl
 from halo import Halo
 import warnings
+
+from remix.core.cli.main import program
+try:
+    from remix.validation.dataset import DataPackage
+except ImportError:
+    DataPackage = None
+
 warnings.filterwarnings('ignore')
 
 DEFAULT_OUTPUT = os.path.join(os.getcwd(), "inherited")
@@ -33,9 +38,13 @@ def program_validate(filepath: Optional[str] = filepath, model_version: str = mo
                      inheritance: bool = inheritance, inheritance_path: str = inheritance_path,
                      scenario: Optional[str] = scenario, timeseries: bool = timeseries,
                      yaml: bool = yaml, report_path: str = report_path, existence: bool = existence):
+
     """
     Check if the .dat files in FILEPATH are valid REMix inputs.
     """
+    if DataPackage is None:
+        msg = "In order to use the validate action please install remix.validation."
+        raise ModuleNotFoundError(msg)
     if filepath is None:
         filepath = os.getcwd()
     filepath = os.path.abspath(filepath)
