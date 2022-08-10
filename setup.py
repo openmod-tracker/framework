@@ -2,11 +2,8 @@
 # -*- encoding: utf-8 -*-
 
 import io
-from glob import glob
-from os.path import basename
 from os.path import dirname
 from os.path import join
-from os.path import splitext
 
 from setuptools import find_namespace_packages
 from setuptools import setup
@@ -26,11 +23,9 @@ setup(
     author='TBA',
     author_email='TBA',
     url='https://gitlab.com/remix/framework',
-    packages=find_namespace_packages('src'),
-    package_dir={'': 'src'},
-    py_modules=[splitext(basename(path))[0] for path in glob('src/*.py')],
+    packages=find_namespace_packages(include=['remix*']),
     include_package_data=True,
-    package_data={'': ['src/*.gms']},
+    package_data={'remix': ['model/*.gms']},
     zip_safe=False,
     classifiers=[
         # complete classifier list: http://pypi.python.org/pypi?%3Aaction=list_classifiers

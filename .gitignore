@@ -24,7 +24,7 @@ metrics.txt
 !pyproject.toml
 !/cla
 !/docs
-!/src
+!/remix
 !/install
 !/testing
 !/tutorials
