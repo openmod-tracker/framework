@@ -16,8 +16,8 @@ warnings.filterwarnings('ignore')
 DEFAULT_OUTPUT = os.path.join(os.getcwd(), "inherited")
 DEFAULT_REPORT = os.path.join(os.getcwd(), "report.yaml")
 
-datadir = typer.Argument(
-    None, help="Filepath you want to validate, defaults to current working directory.")
+datadir = typer.Option(
+    None, help="datadir you want to validate, defaults to current working directory.")
 model_version = typer.Option("latest", help="REMix version of the data.")
 inheritance = typer.Option(
     False, help="Use this option if you want to get the inherited files")
@@ -34,27 +34,27 @@ existence = typer.Option(
 
 
 @program.command(name="validate")
-def program_validate(filepath: Optional[str] = datadir, model_version: str = model_version,
+def program_validate(datadir: Optional[str] = datadir, model_version: str = model_version,
                      inheritance: bool = inheritance, inheritance_path: str = inheritance_path,
-                     scenario: Optional[str] = scendir, timeseries: bool = timeseries,
+                     scendir: Optional[str] = scendir, timeseries: bool = timeseries,
                      yaml: bool = yaml, report_path: str = report_path, existence: bool = existence):
 
     """
-    Check if the .dat files in FILEPATH are valid REMix inputs.
+    Check if the .dat files in datadir are valid REMix inputs.
     """
     if DataPackage is None:
-        msg = "In order to use the validate action please install remix.validation."
-        raise ModuleNotFoundError(msg)
-    if filepath is None:
-        filepath = os.getcwd()
-    filepath = os.path.abspath(filepath)
+        print("In order to use the validate action please install remix.validation.")
+        raise typer.Abort()
+    if datadir is None:
+        datadir = os.getcwd()
+    datadir = os.path.abspath(datadir)
     message_start = "Validating: "
-    file_display = typer.style(f"{filepath}", fg=typer.colors.YELLOW)
+    file_display = typer.style(f"{datadir}", fg=typer.colors.YELLOW)
     # typer.echo(message_start + file_display)
     spinner = Halo(text=message_start + file_display,
                    spinner="dots", color="yellow")
     spinner.start()
-    datapackage = DataPackage(filepath, version=model_version)
+    datapackage = DataPackage(datadir, version=model_version)
     file_count = len(datapackage.scenarios["base"].arranged_files.values())
     if file_count <= 3:
         regular_message = f"It seems that you have only {file_count} .dat files, these are too little"
@@ -71,12 +71,12 @@ def program_validate(filepath: Optional[str] = datadir, model_version: str = mod
         inheritance_path = None
 
     # TODO: Accept arbitrary number of scenarios
-    if scenario is not None:
-        if scenario not in datapackage.scenarios.keys():
-            message = f"The {scenario} scenario was not found."
+    if scendir is not None:
+        if scendir not in datapackage.scenarios.keys():
+            message = f"The {scendir} scenario was not found."
             spinner.fail()
             raise typer.Abort()
-        scenarios = [scenario]
+        scenarios = [scendir]
     else:
         scenarios = None
 
