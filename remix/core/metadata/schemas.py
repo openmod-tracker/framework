@@ -1,6 +1,6 @@
-from remix.metadata.manager import Manager
+from remix.core.metadata.manager import Manager
 from pandas import DataFrame
-from remix.tools.utilities import build_timeseries_range
+from remix.core.tools.utilities import build_timeseries_range
 
 PROFILEIDS = ["profile", "timeseries"]
 
@@ -8,11 +8,11 @@ PROFILEIDS = ["profile", "timeseries"]
 sm = Manager()
 
 
-is_timeseries = lambda name: any([identifier in name.lower() 
+is_timeseries = lambda name: any([identifier in name.lower()
                                     for identifier in PROFILEIDS])
 is_map = lambda name: "map_" in name.lower()
 
-def default_dataframes(version="latest", index_names=False, 
+def default_dataframes(version="latest", index_names=False,
                        column_names=False, flat=False):
     schemas = sm.get_schemas(version)
     schemas = {k.lower(): v for k, v in schemas.items()}
@@ -20,12 +20,12 @@ def default_dataframes(version="latest", index_names=False,
         ) if not k.lower().startswith("set_")}
     _parameters = {k: v for k, v in _parameters.items(
         ) if not k.lower() == "version"}
-    parameters = {k: empty_dataframe(v, index_names, column_names) 
-                  for k, v in _parameters.items() 
+    parameters = {k: empty_dataframe(v, index_names, column_names)
+                  for k, v in _parameters.items()
                   if not (is_timeseries(k) or is_map(k))}
-    timeseries = {k: empty_profile(v, index_names, column_names) 
+    timeseries = {k: empty_profile(v, index_names, column_names)
                   for k, v in _parameters.items() if is_timeseries(k)}
-    maps = {k: empty_profile(v, index_names, column_names) 
+    maps = {k: empty_profile(v, index_names, column_names)
                   for k, v in _parameters.items() if is_map(k)}
     sets =  {k: [] for k, _ in schemas.items()
                      if k.lower().startswith("set_")}
@@ -34,7 +34,7 @@ def default_dataframes(version="latest", index_names=False,
         for element in [parameters, sets, maps, timeseries]:
             dictionary.update(element)
     else:
-        dictionary = {"sets": sets, "parameters": parameters, 
+        dictionary = {"sets": sets, "parameters": parameters,
             "timeseries": timeseries, "maps": maps}
     return dictionary
 
@@ -43,8 +43,8 @@ def distribute_dictionary(dictionary):
         ) if not k.lower().startswith("set_")}
     _parameters = {k: v for k, v in _parameters.items(
         ) if not k.lower() == "version"}
-    parameters = {k: v 
-                  for k, v in _parameters.items() 
+    parameters = {k: v
+                  for k, v in _parameters.items()
                   if not (is_timeseries(k) or is_map(k))}
     timeseries = {k: v
                   for k, v in _parameters.items() if is_timeseries(k)}
@@ -52,7 +52,7 @@ def distribute_dictionary(dictionary):
                   for k, v in _parameters.items() if is_map(k)}
     sets =  {k: v for k, v in dictionary.items()
                      if k.lower().startswith("set_")}
-    new = {"sets": sets, "parameters": parameters, 
+    new = {"sets": sets, "parameters": parameters,
             "timeseries": timeseries, "maps": maps}
     return new
 
@@ -71,9 +71,9 @@ def empty_dataframe(schema, index_names=False, column_names=False):
 def empty_profile(schema, index_names=False, column_names=False):
     if column_names:
         df = DataFrame({col["name"]: [] for col in schema["fields"]})
-        df = df.set_index([fk["fields"][0] 
-                        for fk in schema["foreignKeys"] 
-                        if fk["fields"][0].lower() != "timemodel"] )                
+        df = df.set_index([fk["fields"][0]
+                        for fk in schema["foreignKeys"]
+                        if fk["fields"][0].lower() != "timemodel"] )
         if index_names:
             df.index.names = df.index.names
         else:

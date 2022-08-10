@@ -3,14 +3,14 @@ from glob import glob
 from pathlib import PurePath, Path
 import yaml
 import re
-from remix.metadata.parser import main as parse
+from remix.core.metadata.parser import main as parse
 
 LATEST = Path(__file__).parent.joinpath("schemas").joinpath("latest")
 METADATA_EXISTS =  LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
 if (not METADATA_EXISTS) or METADATA_ISEMPTY:
     parse()
-        
+
 
 class Manager:
     def get_schemas(self, version="latest"):

@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 import re
 import yaml
-from remix import __gamscode__, __version__
+from remix.core import __gamscode__, __version__
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
 SOURCE_DIRECTORY =__gamscode__
 MODEL_VERSION = "latest"
@@ -30,11 +30,11 @@ def main():
     set_schemas = [build_set_schema(s) for s in set_data]
     set_equalities = get_all_eqs(sets_file)
     map_schemas = [build_map_schemas(m, set_data, set_equalities) for m in set_maps]
-    
+
     for gams_file in file_list:
         # Extract data from the .gms files
         tables = extract_source_data(gams_file)
-        
+
         fields_fks = [parse_data(t) for t in tables]
         # NOT GENERAL == UGLY
         if "converter" in gams_file:
@@ -108,7 +108,7 @@ def get_fields(chunk):
             field["constraints"] = {c[0]: eval(c[1]) for c in constraints if c[0] in VALID_CONSTRAINTS}
         else:
             field.pop("constraints", None)
-        
+
         if ("constraints" in field) and (len(field["constraints"]) == 0):
             field.pop("constraints", None)
 
@@ -164,7 +164,7 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
                 fks = [f for f in fks if f != r]
                 new_fks.extend(fks)
                 fks = new_fks
-    fields = [f for f in fields if f["name"] not in PROFILE_FIELDS] if has_profiletypes else fields           
+    fields = [f for f in fields if f["name"] not in PROFILE_FIELDS] if has_profiletypes else fields
     if "profile" in name.lower():
         fields.extend([PROFILE_VALUE])
 
@@ -175,10 +175,10 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
             fkf["type"] = "number"
 
     schema_fks = [{"fields":[fk], "reference": {"fields": [set_maps[fk][0]], "resource":set_maps[fk][2]}} for fk in fks]
-    
+
     foreign_key_fields.extend(fields)
     schema = {"fields": foreign_key_fields, "foreignKeys": schema_fks}
-    return name, schema 
+    return name, schema
 
 def get_all_sets(filename):
     with open(filename, "r") as f:
@@ -247,6 +247,6 @@ def build_map_schemas(map_, sets, equalities):
     fields = [{"name":m, "title":set_maps[m][0], "type":"string"} for m in map_[0:-1]]
     foreignKeys = [{"fields":[m], "reference": {"fields": [m], "resource": set_maps[m][1]}} for m in map_[0:-1]]
     return map_[-1], {"fields": fields, "foreignKeys": foreignKeys}
-    
+
 if __name__ == "__main__":
     main()

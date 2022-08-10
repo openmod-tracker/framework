@@ -16,7 +16,7 @@ Why does this file exist, and why not put this in __main__?
 """
 import click
 
-from remix.tools.utilities import run_remix
+from remix.core.tools.utilities import run_remix
 
 
 @click.command()

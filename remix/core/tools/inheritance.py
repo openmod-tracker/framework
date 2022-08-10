@@ -3,9 +3,9 @@ import hashlib
 import time
 from pathlib import Path
 
-from .utilities import get_limited_df
-from .utilities import merge_dfs
-from .utilities import read_file
+from remix.core.tools.utilities import get_limited_df
+from remix.core.tools.utilities import merge_dfs
+from remix.core.tools.utilities import read_file
 
 
 def get_paths_per_file(base_path, scen_dir, fileformat, _logger):

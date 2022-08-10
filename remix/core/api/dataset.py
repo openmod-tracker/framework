@@ -10,12 +10,12 @@ Todo:
     * Decouple parallel classes to transform this in an independent module.
 """
 from pandas import DataFrame
-from remix.tools.utilities import get_limited_df, merge_dfs, to_dat, read_file
+from remix.core.tools.utilities import get_limited_df, merge_dfs, to_dat, read_file
 import attrs
 from pathlib import Path
 from os.path import join
-from remix.metadata.schemas import is_timeseries, is_map
-from remix.metadata.schemas import default_dataframes, distribute_dictionary
+from remix.core.metadata.schemas import is_timeseries, is_map
+from remix.core.metadata.schemas import default_dataframes, distribute_dictionary
 
 @attrs.define
 class ScenarioData:
@@ -34,7 +34,7 @@ class ScenarioData:
         parent_files : Files of parent scenario.
         version : REMix model version.
         dataframes: Dataframes contained in the object.
-        roundts : If true the output functions will round time series values.   
+        roundts : If true the output functions will round time series values.
     """
     path: Path = attrs.field(default=None)
     errors: list = attrs.field(factory=list)
@@ -81,15 +81,15 @@ class ScenarioData:
         ) if not (k.lower().startswith("set_"))}
         parameters = {k: v for k, v in parameters.items(
         ) if not k.lower() == "version"}
-        self.parameters = {k: v for k, v in parameters.items() 
+        self.parameters = {k: v for k, v in parameters.items()
                            if not (is_timeseries(k) or is_map(k))}
-        self.timeseries = {k: v for k, v in parameters.items() 
+        self.timeseries = {k: v for k, v in parameters.items()
                            if is_timeseries(k)}
         self.maps = {k: v for k, v in parameters.items() if is_map(k)}
 
     def _search_duplicates(self):
         duplicates = [str(ifile).lower() for ifile in self.files if len(
-            [f for f in self.files 
+            [f for f in self.files
              if str(f).lower() == str(ifile).lower()]) > 1]
         if len(duplicates) > 0:
             raise RuntimeError("Duplicate files found in the input")
@@ -108,7 +108,7 @@ class ScenarioData:
             self.parameter = Container(descriptor["parameters"], "Parameters")
             self.profile = Container(descriptor["timeseries"], "Profiles")
             short_maps = {k.replace("map_", ""):v for k, v in descriptor["maps"].items()}
-            self.map = Container(short_maps, "Maps")           
+            self.map = Container(short_maps, "Maps")
 
     def inherit(self, output_path, buffer=False, format="csv"):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
@@ -129,14 +129,14 @@ class ScenarioData:
             with open(join(output_path,filename), 'w') as outData:
                 for element in setlist:
                     outData.write(str(element) + "\n")
-        for element in [parameters, timeseries, maps]:                
+        for element in [parameters, timeseries, maps]:
             for ifile, df in element.items():
                 filename = ifile + extension
                 if extension == ".dat":
-                    to_dat(df, join(output_path,filename))                
+                    to_dat(df, join(output_path,filename))
                 else:
-                    df.to_csv(join(output_path,filename))      
-        dataframes = {"sets": sets, "maps": maps, 
+                    df.to_csv(join(output_path,filename))
+        dataframes = {"sets": sets, "maps": maps,
                       "parameters": parameters, "timeseries": timeseries}
         return dataframes if buffer else None
 
@@ -205,22 +205,22 @@ class ScenarioData:
         timeseries = self.profile.serialize()
         maps = self.map.serialize()
         maps = {f"map_{k}":v for k, v in maps.items()}
-        dataframes = {"sets": sets, "maps": maps, 
+        dataframes = {"sets": sets, "maps": maps,
                       "parameters": parameters, "timeseries": timeseries}
         self.dataframes = dataframes
 
     @classmethod
     def from_path(cls, path, parent_files=None, version="latest", name="base"):
-        """Factory method to create an instance of ScenarioData from a 
-        filepath. 
+        """Factory method to create an instance of ScenarioData from a
+        filepath.
 
         Arguments:
-            path : String or path of the input files to be parsed. 
+            path : String or path of the input files to be parsed.
             parent_files : Files of a parent scenario.
             version : REMix model version, defaults to latest.
             name : name of the scenario, defaults to base.
         """
-        instance = cls(path=path, parent_files=parent_files, 
+        instance = cls(path=path, parent_files=parent_files,
                        version=version, name=name)
         if isinstance(instance.path, str):
             instance.path = Path(instance.path)
@@ -235,10 +235,10 @@ class ScenarioData:
         return instance
 
     @classmethod
-    def from_dataframes(cls, dataframes: dict, 
+    def from_dataframes(cls, dataframes: dict,
                         version="latest", name="default"):
-        """Factory method to create an instance of ScenarioData from a 
-        dictionary of dataframes. 
+        """Factory method to create an instance of ScenarioData from a
+        dictionary of dataframes.
 
         Arguments:
             dataframes : Dictionary of input dataframes.
@@ -248,7 +248,7 @@ class ScenarioData:
         defaults_deep = default_dataframes(version=version, flat=False)
         if dataframes.keys() == defaults_deep.keys():
             for element in dataframes.keys():
-                missing = [ky for ky in dataframes[element].keys() 
+                missing = [ky for ky in dataframes[element].keys()
                            if ky not in defaults_deep[element].keys()]
                 if len(missing) > 0:
                     mssn = "[" + " ".join(missing).strip(" ") + "]"
@@ -256,14 +256,14 @@ class ScenarioData:
                                    mssn, element))
         else:
             defaults_shallow = default_dataframes(version=version, flat=True)
-            missing = [ky for ky in dataframes.keys() 
+            missing = [ky for ky in dataframes.keys()
                         if ky not in defaults_shallow.keys()]
             if len(missing) > 0:
                 mssn = "[" + " ".join(missing).strip(" ") + "]"
                 raise KeyError("the keys: {0} are not valid".format(
                                 mssn))
             dataframes = distribute_dictionary(dataframes)
-        instance = cls(path=None, version=version, name=name, 
+        instance = cls(path=None, version=version, name=name,
                    dataframes=dataframes)
         instance._assign_attributes(descriptor=dataframes)
         return instance

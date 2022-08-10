@@ -248,7 +248,7 @@ class ModelRun:
 
     def run_model(self):
         keep_call = "keep={}".format(self.keep)
-        remix_call = ['gams', 'remix/model/run_remix.gms', 'lo=4', "--sourcedir=remix/model/source", keep_call]
+        remix_call = ['gams', 'remix/core/model/run_remix.gms', 'lo=4', "--sourcedir=remix/core/model/source", keep_call]
         for key, val in self.remix_parameters.items():
             if key in ["optdir", "logfile", "output"]:
                 remix_call.append('{}={}'.format(key, val))

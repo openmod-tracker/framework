@@ -15,7 +15,7 @@ def read(*names, **kwargs):
 
 
 setup(
-    name='remix',
+    name='remix.core',
     version='0.0.0',
     license='BSD-3-Clause',
     description='REMix framework',

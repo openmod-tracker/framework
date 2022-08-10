@@ -4,11 +4,11 @@
 
 import os
 
-from remix import __gamscode__
-from remix.tools.utilities import concat_ts
-from remix.tools.utilities import merge_dfs
-from remix.tools.utilities import read_dat
-from remix.tools.utilities import run_remix
+from remix.core import __gamscode__
+from remix.core.tools.utilities import concat_ts
+from remix.core.tools.utilities import merge_dfs
+from remix.core.tools.utilities import read_dat
+from remix.core.tools.utilities import run_remix
 
 
 class REMixInstance:

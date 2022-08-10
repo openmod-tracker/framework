@@ -14,7 +14,7 @@ except (ModuleNotFoundError, ImportError):
 from subprocess import PIPE
 from subprocess import Popen
 
-from remix import __gamscode__
+from remix.core import __gamscode__
 
 
 def run_remix(
