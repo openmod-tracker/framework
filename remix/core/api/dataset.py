@@ -43,6 +43,7 @@ class ScenarioData:
     parent_files: list = attrs.field(default=None)
     version: str = attrs.field(default="latest")
     dataframes: dict = attrs.field(default=None)
+    ready: dict = attrs.field(default=False)
     roundts: bool = attrs.field(default=False)
     arranged_files: dict = attrs.field(init=False)
     sets: dict = attrs.field(init=False)
@@ -209,6 +210,19 @@ class ScenarioData:
                       "parameters": parameters, "timeseries": timeseries}
         self.dataframes = dataframes
 
+    def setup(self):
+        if isinstance(self.path, str):
+            self.path = Path(self.path)
+        if self.parent_files is not None:
+            self.files.extend(self.parent_files)
+        self._find_files()
+        self._arrange_files()
+        self._split_parameters_sets()
+        self._search_duplicates()
+        self._inherit_dataframes()
+        self._assign_attributes()
+        self.ready = True
+
     @classmethod
     def from_path(cls, path, parent_files=None, version="latest", name="base"):
         """Factory method to create an instance of ScenarioData from a
@@ -222,16 +236,7 @@ class ScenarioData:
         """
         instance = cls(path=path, parent_files=parent_files,
                        version=version, name=name)
-        if isinstance(instance.path, str):
-            instance.path = Path(instance.path)
-        if instance.parent_files is not None:
-            instance.files.extend(instance.parent_files)
-        instance._find_files()
-        instance._arrange_files()
-        instance._split_parameters_sets()
-        instance._search_duplicates()
-        instance._inherit_dataframes()
-        instance._assign_attributes()
+        instance.setup()
         return instance
 
     @classmethod
@@ -266,6 +271,7 @@ class ScenarioData:
         instance = cls(path=None, version=version, name=name,
                    dataframes=dataframes)
         instance._assign_attributes(descriptor=dataframes)
+        instance.ready = True
         return instance
 
     @classmethod
@@ -273,6 +279,7 @@ class ScenarioData:
         # TODO: Implement "Simple" model method.
         latest_df = default_dataframes(version=version, column_names=True)
         instance = cls.from_dataframes(latest_df)
+        instance.ready = True
         return instance
 
 class Container:
