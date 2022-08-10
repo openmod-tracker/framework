@@ -22,4 +22,4 @@ minimal example, to reproduce the bug.)
 - Python: ()
 - OS: ()
 
-\label ~bug
+/label ~bug
