@@ -62,7 +62,7 @@ check-metrics:
 model2tex:
   stage: docs
   script:
-    - gams run_remix.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --sourcedir=remix/core/model/source --roundts=1
+    - gams remix/core/model/run_remix.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --sourcedir=remix/core/model/source --roundts=1
     - model2tex.sh docs/scripts/remix -m remix
   variables:
     PAGES_BRANCH: $PAGES_BRANCH
