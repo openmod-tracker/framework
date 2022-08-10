@@ -64,7 +64,8 @@ setup(
         'networkx',
         'numpy',
         'pandas',
-        'pyyaml'
+        'pyyaml',
+        'attrs'
     ],
     extras_require={
         'dev': [
