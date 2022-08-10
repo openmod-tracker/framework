@@ -16,7 +16,7 @@ warnings.filterwarnings('ignore')
 DEFAULT_OUTPUT = os.path.join(os.getcwd(), "inherited")
 DEFAULT_REPORT = os.path.join(os.getcwd(), "report.yaml")
 
-filepath = typer.Argument(
+datadir = typer.Argument(
     None, help="Filepath you want to validate, defaults to current working directory.")
 model_version = typer.Option("latest", help="REMix version of the data.")
 inheritance = typer.Option(
@@ -27,16 +27,16 @@ inheritance_path = typer.Option(
     DEFAULT_OUTPUT, help="Output path of the validation report and files.")
 report_path = typer.Option(
     DEFAULT_REPORT, help="Output path of the yaml report.")
-scenario = typer.Option(None, help="Validate a specific scenario")
+scendir = typer.Option(None, help="Validate a specific scenario")
 timeseries = typer.Option(True, help="Do validation of time series")
 existence = typer.Option(
     True, help="Use if you want to see file existence in the output")
 
 
 @program.command(name="validate")
-def program_validate(filepath: Optional[str] = filepath, model_version: str = model_version,
+def program_validate(filepath: Optional[str] = datadir, model_version: str = model_version,
                      inheritance: bool = inheritance, inheritance_path: str = inheritance_path,
-                     scenario: Optional[str] = scenario, timeseries: bool = timeseries,
+                     scenario: Optional[str] = scendir, timeseries: bool = timeseries,
                      yaml: bool = yaml, report_path: str = report_path, existence: bool = existence):
 
     """
