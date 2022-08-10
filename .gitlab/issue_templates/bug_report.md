@@ -17,7 +17,7 @@ minimal example, to reproduce the bug.)
 
 ## Software versions
 
-- remix: ()
+- REMix: ()
 - GAMS: ()
 - Python: ()
 - OS: ()
