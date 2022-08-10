@@ -15,7 +15,7 @@ from pathlib import Path
 from os.path import join
 from remix.metadata.schemas import is_timeseries, is_map
 from remix.metadata.schemas import default_dataframes, distribute_dictionary
-
+from pandas import DataFrame
 @attrs.define
 class ScenarioData:
     """REMix scenario dataset.
@@ -151,6 +151,7 @@ class ScenarioData:
         files = {}
         for name, path_list in self.sets.items():
             df = read_file(path_list[-1])
+            df = DataFrame() if df is None else df
             if len(df.index) == 0:
                 setlist = df.columns.tolist()
             else:
