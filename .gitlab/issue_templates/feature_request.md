@@ -4,7 +4,7 @@
 
 ## Example application
 
-(In what context or realworld application can the feature be useful?)
+(In what context or real-world application can the feature be useful?)
 
 ## Mathematical formulation
 
