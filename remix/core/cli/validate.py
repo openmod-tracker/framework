@@ -17,7 +17,12 @@ DEFAULT_OUTPUT = os.path.join(os.getcwd(), "inherited")
 DEFAULT_REPORT = os.path.join(os.getcwd(), "report.yaml")
 
 datadir = typer.Option(
-    None, help="datadir you want to validate, defaults to current working directory.")
+    "./",
+    help="datadir you want to validate, defaults to current working directory."
+)
+scendir = typer.Option(
+    "./", help="Validate a specific scenario, defaults to base"
+)
 model_version = typer.Option("latest", help="REMix version of the data.")
 inheritance = typer.Option(
     False, help="Use this option if you want to get the inherited files")
@@ -27,17 +32,19 @@ inheritance_path = typer.Option(
     DEFAULT_OUTPUT, help="Output path of the validation report and files.")
 report_path = typer.Option(
     DEFAULT_REPORT, help="Output path of the yaml report.")
-scendir = typer.Option(None, help="Validate a specific scenario")
 timeseries = typer.Option(True, help="Do validation of time series")
 existence = typer.Option(
     True, help="Use if you want to see file existence in the output")
 
 
 @program.command(name="validate")
-def program_validate(datadir: Optional[str] = datadir, model_version: str = model_version,
-                     inheritance: bool = inheritance, inheritance_path: str = inheritance_path,
-                     scendir: Optional[str] = scendir, timeseries: bool = timeseries,
-                     yaml: bool = yaml, report_path: str = report_path, existence: bool = existence):
+def program_validate(
+    datadir: Optional[str] = datadir, model_version: str = model_version,
+    inheritance: bool = inheritance, inheritance_path: str = inheritance_path,
+    scendir: Optional[str] = scendir, timeseries: bool = timeseries,
+    yaml: bool = yaml, report_path: str = report_path,
+    existence: bool = existence
+):
 
     """
     Check if the .dat files in datadir are valid REMix inputs.

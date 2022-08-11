@@ -1,17 +1,11 @@
-import os
 import typer
 from typing import Optional
-import petl
-from halo import Halo
 import warnings
 
 from remix.core.tools.utilities import run_remix
 from remix.core.cli.main import program
 
 warnings.filterwarnings('ignore')
-
-DEFAULT_OUTPUT = os.path.join(os.getcwd(), "inherited")
-DEFAULT_REPORT = os.path.join(os.getcwd(), "report.yaml")
 
 
 datadir = typer.Option(
@@ -30,20 +24,48 @@ resultfile = typer.Option(
     "./remix",
     help="Name for the resultsfile, defaults to \"remix\""
 )
+lo = typer.Option(
+    4,
+    help=(
+        "\"log option\" of GAMS; ensures that the output from GAMS will be "
+        "visible in the terminal (`lo=4` will write out a log file), defaults"
+        "4."
+    )
+)
+names = typer.Option(
+    0,
+    help=(
+        "Give out actual variable names in case of error, defaults to 0 "
+        "(False)."
+    )
+)
+postcalc = typer.Option(
+    1,
+    help="Run a post-calculation, defaults to 1 (True)."
+)
+roundts = typer.Option(
+    1,
+    help=(
+        "Automatically round after-comma digits in large profile files where "
+        "necessary to successfully read them, defaults to 1 (True)."
+    )
+)
+keep = typer.Option(
+    0,
+    help="???" # TODO: fill out the help here
+)
 
-lo=3
-names=0
-postcalc=1
-roundts=1
-keep=0
 
 @program.command(name="run")
-def program_run(datadir: Optional[str] = datadir, scendir: Optional[str] = scendir,
-                     resultdir: Optional[str] = resultdir, resultfile: Optional[str] = resultfile,
-                     lo: Optional[int] = lo, names: Optional[int] = names,
-                     postcalc: Optional[int] = postcalc, roundts: Optional[int] = roundts, keep: Optional[int] = keep):
+def program_run(
+    datadir: Optional[str] = datadir, scendir: Optional[str] = scendir,
+    resultdir: Optional[str] = resultdir,
+    resultfile: Optional[str] = resultfile, lo: Optional[int] = lo,
+    names: Optional[int] = names, postcalc: Optional[int] = postcalc,
+    roundts: Optional[int] = roundts, keep: Optional[int] = keep
+):
     """
-    Check if the .dat files in FILEPATH are valid REMix inputs.
+    Run a single REMix model instance.
     """
     run_remix(
         datadir=datadir, scendir=scendir, resultdir=resultdir,
