@@ -1,13 +1,13 @@
 import os
 import typer
 from typing import Optional
-import petl
-from halo import Halo
 import warnings
 
 from remix.core.cli.main import program
 try:
     from remix.validation.package import DataPackage
+    import petl
+    from halo import Halo
 except ImportError:
     DataPackage = None
 
