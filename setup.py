@@ -55,11 +55,11 @@ setup(
     ],
     python_requires='>=3.8',
     install_requires=[
-        'click',
         'networkx',
         'numpy',
         'pandas',
         'pyyaml',
+        'typer',
         'attrs'
     ],
     extras_require={
@@ -68,7 +68,7 @@ setup(
             'sphinx',
             'sphinx_rtd_theme',
             'sphinxcontrib.bibtex',
-            'tox',
+            'myst_parser'
         ],
     },
     entry_points={
