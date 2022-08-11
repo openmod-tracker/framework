@@ -7,7 +7,7 @@ SOURCE_DIRECTORY = Path("./remix/core/model/source").resolve()
 TARGET_DIRECTORY = Path("./docs/tech").resolve()
 TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
 HEADER = "| Name | Title | Description | Constraints | \n"
-SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | \n"
+SEPARATOR =  "| ------ | ------ | ------ | ------ | \n"
 GENERIC = "| {0} | {1} | {2} | {3} |\n"
 TABLE_LENGTH = 4
 # %%
