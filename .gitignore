@@ -24,6 +24,8 @@ metrics.txt
 !pyproject.toml
 !/cla
 !/docs
+# Ignore the _build folder
+/docs/_build
 !/remix
 !/install
 !/testing
