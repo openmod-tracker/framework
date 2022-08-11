@@ -55,20 +55,21 @@ setup(
     ],
     python_requires='>=3.8',
     install_requires=[
+        'attrs',
         'networkx',
         'numpy',
         'pandas',
         'pyyaml',
         'typer',
-        'attrs'
     ],
     extras_require={
         'dev': [
+            'furo',
+            'myst_parser',
             'pytest',
             'sphinx',
             'sphinx_rtd_theme',
             'sphinxcontrib.bibtex',
-            'myst_parser'
         ],
     },
     entry_points={
