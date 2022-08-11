@@ -1,8 +1,12 @@
 import os
-from pathlib import Path
 import re
+from pathlib import Path
+
 import yaml
-from remix.core import __gamscode__, __version__
+
+from remix.core import __gamscode__
+from remix.core import __version__
+
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
 SOURCE_DIRECTORY =__gamscode__
 MODEL_VERSION = "latest"

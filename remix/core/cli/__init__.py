@@ -1,3 +1,5 @@
-from remix.core.cli.main import program, program_main
-from .validate import program_validate
+from remix.core.cli.main import program
+from remix.core.cli.main import program_main
+
 from .run import program_run
+from .validate import program_validate

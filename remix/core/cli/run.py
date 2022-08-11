@@ -1,9 +1,10 @@
-import typer
-from typing import Optional
 import warnings
+from typing import Optional
 
-from remix.core.tools.utilities import run_remix
+import typer
+
 from remix.core.cli.main import program
+from remix.core.tools.utilities import run_remix
 
 warnings.filterwarnings('ignore')
 

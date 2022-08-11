@@ -1,8 +1,11 @@
 import os
-from glob import glob
-from pathlib import PurePath, Path
-import yaml
 import re
+from glob import glob
+from pathlib import Path
+from pathlib import PurePath
+
+import yaml
+
 from remix.core.metadata.parser import main as parse
 
 LATEST = Path(__file__).parent.joinpath("schemas").joinpath("latest")

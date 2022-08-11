@@ -9,13 +9,21 @@ Todo:
       directly fromthe framework code.
     * Decouple parallel classes to transform this in an independent module.
 """
-from pandas import DataFrame
-from remix.core.tools.utilities import get_limited_df, merge_dfs, to_dat, read_file
-import attrs
-from pathlib import Path
 from os.path import join
-from remix.core.metadata.schemas import is_timeseries, is_map
-from remix.core.metadata.schemas import default_dataframes, distribute_dictionary
+from pathlib import Path
+
+import attrs
+from pandas import DataFrame
+
+from remix.core.metadata.schemas import default_dataframes
+from remix.core.metadata.schemas import distribute_dictionary
+from remix.core.metadata.schemas import is_map
+from remix.core.metadata.schemas import is_timeseries
+from remix.core.tools.utilities import get_limited_df
+from remix.core.tools.utilities import merge_dfs
+from remix.core.tools.utilities import read_file
+from remix.core.tools.utilities import to_dat
+
 
 @attrs.define
 class ScenarioData:
