@@ -25,6 +25,10 @@ resultfile = typer.Option(
     "./remix",
     help="Name for the resultsfile, defaults to \"remix\""
 )
+docfile = typer.Option(
+    None,
+    help="???"  # TODO
+)
 lo = typer.Option(
     4,
     help=(
@@ -53,7 +57,7 @@ roundts = typer.Option(
 )
 keep = typer.Option(
     0,
-    help="???" # TODO: fill out the help here
+    help="???"  # TODO
 )
 
 
@@ -61,7 +65,8 @@ keep = typer.Option(
 def program_run(
     datadir: Optional[str] = datadir, scendir: Optional[str] = scendir,
     resultdir: Optional[str] = resultdir,
-    resultfile: Optional[str] = resultfile, lo: Optional[int] = lo,
+    resultfile: Optional[str] = resultfile,
+    docfile: Optional[str] = docfile, lo: Optional[int] = lo,
     names: Optional[int] = names, postcalc: Optional[int] = postcalc,
     roundts: Optional[int] = roundts, keep: Optional[int] = keep
 ):
@@ -70,6 +75,6 @@ def program_run(
     """
     run_remix(
         datadir=datadir, scendir=scendir, resultdir=resultdir,
-        resultfile=resultfile, lo=lo, names=names, postcalc=postcalc,
-        roundts=roundts, keep=keep
+        resultfile=resultfile, docfile=docfile, lo=lo, names=names,
+        postcalc=postcalc, roundts=roundts, keep=keep
     )
