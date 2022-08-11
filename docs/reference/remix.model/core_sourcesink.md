@@ -9,7 +9,7 @@ lang: en-UK
  Configuration for sources and sinks with upper, fixed, and lower profiles and with upper, fixed, and lower sums given as bool values.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | usesFixedProfile | Uses fixed profile timeseries | Fixed profile for flows from source / to sink | enum:[0,1] |
 | usesLowerProfile | Uses lower profile timeseries | Lower bound profile for flows from source / to sink | enum:[0,1] |
 | usesUpperProfile | Uses upper profile timeseries | Upper bound profile for flows from source / to sink | enum:[0,1] |
@@ -24,7 +24,7 @@ lang: en-UK
  Parameter for the source and sink profiles given as either upper, fixed or lower profile.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | fixed | Fixed profile | Fixed value for flows from source / to sink |  |
 | lower | Lower profile | Lower bound for flows from source / to sink |  |
 | upper | Upper profile | Upper bound for flows from source / to sink |  |
@@ -33,7 +33,7 @@ lang: en-UK
  Value for the upper, fixed or lower annual sums for the sources and sinks.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | fixed | Fixed annual sum | Fixed annual sum for flows from source / to sink | excludes:[upper,lower] |
 | lower | Lower annual sum | Lower bound annual sum for flows from source / to sink | lessThan:[upper] |
 | upper | Upper annual sum | Upper bound annual sum for flows from source / to sink |  |

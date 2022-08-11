@@ -4,11 +4,12 @@ lang: en-UK
 ---
  # core_transport
  The equations in this file describe the commodity transport in the model.
+ ## Input Files
  ### transport_linesParam
  Transport line parameters describe the unit building and decommissioning of transport lines.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | linesBuild | Lines build | Exogenously given lines to be built in a given year | minimum:0;lessThan:[linesUpperLimit] |
 | linesLowerLimit | Lines lower limit | Lower limit on total lines for all vintage classes | minimum:0;lessThan:[linesBuild,linesUpperLimit] |
 | linesUpperLimit | Lines upper limit | Upper limit on total number of lines of all vintage classes | minimum:0 |
@@ -20,7 +21,7 @@ lang: en-UK
  Transport tech parameters describe the operational properties of the transport lines.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | lifeTime | Technical lifetime | Technical life time of the unit for calculating decommissioning. | minimum:0 |
 | freeDecom | Free decommissioning | Allow decommissioning of the unit before the end of the technical life time. | enum:[0,1] |
 | mipLines | MIP lines | Model the lines of the technology as integer values. | enum:[0,1] |
@@ -32,7 +33,7 @@ lang: en-UK
  Transport coefficients describe the flow properties of the transport lines.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | coefficient | Coefficient | Coefficient for maximum commodity flow per line. | minimum:0 |
 | size | Capacity per line | Deprecated with 0.2.0: Rated capacity and commodity per line. |  |
 | fixedLoss | Fixed loss | Deprecated with 0.2.0: Fixed loss per line independent of line length. |  |
@@ -41,28 +42,28 @@ lang: en-UK
  Transport coefficients per flow describe the effect of flow events on transport lines.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | coefPerFlow | Coefficient per flow | Coefficients for losses and gains per flow. |  |
 
  ### transport_coefPerDistance
  Transport coefficients per distance describe the effect of flow events on transport lines as function of the distance.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | coefPerDistance | Coefficient per distance | Coefficients for losses and gains per flow times distance. |  |
 
  ### transport_reactPerDistance
  Transport reactance per distance can be given for electrical power lines.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | reactPerDistance | Reactance per distance | Electrical reactance per distance. |  |
 
  ### transport_lossParam (deprecated)
  Transport loss parameters describe length-specific losses per technology.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | specLoss | Specific loss | Deprecated with 0.2.0: Length-specific loss per technology and distance type. |  |
 | specReactance | Specific reactance | Deprecated with 0.2.0: Length-specific reactance per technology and distance type. |  |
 
@@ -70,14 +71,14 @@ lang: en-UK
  Transport distance parameters define the length of transmission lines.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | distance | Distance | Physical distance between two regions. | minimum:0 |
 
  ### transport_gridSegments
  Used to specify calculation method for certain grid segments.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | useDCopf | Use DC optimal power flow | Use DC optimal power flow for the grid segment with all contained link and transport technology combinations | enum:[0,1] |
 
  ## Equations

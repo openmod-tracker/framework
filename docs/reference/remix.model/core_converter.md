@@ -9,7 +9,7 @@ lang: en-UK
  Capacity parameters describe the expansion boundary conditions.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | unitsBuild | Units Build | Exogenously given units to be built in a given year. | minimum:0;lessThan:[unitsUpperLimit] |
 | unitsLowerLimit | Units Lower Limit | Lower limit on total units for all vintage classes. | minimum:0;lessThan:[unitsBuild,unitsUpperLimit] |
 | unitsUpperLimit | Units Upper Limit | Upper limit on total number of units of all vintage classes. | minimum:0 |
@@ -19,7 +19,7 @@ lang: en-UK
  Technology parameters describe the operational properties of the converter.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | lifeTime | Technology Lifetime | Technical life time of the unit for calculating decommissioning. | minimum:0 |
 | freeDecom | Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time. | enum:[0,1] |
 | mipUnits | MIP Units | Model the units of the technology as integer values. | enum:[0,1] |
@@ -38,7 +38,7 @@ lang: en-UK
  Activity profiles set the limits of converter activities per time step.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | lower | Lower profile | Lower profile for converter activity |  |
 | upper | Upper profile | Upper profile for converter activity |  |
 | fixed | Fixed profile | Fixed profile for converter activity |  |
@@ -47,7 +47,7 @@ lang: en-UK
  Converter coefficients are used to indicate the rates at which the commodities are transformed by the activities.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | coefficient | Converter Coefficients | Coefficients for commodities per activity. Negative values indicate inputs, positive values outputs. |  |
 | constant | Constant Commodity Production | Constant commodity production or usage which is independent of the unit load. |  |
 | minLoad | Minimum Load | Minimum required total unit load to gain access to this activity. |  |

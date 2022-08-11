@@ -51,7 +51,7 @@ lang: en-UK
  Transport links describes the start and end model nodes.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | start | Link start | Region where the link connection starts | enum:[0,1] |
 | end | Link end | Region where the link connection ends | enum:[0,1] |
  

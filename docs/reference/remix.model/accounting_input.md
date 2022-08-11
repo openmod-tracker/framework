@@ -3,12 +3,13 @@ title: Accounting input
 lang: en-UK
 ---
  # accounting_input
+ The parameters in this file describe the accounting of indicators in the model. 
  ## Input Files
  ### accounting_converterUnits
  Comprises coefficients to account for indicators of converter units.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | perUnitBuild | Indicator per new unit | Indicator coefficient per new unit |  |
 | perUnitDecom | Indicator per decommissioned unit | Indicator coefficient per decommissioned unit |  |
 | perUnitTotal | Indicator per existing unit | Indicator coefficient per existing unit |  |
@@ -20,14 +21,14 @@ lang: en-UK
  Comprises coefficients to account for indicators that arise through activities performed by units.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | perActivity | Indicator per Activity | Indicator coefficient per unit activity |  |
  
  ### accounting_converterStartup
  Comprises coefficients to account for costs arising from converter unit startups and/or ramping.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | perStartup | Indicator per Startup | Indicator coefficient per unit startup |  |
 | perRamp | Indicator per ramping | Indicator coefficient per unit ramping |  |
 | perRampPos | Indicator per positive ramping | Indicator coefficient per unit positive ramping |  |
@@ -37,7 +38,7 @@ lang: en-UK
  Comprises coefficients to account for costs of storage units.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | perUnitBuild | Indicator per new unit | Indicator coefficient per new unit | --- |
 | perUnitDecom | Indicator per decommissioned unit | Indicator coefficient per decommissioned unit | --- |
 | perUnitTotal | Indicator per existing unit | Indicator coefficient per existing unit | --- |
@@ -49,7 +50,7 @@ lang: en-UK
  Comprises coefficients to account for costs arising from building and using transport lines per line built.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | perLineBuild | Indicator per new line | Indicator coefficient per new line |  |
 | perLineDecom | Indicator per decommissioned line | Indicator coefficient per decommissioned line |  |
 | perLineTotal | Indicator per existing line | Indicator coefficient per existing line |  |
@@ -64,7 +65,7 @@ lang: en-UK
  Comprises coefficients to account for costs arising from building and using transport lines relative to the line lengths.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | perDistanceBuild | Indicator per new line and distance | Indicator coefficient per new line times distance |  |
 | perDistanceDecom | Indicator per decommissioned line and distance | Indicator coefficient per decommissioned line times distance |  |
 | perDistanceTotal | Indicator per existing line and distance | Indicator coefficient per existing line times distance |  |
@@ -79,7 +80,7 @@ lang: en-UK
  Comprises coefficients to account for costs arising from sources and sinks per commodity flow or per peak.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | perFlow | Indicator per commodity flow | Indicator coefficient per commodity flow across system boundaries |  |
 | perPeak | Indicator per commodity peak | Indicator coefficient per peak (only applied to rescalable profiles) |  |
  
@@ -87,14 +88,14 @@ lang: en-UK
  Accounting per indicator describe accounting coefficients per indicator used for endpoint indicators.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | perIndicator | Indicator per indicator | Indicator coefficient per indicator used for endpoint indicators |  |
  
  ### accounting_indicatorBounds
  Accounting indicator bounds describe overall indicator bounds such as the objective value, social discount rate, lower and upper bounds for the indicator etc.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | obj | Indicator Objective | Set the indicator to be the objective value, -1 for minimization, 1 for maximization. | enum:[1,0,-1] |
 | isVariable | Indicator as variable | Allows to declare an indicator as a free variable instead of an indirect variable. | enum:[0,1] |
 | useFixed | Use Fixed Value | Use a fixed value for the indicator. | enum:[0,1] |
@@ -113,7 +114,7 @@ lang: en-UK
  Accounting indicator bounds per links describe fixed, upper and lower values for the indicator for each link.
  
 | Name | Title | Description | Constraints | 
-| ------ | ------ | ------ | ------ | ------ | 
+| ------ | ------ | ------ | ------ | 
 | useFixed | Use fixed value | Use a fixed value for the indicator. | enum:[0,1] |
 | fixedValue | Fixed value | Value to be fixed for the indicator. |  |
 | useLower | Use lower value | Use a lower bound for the indicator. | enum:[0,1] |
