@@ -88,7 +88,7 @@ Table of Contents
    :caption: Introduction
 
    about
-   installation
+   install-remix
    usage
    zliterature
 
