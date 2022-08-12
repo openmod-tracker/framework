@@ -34,11 +34,11 @@ your environment:
     python setup.py install /path/to/GAMS/38/apifiles/Python/api_39
     cp -r /path/to/GAMS/38/apifiles/Python/api_39/build/lib/* /path/to/conda/envs/remix-env/Lib/.
 
-To test whether your installation was successful, you can type
+To check whether your installation was successful, you can type
 
 .. code:: bash
 
-    remix test-installation
+    remix check-installation
 
 In case something went wrong, please have a look at the list of frequent
 issues below or open an issue on
