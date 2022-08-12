@@ -62,12 +62,20 @@ html_sidebars = {
 html_short_title = '%s-%s' % (project, version)
 templates_path = ["_templates"]
 html_static_path = ['_static']
+html_css_files = [
+    'css/custom.css',
+]
 html_additional_pages = {
     "index": "index.html"
 }
 html_theme_options = {
     "light_logo": "images/logo.png",
     "dark_logo": "images/logo.png",
+    "light_css_variables": {
+        "font-stack": "Roboto, sans-serif",
+        "color-foreground-primary": "#666666",
+        "color-foreground-secondary": "#5a5c63",
+    },
 }
 
 napoleon_use_ivar = True
