@@ -499,7 +499,7 @@ Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel(years),storage_techs,vintage)
     ..
     sum((years_a,years_aa)$(sameas(years-1, years_aa)
                         and years_a.val > years_aa.val - storage_techParam(storage_techs,vintage,'LifeTime')
-                        and years_a.val < years.val
+                        and years_a.val <= years.val
                         and storage_usedTech(nodesModelSel,years_a,storage_techs,vintage)),
           storage_unitsDecom(nodesModelSel,years_a,storage_techs,vintage))
     =e=

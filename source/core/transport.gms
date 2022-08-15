@@ -493,7 +493,7 @@ Eq_transport_linesFreeDecom(linksModelToCalc,yearsSel(years),transport_techs,vin
     ..
     sum((years_a,years_aa)$(sameas(years-1, years_aa)
                         and years_a.val > years_aa.val - transport_techParam(transport_techs,vintage,'LifeTime')
-                        and years_a.val < years.val
+                        and years_a.val <= years.val
                         and transport_usedTech(linksModelToCalc,years_a,transport_techs,vintage)),
           transport_linesDecom(linksModelToCalc,years_a,transport_techs,vintage))
     =e=
