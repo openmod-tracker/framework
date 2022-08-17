@@ -16,6 +16,8 @@ extensions = [
     'sphinx.ext.napoleon',
     'sphinx.ext.todo',
     'sphinx.ext.viewcode',
+    'sphinx_copybutton',
+    'sphinx_design',
     'sphinxcontrib.bibtex',
 ]
 
@@ -32,8 +34,6 @@ author = 'DLR'
 copyright = '{0}, {1}'.format(year, author)
 version, release = __version__.split(" - ")
 
-pygments_style = 'trac'
-templates_path = ['.']
 extlinks = {
     'issue': ('https://gitlab.com/remix/framework/issues/%s', '#'),
     'pr': ('https://gitlab.com/remix/framework/pull/%s', 'PR #'),
@@ -41,8 +41,8 @@ extlinks = {
 # on_rtd is whether we are on readthedocs.org
 on_rtd = os.environ.get('READTHEDOCS', None) == 'True'
 
-if not on_rtd:  # only set the theme if we're building docs locally
-    html_theme = 'furo'
+pygments_style = 'trac'
+html_theme = 'furo'
 
 html_use_smartypants = True
 html_last_updated_fmt = '%b %d, %Y'

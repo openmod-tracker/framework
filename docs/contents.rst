@@ -96,9 +96,11 @@ Table of Contents
 
 .. toctree::
    :maxdepth: 2
-   :caption: Tutorials and Examples
+   :caption: Tutorials and Example Applications
 
-   tutorials/tutorials-overview
+   tutorials/basic
+   tutorials/advanced
+   example-projects
 
 .. _tech_docu:
 
