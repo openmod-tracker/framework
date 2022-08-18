@@ -3,8 +3,7 @@ from typing import Optional
 
 import typer
 
-from remix.core.cli.main import program
-from remix.core.tools.utilities import run_remix
+from .main import program
 
 warnings.filterwarnings('ignore')
 
@@ -24,6 +23,10 @@ resultdir = typer.Option(
 resultfile = typer.Option(
     "./remix",
     help="Name for the resultsfile, defaults to \"remix\""
+)
+docfile = typer.Option(
+    None,
+    help="???"  # TODO
 )
 lo = typer.Option(
     4,
@@ -53,23 +56,23 @@ roundts = typer.Option(
 )
 keep = typer.Option(
     0,
-    help="???" # TODO: fill out the help here
+    help="???"  # TODO
 )
 
-
-@program.command(name="run")
 def program_run(
     datadir: Optional[str] = datadir, scendir: Optional[str] = scendir,
     resultdir: Optional[str] = resultdir,
-    resultfile: Optional[str] = resultfile, lo: Optional[int] = lo,
+    resultfile: Optional[str] = resultfile,
+    docfile: Optional[str] = docfile, lo: Optional[int] = lo,
     names: Optional[int] = names, postcalc: Optional[int] = postcalc,
     roundts: Optional[int] = roundts, keep: Optional[int] = keep
 ):
     """
     Run a single REMix model instance.
     """
+    from remix.core.api.runner import run_remix
     run_remix(
         datadir=datadir, scendir=scendir, resultdir=resultdir,
-        resultfile=resultfile, lo=lo, names=names, postcalc=postcalc,
-        roundts=roundts, keep=keep
+        resultfile=resultfile, docfile=docfile, lo=lo, names=names,
+        postcalc=postcalc, roundts=roundts, keep=keep
     )
