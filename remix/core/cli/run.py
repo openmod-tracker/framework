@@ -3,8 +3,7 @@ from typing import Optional
 
 import typer
 
-from remix.core.cli.main import program
-from remix.core.tools.utilities import run_remix
+from .main import program
 
 warnings.filterwarnings('ignore')
 
@@ -60,8 +59,6 @@ keep = typer.Option(
     help="???"  # TODO
 )
 
-
-@program.command(name="run")
 def program_run(
     datadir: Optional[str] = datadir, scendir: Optional[str] = scendir,
     resultdir: Optional[str] = resultdir,
@@ -73,6 +70,7 @@ def program_run(
     """
     Run a single REMix model instance.
     """
+    from remix.core.api.runner import run_remix
     run_remix(
         datadir=datadir, scendir=scendir, resultdir=resultdir,
         resultfile=resultfile, docfile=docfile, lo=lo, names=names,
