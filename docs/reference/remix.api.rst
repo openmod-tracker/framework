@@ -12,10 +12,10 @@ remix.core.api.dataset module
    :undoc-members:
    :show-inheritance:
 
-remix.core.api.instance module
-------------------------------
+remix.core.api.runner module
+----------------------------
 
-.. automodule:: remix.core.api.instance
+.. automodule:: remix.core.api.runner
    :members:
    :undoc-members:
    :show-inheritance:
