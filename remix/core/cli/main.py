@@ -1,3 +1,5 @@
+import sys
+
 from importlib.metadata import entry_points
 from typing import Optional
 
@@ -23,7 +25,11 @@ def program_main(
 
 def collect_remix_plugins():
     """Collect all installed entry points with group remix.plugins"""
-    eps = entry_points()["remix.plugins"]
+    if sys.version_info < (3, 10):
+        eps = entry_points()["remix.plugins"]
+    else:
+        eps = entry_points(group="remix.plugins")
+
     for ep in eps:
         program.command(name=ep.name)(ep.load())
 

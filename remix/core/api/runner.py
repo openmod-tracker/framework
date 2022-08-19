@@ -1,8 +1,48 @@
 import os
+import sys
+import shutil
 from subprocess import PIPE
 from subprocess import Popen
 
 from remix.core import __gamscode__
+
+class GAMSPathError(Exception):
+    pass
+
+
+def find_gams_pythonapi():
+
+    # find variables
+    try:
+        gams_dir = os.path.dirname(shutil.which("gams"))
+    except GAMSPathError:
+        msg = (
+            "GAMS has not been found in the user's path. Please make sure your "
+            "environment variables are configured appropriately."
+        )
+        GAMSPathError(msg)
+
+    pydir = sys.prefix
+    pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+
+    if os.getenv("GMSPYTHONHOME") is None:
+        os.environ["GMSPYTHONHOME"] = pydir
+
+    if os.getenv("GMSPYTHONLIB") is None:
+        os.environ["GMSPYTHONLIB"] = f"{pydir}/python{pyver}.dll"
+
+    pythonpath = os.getenv("PYTHONPATH")
+    if pythonpath is None:
+        os.environ["PYTHONPATH"] = os.pathsep.join([
+            f"{gams_dir}/apifiles/Python/gams",
+            f"{gams_dir}/apifiles/Python/api_{pyver}"
+        ])
+    elif f"apifiles/Python/gams" not in pythonpath:
+        os.environ["PYTHONPATH"] = os.pathsep.join([
+            f"{gams_dir}/apifiles/Python/gams",
+            f"{gams_dir}/apifiles/Python/api_{pyver}",
+            os.environ["PYTHONPATH"],
+        ])
 
 
 def run_remix(
@@ -47,8 +87,8 @@ def run_remix(
     Examples:
         run_remix_model(modeldir="../..", datadir="./data", resultdir="./results", resultfile="results", names=1)
     """
+    find_gams_pythonapi()
     sourcedir = os.path.join(__gamscode__, 'source')
-
     remix_parameters = {
         "datadir": datadir,
         "scendir": scendir,
