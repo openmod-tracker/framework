@@ -94,6 +94,15 @@ put "threads %threads%" /;
 put "barGapStop %accuracy%" /;
 putclose;
 
+$elseifi.solver %solver%==highs
+file opt / "%gams.optdir%highs.opt" /;
+put opt;
+$ife %barrier%=1 put 'solver = ipm' /;
+put 'ipm_optimality_tolerance = %accuracy%' /;
+$ife %crossover%=0 put 'run_crossover = false' /;
+put "threads = %threads%" /;
+putclose;
+
 $elseifi.solver %solver%==convert
 file opt / "%gams.optdir%convert.opt" /;
 put opt;
@@ -107,6 +116,8 @@ file opt / "%gams.optdir%scip.opt" /;
 put opt;
 put 'gams/interactive = "write prob remix.cip quit"' /;
 putclose;
+
+$elseifi.solver %solver%==copt
 
 $else.solver
 $abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert."
