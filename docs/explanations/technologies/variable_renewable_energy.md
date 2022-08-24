@@ -25,88 +25,139 @@ Optionally a reduction factor can be given, reducing the converter activity to e
 
 For the cost calculation of VRE power plant expansion, additional parameters have to be given. These comprise lifetime used for vintaging, a general upper limit for the activity, specific investment per installed capacity, economic amortization time, the technology-specific interest rate and fix operation and maintenance costs.
 
-=======
 
 ### Curtailment
 How is curtailment accounted for in MISO?
 
 ## Data
 
+The variability of wind and pv energy sources can be modeled in REMix as a combination of source, converter and commodities.
+
 ### Source/Sink
 
-In order for the power plants to produce electricity, this commodity needs to be specified as a set. 
+In order for the power plants to produce electricity, this commodity needs to be specified as a set: 
 
 **set_commodities.dat**
 Example: Electricity
 
 
-### Converter
+### Converter definition
 
-The converter represents the VRE power plant, e.g. an onshore wind power plant. It produces electricity with a fixed given activity as an upper limit.
+The converter represents the VRE power plant, e.g. an onshore wind power plant. It produces electricity with a given activity as an upper limit. First, the converter has to defined in the file *set_converter_techs.dat*.
+
+#### Sets 
 
 **set_converter_techs.dat**
-Example: wind-onshore
+Example: Wind_onshore
+
+Secondly, an activity has to be specified in the file *set_activities.dat*.
 
 **set_activities.dat**
 Example: Powergen (mode in which a converter produces electricity)
 
+#### Parameters
+
+The coefficient parameter has to functions. It maps a converter technology to an activity, a year and a commodity, e.g. the *converter* Wind_onshore produces the *commodity* Electricity in the *year* 2050 via the *activity* Powergen. Secondly, it defines if the specified commodity is consumed (value < 0) or produced (value > 0) and at how much of the commodity per unit of activity. In our example of an onshore wind turbine, the activity coefficient can be set to 0 and no commodity is being consumed (there are alternative ways of modeling, e.g. using a *commodity* wind energy, that will not be discussed here).
+
 **converter_coefficient.dat**
 
-| converter_coefficient_parameter | Example |
-| ------ | ------ |
-| coefficient | Set the coefficient for the coal in the "Powergen" mode to -2.5 and the coeffient of electricity to one to indicate an efficiency of 40%. |
+| converter_coefficient_parameter | Example value | Explanation |
+| ------ | ------ | ------ |
+| coefficient | 1 | Set the coefficient for Wind_onshore for Electricity in the "Powergen" mode to 1 and the coeffient of electricity to 1. Temporal profiles will be specified elsewhere. |
 
 **converter_capacityParam.dat**
 
-| converter_capacity_parameter | Example |
-| ------ | ------ |
-| unitsLowerLimit | Set to 2 to indicate that two coal power plant units are already existing. |
-| unitsUpperLimit | Set to 5 to indicate that a maximum of five coal power plants can be available in this region. This means that three units can be optimized. |
+The capacity parameter specifies the boundaries for the converter capacity expansion. The following parameters are specified
 
+- nodesModel : Every node with the given *converter* should be specified
+- years :  Each year for which the *converter* capacity should be optimized
+- converter_techs : Set name of the *converter* technology
+
+| converter_capacity_parameter | Example value | Explanation |
+| ------ | ------ | ------ |
+| unitsLowerLimit | 0 | Set to 0 to indicate that a minimum of zero onshore wind turbine units can be available in this region. This means that all previously built capacities can be vintaged. |
+| unitsUpperLimit | 5 | Set to 5 to indicate that a maximum of five onshore wind turbine units can be available in this region. |
+
+In order to exogenously give a fixed park of VRE capacities set unitsLowerLimit exactly to unitsUpperLimit.
+
+**converter_activityProfile.dat**
+
+- nodesModel : Every node with the given *converter* should be specified
+- converter_techs : Set name of the *converter* technology
+- years :  Each year for which the *converter* capacity should be optimized
+- profileType: Must be one of 'lower', 'upper' and 'fixed'.
+
+| converter_activityProfile | Recommended value | Explanation |
+| ------ | ------ | ------ |
+| t0001 | Value between 0 and 1 | Value of the normalized profile for generating electricity from the converter technology in time step 1. |
+| t0002 | Value between 0 and 1 | Value of the normalized profile for generating electricity from the converter technology in time step 2. |
+| ... | ... | ... |
+
+						t0001	t0002	...
+	Albania . HydroRunOfRiver . 2050 . upper 	-1.955   -1.896	...	
+	...	
+	
 **converter_techParam.dat**
 
-| converter_tech_parameter | Example |
-| ------ | ------ |
-| activityUpperLimit | Set to 0.9 to indicate an availability factor of 90% for the coal power plant. |
-| lifeTime | Set to 40 to indicate a technical life time of 40 years. |
+Technical parameters for every converter technology in the given year. The following sets have to be given:
+
+- converter_techs : Set name of the *converter* technology
+- years :  Each year for which the *converter* capacity should be optimized
+
+The following parameters (columns) can be specified in **converter_techParam.dat**:
+
+| converter_techParameter | Example value | Explanation |
+| ------ | ------ | ------ |
+| activityUpperLimit | 0 | Limits the activity of the *converter* technology in the given year to values above the given value. Can be used e.g. for must-run technologies. |
+| activityUpperLimit | 1 | Limits the activity of the *converter* technology in the given year to values below the given value. |
+| freeDecom | 1 | If set to 1 no costs are associated with the decommissioning of the converter technology at the end of its lifetime. |
+| lifeTime | 25 | Technical lifetime in years of a converter unit. Used for vintaging. |
 
 ### Accounting
 
-In the accounting module the costs of the power plant are calculated. In our case, we can also account for the carbon emission as indicator here. (Another option would be to include carbon as commodity to be able to use and/or store the emitted CO2.)
+In the accounting module the costs of the power plant are calculated. For VRE power plants, mainly costs and supply chain emissions are relevant. 
 
 **set_indicators.dat**
 Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
 
-**accounting_sourcesinkFlow.dat**
-
-| accounting_sourcesinkFlow_parameter | Example |
-| ------ | ------ |
-| perFlow | Set to 0.36 for the indicators "CO2" and "FuelImport" to indicate CO2 emissions of 0.36 kt_CO2/GWh for importing coal. Set to 0.01 for the indicators "FuelCost" and "FuelImport" to indicate coal import costs of 0.01M€/GWh. |
-
 **accounting_converterActivity.dat**
 
-| accounting_converterActivity_parameter | Example |
-| ------ | ------ |
-| perActivity | Set OMVar per activity for the coal power plant to 0.001 to indicate the cost of using the power plant, i.e. 0.001M€/GWh. |
+Sets: 
+- scenario : Scenario for which the accounting is done
+- converter_tech :  Set name of the *converter* technology
+- years: Each year for which the *converter* capacity should be optimized
+- activity: Activity set 
+
+| accounting_converterActivity_parameter | Example value | Explanation |
+| ------ | ------ | ------ |
+| perActivity | Set OMVar per activity for the onshore wind power plant to 0.001 to indicate the cost of using the power plant, i.e. 0.001 M€/GWh. |
 
 **accounting_converterUnits.dat**
 
-| accounting_converterUnits_parameter | Example |
-| ------ | ------ |
-| perUnitBuild | Set to 1500 for "Invest" indicator to specify investment costs 1500M€/GW. |
-| useAnnuity | Set to one for "Invest" indicator to indicate that the cost should be calculated as annuities instead of absolute cost. |
-| amorTime | Set to 40 for "Invest" indicator to use an amortization time of 40 years. |
-| interest | Set to 0.05 for "Invest" indicator to indicate an interest rate of 5% for the calculation of the annuity factor. |
-| perUnitTotal | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60M€/GW. |
+Sets:
+- costType : An accounting indicator as defined in **set_indicators** e.g. Invest or OMVar
+- converter_tech :  Set name of a *converter* technology for which accounting should be done
+- years: Each year for which the *converter* capacity should be optimized
+
+| accounting_converterUnits_parameter | Example value | Explanation |
+| ------ | ------ | ------ |
+| amorTime | 40 | Set to 40 for "Invest" indicator to use an amortization time of 40 years. |
+| interest | 0.05 | Set to 0.05 for "Invest" indicator to indicate an interest rate of 5% for the calculation of the annuity factor. |
+| perUnitBuild | 1500 | Set to 1500 for "Invest" indicator to specify investment costs of 1500 M€/GW. |
+| perUnitTotal | 60 | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60 M€/GW. |
+| useAnnuity | 1 | Set to one for "Invest" indicator to indicate that the cost should be calculated as annuities instead of absolute cost. |
 
 **accounting_perIndicator.dat**
 
-| accounting_perIndicator_parameter | Example |
-| ------ | ------ |
+| accounting_perIndicator_parameter | Example value | Explanation |
+| ------ | ------ | ------ |
 | perIndicator | Set CarbonCost for CO2 emission to 0.06 to indicate a cost of 0.06 M€/kt_CO2. Futhermore, you can link the different cost components, such as CO2 costs, fuel costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
 
+## Data sources
 
 
+
+# References
 
 [1] Y. Scholz, 2012. Renewable energy based electricity supply at low costs : development of the REMix model and application for Europe. Dissertation. Online: https://elib.uni-stuttgart.de/bitstream/11682/2032/1/thesis_ysdruck.pdf
 [2] S. Pfenninger and I. Staffell, 2016. Long-term patterns of European PV output using 30 years of validated hourly reanalysis and satellite data. Energy, 114, 1251–1265. Online: https://dx.doi.org/10.1016/j.energy.2016.08.060
