@@ -70,13 +70,48 @@ module.exports = {
                     sidebarDepth: 1,
                     children: [
                         {
-                            title: 'Features',
-                            path: '/explanations/features/',
+                            title: 'Methods',
+                            path: '/explanations/methods/',
                             collapsable: true,
                             sidebarDepth: 1,
                             children: [
-                                'explanations/features/transportation',
-                                'explanations/features/MIP',                               
+                                'explanations/methods/advanced_method_MIP',
+                                'explanations/methods/basic_method_aggregation',
+                                'explanations/methods/basic_method_data-inheritance',
+                                'explanations/methods/basic_method_indicators',
+                            ]
+                        },
+                        {
+                            title: 'Modules',
+                            path: '/explanations/modules/',
+                            collapsable: true,
+                            sidebarDepth: 1,
+                            children: [
+                                'explanations/modules/core_converter',
+                                'explanations/modules/core_transport',
+                                'explanations/modules/framework_miso',
+                                'explanations/modules/framework_sets',
+                            ]
+                        },
+                        {
+                            title: 'Technologies',
+                            path: '/explanations/technologies/',
+                            collapsable: true,
+                            sidebarDepth: 1,
+                            children: [
+                                'explanations/technologies/conv_power_plants',
+                                'explanations/technologies/csp',
+                                'explanations/technologies/dc_grid',
+                                'explanations/technologies/electric_boiler',
+                                'explanations/technologies/electric_demand',
+                                'explanations/technologies/electric_heat_pump',
+                                'explanations/technologies/electric_vehicles',
+                                'explanations/technologies/electrolyzers',
+                                'explanations/technologies/fuel_boiler',
+                                'explanations/technologies/gas_transmission',
+                                'explanations/technologies/power_transmission',
+                                'explanations/technologies/storage',
+                                'explanations/technologies/variable_renewable_energy',
                             ]
                         },
                         {
