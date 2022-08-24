@@ -57,13 +57,6 @@ module.exports = {
                     ]
                 },
                 {
-                    title: 'Technical Documentation',
-                    path: '/tech/',
-                    collapsable: true,
-                    sidebarDepth: 1,
-                    children: tech_children
-                },
-                 {
                     title: 'Explanations',
                     path: '/explanations/',
                     collapsable: true,
