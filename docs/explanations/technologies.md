@@ -13,6 +13,8 @@ This is a new dummy-category for containing all technology-oriented descriptions
 
 [Aggregation of Nodes and Links](./technologies/aggregation.md)
 
+[Combined Heat and Power (CHP) plants](./technologies/chp.md)
+
 [Concentrating Solar Power (CSP)](./technologies/csp.md)
 
 [Conventional Power Plants](./technologies/conv_power_plants.md)

@@ -94,6 +94,7 @@ module.exports = {
                             children: [
                                 'explanations/technologies/conv_power_plants',
                                 'explanations/technologies/csp',
+                                'explanations/technologies/chp',
                                 'explanations/technologies/dc_grid',
                                 'explanations/technologies/electric_boiler',
                                 'explanations/technologies/electric_demand',

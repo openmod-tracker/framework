@@ -65,7 +65,7 @@ Example: Powergen (mode in which a converter produces electricity)
 
 | converter_coefficient_parameter | Example |
 | ------ | ------ |
-| coefficient | Set the coefficient for the coal in the "Powergen" mode to -2.5 and the coeffient of electricity to one to indicate an efficiency of 40%. |
+| coefficient | Set the coefficient for the coal in the "Powergen" mode to -2.5 and the coefficient of electricity to one to indicate an efficiency of 40%. |
 
 **converter_capacityParam.dat**
 
