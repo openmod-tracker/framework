@@ -21,7 +21,7 @@ resultdir = typer.Option(
     help="Path to write the results to, defaults to \"./results\""
 )
 resultfile = typer.Option(
-    "./remix",
+    "remix",
     help="Name for the resultsfile, defaults to \"remix\""
 )
 docfile = typer.Option(
@@ -29,11 +29,11 @@ docfile = typer.Option(
     help="???"  # TODO
 )
 lo = typer.Option(
-    4,
+    3,
     help=(
         "\"log option\" of GAMS; ensures that the output from GAMS will be "
-        "visible in the terminal (`lo=4` will write out a log file), defaults"
-        "4."
+        "visible in the terminal (`lo=3` will write out a log file), defaults"
+        "3."
     )
 )
 names = typer.Option(
@@ -67,10 +67,8 @@ def program_run(
     names: Optional[int] = names, postcalc: Optional[int] = postcalc,
     roundts: Optional[int] = roundts, keep: Optional[int] = keep
 ):
-    """
-    Run a single REMix model instance.
-    """
-    from remix.core.api.runner import run_remix
+    """Run a remix model."""
+    from remix.core import run_remix
     run_remix(
         datadir=datadir, scendir=scendir, resultdir=resultdir,
         resultfile=resultfile, docfile=docfile, lo=lo, names=names,
