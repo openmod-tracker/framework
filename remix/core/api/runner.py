@@ -13,14 +13,15 @@ class GAMSPathError(Exception):
 def find_gams_pythonapi():
 
     # find variables
-    try:
-        gams_dir = os.path.dirname(shutil.which("gams"))
-    except GAMSPathError:
+    gams_exe = shutil.which("gams")
+    if gams_exe is None:
         msg = (
             "GAMS has not been found in the user's path. Please make sure your "
             "environment variables are configured appropriately."
         )
-        GAMSPathError(msg)
+        raise GAMSPathError(msg)
+
+    gams_dir = os.path.dirname(gams_exe)
 
     pydir = sys.prefix
     pyver = f"{sys.version_info.major}{sys.version_info.minor}"
