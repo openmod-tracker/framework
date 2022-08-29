@@ -5,9 +5,7 @@ This module contains class definitons of objects used to handle REMix instances
 input data.
 
 Todo:
-    * Integrate REMix functions get_limited_df, merge_dfs, to_dat, read_file
-      directly fromthe framework code.
-    * Decouple parallel classes to transform this in an independent module.
+    * Implement caching to harmonize with inheritance.
 """
 from os.path import join
 from pathlib import Path
@@ -179,7 +177,8 @@ class ScenarioData:
             df_list = [read_file(path) for path in path_list]
             df_list = [df for df in df_list if df is not None]
             df = merge_dfs(df_list)
-            files[name.replace(".dat", "").replace(".csv", "").lower()] = df
+            _name = name.replace(".dat", "").replace(".csv", "").lower()
+            files[_name] = df
         return files
 
     def _inherit_maps(self):

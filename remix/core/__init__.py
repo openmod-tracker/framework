@@ -7,9 +7,5 @@ import pkg_resources
 __gamscode__ = pkg_resources.resource_filename('remix.core', 'model/')
 
 
-# imports go here
-# import a module from a submodule and in tools import methods from the module
-# allows you to do: from remix.core.tools import method
-# from .tools import inheritance  # noqa: F401
-# from .tools import utilities  # noqa: F401
-from .api.runner import run_remix
+# put imports of api commands to remix.core top level
+from .api.run import run_remix  # noqa: F401
