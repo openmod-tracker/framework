@@ -1,0 +1,131 @@
+import os
+import sys
+import shutil
+from subprocess import PIPE
+from subprocess import Popen
+
+from remix.core import __gamscode__
+
+class GAMSPathError(Exception):
+    pass
+
+
+def _find_gams_pythonapi():
+
+    # find variables
+    gams_exe = shutil.which("gams")
+    if gams_exe is None:
+        msg = (
+            "GAMS has not been found in the user's path. Please make sure your "
+            "environment variables are configured appropriately."
+        )
+        raise GAMSPathError(msg)
+
+    gams_dir = os.path.dirname(gams_exe)
+
+    pydir = sys.prefix
+    pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+
+    if os.getenv("GMSPYTHONHOME") is None:
+        os.environ["GMSPYTHONHOME"] = pydir
+
+    if os.getenv("GMSPYTHONLIB") is None:
+        os.environ["GMSPYTHONLIB"] = f"{pydir}/python{pyver}.dll"
+
+    pythonpath = os.getenv("PYTHONPATH")
+    if pythonpath is None:
+        os.environ["PYTHONPATH"] = os.pathsep.join([
+            f"{gams_dir}/apifiles/Python/gams",
+            f"{gams_dir}/apifiles/Python/api_{pyver}"
+        ])
+    elif f"apifiles/Python/gams" not in pythonpath:
+        os.environ["PYTHONPATH"] = os.pathsep.join([
+            f"{gams_dir}/apifiles/Python/gams",
+            f"{gams_dir}/apifiles/Python/api_{pyver}",
+            os.environ["PYTHONPATH"],
+        ])
+
+
+def run_remix(
+    datadir="./",
+    resultdir="./results",
+    scendir="./",
+    resultfile="remix",
+    lo=3,
+    names=0,
+    postcalc=1,
+    roundts=1,
+    keep=0,
+    **kwargs,
+):
+    """Run a REMix model.
+
+    Args:
+        datadir (str, optional): Path to the data directory. Defaults to "./".
+        scendir (str, optional): Path to the scenario directory. Defaults to "./".
+        resultdir (str, optional): Path for results. Defaults to "./results".
+        resultfile (str, optional): Name for results file. Defaults to "remix".
+        lo (int, optional): GAMS log options, use :code:`lo=4` for terminal log file. Defaults to 3.
+        names (int, optional): Write actual variable names in case of errors. Defaults to 0.
+        postcalc (int, optional): Run post-calculation. Defaults to 1.
+        roundts (int, optional): Automatically round decimals in large files. Defaults to 1.
+        keep (int, optional): ???. Defaults to 0.
+        **kwargs: Arbitrary keyword arguments.
+
+    Returns:
+        int: Get the result of the command line run_remix.gms call (subprocess.Popen.returncode)
+
+    Examples:
+        You can import the :code:`run_remix` method on the remix.core level:
+
+        >>> from remix.core import run_remix
+        run_remix(datadir="./data")
+
+    """
+    _find_gams_pythonapi()
+    sourcedir = os.path.join(__gamscode__, 'source')
+    remix_parameters = {
+        "datadir": datadir,
+        "scendir": scendir,
+        "resultdir": resultdir,
+        "resultfile": resultfile,
+        "sourcedir": sourcedir,
+        "lo": lo,
+        "roundts": roundts,
+        "names": names,
+        "postcalc": postcalc,
+        "keep": keep,
+    }
+
+    if kwargs:
+        for key, val in kwargs.items():
+            remix_parameters[key] = val
+
+    remix_call = ["gams", f"{__gamscode__}run_remix.gms"]
+    gams_options = ["lo", "dumpopt", "action", "docfile"]
+
+    for key, val in remix_parameters.items():
+        if key in gams_options:
+            remix_call.append("{}={}".format(key, val))
+        else:
+            remix_call.append("--{}={}".format(key, val))
+
+    cwd = os.getcwd()
+
+    try:
+        process = Popen(remix_call, stdout=PIPE)
+    except process.returncode != 0:
+        return process.returncode
+
+    os.chdir(cwd)
+
+    # Poll process.stdout to show stdout live
+    while True:
+        output = process.stdout.readline()
+        if process.poll() is not None:
+            break
+        if output:
+            print(output.strip().decode("ascii"))
+
+    # success
+    return process.returncode
