@@ -108,7 +108,7 @@ def run_remix(
         for key, val in kwargs.items():
             remix_parameters[key] = val
 
-    remix_call = ["gams", f"{__gamscode__}run_remix.gms"]
+    remix_call = ["gams", os.path.join(__gamscode__, 'run_remix.gms')]
     gams_options = [
         "lo", "dumpopt", "action",
         "docfile", "logfile", "output", "optdir", "keep"

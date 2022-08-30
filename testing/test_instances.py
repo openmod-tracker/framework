@@ -176,11 +176,11 @@ class ModelRun:
         self.mode = mode
         self.keep = keep
         self.remix_parameters = {
-            "datadir" : data_path + "./data",
-            "scendir" : "./",
+            "datadir" : os.path.join(data_path, "data"),
+            "scendir" : ".",
             "resultdir": data_path,
-            "logfile": data_path + "/run_remix.log",
-            "output": data_path + "/run_remix.lst",
+            "logfile": os.path.join(data_path, "run_remix.log"),
+            "output": os.path.join(data_path, "run_remix.lst"),
             "optdir": data_path,
             "resultfile": "check"
         }
