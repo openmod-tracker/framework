@@ -30,7 +30,10 @@ def _find_gams_pythonapi():
         os.environ["GMSPYTHONHOME"] = pydir
 
     if os.getenv("GMSPYTHONLIB") is None:
-        os.environ["GMSPYTHONLIB"] = f"{pydir}/python{pyver}.dll"
+        if os.name == 'posix':
+            os.environ["GMSPYTHONLIB"] = f"{pydir}/python{pyver}"
+        else:
+            os.environ["GMSPYTHONLIB"] = f"{pydir}/python{pyver}.dll"
 
     gamspy = f"{gams_dir}/apifiles/Python/gams"
     gamspy_api = f"{gams_dir}/apifiles/Python/api_{pyver}"
@@ -108,7 +111,7 @@ def run_remix(
         for key, val in kwargs.items():
             remix_parameters[key] = val
 
-    remix_call = ["gams", f"{__gamscode__}run_remix.gms"]
+    remix_call = ["gams", os.path.join(__gamscode__, 'run_remix.gms')]
     gams_options = [
         "lo", "dumpopt", "action",
         "docfile", "logfile", "output", "optdir", "keep"
