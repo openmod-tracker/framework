@@ -71,7 +71,8 @@ setup(
             'sphinx_rtd_theme',
             'sphinxcontrib.bibtex',
             'coverage',
-            'pytest-cov'
+            'pytest-cov',
+            'pytest-parallel'
         ],
     },
     entry_points={
