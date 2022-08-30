@@ -5,7 +5,7 @@ from remix.core.metadata.schemas import default_dataframes
 from remix.core.api.dataset import ScenarioData
 from pathlib import Path
 
-EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
+#EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 
 @pytest.fixture
 def example_dataframes():
@@ -61,30 +61,30 @@ class TestDataset:
         assert scenario.ready, "Something went wrong during the from dataframes construction"
 
 
-    def test_path_constructor(self):
-        scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
-        assert scenario.ready, "Something went wrong during the from path construction"
+    # def test_path_constructor(self):
+    #     scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
+    #     assert scenario.ready, "Something went wrong during the from path construction"
 
-        assert "DE" in scenario.set.nodesdata
-        assert scenario.set.years == ["2020"]
+    #     assert "DE" in scenario.set.nodesdata
+    #     assert scenario.set.years == ["2020"]
 
 
-    def test_get_dataframes(self):
-        scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
+    # def test_get_dataframes(self):
+    #     scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
 
-        dataframes = scenario.get_dataframes()
+    #     dataframes = scenario.get_dataframes()
 
-        assert "sets" in dataframes.keys()
-        assert "parameters" in dataframes.keys()
-        assert "timeseries" in dataframes.keys()
-        assert "maps" in dataframes.keys()
+    #     assert "sets" in dataframes.keys()
+    #     assert "parameters" in dataframes.keys()
+    #     assert "timeseries" in dataframes.keys()
+    #     assert "maps" in dataframes.keys()
 
-    def test_export(self, tmp_path):
-        scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
-        tp = tmp_path / "data"
-        tp.mkdir()
-        scenario.inherit(tp, buffer=False, format="csv")
-        assert len(list(tp.iterdir())) == 39
+    # def test_export(self, tmp_path):
+    #     scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
+    #     tp = tmp_path / "data"
+    #     tp.mkdir()
+    #     scenario.inherit(tp, buffer=False, format="csv")
+    #     assert len(list(tp.iterdir())) == 39
 
 class TestRun:
     pass
