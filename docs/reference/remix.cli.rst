@@ -5,7 +5,7 @@ remix.core.cli package
    :maxdepth: 2
 
 remix.core.cli.main module
--------------------------
+--------------------------
 
 .. automodule:: remix.core.cli.main
    :members:

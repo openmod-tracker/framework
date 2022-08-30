@@ -35,8 +35,8 @@ copyright = '{0}, {1}'.format(year, author)
 version, release = __version__.split(" - ")
 
 extlinks = {
-    'issue': ('https://gitlab.com/remix/framework/issues/%s', '#'),
-    'pr': ('https://gitlab.com/remix/framework/pull/%s', 'PR #'),
+    'issue': ('https://gitlab.com/remix/framework/issues/%s', '#%s'),
+    'pr': ('https://gitlab.com/remix/framework/pull/%s', 'PR #%s'),
 }
 # on_rtd is whether we are on readthedocs.org
 on_rtd = os.environ.get('READTHEDOCS', None) == 'True'
