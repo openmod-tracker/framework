@@ -13,7 +13,7 @@ stages:
 unit-tests:
   stage: test
   script:
-    - coverage run -m pytest --workers 4 testing/test_*.py --mode=solve -k "not instances"
+    - coverage run -m pytest --workers 4 testing/test_*.py --mode=solve -k "api"
     - coverage report
     - coverage xml
   rules:
