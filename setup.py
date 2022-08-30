@@ -70,6 +70,8 @@ setup(
             'sphinx',
             'sphinx_rtd_theme',
             'sphinxcontrib.bibtex',
+            'coverage',
+            'pytest-cov'
         ],
     },
     entry_points={
