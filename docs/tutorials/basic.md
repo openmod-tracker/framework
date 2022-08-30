@@ -22,11 +22,19 @@ REMix. These basic concepts are:
   pipelines)
 - electric vehicles (controlled and uncontrolled charging)
 
-[Tutorial 1: A simple REMix model with power plants, electrical demand and carbon accounting](tutorial-01.md)
+```{note}
+If you are not yet familiar with the basic functions of the pandas package, you
+can check out the 10-minute tutorial to try to get a little more accustomed to
+it: <https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html>
 
-[Tutorial 2: Adding storage technologies](tutorial-02.md)
+```
 
-[Tutorial 3: Adding a simple DC transmission network for electricity](tutorial-03.md)
+```{eval-rst}
+.. toctree::
+    :maxdepth: 1
 
-[Tutorial 4: Electric vehicles](tutorial-04.md)
-
+    tutorial-01
+    tutorial-02
+    tutorial-03
+    tutorial-04
+```

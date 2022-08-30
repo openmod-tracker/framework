@@ -103,7 +103,7 @@ Table of Contents
    :maxdepth: 2
    :caption: Technical Documentation
 
-   explanations/features
+   explanations/README
    reference/index
 
 .. _develop:
