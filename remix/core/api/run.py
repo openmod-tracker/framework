@@ -24,18 +24,25 @@ def _find_gams_pythonapi():
     gams_dir = os.path.dirname(gams_exe)
 
     pydir = sys.prefix
-    pyver = f"{sys.version_info.major}{sys.version_info.minor}"
     # for GAMS python to find the environment with remix installed
     if os.getenv("GMSPYTHONHOME") is None:
         os.environ["GMSPYTHONHOME"] = pydir
 
     if os.getenv("GMSPYTHONLIB") is None:
         if os.name == 'posix':
-            os.environ["GMSPYTHONLIB"] = f"{pydir}/python{pyver}"
+            pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
+            os.environ["GMSPYTHONLIB"] = os.path.join(
+                pydir, "lib", f"python{pyver}"
+            )
         else:
-            os.environ["GMSPYTHONLIB"] = f"{pydir}/python{pyver}.dll"
+            pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+            os.environ["GMSPYTHONLIB"] = os.path.join(
+                pydir, f"python{pyver}.dll"
+            )
 
-    gamspy = f"{gams_dir}/apifiles/Python/gams"
+    pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+    gamspy = os.path.join(gams_dir, "apifiles/Python/gams")
+    gamspy_api = os.path.join(gams_dir, f"apifiles/Python/api_{pyver}")
     gamspy_api = f"{gams_dir}/apifiles/Python/api_{pyver}"
     # for GAMS python to find its own python modules
     pythonpath = os.getenv("PYTHONPATH")
