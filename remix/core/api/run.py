@@ -109,7 +109,10 @@ def run_remix(
             remix_parameters[key] = val
 
     remix_call = ["gams", f"{__gamscode__}run_remix.gms"]
-    gams_options = ["lo", "dumpopt", "action", "docfile", "logfile", "output", "optdir"]
+    gams_options = [
+        "lo", "dumpopt", "action",
+        "docfile", "logfile", "output", "optdir", "keep"
+    ]
 
     for key, val in remix_parameters.items():
         if key in gams_options:

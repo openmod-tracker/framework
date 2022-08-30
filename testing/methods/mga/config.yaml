@@ -4,3 +4,4 @@ remix_parameters:
   mgafactor: 1.03
   crossover: 1
   roundts: 1
+  postcalc: 0

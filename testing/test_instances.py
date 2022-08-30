@@ -5,13 +5,20 @@ import os
 import yaml
 import pytest
 import json
-import re
-import sys
 import time
 import numpy as np
 import pandas as pd
-import gamstransfer as gt
-from subprocess import run, PIPE
+from remix.core.api.run import run_remix
+
+
+try:
+    import gamstransfer as gt
+except ModuleNotFoundError:
+    gt = None
+    from remix.core.api.run import _find_gams_pythonapi
+    _find_gams_pythonapi()
+    import gamstransfer as gt
+
 
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:
@@ -168,13 +175,15 @@ class ModelRun:
         self.data_path = data_path
         self.mode = mode
         self.keep = keep
-        self.remix_parameters = {"datadir" : data_path, \
-                                "scendir" : "data/", \
-                                "resultdir": data_path, \
-                                "logfile": data_path + "/run_remix.log", \
-                                "output": data_path + "/run_remix.lst", \
-                                "optdir": data_path, \
-                                "resultfile": "check"}
+        self.remix_parameters = {
+            "datadir" : data_path + "./data",
+            "scendir" : "./",
+            "resultdir": data_path,
+            "logfile": data_path + "/run_remix.log",
+            "output": data_path + "/run_remix.lst",
+            "optdir": data_path,
+            "resultfile": "check"
+        }
         self.diff_parameters = {}
         self.check_symbols = []
         self.config_file = None
@@ -247,20 +256,13 @@ class ModelRun:
                             self.metrics[key] = val
 
     def run_model(self):
-        keep_call = "keep={}".format(self.keep)
-        remix_call = ['gams', 'remix/core/model/run_remix.gms', 'lo=4', "--sourcedir=remix/core/model/source", keep_call]
-        for key, val in self.remix_parameters.items():
-            if key in ["optdir", "logfile", "output"]:
-                remix_call.append('{}={}'.format(key, val))
-            else:
-                remix_call.append('--{}={}'.format(key, val))
         start_time = time.time()
-        run_gams = run(remix_call)
+        run_gams = run_remix(lo=4, keep=self.keep, **self.remix_parameters)
         run_time = time.time() - start_time
         f = open('./metrics.txt', 'a')
         f.write('runtime{{tc="{}"}} {:1.3f}\n'.format(self.data_path, run_time))
         f.close()
-        assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
+        assert run_gams == 0, "\n## Failed to run model\n{}".format(self.run_error)
 
     def compare_results(self):
         if self.trusted_result_file is not None:
