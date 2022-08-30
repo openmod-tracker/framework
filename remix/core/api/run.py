@@ -92,7 +92,9 @@ def run_remix(
         run_remix(datadir="./data")
 
     """
-    _find_gams_pythonapi()
+    if not os.environ.get("GITLAB_CI", None) == "true":
+        _find_gams_pythonapi()
+
     sourcedir = os.path.join(__gamscode__, 'source')
     remix_parameters = {
         "datadir": datadir,
