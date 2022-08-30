@@ -26,12 +26,6 @@ virtual environment (e.g. using conda) install with
 
     pip install remix.core
 
-connect the ``GAMS`` python API to the environment by
-
-.. code:: bash
-
-    TBA
-
 and run your model
 
 .. code:: bash
@@ -87,9 +81,9 @@ Table of Contents
    :maxdepth: 2
    :caption: Introduction
 
-   about
-   install-remix
-   usage
+   about/introduction
+   about/general_concept
+   about/feature-overview
    zliterature
 
 .. _tutorials_examples:
@@ -98,6 +92,7 @@ Table of Contents
    :maxdepth: 2
    :caption: Tutorials and Example Applications
 
+   install-remix
    tutorials/basic
    tutorials/advanced
    example-projects
@@ -108,6 +103,7 @@ Table of Contents
    :maxdepth: 2
    :caption: Technical Documentation
 
+   explanations/features
    reference/index
 
 .. _develop:

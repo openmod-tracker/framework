@@ -9,7 +9,7 @@ sidebarDepth: 2
 On this page, all features that are implemented in REMix are described in detail.
 
 
-### Table of contents
+## Table of contents
 
 [Energy transportation](./features/transportation.md)
 

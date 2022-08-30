@@ -7,8 +7,7 @@ In this section you will learn how to set up your local machine to
 create and run REMix models. The workflow provided here assumes, that
 you have
 
-- a recent `GAMS <https://www.gams.com/>`__ installation (version 37 or
-  above) and
+- a recent `GAMS <https://www.gams.com/>`__ installation (version 37 or above),
 - a python installation, for example conda or mamba.
 
 Please make sure,
@@ -22,23 +21,6 @@ environment managers like ``virtualenv`` or ``mamba``
     conda create -n remix-env python=3.9
     conda activate remix-env
     pip install remix.core
-
-After this, you need to link the ``GAMS`` Python apifiles to the environment
-your just created, since these are not distributed as a PyPI or conda
-package and only come with your ``GAMS`` installation. In oder to do
-this, locate your ``GAMS`` installation and copy the apifiles to
-your environment:
-
-.. code:: bash
-
-    python setup.py install /path/to/GAMS/38/apifiles/Python/api_39
-    cp -r /path/to/GAMS/38/apifiles/Python/api_39/build/lib/* /path/to/conda/envs/remix-env/Lib/.
-
-To check whether your installation was successful, you can type
-
-.. code:: bash
-
-    remix check-installation
 
 In case something went wrong, please have a look at the list of frequent
 issues below or open an issue on
