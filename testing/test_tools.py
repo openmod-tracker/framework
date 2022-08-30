@@ -1,13 +1,59 @@
-
+import pandas as pd
 
 class TestInheritance:
-    pass
+    def test_get_paths_per_file():
+        raise NotImplementedError
+
+    def test_main_inheritance():
+        raise NotImplementedError
 
 class TestMGA:
-    pass
+    
+    def test_int_sin_m():
+        raise NotImplementedError
+
+    def test_primes():
+        raise NotImplementedError
+
+    def test_inverse_increaing():
+        raise NotImplementedError
+
+    def test_uniform_hypersphere():
+        raise NotImplementedError
 
 class TestTransport:
-    pass
+
+    def test_build_cmat():
+        raise NotImplementedError
 
 class TestUtilities:
-    pass
+    
+    def test_merge_dfs():
+        raise NotImplementedError
+
+    def test_concat_ts():
+        raise NotImplementedError
+
+    def test_read_dat():
+        raise NotImplementedError
+
+    def test_to_dat():
+        raise NotImplementedError
+    
+    def test_get_limited_df():
+        raise NotImplementedError
+
+    def test_read_csv():
+        raise NotImplementedError
+
+    def test_read_file():
+        raise NotImplementedError
+
+    def test_read_timeseries_range():
+        raise NotImplementedError
+
+    def test_read_remix_gdx_all():
+        raise NotImplementedError
+
+    def test_read_remix_gdx_symbol():
+        raise NotImplementedError
