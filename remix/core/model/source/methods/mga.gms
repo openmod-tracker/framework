@@ -410,7 +410,7 @@ $include %sourcedir%/postcalc/definition.gms
 );
 
 $include %sourcedir%/postcalc/writegdx.gms
-$setglobal postcalc 0
+$setglobal run_postcalc 0
 
 $onVerbatim
 $endif.method

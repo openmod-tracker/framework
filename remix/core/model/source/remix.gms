@@ -5,10 +5,12 @@
 $onVerbatim
 $if not set method          $setglobal method            solve
 $if not set pathopt         $setglobal pathopt           foresight
-$if not set postcalc        $setglobal postcalc          1
 $if not set debug           $setglobal debug             0
 $if not set scenidx         $setglobal scenidx
 $if not set selscen         $setglobal selscen
+
+$setglobal run_postcalc                                  1
+$if set postcalc            $setglobal run_postcalc      %postcalc%
 
 $offVerbatim
 
@@ -53,7 +55,7 @@ $elseifi.method %method%==iternodes
 $log "Solving the REMix model by iteration of individual nodes"
 $elseifi.method %method%==pips
 $log "Building annotated gdx file for PIPS-IPM++"
-$setGlobal postcalc 0
+$setGlobal run_postcalc 0
 $else.method
 $abort "REMix: No valid method chosen"
 $endif.method
