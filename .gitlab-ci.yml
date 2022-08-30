@@ -28,7 +28,7 @@ unit-tests:
       changes:
         - testing/**/*
         - source/**/*
-  coverage: '/TOTAL.*\s+(\d+\%)/'
+  coverage: '/^TOTAL.+?(\d+\%)$/'
   artifacts:
     reports:
       coverage_report:
