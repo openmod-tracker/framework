@@ -3,8 +3,9 @@ from pandas.testing import assert_frame_equal
 import pytest
 from remix.core.metadata.schemas import default_dataframes
 from remix.core.api.dataset import ScenarioData
+from pathlib import Path
 
-EXAMPLE_DATA_PATH = "testing\instances\minimal_lp\data"
+EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 
 @pytest.fixture
 def example_dataframes():
