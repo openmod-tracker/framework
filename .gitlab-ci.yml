@@ -1,7 +1,3 @@
-before_script:
-  - pip uninstall remix
-  - pip install -e .[dev]
-
 stages:
   - test
   - docs
@@ -11,6 +7,9 @@ stages:
   - release
 
 unit-tests:
+  before_script:
+    - pip uninstall remix
+    - pip install -e .[dev]
   stage: test
   allow_failure: true
   script:
@@ -36,6 +35,9 @@ unit-tests:
         path: coverage.xml
 
 test-remix:
+  before_script:
+    - pip uninstall remix
+    - pip install -e .[dev]
   stage: test
   script:
     - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve -k "instances"
@@ -63,6 +65,9 @@ test-remix:
       - metrics.txt
 
 check-metrics:
+  before_script:
+    - pip uninstall remix
+    - pip install -e .[dev]
   stage: test
   needs:
     - job: test-remix
