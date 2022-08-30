@@ -9,7 +9,7 @@ stages:
 test-remix:
   stage: test
   script:
-    - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve
+    - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve -k "instances"
   rules:
     - if: $RUN_TESTS == "0"
       when: never
@@ -38,7 +38,7 @@ check-metrics:
   needs:
     - job: test-remix
   script:
-    - pytest testing/test_*.py --junitxml=report.xml --mode=metrics
+    - pytest testing/test_*.py --junitxml=report.xml --mode=metrics -k "instances"
   rules:
     - if: $RUN_TESTS == "0"
       when: never
