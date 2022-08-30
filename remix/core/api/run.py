@@ -30,7 +30,10 @@ def _find_gams_pythonapi():
         os.environ["GMSPYTHONHOME"] = pydir
 
     if os.getenv("GMSPYTHONLIB") is None:
-        os.environ["GMSPYTHONLIB"] = f"{pydir}/python{pyver}.dll"
+        if os.name == 'posix':
+            os.environ["GMSPYTHONLIB"] = f"{pydir}/python{pyver}"
+        else:
+            os.environ["GMSPYTHONLIB"] = f"{pydir}/python{pyver}.dll"
 
     gamspy = f"{gams_dir}/apifiles/Python/gams"
     gamspy_api = f"{gams_dir}/apifiles/Python/api_{pyver}"
