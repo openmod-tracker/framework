@@ -40,7 +40,7 @@ class ScenarioData:
         parent_files : Files of parent scenario.
         version : REMix model version.
         dataframes: Dataframes contained in the object.
-        roundts : If 1 the output functions will round time series values.
+        roundts : If 1, the output functions will round time series values.
     """
     path: Path = attrs.field(default=None)
     errors: list = attrs.field(factory=list)
@@ -78,7 +78,7 @@ class ScenarioData:
         self.arranged_files = {}
         for ifile in self.files:
             file_name = str(Path(ifile).name).lower()
-            if file_name not in self.arranged_files.keys():
+            if file_name not in self.arranged_files:
                 self.arranged_files[file_name] = []
             self.arranged_files[file_name].append(ifile)
 
@@ -104,18 +104,18 @@ class ScenarioData:
 
     def _assign_attributes(self, descriptor=None):
         if descriptor is None:
-            short_sets = {k.replace("set_", ""):v for k, v in self.dataframes["sets"].items()}
+            short_sets = {k.replace("set_", ""): v for k, v in self.dataframes["sets"].items()}
             self.set = Container(short_sets, "Sets")
             self.parameter = Container(self.dataframes["parameters"], "Parameters")
             self.profile = Container(self.dataframes["timeseries"], "Profiles")
-            short_maps = {k.replace("map_", ""):v for k, v in self.dataframes["maps"].items()}
+            short_maps = {k.replace("map_", ""): v for k, v in self.dataframes["maps"].items()}
             self.map = Container(short_maps, "Maps")
         else:
-            short_sets = {k.replace("set_", ""):v for k, v in descriptor["sets"].items()}
+            short_sets = {k.replace("set_", ""): v for k, v in descriptor["sets"].items()}
             self.set = Container(short_sets, "Sets")
             self.parameter = Container(descriptor["parameters"], "Parameters")
             self.profile = Container(descriptor["timeseries"], "Profiles")
-            short_maps = {k.replace("map_", ""):v for k, v in descriptor["maps"].items()}
+            short_maps = {k.replace("map_", ""): v for k, v in descriptor["maps"].items()}
             self.map = Container(short_maps, "Maps")
 
     def write(self, output_path, inspect=False, format="csv"):
@@ -134,7 +134,7 @@ class ScenarioData:
         extension = ".dat" if format == "dat" else ".csv"
         for ifile, setlist in sets.items():
             filename = ifile + extension
-            if len(setlist) >0:
+            if len(setlist) > 0:
                 with open(join(output_path,filename), 'w') as outData:
                     for element in setlist:
                         self.logger(f"Inheriting data for file {ifile}")
@@ -223,11 +223,11 @@ class ScenarioData:
 
     def update_dataframes(self):
         sets = self.set.serialize()
-        sets = {f"set_{k}":v for k, v in sets.items()}
+        sets = {f"set_{k}": v for k, v in sets.items()}
         parameters = self.parameter.serialize()
         timeseries = self.profile.serialize()
         maps = self.map.serialize()
-        maps = {f"map_{k}":v for k, v in maps.items()}
+        maps = {f"map_{k}": v for k, v in maps.items()}
         dataframes = {"sets": sets, "maps": maps,
                       "parameters": parameters, "timeseries": timeseries}
         self.dataframes = dataframes
@@ -275,17 +275,17 @@ class ScenarioData:
         """
         defaults_deep = default_dataframes(version=version, flat=False)
         if dataframes.keys() == defaults_deep.keys():
-            for element in dataframes.keys():
-                missing = [ky for ky in dataframes[element].keys()
-                           if ky not in defaults_deep[element].keys()]
+            for element in dataframes:
+                missing = [ky for ky in dataframes[element]
+                           if ky not in defaults_deep[element]]
                 if len(missing) > 0:
                     mssn = "[" + " ".join(missing).strip(" ") + "]"
                     raise KeyError("the keys: {0} at {1} are not valid".format(
                                    mssn, element))
         else:
             defaults_shallow = default_dataframes(version=version, flat=True)
-            missing = [ky for ky in dataframes.keys()
-                        if ky not in defaults_shallow.keys()]
+            missing = [ky for ky in dataframes
+                        if ky not in defaults_shallow]
             if len(missing) > 0:
                 mssn = "[" + " ".join(missing).strip(" ") + "]"
                 raise KeyError("the keys: {0} are not valid".format(
@@ -322,7 +322,7 @@ class Container:
         return f"{self.name} with the following items: {_attrs}"
     def serialize(self):
         serialized = self.__dict__.copy()
-        serialized = {s:v for s, v in serialized.items() if s != "name"}
+        serialized = {s: v for s, v in serialized.items() if s != "name"}
         return serialized
 
 @attrs.define
@@ -331,7 +331,7 @@ class DataPackage:
 
     Attributes:
         path : Main directory of the package.
-        version : List of files contained in the object.  
+        version : List of files contained in the object.
     """
     path: Path = attrs.field(default=None)
     version: str = attrs.field(default="latest")
@@ -345,11 +345,11 @@ class DataPackage:
         self.find_scenarios()
 
     def find_scenarios(self):
-        current = ScenarioData.from_path(self.path, version=self.version, 
-                                         roundts=self.roundts, logger=self.logger, 
+        current = ScenarioData.from_path(self.path, version=self.version,
+                                         roundts=self.roundts, logger=self.logger,
                                          inherit=False)
         self.scenarios["base"] = current
-        subscenarios = [p for p in Path(self.path).iterdir() 
+        subscenarios = [p for p in Path(self.path).iterdir()
                         if (p != Path(self.path)) and (p.is_dir())]
         parent = current
         for sub in subscenarios:
@@ -358,13 +358,13 @@ class DataPackage:
 
     def exhaust_subscenarios(self, current_path, parent, name):
         this = ScenarioData.from_path(
-            current_path, parent_files=parent.files, 
-            version=self.version, name=name, 
+            current_path, parent_files=parent.files,
+            version=self.version, name=name,
             roundts=self.roundts,logger=self.logger,
             inherit=False)
         self.scenarios[name] = this
-        subscenarios = [c for c in list(Path(current_path).glob("**")) 
-                        if (c != current_path) and (c.is_dir())] 
+        subscenarios = [c for c in list(Path(current_path).glob("**"))
+                        if (c != current_path) and (c.is_dir())]
         if len(subscenarios) == 0:
             return
         else:
@@ -378,7 +378,7 @@ class DataPackage:
 
         Arguments:
             scenario : Name of inherited scenario.
-            output_path : If given will write files to this path.  
+            output_path : If given will write files to this path.
         """
         if not self.scenarios[scenario].ready:
             self.scenarios[scenario].inherit()
@@ -395,7 +395,7 @@ class DataPackage:
         Arguments:
             output_path : Main target directory.
         """
-        for scenario in self.scenarios.keys():
+        for scenario in self.scenarios:
             scenario_output = join(
                 output_path, "{}".format(scenario.replace("/", "_")))
             if not exists(scenario_output):
