@@ -25,7 +25,7 @@ class Manager:
         if version == "latest":
             schema_paths = self.find_schema_paths(latest_version)
         else:
-            if version in schema_dict.keys():
+            if version in schema_dict:
                 schema_paths = self.find_schema_paths(schema_dict[version])
             else:
                 raise KeyError("Schemas version {} is not valid".format(version))
