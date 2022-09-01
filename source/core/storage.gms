@@ -497,11 +497,11 @@ Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel(years),storage_techs,vintage)
     $(storage_usedTech(nodesModelSel,years,storage_techs,vintage)
         and storage_techParam(storage_techs,vintage,"freeDecom") = 1)
     ..
-    sum(years_a$(years_a.val <= years.val + storage_techParam(storage_techs,vintage,'LifeTime')
+    sum(years_a$(years_a.val <= years.val
                   and storage_usedTech(nodesModelSel,years_a,storage_techs,vintage)),
           storage_unitsDecom(nodesModelSel,years_a,storage_techs,vintage))
     =e=
-    sum(years_a$(years_a.val <= years.val
+    sum(years_a$(years_a.val <= years.val - storage_techParam(storage_techs,vintage,'LifeTime')
                   and storage_availTech(nodesModelSel,years_a,storage_techs,vintage)),
           storage_unitsBuild(nodesModelSel,years_a,storage_techs,vintage));
 
