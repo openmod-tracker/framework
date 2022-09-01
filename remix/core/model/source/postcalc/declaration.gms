@@ -2,7 +2,7 @@
 * SPDX-License-Identifier: BSD-3-Clause
 
 $onVerbatim
-$ifthene.postcalc %postcalc%
+$ifthene.run_postcalc %run_postcalc%
 
 $if not set resultdir        $setglobal resultdir               %gams.workdir%%system.dirsep%results
 $if not set resultfile       $setglobal resultfile              remix
@@ -65,5 +65,5 @@ parameter r2a_converter_avail_profile_ext(timeModel,accNodesModel,nodesModel,acc
 parameter r2a_storage_e2p(%scenidx%accNodesModel,accYears,techs,vintage,commodity,capType);
 parameter r2a_storage_selfdischarge(accNodesModel,accYears,techs,vintage,commodity);
 
-$endif.postcalc
+$endif.run_postcalc
 $offVerbatim

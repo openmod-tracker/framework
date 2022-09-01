@@ -6,12 +6,11 @@ from pathlib import PurePath
 
 import yaml
 
-from remix.core.metadata.parser import main as parse
-
 LATEST = Path(__file__).parent.joinpath("schemas").joinpath("latest")
 METADATA_EXISTS =  LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
 if (not METADATA_EXISTS) or METADATA_ISEMPTY:
+    from remix.core.metadata.parser import main as parse
     parse()
 
 

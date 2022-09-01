@@ -1,7 +1,7 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
-$ifthene.postcalc %postcalc%
+$ifthene.run_postcalc %run_postcalc%
 
 * ==== indicator accounting ====
 
@@ -843,5 +843,5 @@ marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCa
     = round(marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
 $endif.roundts
 
-$endif.postcalc
+$endif.run_postcalc
 

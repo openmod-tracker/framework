@@ -5,13 +5,20 @@ import os
 import yaml
 import pytest
 import json
-import re
-import sys
 import time
 import numpy as np
 import pandas as pd
-import gamstransfer as gt
-from subprocess import run, PIPE
+from remix.core.api.run import run_remix
+
+
+try:
+    import gamstransfer as gt
+except ModuleNotFoundError:
+    gt = None
+    from remix.core.api.run import _find_gams_pythonapi
+    _find_gams_pythonapi()
+    import gamstransfer as gt
+
 
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:
@@ -41,20 +48,20 @@ def pytest_generate_tests(metafunc):
 
 def gdx_to_json(gdxfile, check_symbols):
     m = gt.Container(gdxfile)
-    
+
     gfunc = np.vectorize(lambda x: float('%.6g' % x))
 
     valid_dict = {}
-    
+
     for sym, obj in m.data.items():
         if sym not in check_symbols:
             continue
 
         df = m.data[sym].records
-        
+
         if df is None:
             continue
-        
+
         if isinstance(obj, gt.Set):
             df = df.set_index(df.columns.to_list()[:-1])
             df = pd.DataFrame(df).rename(columns={"element_text":"value"})
@@ -65,23 +72,23 @@ def gdx_to_json(gdxfile, check_symbols):
             df = df.set_index(df.columns.to_list()[:-5]).stack()
             df.index.names = df.index.names[:-1] + ["lmlus"]
             df = pd.DataFrame(df).rename(columns={0:"value"})
-        
+
         has_timeseries = False
         idx_time = [c for c in df.index.names if "timeModel" in c]
         if len(idx_time) == 1:
             has_timeseries = True
         if len(idx_time) > 1:
             raise("Cannot handle timeseries with multiple time dimensions")
-        
+
         if has_timeseries:
             df = df.unstack(idx_time).fillna(0)
-        
+
         # Remove default values
         if isinstance(obj, gt.Parameter):
             match_idx = pd.MultiIndex.from_tuples({idx for idx in df.index})
             if len(match_idx) > 0:
                 df = df.drop(match_idx[(df.loc[match_idx] == 0).all(axis=1)])
-        
+
         if isinstance(obj, gt.Variable):
             match_idx = pd.MultiIndex.from_tuples({idx for idx in df.index if idx[-1] in ['upper']})
             if len(match_idx) > 0:
@@ -95,21 +102,21 @@ def gdx_to_json(gdxfile, check_symbols):
             match_idx = pd.MultiIndex.from_tuples({idx for idx in df.index if idx[-1] in ['scale']})
             if len(match_idx) > 0:
                 df = df.drop(match_idx[(df.loc[pd.MultiIndex.from_tuples(match_idx)] == 1).all(axis=1)])
-        
+
         df_new = pd.DataFrame(index=df.index)
         df_new["value"] = list(map(gfunc, df.values))
         dct = df_new.to_dict()["value"]
-        
+
         if has_timeseries:
             valid_dict[sym] = {".".join(k):list(v) for k,v in dct.items()}
         else:
             valid_dict[sym] = {".".join(k):float(v) for k,v in dct.items()}
-    
+
     with open(gdxfile.replace(".gdx", ".json"), "w") as outfile:
         json.dump(valid_dict, outfile, indent=2)
 
 def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
-    
+
     gfunc = lambda x: float('%.8g' % x)
 
     with open(vfile) as vf:
@@ -117,10 +124,10 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
 
     with open(cfile) as cf:
         check = json.load(cf)
-    
+
     diff = {}
     errors = []
-    
+
     for sym, dct in valid.items():
         if sym not in check.keys():
             errors.append("Symbol {} missing in checkfile".format(sym))
@@ -128,7 +135,7 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
             continue
         else:
             diff[sym] = {}
-        
+
         for k, v in dct.items():
             if k not in check[sym].keys():
                 if isinstance(v, list):
@@ -139,7 +146,7 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
                     errors.append("Element {}({}) missing in checkfile".format(sym, k))
                     diff[sym][k] = "missing"
                     continue
-            
+
             if isinstance(v, list):
                 if len([(i,j) for i,j in zip(v, check[sym][k]) if abs(i - j) > eps]) > 0:
                     errors.append("Timeseries {}({}) differs from valid (absolute)\n".format(sym, k))
@@ -160,7 +167,7 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
     if len(diff) > 0:
         with open(vfile.replace("valid", "diff"), "w") as outfile:
             json.dump(diff, outfile, indent=2)
-    
+
     return errors
 
 class ModelRun:
@@ -168,13 +175,15 @@ class ModelRun:
         self.data_path = data_path
         self.mode = mode
         self.keep = keep
-        self.remix_parameters = {"datadir" : data_path, \
-                                "scendir" : "data/", \
-                                "resultdir": data_path, \
-                                "logfile": data_path + "/run_remix.log", \
-                                "output": data_path + "/run_remix.lst", \
-                                "optdir": data_path, \
-                                "resultfile": "check"}
+        self.remix_parameters = {
+            "datadir" : os.path.join(data_path, "data"),
+            "scendir" : ".",
+            "resultdir": data_path,
+            "logfile": os.path.join(data_path, "run_remix.log"),
+            "output": os.path.join(data_path, "run_remix.lst"),
+            "optdir": data_path,
+            "resultfile": "check"
+        }
         self.diff_parameters = {}
         self.check_symbols = []
         self.config_file = None
@@ -183,7 +192,7 @@ class ModelRun:
         self.symbol_error = ''
         self.data_error = ''
         self.metrics = {}
-        
+
     def exec(self):
         self.check_files()
         self.read_cfg()
@@ -247,30 +256,23 @@ class ModelRun:
                             self.metrics[key] = val
 
     def run_model(self):
-        keep_call = "keep={}".format(self.keep)
-        remix_call = ['gams', 'remix/core/model/run_remix.gms', 'lo=4', "--sourcedir=remix/core/model/source", keep_call]
-        for key, val in self.remix_parameters.items():
-            if key in ["optdir", "logfile", "output"]:
-                remix_call.append('{}={}'.format(key, val))
-            else:
-                remix_call.append('--{}={}'.format(key, val))
         start_time = time.time()
-        run_gams = run(remix_call)
+        run_gams = run_remix(lo=4, keep=self.keep, **self.remix_parameters)
         run_time = time.time() - start_time
         f = open('./metrics.txt', 'a')
         f.write('runtime{{tc="{}"}} {:1.3f}\n'.format(self.data_path, run_time))
         f.close()
-        assert run_gams.returncode == 0, "\n## Failed to run model\n{}".format(self.run_error)
+        assert run_gams == 0, "\n## Failed to run model\n{}".format(self.run_error)
 
     def compare_results(self):
         if self.trusted_result_file is not None:
             gdx_to_json("{}/check.gdx".format(self.data_path), self.check_symbols)
             error_list = diff_json("{}/valid.json".format(self.data_path), "{}/check.json".format(self.data_path), **self.diff_parameters)
-            
+
             error_report = ''
             for err in error_list:
                 error_report += err
-            
+
             assert len(error_list) == 0, '\n## Data comparison failed' + error_report
 
     def compare_metrics(self):
