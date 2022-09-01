@@ -44,6 +44,7 @@ $setenv GDXCOMPRESS 1
 option mip = %solver%;
 option reslim = 604800;
 option optcr = %epgap%;
+remix.threads=%threads%;
 remix.optFile = %optfile%;
 remix.solveLink = %solvelink%;
 remix.holdFixed = %holdfixed%;
@@ -92,6 +93,23 @@ $ife %barrier%=1 put "algorithm barrier" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %threads%" /;
 put "barGapStop %accuracy%" /;
+putclose;
+
+$elseifi.solver %solver%==highs
+file opt / "%gams.optdir%highs.opt" /;
+put opt;
+$ife %barrier%=1 put 'solver = ipm' /;
+put 'ipm_optimality_tolerance = %accuracy%' /;
+$ife %crossover%=0 put 'run_crossover = false' /;
+put "threads = %threads%" /;
+put "parallel = on" /;
+putclose;
+
+$elseifi.solver %solver%==copt
+file opt / "%gams.optdir%copt.opt" /;
+put opt;
+$ife %barrier%=1 put 'lpmethod 2' /;
+put "threads %threads%" /;
 putclose;
 
 $elseifi.solver %solver%==convert
