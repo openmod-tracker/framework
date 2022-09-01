@@ -244,7 +244,7 @@ class ScenarioData:
         self.ready = True
 
     @classmethod
-    def from_path(cls, path, parent_files=None, version="latest", name="base", roundts=1, logger=lambda x: None, inherit=True):
+    def from_path(cls, path, parent_files=None, version="latest", name="base", roundts=1, logger=lambda x: None, inherit=False):
         """Factory method to create an instance of ScenarioData from a
         filepath.
 
