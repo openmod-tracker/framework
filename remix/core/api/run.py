@@ -100,7 +100,6 @@ def run_remix(
         run_remix(datadir="./data")
 
     """
-    # if not os.environ.get("GITLAB_CI", None) == "true":
     _find_gams_pythonapi()
 
 
