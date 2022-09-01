@@ -378,7 +378,8 @@ class DataPackage:
             scenario : Name of inherited scenario.
             output_path : If given will write files to this path.  
         """
-        self.scenarios[scenario].setup()
+        if not self.scenarios[scenario].ready:
+            self.scenarios[scenario].setup()
         if output_path is not None:
             dataframes = self.scenarios[scenario].inherit(
                 output_path=output_path, buffer=True, format=format)
