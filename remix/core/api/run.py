@@ -32,7 +32,7 @@ def _find_gams_pythonapi():
         if os.name == 'posix':
             pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
             os.environ["GMSPYTHONLIB"] = os.path.join(
-                pydir, "lib", f"python{pyver}"
+                pydir, "lib", f"libpython{pyver}.so"
             )
         else:
             pyver = f"{sys.version_info.major}{sys.version_info.minor}"
