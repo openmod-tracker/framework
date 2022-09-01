@@ -63,6 +63,7 @@ class TestDataset:
 
     def test_path_constructor(self):
         scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
+        scenario.inherit()
         assert scenario.ready, "Something went wrong during the from path construction"
 
         assert "DE" in scenario.set.nodesdata
@@ -71,7 +72,6 @@ class TestDataset:
 
     def test_get_dataframes(self):
         scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
-
         dataframes = scenario.get_dataframes()
 
         assert "sets" in dataframes.keys()

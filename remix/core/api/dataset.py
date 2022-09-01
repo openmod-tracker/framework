@@ -216,6 +216,8 @@ class ScenarioData:
 
     def get_dataframes(self):
         """Method to get this scenario dataframes."""
+        if not self.ready:
+            self.inherit()
         self.update_dataframes()
         return self.dataframes
 
