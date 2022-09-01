@@ -51,7 +51,7 @@ class ScenarioData:
     dataframes: dict = attrs.field(default=None)
     ready: dict = attrs.field(default=False)
     roundts: int = attrs.field(default=0)
-    logger = attrs.field(default=None)
+    logger = attrs.field(default=lambda x: None)
     arranged_files: dict = attrs.field(init=False)
     sets: dict = attrs.field(init=False)
     parameters: dict = attrs.field(init=False)
@@ -137,11 +137,13 @@ class ScenarioData:
             if len(setlist) >0:
                 with open(join(output_path,filename), 'w') as outData:
                     for element in setlist:
+                        self.logger(f"Inheriting data for file {ifile}")
                         outData.write(str(element) + "\n")
         for element in [parameters, timeseries]:
             for ifile, df in element.items():
                 filename = ifile + extension
                 if not df.empty:
+                    self.logger(f"Inheriting data for file {ifile}")
                     if extension == ".dat":
                         to_dat(df, join(output_path,filename))
                     else:
@@ -149,6 +151,7 @@ class ScenarioData:
 
         for ifile, df in maps.items():
             filename = ifile + extension
+            self.logger(f"Inheriting data for file {ifile}")
             to_dat(df, join(output_path,filename))
 
         dataframes = {"sets": sets, "maps": maps,
@@ -166,6 +169,8 @@ class ScenarioData:
     def _inherit_sets(self):
         files = {}
         for name, path_list in self.sets.items():
+            if len(path_list) > 1:
+                self.logger(f"{name} was inherited from {path_list[-1]}")
             df = read_file(path_list[-1])
             df = DataFrame() if df is None else df
             if len(df.index) == 0:
@@ -205,7 +210,7 @@ class ScenarioData:
             df_list = [df for df in df_list if df is not None]
             df = merge_dfs(df_list)
             if self.roundts:
-                df = get_limited_df(df, name)
+                df = get_limited_df(df, name, _logger=self.logger)
             files[name.replace(".dat", "").replace(".csv", "").lower()] = df
         return files
 
@@ -239,7 +244,7 @@ class ScenarioData:
         self.ready = True
 
     @classmethod
-    def from_path(cls, path, parent_files=None, version="latest", name="base", roundts=1, logger=None, setup=True):
+    def from_path(cls, path, parent_files=None, version="latest", name="base", roundts=1, logger=lambda x: None, setup=True):
         """Factory method to create an instance of ScenarioData from a
         filepath.
 
@@ -329,7 +334,7 @@ class DataPackage:
     path: Path = attrs.field(default=None)
     version: str = attrs.field(default="latest")
     roundts: int = attrs.field(default=0)
-    logger = attrs.field(default=None)
+    logger = attrs.field(default=lambda x: None)
     scenarios: dict = attrs.field(factory=dict)
 
     def __attrs_post_init__(self):
