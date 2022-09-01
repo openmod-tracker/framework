@@ -14,15 +14,14 @@
 
 # %%
 # loading model built in `tutorial_01a_build.py`
-from tutorial_01a_build import m
+from tutorial_01a_build import scenario, result_dir
 
 # importing other dependencies
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from remix.helpers import read_remix_gdx_all
+from remix.core.tools.utilities import read_remix_gdx_all
 
-result_dir = m.config["system"]["resultDirectory"]
 
 # define often-used shortcut
 idx = pd.IndexSlice
