@@ -1,10 +1,11 @@
 import os
-import sys
 import shutil
+import sys
 from subprocess import PIPE
 from subprocess import Popen
 
 from remix.core import __gamscode__
+
 
 class GAMSPathError(Exception):
     pass

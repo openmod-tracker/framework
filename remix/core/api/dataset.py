@@ -7,7 +7,8 @@ input data.
 Todo:
     * Implement caching to harmonize with inheritance.
 """
-from os.path import join, exists
+from os.path import exists
+from os.path import join
 from pathlib import Path
 
 import attrs
