@@ -2,7 +2,7 @@
 * SPDX-License-Identifier: BSD-3-Clause
 
 $onVerbatim
-$ifthene.postcalc %postcalc%
+$ifthene.run_postcalc %run_postcalc%
 
 execute_unload "%resultdir%%system.dirsep%%resultfile%.gdx"
     timeModel
@@ -69,5 +69,5 @@ $iftheni.r2a %gdx_r2a%==1
     r2a_storage_e2p
 $endif.r2a
     ;
-$endif.postcalc
+$endif.run_postcalc
 $offVerbatim

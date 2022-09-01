@@ -64,9 +64,14 @@ setup(
     ],
     extras_require={
         'dev': [
+            'coverage',
+            'pytest',
+            'pytest-cov',
+            'pytest-parallel',
+        ],
+        'docs': [
             'furo',
             'myst_parser',
-            'pytest',
             'sphinx',
             'sphinx-copybutton',
             'sphinx-design',

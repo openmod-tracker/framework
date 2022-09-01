@@ -12,7 +12,7 @@ class GAMSPathError(Exception):
 
 def _find_gams_pythonapi():
 
-    # find variables
+    # find if gams is installed
     gams_exe = shutil.which("gams")
     if gams_exe is None:
         msg = (
@@ -24,26 +24,43 @@ def _find_gams_pythonapi():
     gams_dir = os.path.dirname(gams_exe)
 
     pydir = sys.prefix
-    pyver = f"{sys.version_info.major}{sys.version_info.minor}"
-
+    # for GAMS python to find the environment with remix installed
     if os.getenv("GMSPYTHONHOME") is None:
         os.environ["GMSPYTHONHOME"] = pydir
 
     if os.getenv("GMSPYTHONLIB") is None:
-        os.environ["GMSPYTHONLIB"] = f"{pydir}/python{pyver}.dll"
+        if os.name == 'posix':
+            pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
+            os.environ["GMSPYTHONLIB"] = os.path.join(
+                pydir, "lib", f"python{pyver}"
+            )
+        else:
+            pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+            os.environ["GMSPYTHONLIB"] = os.path.join(
+                pydir, f"python{pyver}.dll"
+            )
 
+    pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+    gamspy = os.path.join(gams_dir, "apifiles/Python/gams")
+    gamspy_api = os.path.join(gams_dir, f"apifiles/Python/api_{pyver}")
+    gamspy_api = f"{gams_dir}/apifiles/Python/api_{pyver}"
+    # for GAMS python to find its own python modules
     pythonpath = os.getenv("PYTHONPATH")
     if pythonpath is None:
-        os.environ["PYTHONPATH"] = os.pathsep.join([
-            f"{gams_dir}/apifiles/Python/gams",
-            f"{gams_dir}/apifiles/Python/api_{pyver}"
-        ])
+        os.environ["PYTHONPATH"] = os.pathsep.join([gamspy, gamspy_api])
     elif f"apifiles/Python/gams" not in pythonpath:
         os.environ["PYTHONPATH"] = os.pathsep.join([
-            f"{gams_dir}/apifiles/Python/gams",
-            f"{gams_dir}/apifiles/Python/api_{pyver}",
+            gamspy,
+            gamspy_api,
             os.environ["PYTHONPATH"],
         ])
+    # for your environment python to find the gams python modules
+    syspath = sys.path
+    if gamspy not in syspath:
+        sys.path.append(gamspy)
+
+    if gamspy_api not in syspath:
+        sys.path.append(gamspy_api)
 
 
 def run_remix(
@@ -82,7 +99,9 @@ def run_remix(
         run_remix(datadir="./data")
 
     """
-    _find_gams_pythonapi()
+    if not os.environ.get("GITLAB_CI", None) == "true":
+        _find_gams_pythonapi()
+
     sourcedir = os.path.join(__gamscode__, 'source')
     remix_parameters = {
         "datadir": datadir,
@@ -101,8 +120,11 @@ def run_remix(
         for key, val in kwargs.items():
             remix_parameters[key] = val
 
-    remix_call = ["gams", f"{__gamscode__}run_remix.gms"]
-    gams_options = ["lo", "dumpopt", "action", "docfile"]
+    remix_call = ["gams", os.path.join(__gamscode__, 'run_remix.gms')]
+    gams_options = [
+        "lo", "dumpopt", "action",
+        "docfile", "logfile", "output", "optdir", "keep"
+    ]
 
     for key, val in remix_parameters.items():
         if key in gams_options:

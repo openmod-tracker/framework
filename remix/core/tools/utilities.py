@@ -8,8 +8,11 @@ import pandas as pd
 
 try:
     import gamstransfer as gt
-except (ModuleNotFoundError, ImportError):
+except ModuleNotFoundError:
     gt = None
+    from remix.core.api.run import _find_gams_pythonapi
+    _find_gams_pythonapi()
+    import gamstransfer as gt
 
 
 def merge_dfs(df_list):
@@ -223,9 +226,6 @@ def read_remix_gdx_all(gdx_path):
     Returns:
         dictionary of Pandas DataFrames: in shape to run with REMix evaluation scripts
     """
-    if gt is None:
-        msg = "You need to install gamstransfer to read .gdx files."
-        raise ImportError(msg)
     gt_container = gt.Container(gdx_path)
     results = {}
     for gdx_symbol in gt_container.data.keys():
