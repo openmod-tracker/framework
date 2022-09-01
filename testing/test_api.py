@@ -79,11 +79,11 @@ class TestDataset:
         assert "timeseries" in dataframes.keys()
         assert "maps" in dataframes.keys()
 
-    def test_export(self, tmp_path):
+    def test_write(self, tmp_path):
         scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
         tp = tmp_path / "data"
         tp.mkdir()
-        scenario.inherit(tp, buffer=False, format="dat")
+        scenario.write(tp, inspect=False, format="dat")
         assert len(list(tp.iterdir())) == 38
 
 class TestRun:

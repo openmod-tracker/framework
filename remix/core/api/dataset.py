@@ -118,12 +118,12 @@ class ScenarioData:
             short_maps = {k.replace("map_", ""):v for k, v in descriptor["maps"].items()}
             self.map = Container(short_maps, "Maps")
 
-    def inherit(self, output_path, buffer=False, format="csv"):
+    def write(self, output_path, inspect=False, format="csv"):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
             output_path : Directory where the scenario will be written to.
-            buffer : If true, this function will return the dataframes.
+            inspect : If true, this function will return the dataframes.
             format : Format of the inherited files.
         """
         dataframes = self.get_dataframes()
@@ -156,7 +156,7 @@ class ScenarioData:
 
         dataframes = {"sets": sets, "maps": maps,
                       "parameters": parameters, "timeseries": timeseries}
-        return dataframes if buffer else None
+        return dataframes if inspect else None
 
     def _inherit_dataframes(self):
         sets = self._inherit_sets()
@@ -230,7 +230,7 @@ class ScenarioData:
                       "parameters": parameters, "timeseries": timeseries}
         self.dataframes = dataframes
 
-    def setup(self):
+    def inherit(self):
         if isinstance(self.path, str):
             self.path = Path(self.path)
         if self.parent_files is not None:
@@ -244,7 +244,7 @@ class ScenarioData:
         self.ready = True
 
     @classmethod
-    def from_path(cls, path, parent_files=None, version="latest", name="base", roundts=1, logger=lambda x: None, setup=True):
+    def from_path(cls, path, parent_files=None, version="latest", name="base", roundts=1, logger=lambda x: None, inherit=True):
         """Factory method to create an instance of ScenarioData from a
         filepath.
 
@@ -256,8 +256,8 @@ class ScenarioData:
         """
         instance = cls(path=path, parent_files=parent_files,
                        version=version, name=name, logger=logger, roundts=roundts)
-        if setup:
-            instance.setup()
+        if inherit:
+            instance.inherit()
         return instance
 
     @classmethod
@@ -345,7 +345,7 @@ class DataPackage:
     def find_scenarios(self):
         current = ScenarioData.from_path(self.path, version=self.version, 
                                          roundts=self.roundts, logger=self.logger, 
-                                         setup=False)
+                                         inherit=False)
         self.scenarios["base"] = current
         subscenarios = [p for p in Path(self.path).iterdir() 
                         if (p != Path(self.path)) and (p.is_dir())]
@@ -359,7 +359,7 @@ class DataPackage:
             current_path, parent_files=parent.files, 
             version=self.version, name=name, 
             roundts=self.roundts,logger=self.logger,
-            setup=False)
+            inherit=False)
         self.scenarios[name] = this
         subscenarios = [c for c in list(Path(current_path).glob("**")) 
                         if (c != current_path) and (c.is_dir())] 
@@ -379,10 +379,10 @@ class DataPackage:
             output_path : If given will write files to this path.  
         """
         if not self.scenarios[scenario].ready:
-            self.scenarios[scenario].setup()
+            self.scenarios[scenario].inherit()
         if output_path is not None:
-            dataframes = self.scenarios[scenario].inherit(
-                output_path=output_path, buffer=True, format=format)
+            dataframes = self.scenarios[scenario].write(
+                output_path=output_path, inspect=True, format=format)
         else:
             dataframes = self.scenarios[scenario].get_dataframes()
         return dataframes
