@@ -84,7 +84,7 @@ class TestDataset:
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.inherit(tp, buffer=False, format="dat")
-        assert len(list(tp.iterdir())) == 39
+        assert len(list(tp.iterdir())) == 38
 
 class TestRun:
     pass
