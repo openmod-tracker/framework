@@ -275,7 +275,7 @@ class ScenarioData:
             name : name of the scenario, defaults to default.
         """
         defaults_deep = default_dataframes(version=version, flat=False)
-        if set(dataframes.keys()) == set(defaults_deep.keys()):
+        if dataframes.keys() == defaults_deep.keys():
             for element in dataframes:
                 missing = [ky for ky in dataframes[element]
                            if ky not in defaults_deep[element]]
