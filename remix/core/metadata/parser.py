@@ -150,7 +150,7 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     has_profiletypes = any([f["name"] in PROFILE_FIELDS for f in fields]) and "profile" in name.lower()
     if has_profiletypes:
         fks.insert(-1, "profileTypes")
-    fks_temp = [fk if fk not in equalities.keys() else equalities[fk] for fk in fks ]
+    fks_temp = [fk if fk not in equalities else equalities[fk] for fk in fks ]
     set_maps = {s[0]: s for s in set_data if s[0] in fks_temp}
     for old, new in equalities.items():
         if old in fks:
@@ -246,7 +246,7 @@ def get_all_unions(filename):
     return union_data
 
 def build_map_schemas(map_, sets, equalities):
-    map_ = [mp if mp not in equalities.keys() else equalities[mp] for mp in map_ ]
+    map_ = [mp if mp not in equalities else equalities[mp] for mp in map_ ]
     set_maps = {m[0]: m[1:] for m in sets if m[0] in map_[0:-1]}
     fields = [{"name":m, "title":set_maps[m][0], "type":"string"} for m in map_[0:-1]]
     foreignKeys = [{"fields":[m], "reference": {"fields": [m], "resource": set_maps[m][1]}} for m in map_[0:-1]]

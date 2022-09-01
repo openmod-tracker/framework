@@ -129,7 +129,7 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
     errors = []
 
     for sym, dct in valid.items():
-        if sym not in check.keys():
+        if sym not in check:
             errors.append("Symbol {} missing in checkfile".format(sym))
             diff[sym] = "missing"
             continue
@@ -137,7 +137,7 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
             diff[sym] = {}
 
         for k, v in dct.items():
-            if k not in check[sym].keys():
+            if k not in check[sym]:
                 if isinstance(v, list):
                     errors.append("Timeseries {}({}) missing in checkfile".format(sym, k))
                     diff[sym][k] = "missing"
