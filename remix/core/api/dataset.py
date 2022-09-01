@@ -7,11 +7,12 @@ input data.
 Todo:
     * Implement caching to harmonize with inheritance.
 """
-from os.path import join
+from os.path import join, exists
 from pathlib import Path
 
 import attrs
 from pandas import DataFrame
+from polars import Object
 
 from remix.core.metadata.schemas import default_dataframes
 from remix.core.metadata.schemas import distribute_dictionary
@@ -40,7 +41,7 @@ class ScenarioData:
         parent_files : Files of parent scenario.
         version : REMix model version.
         dataframes: Dataframes contained in the object.
-        roundts : If true the output functions will round time series values.
+        roundts : If 1 the output functions will round time series values.
     """
     path: Path = attrs.field(default=None)
     errors: list = attrs.field(factory=list)
@@ -50,7 +51,7 @@ class ScenarioData:
     version: str = attrs.field(default="latest")
     dataframes: dict = attrs.field(default=None)
     ready: dict = attrs.field(default=False)
-    roundts: bool = attrs.field(default=False)
+    roundts: int = attrs.field(default=0)
     arranged_files: dict = attrs.field(init=False)
     sets: dict = attrs.field(init=False)
     parameters: dict = attrs.field(init=False)
@@ -132,17 +133,24 @@ class ScenarioData:
         maps = dataframes["maps"]
         extension = ".dat" if format == "dat" else ".csv"
         for ifile, setlist in sets.items():
-            filename = "set_" + ifile + extension
-            with open(join(output_path,filename), 'w') as outData:
-                for element in setlist:
-                    outData.write(str(element) + "\n")
-        for element in [parameters, timeseries, maps]:
+            filename = ifile + extension
+            if len(setlist) >0:
+                with open(join(output_path,filename), 'w') as outData:
+                    for element in setlist:
+                        outData.write(str(element) + "\n")
+        for element in [parameters, timeseries]:
             for ifile, df in element.items():
                 filename = ifile + extension
-                if extension == ".dat":
-                    to_dat(df, join(output_path,filename))
-                else:
-                    df.to_csv(join(output_path,filename))
+                if not df.empty:
+                    if extension == ".dat":
+                        to_dat(df, join(output_path,filename))
+                    else:
+                        df.to_csv(join(output_path,filename))
+
+        for ifile, df in maps.items():
+            filename = ifile + extension
+            to_dat(df, join(output_path,filename))
+
         dataframes = {"sets": sets, "maps": maps,
                       "parameters": parameters, "timeseries": timeseries}
         return dataframes if buffer else None
@@ -231,7 +239,7 @@ class ScenarioData:
         self.ready = True
 
     @classmethod
-    def from_path(cls, path, parent_files=None, version="latest", name="base"):
+    def from_path(cls, path, parent_files=None, version="latest", name="base", roundts=1, setup=True):
         """Factory method to create an instance of ScenarioData from a
         filepath.
 
@@ -242,8 +250,9 @@ class ScenarioData:
             name : name of the scenario, defaults to base.
         """
         instance = cls(path=path, parent_files=parent_files,
-                       version=version, name=name)
-        instance.setup()
+                       version=version, name=name, roundts=roundts)
+        if setup:
+            instance.setup()
         return instance
 
     @classmethod
@@ -308,3 +317,76 @@ class Container:
         serialized = self.__dict__.copy()
         serialized = {s:v for s, v in serialized.items() if s != "name"}
         return serialized
+
+@attrs.define
+class DataPackage:
+    """REMix data package. Container of one or more scenarios.
+
+    Attributes:
+        path : Main directory of the package.
+        version : List of files contained in the object.  
+    """
+    path: Path = attrs.field(default=None)
+    version: str = attrs.field(default="latest")
+    roundts: int = attrs.field(default=0)
+    logger: Object = attrs.field(default=None)
+    scenarios: dict = attrs.field(factory=dict)
+
+    def __attrs_post_init__(self):
+        if isinstance(self.path, str):
+            self.path = Path(self.path)
+        self.find_scenarios()
+
+    def find_scenarios(self):
+        current = ScenarioData.from_path(self.path, version=self.version, roundts=self.roundts, setup=False)
+        self.scenarios["base"] = current
+        subscenarios = [p for p in Path(self.path).iterdir() 
+                        if (p != Path(self.path)) and (p.is_dir())]
+        parent = current
+        for sub in subscenarios:
+            name = Path(sub).name
+            self.exhaust_subscenarios(sub, parent, name)
+
+    def exhaust_subscenarios(self, current_path, parent, name):
+        this = ScenarioData.from_path(
+            current_path, parent_files=parent.files, 
+            version=self.version, name=name, 
+            roundts=self.roundts, setup=False)
+        self.scenarios[name] = this
+        subscenarios = [c for c in list(Path(current_path).glob("**")) 
+                        if (c != current_path) and (c.is_dir())] 
+        if len(subscenarios) == 0:
+            return
+        else:
+            for sub in subscenarios:
+                name_part = Path(sub).name
+                self.exhaust_subscenarios(
+                    sub, this, "{}/{}".format(name, name_part))
+
+    def inherit_scenario(self, scenario, output_path=None, format="dat"):
+        """Inherit one scenario of the input files.
+
+        Arguments:
+            scenario : Name of inherited scenario.
+            output_path : If given will write files to this path.  
+        """
+        self.scenarios[scenario].setup()
+        if output_path is not None:
+            dataframes = self.scenarios[scenario].inherit(
+                output_path=output_path, buffer=True, format=format)
+        else:
+            dataframes = self.scenarios[scenario].get_dataframes()
+        return dataframes
+
+    def inherit_all(self, output_path, format="dat"):
+        """Inherit all scenarios in the package to individual directories.
+
+        Arguments:
+            output_path : Main target directory.
+        """
+        for scenario in self.scenarios.keys():
+            scenario_output = join(
+                output_path, "{}".format(scenario.replace("/", "_")))
+            if not exists(scenario_output):
+                Path(scenario_output).mkdir(parents=True, exist_ok=True)
+            self.inherit_scenario(scenario=scenario, output_path=scenario_output, format=format)

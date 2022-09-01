@@ -83,7 +83,7 @@ class TestDataset:
         scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
         tp = tmp_path / "data"
         tp.mkdir()
-        scenario.inherit(tp, buffer=False, format="csv")
+        scenario.inherit(tp, buffer=False, format="dat")
         assert len(list(tp.iterdir())) == 39
 
 class TestRun:

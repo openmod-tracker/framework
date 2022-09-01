@@ -6,7 +6,7 @@ from pathlib import Path
 from remix.core.tools.utilities import get_limited_df
 from remix.core.tools.utilities import merge_dfs
 from remix.core.tools.utilities import read_file
-
+from remix.core.api.dataset import DataPackage
 
 def get_paths_per_file(base_path, scen_dir, fileformat, _logger):
     """Get all the paths associated with a file extension"""
@@ -58,119 +58,125 @@ def get_paths_per_file(base_path, scen_dir, fileformat, _logger):
 
     return paths_per_file
 
-
 def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, fileformat="dat", _logger=None):
-    """Main inheritance loop"""
-    paths_per_file = get_paths_per_file(base_path, scen_dir, fileformat, _logger)
+    scenario = Path(scen_dir).as_posix()
+    if scenario == ".":
+        scenario = "base"
+    data_package = DataPackage(base_path, roundts=roundts)
+    data_package.inherit_scenario(scenario, scr_dir, format=".csv")
 
-    for file, path_list in paths_per_file.items():
-        start_time = time.time()
-        if _logger is not None:
-            _logger("Inheriting data for file {}".format(file))
-        load_cached_csv = None
-        file_can_be_cached = False
-        cache_up_to_date = False
-        md5_list = []
-        if len(path_list) > 1 and cache == 1:
-            max_path_length = 0
-            cache_path = base_path
-            # Determine maximum specificity of file and obtain MD5s
-            start_md5 = time.time()
-            for p in path_list:
-                if len(p) > max_path_length:
-                    max_path_length = len(p)
-                    cache_path = p[: -len(file)]
-                md5_list.append(hashlib.md5(Path(p).read_bytes()).hexdigest())
-            stop_md5 = time.time()
-            # Are files identical?
-            if len(list(set(md5_list))) == 1:
-                path_list = [path_list[0]]
-                if _logger is not None:
-                    _logger("No data merging needed. All files named {} are identical".format(file))
-            else:
-                file_can_be_cached = True
-                cached_file = cache_path + "/" + file.replace(".dat", ".cache").replace(".csv", ".cache")
-                md5_file = cached_file + "_md5"
-                if Path(md5_file).is_file() and Path(cached_file).is_file():
-                    md5_cache_file = open(md5_file, "r")
-                    cached_md5_list = [entry.replace("\n", "") for entry in md5_cache_file.readlines()]
-                    md5_cache_file.close()
-                    # identical to current files?
-                    if len(cached_md5_list) == len(md5_list):
-                        cache_up_to_date = True
-                        for cached in cached_md5_list:
-                            cache_up_to_date = (cached in md5_list) and cache_up_to_date
-                        if cache_up_to_date:
-                            if _logger is not None:
-                                _logger("Valid cache found for {}!".format(file))
-                            load_cached_csv = cached_file
-                        else:
-                            if _logger is not None:
-                                _logger("Outdated cache found for {}. Skipping...".format(file))
+# def main_inheritance(scr_dir, base_path, scen_dir, roundts=0, cache=0, fileformat="dat", _logger=None):
+#     """Main inheritance loop"""
+#     paths_per_file = get_paths_per_file(base_path, scen_dir, fileformat, _logger)
 
-        if not cache_up_to_date:
-            if not (file.startswith("set_")):
-                df_list = [read_file(path) for path in path_list]
-                df_list = [df for df in df_list if df is not None]
-                df = merge_dfs(df_list)
-            else:
-                if len(path_list) > 1:
-                    if _logger is not None:
-                        _logger("{} was inherited from {}".format(file, path_list[-1]))
-                df = read_file(path_list[-1])
-            if df is not None:
-                if len(df.index) == 0 and len(df.columns) == 0:
-                    continue
+#     for file, path_list in paths_per_file.items():
+#         start_time = time.time()
+#         if _logger is not None:
+#             _logger("Inheriting data for file {}".format(file))
+#         load_cached_csv = None
+#         file_can_be_cached = False
+#         cache_up_to_date = False
+#         md5_list = []
+#         if len(path_list) > 1 and cache == 1:
+#             max_path_length = 0
+#             cache_path = base_path
+#             # Determine maximum specificity of file and obtain MD5s
+#             start_md5 = time.time()
+#             for p in path_list:
+#                 if len(p) > max_path_length:
+#                     max_path_length = len(p)
+#                     cache_path = p[: -len(file)]
+#                 md5_list.append(hashlib.md5(Path(p).read_bytes()).hexdigest())
+#             stop_md5 = time.time()
+#             # Are files identical?
+#             if len(list(set(md5_list))) == 1:
+#                 path_list = [path_list[0]]
+#                 if _logger is not None:
+#                     _logger("No data merging needed. All files named {} are identical".format(file))
+#             else:
+#                 file_can_be_cached = True
+#                 cached_file = cache_path + "/" + file.replace(".dat", ".cache").replace(".csv", ".cache")
+#                 md5_file = cached_file + "_md5"
+#                 if Path(md5_file).is_file() and Path(cached_file).is_file():
+#                     md5_cache_file = open(md5_file, "r")
+#                     cached_md5_list = [entry.replace("\n", "") for entry in md5_cache_file.readlines()]
+#                     md5_cache_file.close()
+#                     # identical to current files?
+#                     if len(cached_md5_list) == len(md5_list):
+#                         cache_up_to_date = True
+#                         for cached in cached_md5_list:
+#                             cache_up_to_date = (cached in md5_list) and cache_up_to_date
+#                         if cache_up_to_date:
+#                             if _logger is not None:
+#                                 _logger("Valid cache found for {}!".format(file))
+#                             load_cached_csv = cached_file
+#                         else:
+#                             if _logger is not None:
+#                                 _logger("Outdated cache found for {}. Skipping...".format(file))
 
-                elif len(df.index) > 0 and len(df.columns) == 0:
-                    setlist = df.index.tolist()
-                    if isinstance(setlist[0], tuple):
-                        setlist = [" . ".join(i) for i in setlist]
-                    with open(scr_dir + "/" + file.replace(".dat", ".csv"), "w") as outData:
-                        for element in setlist:
-                            outData.write(str(element) + "\n")
+#         if not cache_up_to_date:
+#             if not (file.startswith("set_")):
+#                 df_list = [read_file(path) for path in path_list]
+#                 df_list = [df for df in df_list if df is not None]
+#                 df = merge_dfs(df_list)
+#             else:
+#                 if len(path_list) > 1:
+#                     if _logger is not None:
+#                         _logger("{} was inherited from {}".format(file, path_list[-1]))
+#                 df = read_file(path_list[-1])
+#             if df is not None:
+#                 if len(df.index) == 0 and len(df.columns) == 0:
+#                     continue
 
-                elif len(df.index) == 0:  # Special case for sets with only 1 entry
-                    setlist = df.columns.tolist()
-                    if isinstance(setlist[0], tuple):
-                        setlist = [" . ".join(i) for i in setlist]
-                    with open(scr_dir + "/" + file.replace(".dat", ".csv"), "w") as outData:
-                        for element in setlist:
-                            outData.write(str(element) + "\n")
+#                 elif len(df.index) > 0 and len(df.columns) == 0:
+#                     setlist = df.index.tolist()
+#                     if isinstance(setlist[0], tuple):
+#                         setlist = [" . ".join(i) for i in setlist]
+#                     with open(scr_dir + "/" + file.replace(".dat", ".csv"), "w") as outData:
+#                         for element in setlist:
+#                             outData.write(str(element) + "\n")
 
-                else:
-                    if len(df.columns) > 1000 and roundts == 1:
-                        df = get_limited_df(df, file, _logger=_logger)
-                    src_file = scr_dir + "/" + file.replace(".dat", ".csv")
-                    df.to_csv(src_file)
-                    if file_can_be_cached:  # write new cache
-                        stop_time = time.time()
-                        with open(md5_file, "w") as outData:
-                            for element in md5_list:
-                                outData.write(str(element) + "\n")
-                        df.to_csv(cached_file)
-                        with open(cached_file + "_time", "w") as outData:
-                            outData.write("{:1.3f}".format(stop_time - start_time) + "\n")
-                            outData.write("{:1.3f}".format(stop_md5 - start_md5) + "\n")
+#                 elif len(df.index) == 0:  # Special case for sets with only 1 entry
+#                     setlist = df.columns.tolist()
+#                     if isinstance(setlist[0], tuple):
+#                         setlist = [" . ".join(i) for i in setlist]
+#                     with open(scr_dir + "/" + file.replace(".dat", ".csv"), "w") as outData:
+#                         for element in setlist:
+#                             outData.write(str(element) + "\n")
 
-        else:
-            if _logger is not None:
-                _logger("Inherited {} gathered from cache".format(file))
-            origin = open(load_cached_csv, "r")
-            copy = open(scr_dir + "/" + file.replace(".dat", ".csv"), "wt")
-            line = origin.read()
-            copy.write(str(line))
-            origin.close()
-            copy.close()
-            stop_time = time.time()
-            if Path(load_cached_csv + "_time").is_file():
-                profiling_file = open(load_cached_csv + "_time", "r")
-                data = profiling_file.readlines()
-                if _logger is not None:
-                    _logger(
-                        "{:1.3f}s elapsed. Non-cached inheritance took {}s of which {}s were needed for checksumming.".format(
-                            stop_time - start_time,
-                            data[0].replace("\n", ""),
-                            data[1].replace("\n", ""),
-                        )
-                    )
+#                 else:
+#                     if len(df.columns) > 1000 and roundts == 1:
+#                         df = get_limited_df(df, file, _logger=_logger)
+#                     src_file = scr_dir + "/" + file.replace(".dat", ".csv")
+#                     df.to_csv(src_file)
+#                     if file_can_be_cached:  # write new cache
+#                         stop_time = time.time()
+#                         with open(md5_file, "w") as outData:
+#                             for element in md5_list:
+#                                 outData.write(str(element) + "\n")
+#                         df.to_csv(cached_file)
+#                         with open(cached_file + "_time", "w") as outData:
+#                             outData.write("{:1.3f}".format(stop_time - start_time) + "\n")
+#                             outData.write("{:1.3f}".format(stop_md5 - start_md5) + "\n")
+
+#         else:
+#             if _logger is not None:
+#                 _logger("Inherited {} gathered from cache".format(file))
+#             origin = open(load_cached_csv, "r")
+#             copy = open(scr_dir + "/" + file.replace(".dat", ".csv"), "wt")
+#             line = origin.read()
+#             copy.write(str(line))
+#             origin.close()
+#             copy.close()
+#             stop_time = time.time()
+#             if Path(load_cached_csv + "_time").is_file():
+#                 profiling_file = open(load_cached_csv + "_time", "r")
+#                 data = profiling_file.readlines()
+#                 if _logger is not None:
+#                     _logger(
+#                         "{:1.3f}s elapsed. Non-cached inheritance took {}s of which {}s were needed for checksumming.".format(
+#                             stop_time - start_time,
+#                             data[0].replace("\n", ""),
+#                             data[1].replace("\n", ""),
+#                         )
+#                     )
