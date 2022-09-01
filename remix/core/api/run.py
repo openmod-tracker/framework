@@ -33,7 +33,7 @@ def _find_gams_pythonapi():
         if os.name == 'posix':
             pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
             os.environ["GMSPYTHONLIB"] = os.path.join(
-                pydir, "lib", f"python{pyver}"
+                pydir, "lib", f"libpython{pyver}.so"
             )
         else:
             pyver = f"{sys.version_info.major}{sys.version_info.minor}"
@@ -100,8 +100,9 @@ def run_remix(
         run_remix(datadir="./data")
 
     """
-    if not os.environ.get("GITLAB_CI", None) == "true":
-        _find_gams_pythonapi()
+    # if not os.environ.get("GITLAB_CI", None) == "true":
+    _find_gams_pythonapi()
+
 
     sourcedir = os.path.join(__gamscode__, 'source')
     remix_parameters = {
