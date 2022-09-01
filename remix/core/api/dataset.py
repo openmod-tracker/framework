@@ -12,7 +12,6 @@ from pathlib import Path
 
 import attrs
 from pandas import DataFrame
-from polars import Object
 
 from remix.core.metadata.schemas import default_dataframes
 from remix.core.metadata.schemas import distribute_dictionary
@@ -52,6 +51,7 @@ class ScenarioData:
     dataframes: dict = attrs.field(default=None)
     ready: dict = attrs.field(default=False)
     roundts: int = attrs.field(default=0)
+    logger = attrs.field(default=None)
     arranged_files: dict = attrs.field(init=False)
     sets: dict = attrs.field(init=False)
     parameters: dict = attrs.field(init=False)
@@ -239,7 +239,7 @@ class ScenarioData:
         self.ready = True
 
     @classmethod
-    def from_path(cls, path, parent_files=None, version="latest", name="base", roundts=1, setup=True):
+    def from_path(cls, path, parent_files=None, version="latest", name="base", roundts=1, logger=None, setup=True):
         """Factory method to create an instance of ScenarioData from a
         filepath.
 
@@ -250,7 +250,7 @@ class ScenarioData:
             name : name of the scenario, defaults to base.
         """
         instance = cls(path=path, parent_files=parent_files,
-                       version=version, name=name, roundts=roundts)
+                       version=version, name=name, logger=logger, roundts=roundts)
         if setup:
             instance.setup()
         return instance
@@ -329,7 +329,7 @@ class DataPackage:
     path: Path = attrs.field(default=None)
     version: str = attrs.field(default="latest")
     roundts: int = attrs.field(default=0)
-    logger: Object = attrs.field(default=None)
+    logger = attrs.field(default=None)
     scenarios: dict = attrs.field(factory=dict)
 
     def __attrs_post_init__(self):
@@ -338,7 +338,9 @@ class DataPackage:
         self.find_scenarios()
 
     def find_scenarios(self):
-        current = ScenarioData.from_path(self.path, version=self.version, roundts=self.roundts, setup=False)
+        current = ScenarioData.from_path(self.path, version=self.version, 
+                                         roundts=self.roundts, logger=self.logger, 
+                                         setup=False)
         self.scenarios["base"] = current
         subscenarios = [p for p in Path(self.path).iterdir() 
                         if (p != Path(self.path)) and (p.is_dir())]
@@ -351,7 +353,8 @@ class DataPackage:
         this = ScenarioData.from_path(
             current_path, parent_files=parent.files, 
             version=self.version, name=name, 
-            roundts=self.roundts, setup=False)
+            roundts=self.roundts,logger=self.logger,
+            setup=False)
         self.scenarios[name] = this
         subscenarios = [c for c in list(Path(current_path).glob("**")) 
                         if (c != current_path) and (c.is_dir())] 
