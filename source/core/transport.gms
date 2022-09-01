@@ -365,7 +365,8 @@ transport_linesDecom.l(linksModel,years,transport_techs,vintage)
         transport_linesBuild.l(linksModel,years_a,transport_techs,vintage));
 
 transport_linesDecom.lo(linksModel,yearsToCalc,transport_techs,vintage)
-    $transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
+    $(transport_usedTech(linksModel,yearsToCalc,transport_techs,vintage)
+        and not transport_techParam(transport_techs,vintage,"freeDecom"))
     = transport_linesDecom.l(linksModel,yearsToCalc,transport_techs,vintage)
 
 * Calculate planned lines expansion
@@ -491,16 +492,12 @@ Eq_transport_linesFreeDecom(linksModelToCalc,yearsSel(years),transport_techs,vin
     $(transport_usedTech(linksModelToCalc,years,transport_techs,vintage)
         and transport_techParam(transport_techs,vintage,"freeDecom") = 1)
     ..
-    sum((years_a,years_aa)$(sameas(years-1, years_aa)
-                        and years_a.val > years_aa.val - transport_techParam(transport_techs,vintage,'LifeTime')
-                        and years_a.val <= years.val
-                        and transport_usedTech(linksModelToCalc,years_a,transport_techs,vintage)),
+    sum(years_a$(years_a.val < years.val + transport_techParam(transport_techs,vintage,'LifeTime')
+                and transport_usedTech(linksModelToCalc,years_a,transport_techs,vintage)),
           transport_linesDecom(linksModelToCalc,years_a,transport_techs,vintage))
     =e=
-    sum((years_a,years_aa)$(sameas(years-1, years_aa)
-                        and years_a.val > years_aa.val - transport_techParam(transport_techs,vintage,'LifeTime')
-                        and years_a.val <= years.val
-                        and transport_availTech(linksModelToCalc,years_a,transport_techs,vintage)),
+    sum(years_a$(years_a.val <= years.val
+                and transport_availTech(linksModelToCalc,years_a,transport_techs,vintage)),
           transport_linesBuild(linksModelToCalc,years_a,transport_techs,vintage));
 
 * // ### Transport Lines Lower Limit

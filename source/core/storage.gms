@@ -340,7 +340,8 @@ storage_unitsDecom.l(nodesModel,years,storage_techs,vintage)
         storage_unitsBuild.l(nodesModel,years_a,storage_techs,vintage));
 
 storage_unitsDecom.lo(nodesModel,yearsToCalc,storage_techs,vintage)
-    $storage_usedTech(nodesModel,yearsToCalc,storage_techs,vintage)
+    $(storage_usedTech(nodesModel,yearsToCalc,storage_techs,vintage)
+      and not storage_techParam(storage_techs,vintage,"freeDecom"))
     = storage_unitsDecom.l(nodesModel,yearsToCalc,storage_techs,vintage)
 
 * Calculate planned unit expansion
@@ -496,16 +497,12 @@ Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel(years),storage_techs,vintage)
     $(storage_usedTech(nodesModelSel,years,storage_techs,vintage)
         and storage_techParam(storage_techs,vintage,"freeDecom") = 1)
     ..
-    sum((years_a,years_aa)$(sameas(years-1, years_aa)
-                        and years_a.val > years_aa.val - storage_techParam(storage_techs,vintage,'LifeTime')
-                        and years_a.val <= years.val
-                        and storage_usedTech(nodesModelSel,years_a,storage_techs,vintage)),
+    sum(years_a$(years_a.val <= years.val + storage_techParam(storage_techs,vintage,'LifeTime')
+                  and storage_usedTech(nodesModelSel,years_a,storage_techs,vintage)),
           storage_unitsDecom(nodesModelSel,years_a,storage_techs,vintage))
     =e=
-    sum((years_a,years_aa)$(sameas(years-1, years_aa)
-                        and years_a.val > years_aa.val - storage_techParam(storage_techs,vintage,'LifeTime')
-                        and years_a.val <= years.val
-                        and storage_availTech(nodesModelSel,years_a,storage_techs,vintage)),
+    sum(years_a$(years_a.val <= years.val
+                  and storage_availTech(nodesModelSel,years_a,storage_techs,vintage)),
           storage_unitsBuild(nodesModelSel,years_a,storage_techs,vintage));
 
 * // ### Storage Units Lower Limit

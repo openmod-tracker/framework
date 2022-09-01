@@ -383,7 +383,8 @@ converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
         converter_unitsBuild.l(nodesModel,years_a,converter_techs,vintage));
 
 converter_unitsDecom.lo(nodesModel,yearsToCalc,converter_techs,vintage)
-    $converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage)
+    $(converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage)
+        and not converter_techParam(converter_techs,vintage,"freeDecom"))
     = converter_unitsDecom.l(nodesModel,yearsToCalc,converter_techs,vintage)
 
 * Calculate planned unit expansion
@@ -550,16 +551,12 @@ Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel(years),converter_techs,vintag
     $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
         and converter_techParam(converter_techs,vintage,"freeDecom") = 1)
     ..
-    sum((years_a,years_aa)$(sameas(years-1, years_aa)
-                        and years_a.val > years_aa.val - converter_techParam(converter_techs,vintage,'LifeTime')
-                        and years_a.val <= years.val
-                        and converter_usedTech(nodesModelSel,years_a,converter_techs,vintage)),
+    sum(years_a$(years_a.val < years.val + converter_techParam(converter_techs,vintage,'LifeTime')
+                  and converter_usedTech(nodesModelSel,years_a,converter_techs,vintage)),
           converter_unitsDecom(nodesModelSel,years_a,converter_techs,vintage))
     =e=
-    sum((years_a,years_aa)$(sameas(years-1, years_aa)
-                        and years_a.val > years_aa.val - converter_techParam(converter_techs,vintage,'LifeTime')
-                        and years_a.val <= years.val
-                        and converter_availTech(nodesModelSel,years_a,converter_techs,vintage)),
+    sum(years_a$(years_a.val <= years.val
+                  and converter_availTech(nodesModelSel,years_a,converter_techs,vintage)),
           converter_unitsBuild(nodesModelSel,years_a,converter_techs,vintage));
 
 * // ### Converter Units Upper Limit
