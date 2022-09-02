@@ -68,7 +68,7 @@ def program_run(
     roundts: Optional[int] = roundts, keep: Optional[int] = keep
 ):
     """Run a remix model."""
-    from remix.core import run_remix
+    from remix.framework import run_remix
     run_remix(
         datadir=datadir, scendir=scendir, resultdir=resultdir,
         resultfile=resultfile, docfile=docfile, lo=lo, names=names,
