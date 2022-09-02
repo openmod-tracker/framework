@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 
 import yaml
+import json
 
 from remix.core import __gamscode__
 from remix.core import __version__
@@ -10,7 +11,9 @@ from remix.core import __version__
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
 SOURCE_DIRECTORY =__gamscode__
 MODEL_VERSION = "latest"
-TARGET_DIRECTORY = Path(__file__).parent.joinpath("schemas/{}".format(MODEL_VERSION))
+TARGET_DIRECTORY_YAML = Path(__file__).parent.joinpath("yaml/{}".format(MODEL_VERSION))
+TARGET_DIRECTORY_JSON = Path(__file__).parent.joinpath("json/{}".format(MODEL_VERSION))
+TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
 YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
 KEYS = ["name", "title", "description", "constraints"]
 VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
@@ -23,7 +26,7 @@ def main():
              for root, dirs, files in os.walk(SOURCE_DIRECTORY)
              for cur_file in files
              if (".gms" in cur_file)]
-    os.makedirs(TARGET_DIRECTORY, exist_ok=True)
+    [os.makedirs(t, exist_ok=True)for t in TARGETS]
     sets_file = next(f for f in file_list if Path(f).stem == "sets")
     set_data = get_all_sets(sets_file)
     set_profile = get_profile_set(sets_file)
@@ -49,19 +52,28 @@ def main():
         schemas = [build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks]
 
         for n, s in schemas:
-            filepath = TARGET_DIRECTORY / "{}.schema.yaml".format(n)
+            filepath = TARGET_DIRECTORY_YAML / "{}.schema.yaml".format(n)
             with open(filepath, 'w') as output:
                 yaml.dump(s, output, sort_keys=False, default_flow_style =False)
+            filepath = TARGET_DIRECTORY_JSON / "{}.schema.json".format(n)
+            with open(filepath, 'w') as output:
+                json.dump(s, output, indent=4)
 
     for n, s in map_schemas:
-        filepath = TARGET_DIRECTORY / "{}.schema.yaml".format(n)
+        filepath = TARGET_DIRECTORY_YAML / "{}.schema.yaml".format(n)
         with open(filepath, 'w') as output:
             yaml.dump(s, output, sort_keys=False, default_flow_style =False)
+        filepath = TARGET_DIRECTORY_JSON / "{}.schema.json".format(n)
+        with open(filepath, 'w') as output:
+            json.dump(s, output, indent=4)
 
     for n, s in set_schemas:
-        filepath = TARGET_DIRECTORY / "{}.schema.yaml".format(n)
+        filepath = TARGET_DIRECTORY_YAML / "{}.schema.yaml".format(n)
         with open(filepath, 'w') as output:
             yaml.dump(s, output, sort_keys=False, default_flow_style =False)
+        filepath = TARGET_DIRECTORY_JSON / "{}.schema.json".format(n)
+        with open(filepath, 'w') as output:
+            json.dump(s, output, indent=4)
 
 
 def target_directory(original_dir, ):
@@ -70,7 +82,7 @@ def target_directory(original_dir, ):
     parent = original_path.parent.name
     file_name = original_path.name.replace(".gms", ".md")
     new_name = "_".join([parent,file_name]) if parent != source_name else file_name
-    target_dir = TARGET_DIRECTORY.joinpath(new_name)
+    target_dir = TARGET_DIRECTORY_YAML.joinpath(new_name)
     return target_dir
 
 def extract_source_data(source_file: Path):
