@@ -1,7 +1,7 @@
 from pandas import DataFrame, MultiIndex
 from pandas.testing import assert_frame_equal
 import pytest
-from remix.core.metadata.schemas import default_dataframes
+from remix.core.schema.templates import default_dataframes
 from remix.core.api.dataset import ScenarioData
 from pathlib import Path
 

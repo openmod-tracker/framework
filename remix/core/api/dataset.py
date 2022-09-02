@@ -14,10 +14,10 @@ from pathlib import Path
 import attrs
 from pandas import DataFrame
 
-from remix.core.metadata.schemas import default_dataframes
-from remix.core.metadata.schemas import distribute_dictionary
-from remix.core.metadata.schemas import is_map
-from remix.core.metadata.schemas import is_timeseries
+from remix.core.schema.templates import default_dataframes
+from remix.core.schema.templates import distribute_dictionary
+from remix.core.schema.templates import is_map
+from remix.core.schema.templates import is_timeseries
 from remix.core.tools.utilities import get_limited_df
 from remix.core.tools.utilities import merge_dfs
 from remix.core.tools.utilities import read_file
