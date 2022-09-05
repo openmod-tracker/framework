@@ -4,7 +4,7 @@ import os
 import re
 
 SOURCE_DIRECTORY = Path("./remix/framework/model/source").resolve()
-TARGET_DIRECTORY = Path("./docs/tech").resolve()
+TARGET_DIRECTORY = Path("./docs/reference/remix.model").resolve()
 TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
 HEADER = "| Name | Title | Description | Constraints | \n"
 SEPARATOR =  "| ------ | ------ | ------ | ------ | \n"
