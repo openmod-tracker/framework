@@ -137,7 +137,6 @@ pages:
   needs:
     - job: tech-docs
   script:
-  - rm -r public # Clean up existing folder
   - pip install -e .[docs]
   - python -m sphinx -b html docs public
 
