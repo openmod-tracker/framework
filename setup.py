@@ -15,7 +15,7 @@ def read(*names, **kwargs):
 
 
 setup(
-    name='remix.core',
+    name='remix.framework',
     version='0.0.0',
     license='BSD-3-Clause',
     description='REMix framework',
@@ -80,10 +80,10 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'remix = remix.core.cli.main:collect_remix_plugins',
+            'remix = remix.framework.cli.main:collect_remix_plugins',
         ],
         'remix.plugins': [
-            'run = remix.core.cli.run:program_run',
+            'run = remix.framework.cli.run:program_run',
         ],
     },
 )

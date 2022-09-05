@@ -10,7 +10,7 @@ LATEST = Path(__file__).parent.joinpath("schemas").joinpath("latest")
 METADATA_EXISTS =  LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
 if (not METADATA_EXISTS) or METADATA_ISEMPTY:
-    from remix.core.metadata.parser import main as parse
+    from remix.framework.metadata.parser import main as parse
     parse()
 
 
@@ -25,7 +25,7 @@ class Manager:
         if version == "latest":
             schema_paths = self.find_schema_paths(latest_version)
         else:
-            if version in schema_dict.keys():
+            if version in schema_dict:
                 schema_paths = self.find_schema_paths(schema_dict[version])
             else:
                 raise KeyError("Schemas version {} is not valid".format(version))

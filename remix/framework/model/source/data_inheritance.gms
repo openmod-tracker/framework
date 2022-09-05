@@ -14,13 +14,13 @@ $onEmbeddedCode  Python:
     from pathlib import Path
 
     try:
-        from remix.core.tools.inheritance import main_inheritance
+        from remix.framework.tools.inheritance import main_inheritance
     except ImportError:
         from sys import path
         model_dir = Path(r'%sourcedir% '.strip()).parents[3].as_posix()
         if model_dir not in path:
             path.append(model_dir)
-        from remix.core.tools.inheritance import main_inheritance
+        from remix.framework.tools.inheritance import main_inheritance
 
 
 
@@ -28,7 +28,7 @@ $onEmbeddedCode  Python:
     base_path = Path(r'%datadir% '.strip()).as_posix()
     scen_dir = Path(r'%scendir% '.strip()).as_posix()
 
-    main_inheritance(scr_dir, base_path, scen_dir, roundts=%roundts%, cache=%cache%, fileformat="%format%", _logger=gams.printLog)
+    main_inheritance(scr_dir, base_path, scen_dir, roundts=%roundts%, fileformat="%format%", _logger=gams.printLog)
 
 $offEmbeddedCode
 ;

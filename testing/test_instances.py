@@ -8,14 +8,14 @@ import json
 import time
 import numpy as np
 import pandas as pd
-from remix.core.api.run import run_remix
+from remix.framework.api.run import run_remix
 
 
 try:
     import gamstransfer as gt
 except ModuleNotFoundError:
     gt = None
-    from remix.core.api.run import _find_gams_pythonapi
+    from remix.framework.api.run import _find_gams_pythonapi
     _find_gams_pythonapi()
     import gamstransfer as gt
 
@@ -129,7 +129,7 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
     errors = []
 
     for sym, dct in valid.items():
-        if sym not in check.keys():
+        if sym not in check:
             errors.append("Symbol {} missing in checkfile".format(sym))
             diff[sym] = "missing"
             continue
@@ -137,7 +137,7 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
             diff[sym] = {}
 
         for k, v in dct.items():
-            if k not in check[sym].keys():
+            if k not in check[sym]:
                 if isinstance(v, list):
                     errors.append("Timeseries {}({}) missing in checkfile".format(sym, k))
                     diff[sym][k] = "missing"

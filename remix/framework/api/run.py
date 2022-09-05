@@ -1,10 +1,11 @@
 import os
-import sys
 import shutil
+import sys
 from subprocess import PIPE
 from subprocess import Popen
 
-from remix.core import __gamscode__
+from remix.framework import __gamscode__
+
 
 class GAMSPathError(Exception):
     pass
@@ -32,7 +33,7 @@ def _find_gams_pythonapi():
         if os.name == 'posix':
             pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
             os.environ["GMSPYTHONLIB"] = os.path.join(
-                pydir, "lib", f"python{pyver}"
+                pydir, "lib", f"libpython{pyver}.so"
             )
         else:
             pyver = f"{sys.version_info.major}{sys.version_info.minor}"
@@ -93,14 +94,14 @@ def run_remix(
         int: Get the result of the command line run_remix.gms call (subprocess.Popen.returncode)
 
     Examples:
-        You can import the :code:`run_remix` method on the remix.core level:
+        You can import the :code:`run_remix` method on the remix.framework level:
 
-        >>> from remix.core import run_remix
+        >>> from remix.framework import run_remix
         run_remix(datadir="./data")
 
     """
-    if not os.environ.get("GITLAB_CI", None) == "true":
-        _find_gams_pythonapi()
+    _find_gams_pythonapi()
+
 
     sourcedir = os.path.join(__gamscode__, 'source')
     remix_parameters = {

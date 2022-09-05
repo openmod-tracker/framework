@@ -1,11 +1,10 @@
 import sys
-
 from importlib.metadata import entry_points
 from typing import Optional
 
 import typer
 
-from remix.core import __version__
+from remix.framework import __version__
 
 program = typer.Typer()
 
