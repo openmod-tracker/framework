@@ -24,7 +24,7 @@ virtual environment (e.g. using conda) install with
 
 .. code:: bash
 
-    pip install remix.core
+    pip install remix.framework
 
 and run your model
 

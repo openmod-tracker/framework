@@ -1,5 +1,5 @@
-remix.core.model package
-========================
+remix.framework.model package
+=============================
 
 .. toctree::
     :glob:

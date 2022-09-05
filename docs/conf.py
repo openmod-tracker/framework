@@ -2,7 +2,7 @@
 from __future__ import unicode_literals
 
 import os
-from remix.core import __version__
+from remix.framework import __version__
 
 
 extensions = [

@@ -1,21 +1,21 @@
-remix.core.api package
-======================
+remix.framework.api package
+===========================
 
 .. toctree::
    :maxdepth: 2
 
-remix.core.api.dataset module
------------------------------
+remix.framework.api.dataset module
+----------------------------------
 
-.. automodule:: remix.core.api.dataset
+.. automodule:: remix.framework.api.dataset
    :members:
    :undoc-members:
    :show-inheritance:
 
-remix.core.api.run module
--------------------------
+remix.framework.api.run module
+------------------------------
 
-.. automodule:: remix.core.api.run
+.. automodule:: remix.framework.api.run
    :members:
    :undoc-members:
    :show-inheritance:

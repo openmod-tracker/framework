@@ -1,34 +1,34 @@
-remix.core.tools package
-========================
+remix.framework.tools package
+=============================
 
-remix.core.tools.inheritance module
------------------------------------
+remix.framework.tools.inheritance module
+----------------------------------------
 
-.. automodule:: remix.core.tools.inheritance
+.. automodule:: remix.framework.tools.inheritance
    :members:
    :undoc-members:
    :show-inheritance:
 
-remix.core.tools.mga module
----------------------------
+remix.framework.tools.mga module
+--------------------------------
 
-.. automodule:: remix.core.tools.mga
+.. automodule:: remix.framework.tools.mga
    :members:
    :undoc-members:
    :show-inheritance:
 
-remix.core.tools.transport module
----------------------------------
+remix.framework.tools.transport module
+--------------------------------------
 
-.. automodule:: remix.core.tools.transport
+.. automodule:: remix.framework.tools.transport
    :members:
    :undoc-members:
    :show-inheritance:
 
-remix.core.tools.utilities module
----------------------------------
+remix.framework.tools.utilities module
+--------------------------------------
 
-.. automodule:: remix.core.tools.utilities
+.. automodule:: remix.framework.tools.utilities
    :members:
    :undoc-members:
    :show-inheritance:

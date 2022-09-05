@@ -20,7 +20,7 @@ environment managers like ``virtualenv`` or ``mamba``
 
     conda create -n remix-env python=3.9
     conda activate remix-env
-    pip install remix.core
+    pip install remix.framework
 
 In case something went wrong, please have a look at the list of frequent
 issues below or open an issue on
@@ -80,7 +80,7 @@ In your environment run
 
 .. code:: bash
 
-    pip install remix.core --upgrade
+    pip install remix.framework --upgrade
 
 We list notable changes in the API on the :ref:`changelog <changelog_label>`.
 

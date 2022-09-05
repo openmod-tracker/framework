@@ -1,29 +1,29 @@
-remix.core.metadata package
-===========================
+remix.framework.metadata package
+================================
 
 .. toctree::
    :maxdepth: 2
 
-remix.core.metadata.manager module
-----------------------------------
+remix.framework.metadata.manager module
+---------------------------------------
 
-.. automodule:: remix.core.metadata.manager
+.. automodule:: remix.framework.metadata.manager
    :members:
    :undoc-members:
    :show-inheritance:
 
-remix.core.metadata.parser module
----------------------------------
+remix.framework.metadata.parser module
+--------------------------------------
 
-.. automodule:: remix.core.metadata.parser
+.. automodule:: remix.framework.metadata.parser
    :members:
    :undoc-members:
    :show-inheritance:
 
-remix.core.metadata.schemas module
-----------------------------------
+remix.framework.metadata.schemas module
+---------------------------------------
 
-.. automodule:: remix.core.metadata.schemas
+.. automodule:: remix.framework.metadata.schemas
    :members:
    :undoc-members:
    :show-inheritance:

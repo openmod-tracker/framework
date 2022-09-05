@@ -1,21 +1,21 @@
-remix.core.cli package
-======================
+remix.framework.cli package
+===========================
 
 .. toctree::
    :maxdepth: 2
 
-remix.core.cli.main module
---------------------------
+remix.framework.cli.main module
+-------------------------------
 
-.. automodule:: remix.core.cli.main
+.. automodule:: remix.framework.cli.main
    :members:
    :undoc-members:
    :show-inheritance:
 
-remix.core.cli.run module
--------------------------
+remix.framework.cli.run module
+------------------------------
 
-.. automodule:: remix.core.cli.run
+.. automodule:: remix.framework.cli.run
    :members:
    :undoc-members:
    :show-inheritance:
