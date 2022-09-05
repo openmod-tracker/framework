@@ -3,7 +3,7 @@ from pathlib import Path
 import os
 import re
 
-SOURCE_DIRECTORY = Path("./source/").resolve()
+SOURCE_DIRECTORY = Path("./remix/core/model/source").resolve()
 TARGET_DIRECTORY = Path("./docs/tech").resolve()
 TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
 HEADER = "| Name | Title | Description | Constraints | \n"

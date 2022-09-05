@@ -28,12 +28,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-import sys
-import pathlib
-p = pathlib.Path("../../source/pytools/fun_support/").absolute()
-sys.path.append(p.as_posix())
-
-from remixclasses import REMixStructure
+from remix import REMixInstance
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -63,7 +58,7 @@ idx = pd.IndexSlice
 
 # %%
 # initialize model structure of REMix
-m = REMixStructure()
+m = REMixInstance()
 # %% [markdown]
 # In our REMix tutorials, we are working with a config file (`config_tutorials.yaml`). This might seem exaggerated at
 # first sight, but allows for an easy extension of the model afterwards. For now, it is sufficient to adapt the GAMS

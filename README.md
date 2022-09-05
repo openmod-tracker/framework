@@ -1,3 +1,38 @@
+# Experimental REMix package
+
+## Install
+
+To install, create a new environment, e.g. with `python=3.9`:
+
+::
+
+    conda create -n envname python=3.9
+    pip install -e ./path/to/repo/root
+
+Create the gams-python dependencies and copy them into the new environment:
+
+::
+
+    cd /path/to/gams/apifiles/Python/api_39
+    python setup.py install
+    cp -r /build/lib/* /path/to/mambaforge/envs/envname/Lib/.
+
+## Run model with command line
+
+To run you REMix model, activate your environment, change directory into the
+root of your project and use the `run_remix` command with the respective
+arguments (values given are the defaults):
+
+::
+
+    conda activate envname
+    cd /path/to/root/of/remix/project/
+    run_remix --datadir='./data/' --resultdir='./results/' --scendir='.' --resultfile='remix' --lo=3 --names=0 --postcalc=1 --roundts=1 --keep=0
+
+## Run model from python script
+
+TBA
+
 # REMix
 
 REMix is addressing research questions in the field of energy system analysis. The main focus is on the broad techno-economical assessment of possible future energy system designs and analysis of interactions between technologies. This will allow system analysts to inform policy makers and technology researchers to gain a better understanding of both the system and individual components. Some key features include:

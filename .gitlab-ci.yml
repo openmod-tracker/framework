@@ -6,10 +6,41 @@ stages:
   - no-changes
   - release
 
+unit-tests:
+  before_script:
+    - pip uninstall remix
+    - pip install -e .[dev]
+  stage: test
+  allow_failure: true
+  script:
+    - coverage run -m pytest --workers 4 testing/test_*.py --mode=solve -k "api" 
+    - coverage report
+    - coverage xml
+  rules:
+    - if: $RUN_TESTS == "0"
+      when: never
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - testing/**/*
+        - source/**/*
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - testing/**/*
+        - source/**/*
+  coverage: '/^TOTAL.+?(\d+\%)$/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+
 test-remix:
+  before_script:
+    - pip uninstall remix
+    - pip install -e .[dev]
   stage: test
   script:
-    - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve
+    - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve -k "instances"
   rules:
     - if: $RUN_TESTS == "0"
       when: never
@@ -34,11 +65,14 @@ test-remix:
       - metrics.txt
 
 check-metrics:
+  before_script:
+    - pip uninstall remix
+    - pip install -e .[dev]
   stage: test
   needs:
     - job: test-remix
   script:
-    - pytest testing/test_*.py --junitxml=report.xml --mode=metrics
+    - pytest testing/test_*.py --junitxml=report.xml --mode=metrics -k "instances"
   rules:
     - if: $RUN_TESTS == "0"
       when: never
