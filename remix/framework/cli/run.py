@@ -58,8 +58,7 @@ keep = typer.Option(
 def program_run(
     datadir: Optional[str] = datadir, scendir: Optional[str] = scendir,
     resultdir: Optional[str] = resultdir,
-    resultfile: Optional[str] = resultfile,
-    docfile: Optional[str] = docfile, lo: Optional[int] = lo,
+    resultfile: Optional[str] = resultfile, lo: Optional[int] = lo,
     names: Optional[int] = names, postcalc: Optional[int] = postcalc,
     roundts: Optional[int] = roundts, keep: Optional[int] = keep
 ):
