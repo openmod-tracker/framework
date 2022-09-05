@@ -66,6 +66,6 @@ def program_run(
     from remix.framework import run_remix
     run_remix(
         datadir=datadir, scendir=scendir, resultdir=resultdir,
-        resultfile=resultfile, docfile=docfile, lo=lo, names=names,
+        resultfile=resultfile, lo=lo, names=names,
         postcalc=postcalc, roundts=roundts, keep=keep
     )
