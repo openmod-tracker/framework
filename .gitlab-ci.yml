@@ -137,8 +137,8 @@ pages:
   needs:
     - job: tech-docs
   script:
-  - yarn install
-  - yarn run build
+  - pip install -e .[docs]
+  - python -m sphinx -b html docs public
   variables:
     PAGES_URL: $PAGES_URL
     PAGES_BRANCH: $PAGES_BRANCH
