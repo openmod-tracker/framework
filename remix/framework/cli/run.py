@@ -24,10 +24,6 @@ resultfile = typer.Option(
     "remix",
     help="Name for the resultsfile, defaults to \"remix\""
 )
-docfile = typer.Option(
-    None,
-    help="???"  # TODO
-)
 lo = typer.Option(
     3,
     help=(
