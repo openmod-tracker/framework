@@ -238,7 +238,6 @@ class ScenarioData:
             self.path = Path(self.path)
         if self.parent_files is not None:
             self.files.extend(self.parent_files)
-        self._find_files()
         self._arrange_files()
         self._split_parameters_sets()
         self._search_duplicates()
@@ -259,6 +258,7 @@ class ScenarioData:
         """
         instance = cls(path=path, parent_files=parent_files,
                        version=version, name=name, logger=logger, roundts=roundts)
+        instance._find_files()
         if inherit:
             instance.inherit()
         return instance
