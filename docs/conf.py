@@ -19,6 +19,7 @@ extensions = [
     'sphinx_copybutton',
     'sphinx_design',
     'sphinxcontrib.bibtex',
+    'sphinx.ext.mathjax'
 ]
 
 bibtex_bibfiles = ['references.bib']
@@ -75,6 +76,11 @@ html_theme_options = {
         "font-stack": "Roboto, sans-serif",
         "color-foreground-primary": "#666666",
         "color-foreground-secondary": "#5a5c63",
+    },
+    "dark_css_variables": {
+        "font-stack": "Roboto, sans-serif",
+        "color-foreground-primary": "#ffffffcc",
+        "color-foreground-secondary": "#9ca0a5",
     },
 }
 
