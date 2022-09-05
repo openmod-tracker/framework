@@ -137,9 +137,10 @@ pages:
   needs:
     - job: tech-docs
   script:
+  - rm -r public # Clean up existing folder
   - pip install -e .[docs]
   - python -m sphinx -b html docs public
-  - rm -r public # Clean up existing folder
+
   variables:
     PAGES_URL: $PAGES_URL
     PAGES_BRANCH: $PAGES_BRANCH
