@@ -123,7 +123,7 @@ tech-docs:
   artifacts:
     expire_in: 1 day
     paths:
-    - docs/tech/*.md
+    - docs/reference/remix.model/*.md
   rules:
     - if: $RUN_PAGES == "0"
       when: never
