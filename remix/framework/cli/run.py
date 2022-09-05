@@ -52,7 +52,9 @@ roundts = typer.Option(
 )
 keep = typer.Option(
     0,
-    help="???"  # TODO
+    help=("Instruct GAMS to keep the scratch directory (225a) after the run "
+          "is finished, defaults to zero (False)"
+    )
 )
 
 def program_run(
