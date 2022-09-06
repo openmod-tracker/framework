@@ -70,7 +70,15 @@ def program_run(
     kwargs = {}
     for arg in clikwargs.args:
         key, value = arg.strip("--").split("=")
-        kwargs[key] = value
+        if key in program_run.__code__.co_varnames:
+            msg = (
+                f"You cannot use {key} without double dashes. Please write "
+                f"\"--{key}={value}\" instead."
+            )
+            raise TypeError(msg)
+        else:
+            kwargs[key] = value
+
     run_remix(
         datadir=datadir, scendir=scendir, resultdir=resultdir,
         resultfile=resultfile, lo=lo, names=names,
