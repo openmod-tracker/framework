@@ -28,8 +28,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from remix.core.metadata.schemas import default_dataframes
-from remix.core.api.dataset import ScenarioData
+from remix.framework.metadata.schemas import default_dataframes
+from remix.framework.api.dataset import ScenarioData
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]

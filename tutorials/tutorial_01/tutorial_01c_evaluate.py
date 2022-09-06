@@ -20,7 +20,7 @@ from tutorial_01a_build import scenario, result_dir
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from remix.core.tools.utilities import read_remix_gdx_all
+from remix.framework.tools.utilities import read_remix_gdx_all
 
 
 # define often-used shortcut
