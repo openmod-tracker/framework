@@ -171,6 +171,7 @@ class ScenarioData:
         files = {}
         for name, path_list in self.sets.items():
             if len(path_list) > 1:
+                path_list.sort(key=lambda x: len(x))
                 self.logger(f"{name} was inherited from {path_list[-1]}")
             df = read_file(path_list[-1])
             df = DataFrame() if df is None else df
