@@ -48,6 +48,7 @@ to gain first experience with running the REMix optimization model.
 To run your model, you can use the command line interface:
 
 ```bash
+conda activate remix-env
 remix run --datadir=/path/to/data/folder/of/your/model/data
 ```
 
