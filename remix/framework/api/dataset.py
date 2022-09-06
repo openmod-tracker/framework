@@ -137,8 +137,8 @@ class ScenarioData:
             filename = ifile + extension
             if len(setlist) > 0:
                 with open(join(output_path,filename), 'w') as outData:
+                    self.logger(f"Inheriting data for file {ifile}")
                     for element in setlist:
-                        self.logger(f"Inheriting data for file {ifile}")
                         outData.write(str(element) + "\n")
         for element in [parameters, timeseries]:
             for ifile, df in element.items():
@@ -236,8 +236,6 @@ class ScenarioData:
     def inherit(self):
         if isinstance(self.path, str):
             self.path = Path(self.path)
-        if self.parent_files is not None:
-            self.files.extend(self.parent_files)
         self._arrange_files()
         self._split_parameters_sets()
         self._search_duplicates()
@@ -259,6 +257,8 @@ class ScenarioData:
         instance = cls(path=path, parent_files=parent_files,
                        version=version, name=name, logger=logger, roundts=roundts)
         instance._find_files()
+        if parent_files is not None:
+            instance.files.extend(parent_files)
         if inherit:
             instance.inherit()
         return instance
