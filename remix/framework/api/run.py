@@ -4,7 +4,7 @@ import sys
 from subprocess import PIPE
 from subprocess import Popen
 
-from remix.core import __gamscode__
+from remix.framework import __gamscode__
 
 
 class GAMSPathError(Exception):
@@ -94,9 +94,9 @@ def run_remix(
         int: Get the result of the command line run_remix.gms call (subprocess.Popen.returncode)
 
     Examples:
-        You can import the :code:`run_remix` method on the remix.core level:
+        You can import the :code:`run_remix` method on the remix.framework level:
 
-        >>> from remix.core import run_remix
+        >>> from remix.framework import run_remix
         run_remix(datadir="./data")
 
     """
