@@ -11,6 +11,21 @@ class GAMSPathError(Exception):
     pass
 
 
+def _get_default_run_remix_kwargs():
+    kwargs = {
+        "datadir": "./",
+        "resultdir": "./results",
+        "scendir": "./",
+        "resultfile": "remix",
+        "lo": 3,
+        "names": 0,
+        "postcalc": 1,
+        "roundts": 1,
+        "keep": 0,
+    }
+    return kwargs
+
+
 def _find_gams_pythonapi():
 
     # find if gams is installed
@@ -65,16 +80,7 @@ def _find_gams_pythonapi():
 
 
 def run_remix(
-    datadir="./",
-    resultdir="./results",
-    scendir="./",
-    resultfile="remix",
-    lo=3,
-    names=0,
-    postcalc=1,
-    roundts=1,
-    keep=0,
-    **kwargs,
+    **kwargs
 ):
     """Run a REMix model.
 
@@ -103,19 +109,10 @@ def run_remix(
     _find_gams_pythonapi()
 
 
+    remix_parameters = _get_default_run_remix_kwargs()
+    remix_parameters.update(**kwargs)
     sourcedir = os.path.join(__gamscode__, 'source')
-    remix_parameters = {
-        "datadir": datadir,
-        "scendir": scendir,
-        "resultdir": resultdir,
-        "resultfile": resultfile,
-        "sourcedir": sourcedir,
-        "lo": lo,
-        "roundts": roundts,
-        "names": names,
-        "postcalc": postcalc,
-        "keep": keep,
-    }
+    remix_parameters.update({"sourcedir": sourcedir})
 
     if kwargs:
         for key, val in kwargs.items():
