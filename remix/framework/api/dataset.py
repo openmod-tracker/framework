@@ -256,9 +256,9 @@ class ScenarioData:
         """
         instance = cls(path=path, parent_files=parent_files,
                        version=version, name=name, logger=logger, roundts=roundts)
-        instance._find_files()
         if parent_files is not None:
             instance.files.extend(parent_files)
+        instance._find_files()
         if inherit:
             instance.inherit()
         return instance
