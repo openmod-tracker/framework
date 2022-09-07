@@ -2,7 +2,7 @@
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # Sets
-* // Sets are indices of variables.
+* // Sets are indices of variables and parameters.
 
 * // ## Input Files
 $onEmpty
