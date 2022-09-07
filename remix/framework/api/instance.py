@@ -65,21 +65,6 @@ class REMixInstance:
         self.list_years = []
         self.list_yearsToCalc = []
 
-    def attributes(self):
-        return list(self.__dict__.keys())
-
-    def content(self):
-        return self.__dict__
-
-    def data_attributes(self):
-        return [lst_name for lst_name in self.attributes() if lst_name.startswith("list_")]
-
-    def methods(self):
-        return list(set(dir(self)) - set(self.attributes()) - set(self.private_methods()))
-
-    def private_methods(self):
-        return [method for method in dir(self) if method.startswith("__")]
-
     def import_from_dat_files(self, data_path):
         file_names = (
             file
@@ -455,30 +440,27 @@ class REMixInstance:
         Args:
 
             scendir (str):
-                instruction to look for *.dat files in a specific directory
-
-            resultdir (str):
-                path to results directory relative to model_dir
+                instruction to look for *.dat files in a specific directory. Defaults to ".".
 
             resultfile (str):
-                name of results file
+                name of results file. Defaults to "remix".
 
             lo (int):
                 "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write
-                out a log file)
+                out a log file). Defaults to "3".
 
             names (binary):
-                instruction to give out actual variable names in case of error
+                instruction to give out actual variable names in case of error. Defaults to "0".
 
             postcalc (binary):
-                instruction to do a post-calculation
+                instruction to do a post-calculation. Defaults to "1".
 
             roundts (binary):
                 instruction to automatically round after-comma digits in large profile files where necessary to
-                successfully read them in
+                successfully read them in. Defaults to "1".
 
         example usage:
-            run_remix_model(modeldir="../..", datadir="./data", resultdir="./results", resultfile="results", names=1)
+            run_remix(datadir="./data", resultfile="results", names=1)
         """
         run_remix(
             datadir=self.scen_dir,
