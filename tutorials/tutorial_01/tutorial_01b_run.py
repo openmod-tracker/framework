@@ -7,9 +7,8 @@
 
 # %%
 # loading model built in `tutorial_01a_build.py`
-from tutorial_01a_build import scenario, data_dir, model_dir, result_dir
-from remix.framework.api.run import run_remix
-from pathlib import Path
+from tutorial_01a_build import m
+
 # %% [markdown]
 # ## Appending the DataFrames
 #
@@ -20,9 +19,7 @@ from pathlib import Path
 
 # %%
 # write all *.dat files to `tutorial_01/data/` by calling `write_remix_dat_files` method
-if not Path(data_dir).exists():
-    Path(data_dir).mkdir(exist_ok=True)
-scenario.write(data_dir, format="dat")
+m.write_to_dat_files()
 # %% [markdown]
 # ## Executing optimization model in GAMS
 #
@@ -39,10 +36,11 @@ scenario.write(data_dir, format="dat")
 
 # %%
 # running GAMS from Python script
-run_remix(
-    datadir=data_dir,
-    resultdir=result_dir,
-    resultfile="tutorial_01"
+m.run(
+    resultfile="tutorial_01",
+    lo=3,
+    postcalc=1,
+    roundts=1,
 )
 # %% [markdown]
 # ### Explanation for command line arguments to GAMS function call
