@@ -6,26 +6,12 @@
 # loading model built in `tutorial_04a_build.py`
 from tutorial_04a_build import m
 
-# importing other dependencies
-from remixclasses import REMixStructure2DatFiles
-from evaltools import run_remix_model
-
-# initialize REMixStructure2DatFiles class
-write_remix_dat_files = REMixStructure2DatFiles()
-
-# loading paths to model directories from `config_tutorials.yaml` (saved in base model)
-model_dir = m.config["system"]["modelDirectory"]
-data_dir = m.config["system"]["dataDirectory"]
-result_dir = m.config["system"]["resultDirectory"]
 # %%
 # write all *.dat files to `tutorial_04/data/` directory
-write_remix_dat_files(m)
+m.write_to_dat_files()
 
 # running GAMS from Python script
-run_remix_model(
-    modeldir=model_dir,
-    datadir=data_dir,
-    resultdir=result_dir,
+m.run(
     resultfile="tutorial_04",
     lo=3,
     names=1,
