@@ -14,36 +14,43 @@ $onDelim
 $if exist %gams.scrDir%/largenumbers_profile.csv $include %gams.scrDir%/largenumbers_profile.csv
 $offDelim
 ;
+display largenumbers_ts;
 
 table movingdecimals_ts(*,*,*)
 $onDelim
 $if exist %gams.scrDir%/movingdecimals_profile.csv $include %gams.scrDir%/movingdecimals_profile.csv
 $offDelim
 ;
+display movingdecimals_ts;
 
-table normal_parameter(*,*,*)
+table normal_parameters(*,*,*)
 $onDelim
-$if exist %gams.scrDir%/normal_parameter.csv $include %gams.scrDir%/normal_parameter.csv
+$if exist %gams.scrDir%/normal_parameters.csv $include %gams.scrDir%/normal_parameters.csv
 $offDelim
 ;
+display normal_parameters;
 
-table onlydecimal_ts(*,*,*)
+table onlydecimals_ts(*,*,*)
 $onDelim
-$if exist %gams.scrDir%/onlydecimal_profile.csv $include %gams.scrDir%/onlydecimal_profile.csv
+$if exist %gams.scrDir%/onlydecimals_profile.csv $include %gams.scrDir%/onlydecimals_profile.csv
 $offDelim
 ;
+display onlydecimals_ts;
 
 table onlyintegers_ts(*,*,*)
 $onDelim
 $if exist %gams.scrDir%/onlyintegers_profile.csv $include %gams.scrDir%/onlyintegers_profile.csv
 $offDelim
 ;
+display onlyintegers_ts;
 
 table zerotails_ts(*,*,*)
 $onDelim
 $if exist %gams.scrDir%/zerotails_profile.csv $include %gams.scrDir%/zerotails_profile.csv
 $offDelim
 ;
+display zerotails_ts;
+
 
 $offEmpty
 $onListing
@@ -52,8 +59,8 @@ $onVerbatim
 execute_unload "%resultdir%/%resultfile%.gdx"
     largenumbers_ts,
     movingdecimals_ts,
-    normal_parameter,
-    onlydecimal_ts,
+    normal_parameters,
+    onlydecimals_ts,
     onlyintegers_ts,
     zerotails_ts;
 $offVerbatim
