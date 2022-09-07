@@ -1,6 +1,4 @@
 {   "_comment": "Parameters can have columns specified, the rest don't need this. Sets will be inferred from the rest",
-    "column_names": true,
-    "index_names": true,
     "parameters": {
         "accounting_converterUnits": ["perUnitBuild", "perUnitTotal", "useAnnuity", "amorTime", "interest"],
         "accounting_indicatorBounds": ["obj", "discount"],
