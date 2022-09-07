@@ -24,7 +24,6 @@ from remix.framework.tools.utilities import get_limited_df
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_file
 from remix.framework.tools.utilities import to_dat
-
 @attrs.define
 class ScenarioData:
     """REMix scenario dataset.
@@ -316,8 +315,8 @@ class ScenarioData:
 
     @classmethod
     def init(cls, template=None, version="latest",
-             index_names=False, column_names=True,
-             as_lists = True):
+             index_names=False, column_names=False,
+             as_lists = False):
         latest_df = default_dataframes(version=version, template=template, 
                                        column_names=column_names, index_names=index_names,
                                        as_lists=as_lists)

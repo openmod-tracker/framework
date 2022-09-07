@@ -4,11 +4,66 @@
 
 import os
 
+from polars import col
+
 from remix.framework import __gamscode__
 from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_dat
 from remix.framework.api.run import run_remix
+from remix.framework.api.dataset import ScenarioData
+import attrs
+@attrs.define
+class REMixInstanceB(ScenarioData): 
+    config: dict = attrs.field(default=None)
+    datadir: str = attrs.field(default="./data")
+
+    def run(
+        self,
+        scendir=".",
+        resultfile="remix",
+        lo=3,
+        names=0,
+        postcalc=1,
+        roundts=1,
+        keep=0,
+        **kwargs,
+    ):
+        status = run_remix(
+            datadir=self.scen_dir,
+            scendir=scendir,
+            resultfile=resultfile,
+            lo=lo,
+            names=names,
+            postcalc=postcalc,
+            roundts=roundts,
+            keep=keep,
+            **kwargs
+        )
+        return status
+
+    def write(self, inspect=False, format="csv"):
+        self.infer_sets()
+        if not os.path.exists(self.datadir):
+            os.mkdir(self.datadir)
+        dataframes = super().write(self.datadir, inspect=inspect, format=format)
+        return dataframes
+
+    def infer_sets(self):
+        pass
+
+    # TODO: ADD A NICE REPR METHOD THAT TELLS US WHAT IS GOING IN THE MODEL
+    # def __repr__(self) ...
+
+    @classmethod
+    def init(cls, datadir="./data", template="tutorials", version="latest",
+             index_names=False, column_names=True,
+             as_lists = True):
+        instance = super().init(template=template,version=version,
+                                 index_names=index_names, column_names=column_names,
+                                 as_lists=as_lists)
+        instance.datadir = datadir
+        return instance
 
 class REMixInstance:
     """This class sets up all lists necessary to build a full energy system model
