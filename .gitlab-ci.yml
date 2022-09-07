@@ -1,5 +1,10 @@
+before_script:
+  - pip uninstall remix
+  - pip install -e .[dev]
+
 stages:
   - test
+  - metrics
   - docs
   - trigger-docs
   - trigger-docs-test
@@ -7,9 +12,6 @@ stages:
   - release
 
 unit-tests:
-  before_script:
-    - pip uninstall remix
-    - pip install -e .[dev]
   stage: test
   allow_failure: true
   script:
@@ -35,9 +37,6 @@ unit-tests:
         path: coverage.xml
 
 test-remix:
-  before_script:
-    - pip uninstall remix
-    - pip install -e .[dev]
   stage: test
   script:
     - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve -k "instances"
@@ -65,10 +64,8 @@ test-remix:
       - metrics.txt
 
 check-metrics:
-  before_script:
-    - pip uninstall remix
-    - pip install -e .[dev]
-  stage: test
+  stage: metrics
+  allow_failure: true
   needs:
     - job: test-remix
   script:
@@ -96,7 +93,7 @@ check-metrics:
 model2tex:
   stage: docs
   script:
-    - gams run_remix.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
+    - remix run --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
     - model2tex.sh docs/scripts/remix -m remix
   variables:
     PAGES_BRANCH: $PAGES_BRANCH
