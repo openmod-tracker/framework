@@ -40,13 +40,17 @@ class REMixInstanceB(ScenarioData):
         return status
 
     def write(self, inspect=False, format="csv"):
-        self.infer_sets()
+        self.infer_set_data()
         if not os.path.exists(self.datadir):
             os.mkdir(self.datadir)
         dataframes = super().write(self.datadir, inspect=inspect, format=format)
         return dataframes
 
-    def infer_sets(self):
+    def infer_set_data(self):
+        serialied_sets = self.set.serialize()
+        serialized_params = self.parameter.serialize()
+        serialized_profiles = self.profile.serialize()
+        serialized_params = self.parameter.serialize()
         pass
 
     # TODO: ADD A NICE REPR METHOD THAT TELLS US WHAT IS GOING IN THE MODEL

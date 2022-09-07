@@ -15,8 +15,8 @@ TEMPLATE_MAP = {
     "tutorials": TEMPLATES.joinpath("tutorials.json")
 }
 
-IGNORED_SETS = ["set_profileTypes", "set_soc"]
-
+IGNORED_SETS = ["set_profileTypes", "set_soc", "set_distanceTypes"]
+INCLUDED_SETS = ["set_yearssel"]
 METADATA_PROFILE = {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "description": "REMix default model template schema.",
@@ -256,6 +256,7 @@ def infer_sets(template, schemas):
     for ignored in IGNORED_SETS:
         if ignored in sets:
             sets.remove(ignored)
+    sets.update(INCLUDED_SETS)
     return sets
 
 def template_loader(template):
