@@ -14,7 +14,7 @@
 
 # %%
 # loading model built in `tutorial_01a_build.py`
-from tutorial_01a_build import scenario, result_dir
+from tutorial_01a_build_EA import scenario, result_dir
 
 # importing other dependencies
 import pandas as pd

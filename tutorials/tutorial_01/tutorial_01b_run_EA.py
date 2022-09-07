@@ -7,7 +7,7 @@
 
 # %%
 # loading model built in `tutorial_01a_build.py`
-from tutorial_01a_build import scenario, data_dir, model_dir, result_dir
+from tutorial_01a_build_EA import scenario, data_dir, model_dir, result_dir
 from remix.framework.api.run import run_remix
 from pathlib import Path
 # %% [markdown]
