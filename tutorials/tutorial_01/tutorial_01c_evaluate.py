@@ -20,7 +20,7 @@ from tutorial_01a_build import m
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from remix.helpers import read_remix_gdx_all
+from remix.framework.tools.utilities import read_remix_gdx_all
 
 result_dir = m.config["system"]["resultDirectory"]
 

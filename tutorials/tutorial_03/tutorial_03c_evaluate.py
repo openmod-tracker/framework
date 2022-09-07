@@ -13,8 +13,8 @@ from tutorial_03a_build import m
 import pandas as pd
 
 import matplotlib.pyplot as plt
-from evaltools import read_remix_gdx_all
-from remixplots import plot_network, plot_choropleth
+from remix.framework.tools.utilities import read_remix_gdx_all
+from remix.framework.tools.plots import plot_network, plot_choropleth
 
 result_dir = m.config["system"]["resultDirectory"]
 
