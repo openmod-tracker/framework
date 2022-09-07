@@ -300,9 +300,11 @@ class ScenarioData:
         return instance
 
     @classmethod
-    def init(cls, version="latest"):
+    def init(cls, template="tutorials", version="latest",
+             index_names=False, column_names=True):
         # TODO: Implement "Simple" model method.
-        latest_df = default_dataframes(version=version, column_names=True)
+        latest_df = default_dataframes(version=version, template=template, 
+                                       column_names=column_names, index_names=index_names)
         instance = cls.from_dataframes(latest_df)
         instance.ready = True
         return instance
