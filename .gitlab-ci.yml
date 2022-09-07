@@ -1,3 +1,7 @@
+before_script:
+  - pip uninstall remix
+  - pip install -e .[dev]
+
 stages:
   - test
   - metrics
@@ -7,15 +11,9 @@ stages:
   - no-changes
   - release
 
-before_script:
-  - pip uninstall remix
-  - pip install -e .[dev]
-
 unit-tests:
   stage: test
   allow_failure: true
-  needs:
-    - job: build-remix
   script:
     - coverage run -m pytest --workers 4 testing/test_*.py --mode=solve -k "api" 
     - coverage report
@@ -40,8 +38,6 @@ unit-tests:
 
 test-remix:
   stage: test
-  needs:
-    - job: build-remix
   script:
     - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve -k "instances"
   rules:
@@ -71,7 +67,6 @@ check-metrics:
   stage: metrics
   allow_failure: true
   needs:
-    - job: build-remix
     - job: test-remix
   script:
     - pytest testing/test_*.py --junitxml=report.xml --mode=metrics -k "instances"
@@ -97,8 +92,6 @@ check-metrics:
 
 model2tex:
   stage: docs
-  needs:
-    - job: build-remix
   script:
     - remix run --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
     - model2tex.sh docs/scripts/remix -m remix
