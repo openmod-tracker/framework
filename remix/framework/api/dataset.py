@@ -16,14 +16,9 @@ from xml.dom.pulldom import default_bufsize
 import attrs
 from pandas import DataFrame
 
-from remix.framework.metadata.schemas import default_dataframes
-from remix.framework.metadata.schemas import distribute_dictionary
-from remix.framework.metadata.schemas import is_map
-from remix.framework.metadata.schemas import is_timeseries
-from remix.framework.tools.utilities import get_limited_df
-from remix.framework.tools.utilities import merge_dfs
-from remix.framework.tools.utilities import read_file
-from remix.framework.tools.utilities import to_dat
+from remix.framework.metadata.schemas import default_dataframes, distribute_dictionary
+from remix.framework.metadata.schemas import is_map, is_timeseries
+from remix.framework.tools.utilities import get_limited_df, merge_dfs, read_file, to_dat
 @attrs.define
 class ScenarioData:
     """REMix scenario dataset.
