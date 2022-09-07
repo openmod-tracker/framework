@@ -11,6 +11,7 @@ check_symbols:
   - onlydecimals_ts
   - movingdecimals_ts
   - normal_parameters
+  - testset
 
 diff_parameters:
   eps: 0

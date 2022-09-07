@@ -51,6 +51,12 @@ $offDelim
 ;
 display zerotails_ts;
 
+set testset(*) / 
+$onDelim
+$if exist %gams.scrDir%/set_testset.csv $include %gams.scrDir%/set_testset.csv
+$offDelim
+/;
+display testset;
 
 $offEmpty
 $onListing
@@ -62,5 +68,6 @@ execute_unload "%resultdir%/%resultfile%.gdx"
     normal_parameters,
     onlydecimals_ts,
     onlyintegers_ts,
-    zerotails_ts;
+    zerotails_ts,
+    testset;
 $offVerbatim
