@@ -9,7 +9,6 @@ from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_dat
 from remix.framework.api.run import run_remix
-from remix.framework.api.dataset import ScenarioData
 
 class REMixInstance:
     """This class sets up all lists necessary to build a full energy system model
