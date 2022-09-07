@@ -358,7 +358,7 @@ def container_factory(descriptor, name= "Container"):
             return f"{self.name} with the following items: {_attrs}"
         def serialize(self):
             serialized = self.__dict__.copy()
-            serialized = {s: v for s, v in serialized.items() if s != "name"}
+            serialized = {s.strip("_"): v for s, v in serialized.items() if s != "name"}
             return serialized
     for k, _ in descriptor.items():
         setattr(Class, k.lower(), __managed_attribute(k))
