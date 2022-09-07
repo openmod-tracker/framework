@@ -26,7 +26,7 @@ def default_dataframes(version="latest", index_names=False,
                   if not (is_timeseries(k) or is_map(k))}
     timeseries = {k: empty_profile(v, index_names, column_names)
                   for k, v in _parameters.items() if is_timeseries(k)}
-    maps = {k: empty_profile(v, index_names, column_names)
+    maps = {k: empty_dataframe(v, index_names, column_names)
                   for k, v in _parameters.items() if is_map(k)}
     sets =  {k: [] for k, _ in schemas.items()
                      if k.lower().startswith("set_")}
