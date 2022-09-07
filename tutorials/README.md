@@ -7,25 +7,12 @@ To get an overview and quick introduction of the tutorial content, head over to 
 
 To be able to do the tutorials, you need to have a working REMix installation ready to run on your machine. Make sure you follow the installation instructions on https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html first.
 
-After that, we recommend to set up a dedicated environment to run the REMix tutorials in. If you are using Anaconda, Miniforge or Mambaforge, you can use the tutorial_env.yaml by executing
-
-`conda env create -f tutorial_env.yaml`
-
-in your Anaconda Powershell or
-
-`mamba env create -f tutorial_env.yaml`
-
-in the Miniforge prompt (mambaforge).
-
-This will create the `remixtutorials` environment on your system, in which you have to copy the GAMS Python files to complete the setup. This can be done as follows from your terminal (for Python 3.9):
+For all tutorials to run correctly, you need to additionally install the two Python packages "matplotlib" and "basemap". E.g. with Miniforge (mamba) do
 
 ```
-conda activate remixtutorials
-set SETUPTOOLS_USE_DISTUTILS=stdlib
-<path_to_envs_folder>/envs/remixtutorials/python.exe C:/GAMS/VERSION#/apifiles/Python/api_39/setup.py install
+mamba activate <your_REMix_env>
+mamba install -c conda-forge matplotlib basemap
 ```
-
-If needed, visit https://www.gams.com/latest/docs/API_PY_TUTORIAL.html#PY_COPY_GAMS_FILES_TO_PYTHON_INSTALLATION for a more detailed explanation.
 
 ## Tutorials
 
