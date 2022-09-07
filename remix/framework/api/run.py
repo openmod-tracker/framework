@@ -11,6 +11,51 @@ class GAMSPathError(Exception):
     pass
 
 
+default_run_remix_kwargs = {
+    "datadir": "./",
+    "resultdir": "./results",
+    "scendir": "./",
+    "resultfile": "remix",
+    "lo": 3,
+    "names": 0,
+    "postcalc": 1,
+    "roundts": 1,
+    "keep": 0,
+}
+
+default_run_remix_help = {
+    "datadir":
+        "Scenario root you want to run.",
+
+    "scendir":
+        "Path (relative to the datadir) to the scenario you want to run.",
+
+    "resultdir":
+        "Path to write the results to.",
+
+    "resultfile":
+        "Name for the resultsfile.",
+
+    "lo":
+        "\"log option\" of GAMS; ensures that the output from GAMS will be "
+        "visible in the terminal (`lo=3` will write out a log file).",
+
+    "names":
+        "Give out actual variable names in case of error.",
+
+    "postcalc":
+        "Run a post-calculation.",
+
+    "roundts":
+        "Automatically round after-comma digits in large profile files where "
+        "necessary to successfully read them.",
+
+    "keep":
+        "Instruct GAMS to keep the scratch directory (225a) after the run is "
+        "finished."
+}
+
+
 def _find_gams_pythonapi():
 
     # find if gams is installed
@@ -65,16 +110,7 @@ def _find_gams_pythonapi():
 
 
 def run_remix(
-    datadir="./",
-    resultdir="./results",
-    scendir="./",
-    resultfile="remix",
-    lo=3,
-    names=0,
-    postcalc=1,
-    roundts=1,
-    keep=0,
-    **kwargs,
+    **kwargs
 ):
     """Run a REMix model.
 
@@ -102,20 +138,10 @@ def run_remix(
     """
     _find_gams_pythonapi()
 
-
+    remix_parameters = default_run_remix_kwargs.copy()
+    remix_parameters.update(**kwargs)
     sourcedir = os.path.join(__gamscode__, 'source')
-    remix_parameters = {
-        "datadir": datadir,
-        "scendir": scendir,
-        "resultdir": resultdir,
-        "resultfile": resultfile,
-        "sourcedir": sourcedir,
-        "lo": lo,
-        "roundts": roundts,
-        "names": names,
-        "postcalc": postcalc,
-        "keep": keep,
-    }
+    remix_parameters.update({"sourcedir": sourcedir})
 
     if kwargs:
         for key, val in kwargs.items():
