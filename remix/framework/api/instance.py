@@ -3,9 +3,6 @@
 """
 
 import os
-
-from polars import col
-
 from remix.framework import __gamscode__
 from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import merge_dfs
