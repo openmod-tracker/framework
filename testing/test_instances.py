@@ -111,8 +111,10 @@ def gdx_to_json(gdxfile, check_symbols, round=1):
 
         if has_timeseries:
             valid_dict[sym] = {".".join(k):list(v) for k,v in dct.items()}
-        else:
+        elif not isinstance(obj, gt.Set):
             valid_dict[sym] = {".".join(k):float(v) for k,v in dct.items()}
+        else:
+            valid_dict[sym] = {k:float(v) for k,v in dct.items()}
 
     with open(gdxfile.replace(".gdx", ".json"), "w") as outfile:
         json.dump(valid_dict, outfile, indent=2)
