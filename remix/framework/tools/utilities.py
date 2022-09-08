@@ -84,6 +84,12 @@ def read_dat(file):
         for i in range(len(df.index.levels)):
             idx = df.index.levels[i].astype(str)
             df.index = df.index.set_levels(idx, level=i)
+    elif len(df.index) == 0 and len(df.columns) ==3:
+        # Special case of a map with one item
+        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
+        df = df.set_index([0,2])
+        df.index.names = [None, None]
+        df =pd.DataFrame(index=df.index)
 
     return df
 
@@ -184,11 +190,20 @@ def read_csv(file):
         df = pd.read_csv(file, header=None)
         df[0] = df[0].astype(str)
         df = df.set_index(0)
+        if all([" . " in s for s in list(df.index)]):
+            # this seems to be a map
+            df.index = pd.MultiIndex.from_tuples([tuple(s.split(" . ")) for s in df.index] )
+            
     else:
         index_cols = [col for col in df.columns if "Unnamed" in col]
         index_length = len(index_cols)
+        # Turn the indexes into strings (?) performance penalty?
+        
         df = df.set_index(index_cols)
         df.index.names = [None] * index_length
+        for i in range(len(df.index.levels)):
+            idx = df.index.levels[i].astype(str)
+            df.index = df.index.set_levels(idx, level=i)
     return df
 
 

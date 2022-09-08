@@ -95,6 +95,7 @@ class TestDataset:
 
     def test_write(self, tmp_path):
         scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
+        scenario.inherit()
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, format="dat")
@@ -137,3 +138,69 @@ class TestDataset:
         scen = ScenarioData.from_path(temporary_dat_files)
         scen._arrange_files()       
         scen._split_parameters_sets()
+
+    def test_inherit_dataframes(self, temporary_dat_files, example_dataframes):
+        scen = ScenarioData.from_path(temporary_dat_files)
+        scen._arrange_files()       
+        scen._split_parameters_sets()
+        scen._inherit_dataframes()       
+        assert scen.dataframes.keys() == example_dataframes.keys(), "The produced dataframe keys don't match"
+        for k, v in scen.dataframes.items():
+            assert v.keys() == example_dataframes[k].keys(), f"The contents of {k} don't match"
+            for subk, subv in v.items():
+                if isinstance(subv, list):
+                    assert set(subv) == set(example_dataframes[k][subk])
+                elif isinstance(subv, DataFrame):
+                    assert set(subv.columns) == set(example_dataframes[k][subk].columns)
+
+    def test_assign_attributes_descriptor(self, temporary_dat_files, example_dataframes):
+        scen = ScenarioData.from_path(temporary_dat_files)
+        scen._arrange_files()       
+        scen._split_parameters_sets()
+        scen._inherit_dataframes()   
+        scen.assign_attributes()
+
+        assert scen.set.converter_techs == example_dataframes["sets"]["set_converter_techs"]
+        assert scen.set.nodesdata == example_dataframes["sets"]["set_nodesdata"]
+        assert scen.set.years == example_dataframes["sets"]["set_years"]
+        assert scen.set.indicators == example_dataframes["sets"]["set_indicators"]
+
+        assert scen.parameter.converter_capacityparam["unitsLowerLimit"][0] == example_dataframes["parameters"]["converter_capacityparam"]["unitsLowerLimit"][0]
+        assert scen.parameter.accounting_indicatorbounds["discount"][0] == example_dataframes["parameters"]["accounting_indicatorbounds"]["discount"][0]
+
+    def test_assign_attributes_roundtrip(self, temporary_dat_files):
+        scen = ScenarioData.from_path(temporary_dat_files)
+        scen.inherit()
+
+        scen.set.nodesdata.append("FR")
+
+        dfs = scen.get_dataframes()
+
+        assert set(dfs["sets"]["set_nodesdata"]) == set(["DE", "FR"])
+
+        dfs["sets"]["set_nodesdata"].append("ES")
+        
+        scen.assign_attributes(dfs)
+
+        assert set(scen.set.nodesdata) == {"DE", "FR", "ES"}
+
+    def test_write_csv_roundtrip(self, tmp_path):
+        scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
+        scenario.inherit()
+        tp = tmp_path / "data"
+        tp.mkdir()
+        scenario.write(tp, inspect=False, format="csv")
+        assert len(list(tp.iterdir())) == 38
+
+        scenario_csv = ScenarioData.from_path(tp, parent_files=None, version="latest", name="base")
+        scenario_csv.inherit()
+
+        assert set(scenario.map.aggregatenodesmodel.index) == set(scenario_csv.map.aggregatenodesmodel.index)
+
+        assert set(scenario.set.nodesdata) == set(scenario_csv.set.nodesdata)
+
+        assert set(scenario.parameter.accounting_indicatorbounds.index) == set(scenario_csv.parameter.accounting_indicatorbounds.index)
+        assert set(scenario.parameter.accounting_indicatorbounds.columns) == set(scenario_csv.parameter.accounting_indicatorbounds.columns)
+
+        assert set(scenario.profile.converter_activityprofile.index) == set(scenario_csv.profile.converter_activityprofile.index)
+        assert set(scenario.profile.converter_activityprofile.columns) == set(scenario_csv.profile.converter_activityprofile.columns)
