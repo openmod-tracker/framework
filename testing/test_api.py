@@ -104,10 +104,9 @@ class TestDataset:
         scen = ScenarioData.from_path(temporary_dat_files)
         scen._find_files()
         file_names = [Path(f).name for f in scen.files]
-        assert set(file_names) == {'accounting_indicatorbounds.dat', 'converter_capacityparam.dat', 'set_converter_techs.dat', 
-                              'set_indicators.dat', 'set_nodesdata.dat', 'set_years.dat', 'accounting_indicatorbounds.dat',
-                              'converter_capacityparam.dat', 'set_converter_techs.dat', 'set_indicators.dat', 'set_nodesdata.dat', 
-                              'set_years.dat'}, "The files found in the scenario do not match."
+        assert set(file_names) == {'set_years.dat', 'map_aggregatenodesmodel.dat', 'set_nodesdata.dat', 
+                                   'set_converter_techs.dat', 'accounting_indicatorbounds.dat', 'converter_capacityparam.dat',
+                                   'set_indicators.dat', 'converter_activityprofile.dat'}, "The files found in the scenario do not match."
 
     def test_scenario_arrange_files(self, temporary_dat_files):
         scen = ScenarioData.from_path(temporary_dat_files)
@@ -138,5 +137,3 @@ class TestDataset:
         scen = ScenarioData.from_path(temporary_dat_files)
         scen._arrange_files()       
         scen._split_parameters_sets()
-class TestRun:
-    pass
