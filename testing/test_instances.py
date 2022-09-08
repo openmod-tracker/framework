@@ -46,10 +46,12 @@ def pytest_generate_tests(metafunc):
         metafunc.parametrize('mode', [mode])
         metafunc.parametrize('keep', [keep])
 
-def gdx_to_json(gdxfile, check_symbols):
+def gdx_to_json(gdxfile, check_symbols, round=1):
     m = gt.Container(gdxfile)
 
-    gfunc = np.vectorize(lambda x: float('%.6g' % x))
+    gfunc = np.vectorize(lambda x: x)
+    if round == 1:
+        gfunc = np.vectorize(lambda x: float('%.6g' % x))
 
     valid_dict = {}
 
@@ -109,8 +111,10 @@ def gdx_to_json(gdxfile, check_symbols):
 
         if has_timeseries:
             valid_dict[sym] = {".".join(k):list(v) for k,v in dct.items()}
-        else:
+        elif not isinstance(obj, gt.Set):
             valid_dict[sym] = {".".join(k):float(v) for k,v in dct.items()}
+        else:
+            valid_dict[sym] = {k:float(v) for k,v in dct.items()}
 
     with open(gdxfile.replace(".gdx", ".json"), "w") as outfile:
         json.dump(valid_dict, outfile, indent=2)
@@ -184,6 +188,7 @@ class ModelRun:
             "optdir": data_path,
             "resultfile": "check"
         }
+        self.gdx_json_parameters = {}
         self.diff_parameters = {}
         self.check_symbols = []
         self.config_file = None
@@ -236,6 +241,14 @@ class ModelRun:
                             except:
                                 pass
                             self.diff_parameters[key] = val
+                if 'gdx_json_parameters' in global_keys:
+                    if config['gdx_json_parameters'] is not None:
+                        for key, val in config['gdx_json_parameters'].items():
+                            try:
+                                val = float(val)
+                            except:
+                                pass
+                            self.gdx_json_parameters[key] = val
                 if 'error_messages' in global_keys:
                     if config['error_messages'] is not None:
                         error_keys = list(config['error_messages'].keys())
@@ -266,7 +279,10 @@ class ModelRun:
 
     def compare_results(self):
         if self.trusted_result_file is not None:
-            gdx_to_json("{}/check.gdx".format(self.data_path), self.check_symbols)
+            if 'round' in self.gdx_json_parameters:
+                gdx_to_json("{}/check.gdx".format(self.data_path), self.check_symbols, round=self.gdx_json_parameters['round'])
+            else:
+                gdx_to_json("{}/check.gdx".format(self.data_path), self.check_symbols)
             error_list = diff_json("{}/valid.json".format(self.data_path), "{}/check.json".format(self.data_path), **self.diff_parameters)
 
             error_report = ''
