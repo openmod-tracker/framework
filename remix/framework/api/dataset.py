@@ -66,6 +66,7 @@ class ScenarioData:
             files = list(Path(self.path).glob("*.csv"))
         files = [str(p) for p in files]
         self.files.extend(files)
+        self.files = list(set(self.files))
 
     def _arrange_files(self):
         """
