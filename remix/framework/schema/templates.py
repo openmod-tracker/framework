@@ -1,7 +1,7 @@
 from pandas import DataFrame
 
-from remix.core.schema.manager import Manager
-from remix.core.tools.utilities import build_timeseries_range
+from remix.framework.schema.manager import Manager
+from remix.framework.tools.utilities import build_timeseries_range
 
 PROFILEIDS = ["profile", "timeseries"]
 

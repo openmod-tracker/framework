@@ -5,8 +5,8 @@ from pathlib import Path
 import yaml
 import json
 
-from remix.core import __gamscode__
-from remix.core import __version__
+from remix.framework import __gamscode__
+from remix.framework import __version__
 
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
 SOURCE_DIRECTORY =__gamscode__

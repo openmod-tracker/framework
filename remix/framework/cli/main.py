@@ -4,7 +4,7 @@ from typing import Optional
 
 import typer
 
-from remix.core import __version__
+from remix.framework import __version__
 
 program = typer.Typer()
 
@@ -40,6 +40,14 @@ def collect_remix_plugins():
 
     # load all entry points
     for ep in eps:
-        program.command(name=ep.name)(ep.load())
+        program.command(
+            name=ep.name,
+            context_settings={
+                "allow_extra_args": True,
+                "ignore_unknown_options": True
+            }
+        )(ep.load())
+
+
     # run the program
     program()

@@ -14,14 +14,14 @@ from pathlib import Path
 import attrs
 from pandas import DataFrame
 
-from remix.core.schema.templates import default_dataframes
-from remix.core.schema.templates import distribute_dictionary
-from remix.core.schema.templates import is_map
-from remix.core.schema.templates import is_timeseries
-from remix.core.tools.utilities import get_limited_df
-from remix.core.tools.utilities import merge_dfs
-from remix.core.tools.utilities import read_file
-from remix.core.tools.utilities import to_dat
+from remix.framework.schema.templates import default_dataframes
+from remix.framework.schema.templates import distribute_dictionary
+from remix.framework.schema.templates import is_map
+from remix.framework.schema.templates import is_timeseries
+from remix.framework.tools.utilities import get_limited_df
+from remix.framework.tools.utilities import merge_dfs
+from remix.framework.tools.utilities import read_file
+from remix.framework.tools.utilities import to_dat
 
 
 @attrs.define
@@ -137,8 +137,8 @@ class ScenarioData:
             filename = ifile + extension
             if len(setlist) > 0:
                 with open(join(output_path,filename), 'w') as outData:
+                    self.logger(f"Inheriting data for file {ifile}")
                     for element in setlist:
-                        self.logger(f"Inheriting data for file {ifile}")
                         outData.write(str(element) + "\n")
         for element in [parameters, timeseries]:
             for ifile, df in element.items():
@@ -171,6 +171,7 @@ class ScenarioData:
         files = {}
         for name, path_list in self.sets.items():
             if len(path_list) > 1:
+                path_list.sort(key=lambda x: len(Path(x).parents))
                 self.logger(f"{name} was inherited from {path_list[-1]}")
             df = read_file(path_list[-1])
             df = DataFrame() if df is None else df
@@ -236,9 +237,6 @@ class ScenarioData:
     def inherit(self):
         if isinstance(self.path, str):
             self.path = Path(self.path)
-        if self.parent_files is not None:
-            self.files.extend(self.parent_files)
-        self._find_files()
         self._arrange_files()
         self._split_parameters_sets()
         self._search_duplicates()
@@ -259,6 +257,9 @@ class ScenarioData:
         """
         instance = cls(path=path, parent_files=parent_files,
                        version=version, name=name, logger=logger, roundts=roundts)
+        if parent_files is not None:
+            instance.files.extend(parent_files)
+        instance._find_files()
         if inherit:
             instance.inherit()
         return instance

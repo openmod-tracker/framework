@@ -10,7 +10,7 @@ try:
     import gamstransfer as gt
 except ModuleNotFoundError:
     gt = None
-    from remix.core.api.run import _find_gams_pythonapi
+    from remix.framework.api.run import _find_gams_pythonapi
     _find_gams_pythonapi()
     import gamstransfer as gt
 
@@ -125,7 +125,7 @@ def to_dat(df, fname):
                     if isinstance(setlist[0], tuple):
                         setlist = [" . ".join(i) for i in setlist]
                     for element in setlist:
-                        outData.write(str(element) + "\n")                
+                        outData.write(str(element) + "\n")
 
 # monkey patching intended here?
 pd.DataFrame.to_dat = to_dat

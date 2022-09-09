@@ -8,14 +8,14 @@ import json
 import time
 import numpy as np
 import pandas as pd
-from remix.core.api.run import run_remix
+from remix.framework.api.run import run_remix
 
 
 try:
     import gamstransfer as gt
 except ModuleNotFoundError:
     gt = None
-    from remix.core.api.run import _find_gams_pythonapi
+    from remix.framework.api.run import _find_gams_pythonapi
     _find_gams_pythonapi()
     import gamstransfer as gt
 

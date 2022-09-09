@@ -9,8 +9,9 @@ import json
 LATEST = Path(__file__).parent.joinpath("json").joinpath("latest")
 METADATA_EXISTS =  LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
+
 if (not METADATA_EXISTS) or METADATA_ISEMPTY:
-    from remix.core.schema.parser import main as parse
+    from remix.framework.schema.parser import main as parse
     parse()
 
 
