@@ -410,8 +410,6 @@ def container_factory(descriptor, name="Container"):
 
         def __init__(self):
             self.name = name
-            if not isinstance(descriptor, dict):
-                raise TypeError("To initialize Container a dictionary was expected")
             for key, value in descriptor.items():
                 if isinstance(value, (MutableSet, MutableMapping, MutableSequence)):
                     value = copy.deepcopy(value)
