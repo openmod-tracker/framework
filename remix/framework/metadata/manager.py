@@ -1,3 +1,4 @@
+"""REMix data schema manager"""
 import os
 import re
 from glob import glob
@@ -16,7 +17,9 @@ if (not METADATA_EXISTS) or METADATA_ISEMPTY:
 
 
 class Manager:
+    """REMix data schema manager"""
     def get_schemas(self, version="latest"):
+        """Get schemas from the local storage."""
         available_versions = list(Path(__file__).parent.joinpath("schemas").iterdir())
         available_versions = [
             s
@@ -33,7 +36,7 @@ class Manager:
             if version in schema_dict:
                 schema_paths = self.find_schema_paths(schema_dict[version])
             else:
-                raise KeyError("Schemas version {} is not valid".format(version))
+                raise KeyError(f"Schemas version {version} is not valid")
 
         schemas = {
             PurePath(s).parts[-1].split(".")[0]: self.load_schema(s)
@@ -45,29 +48,34 @@ class Manager:
         return schemas
 
     def get_json_schema(self, version="latest"):
+        """Get the given schema as a dictionary."""
         schemas = self.get_schemas(version=version)
         resources = [
             {"name": k, "schema": v} for k, v in schemas.items() if k != "version"
         ]
+        ver = schemas["version"]
         json_schema = {
-            "name": "REMix data v{}".format(schemas["version"]),
+            "name": f"REMix data v{ver}",
             "resources": resources,
         }
         return json_schema
 
     @staticmethod
     def find_schema_paths(path):
+        """Find schemas in the local storage path."""
         schema_paths = glob(os.path.join(path, "*.schema.yaml"))
         return schema_paths
 
     @staticmethod
     def load_schema(path):
-        with open(os.path.join(path), "rb") as f:
-            schema = yaml.safe_load(f.read())
+        """Load the schema."""
+        with open(os.path.join(path), "rb") as fil:
+            schema = yaml.safe_load(fil.read())
         return schema
 
     @staticmethod
     def calculate_value(string):
+        """Calculate value of the schema semantic version."""
         vals = [int(st) for st in string.split(".") if st != "latest"]
         return (
             vals[0] * 100 + vals[1] * 10 + vals[2] * 1 if string != "latest" else string
