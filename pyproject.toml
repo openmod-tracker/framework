@@ -2,6 +2,3 @@
 pythonpath = [
   "remix"
 ]
-
-[tool.coverage.run]
-parallel = true
