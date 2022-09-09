@@ -6,7 +6,6 @@ import os
 
 import attrs
 
-from remix.framework import __gamscode__
 from remix.framework.api.dataset import ScenarioData
 from remix.framework.api.run import run_remix
 from remix.framework.tools.utilities import concat_ts

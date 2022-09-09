@@ -232,7 +232,7 @@ def read_file(file):
     elif file.endswith(".dat"):
         df = read_dat(file)
     else:
-        assert 1 == 0, "File extension not valid"
+        raise TypeError("File extension not valid")
     return df
 
 

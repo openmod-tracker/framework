@@ -75,7 +75,7 @@ def _find_gams_pythonapi():
     pythonpath = os.getenv("PYTHONPATH")
     if pythonpath is None:
         os.environ["PYTHONPATH"] = os.pathsep.join([gamspy, gamspy_api])
-    elif f"apifiles/Python/gams" not in pythonpath:
+    elif "apifiles/Python/gams" not in pythonpath:
         os.environ["PYTHONPATH"] = os.pathsep.join(
             [
                 gamspy,

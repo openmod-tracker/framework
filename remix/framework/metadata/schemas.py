@@ -49,10 +49,14 @@ METADATA_PROFILE = {
 sm = Manager()
 
 
-is_timeseries = lambda name: any(
-    [identifier in name.lower() for identifier in PROFILEIDS]
-)
-is_map = lambda name: "map_" in name.lower()
+def is_timeseries(name):
+    """Check if the name corresponds to a timeseries"""
+    return any([identifier in name.lower() for identifier in PROFILEIDS])
+
+
+def is_map(name):
+    """Check if the name corresponds to a map"""
+    return "map_" in name.lower()
 
 
 def default_dataframes(
