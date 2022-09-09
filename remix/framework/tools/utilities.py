@@ -1,4 +1,4 @@
-# collection of functions to evaluate REMix results
+"""Collection of functions to evaluate REMix results"""
 import os
 from io import StringIO
 from pathlib import Path
@@ -70,43 +70,43 @@ def read_dat(file):
         return None
 
     skiplines = []
-    with open(file) as f:
-        skiplines.extend(ln for ln, line in enumerate(f) if line.startswith("*"))
-    df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
+    with open(file, "r", encoding="utf-8") as _file:
+        skiplines.extend(ln for ln, line in enumerate(_file) if line.startswith("*"))
+    dataframe = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
 
-    if isinstance(df.index, pd.RangeIndex):
-        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
-        df = df.set_index(list(df.columns))
+    if isinstance(dataframe.index, pd.RangeIndex):
+        dataframe = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
+        dataframe = dataframe.set_index(list(dataframe.columns))
 
-    if isinstance(df.index, pd.MultiIndex):
-        drop_index_levels = list(range(1, len(df.index.levels), 2))
-        df.index = df.index.droplevel(drop_index_levels)
+    if isinstance(dataframe.index, pd.MultiIndex):
+        drop_index_levels = list(range(1, len(dataframe.index.levels), 2))
+        dataframe.index = dataframe.index.droplevel(drop_index_levels)
 
-        for i in range(len(df.index.levels)):
-            idx = df.index.levels[i].astype(str)
-            df.index = df.index.set_levels(idx, level=i)
-    elif len(df.index) == 0 and len(df.columns) == 3:
+        for i, _ in enumerate(dataframe.index.levels):
+            idx = dataframe.index.levels[i].astype(str)
+            dataframe.index = dataframe.index.set_levels(idx, level=i)
+    elif len(dataframe.index) == 0 and len(dataframe.columns) == 3:
         # Special case of a map with one item
-        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
-        df = df.set_index([0, 2])
-        df.index.names = [None, None]
-        df = pd.DataFrame(index=df.index)
+        dataframe = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
+        dataframe = dataframe.set_index([0, 2])
+        dataframe.index.names = [None, None]
+        dataframe = pd.DataFrame(index=dataframe.index)
 
-    return df
+    return dataframe
 
 
-def to_dat(df, fname):
+def to_dat(dataframe, fname):
     """Function to transform Pandas DataFrames to *.dat files
 
     Args:
-        df (pandas.DataFrame):
+        dataframe (pandas.DataFrame):
             Pandas DataFrame
 
         fname (str):
             file name; path to file the Pandas DataFrame is supposed to be written to
     """
     Path(fname).parent.mkdir(parents=True, exist_ok=True)
-    df_out = df.copy()
+    df_out = dataframe.copy()
 
     if isinstance(df_out.index, pd.MultiIndex):
         idx_gms = pd.Index(
@@ -114,37 +114,35 @@ def to_dat(df, fname):
         )
         df_out.set_index(idx_gms, inplace=True)
 
-    with open(fname, "w") as outData:
-        if not df.empty:
-            outData.write(df_out.to_string(index_names=False, sparsify=False))
+    with open(fname, "w", encoding="utf-8") as out_data:
+        if not dataframe.empty:
+            out_data.write(df_out.to_string(index_names=False, sparsify=False))
         else:
-            if len(df.index) == 0 and len(df.columns) == 0:
-                return
-            else:
-                if len(df.index) > 0 and len(df.columns) == 0:
-                    setlist = df.index.tolist()
+            if not len(dataframe.index) == 0 and len(dataframe.columns) == 0:
+                if len(dataframe.index) > 0 and len(dataframe.columns) == 0:
+                    setlist = dataframe.index.tolist()
                     if isinstance(setlist[0], tuple):
                         setlist = [" . ".join(i) for i in setlist]
                     for element in setlist:
-                        outData.write(str(element) + "\n")
-                elif len(df.index) == 0:
-                    setlist = df.columns.tolist()
+                        out_data.write(str(element) + "\n")
+                elif len(dataframe.index) == 0:
+                    setlist = dataframe.columns.tolist()
                     if isinstance(setlist[0], tuple):
                         setlist = [" . ".join(i) for i in setlist]
                     for element in setlist:
-                        outData.write(str(element) + "\n")
+                        out_data.write(str(element) + "\n")
 
 
 # monkey patching intended here?
 pd.DataFrame.to_dat = to_dat
 
 
-def get_limited_df(df, file, _logger=None):
+def get_limited_df(dataframe, file, _logger=lambda x: None):
     """
     Limit a DataFrame to 80,000 lines.
 
     Args:
-        df (pandas.DataFrame): Original DataFrame from raw input data.
+        dataframe (pandas.DataFrame): Original DataFrame from raw input data.
         file (str): Path of the input file
         _logger (_type_, optional): _description_. Defaults to None.
 
@@ -155,25 +153,19 @@ def get_limited_df(df, file, _logger=None):
     for digits in [None, 4, 3, 2, 1, 0]:
         textbuf = StringIO()
         if digits is None:
-            df_new = df
+            df_new = dataframe
             df_new.to_csv(textbuf)
         else:
-            df_new = df.round(digits)
+            df_new = dataframe.round(digits)
             df_new.to_csv(textbuf)
-        lmax = max([len(l) for l in textbuf.getvalue().splitlines()])
+        lmax = max(len(l) for l in textbuf.getvalue().splitlines())
         if lmax < 80e3:
-            if _logger is not None:
-                _logger(
-                    "Maximum line length {} for file {} - continuing".format(lmax, file)
-                )
-            return df_new
+            _logger(f"Maximum line length {lmax} for file {file} - continuing")
         else:
-            if _logger is not None:
-                _logger(
-                    "Maximum line length {} for file {} - automatic rounding to fewer digits".format(
-                        lmax, file
-                    )
-                )
+            _logger(
+                f"Maximum line length {lmax} for file {file} - \
+                        automatic rounding to fewer digits"
+            )
     return df_new
 
 
@@ -193,28 +185,29 @@ def read_csv(file):
     """
     if os.stat(file).st_size == 0:
         return None
-    df = pd.read_csv(file)
-    if len(df.columns) == 1:
-        df = pd.read_csv(file, header=None)
-        df[0] = df[0].astype(str)
-        df = df.set_index(0)
-        if all([" . " in s for s in list(df.index)]):
+    dataframe = pd.read_csv(file)
+    if len(dataframe.columns) == 1:
+        dataframe = pd.read_csv(file, header=None)
+        dataframe[0] = dataframe[0].astype(str)
+        dataframe = dataframe.set_index(0)
+        if all(" . " in s for s in list(dataframe.index)):
             # this seems to be a map
-            df.index = pd.MultiIndex.from_tuples(
-                [tuple(s.split(" . ")) for s in df.index]
+            dataframe.index = pd.MultiIndex.from_tuples(
+                [tuple(s.split(" . ")) for s in dataframe.index]
             )
 
     else:
-        index_cols = [col for col in df.columns if "Unnamed" in col]
+        index_cols = [col for col in dataframe.columns if "Unnamed" in col]
         index_length = len(index_cols)
         # Turn the indexes into strings (?) performance penalty?
 
-        df = df.set_index(index_cols)
-        df.index.names = [None] * index_length
-        for i in range(len(df.index.levels)):
-            idx = df.index.levels[i].astype(str)
-            df.index = df.index.set_levels(idx, level=i)
-    return df
+        dataframe = dataframe.set_index(index_cols)
+        dataframe.index.names = [None] * index_length
+        length = len(dataframe.index.levels)
+        for i in range(length):
+            idx = dataframe.index.levels[i].astype(str)
+            dataframe.index = dataframe.index.set_levels(idx, level=i)
+    return dataframe
 
 
 def read_file(file):
@@ -228,12 +221,12 @@ def read_file(file):
         pandas.DataFrame: Pandas.DataFrame with the data stored from the file.
     """
     if file.endswith(".csv"):
-        df = read_csv(file)
+        dataframe = read_csv(file)
     elif file.endswith(".dat"):
-        df = read_dat(file)
+        dataframe = read_dat(file)
     else:
         raise TypeError("File extension not valid")
-    return df
+    return dataframe
 
 
 def build_timeseries_range(as_list=False):
@@ -267,9 +260,9 @@ def read_remix_gdx_all(gdx_path):
     results = {}
     for gdx_symbol in gt_container.data.keys():
         if gt_container.data[gdx_symbol].records is not None:
-            df = read_remix_gdx_symbol(gt_container, gdx_symbol)
+            dataframe = read_remix_gdx_symbol(gt_container, gdx_symbol)
 
-            results[gdx_symbol] = df
+            results[gdx_symbol] = dataframe
 
     return results
 
@@ -282,41 +275,51 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
             example: gt_container = gamstransfer.Container("results.gdx")
 
         gdx_symbol (str):
-            string of gdx_symbol in REMix model output, e.g. "converter_caps", "commodity_balance", ...
+            string of gdx_symbol in REMix model output, e.g. "converter_caps"
 
     Returns:
         Pandas DataFrame: in shape to run with REMix evaluation scripts
     """
 
-    df = gt_container.data[gdx_symbol].records.copy()
-    df = df.rename(
-        columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col}
+    dataframe = gt_container.data[gdx_symbol].records.copy()
+    dataframe = dataframe.rename(
+        columns={
+            col: "_".join(col.split("_")[:-1])
+            for col in dataframe.columns
+            if "_" in col
+        }
     )
-    df = df.set_index(df.columns.to_list()[:-1])
+    dataframe = dataframe.set_index(dataframe.columns.to_list()[:-1])
 
-    if "timeModel" in df.index.names and "timeModel" in gt_container.data:
-        lvl_pre = list(range(len(df.index.names))[: df.index.names.index("timeModel")])
-        lvl_time = [df.index.names.index("timeModel")]
+    if "timeModel" in dataframe.index.names and "timeModel" in gt_container.data:
+        lvl_pre = list(
+            range(len(dataframe.index.names))[
+                : dataframe.index.names.index("timeModel")
+            ]
+        )
+        lvl_time = [dataframe.index.names.index("timeModel")]
         lvl_post = list(
-            range(len(df.index.names))[df.index.names.index("timeModel") :][1:]
+            range(len(dataframe.index.names))[
+                dataframe.index.names.index("timeModel") :
+            ][1:]
         )
         lvl_reorder = lvl_time + lvl_pre + lvl_post
 
         timeidx = pd.Index(
             gt_container.data["timeModel"].records["uni_0"].cat.categories.values
         )
-        mi = pd.MultiIndex.from_product(
-            [timeidx, df.index.droplevel(lvl_time).unique().to_list()]
+        multiindex = pd.MultiIndex.from_product(
+            [timeidx, dataframe.index.droplevel(lvl_time).unique().to_list()]
         )
 
-        mi_time = mi.get_level_values(0)
-        mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
+        mi_time = multiindex.get_level_values(0)
+        mi_sub = pd.MultiIndex.from_tuples(multiindex.get_level_values(1))
 
         idx_new = pd.MultiIndex.from_arrays(
             [mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))]
         )
         idx_new = idx_new.reorder_levels(lvl_reorder)
-        idx_new.names = df.index.names
-        df = df.reindex(idx_new).fillna(0)
+        idx_new.names = dataframe.index.names
+        dataframe = dataframe.reindex(idx_new).fillna(0)
 
-    return df
+    return dataframe

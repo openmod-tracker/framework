@@ -51,7 +51,7 @@ sm = Manager()
 
 def is_timeseries(name):
     """Check if the name corresponds to a timeseries"""
-    return any([identifier in name.lower() for identifier in PROFILEIDS])
+    return any(identifier in name.lower() for identifier in PROFILEIDS)
 
 
 def is_map(name):
@@ -67,14 +67,20 @@ def default_dataframes(
     as_lists=False,
     flat=False,
 ) -> dict:
-    """Build a dictionary with default dataframe values. This can be used as a reference to build model instances.
+    """Build a dictionary with default dataframe values.
+    This can be used as a reference to build model instances.
 
     Args:
-        version (str, optional): Model version to be fetched from the schemas. Defaults to "latest".
-        template (dict, optional): Template with elements to be considered. Defaults to None.
-        index_names (bool, optional): If True, the index names will appear in the dataframes. Defaults to False.
-        column_names (bool, optional): If True, the empty dataframes will be given default columns. Defaults to False.
-        flat (bool, optional): If True, the dictionary won't have its upper level. Defaults to False.
+        version (str, optional): Model version to be fetched from the schemas.
+            Defaults to "latest".
+        template (dict, optional): Template with elements to be considered.
+            Defaults to None.
+        index_names (bool, optional): If True, the index names will appear in the dataframes.
+            Defaults to False.
+        column_names (bool, optional): If True, the empty dataframes will be given default columns.
+            Defaults to False.
+        flat (bool, optional): If True, the dictionary won't have its upper level.
+            Defaults to False.
 
     Returns:
         dict: Dictionary with the requested dataframes.
@@ -185,7 +191,8 @@ def empty_dataframe(
         schema (dict): Schema of the tabular data.
         index_names (bool, optional): If True, the index names will be added. Defaults to False.
         column_names (bool, optional): If True, the column names will be added. Defaults to False.
-        column_templates (list, optional): A list of the columns that you want to use. Good for simplicity.
+        column_templates (list, optional): A list of the columns that you want to use.
+            Good for simplicity.
 
     Returns:
         DataFrame: Empty dataframe.
@@ -204,15 +211,15 @@ def empty_dataframe(
                 out_columns = [col for col in column_templates if col in value_columns]
         complete_columns = index_columns.copy()
         complete_columns.extend(out_columns)
-        df = DataFrame({col: [] for col in complete_columns})
-        df = df.set_index(index_columns)
+        dataframe = DataFrame({col: [] for col in complete_columns})
+        dataframe = dataframe.set_index(index_columns)
         if index_names:
-            df.index.names = df.index.names
+            dataframe.index.names = dataframe.index.names
         else:
-            df.index.names = [None] * len(df.index.levels)
+            dataframe.index.names = [None] * len(dataframe.index.levels)
     else:
-        df = DataFrame()
-    return df
+        dataframe = DataFrame()
+    return dataframe
 
 
 def empty_profile(schema, index_names=False, column_names=False):
@@ -220,15 +227,17 @@ def empty_profile(schema, index_names=False, column_names=False):
 
     Args:
         schema (dict): Schema of the profile.
-        index_names (bool, optional): If True, index will have names. Defaults to False.
-        column_names (bool, optional): If True, default time columns will be added. Defaults to False.
+        index_names (bool, optional): If True, index will have names.
+            Defaults to False.
+        column_names (bool, optional): If True, default time columns will be added.
+            Defaults to False.
 
     Returns:
         _type_: _description_
     """
     if column_names:
-        df = DataFrame({col["name"]: [] for col in schema["fields"]})
-        df = df.set_index(
+        dataframe = DataFrame({col["name"]: [] for col in schema["fields"]})
+        dataframe = dataframe.set_index(
             [
                 fk["fields"][0]
                 for fk in schema["foreignKeys"]
@@ -236,18 +245,19 @@ def empty_profile(schema, index_names=False, column_names=False):
             ]
         )
         if index_names:
-            df.index.names = df.index.names
+            dataframe.index.names = dataframe.index.names
         else:
-            df.index.names = [None] * len(df.index.levels)
+            dataframe.index.names = [None] * len(dataframe.index.levels)
         names = build_timeseries_range()
-        profile = DataFrame(columns=names, index=df.index)
+        profile = DataFrame(columns=names, index=dataframe.index)
     else:
         profile = DataFrame()
     return profile
 
 
 def infer_sets(template, schemas):
-    """Infer sets from a dictionary of maps, parameters and profiles. Both schemas and elements should be lower cased.
+    """Infer sets from a dictionary of maps, parameters and profiles.
+    Both schemas and elements should be lower cased.
 
     Args:
         template (dict): Template containing a list of the explored elements.
@@ -280,9 +290,9 @@ def template_loader(template):
     """Helper function to load and validate the data templates created by the user.
 
     Args:
-        template (str, collections.abc.Mapping): If the given item is a string this function will look
-                                                 for an appropiate template in the local mappings. Otherwise
-                                                 it will validate the mapping.
+        template (str, Mapping): If the given item is a string this function will look
+                                for an appropiate template in the local mappings. Otherwise
+                                it will validate the mapping.
 
     Raises:
         KeyError: If the string identifier does not find a template a KeyError will be raised.
@@ -293,7 +303,7 @@ def template_loader(template):
     """
     if isinstance(template, str):
         if template in TEMPLATE_MAP:
-            with open(TEMPLATE_MAP[template], "r") as temp_file:
+            with open(TEMPLATE_MAP[template], "r", encoding="utf-8") as temp_file:
                 template = json.load(temp_file)
 
         else:
@@ -301,7 +311,7 @@ def template_loader(template):
     elif isinstance(template, dict):
         try:
             jsonschema.validate(template, schema=METADATA_PROFILE)
-        except ValidationError:
+        except ValidationError as exc:
             # Do some user friendly error handling
-            raise ValidationError("Your template has some errors")
+            raise ValidationError("Your template has some errors") from exc
     return template

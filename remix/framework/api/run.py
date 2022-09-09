@@ -1,3 +1,4 @@
+"""Interface for running REMix from python."""
 import os
 import shutil
 import sys
@@ -8,6 +9,7 @@ from remix.framework import __gamscode__
 
 
 class GAMSPathError(Exception):
+    """Exeption for missing GAMS installation."""
     pass
 
 
