@@ -170,7 +170,9 @@ class ScenarioData:
         for ifile, setlist in sets.items():
             filename = ifile + extension
             if len(setlist) > 0:
-                with open(join(output_path, filename), "w", encoding="UTF-8") as out_data:
+                with open(
+                    join(output_path, filename), "w", encoding="UTF-8"
+                ) as out_data:
                     self.logger(f"Inheriting data for file {ifile}")
                     for element in setlist:
                         out_data.write(str(element) + "\n")
@@ -349,9 +351,7 @@ class ScenarioData:
                 ]
                 if len(missing) > 0:
                     mssn = "[" + " ".join(missing).strip(" ") + "]"
-                    raise KeyError(
-                        f"the keys: {mssn} at {element} are not valid"
-                    )
+                    raise KeyError(f"the keys: {mssn} at {element} are not valid")
         else:
             defaults_shallow = default_dataframes(version=version, flat=True)
             missing = [ky for ky in dataframes if ky not in defaults_shallow]
@@ -374,12 +374,12 @@ class ScenarioData:
         as_lists=False,
     ):
         """Use this method to initialize an empty scenario.
-            Arguments:
-                template : Template describing the data elements needed.
-                version : REMix model version, defaults to latest.
-                index_names : If true, the templates will have index names.
-                column_names: If true, the templates will have column names.
-                as_list: If true, the templates will be given as lists.
+        Arguments:
+            template : Template describing the data elements needed.
+            version : REMix model version, defaults to latest.
+            index_names : If true, the templates will have index names.
+            column_names: If true, the templates will have column names.
+            as_list: If true, the templates will be given as lists.
         """
         latest_df = default_dataframes(
             version=version,
@@ -410,6 +410,7 @@ def container_factory(descriptor, name="Container"):
 
     class Class:
         """Generic container class"""
+
         def __init__(self):
             self.name = name
             if not isinstance(descriptor, dict):

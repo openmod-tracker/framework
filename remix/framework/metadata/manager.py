@@ -18,6 +18,7 @@ if (not METADATA_EXISTS) or METADATA_ISEMPTY:
 
 class Manager:
     """REMix data schema manager"""
+
     def get_schemas(self, version="latest"):
         """Get schemas from the local storage."""
         available_versions = list(Path(__file__).parent.joinpath("schemas").iterdir())
