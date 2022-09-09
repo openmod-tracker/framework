@@ -227,9 +227,6 @@ class ScenarioData:
                 setlist = dataframe.columns.tolist()
             else:
                 setlist = dataframe.index.tolist()
-            if len(setlist) > 0:
-                if isinstance(setlist[0], tuple):
-                    setlist = [" . ".join(i) for i in setlist]
             _name = name.replace(".dat", "").replace(".csv", "").lower()
             files[_name] = setlist
         return files

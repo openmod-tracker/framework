@@ -1,10 +1,11 @@
-from pandas import DataFrame, MultiIndex
+from re import sub
+from pandas import DataFrame, MultiIndex, concat
 from pandas.testing import assert_frame_equal
 import pytest
 from remix.framework.metadata.schemas import default_dataframes
-from remix.framework.api.dataset import ScenarioData
+from remix.framework.api.dataset import ScenarioData, DataPackage
 from pathlib import Path
-from remix.framework.tools.utilities import to_dat, build_timeseries_range
+from remix.framework.tools.utilities import to_dat, build_timeseries_range, read_csv
 from copy import deepcopy
 
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
@@ -43,6 +44,55 @@ def example_dataframes():
         "maps": maps,
     }
     return dataframes
+
+@pytest.fixture
+def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
+
+    dfs = deepcopy(example_dataframes)
+    scen = ScenarioData.from_dataframes(dfs)
+    temporary_sub_dat_files = tmp_path_factory.mktemp("tmp")
+    scen.write(temporary_sub_dat_files, fileformat="dat")
+
+    sets = example_dataframes["sets"]
+    set_nodesdata = deepcopy(sets["set_nodesdata"])
+    set_nodesdata.extend(["FR", "IT"])
+    subscenario = {"sets": {
+        "set_nodesdata": set_nodesdata,
+        },
+                   "parameters": {},
+                    "maps": {},
+                    "timeseries": {}
+        }
+    scen_sub = ScenarioData.from_dataframes(subscenario)
+    sub = temporary_sub_dat_files / "sub"
+    sub.mkdir()
+    scen_sub.write(sub, fileformat="dat")
+    return temporary_sub_dat_files
+
+@pytest.fixture
+def example_multiscenario_csvfiles(tmp_path_factory, example_dataframes):
+
+    dfs = deepcopy(example_dataframes)
+    scen = ScenarioData.from_dataframes(dfs)
+    temporary_sub_dat_files = tmp_path_factory.mktemp("tmp")
+    scen.write(temporary_sub_dat_files, fileformat="csv")
+
+    sets = example_dataframes["sets"]
+    set_nodesdata = deepcopy(sets["set_nodesdata"])
+    set_nodesdata.extend(["FR", "IT"])
+    subscenario = {"sets": {
+        "set_nodesdata": set_nodesdata,
+        },
+                   "parameters": {},
+                    "maps": {},
+                    "timeseries": {}
+        }
+    scen_sub = ScenarioData.from_dataframes(subscenario)
+    sub = temporary_sub_dat_files / "sub"
+    sub.mkdir()
+    scen_sub.write(sub, fileformat="csv")
+    return temporary_sub_dat_files
+
 
 
 @pytest.fixture
@@ -294,3 +344,63 @@ class TestDataset:
         assert set(scenario.profile.converter_activityprofile.columns) == set(
             scenario_csv.profile.converter_activityprofile.columns
         )
+
+    def test_write_csv_from_list(self, tmp_path, temporary_dat_files):
+        scenario = ScenarioData.from_path(
+            temporary_dat_files, parent_files=None, version="latest", name="base"
+        )
+        scenario.inherit()
+        tp = tmp_path / "data"
+        tp.mkdir()
+        index = MultiIndex.from_product([["FR"], ["2050"], ["tech_a"]])
+        old_param = scenario.parameter.converter_capacityparam
+        new_param = [old_param, DataFrame({"unitsLowerLimit": 0, "unitsUpperLimit": 1}, index=index)]
+        scenario.parameter.converter_capacityparam = new_param
+
+        old_map = scenario.map.aggregatenodesmodel
+        new_map = [old_map, DataFrame(index=MultiIndex.from_tuples([("FR", "FR")]))]
+        scenario.map.aggregatenodesmodel = new_map
+
+        scenario.write(tp, inspect=False, fileformat="csv")
+        assert len(list(tp.iterdir())) == 8
+        converter_capacityparam = read_csv(f"{tp}/converter_capacityparam.csv")
+        map_aggregatenodesmodel = read_csv(f"{tp}/map_aggregatenodesmodel.csv")
+
+        assert tuple(converter_capacityparam.index) == (('DE', '2050', 'tech_a'), ('FR', '2050', 'tech_a')), "The parameters were not built correctly"
+        assert tuple(map_aggregatenodesmodel.index) == (('DE', 'DE'), ('FR', 'FR')), "The maps were not built correctly"
+
+    def test_multiscenario_dat_package(self, example_multiscenario_datfiles, tmp_path):
+        dp = DataPackage(example_multiscenario_datfiles)
+        base_path = tmp_path / "base"
+        base_path.mkdir()
+        sub_path = tmp_path / "sub"
+        sub_path.mkdir()
+        dp.inherit_scenario("base", base_path, fileformat="dat")
+        dp.inherit_scenario("sub", sub_path, fileformat="dat")
+
+        assert len(list(sub_path.iterdir())) == 8
+        assert len(list(sub_path.iterdir())) == 8
+
+        with open(sub_path / "set_nodesdata.dat", "r") as subset:
+            data = subset.read()
+            sets = data.strip().split("\n")
+
+        assert set(sets) == {'DE', 'FR', 'IT'}
+
+    def test_multiscenario_csv_package(self, example_multiscenario_csvfiles, tmp_path):
+        dp = DataPackage(example_multiscenario_csvfiles)
+        base_path = tmp_path / "base"
+        base_path.mkdir()
+        sub_path = tmp_path / "sub"
+        sub_path.mkdir()
+        dp.inherit_scenario("base", base_path, fileformat="dat")
+        dp.inherit_scenario("sub", sub_path, fileformat="dat")
+
+        assert len(list(sub_path.iterdir())) == 8
+        assert len(list(sub_path.iterdir())) == 8
+
+        with open(sub_path / "set_nodesdata.dat", "r") as subset:
+            data = subset.read()
+            sets = data.strip().split("\n")
+
+        assert set(sets) == {'DE', 'FR', 'IT'}
