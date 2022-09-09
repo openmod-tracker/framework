@@ -1,5 +1,6 @@
-import pandas as pd
+import pytest
 
+@pytest.mark.skip(reason="Not implemented") 
 class TestInheritance:
     def test_get_paths_per_file():
         raise NotImplementedError
@@ -7,6 +8,7 @@ class TestInheritance:
     def test_main_inheritance():
         raise NotImplementedError
 
+@pytest.mark.skip(reason="Not implemented") 
 class TestMGA:
     
     def test_int_sin_m():
@@ -21,11 +23,13 @@ class TestMGA:
     def test_uniform_hypersphere():
         raise NotImplementedError
 
+@pytest.mark.skip(reason="Not implemented") 
 class TestTransport:
 
     def test_build_cmat():
         raise NotImplementedError
 
+@pytest.mark.skip(reason="Not implemented") 
 class TestUtilities:
     
     def test_merge_dfs():
