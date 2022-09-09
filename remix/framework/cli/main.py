@@ -42,12 +42,8 @@ def collect_remix_plugins():
     for ep in eps:
         program.command(
             name=ep.name,
-            context_settings={
-                "allow_extra_args": True,
-                "ignore_unknown_options": True
-            }
+            context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
         )(ep.load())
-
 
     # run the program
     program()

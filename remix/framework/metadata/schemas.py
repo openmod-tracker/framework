@@ -11,9 +11,7 @@ from remix.framework.tools.utilities import build_timeseries_range
 PROFILEIDS = ["profile", "timeseries"]
 
 TEMPLATES = Path(__file__).parent.joinpath("templates")
-TEMPLATE_MAP = {
-    "tutorials": TEMPLATES.joinpath("tutorials.json")
-}
+TEMPLATE_MAP = {"tutorials": TEMPLATES.joinpath("tutorials.json")}
 
 IGNORED_SETS = ["set_profileTypes", "set_soc", "set_distanceTypes"]
 INCLUDED_SETS = ["set_yearssel"]
@@ -23,52 +21,48 @@ METADATA_PROFILE = {
     "type": "object",
     "additionalProperties": False,
     "properties": {
-        "_comment": {
-            "description": "Comments on the template",
-            "type": "string"
-        },
+        "_comment": {"description": "Comments on the template", "type": "string"},
         "parameters": {
             "description": "Mapping of parameters and the columns you want to use",
             "type": "object",
-            "patternProperties": {
-                ".*": { "type": "array" }
-            }
+            "patternProperties": {".*": {"type": "array"}},
         },
         "profiles": {
             "description": "Array of all the profiles you want.",
             "type": "array",
-            "items": {
-                "type": "string"
-            }
+            "items": {"type": "string"},
         },
         "maps": {
             "description": "Array of all the maps you want.",
             "type": "array",
-            "items": {
-                "type": "string"
-            }
+            "items": {"type": "string"},
         },
         "sets": {
             "description": "Array of all the sets you want.",
             "type": "array",
-            "items": {
-                "type": "string"
-            }
+            "items": {"type": "string"},
         },
-    }
+    },
 }
 
 
 sm = Manager()
 
 
-is_timeseries = lambda name: any([identifier in name.lower()
-                                    for identifier in PROFILEIDS])
+is_timeseries = lambda name: any(
+    [identifier in name.lower() for identifier in PROFILEIDS]
+)
 is_map = lambda name: "map_" in name.lower()
 
-def default_dataframes(version="latest", template=None, 
-                       index_names=False, column_names=False,
-                       as_lists=False, flat=False) -> dict:
+
+def default_dataframes(
+    version="latest",
+    template=None,
+    index_names=False,
+    column_names=False,
+    as_lists=False,
+    flat=False,
+) -> dict:
     """Build a dictionary with default dataframe values. This can be used as a reference to build model instances.
 
     Args:
@@ -83,29 +77,33 @@ def default_dataframes(version="latest", template=None,
     """
     schemas = sm.get_schemas(version)
     schemas = {k.lower(): v for k, v in schemas.items()}
-    _parameters = {k: v for k, v in schemas.items(
-        ) if not k.lower().startswith("set_")}
-    _parameters = {k: v for k, v in _parameters.items(
-        ) if not k.lower() == "version"}
+    _parameters = {k: v for k, v in schemas.items() if not k.lower().startswith("set_")}
+    _parameters = {k: v for k, v in _parameters.items() if not k.lower() == "version"}
 
     parameters = {}
     timeseries = {}
     maps = {}
     if template is not None:
         template = template_loader(template)
-        template["parameters"] = {k.lower():v for k, v in template["parameters"].items()}
+        template["parameters"] = {
+            k.lower(): v for k, v in template["parameters"].items()
+        }
         template["profiles"] = [p.lower() for p in template["profiles"]]
         template["maps"] = [m.lower() for m in template["maps"]]
     for k, v in _parameters.items():
         if not (is_timeseries(k) or is_map(k)):
             if template is None:
                 this_df = empty_dataframe(v, index_names, column_names)
-                parameters[k] =  this_df if not as_lists else [this_df]
+                parameters[k] = this_df if not as_lists else [this_df]
             else:
                 if k in template["parameters"]:
-                    this_df = empty_dataframe(v, index_names, column_names, 
-                                                    column_templates=template["parameters"][k])
-                    parameters[k] =  this_df if not as_lists else [this_df]
+                    this_df = empty_dataframe(
+                        v,
+                        index_names,
+                        column_names,
+                        column_templates=template["parameters"][k],
+                    )
+                    parameters[k] = this_df if not as_lists else [this_df]
                 else:
                     continue
         elif is_timeseries(k):
@@ -121,16 +119,15 @@ def default_dataframes(version="latest", template=None,
         elif is_map(k):
             if template is None:
                 this_df = empty_dataframe(v, index_names, column_names)
-                maps[k] =  this_df if not as_lists else [this_df]
+                maps[k] = this_df if not as_lists else [this_df]
             else:
                 if k in template["maps"]:
                     this_df = empty_dataframe(v, index_names, column_names)
-                    maps[k] = this_df  if not as_lists else [this_df]
+                    maps[k] = this_df if not as_lists else [this_df]
                 else:
                     continue
     if template is None:
-        sets =  {k: [] for k, _ in schemas.items()
-                        if k.lower().startswith("set_")}
+        sets = {k: [] for k, _ in schemas.items() if k.lower().startswith("set_")}
     else:
         sets = {s: [] for s in infer_sets(template, schemas)}
     if flat:
@@ -138,9 +135,14 @@ def default_dataframes(version="latest", template=None,
         for element in [parameters, sets, maps, timeseries]:
             dictionary.update(element)
     else:
-        dictionary = {"sets": sets, "parameters": parameters,
-            "timeseries": timeseries, "maps": maps}
+        dictionary = {
+            "sets": sets,
+            "parameters": parameters,
+            "timeseries": timeseries,
+            "maps": maps,
+        }
     return dictionary
+
 
 def distribute_dictionary(dictionary):
     """Helper function to transform from a flat format dictioanry to a deep one.
@@ -151,24 +153,28 @@ def distribute_dictionary(dictionary):
     Returns:
         dict: Deep dictionary.
     """
-    _parameters = {k: v for k, v in dictionary.items(
-        ) if not k.lower().startswith("set_")}
-    _parameters = {k: v for k, v in _parameters.items(
-        ) if not k.lower() == "version"}
-    parameters = {k: v
-                  for k, v in _parameters.items()
-                  if not (is_timeseries(k) or is_map(k))}
-    timeseries = {k: v
-                  for k, v in _parameters.items() if is_timeseries(k)}
-    maps = {k: v
-                  for k, v in _parameters.items() if is_map(k)}
-    sets =  {k: v for k, v in dictionary.items()
-                     if k.lower().startswith("set_")}
-    new = {"sets": sets, "parameters": parameters,
-            "timeseries": timeseries, "maps": maps}
+    _parameters = {
+        k: v for k, v in dictionary.items() if not k.lower().startswith("set_")
+    }
+    _parameters = {k: v for k, v in _parameters.items() if not k.lower() == "version"}
+    parameters = {
+        k: v for k, v in _parameters.items() if not (is_timeseries(k) or is_map(k))
+    }
+    timeseries = {k: v for k, v in _parameters.items() if is_timeseries(k)}
+    maps = {k: v for k, v in _parameters.items() if is_map(k)}
+    sets = {k: v for k, v in dictionary.items() if k.lower().startswith("set_")}
+    new = {
+        "sets": sets,
+        "parameters": parameters,
+        "timeseries": timeseries,
+        "maps": maps,
+    }
     return new
 
-def empty_dataframe(schema, index_names=False, column_names=False, column_templates=None):
+
+def empty_dataframe(
+    schema, index_names=False, column_names=False, column_templates=None
+):
     """Helper function to generate an empty dataframe based on schema.
 
     Args:
@@ -204,6 +210,7 @@ def empty_dataframe(schema, index_names=False, column_names=False, column_templa
         df = DataFrame()
     return df
 
+
 def empty_profile(schema, index_names=False, column_names=False):
     """Helper function to build an empty profile dataframe.
 
@@ -217,9 +224,13 @@ def empty_profile(schema, index_names=False, column_names=False):
     """
     if column_names:
         df = DataFrame({col["name"]: [] for col in schema["fields"]})
-        df = df.set_index([fk["fields"][0]
-                        for fk in schema["foreignKeys"]
-                        if fk["fields"][0].lower() != "timemodel"] )
+        df = df.set_index(
+            [
+                fk["fields"][0]
+                for fk in schema["foreignKeys"]
+                if fk["fields"][0].lower() != "timemodel"
+            ]
+        )
         if index_names:
             df.index.names = df.index.names
         else:
@@ -229,6 +240,7 @@ def empty_profile(schema, index_names=False, column_names=False):
     else:
         profile = DataFrame()
     return profile
+
 
 def infer_sets(template, schemas):
     """Infer sets from a dictionary of maps, parameters and profiles. Both schemas and elements should be lower cased.
@@ -259,11 +271,12 @@ def infer_sets(template, schemas):
     sets.update(INCLUDED_SETS)
     return sets
 
+
 def template_loader(template):
     """Helper function to load and validate the data templates created by the user.
 
     Args:
-        template (str, collections.abc.Mapping): If the given item is a string this function will look 
+        template (str, collections.abc.Mapping): If the given item is a string this function will look
                                                  for an appropiate template in the local mappings. Otherwise
                                                  it will validate the mapping.
 
@@ -278,7 +291,7 @@ def template_loader(template):
         if template in TEMPLATE_MAP:
             with open(TEMPLATE_MAP[template], "r") as temp_file:
                 template = json.load(temp_file)
-                
+
         else:
             raise KeyError(f"The given template: {template} is not implemented.")
     elif isinstance(template, dict):
@@ -288,6 +301,3 @@ def template_loader(template):
             # Do some user friendly error handling
             raise ValidationError("Your template has some errors")
     return template
-
-        
-        

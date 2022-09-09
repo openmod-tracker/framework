@@ -1,5 +1,7 @@
 import pytest
-@pytest.mark.skip(reason="Not implemented")      
+
+
+@pytest.mark.skip(reason="Not implemented")
 class TestManager:
     def test_get_schemas(self):
         raise NotImplementedError
@@ -16,9 +18,9 @@ class TestManager:
     def test_calculate_value(self):
         raise NotImplementedError
 
-@pytest.mark.skip(reason="Not implemented")      
-class TestSchemas:
 
+@pytest.mark.skip(reason="Not implemented")
+class TestSchemas:
     def test_default_dataframes(self):
         raise NotImplementedError
 

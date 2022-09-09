@@ -24,35 +24,18 @@ default_run_remix_kwargs = {
 }
 
 default_run_remix_help = {
-    "datadir":
-        "Scenario root you want to run.",
-
-    "scendir":
-        "Path (relative to the datadir) to the scenario you want to run.",
-
-    "resultdir":
-        "Path to write the results to.",
-
-    "resultfile":
-        "Name for the resultsfile.",
-
-    "lo":
-        "\"log option\" of GAMS; ensures that the output from GAMS will be "
-        "visible in the terminal (`lo=3` will write out a log file).",
-
-    "names":
-        "Give out actual variable names in case of error.",
-
-    "postcalc":
-        "Run a post-calculation.",
-
-    "roundts":
-        "Automatically round after-comma digits in large profile files where "
-        "necessary to successfully read them.",
-
-    "keep":
-        "Instruct GAMS to keep the scratch directory (225a) after the run is "
-        "finished."
+    "datadir": "Scenario root you want to run.",
+    "scendir": "Path (relative to the datadir) to the scenario you want to run.",
+    "resultdir": "Path to write the results to.",
+    "resultfile": "Name for the resultsfile.",
+    "lo": '"log option" of GAMS; ensures that the output from GAMS will be '
+    "visible in the terminal (`lo=3` will write out a log file).",
+    "names": "Give out actual variable names in case of error.",
+    "postcalc": "Run a post-calculation.",
+    "roundts": "Automatically round after-comma digits in large profile files where "
+    "necessary to successfully read them.",
+    "keep": "Instruct GAMS to keep the scratch directory (225a) after the run is "
+    "finished.",
 }
 
 
@@ -75,16 +58,14 @@ def _find_gams_pythonapi():
         os.environ["GMSPYTHONHOME"] = pydir
 
     if os.getenv("GMSPYTHONLIB") is None:
-        if os.name == 'posix':
+        if os.name == "posix":
             pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
             os.environ["GMSPYTHONLIB"] = os.path.join(
                 pydir, "lib", f"libpython{pyver}.so"
             )
         else:
             pyver = f"{sys.version_info.major}{sys.version_info.minor}"
-            os.environ["GMSPYTHONLIB"] = os.path.join(
-                pydir, f"python{pyver}.dll"
-            )
+            os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")
 
     pyver = f"{sys.version_info.major}{sys.version_info.minor}"
     gamspy = os.path.join(gams_dir, "apifiles/Python/gams")
@@ -95,11 +76,13 @@ def _find_gams_pythonapi():
     if pythonpath is None:
         os.environ["PYTHONPATH"] = os.pathsep.join([gamspy, gamspy_api])
     elif f"apifiles/Python/gams" not in pythonpath:
-        os.environ["PYTHONPATH"] = os.pathsep.join([
-            gamspy,
-            gamspy_api,
-            os.environ["PYTHONPATH"],
-        ])
+        os.environ["PYTHONPATH"] = os.pathsep.join(
+            [
+                gamspy,
+                gamspy_api,
+                os.environ["PYTHONPATH"],
+            ]
+        )
     # for your environment python to find the gams python modules
     syspath = sys.path
     if gamspy not in syspath:
@@ -109,9 +92,7 @@ def _find_gams_pythonapi():
         sys.path.append(gamspy_api)
 
 
-def run_remix(
-    **kwargs
-):
+def run_remix(**kwargs):
     """Run a REMix model.
 
     Args:
@@ -140,17 +121,23 @@ def run_remix(
 
     remix_parameters = default_run_remix_kwargs.copy()
     remix_parameters.update(**kwargs)
-    sourcedir = os.path.join(__gamscode__, 'source')
+    sourcedir = os.path.join(__gamscode__, "source")
     remix_parameters.update({"sourcedir": sourcedir})
 
     if kwargs:
         for key, val in kwargs.items():
             remix_parameters[key] = val
 
-    remix_call = ["gams", os.path.join(__gamscode__, 'run_remix.gms')]
+    remix_call = ["gams", os.path.join(__gamscode__, "run_remix.gms")]
     gams_options = [
-        "lo", "dumpopt", "action",
-        "docfile", "logfile", "output", "optdir", "keep"
+        "lo",
+        "dumpopt",
+        "action",
+        "docfile",
+        "logfile",
+        "output",
+        "optdir",
+        "keep",
     ]
 
     for key, val in remix_parameters.items():

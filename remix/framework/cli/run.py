@@ -9,15 +9,15 @@ from remix.framework.api.run import default_run_remix_kwargs
 
 from .main import program
 
-warnings.filterwarnings('ignore')
+warnings.filterwarnings("ignore")
 
 
 typer_args = {}
 for key in default_run_remix_kwargs:
     typer_args[key] = Option(
-        default_run_remix_kwargs[key],
-        help=default_run_remix_help[key]
+        default_run_remix_kwargs[key], help=default_run_remix_help[key]
     )
+
 
 def program_run(
     gamskwargs: Context,

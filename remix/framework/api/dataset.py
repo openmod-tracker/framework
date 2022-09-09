@@ -14,7 +14,6 @@ from collections.abc import MutableSet
 from os.path import exists
 from os.path import join
 from pathlib import Path
-from xml.dom.pulldom import default_bufsize
 
 import attrs
 from pandas import DataFrame
@@ -50,6 +49,7 @@ class ScenarioData:
         dataframes: Dataframes contained in the object.
         roundts : If 1, the output functions will round time series values.
     """
+
     path: Path = attrs.field(default=None)
     errors: list = attrs.field(factory=list)
     files: list = attrs.field(factory=list)
@@ -92,22 +92,27 @@ class ScenarioData:
             self.arranged_files[file_name].append(ifile)
 
     def _split_parameters_sets(self):
-        self.sets = {k: v for k, v in self.arranged_files.items()
-                     if k.lower().startswith("set_")}
-        parameters = {k: v for k, v in self.arranged_files.items(
-        ) if not (k.lower().startswith("set_"))}
-        parameters = {k: v for k, v in parameters.items(
-        ) if not k.lower() == "version"}
-        self.parameters = {k: v for k, v in parameters.items()
-                           if not (is_timeseries(k) or is_map(k))}
-        self.timeseries = {k: v for k, v in parameters.items()
-                           if is_timeseries(k)}
+        self.sets = {
+            k: v for k, v in self.arranged_files.items() if k.lower().startswith("set_")
+        }
+        parameters = {
+            k: v
+            for k, v in self.arranged_files.items()
+            if not (k.lower().startswith("set_"))
+        }
+        parameters = {k: v for k, v in parameters.items() if not k.lower() == "version"}
+        self.parameters = {
+            k: v for k, v in parameters.items() if not (is_timeseries(k) or is_map(k))
+        }
+        self.timeseries = {k: v for k, v in parameters.items() if is_timeseries(k)}
         self.maps = {k: v for k, v in parameters.items() if is_map(k)}
 
     def _search_duplicates(self):
-        duplicates = [str(ifile).lower() for ifile in self.files if len(
-            [f for f in self.files
-             if str(f).lower() == str(ifile).lower()]) > 1]
+        duplicates = [
+            str(ifile).lower()
+            for ifile in self.files
+            if len([f for f in self.files if str(f).lower() == str(ifile).lower()]) > 1
+        ]
         if len(duplicates) > 0:
             raise RuntimeError("Duplicate files found in the input")
 
@@ -118,41 +123,54 @@ class ScenarioData:
         done outside of the from_datafrmes method.
 
         Args:
-            descriptor (DataFrame, optional): Descriptor containing REMix dataframes in deep form. Defaults to None.
+            descriptor (DataFrame, optional): Descriptor containing REMix dataframes in deep form.
+                                              Defaults to None.
         """
         if descriptor is None:
-            short_sets = {k.replace("set_", ""): v for k, v in self.dataframes["sets"].items()}
+            short_sets = {
+                k.replace("set_", ""): v for k, v in self.dataframes["sets"].items()
+            }
             self.set = container_factory(short_sets, "Sets")()
-            self.parameter = container_factory(self.dataframes["parameters"], "Parameters")()
-            self.profile = container_factory(self.dataframes["timeseries"], "Profiles")()
-            short_maps = {k.replace("map_", ""): v for k, v in self.dataframes["maps"].items()}
+            self.parameter = container_factory(
+                self.dataframes["parameters"], "Parameters"
+            )()
+            self.profile = container_factory(
+                self.dataframes["timeseries"], "Profiles"
+            )()
+            short_maps = {
+                k.replace("map_", ""): v for k, v in self.dataframes["maps"].items()
+            }
             self.map = container_factory(short_maps, "Maps")()
         else:
-            short_sets = {k.replace("set_", ""): v for k, v in descriptor["sets"].items()}
+            short_sets = {
+                k.replace("set_", ""): v for k, v in descriptor["sets"].items()
+            }
             self.set = container_factory(short_sets, "Sets")()
             self.parameter = container_factory(descriptor["parameters"], "Parameters")()
             self.profile = container_factory(descriptor["timeseries"], "Profiles")()
-            short_maps = {k.replace("map_", ""): v for k, v in descriptor["maps"].items()}
+            short_maps = {
+                k.replace("map_", ""): v for k, v in descriptor["maps"].items()
+            }
             self.map = container_factory(short_maps, "Maps")()
 
-    def write(self, output_path, inspect=False, format="csv"):
+    def write(self, output_path, inspect=False, fileformat="csv"):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
             output_path : Directory where the scenario will be written to.
             inspect : If true, this function will return the dataframes.
-            format : Format of the inherited files.
+            fileformat : Format of the inherited files.
         """
         dataframes = self.get_dataframes()
         sets = dataframes["sets"]
         parameters = dataframes["parameters"]
         timeseries = dataframes["timeseries"]
         maps = dataframes["maps"]
-        extension = ".dat" if format == "dat" else ".csv"
+        extension = ".dat" if fileformat == "dat" else ".csv"
         for ifile, setlist in sets.items():
             filename = ifile + extension
             if len(setlist) > 0:
-                with open(join(output_path,filename), 'w') as outData:
+                with open(join(output_path, filename), "w") as outData:
                     self.logger(f"Inheriting data for file {ifile}")
                     for element in setlist:
                         outData.write(str(element) + "\n")
@@ -164,19 +182,23 @@ class ScenarioData:
                 if not df.empty:
                     self.logger(f"Inheriting data for file {ifile}")
                     if extension == ".dat":
-                        to_dat(df, join(output_path,filename))
+                        to_dat(df, join(output_path, filename))
                     else:
-                        df.to_csv(join(output_path,filename))
+                        df.to_csv(join(output_path, filename))
 
         for ifile, df in maps.items():
             filename = ifile + extension
             self.logger(f"Inheriting data for file {ifile}")
             if isinstance(df, list):
                 df = merge_dfs(df)
-            to_dat(df, join(output_path,filename))
+            to_dat(df, join(output_path, filename))
 
-        dataframes = {"sets": sets, "maps": maps,
-                      "parameters": parameters, "timeseries": timeseries}
+        dataframes = {
+            "sets": sets,
+            "maps": maps,
+            "parameters": parameters,
+            "timeseries": timeseries,
+        }
         return dataframes if inspect else None
 
     def _inherit_dataframes(self):
@@ -184,8 +206,12 @@ class ScenarioData:
         parameters = self._inherit_parameters()
         timeseries = self._inherit_timeseries()
         maps = self._inherit_maps()
-        self.dataframes = {"sets": sets, "parameters": parameters,
-                           "timeseries": timeseries, "maps": maps}
+        self.dataframes = {
+            "sets": sets,
+            "parameters": parameters,
+            "timeseries": timeseries,
+            "maps": maps,
+        }
 
     def _inherit_sets(self):
         files = {}
@@ -250,8 +276,12 @@ class ScenarioData:
         timeseries = self.profile.serialize()
         maps = self.map.serialize()
         maps = {f"map_{k}": v for k, v in maps.items()}
-        dataframes = {"sets": sets, "maps": maps,
-                      "parameters": parameters, "timeseries": timeseries}
+        dataframes = {
+            "sets": sets,
+            "maps": maps,
+            "parameters": parameters,
+            "timeseries": timeseries,
+        }
         self.dataframes = dataframes
 
     def inherit(self):
@@ -265,7 +295,16 @@ class ScenarioData:
         self.ready = True
 
     @classmethod
-    def from_path(cls, path, parent_files=None, version="latest", name="base", roundts=1, logger=lambda x: None, inherit=False):
+    def from_path(
+        cls,
+        path,
+        parent_files=None,
+        version="latest",
+        name="base",
+        roundts=1,
+        logger=lambda x: None,
+        inherit=False,
+    ):
         """Factory method to create an instance of ScenarioData from a
         filepath.
 
@@ -275,8 +314,14 @@ class ScenarioData:
             version : REMix model version, defaults to latest.
             name : name of the scenario, defaults to base.
         """
-        instance = cls(path=path, parent_files=parent_files,
-                       version=version, name=name, logger=logger, roundts=roundts)
+        instance = cls(
+            path=path,
+            parent_files=parent_files,
+            version=version,
+            name=name,
+            logger=logger,
+            roundts=roundts,
+        )
         if parent_files is not None:
             instance.files.extend(parent_files)
         instance._find_files()
@@ -285,8 +330,7 @@ class ScenarioData:
         return instance
 
     @classmethod
-    def from_dataframes(cls, dataframes: dict,
-                        version="latest", name="default"):
+    def from_dataframes(cls, dataframes: dict, version="latest", name="default"):
         """Factory method to create an instance of ScenarioData from a
         dictionary of dataframes.
 
@@ -298,39 +342,48 @@ class ScenarioData:
         defaults_deep = default_dataframes(version=version, flat=False)
         if dataframes.keys() == defaults_deep.keys():
             for element in dataframes:
-                missing = [ky for ky in dataframes[element]
-                           if ky not in defaults_deep[element]]
+                missing = [
+                    ky for ky in dataframes[element] if ky not in defaults_deep[element]
+                ]
                 if len(missing) > 0:
                     mssn = "[" + " ".join(missing).strip(" ") + "]"
-                    raise KeyError("the keys: {0} at {1} are not valid".format(
-                                   mssn, element))
+                    raise KeyError(
+                        "the keys: {0} at {1} are not valid".format(mssn, element)
+                    )
         else:
             defaults_shallow = default_dataframes(version=version, flat=True)
-            missing = [ky for ky in dataframes
-                        if ky not in defaults_shallow]
+            missing = [ky for ky in dataframes if ky not in defaults_shallow]
             if len(missing) > 0:
                 mssn = "[" + " ".join(missing).strip(" ") + "]"
-                raise KeyError("the keys: {0} are not valid".format(
-                                mssn))
+                raise KeyError("the keys: {0} are not valid".format(mssn))
             dataframes = distribute_dictionary(dataframes)
-        instance = cls(path=None, version=version, name=name,
-                   dataframes=dataframes)
+        instance = cls(path=None, version=version, name=name, dataframes=dataframes)
         instance.assign_attributes(descriptor=dataframes)
         instance.ready = True
         return instance
 
     @classmethod
-    def init(cls, template=None, version="latest",
-             index_names=False, column_names=False,
-             as_lists = False):
-        latest_df = default_dataframes(version=version, template=template, 
-                                       column_names=column_names, index_names=index_names,
-                                       as_lists=as_lists)
+    def init(
+        cls,
+        template=None,
+        version="latest",
+        index_names=False,
+        column_names=False,
+        as_lists=False,
+    ):
+        latest_df = default_dataframes(
+            version=version,
+            template=template,
+            column_names=column_names,
+            index_names=index_names,
+            as_lists=as_lists,
+        )
         instance = cls.from_dataframes(latest_df)
         instance.ready = True
         return instance
 
-def container_factory(descriptor, name= "Container"):
+
+def container_factory(descriptor, name="Container"):
     """Dynamic instantiation of classes is very tricky. This factory function takes care
        of this.
 
@@ -344,31 +397,45 @@ def container_factory(descriptor, name= "Container"):
     Returns:
         _type_: _description_
     """
+
     class Class:
         def __init__(self):
             self.name = name
             if not isinstance(descriptor, dict):
                 raise TypeError("To initialize Container a dictionary was expected")
             for k, v in descriptor.items():
-                if isinstance(v,(MutableSet, MutableMapping, MutableSequence)):
+                if isinstance(v, (MutableSet, MutableMapping, MutableSequence)):
                     v = copy.deepcopy(v)
                 setattr(self, "_" + k.lower(), v)
+
         def __repr__(self):
-            _attrs = [a for a in dir(self) if not a.startswith('_') and not callable(getattr(self, a))]
+            _attrs = [
+                a
+                for a in dir(self)
+                if not a.startswith("_") and not callable(getattr(self, a))
+            ]
             _attrs = [a for a in _attrs if a != "name"]
             return f"{self.name} with the following items: {_attrs}"
+
         def __str__(self):
-            _attrs = [a for a in dir(self) if not a.startswith('_') and not callable(getattr(self, a))]
+            _attrs = [
+                a
+                for a in dir(self)
+                if not a.startswith("_") and not callable(getattr(self, a))
+            ]
             _attrs = [a for a in _attrs if a != "name"]
             return f"{self.name} with the following items: {_attrs}"
+
         def serialize(self):
             serialized = self.__dict__.copy()
             serialized = {s.strip("_"): v for s, v in serialized.items() if s != "name"}
             return serialized
+
     for k, _ in descriptor.items():
         setattr(Class, k.lower(), __managed_attribute(k))
     Class.__name__ = name.title()
     return Class
+
 
 def __managed_attribute(name: str):
     storage_name = "_" + name.lower()
@@ -376,10 +443,11 @@ def __managed_attribute(name: str):
     @property
     def prop(self):
         return getattr(self, storage_name)
-    
+
     @prop.setter
     def prop(self, value):
         setattr(self, storage_name, value)
+
     return prop
 
 
@@ -391,6 +459,7 @@ class DataPackage:
         path : Main directory of the package.
         version : List of files contained in the object.
     """
+
     path: Path = attrs.field(default=None)
     version: str = attrs.field(default="latest")
     roundts: int = attrs.field(default=0)
@@ -403,12 +472,19 @@ class DataPackage:
         self.find_scenarios()
 
     def find_scenarios(self):
-        current = ScenarioData.from_path(self.path, version=self.version,
-                                         roundts=self.roundts, logger=self.logger,
-                                         inherit=False)
+        current = ScenarioData.from_path(
+            self.path,
+            version=self.version,
+            roundts=self.roundts,
+            logger=self.logger,
+            inherit=False,
+        )
         self.scenarios["base"] = current
-        subscenarios = [p for p in Path(self.path).iterdir()
-                        if (p != Path(self.path)) and (p.is_dir())]
+        subscenarios = [
+            p
+            for p in Path(self.path).iterdir()
+            if (p != Path(self.path)) and (p.is_dir())
+        ]
         parent = current
         for sub in subscenarios:
             name = Path(sub).name
@@ -416,22 +492,28 @@ class DataPackage:
 
     def exhaust_subscenarios(self, current_path, parent, name):
         this = ScenarioData.from_path(
-            current_path, parent_files=parent.files,
-            version=self.version, name=name,
-            roundts=self.roundts,logger=self.logger,
-            inherit=False)
+            current_path,
+            parent_files=parent.files,
+            version=self.version,
+            name=name,
+            roundts=self.roundts,
+            logger=self.logger,
+            inherit=False,
+        )
         self.scenarios[name] = this
-        subscenarios = [c for c in list(Path(current_path).glob("**"))
-                        if (c != current_path) and (c.is_dir())]
+        subscenarios = [
+            c
+            for c in list(Path(current_path).glob("**"))
+            if (c != current_path) and (c.is_dir())
+        ]
         if len(subscenarios) == 0:
             return
         else:
             for sub in subscenarios:
                 name_part = Path(sub).name
-                self.exhaust_subscenarios(
-                    sub, this, "{}/{}".format(name, name_part))
+                self.exhaust_subscenarios(sub, this, "{}/{}".format(name, name_part))
 
-    def inherit_scenario(self, scenario, output_path=None, format="dat"):
+    def inherit_scenario(self, scenario, output_path=None, fileformat="dat"):
         """Inherit one scenario of the input files.
 
         Arguments:
@@ -442,20 +524,22 @@ class DataPackage:
             self.scenarios[scenario].inherit()
         if output_path is not None:
             dataframes = self.scenarios[scenario].write(
-                output_path=output_path, inspect=True, format=format)
+                output_path=output_path, inspect=True, fileformat=fileformat
+            )
         else:
             dataframes = self.scenarios[scenario].get_dataframes()
         return dataframes
 
-    def inherit_all(self, output_path, format="dat"):
+    def inherit_all(self, output_path, fileformat="dat"):
         """Inherit all scenarios in the package to individual directories.
 
         Arguments:
             output_path : Main target directory.
         """
         for scenario in self.scenarios:
-            scenario_output = join(
-                output_path, "{}".format(scenario.replace("/", "_")))
+            scenario_output = join(output_path, "{}".format(scenario.replace("/", "_")))
             if not exists(scenario_output):
                 Path(scenario_output).mkdir(parents=True, exist_ok=True)
-            self.inherit_scenario(scenario=scenario, output_path=scenario_output, format=format)
+            self.inherit_scenario(
+                scenario=scenario, output_path=scenario_output, format=format
+            )
