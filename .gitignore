@@ -35,3 +35,4 @@ docs/tech/*.md
 docs/scripts/
 !docs/scripts/*.py
 !docs/scripts/remix.json
+!MakeFile

@@ -68,6 +68,9 @@ setup(
             'pytest',
             'pytest-cov',
             'pytest-parallel',
+            'black',
+            'isort',
+            'flake8'
         ],
         'docs': [
             'furo',

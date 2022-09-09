@@ -1,0 +1,27 @@
+PACKAGE := "remix"
+
+cov-vscode:
+	pytest --cov-report xml:cov.xml --cov remix -k "not instances"
+
+coverage:
+	coverage run -m pytest testing -k "not instances" 
+	coverage report
+
+lint:
+	black $(PACKAGE) testing --check
+	flake8 $(PACKAGE)
+
+
+format:
+	black $(PACKAGE) testing
+	isort remix testing
+
+test-remix:
+	pytest testing --mode=solve -k "instances"
+
+unit-tests:
+	pytest testing -k "not instances"
+
+test-all:
+	pytest testing
+
