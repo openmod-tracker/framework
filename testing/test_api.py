@@ -8,6 +8,7 @@ from pathlib import Path
 from remix.framework.tools.utilities import build_timeseries_range, read_csv
 from copy import deepcopy
 from types import MappingProxyType
+from remix.framework.api.run import run_remix
 
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 
@@ -537,3 +538,20 @@ class TestDataset:
         assert instance.__repr__() == "MyClass with the following items: ['attribute']"
         assert instance.__str__() == "MyClass with the following items: ['attribute']"
 
+class TestRunner:
+
+    def test_normal_run(self, tmp_path):
+        results = tmp_path/"results"
+        results.mkdir()
+        code = run_remix(datadir=EXAMPLE_DATA_PATH, resultdir=results, resultfile="remix")
+
+        assert code == 0
+        assert (tmp_path / "results" / "remix.gdx").exists
+
+
+    def test_failing_run(self, tmp_path):
+        results = tmp_path/"results"
+        results.mkdir()
+        code = run_remix(datadir=tmp_path, resultdir=results, resultfile="remix")
+
+        assert code == 3
