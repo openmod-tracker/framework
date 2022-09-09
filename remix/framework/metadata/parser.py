@@ -141,7 +141,7 @@ def get_tables(chunk):
     """Find parameter domains based on a regex pattern"""
     # all_domains = re.findall(r'(?s)(\s+/;\ntable\s+.*?)(?=\))', chunk, re.IGNORECASE)
     all_tables = re.findall(
-        r"(?s)((?s)(\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))", chunk, re.IGNORECASE
+        r"(?s)((\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))", chunk, re.IGNORECASE
     )
     all_tables = [dom[0] for dom in all_tables]
     return all_tables
