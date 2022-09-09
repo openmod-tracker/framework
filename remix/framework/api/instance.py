@@ -3,13 +3,17 @@
 """
 
 import os
+
+import attrs
+
 from remix.framework import __gamscode__
+from remix.framework.api.dataset import ScenarioData
+from remix.framework.api.run import run_remix
 from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_dat
-from remix.framework.api.run import run_remix
-from remix.framework.api.dataset import ScenarioData
-import attrs
+
+
 @attrs.define
 class REMixInstanceB(ScenarioData): 
     config: dict = attrs.field(default=None)

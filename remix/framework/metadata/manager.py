@@ -3,6 +3,7 @@ import re
 from glob import glob
 from pathlib import Path
 from pathlib import PurePath
+
 import yaml
 
 LATEST = Path(__file__).parent.joinpath("schemas").joinpath("latest")

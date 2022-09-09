@@ -1,10 +1,12 @@
-from pandas import DataFrame
-from remix.framework.metadata.manager import Manager
-from remix.framework.tools.utilities import build_timeseries_range
-from pathlib import Path
 import json
+from pathlib import Path
+
 import jsonschema
 from jsonschema.exceptions import ValidationError
+from pandas import DataFrame
+
+from remix.framework.metadata.manager import Manager
+from remix.framework.tools.utilities import build_timeseries_range
 
 PROFILEIDS = ["profile", "timeseries"]
 
