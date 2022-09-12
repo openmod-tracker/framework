@@ -1,71 +1,43 @@
 import warnings
+from typer import Context
+from typer import Option
 from typing import Optional
 
-import typer
+from remix.framework.api.run import default_run_remix_help
+from remix.framework.api.run import default_run_remix_kwargs
 
 from .main import program
 
 warnings.filterwarnings('ignore')
 
 
-datadir = typer.Option(
-    "./",
-    help="Scenario root you want to run, defaults to current working directory."
-)
-scendir = typer.Option(
-    "./",
-    help="Path (relative to the datadir) to the scenario you want to run, defaults to \"./\""
-)
-resultdir = typer.Option(
-    "./results",
-    help="Path to write the results to, defaults to \"./results\""
-)
-resultfile = typer.Option(
-    "remix",
-    help="Name for the resultsfile, defaults to \"remix\""
-)
-lo = typer.Option(
-    3,
-    help=(
-        "\"log option\" of GAMS; ensures that the output from GAMS will be "
-        "visible in the terminal (`lo=3` will write out a log file), defaults"
-        "3."
+typer_args = {}
+for key in default_run_remix_kwargs:
+    typer_args[key] = Option(
+        default_run_remix_kwargs[key],
+        help=default_run_remix_help[key]
     )
-)
-names = typer.Option(
-    0,
-    help=(
-        "Give out actual variable names in case of error, defaults to 0 "
-        "(False)."
-    )
-)
-postcalc = typer.Option(
-    1,
-    help="Run a post-calculation, defaults to 1 (True)."
-)
-roundts = typer.Option(
-    1,
-    help=(
-        "Automatically round after-comma digits in large profile files where "
-        "necessary to successfully read them, defaults to 1 (True)."
-    )
-)
-keep = typer.Option(
-    0,
-    help="???"  # TODO
-)
 
 def program_run(
-    datadir: Optional[str] = datadir, scendir: Optional[str] = scendir,
-    resultdir: Optional[str] = resultdir,
-    resultfile: Optional[str] = resultfile, lo: Optional[int] = lo,
-    names: Optional[int] = names, postcalc: Optional[int] = postcalc,
-    roundts: Optional[int] = roundts, keep: Optional[int] = keep
+    gamskwargs: Context,
+    datadir: Optional[str] = typer_args["datadir"],
+    scendir: Optional[str] = typer_args["scendir"],
+    resultdir: Optional[str] = typer_args["resultdir"],
+    resultfile: Optional[str] = typer_args["resultfile"],
+    lo: Optional[int] = typer_args["lo"],
+    names: Optional[int] = typer_args["names"],
+    postcalc: Optional[int] = typer_args["postcalc"],
+    roundts: Optional[int] = typer_args["roundts"],
+    keep: Optional[int] = typer_args["keep"],
 ):
     """Run a remix model."""
+    kwargs = locals()
     from remix.framework import run_remix
-    run_remix(
-        datadir=datadir, scendir=scendir, resultdir=resultdir,
-        resultfile=resultfile, lo=lo, names=names,
-        postcalc=postcalc, roundts=roundts, keep=keep
-    )
+
+    for arg in gamskwargs.args:
+        key, value = arg.strip("--").split("=")
+        kwargs[key] = value
+
+    del kwargs["gamskwargs"]
+
+    run_remix(**kwargs)

@@ -1,0 +1,74 @@
+# REMix
+
+REMix is addressing research questions in the field of energy system analysis.
+The main focus is on the broad techno-economical assessment of possible future
+energy system designs and analysis of interactions between technologies. This
+will allow system analysts to inform policy makers and technology researchers
+to gain a better understanding of both the system and individual components.
+Some key features include:
+
+- Long term energy system planning with perfect foresight
+- Energy system sectors and beyond such as modelling of energy-water-nexus
+- Multi-criteria optimization for ecological and resilience indicators
+
+For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/.
+
+1. [How to use](#how-to-use)
+2. [Latest publications using REMix](#latest-publications-using-remix)
+3. [Contributing to REMix](#contributing-to-remix)
+2. [Authors and contributors](#authors-and-contributors)
+3. [Acknowledgements](#acknowledgements)
+
+## How to use
+
+To run a REMix model, users need a recent [GAMS](https://www.gams.com/)
+installation (version 37 or above).
+
+To install remix clone this repository, create a new python environment and
+install it through pip:
+
+```bash
+git clone https://gitlab.dlr.de/remix/framework
+```
+
+```bash
+cd framework
+conda create -n remix-env python=3.9
+conda activate remix-env
+pip install -e .
+```
+Please find the extensive installation instructions in the online documentation:
+[https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html](https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html)
+
+Additionally a data project is required which contains the parametrization of
+the model scope and technologies. We provide
+[example projects](https://gitlab.com/dlr-ve/remix/projects), which can be used
+to gain first experience with running the REMix optimization model.
+
+To run your model, you can use the command line interface:
+
+```bash
+conda activate remix-env
+remix run --datadir=/path/to/data/folder/of/your/model/data
+```
+
+All configrations options available with the command line tool are documented
+in the online documentation.
+
+## Latest publications using REMix
+
+* [Gils et al., 2021, Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany](https://www.sciencedirect.com/science/article/pii/S0960148121011769)
+* [Sasanpour et al., 2021, Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system](https://www.sciencedirect.com/science/article/pii/S2352484721004704)
+
+## Contribute to REMix
+
+Contributions are welcome, and they are greatly appreciated! Every little bit
+helps, and credit will always be given. To learn how to contribute to REMix we
+have included a respective seciton in our
+[online documentation](https://remix.pages.gitlab.dlr.de/docs/guides/development-merging.html).
+
+## Authors and contributors
+
+
+## Acknowlegements
+

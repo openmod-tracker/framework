@@ -2,7 +2,7 @@
 # # Tutorial 1 - Part b: running the model
 #
 # In the first script of this tutorial (`tutorial_01a_build.py`), we configured our model and saved its parameters in
-# the REMixStructure object `m`. In the following steps, `*.dat` files are written, which are used as inputs to the GAMS
+# the REMixInstance object `m`. In the following steps, `*.dat` files are written, which are used as inputs to the GAMS
 # optimization. Both steps are explained in detail in this part b of the tutorial.
 
 # %%
