@@ -19,7 +19,7 @@ extensions = [
     'sphinx_copybutton',
     'sphinx_design',
     'sphinxcontrib.bibtex',
-    'sphinx.ext.mathjax'
+    'sphinx.ext.mathjax',
 ]
 
 bibtex_bibfiles = ['references.bib']
