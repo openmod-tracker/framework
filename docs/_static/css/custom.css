@@ -101,7 +101,7 @@ font-weight: bold;
 }
 
 .landingpage .button {
-  background-color: #4CAF50;
+  background-color: #3eaf7c;
   border: none;
   color: white;
   padding: 15px 32px;
@@ -124,4 +124,14 @@ font-weight: bold;
 
 .landingpage a:active {
   color: white;
+}
+
+.sidebar-tree .current-page > .reference {
+  font-weight: 500;
+  color: var(--color-brand-content);
+}
+
+.sidebar-tree .reference:hover {
+  background: var(--color-sidebar-item-background--hover);
+  color: var(--color-brand-content);
 }

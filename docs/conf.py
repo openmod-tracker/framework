@@ -76,11 +76,19 @@ html_theme_options = {
         "font-stack": "Roboto, sans-serif",
         "color-foreground-primary": "#666666",
         "color-foreground-secondary": "#5a5c63",
+        "color-brand-primary": "#666666",
+        "color-brand-content": "#3eaf7c",
+        "color-sidebar-item-background--hover": "linear-gradient(90deg,var(--color-background-hover--transparent) 0%,var(--color-background-hover) var(--sidebar-item-spacing-horizontal),var(--color-background-hover) 100%)",
+        #"color-sidebar-item-background--current": "var(--color-sidebar-item-background--hover)",
+        "color-background-hover": "rgba(62,175,124,.1)",
+        "color-sidebar-item-expander-background--hover": "var(--color-background-hover--transparent)"
     },
     "dark_css_variables": {
         "font-stack": "Roboto, sans-serif",
         "color-foreground-primary": "#ffffffcc",
         "color-foreground-secondary": "#9ca0a5",
+        "color-brand-primary": "#666666",
+        "color-brand-content": "#3eaf7c"
     },
 }
 
