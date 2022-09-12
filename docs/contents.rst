@@ -41,10 +41,18 @@ Table of Contents
    explanations/README
    reference/index
 
-.. _develop:
+.. _guides:
 
 .. toctree::
    :maxdepth: 2
+   :caption: Guides
+
+   guides/run-on-linux.md
+
+.. _develop:
+
+.. toctree::
+   :maxdepth: 1
    :caption: Developing REMix
 
    contributing

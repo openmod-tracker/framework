@@ -31,6 +31,8 @@ metrics.txt
 !.gitlab-ci.yml
 !.readthedocs.yml
 !ARCHITECTURE.md
+!CHANGELOG.md
+!AUTHORS.md
 !LICENSE
 !MANIFEST.in
 !README.rst
