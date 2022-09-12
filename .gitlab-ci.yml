@@ -1,5 +1,6 @@
 before_script:
-  - pip uninstall remix
+  - pip uninstall remix.framework
+  - pip uninstall remix.core
   - pip install -e .[dev]
 
 stages:
