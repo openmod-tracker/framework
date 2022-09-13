@@ -135,3 +135,11 @@ font-weight: bold;
   background: var(--color-sidebar-item-background--hover);
   color: var(--color-brand-content);
 }
+
+img {
+  box-sizing: border-box;
+  height: auto;
+  max-width: 100%;
+  background: var(--color-background-secondary);
+  border-radius: 10px;
+}
