@@ -89,7 +89,7 @@ html_theme_options = {
         "color-sidebar-item-background--hover": "linear-gradient(90deg,var(--color-background-hover--transparent) 0%,var(--color-background-hover) var(--sidebar-item-spacing-horizontal),var(--color-background-hover) 100%)",
         "color-background-hover": "rgba(62,175,124,.1)",
         "color-sidebar-item-expander-background--hover": "var(--color-background-hover--transparent)",
-    },
+    }
 }
 
 napoleon_use_ivar = True
