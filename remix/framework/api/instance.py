@@ -11,7 +11,8 @@ from remix.framework.api.run import run_remix
 from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_dat
-
+from remix.framework.metadata.schemas import sm
+from pandas import DataFrame, MultiIndex
 
 @attrs.define
 class REMixInstanceB(ScenarioData):
@@ -42,19 +43,73 @@ class REMixInstanceB(ScenarioData):
         )
         return status
 
-    def write(self, inspect=False, fileformat="csv"):
-        self.infer_set_data()
+    def write(self, inspect=False, fileformat="csv", infer=True):
+        if infer:
+            self.infer_set_data()
         if not os.path.exists(self.datadir):
             os.mkdir(self.datadir)
         dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat)
         return dataframes
 
     def infer_set_data(self):
-        serialied_sets = self.set.serialize()
+        """Set Inference Functionality"""
+        def is_empty(value):
+            if isinstance(value, DataFrame):
+                return value.empty
+            if isinstance(value, list):
+                return len(value) == 0
+
+        def extract_sets(schema):
+            this_sets = [f["reference"]["resource"] for f in schema["foreignKeys"]]
+            return this_sets
+            
+        serialized_sets = self.set.serialize()
         serialized_params = self.parameter.serialize()
         serialized_profiles = self.profile.serialize()
-        serialized_params = self.parameter.serialize()
-        pass
+        serialized_maps = self.map.serialize()
+
+        non_empty_parameters = {k:v for k,v in serialized_params.items() if not is_empty(v)}
+        non_empty_parameters = {k.lower(): v for k, v in non_empty_parameters.items()}
+        non_empty_profiles = {k:v for k,v in serialized_profiles.items() if not is_empty(v)}
+        non_empty_profiles = {k.lower(): v for k, v in non_empty_profiles.items()}
+        schemas = sm.get_schemas(self.version)
+        schemas = {k.lower(): v for k, v in schemas.items()}
+        
+        infer_sets = {}
+        for element in [non_empty_parameters, non_empty_profiles]:
+            for parameter in element:
+                # ASSUMING IS ORDERED, THIS IS UGLY, MAYBE CONSIDER HAVING NAMES IN SETS
+                if parameter in schemas:
+                    parameter_sets = extract_sets(schemas[parameter])
+                    parameter_sets = [p for p in parameter_sets if p not in ["set_timemodel"]]
+                    if isinstance(element[parameter], list):
+                        element[parameter] = merge_dfs(element[parameter])
+                    else:
+                        element[parameter] = element[parameter]
+                    if isinstance(element[parameter].index, MultiIndex):
+                        for i, level in enumerate(element[parameter].index.levels):
+                            curent_level = [l for l in level if l not in ["global", "horizon"]]
+                            if not parameter_sets[i] in infer_sets:
+                                
+                                infer_sets[parameter_sets[i]] = set(curent_level)
+                            else:
+                                infer_sets[parameter_sets[i]].update(curent_level)
+                    else:
+                        curent_level = [l for l in element[parameter].index.tolist() if l not in ["global", "horizon"]]
+                        if not parameter_sets[0] in infer_sets:
+                            infer_sets[parameter_sets[0]] = set(curent_level)
+                        else:
+                            infer_sets[parameter_sets[0]].update(curent_level)    
+
+        infer_sets = {k: list(v) for k, v in infer_sets.items() if k.lower() not in ["set_profiletypes", "set_accnodesdata"]}
+        serialized_sets.update(infer_sets)
+
+        self.assign_attributes(
+            {"parameters": non_empty_parameters,
+             "timeseries": non_empty_profiles,
+             "maps": serialized_maps,
+             "sets": serialized_sets}
+        )
 
     # TODO: ADD A NICE REPR METHOD THAT TELLS US WHAT IS GOING IN THE MODEL
     # def __repr__(self) ...

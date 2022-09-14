@@ -555,3 +555,21 @@ class TestRunner:
         code = run_remix(datadir=tmp_path, resultdir=results, resultfile="remix")
 
         assert code == 3
+
+
+class TestInstance:
+
+    def test_instance_python_inference(self,example_dataframes):
+        from remix.framework.api.instance import REMixInstanceB
+        # remove sets
+        example_dataframes_without_sets = deepcopy(example_dataframes)
+        example_dataframes_without_sets["sets"] = {}
+        
+        model = REMixInstanceB.from_dataframes(example_dataframes_without_sets)
+        model.infer_set_data()
+        dfs = model.get_dataframes()
+        assert set(dfs["sets"].keys()) == {'set_nodesdata', 'set_years', 'set_converter_techs', 'set_indicators'}, "Unexpected sets"
+        assert set(dfs["sets"]["set_nodesdata"]) == {"DE"}
+        assert set(dfs["sets"]["set_years"]) == {"2050"}
+        assert set(dfs["sets"]["set_converter_techs"]) == {"tech_a"}
+        assert set(dfs["sets"]["set_indicators"]) == {"SystemCost"}
