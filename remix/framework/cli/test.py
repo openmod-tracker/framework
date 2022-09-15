@@ -24,7 +24,8 @@ def program_test(
     mode: Optional[str] = typer_args["mode"],
     junitxml: Optional[str] = typer_args["junitxml"],
     keep: Optional[int] = typer_args["keep"],
-    workers: Optional[int] = typer_args["workers"]
+    workers: Optional[int] = typer_args["workers"],
+    timelimit: Optional[int] = typer_args["timelimit"]
 ):
     """Run the remix test cases."""
     kwargs = locals()

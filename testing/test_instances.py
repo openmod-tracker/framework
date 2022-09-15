@@ -27,7 +27,8 @@ def pytest_generate_tests(metafunc):
              for root, dirs, files in os.walk(__testingpath__)
              for cur_dir in dirs
              if not (cur_dir.startswith('_') or cur_dir == 'data') and os.path.isdir(os.path.join(root, cur_dir, 'data'))]
-        criterion = metafunc.config.getoption("--specific")
+        tc_filter = metafunc.config.getoption("--specific")
+        timelimit = metafunc.config.getoption("--timelimit")
         mode = metafunc.config.getoption("--mode")
         keep = metafunc.config.getoption("--keep")
         if mode == '.' or mode == 'solve':
@@ -39,12 +40,11 @@ def pytest_generate_tests(metafunc):
         keep = int(int(keep) == 1) if keep.isnumeric() else 0
         if len(tc_list_selected) > 1:
             keep = 0
-        for tc in tc_list:
-            if tc.find(criterion) > -1:
-                tc_list_selected.append(tc)
-        metafunc.parametrize('testcase_path', tc_list_selected)
+        metafunc.parametrize('testcase_path', tc_list)
         metafunc.parametrize('mode', [mode])
         metafunc.parametrize('keep', [keep])
+        metafunc.parametrize('tc_filter', [tc_filter])
+        metafunc.parametrize('timelimit', [timelimit])
 
 def gdx_to_json(gdxfile, check_symbols, round=1):
     m = gt.Container(gdxfile)
@@ -175,10 +175,12 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
     return errors
 
 class ModelRun:
-    def __init__(self, data_path: str, mode: str, keep: int):
+    def __init__(self, data_path: str, mode: str, keep: int, tc_filter: str, timelimit: int):
         self.data_path = data_path
         self.mode = mode
         self.keep = keep
+        self.tc_filter = tc_filter
+        self.timelimit = timelimit
         self.remix_parameters = {
             "datadir" : os.path.join(data_path, "data"),
             "scendir" : ".",
@@ -201,6 +203,13 @@ class ModelRun:
     def exec(self):
         self.check_files()
         self.read_cfg()
+        if self.tc_filter not in self.data_path:
+            pytest.skip("TC filtered by name.")
+        if 'runtime' in self.metrics:
+            expected_runtime = ''.join([c for c in self.metrics['runtime'] if c in '1234567890.'])
+            expected_runtime = float(expected_runtime)
+            if expected_runtime > float(self.timelimit):
+                pytest.skip("TC filtered due to expected runtime.")
         if self.mode == 'solve':
             self.run_model()
             self.compare_results()
@@ -334,6 +343,10 @@ class ModelRun:
             if not metric_found:
                 raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.data_path))
 
-def testcase(testcase_path, mode, keep):
-    curTC = ModelRun(testcase_path, mode, keep)
+def testcase(testcase_path, mode, keep, tc_filter, timelimit):
+    try:
+        timelimit = int(timelimit)
+    except:
+        timelimit = 10000000000
+    curTC = ModelRun(testcase_path, mode, keep, tc_filter, timelimit)
     curTC.exec()

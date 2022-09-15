@@ -7,12 +7,16 @@ default_test_remix_kwargs = {
     "mode": "solve",
     "junitxml": "report.xml",
     "keep": 0,
-    "workers": 4
+    "workers": 4,
+    "timelimit": 7200,
 }
 
 default_test_remix_help = {
     "specific":
         "Filter for test case selection.",
+        
+    "timelimit":
+        "Filter TCs based on expected runtime.",
         
     "mode":
         "Decide if test instances are run (solve) or metrics are checked (metrics).",
