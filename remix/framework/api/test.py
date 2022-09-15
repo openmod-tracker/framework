@@ -25,5 +25,5 @@ default_test_remix_help = {
         "finished.",
     
     "workers":
-        "Number of threads available concurrent for testing.",
+        "Number of threads available concurrent for testing. Currently disabled on windows!",
 }
