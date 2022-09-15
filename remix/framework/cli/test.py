@@ -31,7 +31,6 @@ def program_test(
     except ImportError:        
         print('## pytest is not available. Please install remix with [dev] option.')
     else:
-        print(__testingpath__)
         arg_list = []
         only_metrics = False
         for k, v in kwargs.items():
