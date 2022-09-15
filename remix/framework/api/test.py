@@ -7,6 +7,7 @@ default_test_remix_kwargs = {
     "mode": "solve",
     "junitxml": "report.xml",
     "keep": 0,
+    "workers": 4
 }
 
 default_test_remix_help = {
@@ -21,5 +22,8 @@ default_test_remix_help = {
 
     "keep":
         "Instruct GAMS to keep the scratch directory (225a) after the run is "
-        "finished."
+        "finished.",
+    
+    "workers":
+        "Number of threads available concurrent for testing.",
 }

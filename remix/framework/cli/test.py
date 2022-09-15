@@ -23,6 +23,7 @@ def program_test(
     mode: Optional[str] = typer_args["mode"],
     junitxml: Optional[str] = typer_args["junitxml"],
     keep: Optional[int] = typer_args["keep"],
+    #workers: Optional[int] = typer_args["workers"]
 ):
     """Run the remix test cases."""
     kwargs = locals()
@@ -32,18 +33,8 @@ def program_test(
         print('## pytest is not available. Please install remix with [dev] option.')
     else:
         arg_list = []
-        only_metrics = False
         for k, v in kwargs.items():
-            if k == 'mode':
-                if v == 'metrics':
-                    only_metrics = True
-            else:
-                arg_list += ['--'+k, str(v)]
-        
-        
-        if not only_metrics:
-            print('\n\n============================== Running testcases ==============================\n')
-            retcode = pytest.main(["-x", __testingpath__ + "/test_instances.py", "--mode", "solve"] + arg_list)
-        print('\n\n========================== Checking testcase metrics ==========================\n')
-        retcode = pytest.main(["-x", __testingpath__ + "/test_instances.py", "--mode", "metrics"] + arg_list)
+            arg_list += ['--'+k, str(v)]
+
+        retcode = pytest.main(["-x", __testingpath__ + "/test_instances.py"] + arg_list)
 
