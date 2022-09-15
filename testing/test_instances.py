@@ -9,6 +9,7 @@ import time
 import numpy as np
 import pandas as pd
 from remix.framework.api.run import run_remix
+from remix.framework import __testingpath__
 
 
 try:
@@ -22,9 +23,8 @@ except ModuleNotFoundError:
 
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:
-        test_path = './testing/'
         tc_list = [os.path.join(root, cur_dir)
-             for root, dirs, files in os.walk(test_path)
+             for root, dirs, files in os.walk(__testingpath__)
              for cur_dir in dirs
              if not (cur_dir.startswith('_') or cur_dir == 'data') and os.path.isdir(os.path.join(root, cur_dir, 'data'))]
         criterion = metafunc.config.getoption("--specific")
@@ -221,7 +221,7 @@ class ModelRun:
             raise RuntimeError("Suspiciously few .dat/.csv files!")
 
     def read_cfg(self):
-        cfg_files = ['./testing/testing_global.yaml']
+        cfg_files = [__testingpath__ + '/testing_global.yaml']
         if self.config_file is not None:
             cfg_files.append(self.data_path + '/' + self.config_file)
         for cfg_file in cfg_files:

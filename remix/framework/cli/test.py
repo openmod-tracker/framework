@@ -7,6 +7,7 @@ from .main import program
 
 from remix.framework.api.test import default_test_remix_help
 from remix.framework.api.test import default_test_remix_kwargs
+from remix.framework import __testingpath__
 
 warnings.filterwarnings('ignore')
 
@@ -30,6 +31,7 @@ def program_test(
     except ImportError:        
         print('## pytest is not available. Please install remix with [dev] option.')
     else:
+        print(__testingpath__)
         arg_list = []
         only_metrics = False
         for k, v in kwargs.items():
@@ -42,7 +44,7 @@ def program_test(
         
         if not only_metrics:
             print('\n\n============================== Running testcases ==============================\n')
-            retcode = pytest.main(["-x", "testing/test_instances.py", "--mode", "solve"] + arg_list)
+            retcode = pytest.main(["-x", __testingpath__ + "/test_instances.py", "--mode", "solve"] + arg_list)
         print('\n\n========================== Checking testcase metrics ==========================\n')
-        retcode = pytest.main(["-x", "testing/test_instances.py", "--mode", "metrics"] + arg_list)
+        retcode = pytest.main(["-x", __testingpath__ + "/test_instances.py", "--mode", "metrics"] + arg_list)
 
