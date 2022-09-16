@@ -27,7 +27,7 @@ def program_test(
     workers: Optional[int] = typer_args["workers"],
     timelimit: Optional[int] = typer_args["timelimit"]
 ):
-    """Run the remix test cases."""
+    """Run the remix test cases. Requires [dev] dependencies."""
     kwargs = locals()
     try:
         import pytest
