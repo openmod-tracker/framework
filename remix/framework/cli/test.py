@@ -1,6 +1,6 @@
 import warnings
 from typer import Context
-from typer import Option
+from typer import Option, Exit
 from typing import Optional
 import os
 
@@ -33,6 +33,10 @@ def program_test(
         import pytest
     except ImportError:        
         print('## pytest is not available. Please install remix with [dev] option.')
+        raise Exit(code=1)
+    if not os.path.exists(__testingpath__ + "/test_instances.py"):
+        print('## Test files were not found, please setup your development environment.')
+        raise Exit(code=1)
     else:
         arg_list = []
         for k, v in kwargs.items():
