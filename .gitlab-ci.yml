@@ -16,7 +16,7 @@ unit-tests:
   stage: test
   allow_failure: true
   script:
-    - coverage run -m pytest --workers 4 testing/test_*.py --mode=solve -k "api" 
+    - coverage run -m pytest testing/test_*.py -k "not instances" 
     - coverage report
     - coverage xml
   rules:
@@ -136,6 +136,7 @@ pages:
     - job: tech-docs
   script:
   - pip install -e .[docs]
+  - python ./docs/scripts/get_changelog_from_gitlab.py
   - python -m sphinx -b html docs public
 
   variables:
