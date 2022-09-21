@@ -43,7 +43,8 @@ The explanations space is structured in three sections. Modules provides an expl
 .. toctree::
     :maxdepth: 1
 
-    features
+    methods
     modules
+	technologies
     glossary
 ```
