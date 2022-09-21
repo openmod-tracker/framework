@@ -153,6 +153,7 @@ pages:
     expire_in: 1 hour
     paths:
     - public
+    - docs/releases.md
 
 trigger-docs:
   rules:
