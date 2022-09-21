@@ -94,8 +94,8 @@ In order to exogenously give a fixed park of VRE capacities set unitsLowerLimit 
 | t0002 | Value between 0 and 1 | Value of the normalized profile for generating electricity from the converter technology in time step 2. |
 | ... | ... | ... |
 
-						 t0001	 t0002	...
-	Albania . HydroRunOfRiver . 2050 . fixed	-1.955   -1.896	...	
+						  t0001	 t0002	...
+	Albania . HydroRunOfRiver . 2050 . fixed -1.955	-1.896	...	
 	...	
 	
 **converter_techParam.dat**
@@ -159,6 +159,9 @@ Sets:
 # References
 
 [1] Y. Scholz, 2012. Renewable energy based electricity supply at low costs : development of the REMix model and application for Europe. Dissertation. Online: https://elib.uni-stuttgart.de/bitstream/11682/2032/1/thesis_ysdruck.pdf
+
 [2] S. Pfenninger and I. Staffell, 2016. Long-term patterns of European PV output using 30 years of validated hourly reanalysis and satellite data. Energy, 114, 1251–1265. Online: https://dx.doi.org/10.1016/j.energy.2016.08.060
+
 [3] I. Staffell and S. Pfenninger, 2016. Using Bias-Corrected Reanalysis to Simulate Current and Future Wind Power Output. Energy, 114, 1224–1239. Online: https://dx.doi.org/10.1016/j.energy.2016.08.068
+
 [4] S. Collins, P. Deane, B. Ó Gallachóir, S. Pfenninger, I. Staffell. 2018. Impacts of Inter-annual Wind and Solar Variations on the European Power System. Joule, 2(10), 2076-2090. Online: https://doi.org/10.1016/j.joule.2018.06.020
