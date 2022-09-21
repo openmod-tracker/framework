@@ -41,10 +41,12 @@ The explanations space is structured in three sections. Modules provides an expl
 
 ```{eval-rst}
 .. toctree::
+    :glob:
     :maxdepth: 1
-
-    methods
-    modules
-	technologies
+    
     glossary
+    technologies/index
+    methods/index
+    modules/index
+
 ```
