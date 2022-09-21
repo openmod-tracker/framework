@@ -16,7 +16,7 @@ Electrolysis describes the process of separating water into it's chemical compon
 Figure: Schema of electrolyzer implementation in REMix.
 ```
 
-Electrolyzers in REMix are implemented as converters ([core_converter module](../modules/core_converter.html)) between the commodities electricity and hydrogen. An efficiency has to be given as well as techno-economic properties such as specific investments, fix and variable operating costs. 
+Electrolyzers in REMix are implemented as converters ([core_converter module](../../reference/remix.model/core_converter.html)) between the commodities electricity and hydrogen. An efficiency has to be given as well as techno-economic properties such as specific investments, fix and variable operating costs. 
 
 Other than that, in the core_accounting module, the costs of the electrolyzers (OMfix, OMvar, annuity) can be calculated.
 

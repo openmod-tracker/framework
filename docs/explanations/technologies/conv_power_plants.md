@@ -11,14 +11,16 @@ Thermal power plants convert a (fossil) fuel into electricity (and CO2). An exam
 
 ## Modeling in REMix
 
-![](../../img/Coal_PP.png)
-<img src="../../img/Coal_PP.png"  width="5" height="5">
+```{figure} ../../img/Coal_PP.png
+:align: center
+Figure: Schema of thermal power plant implementation in REMix.
+```
 
-The core_sourcesink module can provide the fuel needed to run the power plant and the electricity demand that needs to be met.
+The [core_sourcesink](../../reference/remix.model/core_sourcesink.html) module can provide the fuel needed to run the power plant and the electricity demand that needs to be met.
 
-The essential part to model conventionl power plants is the [core_converter module](https://miso.pages.gitlab.dlr.de/docs/explanations/modules/core_converter.html).
+The essential part to model conventionl power plants is the [core_converter module](../../reference/remix.model/core_converter.html).
 In this module commodities can be converted into other commodities.
-Advanced features, such as the discrete expansion of power plants and unit commitment can be added to the thermal power plants as well. For further informations see [MIP features](https://miso.pages.gitlab.dlr.de/docs/explanations/methods/advanced_method_MIP.html).
+Advanced features, such as the discrete expansion of power plants and unit commitment can be added to the thermal power plants as well. For further informations see [MIP features](../explanations/methods/advanced_method_MIP.html).
 
 Other than that, in the core_accounting module, the costs of the power plants (fuel, OMfix, OMvar, annuity) and the emission of CO2 are accounted for.
 
@@ -26,7 +28,7 @@ The core_balance module balances the commities involved in each time step.
 
 ## Data
 
-In this part, the data that is required for modeling thermal power plants is listed and explained for the use-case of a coal power plant. Further optional features can be found in [modules](https://miso.pages.gitlab.dlr.de/docs/explanations/modules.html).
+In this part, the data that is required for modeling thermal power plants is listed and explained for the use-case of a coal power plant. Further optional features can be found in the [remix model reference](../../reference/remix.model/index.html).
 
 ### Source/Sink
 

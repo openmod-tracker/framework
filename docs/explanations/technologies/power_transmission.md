@@ -10,14 +10,14 @@ From a technological perspective, two typically considered transmission technolo
 
 ## Modeling concept
 
-Today, power transmission system consist usually of both HVAC and HVDC transmission. We model these with REMix using the [Transport Module](../modules/core_transport.md) . It allows us to:
+Today, power transmission system consist usually of both HVAC and HVDC transmission. We model these with REMix using the [Transport Module](../../reference/remix.model/core_transport.html) . It allows us to:
 1) Define the network by connecting nodes with edges (aka links)
 2) Specify power transmission capacities: This could be the physical grid transfer capabilities (GTCs) derived form the maximal current explicit that a transmission line is able to conduct or the rather abstract net transfer capacities (NTCs) which are used to limit cross-border power exchange between electricity markets.
 
 This is already sufficient to use the transshipment approach and thus, to model power flows in HVDC lines or in spatially aggregated HVAC systems. However, modeling power flows in (roughly aggregated) electricity transmission lines with a transshipment approach is only sufficient if the magnitude and distribution of power flows can be fully controlled. This is not the case in spatially resolved HVAC grids and thus, makes the introduction of additional constraints necessary. Therefore, it is possible to
 3) perform a linear optimal power-flow (LOPF), which is also often referred to applying DC-power flow constraints and summarizes modeling approaches, where the distribution of active power flows is defined by distribution factors. These factors are not part of the optimization. They are usually pre-processed either by a linearization of pre-executed AC power-flow simulations or based on electrical properties of the transmission lines 
 
-```{figure} ../../img/../../img/explanation_power-flow.jpg
+```{figure} ../../img/explanation_power-flow.jpg
 :align: center
 Figure: Overview on transport concept in REMix.
 ```

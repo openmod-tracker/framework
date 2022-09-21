@@ -31,7 +31,7 @@ Due to these multiple requirements for characterizing storage, many electricity 
 
 ## Data
 
-In this part, the data that is required for modeling storage is listed and explained for the use-case of a lithium ion battery. Further optional features can be found in [storage](../modules/ADD LINK TO STORAGE DESCRIPTION HERE.md) and [converter](../modules/core_converter.md).
+In this part, the data that is required for modeling storage is listed and explained for the use-case of a lithium ion battery. Further optional features can be found in [storage](../../reference/remix.model/core_storage.html) and [converter](../reference/remix.model/core_converter.html).
 
 ### Converter
 

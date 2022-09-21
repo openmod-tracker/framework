@@ -32,7 +32,7 @@ Curtailment can be considered in REMix by including a fixed activity profile for
 
 ## Data
 
-The variability of wind and PV energy sources can be modeled in REMix as a combination of source, converter and commodities.
+The variability of wind and PV energy sources can be modeled in REMix as a combination of [source](../../reference/remix.model/core_sourcesink.html), [converter](../../reference/remix.model/core_converter.html) and [commodity](../../reference/remix.model/sets.html#commodity).
 
 ### Source/Sink
 

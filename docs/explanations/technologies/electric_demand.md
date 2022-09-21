@@ -73,6 +73,9 @@ For more information about the other options available for the parameters , plea
 ## Data sources
 
 Typical data sources for electricity demands are :
+
 1. For profiles on different geographic and temporal resolutions: [Open Power System Data](https://data.open-power-system-data.org/time_series/)
+
 2. Detailed data for Control Areas, Bidding Zones and Countries can also be retrieved from the [entso-e transparency platform](https://transparency.entsoe.eu/load-domain/r2/totalLoadR2/show)
+
 3. Data from the TYNDP can be retrieved from the latest scenario report supplementaries, e.g. [for the TYNDP 2022](https://2022.entsos-tyndp-scenarios.eu/download/) 
