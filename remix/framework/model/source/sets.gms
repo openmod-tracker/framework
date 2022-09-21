@@ -1,0 +1,530 @@
+* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-License-Identifier: BSD-3-Clause
+
+* // # Sets
+* // Sets are indices of variables and parameters.
+
+* // ## Input Files
+$onEmpty
+$offListing
+* ==== model time steps ====
+** // SET: timeModel | Time model | set_timemodel.csv
+* timeData is aggregated to timeModel via BATINCLUDE
+* // ### timeModel
+* // Time model describes the model time steps.
+
+set timeModel                                    / t0001*t8760 /;
+$onVerbatim
+$ife %DEBUG%=0  set timeModelToCalc(timeModel)   / t0001*t8760 /;
+$ife %DEBUG%=1  set timeModelToCalc(timeModel)   / t0008*t0016 /;
+$ife %DEBUG%=2  set timeModelToCalc(timeModel)   / t0001*t0048 /;
+
+$if not set aggregatelinks   $setglobal aggregatelinks    1
+$offVerbatim
+
+
+set timeModelSel(timeModel)
+
+
+* ==== model regions ====
+** // SET: nodesModel | Nodes model | set_nodesmodel.csv
+* // ### nodesModel
+* // Nodes model describes the model regions.
+set nodesModel(*) / 
+$onDelim
+$if exist %gams.scrDir%/set_nodesmodel.csv $include %gams.scrDir%/set_nodesmodel.csv
+$offDelim
+$if not exist %gams.scrDir%/set_nodesmodel.csv $log "No set elements for nodesModel included - you need to specify regions in order to run the model!"
+/;
+alias (nodesModel,nodesModel_a,nodesModel_start,nodesModel_end)
+
+** // SET: nodesData | Nodes data | set_nodesdata.csv
+* // ### nodesData
+* // Nodes data describes the model data nodes.
+set nodesData(*) / 
+$onDelim
+$if exist %gams.scrDir%/set_nodesdata.csv $include %gams.scrDir%/set_nodesdata.csv
+$offDelim
+$if not exist %gams.scrDir%/set_nodesdata.csv $log "No set elements for nodesData included - you need to specify regions in order to run the model!"
+/;
+
+** // SET: nodesModelToCalc | Nodes Model Selected | set_nodesmodelsel.csv
+* // ### nodesModelToCalc
+* // Nodes model to calculate describes the model data nodes to be accounted for.
+set nodesModelToCalc(nodesModel) / 
+$onDelim
+$if exist %gams.scrDir%/set_nodesmodelsel.csv $include %gams.scrDir%/set_nodesmodelsel.csv
+$offDelim
+$if not exist %gams.scrDir%/set_nodesmodelsel.csv $log "No set elements for nodesModelSel included, using all elements in nodesModel."
+$offDelim
+$if not exist %gams.scrDir%/set_nodesmodelsel.csv #nodesModel
+/;
+alias (nodesModelToCalc,nodesModelToCalc_a,nodesModelToCalc_start,nodesModelToCalc_end)
+
+set nodesModelSel(nodesModel)
+alias (nodesModelSel,nodesModelSel_a)
+
+** // MAP: nodesData | nodesModel | map_aggregatenodesmodel.csv
+* // ### aggregateNodesModel
+* // Aggregate nodes model describes the mapping between model nodes and data nodes.
+set aggregateNodesModel(nodesData,nodesModel) / 
+$onDelim
+$if exist %gams.scrDir%/map_aggregatenodesmodel.csv $include %gams.scrDir%/map_aggregatenodesmodel.csv
+$offDelim
+$if not exist %gams.scrDir%/map_aggregatenodesmodel.csv $log "No set elements for nodesData to nodesModel mapping included, automatic mapping based on same names."
+/;
+$offDelim
+$if not exist %gams.scrDir%/map_aggregatenodesmodel.csv aggregateNodesModel(nodesData,nodesModel)$(sameas(nodesData,nodesModel)) = yes;
+set map_nodesModel(nodesModel,nodesData);
+option map_nodesModel < aggregateNodesModel;
+
+* validate all nodesModelSel are a subset of aggregateNodesModel
+set validate_nodesModelToCalc(nodesModel);
+validate_nodesModelToCalc(nodesModel)
+    $nodesModelToCalc(nodesModel) = yes;
+validate_nodesModelToCalc(nodesModel)
+    $sum(nodesData$aggregateNodesModel(nodesData,nodesModel), 1) = no;
+
+display$sum(nodesModel$validate_nodesModelToCalc(nodesModel), 1) "Not all nodesModel to be calculated have been mapped from nodesData. Check the map_aggregatenodesmodel for the following entries:"
+display$sum(nodesModel$validate_nodesModelToCalc(nodesModel), 1) validate_nodesModelToCalc;
+abort$sum(nodesModel$validate_nodesModelToCalc(nodesModel), 1) "Error encountered during mapping of modelNodes. See the lst file for a detailed description."
+
+* ==== model years ====
+* enforce chronological ordering of years by adding dummy years to UEL
+set dummy_year_ordering          / 1900*2200 /;
+
+* Year dimension for technology vintage classes
+** // SAME: vintage | years
+* // ### vintage
+* // Vintage describes the technologies vintage classes.
+set vintage(*) / 
+$onDelim
+$if exist %gams.scrDir%/set_years.csv $include %gams.scrDir%/set_years.csv
+$offDelim
+$if not exist %gams.scrDir%/set_years.csv $log "No set elements for vintage included - you need to specify years in order to run the model!"
+/;
+alias (vintage,vintage_a);
+
+* Year dimension for the optimization
+** // SET: years | Years | set_years.csv
+* // ### years
+* // Years describes the modelling years.
+set years(*) /
+$onDelim
+$if exist %gams.scrDir%/set_years.csv $include %gams.scrDir%/set_years.csv
+$offDelim
+$if not exist %gams.scrDir%/set_years.csv $log "No set elements for years included - you need to specify years in order to run the model!"
+/;
+** // SET: yearsToCalc | Years to calculate | set_yearssel.csv
+* // ### yearsToCalc
+* // Years to calculate describes the subset of years the model calculates.
+set yearsToCalc(years) /
+$onDelim
+$if exist %gams.scrDir%/set_yearssel.csv $include %gams.scrDir%/set_yearssel.csv
+$offDelim
+$if not exist %gams.scrDir%/set_yearssel.csv $log "No set elements for yearsSel included - you need to specify years in order to run the model!"
+/;
+alias (years,years_a,years_aa);
+alias(years, yearsCom);
+alias (yearsToCalc,yearsToCalc_a);
+set yearsToFix(years);
+set yearsSel(years);
+
+parameter yearsLen(yearsToCalc);
+yearsLen(yearsToCalc)
+    = smin(yearsToCalc_a$(yearsToCalc_a.val > yearsToCalc.val), yearsToCalc_a.val - yearsToCalc.val);
+
+* ==== activities ====
+** // SET: activity | Activities | set_activities.csv
+* // ### activity
+* // Activity describes the storage and converter activities.
+set activity(*) /
+$onDelim
+$if exist %gams.scrDir%/set_activities.csv $include %gams.scrDir%/set_activities.csv
+$offDelim
+$if not exist %gams.scrDir%/set_activities.csv $log "No set elements for activities included."
+/;
+
+* ==== grid segments ====
+** // SET: gridSegments | Grid segments | set_gridsegments.csv
+* // ### gridSegments
+* // Grid segments describes ..
+set gridSegments(*) /
+$onDelim
+$if exist %gams.scrDir%/set_gridsegments.csv $include %gams.scrDir%/set_gridsegments.csv
+$offDelim
+$if not exist %gams.scrDir%/set_gridsegments.csv $log "No set elements for grid segments included."
+/;
+
+
+* ==== transport links ====
+** // SET: linksData | Links data | set_linksdata.csv
+* // ### linksData
+* // Links data describes the transport links.
+set linksData(*) /
+$onDelim
+$if exist %gams.scrDir%/set_linksdata.csv $include %gams.scrDir%/set_linksdata.csv
+$offDelim
+$if not exist %gams.scrDir%/set_linksdata.csv $log "No set elements for linksData included."
+/;
+
+alias (linksData, linksData_a)
+
+$eval maxlinks card(linksData)
+set linksModel / link1*link%maxlinks% /;
+
+$eval maxcycle card(linksModel)
+set cycles / c1*c%maxcycle% /;
+
+
+* ==== distance types ====
+** // SET: distanceType | Distance types | set_distancetypes.csv
+* // ### distanceType
+* // Distance type describes the transport type, whether land or sea.
+set distanceType / land, sea /;
+
+
+* ==== commodities ====
+** // SET: commodity | Commodities | set_commodities.csv
+* // ### commodity
+* // Commodity describes the energy carriers (e.g. electricity, heat, fuel).
+set commodity(*) /
+$onDelim
+$if exist %gams.scrDir%/set_commodities.csv $include %gams.scrDir%/set_commodities.csv
+$offDelim
+$if not exist %gams.scrDir%/set_commodities.csv $log "No set elements for commodities included."
+/;
+alias (commodity,commodity_a)
+
+* ==== indicators ====
+** // SET: indicator | Indicators | set_indicators.csv
+* // ### indicator
+* // Indicator describes techno-economic parameters for units, lines and activities, which are balanced across temporal and spatial scales.
+set indicator(*) /
+$onDelim
+$if exist %gams.scrDir%/set_indicators.csv $include %gams.scrDir%/set_indicators.csv
+$offDelim
+$if not exist %gams.scrDir%/set_indicators.csv $log "No set elements for indicators included."
+/;
+alias (indicator,indicator_a,indicator_aa)
+
+
+* ==== technologies ====
+* // ### techs
+* // Techs describes the converter, sources and sinks, storage and transport technologies.
+$onMulti
+set techs(*) /
+$if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
+/
+set techs(*) /
+$if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
+/
+set techs(*) /
+$if exist %gams.scrDir%/set_transport_techs.csv $include %gams.scrDir%/set_transport_techs.csv
+/
+set techs(*) /
+$if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
+/;
+$offMulti
+** // SET: converter_techs | Converter technologies | set_converter_techs.csv
+* // ### converter_techs
+* // Converter techs describes the converter technologies in the model.
+set converter_techs(techs) /
+$if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
+$if not exist %gams.scrDir%/set_converter_techs.csv $log "No set elements for converter technologies included."
+/;
+** // SET: storage_techs | Storage technologies | set_storage_techs.csv
+* // ### storage_techs
+* // Storage techs describes the storage technologies in the model.
+set storage_techs(techs) /
+$if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
+$if not exist %gams.scrDir%/set_storage_techs.csv $log "No set elements for storage technologies included."
+/;
+** // SET: transport_techs | Transport technologies | set_transport_techs.csv
+* // ### transport_techs
+* // Transport techs describes the transport technologies in the model.
+set transport_techs(techs) /
+$if exist %gams.scrDir%/set_transport_techs.csv $include %gams.scrDir%/set_transport_techs.csv
+$if not exist %gams.scrDir%/set_transport_techs.csv $log "No set elements for transport technologies included."
+/;
+** // SET: sourcesink_techs | Source/Sink technologies | set_sourcesink_techs.csv
+* // ### sourcesink_techs
+* // Sources and sinks describes the source and sink technologies in the model.
+set sourcesink_techs(techs) /
+$if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
+$if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for source and sink technologies included."
+/;
+
+
+* ==== degradation states (storage) ====
+** // SET: degradation_states | Degradation states | set_degradation_states.csv
+* // ### degradation_states
+* // Degradation states.
+Set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
+$onmulti
+Set degradation_states "user definded unit states" / 
+$ondelim
+$if exist %gams.scrDir%/set_degradation_states.csv $include %gams.scrDir%/set_degradation_states.csv
+$offdelim
+$if not exist %gams.scrDir%/set_degradation_states.csv $log "No set elements for storage degradation states included."
+/;
+$offmulti
+
+* ==== states of charge (storage) ====
+** // SET: soc_statesIn | States of charge | set_soc.csv
+* // ### soc_statesIn
+* // States of charge.
+set soc_statesIn(*) 
+/
+$onDelim
+$if exist %gams.scrDir%/set_soc.csv $include %gams.scrDir%/set_soc.csv
+$offDelim
+$if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
+/;
+
+* ==== links aggregation ====
+* // ### transport_linkStartEnd
+* // Transport links describes the start and end model nodes.
+* // {table_transport_linkStartEnd} 
+set pc_transport_linkStartEnd
+    /
+    start               "Link start | Region where the link connection starts | enum:[0,1]"
+    end                 "Link end | Region where the link connection ends | enum:[0,1]"
+    /;
+table transport_linkStartEndLoad(linksData,nodesData,pc_transport_linkStartEnd)
+$onDelim
+$if exist %gams.scrDir%/transport_linkstartend.csv $include %gams.scrDir%/transport_linkstartend.csv
+$offDelim
+$if not exist %gams.scrDir%/transport_linkstartend.csv $log "No start-end mapping for transport lines included - this deactivates all transport lines!"
+;
+parameter transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd);
+option transport_linkStartEndIn < transport_linkStartEndLoad;
+
+set check_linkStartEnd(linksData);
+check_linkStartEnd(linksData)
+    $( sum(nodesData$transport_linkStartEndIn(nodesData,linksData,"start"), 1) <> 1
+        or sum(nodesData$transport_linkStartEndIn(nodesData,linksData,"end"), 1) <> 1 )
+    = yes;
+
+abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Transport: One or more links do not have exactly one starting and one ending node"
+
+parameter transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd);
+$batinclude %aggregateNodes% transport_linkStartEnd(nodesModel,linksData,pc_transport_linkStartEnd) transport_linkStartEndIn(nodesData,linksData,pc_transport_linkStartEnd) sum
+
+
+parameter transport_incidenceData(nodesModel,linksData);
+transport_incidenceData(nodesModel,linksData)
+    $( nodesModelToCalc(nodesModel)
+        and (transport_linkStartEnd(nodesModel,linksData,"start")
+                xor transport_linkStartEnd(nodesModel,linksData,"end"))
+        and transport_linkStartEnd(nodesModel,linksData,"end"))
+    = 1;
+
+transport_incidenceData(nodesModel,linksData)
+    $( nodesModelToCalc(nodesModel)
+        and (transport_linkStartEnd(nodesModel,linksData,"start")
+                xor transport_linkStartEnd(nodesModel,linksData,"end"))
+        and transport_linkStartEnd(nodesModel,linksData,"start"))
+    = -1;
+
+parameter transport_incidenceData_flip(linksData);
+transport_incidenceData_flip(linksData) = 1;
+transport_incidenceData_flip(linksData)
+    $sum((nodesModel,nodesModel_a)
+            $(ord(nodesModel) > ord(nodesModel_a)
+                and transport_incidenceData(nodesModel,linksData) > 0
+                and transport_incidenceData(nodesModel_a,linksData) < 0), 1)
+    = -1;
+
+$onVerbatim
+$ifthene.aggregateLinks %aggregatelinks%=1
+$offVerbatim
+
+* find all links connected to each model node
+set map_linksDataToNodes(linksData,nodesModel,nodesModel);
+map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+    $( nodesModelToCalc(nodesModel)
+        and nodesModelToCalc(nodesModel_a)
+        and transport_incidenceData(nodesModel,linksData) = 1
+        and transport_incidenceData(nodesModel_a,linksData) = -1 )
+    = yes;
+
+
+* first calculate the min ordinate for each node node combination then assign the corresponding link model
+parameter linkOrdNodesNodes(nodesModel,nodesModel);
+linkOrdNodesNodes(nodesModel,nodesModel_a)
+    $sum(linksData$(map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+                        or map_linksDataToNodes(linksData,nodesModel_a,nodesModel)), 1)
+    = smin(linksData$(map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+                        or map_linksDataToNodes(linksData,nodesModel_a,nodesModel)), ord(linksData));
+
+set map_linksModelToNodes(linksModel,nodesModel,nodesModel);
+map_linksModelToNodes(linksModel,nodesModel,nodesModel_a)
+    $(linkOrdNodesNodes(nodesModel,nodesModel_a)
+        and (ord(linksModel) = linkOrdNodesNodes(nodesModel,nodesModel_a)))
+    = yes;
+
+    
+set links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel);
+links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel_a)
+    $(map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
+        and map_linksModelToNodes(linksModel,nodesModel,nodesModel_a))
+    = yes;
+
+set links_aggregate(linksModel,linksData);
+option links_aggregate < links_aggregateTemp;
+
+$onVerbatim
+$else.aggregateLinks
+$offVerbatim
+set links_aggregate(linksModel,linksData);
+links_aggregate(linksModel,linksData)
+    $(ord(linksModel) = ord(linksData))
+    = yes;
+
+$onVerbatim
+$endif.aggregateLinks
+$offVerbatim
+$onOrder
+alias (map_linksModel, links_aggregate);
+
+set aggregateLinksModel(linksData,linksModel);
+option aggregateLinksModel < links_aggregate;
+
+parameter transport_incidenceModel(nodesModel,linksModel);
+transport_incidenceModel(nodesModelToCalc,linksModel)
+    = sum(linksData$links_aggregate(linksModel,linksData),
+            transport_incidenceData_flip(linksData)
+            * transport_incidenceData(nodesModelToCalc,linksData));
+
+transport_incidenceModel(nodesModelToCalc,linksModel)
+    $(transport_incidenceModel(nodesModelToCalc,linksModel) < 0)
+    = -1;
+
+transport_incidenceModel(nodesModelToCalc,linksModel)
+    $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0)
+    = 1;
+
+set linksModelToCalc(linksModel);
+option linksModelToCalc < transport_incidenceModel;
+
+
+* ==== sets and mappings for aggregations ====
+** // SET: accNodes | Source / Accounting nodes | set_accnodes.csv
+* // ### accNodes
+* // Accounting nodes describes the nodes to be accounted for in the model.
+set accNodesLoad(*) 
+/
+  global
+$onDelim
+$if exist %gams.scrDir%/set_accnodes.csv $include %gams.scrDir%/set_accnodes.csv
+$offDelim
+$if not exist %gams.scrDir%/set_accnodes.csv $log "No set elements for accounting nodes included."
+/;
+** // UNION: accNodesData | Accounting and data nodes | set_accnodesdata.csv
+set accNodesData
+/
+  #accNodesLoad
+  #nodesData
+/;
+** // SAME: accNodesModel | nodesModel
+set accNodesModel
+/
+  #accNodesLoad
+  #nodesModel
+/;
+alias(accNodesModel,accNodesModel_a,accNodesModel_aa,accNodesModel_aggregation);
+
+set accNodes(accNodesModel) 
+/
+  #accNodesLoad
+/;
+** // SAME: accLinksData | linksData
+set accLinksData
+/
+  global
+  #linksData
+/;
+
+set accLinksModel
+/
+  global
+  #linksModel
+/;
+
+set accLinks(accLinksModel) 
+/
+  global
+/;
+** // SAME: accYears | years
+set accYears 
+/
+  horizon
+  #years
+/;
+alias(accYears,accYears_a,accYears_aa);
+set accYearsSel(accYears);
+
+set accYearsToFix(accYears);
+set map_accNodes(accNodesModel,accNodesModel_aggregation);
+set map_accNodesToCalc(accNodesModel,nodesModel);
+set map_accNodesPostCalc(accNodesModel,nodesModel);
+set map_accLinks(accLinksModel,accLinksModel);
+set map_accLinksToCalc(accLinksModel,linksModel);
+set map_accLinksPostCalc(accLinksModel,linksModel);
+set map_accYears(accYears,accYears);
+set map_accYearsToCalc(accYears,years);
+set map_accYearsPostCalc(accYears,years);
+
+** // MAP: nodesData | accNodes | map_accnodes.csv
+* // ### map_accNodes
+* // Accounting nodes describes the mapping between model accounting nodes and data nodes.
+set map_accNodesLoad(nodesData,accNodesModel)
+/ 
+$onDelim
+$if exist %gams.scrDir%/map_accnodes.csv $include %gams.scrDir%/map_accnodes.csv
+$offDelim
+$if not exist %gams.scrDir%/map_accnodes.csv $log "No set elements for nodesData to nodesAcc mapping included."
+/;
+$onListing
+$offEmpty
+
+map_accNodes(accNodesModel,accNodesModel_aggregation)
+    $sum((nodesData, nodesModelToCalc)
+            $( sameas(nodesModelToCalc,accNodesModel)
+                and map_accNodesLoad(nodesData,accNodesModel_aggregation)
+                and aggregateNodesModel(nodesData,nodesModelToCalc)), 1) = yes;
+
+map_accNodes(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
+map_accNodes(accNodesModel,"global")$sum(accNodes$sameas(accNodesModel,accNodes), 1) = yes;
+map_accNodes(accNodesModel,accNodesModel) = yes;
+map_accLinks(accLinksModel,"global")$sum(linksModelToCalc$sameas(accLinksModel,linksModelToCalc), 1) = yes;
+map_accLinks(accLinksModel,accLinksModel) = yes;
+map_accYears(accYears,"horizon")$sum(yearsToCalc$sameas(accYears,yearsToCalc), 1)  = yes;
+map_accYears(accYears,accYears) = yes;
+
+map_accNodesToCalc(accNodesModel,nodesModelToCalc)
+    $sum((nodesData)
+            $( map_accNodesLoad(nodesData,accNodesModel)
+                and aggregateNodesModel(nodesData,nodesModelToCalc)), 1) = yes;
+
+map_accNodesToCalc("global",nodesModelToCalc) = yes;
+map_accNodesToCalc(accNodesModel,nodesModelToCalc)$sameas(accNodesModel,nodesModelToCalc) = yes;
+map_accLinksToCalc("global",linksModelToCalc) = yes;
+map_accLinksToCalc(accLinksModel,linksModelToCalc)$sameas(accLinksModel,linksModelToCalc) = yes;
+map_accYearsToCalc("horizon",yearsToCalc) = yes;
+map_accYearsToCalc(accYears,yearsToCalc)$sameas(accYears,yearsToCalc) = yes;
+
+* Duplicate sets for postcalc reporting without horizon and accYears
+map_accNodesPostCalc(accNodesModel,nodesModelToCalc) = map_accNodesToCalc(accNodesModel,nodesModelToCalc);
+map_accLinksPostCalc(accLinksModel,linksModelToCalc) = map_accLinksToCalc(accLinksModel,linksModelToCalc);
+map_accYearsPostCalc(accYears,yearsToCalc)$sameas(accYears,yearsToCalc) = yes;
+
+set map_nodesAccounting(accNodesModel_aggregation,accNodesModel);
+option map_nodesAccounting < map_accNodes;
+
+* ==== Generic sets  ====
+* These set names are repeated across different profile parameters.
+* they are not strictly related to each other  and are not input data but
+* are needed to validation.
+** // PROFILE: profileTypes|Profile Types|set_profileTypes.csv

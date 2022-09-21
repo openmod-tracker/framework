@@ -2,27 +2,13 @@
 # # Tutorial 1 - Part b: running the model
 #
 # In the first script of this tutorial (`tutorial_01a_build.py`), we configured our model and saved its parameters in
-# the REMixStructure object `m`. In the following steps, `*.dat` files are written, which are used as inputs to the GAMS
+# the REMixInstance object `m`. In the following steps, `*.dat` files are written, which are used as inputs to the GAMS
 # optimization. Both steps are explained in detail in this part b of the tutorial.
 
 # %%
 # loading model built in `tutorial_01a_build.py`
 from tutorial_01a_build import m
 
-# importing dependencies
-from remixclasses import REMixStructure2DatFiles
-from evaltools import run_remix_model
-# %% [markdown]
-# ## Import of the model we built in tutorial_01a_build.py
-
-# %%
-# initialize REMixStructure2DatFiles class
-write_remix_dat_files = REMixStructure2DatFiles()
-
-# loading necessary parameters
-model_dir = m.config["system"]["modelDirectory"]
-data_dir = m.config["system"]["dataDirectory"]
-result_dir = m.config["system"]["resultDirectory"]
 # %% [markdown]
 # ## Appending the DataFrames
 #
@@ -32,33 +18,25 @@ result_dir = m.config["system"]["resultDirectory"]
 # writing the files.
 
 # %%
-# write all *.dat files to `tutorial_01/data/` by giving REMixStructure object `m` to `write_remix_dat_files`
-write_remix_dat_files(m)
+# write all *.dat files to `tutorial_01/data/` by calling `write_remix_dat_files` method
+m.write_to_dat_files()
 # %% [markdown]
 # ## Executing optimization model in GAMS
 #
 # In this section, the model we built above is finally executed and optimized using GAMS. We do that from this
-# Python script using the function `run_remix_model` from the REMix pytools. The model can also be optimized from
-# a terminal of choice. To do this instead, open up a terminal and call the `run_remix.gms` file via the `gams`
-# command, e.g.:
+# Python script using the function `run` from the REMixInstance. The model can also be optimized from
+# a terminal of choice. To do this instead, open up a terminal and call `run_remixs` AFTER writing the .dat files:
 #
 # ```
-# cd /c/work/remix/framework
-# gams run_remix.gms lo=3 --scendir=tutorials/tutorial_01/data
+# cd /path/to/tutorial_01/
+# run_remix
 # ```
-#
-# Be aware that the paths to the directories defined at the beginning of this tutorial are used to run the
-# optimization. If the run fails, the reason might lie in a differing folder structure than defined in the REMix
-# repository that you cloned.
 #
 # The (optional) arguments used in the GAMS call are explained below.
 
 # %%
 # running GAMS from Python script
-run_remix_model(
-    modeldir=model_dir,
-    datadir=data_dir,
-    resultdir=result_dir,
+m.run(
     resultfile="tutorial_01",
     lo=3,
     postcalc=1,

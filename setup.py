@@ -1,0 +1,87 @@
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+
+import io
+from os.path import dirname
+from os.path import join
+
+from setuptools import find_namespace_packages
+from setuptools import setup
+
+
+def read(*names, **kwargs):
+    with io.open(join(dirname(__file__), *names), encoding=kwargs.get('encoding', 'utf8')) as fh:
+        return fh.read()
+
+
+setup(
+    name='remix.framework',
+    version='0.0.0',
+    license='BSD-3-Clause',
+    description='REMix framework',
+    long_description='TBD',
+    author='TBA',
+    author_email='TBA',
+    url='https://gitlab.com/remix/framework',
+    packages=find_namespace_packages(include=['remix*']),
+    include_package_data=True,
+    package_data={'remix': ['model/*.gms']},
+    zip_safe=False,
+    classifiers=[
+        # complete classifier list: http://pypi.python.org/pypi?%3Aaction=list_classifiers
+        'Development Status :: 5 - Production/Stable',
+        'Intended Audience :: Developers',
+        'License :: OSI Approved :: BSD License',
+        'Operating System :: Unix',
+        'Operating System :: POSIX',
+        'Operating System :: Microsoft :: Windows',
+        'Programming Language :: Python',
+        'Programming Language :: Python :: 3',
+        'Programming Language :: Python :: 3 :: Only',
+        'Programming Language :: Python :: 3.8',
+        'Programming Language :: Python :: 3.9',
+        'Programming Language :: Python :: 3.10',
+        'Programming Language :: Python :: Implementation :: CPython',
+        'Programming Language :: Python :: Implementation :: PyPy',
+        'Topic :: Utilities',
+    ],
+    project_urls={
+        'Documentation': 'https://framework.readthedocs.io/',
+        'Changelog': 'https://framework.readthedocs.io/en/latest/changelog.html',
+        'Issue Tracker': 'https://gitlab.com/remix/framework/issues',
+    },
+    keywords=[
+        # eg: 'keyword1', 'keyword2', 'keyword3',
+    ],
+    python_requires='>=3.8',
+    install_requires=[
+        'attrs',
+        'networkx',
+        'numpy',
+        'pandas',
+        'pyyaml',
+        'typer',
+    ],
+    extras_require={
+        'dev': [
+            'coverage',
+            'pytest',
+            'pytest-cov',
+            'pytest-parallel',
+        ],
+        'docs': [
+            'furo',
+            'myst_parser',
+            'sphinx',
+            'sphinxcontrib.bibtex',
+        ],
+    },
+    entry_points={
+        'console_scripts': [
+            'remix = remix.framework.cli.main:collect_remix_plugins',
+        ],
+        'remix.plugins': [
+            'run = remix.framework.cli.run:program_run',
+        ],
+    },
+)

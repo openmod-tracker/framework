@@ -1,6 +1,11 @@
 # REMix
 
-REMix is addressing research questions in the field of energy system analysis. The main focus is on the broad techno-economical assessment of possible future energy system designs and analysis of interactions between technologies. This will allow system analysts to inform policy makers and technology researchers to gain a better understanding of both the system and individual components. Some key features include:
+REMix is addressing research questions in the field of energy system analysis.
+The main focus is on the broad techno-economical assessment of possible future
+energy system designs and analysis of interactions between technologies. This
+will allow system analysts to inform policy makers and technology researchers
+to gain a better understanding of both the system and individual components.
+Some key features include:
 
 - Long term energy system planning with perfect foresight
 - Energy system sectors and beyond such as modelling of energy-water-nexus
@@ -19,15 +24,36 @@ For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/.
 To run a REMix model, users need a recent [GAMS](https://www.gams.com/)
 installation (version 37 or above).
 
-To install REMix you can download the `setup_remix.sh` shellscript from the
-`install` directory of this repository and run it. Please find the extensive
-installation instructions in the online documentation:
+To install remix clone this repository, create a new python environment and
+install it through pip:
+
+```bash
+git clone https://gitlab.dlr.de/remix/framework
+```
+
+```bash
+cd framework
+conda create -n remix-env python=3.9
+conda activate remix-env
+pip install -e .
+```
+Please find the extensive installation instructions in the online documentation:
 [https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html](https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html)
 
 Additionally a data project is required which contains the parametrization of
 the model scope and technologies. We provide
 [example projects](https://gitlab.com/dlr-ve/remix/projects), which can be used
 to gain first experience with running the REMix optimization model.
+
+To run your model, you can use the command line interface:
+
+```bash
+conda activate remix-env
+remix run --datadir=/path/to/data/folder/of/your/model/data
+```
+
+All configrations options available with the command line tool are documented
+in the online documentation.
 
 ## Latest publications using REMix
 

@@ -19,7 +19,8 @@ from tutorial_01a_build import m
 # importing other dependencies
 import pandas as pd
 import matplotlib.pyplot as plt
-from evaltools import read_remix_gdx_all
+
+from remix.framework.tools.utilities import read_remix_gdx_all
 
 result_dir = m.config["system"]["resultDirectory"]
 
@@ -27,6 +28,7 @@ result_dir = m.config["system"]["resultDirectory"]
 idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
+
 results = read_remix_gdx_all(result_dir + "/tutorial_01.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
