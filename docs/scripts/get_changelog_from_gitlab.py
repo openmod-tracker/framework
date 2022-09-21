@@ -9,7 +9,7 @@ BASE_URL = "https://gitlab.dlr.de/remix/framework/-/releases/{}"
 def main():
     if "CI_JOB_TOKEN" in os.environ:
         job_token = os.environ["CI_JOB_TOKEN"]
-        headers = {f"JOB-TOKEN":"{job_token}"}
+        headers = {f"JOB-TOKEN":f"{job_token}"}
     elif "GITLAB_PRIVATE_TOKEN" in os.environ:
         local_api_token = os.environ["GITLAB_PRIVATE_TOKEN"]
         headers = {"PRIVATE-TOKEN":f"{local_api_token}"}
