@@ -42,6 +42,7 @@ def build_single_release_string(element):
 
     formated_url = BASE_URL.format(tag_name)
     link = f"## [{name}]({formated_url})\r\n\r\n"
+    description = description.replace("# ", "## ")
     description = description.replace("## ", "### ")
 
     string = link + description + "\r\n\r\n"

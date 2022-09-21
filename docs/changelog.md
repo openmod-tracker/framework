@@ -4,7 +4,7 @@
 
 ### Technical changes
 
-- None 
+- None
 
 ### Breaking changes to input
 
@@ -21,3 +21,6 @@
 ### Breaking changes to input:
 
 - None
+
+```{include} releases.md
+```
