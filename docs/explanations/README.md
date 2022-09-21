@@ -7,10 +7,11 @@ lang: en-US
 
 This is the landing page for the Explanations section.
 
-## Table of contents
+```{eval-rst}
+.. toctree::
+    :maxdepth: 1
 
-[Features](features.md)
-
-[Modules](modules.md)
-
-[Glossary](glossary.md)
+    features
+    modules
+    glossary
+```

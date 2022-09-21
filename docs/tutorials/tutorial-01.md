@@ -1,15 +1,13 @@
 ---
-title: "Tutorial 1: A simple REMix model with power plants, electrical demand and carbon accounting"
+title: "A simple REMix model"
 lang: en-US
 ---
 
-# Tutorial 1: A simple REMix model with power plants, electrical demand and carbon accounting
+# A simple REMix model
 
 In this first tutorial we will learn the very basics on how to set up a model in REMix. We will also get introduced to the general structure of the tutorials.
 
 We will have a look at how to define the model scope, how the Pandas package of Python can be used to set up DataFrames and convert them to `*.dat` files that are needed to run the model.
-
-If you are not yet familiar with the basic functions of the pandas package, you can check out the 10-minute tutorial to try to get a little more accustomed to it: <https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html>
 
 ## Building the model (part a)
 
@@ -23,7 +21,7 @@ In this and all other tutorials, we will use the REMixStructure class to store o
 
 ## Running the optimization (part b)
 
-Part b describes in detail how a REMix model is run. There are two steps to it. 
+Part b describes in detail how a REMix model is run. There are two steps to it.
 
 Firstly, the content of the `REMixStructure` object `m` is written out to `*.dat` files in the `./data` directory. It is especially noteworthy that most values will be rounded to three digits before writing out the `*.dat` files. You should be aware of that since it can influence your results (e.g. if you provide a loss factor of 0.0004, the model will usually round it to 0).
 
