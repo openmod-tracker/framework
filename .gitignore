@@ -19,8 +19,10 @@ metrics.txt
 # Ignore all folders except model, testing, license agreement docs and tutorials
 /*
 !valid.json
+!/.gitlab
 !/cla
 !/docs
+!/install
 !/source
 !/testing
 !/tutorials

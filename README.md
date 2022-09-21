@@ -6,7 +6,7 @@ REMix is addressing research questions in the field of energy system analysis. T
 - Energy system sectors and beyond such as modelling of energy-water-nexus
 - Multi-criteria optimization for ecological and resilience indicators
 
-For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/
+For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/.
 
 1. [How to use](#how-to-use)
 2. [Latest publications using REMix](#latest-publications-using-remix)
@@ -14,26 +14,32 @@ For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/
 2. [Authors and contributors](#authors-and-contributors)
 3. [Acknowledgements](#acknowledgements)
 
-
 ## How to use
 
-To run a REMix model users need a recent [GAMS](https://www.gams.com/) installation. Additionally a data project is required which contains the parametrization of the model scope and technologies. We provide an [example project](https://gitlab.com/dlr-ve/esy/remix/example-project) based on a dataset generated from ... which can be used to gain first experience with running the REMix optimization model.
+To run a REMix model, users need a recent [GAMS](https://www.gams.com/)
+installation (version 37 or above).
 
-```bash
-git clone https://gitlab.com/dlr-ve/esy/remix/remix
-git clone https://gitlab.com/dlr-ve/esy/remix/example-project
+To install REMix you can download the `setup_remix.sh` shellscript from the
+`install` directory of this repository and run it. Please find the extensive
+installation instructions in the online documentation:
+[https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html](https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html)
 
-cd remix
-gams run_remix.gms --datadir=../example-project/ --scendir=data
-```
+Additionally a data project is required which contains the parametrization of
+the model scope and technologies. We provide
+[example projects](https://gitlab.com/dlr-ve/remix/projects), which can be used
+to gain first experience with running the REMix optimization model.
 
 ## Latest publications using REMix
 
 * [Gils et al., 2021, Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany](https://www.sciencedirect.com/science/article/pii/S0960148121011769)
 * [Sasanpour et al., 2021, Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system](https://www.sciencedirect.com/science/article/pii/S2352484721004704)
 
-## Contributing to REMix
+## Contribute to REMix
 
+Contributions are welcome, and they are greatly appreciated! Every little bit
+helps, and credit will always be given. To learn how to contribute to REMix we
+have included a respective seciton in our
+[online documentation](https://remix.pages.gitlab.dlr.de/docs/guides/development-merging.html).
 
 ## Authors and contributors
 

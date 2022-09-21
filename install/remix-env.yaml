@@ -1,0 +1,13 @@
+name: remix
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.7,<=3.10
+  - matplotlib
+  - networkx
+  - numpy
+  - pandas
+  - pyyaml
+  - scipy
+  - tabulate
+  - xarray
