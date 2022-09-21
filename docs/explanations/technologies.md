@@ -31,6 +31,8 @@ This is a new dummy-category for containing all technology-oriented descriptions
 
 [Electricity Demand](./technologies/electric_demand.md)
 
+[Electrolyzers](./technologies/electrolyzers.md)
+
 [Fuel Boiler Technology](./technologies/fuel_boiler.md)
 
 [Variable Renewable Energies](./technologies/variable_renewable_energy.md)

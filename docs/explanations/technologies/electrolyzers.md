@@ -1,5 +1,5 @@
 ---
-title: "Thermal power plants"
+title: "Electrolyzers"
 lang: en-US
 ---
 
@@ -7,17 +7,17 @@ lang: en-US
 
 ## General
 
-Electrolysis describes the process of separating water into it's chemical components hydrogen and oxygen. This can be done by different technological systems such as alkaline electrolysis (AEL) using an electrolytic fluid (usually Potassium-hydroxide - KOH), polymer exchange membrane (PEM) with solid ion transfer media or solid oxide electrolysis operating at high temperatures. Hydrogen can then be stored in its chemical form, injected into the gas grid or further synthesized.
+Electrolysis describes the process of separating water into it's chemical components hydrogen and oxygen. This can be done by different technological systems such as alkaline electrolysis (AEL) using an electrolytic fluid (usually Potassium-hydroxide - KOH), polymer exchange membrane (PEM) with solid ion transfer media or solid oxide electrolysis cells (SOEC) operating at high temperatures. This last technology can be operated exothermally with high electricity demand and endothermally with lower electricity demand. Hydrogen can then be stored in its chemical form, injected into the gas grid or further synthesized.
 
 ## Modeling in REMix
 
-Electrolyzers in REMix are implemented as converters ([core_converter module](../modules/core_converter.html) between the commodities electricity and hydrogen. An efficiency has to be given as well as techno-economic properties such as specific investments, fix and variable operating costs. 
-
-Advanced features, such as the discrete expansion of electrolyzer unit size and unit commitment can be added to the electrolyzer as well. For further informations see [MIP features](../methods/advanced_method_MIP.html).
+Electrolyzers in REMix are implemented as converters ([core_converter module](../modules/core_converter.html)) between the commodities electricity and hydrogen. An efficiency has to be given as well as techno-economic properties such as specific investments, fix and variable operating costs. 
 
 Other than that, in the core_accounting module, the costs of the electrolyzers (fuel, OMfix, OMvar, annuity).
 
 The core_balance module balances the commodities involved in each time step.
+
+Advanced features, such as the discrete expansion of electrolyzer unit size and unit commitment can be added to the electrolyzer as well. For further informations see [MIP features](../methods/advanced_method_MIP.html).
 
 
 ## Data
@@ -29,19 +29,18 @@ In this part, the data that is required for modeling electrolyzers is listed and
 In order for the electrolyzer to run, the input and output commodities need to be available. 
 
 **set_commodities.dat**
-Example: Electricity, Hydrogen
+Example: Electricity, Hydrogen, Heat or respective aliases such as Elec and H2
 
 ### Converter
 
-The converter represents the electrolyzer, e.g. a AEL unit. It converts electricity to hydrogen.
+The converter represents the electrolyzer, e.g. an AEL unit with all its ancillary equipment. It is modeled as a black-box converting electricity (and potentially heat) to hydrogen (and potentially heat).
 
 **set_converter_techs.dat**
 Example: Electrolyzer_AEL
 
-<> Do we need this?
-<> **set_activities.dat**
-<> Example: HydroGen (mode in which a converter produces electricity)
 
+**set_activities.dat**
+Example: HydroGen (mode in which a converter produces hydrogen)
 
 **converter_coefficient.dat**
 
@@ -53,6 +52,8 @@ Example: Electrolyzer_AEL
 
 | converter_capacity_parameter | Example |
 | ------ | ------ |
+| optimize | Set to either 0 if no expansion in the respective node and year for the electrolysis technology should be carried out or 1 if expansion should be calculated. |
+| unitsBuild |  |
 | unitsLowerLimit | Set to 2 to indicate that two electrolyzer units are already existing. |
 | unitsUpperLimit | Set to 5 to indicate that a maximum of five electrolyzer units can be available in this region. This means that three units can be optimized. |
 

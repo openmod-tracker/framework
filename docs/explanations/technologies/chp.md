@@ -15,21 +15,19 @@ CHP power plants convert a (fossil) fuel into electricity and heat (and CO2). An
 
 The core_sourcesink module can provide the fuel needed to run the CHP power plant and the electricity and heat demand that need to be met.
 
-The essential part to model CHP power plants is the [core_converter module](https://miso.pages.gitlab.dlr.de/docs/explanations/modules/core_converter.html).
-In this module commodities can be converted into other commodities.
-Advanced features, such as the discrete expansion of power plants and unit commitment can be added to the CHP power plants as well. For further informations see [MIP features](https://miso.pages.gitlab.dlr.de/docs/explanations/methods/advanced_method_MIP.html).
+The essential part to model CHP power plants is the [core_converter module](https://miso.pages.gitlab.dlr.de/docs/explanations/modules/core_converter.html). In this module commodities can be converted into other commodities. Advanced features, such as the discrete expansion of power plants and unit commitment can be added to the CHP power plants as well. For further informations see [MIP features](https://miso.pages.gitlab.dlr.de/docs/explanations/methods/advanced_method_MIP.html).
 
 Other than that, in the core_accounting module, the costs of the power plants (fuel, OMfix, OMvar, annuity) and the emission of CO2 are accounted for.
 
-The core_balance module balances the commities involved in each time step.
+The core_balance module balances the commodities involved in each time step.
 
 ## Data
 
-In this part, the data that is required for modeling CHP power plants is listed and explained for the use-case of a coal-fueled CHP power plant. Further optional features can be found in [modules](https://miso.pages.gitlab.dlr.de/docs/explanations/modules.html).
+In this part, the data that is required for modeling CHP power plants is listed and explained for the exemplary use-case of a coal-fueled CHP plant. Further optional features can be found in [modules](https://miso.pages.gitlab.dlr.de/docs/explanations/modules.html).
 
 ### Source/Sink
 
-In order to be able run the CHP power plant, the fuel needs to be available. In our case, the coal can be imported from outside the modeling scope by implementing a fuel source.
+In order to be able run the CHP plant, a fuel needs to be available. In our case, coal can be imported from outside the modeling scope by implementing a fuel source.
 
 **set_commodities.dat**
 Example: Electricity, Heat, Coal
@@ -41,14 +39,20 @@ Example: FuelImport
 
 | sourcesink_config_parameter | Example |
 | ------ | ------ |
-| usesLowerProfile | Set to 1 to make sure that a fuel can not be sold outside of the modeling scope, since the default value for the profile will then be zero (if no profile is further specified). |
+| usesLowerProfile | Set to 1 to make sure that a fuel cannot be sold outside of the modeling scope, since the default value for the profile will then be zero (if no profile is further specified). |
 | usesUpperSum |  Set to 1 to indicate the annual amount of fuel that is availabe. The amount can be specified in sourcesink_annualSum.dat. |
 
 **sourcesink_annualSum.dat**
 
 | sourcesink_annualSum_parameter | Example |
 | ------ | ------ |
-| upper | Set to inf to indicate that an unlimited annual amount of coal is available. |
+| upper | Set to inf to indicate that an unlimited annual amount of coal is available. For other fuels such as solid biomass, an annual potential can be specified here. |
+
+						lower	upper
+	Albania . 2050 . FuelImport . Biomass 	  0.0	1.143
+	Albania . 2050 . FuelImport . Coal		  0.0	  inf 
+
+
 
 ### Converter
 
@@ -67,6 +71,11 @@ Here you can indicate the efficiencies of the available activities. The optimize
 | converter_coefficient_parameter | Example |
 | ------ | ------ |
 | coefficient | Set the coefficient for the coal in the "Powergen" mode to -2.5 and the coefficient of electricity to one to indicate an efficiency of 40%. For the "Heatgen" mode you can set the coal coefficient to -1.25 and the coefficient of heat to one to indicate an effiency of 80%. You can set the coefficient for the coal in the "Combinedgen" mode to -3, the coefficient of electricity to one and the coefficient of heat to 1.5 to indicate an electricity effiency of 33.3% and an heat efficiency of 50%. |
+					coefficient
+	ST_Coal . 2050 . Powergen . CO2_air       0.609
+	ST_Coal . 2050 . Powergen . Coal         -1.818
+	ST_Coal . 2050 . Powergen . Elec          1.000
+
 
 **converter_capacityParam.dat**
 
@@ -74,6 +83,8 @@ Here you can indicate the efficiencies of the available activities. The optimize
 | ------ | ------ |
 | unitsLowerLimit | Set to 2 to indicate that two coal-fueled CHP power plant units are already existing. |
 | unitsUpperLimit | Set to 5 to indicate that a maximum of five coal-fueled CHP power plants can be available in this region. This means that three units can be optimized. |
+					optimize	unitsBuild	unitsLowerLimit	unitsUpperLimit
+	Czech_Republic . 2050 . ST_Coal	       1		      0		0		inf
 
 **converter_techParam.dat**
 
@@ -82,9 +93,12 @@ Here you can indicate the efficiencies of the available activities. The optimize
 | activityUpperLimit | Set to 0.9 to indicate an availability factor of 90% for the CHP power plant. |
 | lifeTime | Set to 40 to indicate a technical life time of 40 years. |
 
+			activityLowerLimit	activityUpperLimit	freeDecom	lifeTime	mipUnits
+	ST_Coal . 2050		      0.0			0.910				0.0		       40.0	       0.0
+
 ### Accounting
 
-In the accounting module the costs of the power plant are calculated. In our case, we can also account for the carbon emission as indicator here. (Another option would be to include carbon as commodity to be able to use and/or store the emitted CO2.)
+In the accounting module the costs of the CHP plant are calculated. In our case, we can also account for the carbon emission as indicator here. Another option would be to include carbon as commodity to be able to use and/or store the emitted CO2.
 
 **set_indicators.dat**
 Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
@@ -93,23 +107,23 @@ Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
 
 | accounting_sourcesinkFlow_parameter | Example |
 | ------ | ------ |
-| perFlow | Set to 0.36 for the indicators "CO2" and "FuelImport" to indicate CO2 emissions of 0.36 kt_CO2/GWh for importing coal. Set to 0.01 for the indicators "FuelCost" and "FuelImport" to indicate coal import costs of 0.01M€/GWh. |
+| perFlow | Set to 0.36 for the indicators "CO2" and "FuelImport" to indicate CO2 emissions of 0.36 kt_CO2/GWh for importing coal. Set to 0.01 for the indicators "FuelCost" and "FuelImport" to indicate coal import costs of 0.01 M€/GWh. |
 
 **accounting_converterActivity.dat**
 
 | accounting_converterActivity_parameter | Example |
 | ------ | ------ |
-| perActivity | Set OMVar per activity for the CHP power plant to 0.001 to indicate the cost of using the power plant, i.e. 0.001M€/GWh. |
+| perActivity | Set OMVar per activity for the CHP power plant to 0.001 to indicate the cost of using the power plant, i.e. 0.001 M€/GWh. |
 
 **accounting_converterUnits.dat**
 
 | accounting_converterUnits_parameter | Example |
 | ------ | ------ |
-| perUnitBuild | Set to 1500 for "Invest" indicator to specify investment costs 1500M€/GW. |
-| useAnnuity | Set to one for "Invest" indicator to indicate that the cost should be calculated as annuities instead of absolute cost. |
+| perUnitBuild | Set to 1500 for "Invest" indicator to specify investment costs 1500 M€/GW. |
+| useAnnuity | Set to 1 for "Invest" indicator to indicate that the cost should be calculated as annuities instead of absolute cost. |
 | amorTime | Set to 40 for "Invest" indicator to use an amortization time of 40 years. |
 | interest | Set to 0.05 for "Invest" indicator to indicate an interest rate of 5% for the calculation of the annuity factor. |
-| perUnitTotal | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60M€/GW. |
+| perUnitTotal | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60 M€/GW. |
 
 **accounting_perIndicator.dat**
 
