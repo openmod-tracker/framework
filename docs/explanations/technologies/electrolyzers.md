@@ -52,8 +52,6 @@ Example: HydroGen (mode in which a converter produces hydrogen)
 
 | converter_capacity_parameter | Example |
 | ------ | ------ |
-| optimize | Set to either 0 if no expansion in the respective node and year for the electrolysis technology should be carried out or 1 if expansion should be calculated. |
-| unitsBuild |  |
 | unitsLowerLimit | Set to 2 to indicate that two electrolyzer units are already existing. |
 | unitsUpperLimit | Set to 5 to indicate that a maximum of five electrolyzer units can be available in this region. This means that three units can be optimized. |
 

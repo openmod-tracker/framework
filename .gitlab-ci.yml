@@ -1,5 +1,6 @@
 before_script:
-  - pip uninstall remix
+  - pip uninstall remix.core -y
+  - pip uninstall remix.framework -y 
   - pip install -e .[dev]
 
 stages:
@@ -120,7 +121,7 @@ tech-docs:
   artifacts:
     expire_in: 1 day
     paths:
-    - docs/tech/*.md
+    - docs/reference/remix.model/*.md
   rules:
     - if: $RUN_PAGES == "0"
       when: never
@@ -134,8 +135,9 @@ pages:
   needs:
     - job: tech-docs
   script:
-  - yarn install
-  - yarn run build
+  - pip install -e .[docs]
+  - python -m sphinx -b html docs public
+
   variables:
     PAGES_URL: $PAGES_URL
     PAGES_BRANCH: $PAGES_BRANCH
