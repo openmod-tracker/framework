@@ -57,13 +57,14 @@ def concat_ts(df_list):
 
 
 def read_dat(file):
-    """Function to read *.dat files into Pandas DataFrames.
+    """Function to read :code:`.dat` files into Pandas DataFrames.
 
     Args:
-        file (dat): *.dat file
+        file (dat): :code:`.dat` file
 
     Returns:
-        Pandas DataFrame (pandas.DataFrame): same content as the input *.dat file
+        Pandas DataFrame (pandas.DataFrame): same content as the input
+        :code:`.dat` file
     """
     if os.stat(file).st_size == 0:
         return None
@@ -89,7 +90,7 @@ def read_dat(file):
 
 
 def to_dat(df, fname):
-    """Function to transform Pandas DataFrames to *.dat files
+    """Function to transform Pandas DataFrames to :code:`.dat` files
 
     Args:
         df (pandas.DataFrame):
@@ -229,11 +230,11 @@ def build_timeseries_range(as_list=False):
 
 
 def read_remix_gdx_all(gdx_path):
-    """Function to read in *.gdx file into dictionary of Pandas DataFrames with GAMS Transfer
+    """Function to read in :code:`.gdx` file into dictionary of Pandas DataFrames with GAMS Transfer
 
     Args:
         gdx_path (str):
-            path to result.gdx file
+            path to :code:`.gdx` file
 
     Returns:
         dictionary of Pandas DataFrames: in shape to run with REMix evaluation scripts

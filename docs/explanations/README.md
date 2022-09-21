@@ -39,8 +39,11 @@ The explanations space is structured in three sections. Modules provides an expl
 
 # Table of contents
 
-[Modules](modules.md)
+```{eval-rst}
+.. toctree::
+    :maxdepth: 1
 
-[Technologies](technologies.md)
-
-[Methods](methods.md)
+    features
+    modules
+    glossary
+```

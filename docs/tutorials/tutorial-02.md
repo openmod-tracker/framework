@@ -1,9 +1,9 @@
 ---
-title: "Tutorial 2: Adding storage technologies"
+title: "Adding storage technologies"
 lang: en-US
 ---
 
-# Tutorial 2: Adding storage technologies
+# Adding storage technologies
 
 Building up on the basic model introduced in tutorial 1, we look at how to integrate storage technologies into a REMix model. We can build up on our knowledge we already acquired when modeling converter technologies.
 

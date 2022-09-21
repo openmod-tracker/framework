@@ -1,9 +1,9 @@
 ---
-title: "Tutorial 3: Adding a simple DC transmission network for electricity"
+title: "Include a DC transmission network"
 lang: en-US
 ---
 
-# Tutorial 3: Adding a simple DC transmission network for electricity
+# Include a DC transmission network
 
 Building up on our previous achievements from tutorials 1 and 2, we integrate a simple high-voltage direct current transmission network in this tutorial 3.
 
