@@ -3,11 +3,11 @@ from pathlib import Path
 import os
 import re
 
-SOURCE_DIRECTORY = Path("./remix/core/model/source").resolve()
-TARGET_DIRECTORY = Path("./docs/tech").resolve()
+SOURCE_DIRECTORY = Path("./remix/framework/model/source").resolve()
+TARGET_DIRECTORY = Path("./docs/reference/remix.model").resolve()
 TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
 HEADER = "| Name | Title | Description | Constraints | \n"
-SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | \n"
+SEPARATOR =  "| ------ | ------ | ------ | ------ | \n"
 GENERIC = "| {0} | {1} | {2} | {3} |\n"
 TABLE_LENGTH = 4
 # %%
@@ -124,7 +124,9 @@ def extract_tex_data(tex_file):
     pattern = r'\\texttt\{(.*?)\}'
     replacement = r'\1'
     equations_raw = re.sub(pattern, replacement, equations_raw)
-
+    pattern = r'\\color\{black\}\{(.*?)\}'
+    replacement = r'\1'
+    equations_raw = re.sub(pattern, replacement, equations_raw)
     return equations_raw, variables_raw, parameters_raw, symbols_raw
 
 def build_equation_dictionary(equations_raw):
