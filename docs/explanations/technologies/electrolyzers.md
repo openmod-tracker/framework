@@ -13,7 +13,7 @@ Electrolysis describes the process of separating water into it's chemical compon
 
 Electrolyzers in REMix are implemented as converters ([core_converter module](../modules/core_converter.html)) between the commodities electricity and hydrogen. An efficiency has to be given as well as techno-economic properties such as specific investments, fix and variable operating costs. 
 
-Other than that, in the core_accounting module, the costs of the electrolyzers (fuel, OMfix, OMvar, annuity).
+Other than that, in the core_accounting module, the costs of the electrolyzers (OMfix, OMvar, annuity) can be calculated.
 
 The core_balance module balances the commodities involved in each time step.
 
@@ -60,41 +60,34 @@ Example: HydroGen (mode in which a converter produces hydrogen)
 | converter_tech_parameter | Example |
 | ------ | ------ |
 | activityUpperLimit | Set to 0.9 to indicate an availability factor of 90% for the electrolyzer. |
-| lifeTime | Set to 40 to indicate a technical life time of 40 years. |
+| lifeTime | Set to 20 to indicate a technical life time of 20 years. |
 
 ### Accounting
 
-In the accounting module the costs of the electrolyzer are calculated. 
+In the accounting module, the costs associated with expansion and operation of the electrolyzer are calculated. For this, the cost components have to be defined in the respective indicator set. 
 
 **set_indicators.dat**
 Examples: Invest, OMFix, OMVar
-
-**accounting_sourcesinkFlow.dat**
-
-<> NEEDED for electrolysis?
-<>| accounting_sourcesinkFlow_parameter | Example |
-<>| ------ | ------ |
-<>| perFlow | Set to 0.36 for the indicators "CO2" and "FuelImport" to indicate CO2 emissions of 0.36 kt_CO2/GWh for importing coal. Set to 0.01 for the indicators <>"FuelCost" and "FuelImport" to indicate coal import costs of 0.01M€/GWh. |
 
 **accounting_converterActivity.dat**
 
 | accounting_converterActivity_parameter | Example |
 | ------ | ------ |
-| perActivity | Set OMVar per activity for the electrolyzer plant to 0.001 to indicate the cost of using the power plant, i.e. 0.001 M€/GWh. |
+| perActivity | Set variable operation and maintenance costs (OMVar) per activity for the electrolyzer plant to 0.001 to indicate the cost of using the power plant, i.e. 0.001 M€/GWh. |
 
 **accounting_converterUnits.dat**
 
 | accounting_converterUnits_parameter | Example |
 | ------ | ------ |
-| perUnitBuild | Set to 1500 for "Invest" indicator to specify investment costs 1500M€/GW. |
+| perUnitBuild | Set to 1500 for "Invest" indicator to specify investment costs 1500 M€/GW rated electrical power. |
 | useAnnuity | Set to one for "Invest" indicator to indicate that the cost should be calculated as annuities instead of absolute cost. |
-| amorTime | Set to 40 for "Invest" indicator to use an amortization time of 40 years. |
+| amorTime | Set to 40 for "Invest" indicator to use an amortization time of 40 years in the annuity calculation. This is not relevant for the technical lifetime specified in converter_tech_parameter |
 | interest | Set to 0.05 for "Invest" indicator to indicate an interest rate of 5% for the calculation of the annuity factor. |
-| perUnitTotal | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60M€/GW. |
+| perUnitTotal | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60 M€/GW rated electric power. |
 
 **accounting_perIndicator.dat**
 
 | accounting_perIndicator_parameter | Example |
 | ------ | ------ |
-| perIndicator | Set CarbonCost for CO2 emission to 0.06 to indicate a cost of 0.06 M€/kt_CO2. Futhermore, you can link the different cost components, such as CO2 costs, fuel costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
+| perIndicator | You can link the different cost components, such as OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
 

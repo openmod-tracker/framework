@@ -11,7 +11,11 @@ CHP power plants convert a (fossil) fuel into electricity and heat (and CO2). An
 
 ## CHP in REMix
 
-<img src="../../img/CHP_Coal.png"  width="500">
+
+```{figure} ../../img/CHP_Coal.png
+:align: center
+Figure: Schema of CHP implementation in REMix.
+```
 
 The core_sourcesink module can provide the fuel needed to run the CHP power plant and the electricity and heat demand that need to be met.
 
@@ -50,7 +54,7 @@ Example: FuelImport
 
 						lower	upper
 	Albania . 2050 . FuelImport . Biomass 	  0.0	1.143
-	Albania . 2050 . FuelImport . Coal		  0.0	  inf 
+	Albania . 2050 . FuelImport . Coal	  0.0	  inf 
 
 
 
@@ -71,10 +75,10 @@ Here you can indicate the efficiencies of the available activities. The optimize
 | converter_coefficient_parameter | Example |
 | ------ | ------ |
 | coefficient | Set the coefficient for the coal in the "Powergen" mode to -2.5 and the coefficient of electricity to one to indicate an efficiency of 40%. For the "Heatgen" mode you can set the coal coefficient to -1.25 and the coefficient of heat to one to indicate an effiency of 80%. You can set the coefficient for the coal in the "Combinedgen" mode to -3, the coefficient of electricity to one and the coefficient of heat to 1.5 to indicate an electricity effiency of 33.3% and an heat efficiency of 50%. |
-					coefficient
-	ST_Coal . 2050 . Powergen . CO2_air       0.609
-	ST_Coal . 2050 . Powergen . Coal         -1.818
-	ST_Coal . 2050 . Powergen . Elec          1.000
+						coefficient
+	ST_Coal . 2050 . Powergen . CO2_air	      0.609
+	ST_Coal . 2050 . Powergen . Coal	     -1.818
+	ST_Coal . 2050 . Powergen . Elec	      1.000
 
 
 **converter_capacityParam.dat**
@@ -84,7 +88,7 @@ Here you can indicate the efficiencies of the available activities. The optimize
 | unitsLowerLimit | Set to 2 to indicate that two coal-fueled CHP power plant units are already existing. |
 | unitsUpperLimit | Set to 5 to indicate that a maximum of five coal-fueled CHP power plants can be available in this region. This means that three units can be optimized. |
 					optimize	unitsBuild	unitsLowerLimit	unitsUpperLimit
-	Czech_Republic . 2050 . ST_Coal	       1		      0		0		inf
+	Czech_Republic . 2050 . ST_Coal	       1		 0		      0		    inf
 
 **converter_techParam.dat**
 
@@ -94,7 +98,7 @@ Here you can indicate the efficiencies of the available activities. The optimize
 | lifeTime | Set to 40 to indicate a technical life time of 40 years. |
 
 			activityLowerLimit	activityUpperLimit	freeDecom	lifeTime	mipUnits
-	ST_Coal . 2050		      0.0			0.910				0.0		       40.0	       0.0
+	ST_Coal . 2050		       0.0		     0.910	      0.0	    40.0	     0.0
 
 ### Accounting
 
