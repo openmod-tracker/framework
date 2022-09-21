@@ -109,7 +109,6 @@ Technical parameters for every converter technology in the given year. The follo
 | ------ | ------ | ------ |
 | activityUpperLimit | 0 | Limits the activity of the *converter* technology in the given year to values above the given value. Can be used e.g. for must-run technologies. |
 | activityUpperLimit | 1 | Limits the activity of the *converter* technology in the given year to values below the given value. |
-| freeDecom | 1 | If set to 1 no costs are associated with the decommissioning of the converter technology at the end of its lifetime. |
 | lifeTime | 25 | Technical lifetime in years of a converter unit. Used for vintaging. |
 
 ### Accounting
@@ -150,7 +149,7 @@ Sets:
 
 | accounting_perIndicator_parameter | Example value | Explanation |
 | ------ | ------ | ------ |
-| perIndicator | Set CarbonCost for CO2 emission to 0.06 to indicate a cost of 0.06 M€/kt_CO2. Futhermore, you can link the different cost components, such as CO2 costs, fuel costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
+| perIndicator | 1 | You can link the different cost components, such as investment costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
 
 ## Data sources
 
