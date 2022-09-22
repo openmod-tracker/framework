@@ -107,15 +107,15 @@ table ...
 ... ;
 ```
 
-It is rather specific. But is done intentionally that way in order to have as little redundant information in the code. For example: we are trying to avoud defining the table information twice, this would mean having to watch out for multiple instances of the same data.
+It is rather specific, but done intentionally that way in order to have as little redundant information in the code as possible. For example: we are trying to avoid defining the table information twice, this would mean having to watch out for multiple instances of the same data.
 
-The contents of the parameter_x lines will be then parsed and assigned to a table which is going to get the idenfifier table_x.
+The contents of the parameter_x lines will be then parsed and assigned to a table which is going to get the identifier table_x.
 
-If you want to implement a new parameter, as long as you follow this pattern the documentation should be parsed accodingly.
+If you want to implement a new parameter, as long as you follow this pattern the documentation should be parsed correctly.
 
 ### Equations
 
-The equations are being parsed directly from the code as well, these get assigned placeholders equivalent to their definitions, notice the previously mentioned placeholder format, example:
+The equations are being parsed directly from the code as well, these get assigned placeholders equivalent to their definitions. Notice the previously mentioned placeholder format, example:
 
 ```
 * // {Eq_converter_unitsBalance} 
@@ -125,14 +125,14 @@ Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
     ...
 ```
 
-To get the equations from the code there is a tool provided directly by GAMS named "model2tex. This will turn the equations into latex expressions. To use it you would first need to run the model for it to produce a documentation file. 
+To get the equations from the code there is a tool provided directly by GAMS named "model2tex". This will turn the equations into LaTeX expressions. To use it you would first need to run the model for it to produce a documentation file. 
 
 ```
 gams run_remix.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
 model2tex.sh docs/scripts/remix -m remix
 
 ```
-We can't use this outputs directly in markdown so they ha ve to be further processed. This is done during the parsing step. The script will take care of assigning the equations to their respective placeholders in the documentation.
+We can't use these outputs directly in markdown so they have to be further processed. This is done during the parsing step. The script will take care of assigning the equations to their respective placeholders in the documentation.
 
 ### Metadata
 
@@ -142,8 +142,8 @@ The model has in some places some flags that may at first look confusing. For ex
 ** // SET: accNodes|Source/Accounting nodes|set_accnodes.csv
 ```
 
-Notice the double asterisk. This won't be parsed as a markdown file but it is necessary to generate metadata related to the input files. IF you want to add a new set input file, it is encouraged that you add a similar pattern for it to be taken into account during validation.
-The first field is the name the set would have in a table, the second is a more human friendly title and the third is the name of the csv(dat) file you would find the set on.
+Notice the double asterisk. This won't be parsed as a markdown file but it is necessary to generate metadata related to the input files. If you want to add a new set input file, it is encouraged that you add a similar pattern for it to be taken into account during validation.
+The first field is the name the set would have in a table, the second is a more human-friendly title and the third is the name of the csv(dat) file you would find the set on.
 
 There is also some other examples of metadata strings to be highlighted. i.e.
 
@@ -163,4 +163,5 @@ The MAP flag will construct a mapping between the first and the second set and a
 The UNION flag is assigned to the union of one or more input sets. It won't actually generate a union but it is important that you declare it if you are using this kind of construction.
 
 ### Notes on regex
-The parsing of this elements is rather sensitive to the current model structure. So if you are changing some generic structure of the model you better have a good reason. Please do a merge request if this is the case. If it breaks the documentation you can always try to figure out a solution in the parsing script.
+
+The parsing of these elements is rather sensitive to the current model structure. So if you are changing some generic structure of the model you better have a good reason. Please do a merge request if this is the case. If it breaks the documentation you can always try to figure out a solution in the parsing script.
