@@ -76,6 +76,7 @@ setup(
             'sphinx-copybutton',
             'sphinx-design',
             'sphinxcontrib.bibtex',
+            'sphinx-autobuild',
         ],
     },
     entry_points={
