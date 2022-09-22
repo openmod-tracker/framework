@@ -4,17 +4,17 @@ Installing REMix
 ================
 
 In this section you will learn how to set up your local machine to
-create and run REMix models. The workflow provided here assumes, that
+create and run REMix models. The workflow provided here assumes that
 you have
 
 - a recent `GAMS <https://www.gams.com/>`__ installation (version 37 or above),
-- a python installation, for example conda or mamba.
+- a Python installation, for example managed with conda or mamba.
 
 Please make sure,
 `GAMS <https://www.gams.com/latest/docs/UG_MAIN.html#UG_INSTALL>`__
 is in your PATH in the environment variables. The following steps are shown
-with conda as example, but should work analogously with other pyhton
-environment managers like ``virtualenv`` or ``mamba``
+with conda as example, but should work analogously with other Python
+environment managers like ``virtualenv`` or ``mamba``.
 
 .. code:: bash
 
@@ -24,7 +24,7 @@ environment managers like ``virtualenv`` or ``mamba``
 
 In case something went wrong, please have a look at the list of frequent
 issues below or open an issue on
-`our gitlab <https://gitlab.com/remix/framework/issues>`__.
+`our GitLab <https://gitlab.com/remix/framework/issues>`__.
 
 FAQ: TODO
 
@@ -32,11 +32,11 @@ Run a REMix model
 -----------------
 
 To create and run REMix models after the installation, you will need to
-set up a project folders for every model. We provide numerous `tutorials
+set up project folders for every model. We provide numerous `tutorials
 and example projects <https://gitlab.com/dlr-ve/remix/projects>`__,
 which can be used to gain first experience working with the REMix
 optimization framework. The organization of your projects on your machine
-should look like so:
+should look like this:
 
 .. code:: bash
 
@@ -55,14 +55,14 @@ To learn more about the structure and inheritance logic please check out the
 
 You can run the
 `tutorials and example projects <https://gitlab.com/dlr-ve/remix/projects>`__
-mentionend above by opening a Terminal or git bash and cloning the repository:
+mentionend above by opening a Terminal or Git Bash and cloning the repository:
 
 .. code:: bash
 
     git clone https://gitlab.com/dlr-ve/remix/projects
 
 To run any of the examples, you can change the directory into the
-prject folder and use the ``remix run`` command.
+project folder and use the ``remix run`` command.
 
 .. code:: bash
 
@@ -82,7 +82,7 @@ In your environment run
 
     pip install remix.framework --upgrade
 
-We list notable changes in the API on the :ref:`changelog <changelog_label>`.
+We list notable changes of the API on the :ref:`changelog <changelog_label>`.
 
 Use the developer version of REMix
 ----------------------------------
