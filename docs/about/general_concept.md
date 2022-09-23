@@ -24,7 +24,7 @@ Typically the sum of all activities has to be in a range between 0 and 1.
 from a global market or emissions into the environment. These flows can be connected with monetary costs in the form of indicators.
 Additionally it is possible to limit hourly or annual availability of fuels / emissions.
 
-```{figure} /img/tutorial-02.png
+```{figure} /img/overview_remix_concept.svg
 :align: center
 Figure: Overview of converters, sources and sinks.
 ```
