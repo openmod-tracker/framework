@@ -66,6 +66,10 @@ After the command has finished executing, you will get a link (e.g. http://127.0
 Any changes you do to your local files in the cloned folder will immediately appear there after saving.
 
 
+### Creating figures in the REMix design
+
+If you happen to need a figure to better explain whatever concept you want to describe in the documentation, there is a [Wiki page](https://wiki.dlr.de/pages/viewpage.action?spaceKey=DLRENSYS&title=Graphics+and+Figures) and a [template](https://wiki.dlr.de/download/attachments/407898567/REMix_figures_template_guidelines.svg?version=1&modificationDate=1658920471953&api=v2) that can guide you through the process. 
+
 ---
 
 Documentation built with [Sphinx](https://www.sphinx-doc.org/) and @pradyunsg's [Furo](https://github.com/pradyunsg/furo)
