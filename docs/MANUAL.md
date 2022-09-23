@@ -60,7 +60,7 @@ To do so, just run
 sphinx-autobuild docs public
 ```
 
-in the documentation root directory (which you must git clone before).
+in the documentation root directory (typically ``remix/framework``).
 
 After the command has finished executing, you will get a link (e.g. http://127.0.0.1:8000) which you can open in your browser to see a local version of the website. 
 Any changes you do to your local files in the cloned folder will immediately appear there after saving.
