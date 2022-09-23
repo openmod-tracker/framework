@@ -16,11 +16,25 @@ is in your PATH in the environment variables. The following steps are shown
 with conda as example, but should work analogously with other Python
 environment managers like ``virtualenv`` or ``mamba``.
 
+..
+  .. code:: bash
+
+      conda create -n remix-env python=3.9
+      conda activate remix-env
+      pip install remix.framework
+
 .. code:: bash
 
+    git clone https://gitlab.dlr.de/remix/framework.git
+
+
+.. code:: bash
+
+    cd framework
     conda create -n remix-env python=3.9
     conda activate remix-env
-    pip install remix.framework
+    pip install -e .
+
 
 In case something went wrong, please have a look at the list of frequent
 issues below or open an issue on
