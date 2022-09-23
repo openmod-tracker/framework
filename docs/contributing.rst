@@ -39,9 +39,9 @@ this requires a so called merge request where you also get some feedback
 on the code you created. There are three different entry points for your
 active development:
 
--  Documentation.
--  Pre- and Postprocessing.
--  REMix Core.
+-  documentation.
+-  pre- and postprocessing.
+-  REMix core.
 
 We will walk you through changing your REMix set up to make active
 development possible and give an overview on the entry points mentioned.
