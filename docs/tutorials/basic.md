@@ -14,16 +14,16 @@ The tutorials under the headline "Basic tutorials" introduce the very basic
 concepts of building and running an energy system optimization model with
 REMix. These basic concepts are:
 
-- converters (e.g. conventional and renewable power plants, electrolyzers,
+- converters (e.g., conventional and renewable power plants, electrolyzers,
   compressor units, ...)
 - sources and sinks (primarily demands and imports)
-- storage technologies (e.g. lithium-ion battery, pumped hydro storage, ...)
-- energy transmission (e.g. electrical grids or natural gas and hydrogen
+- storage technologies (e.g., lithium-ion battery, pumped hydro storage, ...)
+- energy transmission (e.g., electrical grids or natural gas and hydrogen
   pipelines)
 - electric vehicles (controlled and uncontrolled charging)
 
 ```{note}
-If you are not yet familiar with the basic functions of the pandas package, you
+If you are not yet familiar with the basic functions of the Pandas package, you
 can check out the 10-minute tutorial to try to get a little more accustomed to
 it: <https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html>
 

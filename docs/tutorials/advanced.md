@@ -7,7 +7,7 @@ lang: en-US
 
 In the part "Tutorials on more advanced concepts" the focus is less on
 introducing the modeling logic but more on how to integrate the respective
-concepts in a REMix model. Especially path optimization is not common in energy
+concepts into a REMix model. Especially path optimization is not common in energy
 system models nowadays.
 
 ```{eval-rst}
