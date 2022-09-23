@@ -1,7 +1,4 @@
-.. _installation_label:
-
-Installing REMix
-================
+# Installing REMix
 
 In this section you will learn how to set up your local machine to
 create and run REMix models. The workflow provided here assumes that
@@ -16,34 +13,29 @@ is in your PATH in the environment variables. The following steps are shown
 with conda as example, but should work analogously with other Python
 environment managers like ``virtualenv`` or ``mamba``.
 
-..
-  .. code:: bash
+```bash
+conda create -n remix-env python=3.9
+conda activate remix-env
+pip install remix.framework
+```
 
-      conda create -n remix-env python=3.9
-      conda activate remix-env
-      pip install remix.framework
+```bash
+git clone https://gitlab.dlr.de/remix/framework.git
+```
 
-.. code:: bash
-
-    git clone https://gitlab.dlr.de/remix/framework.git
-
-
-.. code:: bash
-
-    cd framework
-    conda create -n remix-env python=3.9
-    conda activate remix-env
-    pip install -e .
-
+```bash
+cd framework
+conda create -n remix-env python=3.9
+conda activate remix-env
+pip install -e .
+```
 
 In case something went wrong, please have a look at the list of frequent
-issues below or open an issue on
-`our GitLab <https://gitlab.com/remix/framework/issues>`__.
+issues below or open an issue on [our GitLab](https://gitlab.com/remix/framework/issues)
 
-FAQ: TODO
+## FAQ: TODO
 
-Run a REMix model
------------------
+## Run a REMix model
 
 To create and run REMix models after the installation, you will need to
 set up project folders for every model. We provide numerous `tutorials
@@ -64,42 +56,38 @@ should look like this:
     |   └── *.dat
     └── ...
 
-To learn more about the structure and inheritance logic please check out the
-:ref:`NAMEOFSECTION <NAMEOFSECTION_label>`.
+To learn more about the structure and inheritance logic please check out the inheritance section.
 
-You can run the
-`tutorials and example projects <https://gitlab.com/dlr-ve/remix/projects>`__
-mentionend above by opening a Terminal or Git Bash and cloning the repository:
+You can run the  [tutorials and example projects](https://gitlab.com/dlr-ve/remix/projects) mentionend above by opening a Terminal or Git Bash and cloning the repository:
 
-.. code:: bash
-
-    git clone https://gitlab.com/dlr-ve/remix/projects
-
+```bash
+ git clone https://gitlab.com/dlr-ve/remix/projects
+```
 To run any of the examples, you can change the directory into the
-project folder and use the ``remix run`` command.
+project folder and use the `remix run` command.
 
-.. code:: bash
+```bash
+cd ../project
+remix run --datadir=./data/
+```
 
-    cd ../project
-    remix run --datadir=./data/
-
-The `tutorials section <../tutorials/tutorials-overview.md>`__ of the
+The [tutorials section](../tutorials/tutorials-overview.md) of the
 online documentation provides further step-by-step guides on how to set
 up and run a REMix model.
 
-Update REMix to the latest version
-----------------------------------
+## Update REMix to the latest version
 
 In your environment run
 
-.. code:: bash
+```bash
+pip install remix.framework --upgrade
+```
 
-    pip install remix.framework --upgrade
-
+```{eval-rst}
 We list notable changes of the API on the :ref:`changelog <changelog_label>`.
+```
 
-Use the developer version of REMix
-----------------------------------
+## Use the developer version of REMix
 
 Checkout the desired branch of REMix and pull the latest changes.
 Branches available are:
@@ -112,13 +100,12 @@ Branches available are:
   These branches are typically under active development and are
   not ensured (see below to get the list of branches available).
 
-- specific version: You can checkout a specific version of REMix, e.g. ``0.7.0``.
+- specific version: You can checkout a specific version of REMix, e.g. `0.7.0`.
 
 Check out any branch by using
 
-.. code:: bash
-
-    git checkout name-of-the-branch-or-version
-    git pull -r
-
-and replacing ``name-of-the-branch-or-version`` with, for example, ``dev``.
+```bash
+git checkout name-of-the-branch-or-version
+git pull -r
+```
+and replacing `name-of-the-branch-or-version` with, for example, `dev`.
