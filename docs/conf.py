@@ -41,6 +41,7 @@ extlinks = {
 }
 # on_rtd is whether we are on readthedocs.org
 on_rtd = os.environ.get("READTHEDOCS", None) == "True"
+root_doc = "contents"
 
 pygments_style = "trac"
 html_theme = "furo"
