@@ -70,11 +70,11 @@ In combination with an indicator that constrains the maximal deviation from a co
 #### Pareto fronts
 Another way to solve models with multiple objectives concerns pareto-fronts. This feature helps you to identify pareto-optimal energy systems with respect to two objectives.
 
-### Features in development
-#### Rolling horizon dispatch
+## Features in development
+### Rolling horizon dispatch
 One strong assumption of optimization models is that they implicitly have the perspective of a central planner having perfect information and thus perfect foresight in terms of events to be expected within the optimization time horizon. For gaining insights into an ideal energy system of the future this might be okay. However, if your model shall rather serve as a real-world model simulation, you may want to avoid decisions based on perfect foresight. Therefore, you may use the rolling horizon dispatch which limits the (still perfect) temporal foresight horizon and optimizes several overlapping time horizons.
 
-#### Disruptive events
+### Disruptive events
 To plan energy systems which are also robust against disruptive events you may want to consider these events also in your model. However, due to the perfect foresight (see above), disruptions cannot be simply added by appropriately changing the input parameters of a model, espcially if expansion planning is enabled. Therefore, the resilience approach can be used where simply two sub-sequent model runs are performed. The first as typical expansion planning, the second as pure dispatch optimization model which is extended with an additional input, a so-called functionality time series. This allows you to simulate a global drop of the available capacities of the energy system's components (caued by any disruptve event) at a pre-defined point in time and to observe the system's reaction.
 
 
