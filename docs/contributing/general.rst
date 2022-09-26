@@ -1,12 +1,5 @@
 .. _contributing_label:
 
-Contribute to REMix
-===================
-
-Contributions are welcome, and they are greatly appreciated! Every
-little bit helps, and credit will always be given. Please reach out to
-the developers if you encounter any issues.
-
 Feedback and bug reports
 ------------------------
 
