@@ -131,16 +131,18 @@ Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
     ...
 ```
 
-TODO: UPDATE THE SECTION BELOW -> HOW TO GET THE EQUATIONS ON THE LOCAL DOCUMENTATION?
-
 To get the equations from the code there is a tool provided directly by GAMS named "model2tex". This will turn the equations into LaTeX expressions. To use it you would first need to run the model for it to produce a documentation file.
 
 ```
-gams run_remix.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
+remix run --datadir=testing/instances/minimal_lp/data --docfile=docs/scripts/remix --roundts=1
 model2tex.sh docs/scripts/remix -m remix
+```
+
+We can't use these outputs directly in markdown so they have to be further processed. This is done during the parsing step. The script will take care of assigning the equations to their respective placeholders in the documentation.
 
 ```
-We can't use these outputs directly in markdown so they have to be further processed. This is done during the parsing step. The script will take care of assigning the equations to their respective placeholders in the documentation.
+python ./docs/scripts/parse_model_markdown.py
+```
 
 ### Metadata
 
