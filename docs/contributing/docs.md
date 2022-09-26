@@ -131,6 +131,8 @@ Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
     ...
 ```
 
+TODO: UPDATE THE SECTION BELOW -> HOW TO GET THE EQUATIONS ON THE LOCAL DOCUMENTATION?
+
 To get the equations from the code there is a tool provided directly by GAMS named "model2tex". This will turn the equations into LaTeX expressions. To use it you would first need to run the model for it to produce a documentation file.
 
 ```
