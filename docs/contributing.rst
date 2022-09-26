@@ -78,16 +78,24 @@ or if you are using ssh:
    git clone git@gitlab.com:YOUR_GITLAB_USERNAME/framework.git
 
 This creates a new folder ``framework`` and downloads the contents from
-your fork of the source code. In order to stay in sync with the original
-``remix/framework`` repository, we add a link as remote to your local
-copy of REMix. We will call the link ``"upstream"``. Fetch branches
-available and after that, you can pull changes from a specific branch of
-the REMix repository (branch ``"dev"`` in the example below). Adjust the
-link in case you are using ``ssh`` instead of ``https``.
+your fork of the source code. Then install REMix develop and/or documentation
+requirements:
 
 .. code:: bash
 
    cd framework
+   mamba activate remix-env
+   pip install -e .[dev]
+   pip install -e .[docs]
+
+In order to stay in sync with the original ``remix/framework`` repository, we
+add a link as remote to your local copy of REMix. We will call the link
+``"upstream"``. Fetch branches available and after that, you can pull changes
+from a specific branch of the REMix repository (branch ``"dev"`` in the example
+below). Adjust the link in case you are using ``ssh`` instead of ``https``.
+
+.. code:: bash
+
    git remote add upstream https://gitlab.com/dlr-ve/remix/framework.git
    git fetch upstream
    # checkout your local dev branch and pull updates to from the dev branch of
@@ -203,11 +211,11 @@ information:
 Improve the documentation
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Improving the documentation is a very low level entry point to
-contribution. If you spot any mistakes or typos in the documentation, we
-invite you to create a merge request. In order to do that, follow the
-steps listed above. The online documentation can be found in the
-``docs`` subdirectory of ``framework``.
+Improving the documentation is a very low level entry point to contribution. If
+you spot any mistakes or typos in the documentation, we invite you to create a
+merge request. In order to do that, follow the steps listed above. The online
+documentation can be found in the ``docs`` subdirectory of ``framework``. More
+information about the documentation contribution can be
 
 Implement pre- or postprocessing tools (Python)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
