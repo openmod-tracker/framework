@@ -1,14 +1,15 @@
 ## Contributing to the documentation
 
-If you want to contribute to the documentation, you need to install the docs dependencies first. You can do so by running
+If you want to contribute to the documentation, you need to install the docs
+dependencies first. You can do so by running
 
 ```bash
-pip install -e .[docs] 
+pip install -e .[docs]
 ```
 
 in the remix/framework directory and in your local REMix environment.
 
-Most of the documentation is written as Markdown code. 
+Most of the documentation is written as Markdown code.
 For a good guide on the basic syntax of markdown see https://www.markdownguide.org/basic-syntax.
 
 To get a rough idea on which type of documentation to place where, the following table might be helpful:
@@ -17,24 +18,27 @@ To get a rough idea on which type of documentation to place where, the following
 | ------------------------------------|---------------------------------------|--------------------------------------------------------|------------------------|
 | Introduction                   | Concept and feature overview information | People interested what REMix does and how we apply it  | Summary what REMix is and what can be done with it|
 | Tutorials and example applications  | Installing REMix and learning how to run a model | Users that should be introduced to a functionality     | <ul><li>Python scripts with step-by-step instructions on how to prepare the model</li><li>We decide what the docu reader shall know</li></ul> |
-| Explanations                        | Understanding concrete REMix concepts | Advanced users, developers                             | module descriptions: <ul><li>purpose</li><li>required inputs</li><li>constraints and variables</li><li>what can(not) be changed/configured by the user</li></ul> | 
+| Explanations                        | Understanding concrete REMix concepts | Advanced users, developers                             | module descriptions: <ul><li>purpose</li><li>required inputs</li><li>constraints and variables</li><li>what can(not) be changed/configured by the user</li></ul> |
 | Developing REMix                    | Contributing to REMix development   | Experienced users                                      | <ul><li>Contribution guidelines</li><li>list of contributors</li><li>changelog</li><li>releases</li><ul> |
 | Guides                     | Learning how to do sth.               | Experienced users                                      | <ul><li>Step-by-step instruction which could be the answer on a user's question</li><li>The user decides what he/she wants to know</li></ul> |
 
 ### Fixing typos and other smaller mistakes
 
-TODO: NEEDS TO BE ADAPTED TO NEW SPHINX BEHAVIOR
-
-To modify an existing page, create a merge request. After the changes are committed to the repository and approved, the documentation will be rebuilt automatically.
-
+To modify an existing page, create a merge request. After the changes are
+committed to the repository and approved, the documentation will be rebuilt
+automatically.
 
 ### Adding a new page
 
-To add a new page, add the .md file in the appropriate section (tutorials, guides, etc.) under website/docs/. 
-Every .md file needs to include a header section for VuePress to identify the documents to include. 
-This includes the title to be displayed as well as the language of the document. 
-Each page has to start with a level 1 heading (#).
+To add a new page, add the .md file in the appropriate section (tutorials,
+guides, etc.) in the `/docs/` directory and include it in the table of contents.
+To include it, simply add the link to the document in one of the tocs of
+the `contents.rst` file or any of the files included in the subsections (e.g.
+`tutorials/advanced.md`).
 
+Every .md file needs to include a header section. This includes the title to be
+displayed as well as the language of the document. Each page has to start with
+a level 1 heading (#).
 
 ```yaml
 ---
@@ -46,15 +50,12 @@ lang: en-US
 [...]
 ```
 
-### Adding pages to navbar and sidebar
-
-TODO: NEEDS TO BE ADAPTED TO NEW SPHINX BEHAVIOR
-
 ### Building the documentation locally
 
-Instead of having to upload the documentation every time you want to see how your changes would look like in the final page, 
-it is handy to test them locally before to save you time and avoid breaking something in the public docu.
-To do so, just run 
+Instead of having to upload the documentation every time you want to see how
+your changes would look like in the final page, it is handy to test them
+locally before to save you time and avoid breaking something in the public docu.
+To do so, just run
 
 ```bash
 sphinx-autobuild docs public
@@ -62,13 +63,14 @@ sphinx-autobuild docs public
 
 in the documentation root directory (typically ``remix/framework``).
 
-After the command has finished executing, you will get a link (e.g. http://127.0.0.1:8000) which you can open in your browser to see a local version of the website. 
-Any changes you do to your local files in the cloned folder will immediately appear there after saving.
-
+After the command has finished executing, you will get a link
+(e.g. http://127.0.0.1:8000) which you can open in your browser to see a local
+version of the website. Any changes you do to your local files in the cloned
+folder will immediately appear there after saving.
 
 ### Creating figures in the REMix design
 
-If you happen to need a figure to better explain whatever concept you want to describe in the documentation, there is a [Wiki page](https://wiki.dlr.de/pages/viewpage.action?spaceKey=DLRENSYS&title=Graphics+and+Figures) and a [template](https://wiki.dlr.de/download/attachments/407898567/REMix_figures_template_guidelines.svg?version=1&modificationDate=1658920471953&api=v2) that can guide you through the process. 
+If you happen to need a figure to better explain whatever concept you want to describe in the documentation, there is a [Wiki page](https://wiki.dlr.de/pages/viewpage.action?spaceKey=DLRENSYS&title=Graphics+and+Figures) and a [template](https://wiki.dlr.de/download/attachments/407898567/REMix_figures_template_guidelines.svg?version=1&modificationDate=1658920471953&api=v2) that can guide you through the process.
 
 ---
 
@@ -84,14 +86,14 @@ The inline code documentation of the model is used to parse the technical docume
 Most of the functionality of the documentation comes from having markdown snippets in the source code. Everything written after the following pattern will be considered markdown code:
 
 ```
-* // 
+* //
 ```
 
-Inside these markdown snippets one can include {identifier} placeholders which can be used during the parsing to insert tables or equations. Example: 
+Inside these markdown snippets one can include {identifier} placeholders which can be used during the parsing to insert tables or equations. Example:
 ```
 * // ### converter_capacityParam
 * // Capacity parameters describe the expansion boundary conditions.
-* // {table_converter_capacityParam} 
+* // {table_converter_capacityParam}
 ```
 
 Here, the table_converter_capacityParam placeholder will be replaced with the table with that identifier. In the following section we explain how to assign objects to the identifiers. First we will explain the tables.
@@ -101,7 +103,7 @@ Here, the table_converter_capacityParam placeholder will be replaced with the ta
 The way in which we find the tables from the code is using regular expressions, also known as regex. The pattern matching for the tables is rather sensitive, it will always look for the following structure:
 
 ```
-* // {table_x} 
+* // {table_x}
 set pc_x
     /
     parameter_1          "Title|Description|constraint_a:value;constraint_b:[fields]"
@@ -122,21 +124,25 @@ If you want to implement a new parameter, as long as you follow this pattern the
 The equations are being parsed directly from the code as well, these get assigned placeholders equivalent to their definitions. Notice the previously mentioned placeholder format, example:
 
 ```
-* // {Eq_converter_unitsBalance} 
+* // {Eq_converter_unitsBalance}
 Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,years,converter_techs,vintage)
         or converter_usedTech(nodesModelSel,years-1,converter_techs,vintage))
     ...
 ```
 
-To get the equations from the code there is a tool provided directly by GAMS named "model2tex". This will turn the equations into LaTeX expressions. To use it you would first need to run the model for it to produce a documentation file. 
+To get the equations from the code there is a tool provided directly by GAMS named "model2tex". This will turn the equations into LaTeX expressions. To use it you would first need to run the model for it to produce a documentation file.
 
 ```
-gams run_remix.gms --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
+remix run --datadir=testing/instances/minimal_lp/data --docfile=docs/scripts/remix --roundts=1
 model2tex.sh docs/scripts/remix -m remix
+```
+
+We can't use these outputs directly in markdown so they have to be further processed. This is done during the parsing step. The script will take care of assigning the equations to their respective placeholders in the documentation.
 
 ```
-We can't use these outputs directly in markdown so they have to be further processed. This is done during the parsing step. The script will take care of assigning the equations to their respective placeholders in the documentation.
+python ./docs/scripts/parse_model_markdown.py
+```
 
 ### Metadata
 
@@ -152,7 +158,7 @@ The first field is the name the set would have in a table, the second is a more 
 There is also some other examples of metadata strings to be highlighted. i.e.
 
 ```
-** // SAME: accLinksData|linksData 
+** // SAME: accLinksData|linksData
 ```
 The SAME flag will assign the first element to the second one at the time of validating the input data.
 
