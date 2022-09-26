@@ -7,7 +7,7 @@ lang: en-US
 
 [//]: # (TODO: Provide the links to the Tutorials which introduce a particular feature the first time)
 
-## Usable model features
+## Usable modeling features
 REMix comes with several features to address a large variety of research questions in the field of energy systems analysis. In general we distinguish most of these features between planning of operation (dispatch optimization) and investments into new system components (expansion planning). Usually, the optimization is done as a minimization of costs. However, what to minimize is rather a matter of input data you provide to REMix.
 
 In addition, there are technical features which may help you to performantly solve your model or to scale and modify a model according to your specific needs. In the following, we also shortly introduce those features, which are described in more detail in [Explanations](../explanations/features.md)
