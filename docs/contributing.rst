@@ -195,7 +195,7 @@ information:
 
         framework/
         ├── docs/
-        ├── remmix/core/
+        ├── remix/framework/
         └── testing/
 
 --------------
