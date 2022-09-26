@@ -37,7 +37,7 @@ In practical terms, you can model:
 ### Examples for energy system optimization models based on REMix
 You may consider two use-cases where an optimization model would be helpful. A Model A may be supposed to analyze the required amount of photovoltaics to reach the European climate targets, whereas another Model B is required for better understanding where in the German power grid the electricity from photovoltaics could be best balanced from controlled charging of battery electric vehicles.
 
-```{figure} /img/framework.png
+```{figure} /img/aboutREMix.svg
 :align: center
 Figure: Framework overview.
 ```
