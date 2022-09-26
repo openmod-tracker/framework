@@ -31,6 +31,9 @@ Especially the operation of large thermal power plants is subject to technical c
 ### Expansion planning
 By expansion planning we usually refer to an extension of the capacities of converters, transmission lines and storage. In other words, in addition to dispatch optimization you allow the increase of the upper limits that constrain the converter activity, flow and reservoir size, respectively. This increase is usually subject to costs, i.e. investment costs for building new or extending existing energy infrastructure. Accordingly, the result of a classical expansion planning for converters would be a least-cost power plant portfolio. 
 
+#### Integer capacity expansion
+Depending on your model's scope considering investments into plants of any size doesn't make sense. It does, if you model large areas, where the optimized capacities represent the aggregation of many commercially available power plant units. It also holds for decentral power plants, such as photovoltiacs as long as you do not model individual buildings. However, the higher the spatial resolution of your model, the more plausible it is to only allow investment in plants with a fixed unit size (e.g., 5 MW for wind turbines or 50 MW for open-cycle gas turbines) using integer decision variables.
+
 #### Target Systems
 A very common application of expansion planning is the identification of target systems. Therefore, strategic or political targets have to be achieved (by setting the appropriate constraints) at a certain point in the future (e.g., 100% renewable power supply). Thus, when optimizing target sytems you usually define the targets and perform expansion planning for a single year (e.g., 2050). However, in this simple setup, the year may only imply the techno-economic assumptions made (e.g., which decrease in costs or increase in conversion efficiencies do you expect in 2050).
 
