@@ -21,6 +21,7 @@ def main():
     equations_raw, variables_raw, parameters_raw, symbols_raw, sets_raw = extract_tex_data(TEX_FILE)
     equation_dict = build_equation_dictionary(equations_raw)
     set_table = build_set_table(sets_raw)
+    variables_tables = build_variables_tables(variables_raw)
     equation_dict = reformat_equations(equation_dict)
     os.makedirs(TARGET_DIRECTORY, exist_ok=True)
     readme_list = []
@@ -34,6 +35,10 @@ def main():
         table_dict = {n:t for n,t in names_tables}
         if "sets.gms" in gams_file:
             table_dict["special_table_sets"] = set_table
+
+        variables_pair = get_variables(gams_file, variables_tables)
+        if variables_pair[1] is not None:
+             table_dict[variables_pair[0]] = variables_pair[1]
         # Construct map of placeholders with default empty value
         all_placeholders = re.findall("\{(.*?)\}", out_md)
         placeholders = {p: "" for p in all_placeholders}
@@ -154,6 +159,47 @@ def build_set_table(sets_raw):
     table = table.replace("|*|", "|Universe(*)|")
     return table
 
+def convert_to_table(variables):
+    header = "| Name | Domain | Description | \n"
+    separator =  "| ------ | ------ | ------ | \n"
+    table_elements = ["|"+ "|".join(s) + "| \n" for s in variables]
+    table = header + separator
+    for element in table_elements:
+        table += element
+    table = table.replace("|*|", "|Universe(*)|")
+    return table   
+    
+def build_variables_tables(variables_raw):
+    individual_variables = re.findall(r'(?s)(\n.*?)(?=\\\\)', variables_raw[0])
+    individual_variables = [vrs for vrs in individual_variables if "&" in vrs]
+    individual_variables = [[element.strip() for element in vrs.split("&")] for vrs in individual_variables]
+    individual_variables[1][0] = individual_variables[1][0].replace("\\hline \n\\endhead \n", "")
+    # Get rid of the header
+    individual_variables = individual_variables[1:]
+    # converter variables
+    converter_variables = [vrs for vrs in individual_variables if vrs[0].startswith("conv\\")]
+    # storage variables
+    storage_variables = [vrs for vrs in individual_variables if vrs[0].startswith("stor")]
+    # transport variables
+    transport_variables = [vrs for vrs in individual_variables if vrs[0].startswith("tran")]
+    # sourcesink variables
+    sourcesink_variables = [vrs for vrs in individual_variables if vrs[0].startswith("sourcesink")]
+    # accounting variables
+    accounting_variables = [vrs for vrs in individual_variables if vrs[0].startswith("accounting")]
+
+    output_tables = {
+        "special_table_converter_variables": convert_to_table(converter_variables),
+        "special_table_storage_variables": convert_to_table(storage_variables),
+        "special_table_transport_variables": convert_to_table(transport_variables),
+        "special_table_sourcesink_variables": convert_to_table(sourcesink_variables),
+        "special_table_input_variables": convert_to_table(accounting_variables),
+    }
+    return output_tables
+
+def get_variables(name, tables):
+    table_name = "special_table_{}_variables".format(name.split(".")[0].split("\\")[-1])
+    table = tables.get(table_name, None)
+    return (table_name, table)
 def get_label(raw_equation):
     return re.findall(r'(?<=(\\label\{))(.*?)(?=(\}))', raw_equation)[0][1]
 

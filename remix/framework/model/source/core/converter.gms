@@ -4,6 +4,8 @@
 * // # core_converter
 * // The equations in this file describe the converters in the model. 
 
+* // ## Variables
+* // {special_table_converter_variables} 
 $offListing
 $onEmpty
 
