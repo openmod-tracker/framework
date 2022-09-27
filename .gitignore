@@ -44,7 +44,7 @@ metrics.txt
 
 # Ignore markdown files in technical documentation and documentation scripts
 docs/reference/remix.model/*.md
-docs/releases.md
+docs/changelog.md
 docs/scripts/
 !docs/scripts/*.py
 !docs/scripts/remix.json

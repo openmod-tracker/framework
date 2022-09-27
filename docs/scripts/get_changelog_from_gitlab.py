@@ -3,7 +3,7 @@ import os
 import json
 from pathlib import Path
 
-TARGET = Path("./docs/releases.md").resolve()
+TARGET = Path("./docs/changelog.md").resolve()
 BASE_URL = "https://gitlab.dlr.de/remix/framework/-/releases/{}"
 
 def main():
@@ -23,7 +23,7 @@ def main():
     r=requests.get("https://gitlab.dlr.de/api/v4/projects/5228/releases", headers=headers)
     
     content = json.loads(r.text)
-    output = ""
+    output = "# Changelog\n\n"
     for element in content:
         output += build_single_release_string(element)
 
