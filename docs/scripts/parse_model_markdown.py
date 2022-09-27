@@ -18,8 +18,9 @@ def main():
              if (".gms" in cur_file)]
     target_files = {s: target_directory(s) for s in file_list}
     # Construct map of equations
-    equations_raw, variables_raw, parameters_raw, symbols_raw = extract_tex_data(TEX_FILE)
+    equations_raw, variables_raw, parameters_raw, symbols_raw, sets_raw = extract_tex_data(TEX_FILE)
     equation_dict = build_equation_dictionary(equations_raw)
+    set_table = build_set_table(sets_raw)
     equation_dict = reformat_equations(equation_dict)
     os.makedirs(TARGET_DIRECTORY, exist_ok=True)
     readme_list = []
@@ -31,7 +32,8 @@ def main():
         # Construct map of markdowntables
         names_tables = [parse_markdown_table(t) for t in tables]
         table_dict = {n:t for n,t in names_tables}
-
+        if "sets.gms" in gams_file:
+            table_dict["table_sets"] = set_table
         # Construct map of placeholders with default empty value
         all_placeholders = re.findall("\{(.*?)\}", out_md)
         placeholders = {p: "" for p in all_placeholders}
@@ -112,6 +114,7 @@ def write_out(chunk, filepath):
 def extract_tex_data(tex_file):
     with open(tex_file, "r") as file:
         string = file.read()
+    sets_raw = re.findall(r'(?s)(\\subsection\*\{Sets\}.*?)(?=.\\end\{tabularx\})', string)
     variables_raw = re.findall(r'(?s)(\\subsection\*\{Variables\}.*?)(?=.\\end\{tabularx\})', string)
     parameters_raw = re.findall(r'(?s)(\\subsection\*\{Parameters\}.*?)(?=.\\end\{tabularx\})', string)
     symbols_raw = re.findall(r'(?s)(\\subsection\*\{Symbols\}.*?)(?=.\\end\{tabularx\})', string)
@@ -127,11 +130,29 @@ def extract_tex_data(tex_file):
     pattern = r'\\color\{black\}\{(.*?)\}'
     replacement = r'\1'
     equations_raw = re.sub(pattern, replacement, equations_raw)
-    return equations_raw, variables_raw, parameters_raw, symbols_raw
+    return equations_raw, variables_raw, parameters_raw, symbols_raw, sets_raw
 
 def build_equation_dictionary(equations_raw):
     individual_equations = re.findall(r'(?s)(\\subsubsection\*\{\$.*?)(?=.\\subsubsection)', equations_raw)
     return {get_label(eq): get_parsed_equation(eq) for eq in individual_equations}
+
+def build_set_table(sets_raw):
+    header = "| Name | Domain | Description | \n"
+    separator =  "| ------ | ------ | ------ | \n"
+    individual_sets = re.findall(r'(?s)(\n.*?)(?=\\\\)', sets_raw[0])
+    individual_sets = [st for st in individual_sets if "&" in st]
+    individual_sets = [[element.strip() for element in st.split("&")] for st in individual_sets]
+    individual_sets[1][0] = individual_sets[1][0].replace("\\hline \n\\endhead \n", "")
+    # Only consider Sets from the set file
+    individual_sets = [st for st in individual_sets if st[2] != ""]
+    # Get rid of the header
+    individual_sets = individual_sets[1:]
+    individual_sets = ["|"+ "|".join(s) + "| \n" for s in individual_sets]
+    table = header + separator
+    for element in individual_sets:
+        table += element
+    table = table.replace("|*|", "|Universe(*)|")
+    return table
 
 def get_label(raw_equation):
     return re.findall(r'(?<=(\\label\{))(.*?)(?=(\}))', raw_equation)[0][1]

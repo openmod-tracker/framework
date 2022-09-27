@@ -2,20 +2,19 @@
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # Sets
-* // Sets are indices of variables and parameters.
+* // Sets are the indices of variables and parameters.
 
-* // ## Input Files
+* // ## Reference
+* // {table_sets} 
 $onEmpty
 $offListing
 * ==== model time steps ====
 ** // SET: timeModel | Time model | set_timemodel.csv
 * timeData is aggregated to timeModel via BATINCLUDE
-* // ### timeModel
-* // Time model describes the model time steps.
 
-set timeModel                                    / t0001*t8760 /;
+set timeModel "Time model describes the model time steps." / t0001*t8760 /;
 $onVerbatim
-$ife %DEBUG%=0  set timeModelToCalc(timeModel)   / t0001*t8760 /;
+$ife %DEBUG%=0  set timeModelToCalc(timeModel) "Time steps to be calculated"  / t0001*t8760 /;
 $ife %DEBUG%=1  set timeModelToCalc(timeModel)   / t0008*t0016 /;
 $ife %DEBUG%=2  set timeModelToCalc(timeModel)   / t0001*t0048 /;
 
@@ -23,14 +22,12 @@ $if not set aggregatelinks   $setglobal aggregatelinks    1
 $offVerbatim
 
 
-set timeModelSel(timeModel)
+set timeModelSel(timeModel) "Selected timesteps"
 
 
 * ==== model regions ====
 ** // SET: nodesModel | Nodes model | set_nodesmodel.csv
-* // ### nodesModel
-* // Nodes model describes the model regions.
-set nodesModel(*) / 
+set nodesModel(*) "Nodes model describes the model regions." / 
 $onDelim
 $if exist %gams.scrDir%/set_nodesmodel.csv $include %gams.scrDir%/set_nodesmodel.csv
 $offDelim
@@ -39,9 +36,7 @@ $if not exist %gams.scrDir%/set_nodesmodel.csv $log "No set elements for nodesMo
 alias (nodesModel,nodesModel_a,nodesModel_start,nodesModel_end)
 
 ** // SET: nodesData | Nodes data | set_nodesdata.csv
-* // ### nodesData
-* // Nodes data describes the model data nodes.
-set nodesData(*) / 
+set nodesData(*) "Nodes data describes the model data nodes." / 
 $onDelim
 $if exist %gams.scrDir%/set_nodesdata.csv $include %gams.scrDir%/set_nodesdata.csv
 $offDelim
@@ -49,9 +44,7 @@ $if not exist %gams.scrDir%/set_nodesdata.csv $log "No set elements for nodesDat
 /;
 
 ** // SET: nodesModelToCalc | Nodes Model Selected | set_nodesmodelsel.csv
-* // ### nodesModelToCalc
-* // Nodes model to calculate describes the model data nodes to be accounted for.
-set nodesModelToCalc(nodesModel) / 
+set nodesModelToCalc(nodesModel) "Nodes model to calculate describes the model data nodes to be accounted for." / 
 $onDelim
 $if exist %gams.scrDir%/set_nodesmodelsel.csv $include %gams.scrDir%/set_nodesmodelsel.csv
 $offDelim
@@ -61,13 +54,11 @@ $if not exist %gams.scrDir%/set_nodesmodelsel.csv #nodesModel
 /;
 alias (nodesModelToCalc,nodesModelToCalc_a,nodesModelToCalc_start,nodesModelToCalc_end)
 
-set nodesModelSel(nodesModel)
+set nodesModelSel(nodesModel) "Selected model nodes."
 alias (nodesModelSel,nodesModelSel_a)
 
 ** // MAP: nodesData | nodesModel | map_aggregatenodesmodel.csv
-* // ### aggregateNodesModel
-* // Aggregate nodes model describes the mapping between model nodes and data nodes.
-set aggregateNodesModel(nodesData,nodesModel) / 
+set aggregateNodesModel(nodesData,nodesModel) "Aggregate nodes model describes the mapping between model nodes and data nodes." / 
 $onDelim
 $if exist %gams.scrDir%/map_aggregatenodesmodel.csv $include %gams.scrDir%/map_aggregatenodesmodel.csv
 $offDelim
@@ -95,9 +86,7 @@ set dummy_year_ordering          / 1900*2200 /;
 
 * Year dimension for technology vintage classes
 ** // SAME: vintage | years
-* // ### vintage
-* // Vintage describes the technologies vintage classes.
-set vintage(*) / 
+set vintage(*) "Vintage describes the technologies vintage classes." / 
 $onDelim
 $if exist %gams.scrDir%/set_years.csv $include %gams.scrDir%/set_years.csv
 $offDelim
@@ -107,18 +96,14 @@ alias (vintage,vintage_a);
 
 * Year dimension for the optimization
 ** // SET: years | Years | set_years.csv
-* // ### years
-* // Years describes the modelling years.
-set years(*) /
+set years(*) "Years describes the modelling years." /
 $onDelim
 $if exist %gams.scrDir%/set_years.csv $include %gams.scrDir%/set_years.csv
 $offDelim
 $if not exist %gams.scrDir%/set_years.csv $log "No set elements for years included - you need to specify years in order to run the model!"
 /;
 ** // SET: yearsToCalc | Years to calculate | set_yearssel.csv
-* // ### yearsToCalc
-* // Years to calculate describes the subset of years the model calculates.
-set yearsToCalc(years) /
+set yearsToCalc(years) "Years to calculate describes the subset of years the model calculates." /
 $onDelim
 $if exist %gams.scrDir%/set_yearssel.csv $include %gams.scrDir%/set_yearssel.csv
 $offDelim
@@ -128,7 +113,7 @@ alias (years,years_a,years_aa);
 alias(years, yearsCom);
 alias (yearsToCalc,yearsToCalc_a);
 set yearsToFix(years);
-set yearsSel(years);
+set yearsSel(years) "Years sel is used to determine years to calc" ;
 
 parameter yearsLen(yearsToCalc);
 yearsLen(yearsToCalc)
@@ -136,9 +121,7 @@ yearsLen(yearsToCalc)
 
 * ==== activities ====
 ** // SET: activity | Activities | set_activities.csv
-* // ### activity
-* // Activity describes the storage and converter activities.
-set activity(*) /
+set activity(*) "Activity describes the storage and converter activities." /
 $onDelim
 $if exist %gams.scrDir%/set_activities.csv $include %gams.scrDir%/set_activities.csv
 $offDelim
@@ -147,9 +130,7 @@ $if not exist %gams.scrDir%/set_activities.csv $log "No set elements for activit
 
 * ==== grid segments ====
 ** // SET: gridSegments | Grid segments | set_gridsegments.csv
-* // ### gridSegments
-* // Grid segments describes ..
-set gridSegments(*) /
+set gridSegments(*) "Grid segments" /
 $onDelim
 $if exist %gams.scrDir%/set_gridsegments.csv $include %gams.scrDir%/set_gridsegments.csv
 $offDelim
@@ -159,9 +140,7 @@ $if not exist %gams.scrDir%/set_gridsegments.csv $log "No set elements for grid 
 
 * ==== transport links ====
 ** // SET: linksData | Links data | set_linksdata.csv
-* // ### linksData
-* // Links data describes the transport links.
-set linksData(*) /
+set linksData(*) "Links data describes the transport links." /
 $onDelim
 $if exist %gams.scrDir%/set_linksdata.csv $include %gams.scrDir%/set_linksdata.csv
 $offDelim
@@ -171,7 +150,7 @@ $if not exist %gams.scrDir%/set_linksdata.csv $log "No set elements for linksDat
 alias (linksData, linksData_a)
 
 $eval maxlinks card(linksData)
-set linksModel / link1*link%maxlinks% /;
+set linksModel "Links model describes the transport links of the model. " / link1*link%maxlinks% /;
 
 $eval maxcycle card(linksModel)
 set cycles / c1*c%maxcycle% /;
@@ -179,16 +158,12 @@ set cycles / c1*c%maxcycle% /;
 
 * ==== distance types ====
 ** // SET: distanceType | Distance types | set_distancetypes.csv
-* // ### distanceType
-* // Distance type describes the transport type, whether land or sea.
-set distanceType / land, sea /;
+set distanceType " Distance type describes the transport type, whether land or sea." / land, sea /;
 
 
 * ==== commodities ====
 ** // SET: commodity | Commodities | set_commodities.csv
-* // ### commodity
-* // Commodity describes the energy carriers (e.g. electricity, heat, fuel).
-set commodity(*) /
+set commodity(*) "Commodity describes the energy carriers (e.g. electricity, heat, fuel)." /
 $onDelim
 $if exist %gams.scrDir%/set_commodities.csv $include %gams.scrDir%/set_commodities.csv
 $offDelim
@@ -198,9 +173,7 @@ alias (commodity,commodity_a)
 
 * ==== indicators ====
 ** // SET: indicator | Indicators | set_indicators.csv
-* // ### indicator
-* // Indicator describes techno-economic parameters for units, lines and activities, which are balanced across temporal and spatial scales.
-set indicator(*) /
+set indicator(*) "Indicator describes techno-economic parameters for units, lines and activities, which are balanced across temporal and spatial scales." /
 $onDelim
 $if exist %gams.scrDir%/set_indicators.csv $include %gams.scrDir%/set_indicators.csv
 $offDelim
@@ -210,10 +183,8 @@ alias (indicator,indicator_a,indicator_aa)
 
 
 * ==== technologies ====
-* // ### techs
-* // Techs describes the converter, sources and sinks, storage and transport technologies.
 $onMulti
-set techs(*) /
+set techs(*) "Techs describes the converter, sources and sinks, storage and transport technologies." /
 $if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
 /
 set techs(*) /
@@ -227,30 +198,22 @@ $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sour
 /;
 $offMulti
 ** // SET: converter_techs | Converter technologies | set_converter_techs.csv
-* // ### converter_techs
-* // Converter techs describes the converter technologies in the model.
-set converter_techs(techs) /
+set converter_techs(techs) "Converter techs describes the converter technologies in the model." /
 $if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
 $if not exist %gams.scrDir%/set_converter_techs.csv $log "No set elements for converter technologies included."
 /;
 ** // SET: storage_techs | Storage technologies | set_storage_techs.csv
-* // ### storage_techs
-* // Storage techs describes the storage technologies in the model.
-set storage_techs(techs) /
+set storage_techs(techs) "Storage techs describes the storage technologies in the model." /
 $if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
 $if not exist %gams.scrDir%/set_storage_techs.csv $log "No set elements for storage technologies included."
 /;
 ** // SET: transport_techs | Transport technologies | set_transport_techs.csv
-* // ### transport_techs
-* // Transport techs describes the transport technologies in the model.
-set transport_techs(techs) /
+set transport_techs(techs) "Transport techs describes the transport technologies in the model." /
 $if exist %gams.scrDir%/set_transport_techs.csv $include %gams.scrDir%/set_transport_techs.csv
 $if not exist %gams.scrDir%/set_transport_techs.csv $log "No set elements for transport technologies included."
 /;
 ** // SET: sourcesink_techs | Source/Sink technologies | set_sourcesink_techs.csv
-* // ### sourcesink_techs
-* // Sources and sinks describes the source and sink technologies in the model.
-set sourcesink_techs(techs) /
+set sourcesink_techs(techs) "Sources and sinks describes the source and sink technologies in the model." /
 $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
 $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for source and sink technologies included."
 /;
@@ -258,8 +221,6 @@ $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for s
 
 * ==== degradation states (storage) ====
 ** // SET: degradation_states | Degradation states | set_degradation_states.csv
-* // ### degradation_states
-* // Degradation states.
 Set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
 $onmulti
 Set degradation_states "user definded unit states" / 
@@ -272,9 +233,7 @@ $offmulti
 
 * ==== states of charge (storage) ====
 ** // SET: soc_statesIn | States of charge | set_soc.csv
-* // ### soc_statesIn
-* // States of charge.
-set soc_statesIn(*) 
+set soc_statesIn(*) "States of charge."
 /
 $onDelim
 $if exist %gams.scrDir%/set_soc.csv $include %gams.scrDir%/set_soc.csv
@@ -283,7 +242,6 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 /;
 
 * ==== links aggregation ====
-* // ### transport_linkStartEnd
 * // Transport links describes the start and end model nodes.
 * // {table_transport_linkStartEnd} 
 set pc_transport_linkStartEnd
@@ -405,14 +363,12 @@ transport_incidenceModel(nodesModelToCalc,linksModel)
     $(transport_incidenceModel(nodesModelToCalc,linksModel) > 0)
     = 1;
 
-set linksModelToCalc(linksModel);
+set linksModelToCalc(linksModel) "Links in which the model will calculate indicators." ;
 option linksModelToCalc < transport_incidenceModel;
 
 
 * ==== sets and mappings for aggregations ====
 ** // SET: accNodes | Source / Accounting nodes | set_accnodes.csv
-* // ### accNodes
-* // Accounting nodes describes the nodes to be accounted for in the model.
 set accNodesLoad(*) 
 /
   global
@@ -422,25 +378,25 @@ $offDelim
 $if not exist %gams.scrDir%/set_accnodes.csv $log "No set elements for accounting nodes included."
 /;
 ** // UNION: accNodesData | Accounting and data nodes | set_accnodesdata.csv
-set accNodesData
+set accNodesData "Accounting nodes data describes the nodes to be accounted for in the data."
 /
   #accNodesLoad
   #nodesData
 /;
 ** // SAME: accNodesModel | nodesModel
-set accNodesModel
+set accNodesModel "Accounting nodes model describes the nodes to be accounted for in the model."
 /
   #accNodesLoad
   #nodesModel
 /;
 alias(accNodesModel,accNodesModel_a,accNodesModel_aa,accNodesModel_aggregation);
 
-set accNodes(accNodesModel) 
+set accNodes(accNodesModel) "Accounting nodes describes the nodes to be accounted for in the model."
 /
   #accNodesLoad
 /;
 ** // SAME: accLinksData | linksData
-set accLinksData
+set accLinksData 
 /
   global
   #linksData
@@ -457,13 +413,13 @@ set accLinks(accLinksModel)
   global
 /;
 ** // SAME: accYears | years
-set accYears 
+set accYears "Accounting years are used to calculate indicators."
 /
   horizon
   #years
 /;
 alias(accYears,accYears_a,accYears_aa);
-set accYearsSel(accYears);
+set accYearsSel(accYears) "Selected years to calculate in the model run." ;
 
 set accYearsToFix(accYears);
 set map_accNodes(accNodesModel,accNodesModel_aggregation);
@@ -478,7 +434,7 @@ set map_accYearsPostCalc(accYears,years);
 
 ** // MAP: nodesData | accNodes | map_accnodes.csv
 * // ### map_accNodes
-* // Accounting nodes describes the mapping between model accounting nodes and data nodes.
+* // Map accounting nodes describes the mapping between model accounting nodes and data nodes.
 set map_accNodesLoad(nodesData,accNodesModel)
 / 
 $onDelim
