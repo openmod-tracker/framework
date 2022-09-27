@@ -136,6 +136,7 @@ pages:
     - job: tech-docs
   script:
   - pip install -e .[docs]
+  - python ./docs/scripts/get_changelog_from_gitlab.py
   - python -m sphinx -b html docs public
 
   variables:
@@ -152,6 +153,7 @@ pages:
     expire_in: 1 hour
     paths:
     - public
+    - docs/releases.md
 
 trigger-docs:
   rules:
