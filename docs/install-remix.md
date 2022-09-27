@@ -36,8 +36,8 @@ issues below or open an issue on [our REMix GitLab](https://gitlab.com/remix/fra
 ## Run a REMix model
 
 To create and run REMix models after the installation, you will need to
-set up project folders for every model. We provide numerous [tutorials
-and example projects](https://gitlab.com/dlr-ve/remix/tutorials/basic.html),
+set up project folders for every model. We provide numerous
+[tutorials and example projects](https://gitlab.com/dlr-ve/remix/projects),
 which can be used to gain first experience working with the REMix
 optimization framework. The organization of your projects on your machine
 should look like this:

@@ -1,17 +1,18 @@
-.. include:: ../README.md
+```{eval-rst}
+.. include:: /../README.md
    :parser: myst_parser.sphinx_
 
-LICENSE
-=======
+```
 
-.. include:: ../LICENSE
+# LICENSE
 
+```{eval-rst}
+.. include:: /../LICENSE
+```
 
-Table of Contents
-=================
+# Table of Contents
 
-.. _intro:
-
+```{eval-rst}
 .. toctree::
    :maxdepth: 2
    :caption: Introduction
@@ -20,8 +21,6 @@ Table of Contents
    about/general_concept
    about/feature-overview
    zliterature
-
-.. _tutorials_examples:
 
 .. toctree::
    :maxdepth: 2
@@ -32,8 +31,6 @@ Table of Contents
    tutorials/advanced
    example-projects
 
-.. _tech_docu:
-
 .. toctree::
    :maxdepth: 2
    :caption: Technical Documentation
@@ -41,15 +38,11 @@ Table of Contents
    explanations/README
    reference/index
 
-.. _guides:
-
 .. toctree::
    :maxdepth: 2
    :caption: Guides
 
-   guides/run-on-linux.md
-
-.. _develop:
+   guides/run-on-linux
 
 .. toctree::
    :maxdepth: 1
@@ -58,10 +51,12 @@ Table of Contents
    contributing
    authors
    changelog
+```
 
-Indices and tables
-==================
+# Indices and tables
 
+```{eval-rst}
 * :ref:`genindex`
 * :ref:`modindex`
 * :ref:`search`
+```
