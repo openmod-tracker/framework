@@ -1,3 +1,8 @@
+variables:
+  DOCS_ON_DEMAND:
+    value: "0"  
+    description: "Set to true to build docs from GitLab"
+
 before_script:
   - pip uninstall remix.core -y
   - pip uninstall remix.framework -y 
@@ -99,6 +104,8 @@ model2tex:
   variables:
     PAGES_BRANCH: $PAGES_BRANCH
   rules:
+    - if: $DOCS_ON_DEMAND == "1"
+      when: always
     - if: $RUN_PAGES == "0"
       when: never
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
@@ -123,6 +130,8 @@ tech-docs:
     paths:
     - docs/reference/remix.model/*.md
   rules:
+    - if: $DOCS_ON_DEMAND == "1"
+      when: always
     - if: $RUN_PAGES == "0"
       when: never
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
@@ -142,6 +151,8 @@ pages:
     PAGES_URL: $PAGES_URL
     PAGES_BRANCH: $PAGES_BRANCH
   rules:
+    - if: $DOCS_ON_DEMAND == "1"
+      when: always
     - if: $RUN_PAGES == "0"
       when: never
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
