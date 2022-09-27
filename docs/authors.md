@@ -1,2 +1,4 @@
-.. include:: ../AUTHORS.md
+```{eval-rst}
+.. include:: /../AUTHORS.md
    :parser: myst_parser.sphinx_
+```
