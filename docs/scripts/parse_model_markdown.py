@@ -33,7 +33,7 @@ def main():
         names_tables = [parse_markdown_table(t) for t in tables]
         table_dict = {n:t for n,t in names_tables}
         if "sets.gms" in gams_file:
-            table_dict["table_sets"] = set_table
+            table_dict["special_table_sets"] = set_table
         # Construct map of placeholders with default empty value
         all_placeholders = re.findall("\{(.*?)\}", out_md)
         placeholders = {p: "" for p in all_placeholders}

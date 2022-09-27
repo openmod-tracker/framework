@@ -5,7 +5,7 @@
 * // Sets are the indices of variables and parameters.
 
 * // ## Reference
-* // {table_sets} 
+* // {special_table_sets} 
 $onEmpty
 $offListing
 * ==== model time steps ====
