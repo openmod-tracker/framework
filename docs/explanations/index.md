@@ -17,7 +17,7 @@ Each explanation page provides
 	* background competency in REMix-modeling needed, if not available, please refer to tutorials.
 
 
-# Target group of explanations
+## Target group of explanations
 
 We wrote this part for users who
 
@@ -37,14 +37,11 @@ If you miss some of the above mentioned features, please head over to [Tutorials
 
 The explanations space is structured in three sections. Modules provides an explanatory reference of REMix modeling entities such as converters, buses, sources and sinks. Technologies introduces specific technologies and how they are modeled in REMix. In the section Methods, users find a deeper dive into some additional methods such as Mixed-Integer Programming in REMix. 
 
-# Table of contents
-
 ```{eval-rst}
 .. toctree::
     :glob:
     :maxdepth: 1
     
-    glossary
     technologies/index
     methods/index
     modules/index
