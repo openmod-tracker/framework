@@ -31,7 +31,6 @@ metrics.txt
 !.gitlab-ci.yml
 !.readthedocs.yml
 !ARCHITECTURE.md
-!CHANGELOG.md
 !AUTHORS.md
 !LICENSE
 !MANIFEST.in
@@ -45,6 +44,8 @@ metrics.txt
 
 # Ignore markdown files in technical documentation and documentation scripts
 docs/reference/remix.model/*.md
+docs/changelog.md
 docs/scripts/
 !docs/scripts/*.py
 !docs/scripts/remix.json
+!MakeFile
