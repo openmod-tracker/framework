@@ -59,7 +59,7 @@ def main():
         if status == 0:
             print("Parsed: {}".format(gams_file))
             readme_list.append(out_path.name)
-    write_readme(readme_list)
+    #write_readme(readme_list)
 
 def extract_source_data(source_file: Path):
     """Open source_file and extract the markdown templates [markdown],
