@@ -4,12 +4,12 @@ In this section you will learn how to set up your local machine to
 create and run REMix models. The workflow provided here assumes that
 you have
 
-- a recent `GAMS <https://www.gams.com/>`__ installation (version 37 or above),
+- a recent [GAMS](https://www.gams.com/) installation (version 37 or above),
 - a Python installation, for example managed with conda or mamba.
 
-Please make sure,
-`GAMS <https://www.gams.com/latest/docs/UG_MAIN.html#UG_INSTALL>`__
-is in your PATH in the environment variables. The following steps are shown
+Please make sure GAMS
+[is in your PATH](https://www.gams.com/latest/docs/UG_MAIN.html#UG_INSTALL) in
+the environment variables. The following steps are shown
 with conda as example, but should work analogously with other Python
 environment managers like ``virtualenv`` or ``mamba``.
 
@@ -38,8 +38,8 @@ issues below or open an issue on [our GitLab](https://gitlab.com/remix/framework
 ## Run a REMix model
 
 To create and run REMix models after the installation, you will need to
-set up project folders for every model. We provide numerous `tutorials
-and example projects <https://gitlab.com/dlr-ve/remix/projects>`__,
+set up project folders for every model. We provide numerous
+[tutorials and example projects](https://gitlab.com/dlr-ve/remix/projects),
 which can be used to gain first experience working with the REMix
 optimization framework. The organization of your projects on your machine
 should look like this:
