@@ -9,12 +9,12 @@
 ### Feature changes
 
 -   Significant overhaul of documentation and tutorials
--   Implementation of a method to generate pareto fronts (--method=pareto, --paretopoints=3, --paretofactor=1.05)
+-   Implementation of a method to generate pareto fronts (\- \- method=pareto, \- \- paretopoints=3, \- \- paretofactor=1.05)
 -   Moved resilience to a separate branch in preparation for the OS release
 
 ### Technical changes
 
--   Repository size has been reduced via git filter-reo
+-   Repository size has been reduced via git filter-repo
 -   Several changes to rebrand as REMix
     -   model folder has been renamed to source
     -   miso/miso-plain renamed to remix/framework
@@ -72,7 +72,7 @@
 
 ### Technical changes
 
--   Code cleanup done especially for the included python files
+-   Code cleanup done especially for the included Python files
 -   r2a gdx symbols deactivated as default
 -   Switched the testing framework from gdx to json files to avoid versioning of binaries
 -   Testing by default only consideres symbols without timesseries. To enable testing for timeseries add them to the testcase specific check_symbols list.
