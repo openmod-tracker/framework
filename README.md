@@ -7,8 +7,8 @@ will allow system analysts to inform policy makers and technology researchers
 to gain a better understanding of both the system and individual components.
 Some key features include:
 
-- Long term energy system planning with perfect foresight
-- Energy system sectors and beyond such as modelling of energy-water-nexus
+- Long-term energy system planning with perfect foresight
+- Energy system sectors and beyond such as modeling of energy-water nexus
 - Multi-criteria optimization for ecological and resilience indicators
 
 For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/.
@@ -24,23 +24,23 @@ For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/.
 To run a REMix model, users need a recent [GAMS](https://www.gams.com/)
 installation (version 37 or above).
 
-To install remix clone this repository, create a new python environment and
-install it through pip:
+To install REMix, clone this repository, create a new Python environment and install it through pip:
 
 ```bash
-git clone https://gitlab.dlr.de/remix/framework
+git clone https://gitlab.dlr.de/remix/framework.git
 ```
 
 ```bash
 cd framework
 conda create -n remix-env python=3.9
 conda activate remix-env
-pip install -e .
+pip install -e .[dev]
 ```
-Please find the extensive installation instructions in the online documentation:
-[https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html](https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html)
 
-Additionally a data project is required which contains the parametrization of
+Please find the extensive installation instructions in the online documentation:
+[https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html](https://remix.pages.gitlab.dlr.de/docs/install-remix.html)
+
+Additionally, a data project is required which contains the parametrization of
 the model scope and technologies. We provide
 [example projects](https://gitlab.com/dlr-ve/remix/projects), which can be used
 to gain first experience with running the REMix optimization model.
@@ -52,7 +52,7 @@ conda activate remix-env
 remix run --datadir=/path/to/data/folder/of/your/model/data
 ```
 
-All configrations options available with the command line tool are documented
+All configration options available with the command line tool are documented
 in the online documentation.
 
 ## Latest publications using REMix
@@ -64,11 +64,11 @@ in the online documentation.
 
 Contributions are welcome, and they are greatly appreciated! Every little bit
 helps, and credit will always be given. To learn how to contribute to REMix we
-have included a respective seciton in our
-[online documentation](https://remix.pages.gitlab.dlr.de/docs/guides/development-merging.html).
+have included a respective section in our
+[online documentation](https://remix.pages.gitlab.dlr.de/docs/contributing.html).
 
 ## Authors and contributors
 
 
-## Acknowlegements
+## Acknowledgments
 
