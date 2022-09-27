@@ -1,4 +1,4 @@
-## Contributing to the documentation
+# Contributing to the documentation
 
 If you want to contribute to the documentation, you need to install the docs
 dependencies first. You can do so by running
@@ -7,28 +7,30 @@ dependencies first. You can do so by running
 pip install -e .[docs]
 ```
 
-in the remix/framework directory and in your local REMix environment.
+in the `remix/framework` directory and in your local REMix environment.
 
 Most of the documentation is written as Markdown code.
-For a good guide on the basic syntax of markdown see https://www.markdownguide.org/basic-syntax.
+For a good guide on the basic syntax of Markdown see [https://www.markdownguide.org/basic-syntax](https://www.markdownguide.org/basic-syntax).
+
+## General overview
 
 To get a rough idea on which type of documentation to place where, the following table might be helpful:
 
-| Section on GitLab pages (docu type) | Purpose                               | Target group                                           | What / How to document |
-| ------------------------------------|---------------------------------------|--------------------------------------------------------|------------------------|
-| Introduction                   | Concept and feature overview information | People interested what REMix does and how we apply it  | Summary what REMix is and what can be done with it|
-| Tutorials and example applications  | Installing REMix and learning how to run a model | Users that should be introduced to a functionality     | <ul><li>Python scripts with step-by-step instructions on how to prepare the model</li><li>We decide what the docu reader shall know</li></ul> |
-| Explanations                        | Understanding concrete REMix concepts | Advanced users, developers                             | module descriptions: <ul><li>purpose</li><li>required inputs</li><li>constraints and variables</li><li>what can(not) be changed/configured by the user</li></ul> |
-| Developing REMix                    | Contributing to REMix development   | Experienced users                                      | <ul><li>Contribution guidelines</li><li>list of contributors</li><li>changelog</li><li>releases</li><ul> |
-| Guides                     | Learning how to do sth.               | Experienced users                                      | <ul><li>Step-by-step instruction which could be the answer on a user's question</li><li>The user decides what he/she wants to know</li></ul> |
+| Section on GitLab pages (docu type) | Purpose                                          | Target group                                          | What / How to document                                                                                                                                           |
+| ----------------------------------- | ------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Introduction                        | Concept and feature overview information         | People interested what REMix does and how we apply it | Summary what REMix is and what can be done with it                                                                                                               |
+| Tutorials and example applications  | Installing REMix and learning how to run a model | Users that should be introduced to a functionality    | <ul><li>Python scripts with step-by-step instructions on how to prepare the model</li><li>We decide what the docu reader shall know</li></ul>                    |
+| Explanations                        | Understanding concrete REMix concepts            | Advanced users, developers                            | module descriptions: <ul><li>purpose</li><li>required inputs</li><li>constraints and variables</li><li>what can(not) be changed/configured by the user</li></ul> |
+| Developing REMix                    | Contributing to REMix development                | Experienced users                                     | <ul><li>Contribution guidelines</li><li>list of contributors</li><li>changelog</li><li>releases</li><ul>                                                         |
+| Guides                              | Learning how to do sth.                          | Experienced users                                     | <ul><li>Step-by-step instruction which could be the answer on a user's question</li><li>The user decides what s/he wants to know</li></ul>                     |
 
-### Fixing typos and other smaller mistakes
+## Fixing typos and other smaller mistakes
 
 To modify an existing page, create a merge request. After the changes are
 committed to the repository and approved, the documentation will be rebuilt
 automatically.
 
-### Adding a new page
+## Adding a new page
 
 To add a new page, add the .md file in the appropriate section (tutorials,
 guides, etc.) in the `/docs/` directory and include it in the table of contents.
@@ -45,15 +47,13 @@ a level 1 heading (#).
 title: Installing REMix
 lang: en-US
 ---
-
 # Installing REMix
 [...]
 ```
 
-### Building the documentation locally
+## Building the documentation locally
 
-Instead of having to upload the documentation every time you want to see how
-your changes would look like in the final page, it is handy to test them
+Instead of having to upload the documentation every time you want to see how your changes would look like in the final page, it is handy to test them
 locally before to save you time and avoid breaking something in the public docu.
 To do so, just run
 
@@ -61,21 +61,20 @@ To do so, just run
 sphinx-autobuild docs public
 ```
 
-in the documentation root directory (typically ``remix/framework``).
+in the documentation root directory (typically `remix/framework`).
 
 After the command has finished executing, you will get a link
 (e.g. http://127.0.0.1:8000) which you can open in your browser to see a local
 version of the website. Any changes you do to your local files in the cloned
 folder will immediately appear there after saving.
 
-### Creating figures in the REMix design
+## Creating figures in the REMix design
 
-If you happen to need a figure to better explain whatever concept you want to describe in the documentation, there is a [Wiki page](https://wiki.dlr.de/pages/viewpage.action?spaceKey=DLRENSYS&title=Graphics+and+Figures) and a [template](https://wiki.dlr.de/download/attachments/407898567/REMix_figures_template_guidelines.svg?version=1&modificationDate=1658920471953&api=v2) that can guide you through the process.
+If you happen to need a figure to better explain whatever concept you want to describe in the documentation, there is a [Wiki page](https://wiki.dlr.de/pages/viewpage.action?spaceKey=DLRENSYS&title=Graphics+and+Figures) and a [template](https://wiki.dlr.de/download/attachments/407898567/REMix_figures_template_guidelines.svg?version=1&modificationDate=1658920471953&api=v2) that were created to guide you through the process.
 
 ---
 
 Documentation built with [Sphinx](https://www.sphinx-doc.org/) and @pradyunsg's [Furo](https://github.com/pradyunsg/furo)
-
 
 ## Technical documentation guide
 
@@ -90,6 +89,7 @@ Most of the functionality of the documentation comes from having markdown snippe
 ```
 
 Inside these markdown snippets one can include {identifier} placeholders which can be used during the parsing to insert tables or equations. Example:
+
 ```
 * // ### converter_capacityParam
 * // Capacity parameters describe the expansion boundary conditions.
@@ -98,9 +98,9 @@ Inside these markdown snippets one can include {identifier} placeholders which c
 
 Here, the table_converter_capacityParam placeholder will be replaced with the table with that identifier. In the following section we explain how to assign objects to the identifiers. First we will explain the tables.
 
-### Table regex Patterns
+### Table regex patterns
 
-The way in which we find the tables from the code is using regular expressions, also known as regex. The pattern matching for the tables is rather sensitive, it will always look for the following structure:
+The way in which we find the tables from the code is using `regular expressions`, also known as `regex`. The pattern matching for the tables is rather sensitive, it will always look for the following structure:
 
 ```
 * // {table_x}
@@ -160,16 +160,19 @@ There is also some other examples of metadata strings to be highlighted. i.e.
 ```
 ** // SAME: accLinksData|linksData
 ```
+
 The SAME flag will assign the first element to the second one at the time of validating the input data.
 
 ```
 ** // MAP: nodesData|accNodes|map_accnodes.csv
 ```
+
 The MAP flag will construct a mapping between the first and the second set and assign it to the given csv(dat) file name.
 
 ```
 ** // UNION: accNodesData|Accounting and data nodes|set_accnodesdata.csv
 ```
+
 The UNION flag is assigned to the union of one or more input sets. It won't actually generate a union but it is important that you declare it if you are using this kind of construction.
 
 ### Notes on regex
