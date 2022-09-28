@@ -178,7 +178,7 @@
         "pc_transport_distanceParam": "pc_transport_distanceParam",
         "pc_transport_linesParam": "pc_tran_linesParam",
         "pc_transport_techParam": "pc_tran_techParam",
-        "prev_years": "prev_years",
+        "prev_years": "prev\\_years",
         "representedYears": "representedYears",
         "SameAs": "SameAs",
         "soc_states": "soc\\_states",

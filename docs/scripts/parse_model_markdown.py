@@ -197,7 +197,8 @@ def build_variables_tables(variables_raw):
     return output_tables
 
 def get_variables(name, tables):
-    table_name = "special_table_{}_variables".format(name.split(".")[0].split("\\")[-1])
+    name = Path(name).as_posix()
+    table_name = "special_table_{}_variables".format(name.split(".")[0].split("/")[-1])
     table = tables.get(table_name, None)
     return (table_name, table)
 def get_label(raw_equation):
