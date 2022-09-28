@@ -4,6 +4,8 @@
 * // # core_sourcesink
 * // The equations in this file describe the sources and sinks in the model.
 
+* // ## Variables
+* // {special_table_sourcesink_variables} 
 $offListing
 $onEmpty
 
