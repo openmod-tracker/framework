@@ -315,7 +315,7 @@ class ModelRun:
                     comp_op = 'eq'
                     try:
                         recorded_metric_val = float(recorded_metric_val)
-                    except:
+                    except TypeError:
                         raise Exception("Metric value {} in metrics.txt cannot be converted to float.".format(recorded_metric_val))
                     try:
                         metric_requirement = float(metric_requirement)
@@ -327,7 +327,7 @@ class ModelRun:
                             try:
                                 comp_op = metric_requirement[:2]
                                 metric_requirement = float(metric_requirement[2:])
-                            except:
+                            except TypeError:
                                 raise Exception("Could not translate {} into valid metric criterion".format(metric_requirement))
 
                     if comp_op in ['eq', '=', '==']:
@@ -345,7 +345,7 @@ class ModelRun:
 
 def testcase(testcase_path, mode, keep, tc_filter, timelimit):
     try:
-        timelimit = int(timelimit)
+        timelimit = float(timelimit)
     except:
         timelimit = 10000000000
     curTC = ModelRun(testcase_path, mode, keep, tc_filter, timelimit)
