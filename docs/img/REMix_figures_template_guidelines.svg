@@ -24,9 +24,9 @@
      inkscape:document-units="mm"
      showgrid="false"
      inkscape:snap-bbox="true"
-     inkscape:zoom="1.0230034"
-     inkscape:cx="511.23976"
-     inkscape:cy="718.96146"
+     inkscape:zoom="2.0460068"
+     inkscape:cx="325.51212"
+     inkscape:cy="358.01446"
      inkscape:window-width="1920"
      inkscape:window-height="1001"
      inkscape:window-x="-9"
@@ -798,7 +798,7 @@
          x="2.8546326"
          y="4.2607527">Guidelines</tspan></text>
     <rect
-       style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        id="rect38575-6-2"
        width="22.453741"
        height="8.6461639"
@@ -1155,6 +1155,13 @@
        height="25.512005"
        x="123.39285"
        y="83.120949" />
+    <rect
+       style="fill:#2b2200;fill-opacity:1;stroke:#f8f8f8;stroke-width:0.264583"
+       id="rect868-8-4-6-8-8-75"
+       width="0.82296771"
+       height="25.512005"
+       x="141.31989"
+       y="83.585114" />
     <text
        xml:space="preserve"
        style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
@@ -1183,11 +1190,11 @@
        x="15.342685"
        y="135.59441"
        id="text17945-1-6-7-3"><tspan
-         style="font-size:2.11667px;line-height:1.15;text-align:center;text-anchor:middle;stroke-width:0.264583"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
          sodipodi:role="line"
          id="tspan11105-6"
          x="15.342685"
-         y="135.59441">Name</tspan><tspan
+         y="135.59441">Converter</tspan><tspan
          sodipodi:role="line"
          style="font-size:1.41111px;line-height:1.25;text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="15.342685"
@@ -1213,10 +1220,10 @@
        y="127.91579"
        id="text17945-1-0-6"><tspan
          sodipodi:role="line"
-         id="tspan17943-0-0-9"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:1.41111px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
          x="4.5104122"
-         y="127.91579">Converter</tspan></text>
+         y="127.91579"
+         id="tspan4599" /></text>
     <text
        xml:space="preserve"
        style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
@@ -1344,28 +1351,6 @@
     <text
        xml:space="preserve"
        style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="52.944096"
-       y="127.31429"
-       id="text17945-1-0-6-7"><tspan
-         sodipodi:role="line"
-         id="tspan17943-0-0-9-4"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
-         x="52.944096"
-         y="127.31429">Storage</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="88.695305"
-       y="127.24207"
-       id="text17945-1-0-6-7-6"><tspan
-         sodipodi:role="line"
-         id="tspan17943-0-0-9-4-3"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
-         x="88.695305"
-         y="127.24207">Source</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
        x="126.62032"
        y="127.31322"
        id="text17945-1-0-6-7-6-9"><tspan
@@ -1398,7 +1383,7 @@
        cy="136.37596"
        r="6.8537979" />
     <circle
-       style="fill:#ffffff;fill-opacity:1;stroke:#726769;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+       style="fill:#e6e6e6;fill-opacity:1;stroke:#726769;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
        id="path43565-2-4"
        cx="129.10078"
        cy="136.37596"
@@ -1763,5 +1748,38 @@
        x="64.530655"
        y="182.78645"
        ry="8.2859983" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="53.492741"
+       y="127.41539"
+       id="text4605"><tspan
+         sodipodi:role="line"
+         id="tspan4603"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
+         x="53.492741"
+         y="127.41539">Storage</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="90.11779"
+       y="127.88866"
+       id="text4609"><tspan
+         sodipodi:role="line"
+         id="tspan4607"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
+         x="90.11779"
+         y="127.88866">Source</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="132.71538"
+       y="111.8315"
+       id="text4921"><tspan
+         sodipodi:role="line"
+         id="tspan4919"
+         style="font-size:2.11667px;stroke-width:0.264583"
+         x="132.71538"
+         y="111.8315">Curtailed Electricity</tspan></text>
   </g>
 </svg>
