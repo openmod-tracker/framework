@@ -6,8 +6,8 @@
 # include the possibility to transport energy between the model nodes.
 #
 #
-# As done before, we will use the previous tutorial_02 as a base model by simply importing the filled REMixStructure
-# object `m` from that tutorial and adding a transport technology to it.
+# As done before, we will use the previous tutorial_02 as a base model by simply importing the filled REMixInstance
+# `m` from that tutorial and adding a transport technology to it.
 
 # %%
 # import dependencies
@@ -20,7 +20,7 @@ import numpy as np
 p = pathlib.Path("../").absolute()
 sys.path.append(p.as_posix())
 
-# load REMixStructure object `m` for the base model from `tutorial_02a_build.py`
+# load REMixInstance `m` for the base model from `tutorial_02a_build.py`
 p1 = pathlib.Path("../tutorial_02/").absolute()
 sys.path.append(p1.as_posix())
 from tutorial_02a_build import m

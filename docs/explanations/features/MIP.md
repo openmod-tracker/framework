@@ -23,8 +23,10 @@ The feature can be activated for a converter technology by setting mipUnits to 1
 | :exclamation:  Currently the size of a unit is always 1 GW. |
 |------------------------------------------------------------|
 
-![](../../img/MIP_Invest.png)
-<img src="../../img/MIP_Invest.png"  width="5" height="5">
+```{figure} /img/MIP_Invest.png
+:align: center
+Figure: Investment blocks using Mixed-Integer-Programming.
+```
 
 The total installed capacities P<sub>total</sub> of a power plant type in a region consists of a discrete number of units, each with a capacity of P<sub>Unit</sub>.
 
@@ -44,8 +46,10 @@ The activityLowerLimit and activityUpperLimit can also be defined in convert_tec
 
 Remember to also set the OMVar for each activity in accounting_converterActivity.dat if it should be higher than 0.
 
-![](../../img/MIP_PartLoad.png)
-<img src="../../img/MIP_PartLoad.png"  width="5" height="5">
+```{figure} /img/MIP_PartLoad.png
+:align: center
+Figure: Partload operation using Mixed-Integer-Programming.
+```
 
 In this example, three activities are defined (minAct, midAct and fullAct). Each activity has a specific efficiency and minimum load. If the load of the unit is at 70% the minAct or the midAct activity can be chosen.
 
@@ -57,8 +61,10 @@ If the detailed partial load setup is activated (set mipDetailedPartialLoad to 1
 
 By setting a minimum uptime or a minimum downtime a unit that is switched on or off has to stay in this state for a minimum time. The minimum uptime and downtime in hours can be set in converter_techParam.dat as minUptime and minDowntime for each technology.
 
-![](../../img/MIP_MinTime.png)
-<img src="../../img/MIP_MinTime.png"  width="5" height="5">
+```{figure} /img/MIP_MinTime.png
+:align: center
+Figure: Minimum up- and downtimes using Mixed-Integer-Programming.
+```
 
 In this example the minimum uptime and downtime are set to 3 hours/time steps.
 

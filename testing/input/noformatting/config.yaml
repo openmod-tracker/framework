@@ -1,6 +1,0 @@
-remix_parameters:
-  test: inputdata
-  debug: 1
-
-diff_parameters:
-  eps: 0

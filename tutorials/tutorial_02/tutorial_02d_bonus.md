@@ -1,8 +1,6 @@
 # Tutorial 2 - part d: bonus tasks
 
-The bonus tasks are about analysing the effects of the integration of the lithium-ion batteries on the optimal energy
-system. We will also attempt a little sensitivity analysis to find out how costs for storage units influence the
-optimal system setup.
+The bonus tasks are about analysing the effects of the integration of the lithium-ion batteries on the optimal energy system. We will also attempt a little sensitivity analysis to find out how costs for storage units influence the optimal system setup.
 
 
 ## (1) Analyze the effects of integration of storages
@@ -20,19 +18,14 @@ optimal system setup.
 
 ## (2) Analyze the cost sensitivity of the storage reservoirs
 
-The main cost driver for lithium-ion batteries is the storage capacity itself, since the remaining power electronics
-is quite cheap. There are other storage types such as vanadium-redox-flow batteries which show a different behavior
-with expensive membranes for the charging and discharging but very cheap reservoir costs.
+The main cost driver for lithium-ion batteries is the storage capacity itself, since the remaining power electronics is quite cheap. There are other storage types such as vanadium-redox-flow batteries which show a different behavior with expensive membranes for the charging and discharging but very cheap reservoir costs.
 
-Try reducing the specific reservoir costs of the lithium-ion storage (with the current restrictions we allow up to
-30*8 = 240 GWh of reservoir capacity). See, what effect this has on the indicators you assessed in task 1.
+Try reducing the specific reservoir costs of the lithium-ion storage (with the current restrictions we allow up to 30*8 = 240 GWh of reservoir capacity). See, what effect this has on the indicators you assessed in task 1.
 
 
 ## (3) Adding a second storage technology
 
-Instead of modifying the techno-economical parameters of the lithium-ion batteries, we can also see what the optimal
-system looks like if we let the system choose between two different storage options. For that purpose try adding a
-second storage technology called VRFB (vanadium redox flow battery) to the model. You can assume the following data:
+Instead of modifying the techno-economical parameters of the lithium-ion batteries, we can also see what the optimal system looks like if we let the system choose between two different storage options. For that purpose try adding a second storage technology called VRFB (vanadium redox flow battery) to the model. You can assume the following data:
 
 ```
 Life time: 25 years
@@ -53,5 +46,4 @@ For a sample solution to the bonus tasks, you can refer to the dedicated part in
 
 ## Closing remarks
 
-This concludes the second tutorial. You should now be familiar with implementing energy storage units in a REMix
-model. In the following tutorial, we will look at how to add a simple transportation network to the model.
+This concludes the second tutorial. You should now be familiar with implementing energy storage units in a REMix model. In the following tutorial, we will look at how to add a simple transportation network to the model.

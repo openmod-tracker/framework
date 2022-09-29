@@ -1,5 +1,11 @@
+variables:
+  DOCS_ON_DEMAND:
+    value: "0"  
+    description: "Set to true to build docs from GitLab"
+
 before_script:
-  - pip uninstall remix
+  - pip uninstall remix.core -y
+  - pip uninstall remix.framework -y 
   - pip install -e .[dev]
 
 stages:
@@ -98,6 +104,8 @@ model2tex:
   variables:
     PAGES_BRANCH: $PAGES_BRANCH
   rules:
+    - if: $DOCS_ON_DEMAND == "1"
+      when: always
     - if: $RUN_PAGES == "0"
       when: never
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
@@ -120,8 +128,10 @@ tech-docs:
   artifacts:
     expire_in: 1 day
     paths:
-    - docs/tech/*.md
+    - docs/reference/remix.model/*.md
   rules:
+    - if: $DOCS_ON_DEMAND == "1"
+      when: always
     - if: $RUN_PAGES == "0"
       when: never
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
@@ -134,12 +144,16 @@ pages:
   needs:
     - job: tech-docs
   script:
-  - yarn install
-  - yarn run build
+  - pip install -e .[docs]
+  - python ./docs/scripts/get_changelog_from_gitlab.py
+  - python -m sphinx -b html docs public
+
   variables:
     PAGES_URL: $PAGES_URL
     PAGES_BRANCH: $PAGES_BRANCH
   rules:
+    - if: $DOCS_ON_DEMAND == "1"
+      when: always
     - if: $RUN_PAGES == "0"
       when: never
     - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
@@ -150,6 +164,7 @@ pages:
     expire_in: 1 hour
     paths:
     - public
+    - docs/releases.md
 
 trigger-docs:
   rules:
