@@ -6,25 +6,22 @@
 # energies was mainly limited by the feed-in profiles. As a next step, in this tutorial we include technologies to
 # store the electrical energy from the volatile renewable sources and thus add a flexibility.
 #
-# As mentioned during tutorial_01, we will use it as a base model here by simply importing the REMixInstance object `m`
-# filled from that tutorial and adding a storage technology to it.
+# As mentioned during tutorial_01, we will use it as a base model here by reading its `*.dat` files into a REMixInstance
+# object `m` and adding a storage technology to it.
 
 # %%
 # importing other dependencies
 import pandas as pd
 
-# load REMixInstance object `m` for the base model from `tutorial_01a_build.py`
-import sys
-import pathlib
-p1 = pathlib.Path("../tutorial_01/").absolute()
-sys.path.append(p1.as_posix())
+# reading tutorial 1 into REMixInstance object `m`
+from remix.framework.api.instance import REMixInstance
+from tutorials import _path_tut1_data
 
-from tutorial_01a_build import m
+if not _path_tut1_data.exists():
+    raise IOError("You need to run tutorial 1a first!")
 
-# loading paths to model directories from config.yaml (saved in base model)
-model_dir = m.config["system"]["modelDirectory"]
-data_dir = m.config["system"]["dataDirectory"]
-result_dir = m.config["system"]["resultDirectory"]
+m = REMixInstance()
+m.read_from_dat_files(_path_tut1_data)
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -95,7 +92,12 @@ converter_capacityParam
 # "converter_coefficient.dat"
 converter_coefficient = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Battery"], m.list_yearsToCalc, ["Charge", "Discharge"], ["Elec", "Elec_LiIon"]]
+        [
+            ["Battery"],
+            m.list_yearsToCalc,
+            ["Charge", "Discharge"],
+            ["Elec", "Elec_LiIon"],
+        ]
     )
 )
 
@@ -183,9 +185,13 @@ storage_sizeParam
 # "storage_reservoirParam.dat"
 # installed storage reservoir units
 storage_reservoirParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Battery"]])
+    index=pd.MultiIndex.from_product(
+        [m.list_nodesData, m.list_yearsToCalc, ["Battery"]]
+    )
 )
-storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # units
+storage_reservoirParam.loc[
+    idx["DE_data", :, "Battery"], "unitsUpperLimit"
+] = 30  # units
 storage_reservoirParam.dropna(inplace=True)
 
 m.list_storage_reservoirParam.append(storage_reservoirParam)
@@ -210,6 +216,9 @@ accounting_storageUnits.fillna(0, inplace=True)
 
 m.list_accounting_storageUnits.append(accounting_storageUnits)
 accounting_storageUnits
+# %%
+# write all `*.dat` files to `tutorial_02/data/` directory
+m.write_to_dat_files()
 # %% [markdown]
-# That's it. We have successfully added a lithium-ion battery as storage technology to our model. We can now run the
-# script to write the *.dat files with the model definition and start a GAMS optimization run (part b).
+# That's it. We have successfully added a lithium-ion battery as storage technology to our model. We can now start a
+# GAMS optimization run (part b).

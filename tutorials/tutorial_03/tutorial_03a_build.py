@@ -6,29 +6,23 @@
 # include the possibility to transport energy between the model nodes.
 #
 #
-# As done before, we will use the previous tutorial_02 as a base model by simply importing the filled REMixInstance
-# `m` from that tutorial and adding a transport technology to it.
+# As done before, we will use the previous tutorial_02 as a base model by reading its `*.dat` files into a
+# REMixInstance object `m` and adding a transport technology to it.
 
 # %%
 # import dependencies
-import sys
-import pathlib
 import pandas as pd
 import numpy as np
 
-# import the function to write out all *.dat files
-p = pathlib.Path("../").absolute()
-sys.path.append(p.as_posix())
+# reading tutorial 2 into REMixInstance object `m`
+from remix.framework.api.instance import REMixInstance
+from tutorials import _path_tut2_data
 
-# load REMixInstance `m` for the base model from `tutorial_02a_build.py`
-p1 = pathlib.Path("../tutorial_02/").absolute()
-sys.path.append(p1.as_posix())
-from tutorial_02a_build import m
+if not _path_tut2_data.exists():
+    raise IOError("You need to run tutorial 2a first!")
 
-# loading paths to model directories from `config_tutorials.yaml` (saved in base model)
-model_dir = m.config["system"]["modelDirectory"]
-data_dir = m.config["system"]["dataDirectory"]
-result_dir = m.config["system"]["resultDirectory"]
+m = REMixInstance()
+m.read_from_dat_files(_path_tut2_data)
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -367,3 +361,8 @@ sourcesink_config.dropna(inplace=True)
 
 m.list_sourcesink_config.append(sourcesink_config)
 sourcesink_config
+# %%
+# writing `*.dat` files to `tutorial_03/data/` directory
+m.write_to_dat_files()
+# %% [markdown]
+# That's it. We have successfully added transport links to our model. We can now start a GAMS optimization run (part b).

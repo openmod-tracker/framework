@@ -212,7 +212,9 @@ accounting_perIndicator
 # "converter_techParam.dat"
 # setting technology parameters
 converter_techParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["CCGT", "PV", "Wind_onshore"], m.list_yearsToCalc])
+    index=pd.MultiIndex.from_product(
+        [["CCGT", "PV", "Wind_onshore"], m.list_yearsToCalc]
+    )
 )
 converter_techParam.loc[idx["CCGT"], "lifeTime"] = 30  # years
 converter_techParam.loc[
@@ -243,8 +245,12 @@ converter_capacityParam.loc[idx["DE_data", :, "CCGT"], "unitsUpperLimit"] = 100 
 converter_capacityParam.loc[idx["DE_data", :, "CCGT"], "unitsLowerLimit"] = 0  # GW_el
 converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsUpperLimit"] = 40  # GW_el
 converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsLowerLimit"] = 0  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "Wind_onshore"], "unitsUpperLimit"] = 60  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "Wind_onshore"], "unitsLowerLimit"] = 0  # GW_el
+converter_capacityParam.loc[
+    idx["DE_data", :, "Wind_onshore"], "unitsUpperLimit"
+] = 60  # GW_el
+converter_capacityParam.loc[
+    idx["DE_data", :, "Wind_onshore"], "unitsLowerLimit"
+] = 0  # GW_el
 converter_capacityParam.dropna(how="all", inplace=True)
 
 m.list_converter_capacityParam.append(converter_capacityParam)
@@ -279,7 +285,9 @@ converter_coefficient.loc[idx["CCGT", :, :, "CO2"], "coefficient"] = 0.320  # kt
 
 converter_coefficient.loc[idx["PV", :, :, "Elec"], "coefficient"] = 1  # GWh_el
 
-converter_coefficient.loc[idx["Wind_onshore", :, :, "Elec"], "coefficient"] = 1  # GWh_el
+converter_coefficient.loc[
+    idx["Wind_onshore", :, :, "Elec"], "coefficient"
+] = 1  # GWh_el
 converter_coefficient.dropna(how="all", inplace=True)
 
 m.list_converter_coefficient.append(converter_coefficient)
@@ -322,7 +330,12 @@ converter_activityProfile
 # setting the costs of technologies
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["CCGT", "PV", "Wind_onshore"], m.list_yearsToCalc]
+        [
+            ["Invest", "OMFix"],
+            ["global"],
+            ["CCGT", "PV", "Wind_onshore"],
+            m.list_yearsToCalc,
+        ]
     )
 ).sort_index()
 
@@ -332,7 +345,9 @@ accounting_converterUnits.loc[
 accounting_converterUnits.loc[
     idx["Invest", "global", "CCGT", 2030], "useAnnuity"
 ] = 1  # binary yes/no
-accounting_converterUnits.loc[idx["Invest", "global", "CCGT", 2030], "amorTime"] = 30  # years
+accounting_converterUnits.loc[
+    idx["Invest", "global", "CCGT", 2030], "amorTime"
+] = 30  # years
 accounting_converterUnits.loc[
     idx["Invest", "global", "CCGT", 2030], "interest"
 ] = 0.06  # percent/100
@@ -340,7 +355,9 @@ accounting_converterUnits.loc[
     idx["OMFix", "global", "CCGT", 2030], "perUnitTotal"
 ] = 28.0  # Mio EUR per unit
 
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "perUnitBuild"] = 518.0
+accounting_converterUnits.loc[
+    idx["Invest", "global", "PV", 2030], "perUnitBuild"
+] = 518.0
 accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "useAnnuity"] = 1
 accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "amorTime"] = 20
 accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "interest"] = 0.06
@@ -349,8 +366,12 @@ accounting_converterUnits.loc[idx["OMFix", "global", "PV", 2030], "perUnitTotal"
 accounting_converterUnits.loc[
     idx["Invest", "global", "Wind_onshore", 2030], "perUnitBuild"
 ] = 1368.0
-accounting_converterUnits.loc[idx["Invest", "global", "Wind_onshore", 2030], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", "global", "Wind_onshore", 2030], "amorTime"] = 25
+accounting_converterUnits.loc[
+    idx["Invest", "global", "Wind_onshore", 2030], "useAnnuity"
+] = 1
+accounting_converterUnits.loc[
+    idx["Invest", "global", "Wind_onshore", 2030], "amorTime"
+] = 25
 accounting_converterUnits.loc[
     idx["Invest", "global", "Wind_onshore", 2030], "interest"
 ] = 0.025
@@ -390,7 +411,9 @@ sourcesink_profile["years"] = 2030
 sourcesink_profile["techs"] = "Demand"
 sourcesink_profile["commodity"] = "Elec"
 sourcesink_profile["type"] = "fixed"
-sourcesink_profile = sourcesink_profile.set_index(["nodesData", "years", "techs", "commodity", "type"])
+sourcesink_profile = sourcesink_profile.set_index(
+    ["nodesData", "years", "techs", "commodity", "type"]
+)
 
 m.list_sourcesink_profile.append(sourcesink_profile)
 sourcesink_profile
@@ -401,7 +424,9 @@ sourcesink_profile
 # %%
 # "sourcesink_config.dat" (demand configuration)
 sourcesink_config = pd.DataFrame(
-    index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Demand"], ["Elec"]])
+    index=pd.MultiIndex.from_product(
+        [m.list_nodesData, m.list_yearsToCalc, ["Demand"], ["Elec"]]
+    )
 )
 sourcesink_config.loc[idx["DE_data", :, :, :], "usesFixedProfile"] = 1
 sourcesink_config.dropna(inplace=True)
@@ -488,6 +513,17 @@ sourcesink_config.dropna(inplace=True)
 
 m.list_sourcesink_config.append(sourcesink_config)
 sourcesink_config
+# %% [markdown]
+# ## Appending the DataFrames
+#
+# In this section we collect the DataFrames from the previous sections and convert
+# them to `*.dat` files inside the folder which was specified in the beginning. Also
+# note that most of the DataFrames will be rounded to 3 digits automatically before
+# writing the files.
+
+# %%
+# write all *.dat files to `tutorial_01/data/` by calling `write_remix_dat_files` method
+m.write_to_dat_files()
 # %% [markdown]
 # We have finished building our REMix data model now. In part b of this tutorial_01, we are looking into how we can
 # execute it.
