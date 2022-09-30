@@ -3,26 +3,23 @@
 #
 # In this tutorial we have a closer look at **electric vehicles**.
 #
-# We will use the model from tutorial_03 as a base model by simply importing the REMixInstance `m` from there
+# We will use the model from tutorial_03 as a base model by reading its `*.dat` files into a REMixInstance object `m`
 # and adding electric vehicles (EVs) to it.
 
 # %%
 # importing dependencies
-import sys
-import pathlib
 import pandas as pd
 import numpy as np
 
-# %%
-# load REMixInstance `m` from `tutorial_03a_build.py`
-p1 = pathlib.Path("../tutorial_03/").absolute()
-sys.path.append(p1.as_posix())
-from tutorial_03a_build import m
+# load tutorial 3 into REMixInstance object `m` and use as base for model in this tutorial
+from remix.framework.api.instance import REMixInstance
+from tutorials import _path_tut3_data
 
-# loading paths to model directories from config.yaml (saved in base model)
-model_dir = m.config["system"]["modelDirectory"]
-data_dir = m.config["system"]["dataDirectory"]
-result_dir = m.config["system"]["resultDirectory"]
+if not _path_tut3_data.exists():
+    raise IOError("You need to run tutorial 3a first!")
+
+m = REMixInstance()
+m.read_from_dat_files(_path_tut3_data)
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -765,6 +762,9 @@ charging_avail_uc_minmax = pd.DataFrame(
 
 m.list_converter_activityProfile.append(charging_avail_uc_minmax)
 charging_avail_uc_minmax
+# %%
+# write all *.dat files to `tutorial_04/data/` directory
+m.write_to_dat_files()
 # %% [markdown]
 #
 # That's it. We have successfully added electric vehicles to our model, specifying a share of the fleet whose charging

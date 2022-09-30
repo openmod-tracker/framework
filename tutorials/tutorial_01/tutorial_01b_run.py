@@ -1,25 +1,20 @@
 # %% [markdown]
 # # Tutorial 1 - Part b: running the model
 #
-# In the first script of this tutorial (`tutorial_01a_build.py`), we configured our model and saved its parameters in
-# the REMixInstance object `m`. In the following steps, `*.dat` files are written, which are used as inputs to the GAMS
-# optimization. Both steps are explained in detail in this part b of the tutorial.
+# In the first script of this tutorial (`tutorial_01a_build.py`), we configured our model and wrote its content to
+# `*.dat` files. In the following steps, the written `*.dat` files are used as inputs to the GAMS optimization.
+# Part a of this tutorial needs to be executed before this part can be successfully run.
 
 # %%
-# loading model built in `tutorial_01a_build.py`
-from tutorial_01a_build import m
+# reading in model built in `tutorial_01a_build.py`
+from remix.framework.api.instance import REMixInstance
+from tutorials import _path_tut1_data
 
-# %% [markdown]
-# ## Appending the DataFrames
-#
-# In this section we collect the DataFrames from the previous sections and convert
-# them to `*.dat` files inside the folder which was specified in the beginning. Also
-# note that most of the DataFrames will be rounded to 3 digits automatically before
-# writing the files.
+if not _path_tut1_data.exists():
+    raise IOError("You need to run tutorial 1a first!")
 
-# %%
-# write all *.dat files to `tutorial_01/data/` by calling `write_remix_dat_files` method
-m.write_to_dat_files()
+m = REMixInstance()
+m.read_from_dat_files(_path_tut1_data)
 # %% [markdown]
 # ## Executing optimization model in GAMS
 #
