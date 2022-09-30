@@ -65,19 +65,19 @@ class REMixInstance:
         self.list_years = []
         self.list_yearsToCalc = []
 
-    def import_from_dat_files(self, data_path):
+    def read_from_dat_files(self, data_dir):
         file_names = (
-            file
-            for file in os.listdir(data_path)
-            if os.path.isfile(os.path.join(data_path, file))
+            _file
+            for _file in os.listdir(data_dir)
+            if os.path.isfile(os.path.join(data_dir, _file))
         )
-        data_dict = {
-            "list_" + file_name[:-4]: read_dat(os.path.join(data_path, file_name))
-            for file_name in file_names
-        }
 
-        for key, value in data_dict.items():
+        dat_data = {f"list_{file_name[:-4]}": read_dat(os.path.join(data_dir, file_name)) for file_name in file_names}
+
+        for key, value in dat_data.items():
             setattr(self, key, value)
+
+        return self
 
     def write_to_dat_files(self):
         self.__give_custom_names()
@@ -435,7 +435,7 @@ class REMixInstance:
         keep=0,
         **kwargs,
     ):
-        """Function to run REMix model
+        """Run REMix model
 
         Args:
 
