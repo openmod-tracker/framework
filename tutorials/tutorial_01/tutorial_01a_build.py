@@ -74,7 +74,7 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # - `list_set_nodesModel` : describes the model regions which can be the same as the data regions if the optimization
 # should be done in full resolution. However, they can also be aggregated regions such as BeNeLux for aggregating
 # Belgium, Netherlands and Luxembourg.
-# - `list_set_nodesAggr` : describes the aggregation mapping for data to model regions. This can be a 1:1 mapping (like
+# - `list_map_aggregateNodesModel` : describes the aggregation mapping for data to model regions. This can be a 1:1 mapping (like
 # `CH_data` to `CH_model`) or a n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to `DE_model`) if multiple
 # data regions should be summed up to a model region.
 #
@@ -91,7 +91,7 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # %%
 # "map_aggregateNodesModel.dat"
 # DataFrame for aggregation from data to model regions
-m.list_set_nodesAggr = pd.DataFrame(
+m.list_map_aggregateNodesModel = pd.DataFrame(
     [
         ["CH_data", "CH_model", 1],
         ["DE_data", "DE_model", 1],
@@ -99,16 +99,16 @@ m.list_set_nodesAggr = pd.DataFrame(
         ["IT_data", "IT_model", 1],
     ]
 )
-m.list_set_nodesAggr.columns = ["nodesData", "nodesModel", "aggregate"]
-m.list_set_nodesAggr.set_index(["nodesData", "nodesModel"], inplace=True)
-m.list_set_nodesAggr["aggregate"] = ""
-m.list_set_nodesAggr.columns = [""]
+m.list_map_aggregateNodesModel.columns = ["nodesData", "nodesModel", "aggregate"]
+m.list_map_aggregateNodesModel.set_index(["nodesData", "nodesModel"], inplace=True)
+m.list_map_aggregateNodesModel["aggregate"] = ""
+m.list_map_aggregateNodesModel.columns = [""]
 
 # Get the data and model regions based on the mapping
 # "set_nodesData.dat"
-m.list_set_nodesData = list(sorted(set(m.list_set_nodesAggr.index.get_level_values(0))))
+m.list_set_nodesData = list(sorted(set(m.list_map_aggregateNodesModel.index.get_level_values(0))))
 # "set_nodesModel" & "set_nodesModelSel"
-m.list_set_nodesModel = list(sorted(set(m.list_set_nodesAggr.index.get_level_values(1))))
+m.list_set_nodesModel = list(sorted(set(m.list_map_aggregateNodesModel.index.get_level_values(1))))
 
 # Set the years to be considered in the model and the years to be optimized
 # "set_years"
@@ -373,7 +373,7 @@ accounting_converterUnits
 # ### Adding a demand profile as sink
 #
 # In this part, we set a demand for the data node `DE_data` (which is aggregated to the model node `DE_model`) only.
-# The region name and year have to be included in the `list_set_nodesAggr` and `list_set_years` defined in the beginning. The
+# The region name and year have to be included in the `list_map_aggregateNodesModel` and `list_set_years` defined in the beginning. The
 # name for the source-sink technology (here: `Demand`) can be freely chosen.
 #
 # We need to specify that the demand is applied to the electrical commodity and that this profile needs to be
