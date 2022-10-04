@@ -40,10 +40,10 @@ class REMixInstance:
         self.list_converter_coefficient = []
         self.list_converter_coefficientProfile = []
         self.list_converter_techParam = []
-        self.list_nodesAccMap = []
-        self.list_nodesAggr = []
-        self.list_nodesData = []
-        self.list_nodesModel = self.list_nodesData
+        self.list_set_nodesAcc = []
+        self.list_set_nodesAggr = []
+        self.list_set_nodesData = []
+        self.list_set_nodesModel = self.list_set_nodesData
         self.list_sourcesink_annualSum = []
         self.list_sourcesink_config = []
         self.list_sourcesink_profile = []
@@ -62,8 +62,8 @@ class REMixInstance:
         self.list_transport_linkStartEnd = []
         self.list_transport_reactPerDistance = []
         self.list_transport_techParam = []
-        self.list_years = []
-        self.list_yearsToCalc = []
+        self.list_set_years = []
+        self.list_set_yearsSel = []
 
     def read_from_dat_files(self, data_dir):
         file_names = (
@@ -109,37 +109,37 @@ class REMixInstance:
 
     def __write_independent_sets_and_mapping(self):
         # sets and aggregation mapping, basis for all models
-        if len(self.list_nodesAggr) > 0:
-            self.list_nodesAggr.to_dat(f"{self.scen_dir}/map_aggregateNodesModel.dat")
+        if len(self.list_set_nodesAggr) > 0:
+            self.list_set_nodesAggr.to_dat(f"{self.scen_dir}/map_aggregateNodesModel.dat")
 
-        if len(self.list_nodesData) > 0:
+        if len(self.list_set_nodesData) > 0:
             with open(f"{self.scen_dir}/set_nodesData.dat", "w") as f:
-                for i in self.list_nodesData:
+                for i in self.list_set_nodesData:
                     f.write("{}\n".format(i))
 
-        if len(self.list_nodesModel) > 0:
+        if len(self.list_set_nodesModel) > 0:
             with open(f"{self.scen_dir}/set_nodesModel.dat", "w") as f:
-                for i in self.list_nodesModel:
+                for i in self.list_set_nodesModel:
                     f.write("{}\n".format(i))
 
             with open(f"{self.scen_dir}/set_nodesModelSel.dat", "w") as f:
-                for i in self.list_nodesModel:
+                for i in self.list_set_nodesModel:
                     f.write("{}\n".format(i))
 
-        if len(self.list_years) > 0:
+        if len(self.list_set_years) > 0:
             with open(f"{self.scen_dir}/set_years.dat", "w") as f:
-                for i in self.list_years:
+                for i in self.list_set_years:
                     f.write("{}\n".format(i))
 
-        if len(self.list_yearsToCalc) > 0:
+        if len(self.list_set_yearsSel) > 0:
             with open(f"{self.scen_dir}/set_yearsSel.dat", "w") as f:
-                for i in self.list_yearsToCalc:
+                for i in self.list_set_yearsSel:
                     f.write("{}\n".format(i))
 
         # accounting nodes
-        if len(self.list_nodesAccMap) > 0:
-            self.list_nodesAccMap.to_dat(f"{self.scen_dir}/map_accNodes.dat")
-            list_nodesAcc = list(sorted(set(self.list_nodesAccMap.index.get_level_values(1))))
+        if len(self.list_set_nodesAcc) > 0:
+            self.list_set_nodesAcc.to_dat(f"{self.scen_dir}/map_accNodes.dat")
+            list_nodesAcc = list(sorted(set(self.list_set_nodesAcc.index.get_level_values(1))))
 
             with open(f"{self.scen_dir}/set_accNodes.dat", "w") as f:
                 for i in list_nodesAcc:
