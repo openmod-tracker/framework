@@ -11,12 +11,13 @@
 
 # %%
 # import dependencies
+from remix.framework.api.instance import REMixInstance
 import pandas as pd
 import numpy as np
+import pathlib as pt
 
 # reading tutorial 2 into REMixInstance object `m`
-from remix.framework.api.instance import REMixInstance
-from tutorials import _path_tut2_data
+_path_tut2_data = pt.Path("../tutorial_02/data")
 
 if not _path_tut2_data.exists():
     raise IOError("You need to run tutorial 2a first!")
@@ -37,7 +38,7 @@ idx = pd.IndexSlice
 # %%
 # transport_linkStartEnd.dat
 link_names = ["DE__FR", "FR__CH", "DE__CH", "CH__IT"]
-data_nodes = m.list_nodesData
+data_nodes = m.list_set_nodesData
 
 link_connections = pd.DataFrame(
     index=pd.MultiIndex.from_product([link_names, data_nodes])
@@ -271,7 +272,7 @@ demand_cfg
 # "converter_capacityParam.dat"
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["CCGT", "PV", "Wind_onshore"]]
+        [m.list_set_nodesData, m.list_yearsToCalc, ["CCGT", "PV", "Wind_onshore"]]
     )
 )
 converter_capacityParam.loc[
@@ -302,7 +303,7 @@ converter_capacityParam
 # "sourcesink_annualSum.dat"
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+        [m.list_set_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
     )
 )
 sourcesink_annualSum.loc[
@@ -317,7 +318,7 @@ sourcesink_annualSum
 # limiting annual sum of carbon emissions
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
+        [m.list_set_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
     )
 )
 sourcesink_annualSum.loc[
@@ -331,7 +332,7 @@ sourcesink_annualSum
 # "sourcesink_config.dat" (emission configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
+        [m.list_set_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
     )
 )
 sourcesink_config.loc[
@@ -348,7 +349,7 @@ sourcesink_config
 # %%
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+        [m.list_set_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
     )
 )
 sourcesink_config.loc[
