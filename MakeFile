@@ -25,3 +25,10 @@ unit-tests:
 test-all:
 	pytest testing
 
+tech-docs:
+	remix run --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
+	model2tex docs/scripts/remix -m remix
+	python ./docs/scripts/parse_model_markdown.py
+
+changelog:
+	python ./docs/scripts/get_changelog_from_gitlab.py
