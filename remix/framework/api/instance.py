@@ -41,7 +41,7 @@ class REMixInstance:
         self.list_converter_coefficientProfile = []
         self.list_converter_techParam = []
         self.list_set_nodesAcc = []
-        self.list_set_nodesAggr = []
+        self.list_map_aggregateNodesModel = []
         self.list_set_nodesData = []
         self.list_set_nodesModel = self.list_set_nodesData
         self.list_sourcesink_annualSum = []
@@ -72,7 +72,10 @@ class REMixInstance:
             if os.path.isfile(os.path.join(data_dir, _file))
         )
 
-        dat_data = {f"list_{file_name[:-4]}": read_dat(os.path.join(data_dir, file_name)) for file_name in file_names}
+        dat_data = {f"list_{file_name[:-4]}": list(read_dat(os.path.join(data_dir, file_name)).index) if "set_" in file_name
+                    else [read_dat(os.path.join(data_dir, file_name))] for file_name in file_names}
+
+        dat_data["list_map_aggregateNodesModel"] = dat_data["list_map_aggregateNodesModel"][0]
 
         for key, value in dat_data.items():
             setattr(self, key, value)
@@ -109,8 +112,8 @@ class REMixInstance:
 
     def __write_independent_sets_and_mapping(self):
         # sets and aggregation mapping, basis for all models
-        if len(self.list_set_nodesAggr) > 0:
-            self.list_set_nodesAggr.to_dat(f"{self.scen_dir}/map_aggregateNodesModel.dat")
+        if len(self.list_map_aggregateNodesModel) > 0:
+            self.list_map_aggregateNodesModel.to_dat(f"{self.scen_dir}/map_aggregateNodesModel.dat")
 
         if len(self.list_set_nodesData) > 0:
             with open(f"{self.scen_dir}/set_nodesData.dat", "w") as f:
