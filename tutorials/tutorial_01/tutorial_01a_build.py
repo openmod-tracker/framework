@@ -7,20 +7,16 @@
 #
 # For the general structure of REMix tutorials have a look at the README.
 #
-# We will build a first base model to be used in later tutorials to build up on and include other energy system
+# We build a first base model to be used in later tutorials to build up on and include other energy system
 # components (like energy storage and transportation) as well as technologies (e.g. electric vehicles) and concepts
 # (e.g. demand response).
-#
-# DISCLAIMER: The way we are importing the REMixInstance `m` in this and the following tutorials is prone to
-# cause problems. It works in this special case, but we are and want to make aware that this is not best practice.
+
 
 # %% [markdown]
 # ## Setting up Python
 #
 # In this first section, we are importing the Python packages needed to run the model and later exemplary evaluation.
-# There are also directories defined where the model data and optimization results will later be stored.
-#
-# For the purpose of the tutorials, we have prepared some dummy data with time profiles that will also be loaded here.
+# There are also directories defined where the model data and optimization results will be stored.
 
 # %%
 # importing dependencies
@@ -63,6 +59,8 @@ m = REMixInstance()
 # In our REMix tutorials, we are working with a config file (`config_tutorials.yaml`). This might seem exaggerated at
 # first sight, but allows for an easy extension of the model afterwards. For now, it is sufficient to adapt the GAMS
 # path according your system configuration for the tutorials to be successfully executed.
+#
+# For the purpose of the tutorials, we have prepared some dummy data with time profiles that will also be loaded here.
 # %%
 # load model configuration
 with open("../config_tutorials.yaml", "r") as file:
