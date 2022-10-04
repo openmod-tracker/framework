@@ -8,7 +8,9 @@
 # %%
 # reading in model built in `tutorial_01a_build.py`
 from remix.framework.api.instance import REMixInstance
-from tutorials import _path_tut1_data
+import pathlib as pt
+
+_path_tut1_data = pt.Path("../tutorial_01/data")
 
 if not _path_tut1_data.exists():
     raise IOError("You need to run tutorial 1a first!")
