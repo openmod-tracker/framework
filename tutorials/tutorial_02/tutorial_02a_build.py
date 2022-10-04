@@ -10,12 +10,13 @@
 # object `m` and adding a storage technology to it.
 
 # %%
-# importing other dependencies
+# importing dependencies
+from remix.framework.api.instance import REMixInstance
 import pandas as pd
+import pathlib as pt
 
 # reading tutorial 1 into REMixInstance object `m`
-from remix.framework.api.instance import REMixInstance
-from tutorials import _path_tut1_data
+_path_tut1_data = pt.Path("../tutorial_01/data")
 
 if not _path_tut1_data.exists():
     raise IOError("You need to run tutorial 1a first!")
@@ -51,7 +52,7 @@ idx = pd.IndexSlice
 # %%
 # "converter_techParam.dat"
 converter_techParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["Battery"], m.list_yearsToCalc])
+    index=pd.MultiIndex.from_product([["Battery"], m.list_set_yearsSel])
 )
 converter_techParam.loc[idx[["Battery"], :], "lifeTime"] = 25
 converter_techParam.loc[idx[["Battery"], :], "activityUpperLimit"] = 1
@@ -62,7 +63,7 @@ converter_techParam
 # "converter_capacityParam.dat"
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["Battery"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["Battery"]]
     )
 )
 converter_capacityParam.loc[
@@ -94,7 +95,7 @@ converter_coefficient = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [
             ["Battery"],
-            m.list_yearsToCalc,
+            m.list_set_yearsSel,
             ["Charge", "Discharge"],
             ["Elec", "Elec_LiIon"],
         ]
@@ -121,9 +122,14 @@ converter_coefficient
 # "accounting_converterUnits.dat"
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["Battery"], m.list_yearsToCalc]
+        [
+            ["Invest", "OMFix"],
+            ["global"],
+            ["Battery"],
+            m.list_set_yearsSel,
+        ]
     )
-).sort_index()
+)
 
 accounting_converterUnits.loc[
     idx["Invest", "global", "Battery", 2030], "perUnitBuild"
@@ -155,7 +161,7 @@ accounting_converterUnits
 # %%
 # "storage_techParam.dat"
 storage_techParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["Battery"], m.list_yearsToCalc])
+    index=pd.MultiIndex.from_product([["Battery"], m.list_set_yearsSel])
 )
 storage_techParam.loc[idx[["Battery"], :], "lifeTime"] = 25
 storage_techParam.loc[idx[["Battery"], :], "levelUpperLimit"] = 1
@@ -170,7 +176,7 @@ storage_techParam
 # "storage_sizeParam.dat"
 # size of each storage unit
 storage_sizeParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["Battery"], m.list_yearsToCalc, ["Elec_LiIon"]])
+    index=pd.MultiIndex.from_product([["Battery"], m.list_set_yearsSel, ["Elec_LiIon"]])
 )
 storage_sizeParam.loc[idx["Battery", :, "Elec_LiIon"], "size"] = 8  # GWh_ch / unit
 storage_sizeParam.dropna(inplace=True)
@@ -186,7 +192,7 @@ storage_sizeParam
 # installed storage reservoir units
 storage_reservoirParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["Battery"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["Battery"]]
     )
 )
 storage_reservoirParam.loc[
@@ -201,7 +207,7 @@ storage_reservoirParam
 # accounting for costs of storage
 accounting_storageUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["Battery"], m.list_yearsToCalc]
+        [["Invest", "OMFix"], ["global"], ["Battery"], m.list_set_yearsSel]
     )
 )
 
