@@ -35,6 +35,7 @@ unit-tests:
       changes:
         - testing/**/*
         - remix/framework/**/*
+        - .gitlab-ci.yml
   coverage: '/^TOTAL.+?(\d+\%)$/'
   artifacts:
     reports:
@@ -85,12 +86,14 @@ test-packaging:
         - remix/framework/**/*
         - setup.py
         - README.md
+        - .gitlab-ci.yml
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - testing/**/*
         - remix/framework/**/*
         - setup.py
         - README.md
+        - .gitlab-ci.yml
 
 check-metrics:
   stage: metrics
