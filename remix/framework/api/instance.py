@@ -40,6 +40,7 @@ class REMixInstance:
         self.list_converter_coefficient = []
         self.list_converter_coefficientProfile = []
         self.list_converter_techParam = []
+        self.list_map_accNodes = []
         self.list_set_nodesAcc = []
         self.list_map_aggregateNodesModel = []
         self.list_set_nodesData = []
@@ -76,6 +77,7 @@ class REMixInstance:
                     else [read_dat(os.path.join(data_dir, file_name))] for file_name in file_names}
 
         dat_data["list_map_aggregateNodesModel"] = dat_data["list_map_aggregateNodesModel"][0]
+        dat_data["list_map_accNodes"] = dat_data["list_map_accNodes"][0]
 
         for key, value in dat_data.items():
             setattr(self, key, value)
@@ -141,8 +143,8 @@ class REMixInstance:
 
         # accounting nodes
         if len(self.list_set_nodesAcc) > 0:
-            self.list_set_nodesAcc.to_dat(f"{self.scen_dir}/map_accNodes.dat")
-            list_nodesAcc = list(sorted(set(self.list_set_nodesAcc.index.get_level_values(1))))
+            self.list_map_accNodes.to_dat(f"{self.scen_dir}/map_accNodes.dat")
+            list_nodesAcc = list(sorted(set(self.list_map_accNodes.index.get_level_values(1))))
 
             with open(f"{self.scen_dir}/set_accNodes.dat", "w") as f:
                 for i in list_nodesAcc:
