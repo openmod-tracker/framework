@@ -77,8 +77,8 @@ positive variables
 set pc_converter_capacityParam
     /
     unitsBuild          "Units Build | Exogenously given units to be built in a given year. Can be used for path optimization. | minimum:0;lessThan:[unitsUpperLimit]"
-    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. This parameter indicates the minimum number of units that need to be expanded by the optimizer. This can be used to indicate the units that are already existing. | minimum:0;lessThan:[unitsBuild,unitsUpperLimit];required:true"
-    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized. | minimum:0;required:true"
+    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. This parameter indicates the minimum number of units that need to be expanded by the optimizer. This can be used to indicate the units that are already existing. | minimum:0;lessThan:[unitsBuild,unitsUpperLimit];required:True"
+    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized. | minimum:0;required:True"
     noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion. | enum:[0,1]"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
@@ -97,7 +97,7 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 * // {table_converter_techParam} 
 set pc_converter_techParam
     /
-    lifeTime                "Technology Lifetime | Technical life time of the unit for calculating decommissioning. A life time of zero means that the technology is not available. | minimum:0;required:true"
+    lifeTime                "Technology Lifetime | Technical life time of the unit for calculating decommissioning. A life time of zero means that the technology is not available. | minimum:0;required:True"
     freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time. | enum:[0,1]"
     mipUnits                "MIP Units | Model the units of the technology as integer values. | enum:[0,1]"
     mipDispatch             "MIP Dispatch | Track online state of units as integer values. | enum:[0,1]"
@@ -144,7 +144,7 @@ option clear = converter_activityProfileLoad;
 * // {table_converter_coefficient} 
 set pc_converter_coefficient
     / 
-    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. Negative values indicate inputs, positive values outputs. If a unit is run in partial load, the commodities will be accounted for proportionately. | required:true"
+    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. Negative values indicate inputs, positive values outputs. If a unit is run in partial load, the commodities will be accounted for proportionately. | required:True"
     constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load. |"
     minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity. |"
     maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity. |"
