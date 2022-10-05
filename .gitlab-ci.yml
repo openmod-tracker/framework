@@ -1,11 +1,11 @@
 variables:
   DOCS_ON_DEMAND:
-    value: "0"  
+    value: "0"
     description: "Set to true to build docs from GitLab"
 
 before_script:
   - pip uninstall remix.core -y
-  - pip uninstall remix.framework -y 
+  - pip uninstall remix.framework -y
   - pip install -e .[dev]
 
 stages:
@@ -35,6 +35,7 @@ unit-tests:
       changes:
         - testing/**/*
         - remix/framework/**/*
+        - .gitlab-ci.yml
   coverage: '/^TOTAL.+?(\d+\%)$/'
   artifacts:
     reports:
@@ -68,6 +69,31 @@ test-remix:
       - testing/**/*.log
       - testing/**/diff.json
       - metrics.txt
+
+test-packaging:
+  stage: test
+  allow_failure: true
+  script:
+    - pip install twine
+    - python setup.py sdist bdist_wheel
+    - twine check dist/*
+  rules:
+    - if: $RUN_TESTS == "0"
+      when: never
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - testing/**/*
+        - remix/framework/**/*
+        - setup.py
+        - README.md
+        - .gitlab-ci.yml
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - testing/**/*
+        - remix/framework/**/*
+        - setup.py
+        - README.md
+        - .gitlab-ci.yml
 
 check-metrics:
   stage: metrics
@@ -121,7 +147,7 @@ tech-docs:
   stage: docs
   needs:
     - job: model2tex
-  script: 
+  script:
   - python ./docs/scripts/parse_model_markdown.py
   variables:
     PAGES_BRANCH: $PAGES_BRANCH
@@ -138,7 +164,7 @@ tech-docs:
       changes:
         - docs/**/*
         - remix/framework/**/*
-    
+
 pages:
   stage: docs
   needs:
@@ -174,7 +200,7 @@ trigger-docs:
         - remix/framework/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
-  trigger: 
+  trigger:
     project: remix/docs
     branch: dev
 
@@ -186,7 +212,7 @@ trigger-docs-test:
         - remix/framework/**/*
   variables:
     UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
-  trigger: 
+  trigger:
     project: remix/docs-test
     branch: docs-test
 
@@ -229,7 +255,7 @@ release-tag:
   stage: release
   needs:
     - job: build-notebooks
-      artifacts: true  
+      artifacts: true
   rules:
     - if: $CI_COMMIT_TAG
   script:
