@@ -61,7 +61,7 @@ If the detailed partial load setup is activated (set mipDetailedPartialLoad to 1
 
 By setting a minimum uptime or a minimum downtime a unit that is switched on or off has to stay in this state for a minimum time. The minimum uptime and downtime in hours can be set in converter_techParam.dat as minUptime and minDowntime for each technology.
 
-```{figure} /img/MIP_MinTime.png
+```{figure} /img/REMix_figures_MIP_mintime.svg
 :align: center
 Figure: Minimum up- and downtimes using Mixed-Integer-Programming.
 ```
