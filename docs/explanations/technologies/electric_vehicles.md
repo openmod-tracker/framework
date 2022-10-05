@@ -26,9 +26,9 @@ The converter from fleet battery to electric demand for driving translates the c
 
 ## Modeling in REMix
 
-```{figure} ../img/explanations_EVs_slide.png
+```{figure} ../../img/REMix_electric_vehicles.svg
 :align: center
-Figure: Schema of thermal power plant implementation in REMix.
+Figure: Schema of electric vehicle fleet implementation in REMix.
 ```
 
 In REMix, electric vehicles are modeled according to the following schema using the three converters, one reservoir and one sink as well as the three commodities 'electricity', 'EV stored energy' and 'electricity for driving'. The five profiles constraining the converter activities and the storage level are shown in the schema and additionally listed in the table below. 
@@ -53,7 +53,128 @@ The core_balance module balances the commodities involved in each time step.
 
 ## Data
 
-In this part, the data that is required for modeling thermal power plants is listed and explained for the use-case of a coal power plant. Further optional features can be found in the [remix model reference](../../reference/remix.model/index.html).
+In this part, the data that is required for modeling electric vehicles is listed and explained for the use-case of a fleet of battery electric vehicles (BEV). 
+
+### Converter
+
+The converter represents the charging and discharging units of the storage technology, so in our case the multitude of all charging points connecting the electric vehicle fleet to the grid. Thus, its rated charging power varies over time, since vehicles connect and disconnect throughout the day. The converter transforms electricity to chemical energy stored in the lithium ion cell stack. For stored energy in the fleet battery and electricity for driving, commodities have to be defined in *set_commodities*.
+
+**set_commodities.dat**
+
+Example: EV_stored, Driving_energy
+
+While modelling, it is important to specify the converter part specifically as a **converter_techs** in the *set_converter_techs.dat* even if it refers to the same technology entity in a physical sense, just as in the example of a lithium-ion battery above. Additionally, activities have to be defined in *set_activities.dat* and mapped to the respective **set_converter_techs** in *converter_coefficient.dat*
+
+**set_converter_techs.dat**
+
+Example: EVs_CC (controlled charging), EVs_UC (uncontrolled_charging), EVs (drain from fleet battery to fleet demand)
+
+**set_activities.dat**
+
+Examples: Charge, Discharge, Discharge_Driving
+
+**converter_coefficient.dat**
+
+Here the activities available to the converter have to be defined - charging and discharging (controlled charging) and charging (uncontrolled charging). 
+
+| converter_coefficient_parameter | Example |
+| ------ | ------ |
+| coefficient | Set the coefficient for Electricity in "charging" mode to -1 and the coefficient of EV_CC_stored to 0.95 to indicate an efficiency of 95%. For the "discharging" mode you can set the Electricity coefficient to -1 and the coefficient of LiIon_stored to 0.9 to indicate a discharging effiency of 90%. |
+
+Below, an exemplary file is shown with the sets converter, year, activity and commodity. Each converter is mapped in this file to a year, an activity and two commodities, one of which is negative to indicate the conversion. Adjusting the numbers incorporates efficiencies in the conversion.  
+
+							  coefficient
+	EVs_CC . 2050 . Charge . Electricity            	-1.00
+    EVs_CC . 2050 . Charge . EV_Stored              	 0.95
+    EVs_CC . 2050 . Discharge . Electricity         	 0.95
+    EVs_CC . 2050 . Discharge . EV_Stored           	-1.00
+    EVs_UC . 2050 . Charge . Electricity            	-1.00
+    EVs_UC . 2050 . Charge . EV_Stored              	 0.95
+    EVs . 2050 . Discharge_Driving . EV_Stored      	-1.00
+    EVs . 2050 . Discharge_Driving . Driving_Energy 	 1.00
+
+
+The converter part of a storage technology can be limited in its activities and a lifetime can be set after which the converter is decommisioned or replaced. Those properties are assigned in *converter_techParam*. For more parameters see the [core_converter reference](https://remix.pages.gitlab.dlr.de/docs/reference/remix.model/core_converter.html)
+
+**converter_techParam.dat**
+
+| converter_tech_parameter | Example |
+| ------ | ------ |
+| activityLowerLimit | Set to 0 to indicate that each activity can be 0 at minimum. |
+| activityUpperLimit | Set to 0.9 to indicate an upper bound of the rated charging and discharging capacity. |
+| freeDecom | Allow decommissioning of the unit before the end of the technical life time. |
+| lifeTime | Set to 40 to indicate a technical life time of 40 years. |
+
+			activityLowerLimit	activityUpperLimit	freeDecom	lifeTime	...
+	EVs_CC . 2050			 0		      0.98		0	      25	...
+
+As for power plant technologies, electric vehicle storage capacity properties are defined in *converter_capacityParam*.
+
+For energy storage, time independent technical parameters like upper limits, decommissioning rules and lifetime can be explicitly specified in the technical parameter of each storage technology. 
+
+**storage_techParam.dat**
+
+| storage_tech_parameter | Example |
+| ------ | ------ |
+| levelUpperLimit | Set to 1 to set an upper limit for storage fill level. |
+| freeDecom | Allow decommissioning of the unit before the end of the technical life time. |
+| lifeTime | Set to 40 to indicate a technical life time of 40 years. |
+
+Other parameters such as rate of self discharge, and reservoir size per unit are set in *storage_sizeParam*
+
+**storage_sizeParam.dat**
+
+| storage_size_parameter | Example |
+| ------ | ------ |
+| selfdischarge | Set to 0.01 to set hourly losses of 1% of the storage level. |
+| size | Storage unit size. Set to 1 for a 1 GWh / unit storage.  |
+
+To mark the limits on charging and discharging, time series of storage level factors indicating an upper, lower or fixed bounds can be set. With this profiles, lower and upper boundary constraints of the fleet battery can be modeled that are caused by minimum range requirements (lower bound) and limited connectivity or charging power (upper bound). Those profiles can be calculated by electric vehicle charging models such as VencoPy. 
+
+**storage_levelprofile.dat**
+
+| storage_levelprofile | Recommended value | Explanation |
+| ------ | ------ | ------ |
+| t0001 | Value between 0 and 1 | Lower or upper limit to the storage state-of-charge (SOC) in the respective time step. |
+| t0002 | Value between 0 and 1 | Lower or upper limit to the storage state-of-charge (SOC) in the respective time step. |
+| ... | ... | ... |
+
+					 t0001	t0002 ...
+	DE . 2050 . EV_Battery . lower   0.213  0.215 ...
+	DE . 2050 . EV_Battery . lower   0.213  0.215 ...
+	...
+
+As for all technologies, the energy capacity for a storage technology and the corresponding converter capacity for every node region modelled can be predefined in the input or determined by a lower and upper bound. Additionally, it is possible to prevent expansion of capacity completely or limit expansion upto a certain extent in a year. 
+
+**converter_capacityParam.dat**
+
+| converter_capacity_parameter | Example |
+| ------ | ------ |
+| unitsBuild | Set to 2 to indicate that two lithium-ion battery converter units are already existing. |
+| unitsLowerLimit | Set to 3 to indicate that at least three lithium-ion battery converter units have to exist. |
+| unitsUpperLimit | Set to 5 to indicate that a maximum of five lithium-ion battery converter units can be available in this region. This means that five units can be optimized. |
+
+**storage_reservoirParam.dat**
+
+| converter_capacity_parameter | Example |
+| ------ | ------ |
+| unitsLowerLimit | Set to 3 to indicate that at least three lithium-ion battery reservoir units have to exist. |
+| unitsUpperLimit | Set to 5 to indicate that a maximum of five lithium-ion battery reservoir units can be available in this region. This means that five units can be optimized. |
+| unitsBuild | Set to 2 to indicate that two lithium-ion battery reservoir units are already existing. |
+
+> Electric Vehicles are also modelled like storage technologies. More information can be found [here](electric_vehicles.md) 
+
+
+
+**converter_capacityParam.dat**
+
+| converter_capacity_parameter | Example |
+| ------ | ------ |
+| unitsLowerLimit | Set to 2 to indicate that two coal-fueled CHP power plant units are already existing. |
+| unitsUpperLimit | Set to 5 to indicate that a maximum of five coal-fueled CHP power plants can be available in this region. This means that three units can be optimized. |
+					optimize	unitsBuild	unitsLowerLimit	unitsUpperLimit
+	Czech_Republic . 2050 . ST_Coal	       1		 0		      0		    inf
+
 
 ### Source/Sink
 
@@ -77,36 +198,6 @@ Example: FuelImport
 | sourcesink_annualSum_parameter | Example |
 | ------ | ------ |
 | upper | Set to inf to indicate that an unlimited annual amount of coal is available. |
-
-### Converter
-
-The converter represents the thermal power plant, so in our case a coal power plant. It converts the imported coal to electricity.
-
-**set_converter_techs.dat**
-Example: Coal_PP
-
-**set_activities.dat**
-Example: Powergen (mode in which a converter produces electricity)
-
-**converter_coefficient.dat**
-
-| converter_coefficient_parameter | Example |
-| ------ | ------ |
-| coefficient | Set the coefficient for the coal in the "Powergen" mode to -2.5 and the coefficient of electricity to one to indicate an efficiency of 40%. |
-
-**converter_capacityParam.dat**
-
-| converter_capacity_parameter | Example |
-| ------ | ------ |
-| unitsLowerLimit | Set to 2 to indicate that two coal power plant units are already existing. |
-| unitsUpperLimit | Set to 5 to indicate that a maximum of five coal power plants can be available in this region. This means that three units can be optimized. |
-
-**converter_techParam.dat**
-
-| converter_tech_parameter | Example |
-| ------ | ------ |
-| activityUpperLimit | Set to 0.9 to indicate an availability factor of 90% for the coal power plant. |
-| lifeTime | Set to 40 to indicate a technical life time of 40 years. |
 
 ### Accounting
 
