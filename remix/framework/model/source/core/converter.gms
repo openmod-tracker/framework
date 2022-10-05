@@ -14,7 +14,7 @@
 * // | Feature | Modification |
 * // | ------ | ------ |
 * // | MIP expansion | The converter_tech_Parameter "mipUnits" has to be set to 1 in converter_techParam.dat for the technologies and years where descrete expansion is wanted. |
-* // | Minimum up/downtime | The converter_tech_Parameters "minUptime" and/or "minDowntime" need to be set to the according amount of minimum time steps. Furthermore, the converter_tech_Parameter "mipDispatch" has to be set to 1 in converter_techParam.dat 
+* // | Minimum up/downtime | The converter_tech_Parameters "minUptime" and/or "minDowntime" need to be set to the according amount of minimum time steps.Furthermore, the converter_tech_Parameter "mipDispatch" has to be set to 1 in converter_techParam.dat 
 * // for the technologies and years where a minimum up- or downtime should be applied so that the units can be shut down. "mipUnits" will automatically be set to 1. |
 * // | Partial load | The converter_tech_Parameter "mipDispatch" has to be set to 1 in converter_techParam.dat for the technologies and years where you want to make use of the partial load feature. You also have to set a value to 
 * // the converter_coefficient_parameters "minLoad" and/or "maxLoad" for the according technologies, vintages, activities and commodities. You can then for example set different "coefficient" values for each activity in converter_coefficient.dat. |
@@ -146,7 +146,7 @@ option clear = converter_activityProfileLoad;
 * // {table_converter_coefficient} 
 set pc_converter_coefficient
     / 
-    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. Negative values indicate inputs, positive values outputs. If a unit is run in partial load, the commodities will be accounted for proportionately. | required:True"
+    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. Negative values indicate inputs, positive values outputs.| required:True"
     constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load. |"
     minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity. |"
     maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity. |"
