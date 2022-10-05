@@ -9,7 +9,7 @@ lang: en-US
 
 This page explains renewable energy power plants based on time-varying input, represented by converters in REMix which supply electricity. Technologies comprise photovoltaic power plants, onshore and offshore wind turbines as well as run-of-river power plants. 
 
-Due to the heterogeneity of modeled technologies, we only give an abstract overview. For details of VRE modeling refer to [1-3]. The available renewable energy varies on seasonal and daily scales. In order to grasp this variation, (sub-)hourly timeseries are used to represent discrete historic years of this variability. Please be aware of limitations of drawing policy-relevant conclusions if not accounting for inter-annual variability [4].
+Due to the heterogeneity of modeled technologies, we only give an abstract overview. For details of VRE modeling refer to {cite}`Scholz_2012, Pfenniger_2016, Staffell_2016`. The available renewable energy varies on seasonal and daily scales. In order to grasp this variation, (sub-)hourly timeseries are used to represent discrete historic years of this variability. Please be aware of limitations of drawing policy-relevant conclusions if not accounting for inter-annual variability {cite}`Collins_2018`.
 
 ## VRE modeling in REMix
 
@@ -152,15 +152,3 @@ Sets:
 | perIndicator | 1 | You can link the different cost components, such as investment costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
 
 ## Data sources
-
-
-
-# References
-
-[1] Y. Scholz, 2012. Renewable energy based electricity supply at low costs : development of the REMix model and application for Europe. Dissertation. Online: https://elib.uni-stuttgart.de/bitstream/11682/2032/1/thesis_ysdruck.pdf
-
-[2] S. Pfenninger and I. Staffell, 2016. Long-term patterns of European PV output using 30 years of validated hourly reanalysis and satellite data. Energy, 114, 1251–1265. Online: https://dx.doi.org/10.1016/j.energy.2016.08.060
-
-[3] I. Staffell and S. Pfenninger, 2016. Using Bias-Corrected Reanalysis to Simulate Current and Future Wind Power Output. Energy, 114, 1224–1239. Online: https://dx.doi.org/10.1016/j.energy.2016.08.068
-
-[4] S. Collins, P. Deane, B. Ó Gallachóir, S. Pfenninger, I. Staffell. 2018. Impacts of Inter-annual Wind and Solar Variations on the European Power System. Joule, 2(10), 2076-2090. Online: https://doi.org/10.1016/j.joule.2018.06.020
