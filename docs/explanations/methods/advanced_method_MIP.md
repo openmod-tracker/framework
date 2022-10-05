@@ -23,7 +23,7 @@ The feature can be activated for a converter technology by setting mipUnits to 1
 | :exclamation:  Currently the size of a unit is always 1 GW. |
 |------------------------------------------------------------|
 
-```{figure} /img/MIP_Invest.png
+```{figure} /img/REMix_figures_MIP_invest.svg
 :align: center
 Figure: Investment blocks using Mixed-Integer-Programming.
 ```
@@ -46,7 +46,7 @@ The activityLowerLimit and activityUpperLimit can also be defined in convert_tec
 
 Remember to also set the OMVar for each activity in accounting_converterActivity.dat if it should be higher than 0.
 
-```{figure} /img/MIP_PartLoad.png
+```{figure} /img/REMix_figures_MIP_partload.svg
 :align: center
 Figure: Partload operation using Mixed-Integer-Programming.
 ```

@@ -62,7 +62,7 @@ The **reactPerDistance** indicates the specific reactance per distance. The typi
 
 The transport of gas (methane and/or hydrogen) can be modelled similarly to the example for electricity transport described above. There are, however, different kinds of energy needs and losses that occur in gas pipelines compared to power lines. The major difference of gas transport to electricity transport is visualised in the figure below.
 
-```{figure} /img/tutorial-05_gas-compression.png
+```{figure} /img/REMix_figures_gas_transport.svg
 :align: center
 Figure: Modeling concept for gas transport.
 ```
