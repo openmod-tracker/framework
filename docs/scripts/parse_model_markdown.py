@@ -6,10 +6,10 @@ import re
 SOURCE_DIRECTORY = Path("./remix/framework/model/source").resolve()
 TARGET_DIRECTORY = Path("./docs/reference/remix.model").resolve()
 TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
-HEADER = "| Name | Title | Description | Constraints | \n"
-SEPARATOR =  "| ------ | ------ | ------ | ------ | \n"
-GENERIC = "| {0} | {1} | {2} | {3} |\n"
-TABLE_LENGTH = 4
+HEADER = "| Name | Title |  Description | Constraints | Requirement |\n"
+SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | \n"
+GENERIC = "| {0} | {1} | {2} | {3} |  {4} |\n"
+TABLE_LENGTH = 5
 # %%
 def main():
     file_list = [os.path.join(root, cur_file)
@@ -94,7 +94,9 @@ def parse_markdown_table(raw):
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+",e)]
     elements = [re.sub("\s+\"", "|",e).strip(",").split("|") for e in elements]
     elements = [[sub.replace("\"", "").strip(" ") for sub in e if len(sub)>0] for e in elements]
+    [element.extend(["required"]) if "required:true" in element[-1] else element.extend(["optional"])  for element in elements]
     table = "\n" + HEADER + SEPARATOR
+
     for element in elements:
         padded = [element[i] if i < len(element) else "---" for i in range(TABLE_LENGTH) ]
         table += GENERIC.format(*padded)
