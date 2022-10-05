@@ -116,7 +116,7 @@ For energy storage, time independent technical parameters like upper limits, dec
 
 | storage_tech_parameter | Example |
 | ------ | ------ |
-| levelUpperLimit | Set to 1 to set an upper limit for storage fill level. |
+| levelUpperLimit | Set to 1 to set an upper limit for EV fleet battery fill level. |
 | freeDecom | Allow decommissioning of the unit before the end of the technical life time. |
 | lifeTime | Set to 40 to indicate a technical life time of 40 years. |
 
@@ -144,7 +144,7 @@ To mark the limits on charging and discharging, time series of storage level fac
 	DE . 2050 . EV_Battery . lower   0.213  0.215 ...
 	...
 
-As for all technologies, the energy capacity for a storage technology and the corresponding converter capacity for every node region modelled can be predefined in the input or determined by a lower and upper bound. Additionally, it is possible to prevent expansion of capacity completely or limit expansion upto a certain extent in a year. 
+As for all technologies, the energy capacity for a storage technology and the corresponding converter capacity for every node region modelled can be predefined in the input or determined by a lower and upper bound. Additionally, it is possible to prevent expansion of capacity completely or limit expansion upto a certain extent in a year. For electric vehicles, optimizations of converter capacities (representing charge points and vehicles) are rarely modeled in energy system optimization since vehicle purchase decisions are driven by more than only cost factors. 
 
 **converter_capacityParam.dat**
 
@@ -156,35 +156,18 @@ As for all technologies, the energy capacity for a storage technology and the co
 
 **storage_reservoirParam.dat**
 
-| converter_capacity_parameter | Example |
+| storage_capacity_parameter | Example |
 | ------ | ------ |
 | unitsLowerLimit | Set to 3 to indicate that at least three lithium-ion battery reservoir units have to exist. |
 | unitsUpperLimit | Set to 5 to indicate that a maximum of five lithium-ion battery reservoir units can be available in this region. This means that five units can be optimized. |
 | unitsBuild | Set to 2 to indicate that two lithium-ion battery reservoir units are already existing. |
 
-> Electric Vehicles are also modelled like storage technologies. More information can be found [here](electric_vehicles.md) 
-
-
-
-**converter_capacityParam.dat**
-
-| converter_capacity_parameter | Example |
-| ------ | ------ |
-| unitsLowerLimit | Set to 2 to indicate that two coal-fueled CHP power plant units are already existing. |
-| unitsUpperLimit | Set to 5 to indicate that a maximum of five coal-fueled CHP power plants can be available in this region. This means that three units can be optimized. |
-					optimize	unitsBuild	unitsLowerLimit	unitsUpperLimit
-	Czech_Republic . 2050 . ST_Coal	       1		 0		      0		    inf
-
-
 ### Source/Sink
 
-In order to be able run the power plant, the fuel needs to be available. In our case, the coal can be imported from outside the modeling scope by implementing a fuel source.
-
-**set_commodities.dat**
-Example: Electricity, Coal
+Lastly, driving and thus draining the electric vehicle fleet battery has to be modeled. This can be done by implementing a sink in *set_sourcesink_techs*. 
 
 **set_sourcesink_techs.dat**
-Example: FuelImport
+Example: DemandEV
 
 **sourcesink_config.dat**
 
@@ -197,40 +180,48 @@ Example: FuelImport
 
 | sourcesink_annualSum_parameter | Example |
 | ------ | ------ |
-| upper | Set to inf to indicate that an unlimited annual amount of coal is available. |
+| usesFixedProfile | Set to 1 to indicate to use a fix value that will get translated into both a lower and upper bound in GAMS. |
+
+						usesFixedProfile ...
+	DE . 2050 . DemandEV . Driving_Energy 		       1 ...
+
+**sourcesink_profile.dat**
+
+| sourcesink_profile | Recommended value | Explanation |
+| ------ | ------ | ------ |
+| t0001 | Value between -1 and 0 | Value giving the hourly drain from the fleet battery |
+| t0002 | Value between -1 and 0 | Value giving the hourly drain from the fleet battery |
+| ... | ... | ... |
+							t0001  t0002
+	DE . 2050 . DemandEV . Driving_Energy . fixed  -1.279 -0.949
+
 
 ### Accounting
 
-In the accounting module the costs of the power plant are calculated. In our case, we can also account for the carbon emission as indicator here. (Another option would be to include carbon as commodity to be able to use and/or store the emitted CO2.)
+In the accounting module the costs of the electric vehicle fleet charging and discharging are calculated. 
 
 **set_indicators.dat**
-Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
+Examples: Invest, OMFix, OMVar
 
-**accounting_sourcesinkFlow.dat**
-
-| accounting_sourcesinkFlow_parameter | Example |
-| ------ | ------ |
-| perFlow | Set to 0.36 for the indicators "CO2" and "FuelImport" to indicate CO2 emissions of 0.36 kt_CO2/GWh for importing coal. Set to 0.01 for the indicators "FuelCost" and "FuelImport" to indicate coal import costs of 0.01M€/GWh. |
 
 **accounting_converterActivity.dat**
 
 | accounting_converterActivity_parameter | Example |
 | ------ | ------ |
-| perActivity | Set OMVar per activity for the coal power plant to 0.001 to indicate the cost of using the power plant, i.e. 0.001M€/GWh. |
+| perActivity | Set OMVar per activity for the converter EVs_CC and activity Charge to 5 to indicate the cost of charging, i.e. 5 M€/GWh (€/kWh). |
 
-**accounting_converterUnits.dat**
+							  perActivity
+	OMVar . global . EVs . 2050 . Discharge_Driving 	 0.00
+	OMVar . global . EVs_CC . 2050 . Charge         	 5.00
+	OMVar . global . EVs_CC . 2050 . Discharge      	23.75
+	OMVar . global . EVs_UC . 2050 . Charge         	 5.00
 
-| accounting_converterUnits_parameter | Example |
-| ------ | ------ |
-| perUnitBuild | Set to 1500 for "Invest" indicator to specify investment costs 1500M€/GW. |
-| useAnnuity | Set to one for "Invest" indicator to indicate that the cost should be calculated as annuities instead of absolute cost. |
-| amorTime | Set to 40 for "Invest" indicator to use an amortization time of 40 years. |
-| interest | Set to 0.05 for "Invest" indicator to indicate an interest rate of 5% for the calculation of the annuity factor. |
-| perUnitTotal | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60M€/GW. |
 
 **accounting_perIndicator.dat**
 
 | accounting_perIndicator_parameter | Example |
 | ------ | ------ |
-| perIndicator | Set CarbonCost for CO2 emission to 0.06 to indicate a cost of 0.06 M€/kt_CO2. Futhermore, you can link the different cost components, such as CO2 costs, fuel costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
+| perIndicator | You can link the different cost components, such as OMVar defined above to the total system costs by setting a value of 1 for each. |
 
+						perIndicator
+	SystemCost . OMVar . global . 2050		   1
