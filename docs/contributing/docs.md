@@ -68,8 +68,9 @@ After the command has finished executing, you will get a link
 version of the website. Any changes you do to your local files in the cloned
 folder will immediately appear there after saving.
 
-N.B.: The changelog is built automatically in the CI pipeline in GitLab, so will not appear in your local build. This is not a bug. 
-<!---On https://gitlab.dlr.de/remix/framework/-/merge_requests/166, there is a description on how to build it locally anyway.--->
+N.B.: The changelog is built automatically in the CI pipeline in GitLab, so will not appear in your local build. This is not a bug.
+
+[//]: # (On https://gitlab.dlr.de/remix/framework/-/merge_requests/166, there is a description on how to build it locally anyway.)
 
 ## Creating figures in the REMix design
 
