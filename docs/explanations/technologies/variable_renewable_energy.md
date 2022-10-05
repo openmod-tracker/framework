@@ -3,25 +3,25 @@ title: "Variable Renewable Energy Sources"
 lang: en-US
 ---
 
-# Variable Renewable Electricity (VRE) Sources 
+# Variable Renewable Electricity (VRE) Sources
 
 ## VRE background
 
-This page explains renewable energy power plants based on time-varying input, represented by converters in REMix which supply electricity. Technologies comprise photovoltaic power plants, onshore and offshore wind turbines as well as run-of-river power plants. 
+This page explains renewable energy power plants based on time-varying input, represented by converters in REMix which supply electricity. Technologies comprise photovoltaic power plants, onshore and offshore wind turbines as well as run-of-river power plants.
 
-Due to the heterogeneity of modeled technologies, we only give an abstract overview. For details of VRE modeling refer to {cite}`Scholz_2012, Pfenniger_2016, Staffell_2016`. The available renewable energy varies on seasonal and daily scales. In order to grasp this variation, (sub-)hourly timeseries are used to represent discrete historic years of this variability. Please be aware of limitations of drawing policy-relevant conclusions if not accounting for inter-annual variability {cite}`Collins_2018`.
+Due to the heterogeneity of modeled technologies, we only give an abstract overview. For details of VRE modeling refer to {footcite}`Scholz_2012, Pfenniger_2016, Staffell_2016`. The available renewable energy varies on seasonal and daily scales. In order to grasp this variation, (sub-)hourly timeseries are used to represent discrete historic years of this variability. Please be aware of limitations of drawing policy-relevant conclusions if not accounting for inter-annual variability {footcite}`Collins_2018`.
 
 ## VRE modeling in REMix
 
 ![Overview on VRE modeling in REMix.](../../img/REMix_figures_VRE.png)
 
-VRE power plants are represented in REMix by converters. They are a special case because they can be modeled with exactly one output commodity (electricity) and no input commodity. 
- 
-The variability of an energy source (e.g. wind) is represented by a normalized profile in high temporal resolution (e.g. hourly). Each value has to be in the range between 0 and 1 and represents the share of rated capacity of all installed power plants for a specific technology in a specific data node. This profile represents the respective potential of each renewable energy technology in each timestep. 
+VRE power plants are represented in REMix by converters. They are a special case because they can be modeled with exactly one output commodity (electricity) and no input commodity.
 
-Power plant capacities comprise two types of capacities: Existing capacities (exogenous input to optimization) representing the available power plant park in each data node (represented by lower limits). Newly installable capacities on the other hand may be introduced to optimize the capacity of each VRE technology in each node for a specific optimization period (e.g. a year). For this optimization step, lower and upper limits for capacities can be given in order to represent political targets or potential limitations, respectively. 
+The variability of an energy source (e.g. wind) is represented by a normalized profile in high temporal resolution (e.g. hourly). Each value has to be in the range between 0 and 1 and represents the share of rated capacity of all installed power plants for a specific technology in a specific data node. This profile represents the respective potential of each renewable energy technology in each timestep.
 
-Optionally, a reduction factor can be given, reducing the converter activity to e.g. 80% of the rated capacity. This refers to the total installed capacity comprising previously available and newly installed capacities. Decommissioning of VRE power plants is accounted for by vintage years. 
+Power plant capacities comprise two types of capacities: Existing capacities (exogenous input to optimization) representing the available power plant park in each data node (represented by lower limits). Newly installable capacities on the other hand may be introduced to optimize the capacity of each VRE technology in each node for a specific optimization period (e.g. a year). For this optimization step, lower and upper limits for capacities can be given in order to represent political targets or potential limitations, respectively.
+
+Optionally, a reduction factor can be given, reducing the converter activity to e.g. 80% of the rated capacity. This refers to the total installed capacity comprising previously available and newly installed capacities. Decommissioning of VRE power plants is accounted for by vintage years.
 
 For the cost calculation of VRE power plant expansion, additional parameters have to be given. These comprise lifetime used for vintaging, specific investment per installed capacity, economic amortization time, the technology-specific interest rate and fix operation and maintenance costs.
 
@@ -36,7 +36,7 @@ The variability of wind and PV energy sources can be modeled in REMix as a combi
 
 ### Source/Sink
 
-In order for the power plants to produce electricity, this commodity needs to be specified as a set. Also a commodity can be defined that represents the curtailed electricity: 
+In order for the power plants to produce electricity, this commodity needs to be specified as a set. Also a commodity can be defined that represents the curtailed electricity:
 
 **set_commodities.dat**
 Example: Electricity, Electricity_curtailed
@@ -46,7 +46,7 @@ Example: Electricity, Electricity_curtailed
 
 The converter represents the VRE power plant, e.g. an onshore wind power plant. It produces electricity with an activity profile given. First, the converter has to defined in the file *set_converter_techs.dat*.
 
-#### Sets 
+#### Sets
 
 **set_converter_techs.dat**
 Example: Wind_onshore
@@ -95,9 +95,9 @@ In order to exogenously give a fixed park of VRE capacities set unitsLowerLimit 
 | ... | ... | ... |
 
 						  t0001	 t0002	...
-	Albania . HydroRunOfRiver . 2050 . fixed -1.955	-1.896	...	
-	...	
-	
+	Albania . HydroRunOfRiver . 2050 . fixed -1.955	-1.896	...
+	...
+
 **converter_techParam.dat**
 
 Technical parameters for every converter technology in the given year. The following sets have to be given:
@@ -113,7 +113,7 @@ Technical parameters for every converter technology in the given year. The follo
 
 ### Accounting
 
-In the accounting module the costs of the power plant are calculated. For VRE power plants, mainly investment and OMFix costs are relevant. 
+In the accounting module the costs of the power plant are calculated. For VRE power plants, mainly investment and OMFix costs are relevant.
 
 **set_indicators.dat**
 Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
@@ -152,3 +152,9 @@ Sets:
 | perIndicator | 1 | You can link the different cost components, such as investment costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
 
 ## Data sources
+
+# References
+
+```{eval-rst}
+.. footbibliography::
+```
