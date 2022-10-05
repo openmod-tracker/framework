@@ -2,9 +2,9 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   width="210mm"
-   height="297mm"
-   viewBox="0 0 210 297"
+   width="171.02795mm"
+   height="56.493431mm"
+   viewBox="0 0 171.02795 56.493431"
    version="1.1"
    id="svg5"
    inkscape:version="1.2 (dc2aedaf03, 2022-05-15)"
@@ -24,9 +24,9 @@
      inkscape:document-units="mm"
      showgrid="false"
      inkscape:snap-bbox="true"
-     inkscape:zoom="2.8934906"
-     inkscape:cx="324.86714"
-     inkscape:cy="485.39989"
+     inkscape:zoom="1.4467453"
+     inkscape:cx="303.43973"
+     inkscape:cy="132.36608"
      inkscape:window-width="1920"
      inkscape:window-height="1001"
      inkscape:window-x="1088"
@@ -86,71 +86,71 @@
     <marker
        style="overflow:visible"
        id="TriangleInL"
-       refX="0.0"
-       refY="0.0"
+       refX="0"
+       refY="0"
        orient="auto"
        inkscape:stockid="TriangleInL"
        inkscape:isstock="true">
       <path
          transform="scale(-0.8)"
-         style="fill-rule:evenodd;fill:context-stroke;stroke:context-stroke;stroke-width:1.0pt"
-         d="M 5.77,0.0 L -2.88,5.0 L -2.88,-5.0 L 5.77,0.0 z "
+         style="fill:context-stroke;fill-rule:evenodd;stroke:context-stroke;stroke-width:1pt"
+         d="M 5.77,0 -2.88,5 V -5 Z"
          id="path1326" />
     </marker>
     <marker
        style="overflow:visible"
        id="TriangleOutL"
-       refX="0.0"
-       refY="0.0"
+       refX="0"
+       refY="0"
        orient="auto"
        inkscape:stockid="TriangleOutL"
        inkscape:isstock="true">
       <path
          transform="scale(0.8)"
-         style="fill-rule:evenodd;fill:context-stroke;stroke:context-stroke;stroke-width:1.0pt"
-         d="M 5.77,0.0 L -2.88,5.0 L -2.88,-5.0 L 5.77,0.0 z "
+         style="fill:context-stroke;fill-rule:evenodd;stroke:context-stroke;stroke-width:1pt"
+         d="M 5.77,0 -2.88,5 V -5 Z"
          id="path6862" />
     </marker>
     <marker
        style="overflow:visible"
        id="Arrow1Lstart"
-       refX="0.0"
-       refY="0.0"
+       refX="0"
+       refY="0"
        orient="auto"
        inkscape:stockid="Arrow1Lstart"
        inkscape:isstock="true">
       <path
-         transform="scale(0.8) translate(12.5,0)"
-         style="fill-rule:evenodd;fill:context-stroke;stroke:context-stroke;stroke-width:1.0pt"
-         d="M 0.0,0.0 L 5.0,-5.0 L -12.5,0.0 L 5.0,5.0 L 0.0,0.0 z "
+         transform="matrix(0.8,0,0,0.8,10,0)"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:context-stroke;stroke-width:1pt"
+         d="M 0,0 5,-5 -12.5,0 5,5 Z"
          id="path6720" />
     </marker>
     <marker
-       style="overflow:visible;"
+       style="overflow:visible"
        id="marker8030"
-       refX="0.0"
-       refY="0.0"
+       refX="0"
+       refY="0"
        orient="auto"
        inkscape:stockid="Arrow1Lend"
        inkscape:isstock="true">
       <path
-         transform="scale(0.8) rotate(180) translate(12.5,0)"
-         style="fill-rule:evenodd;fill:context-stroke;stroke:context-stroke;stroke-width:1.0pt;"
-         d="M 0.0,0.0 L 5.0,-5.0 L -12.5,0.0 L 5.0,5.0 L 0.0,0.0 z "
+         transform="matrix(-0.8,0,0,-0.8,-10,0)"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:context-stroke;stroke-width:1pt"
+         d="M 0,0 5,-5 -12.5,0 5,5 Z"
          id="path8028" />
     </marker>
     <marker
-       style="overflow:visible;"
+       style="overflow:visible"
        id="Arrow1Lend"
-       refX="0.0"
-       refY="0.0"
+       refX="0"
+       refY="0"
        orient="auto"
        inkscape:stockid="Arrow1Lend"
        inkscape:isstock="true">
       <path
-         transform="scale(0.8) rotate(180) translate(12.5,0)"
-         style="fill-rule:evenodd;fill:context-stroke;stroke:context-stroke;stroke-width:1.0pt;"
-         d="M 0.0,0.0 L 5.0,-5.0 L -12.5,0.0 L 5.0,5.0 L 0.0,0.0 z "
+         transform="matrix(-0.8,0,0,-0.8,-10,0)"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:context-stroke;stroke-width:1pt"
+         d="M 0,0 5,-5 -12.5,0 5,5 Z"
          id="path6723" />
     </marker>
     <marker
@@ -647,7 +647,7 @@
        clipPathUnits="userSpaceOnUse"
        id="clipEmfPath1">
       <path
-         d="M 4.4797673,4.4797673 L 61.916784,4.4797673 L 61.916784,54.237183 L 4.4797673,54.237183 z"
+         d="M 4.4797673,4.4797673 H 61.916784 V 54.237183 H 4.4797673 Z"
          id="path53194" />
     </clipPath>
     <pattern
@@ -661,7 +661,7 @@
        clipPathUnits="userSpaceOnUse"
        id="clipEmfPath1-9">
       <path
-         d="M 4.4797673,3.5198172 L 49.757416,3.5198172 L 49.757416,31.678355 L 4.4797673,31.678355 z"
+         d="M 4.4797673,3.5198172 H 49.757416 V 31.678355 H 4.4797673 Z"
          id="path60537" />
     </clipPath>
     <pattern
@@ -675,7 +675,7 @@
        clipPathUnits="userSpaceOnUse"
        id="clipEmfPath1-1">
       <path
-         d="M 4.1597839,3.5198172 L 49.437432,3.5198172 L 49.437432,31.678355 L 4.1597839,31.678355 z"
+         d="M 4.1597839,3.5198172 H 49.437432 V 31.678355 H 4.1597839 Z"
          id="path60556" />
     </clipPath>
     <pattern
@@ -689,7 +689,7 @@
        clipPathUnits="userSpaceOnUse"
        id="clipEmfPath1-0">
       <path
-         d="M 4.1597839,3.5198172 L 49.917407,3.5198172 L 49.917407,31.678355 L 4.1597839,31.678355 z"
+         d="M 4.1597839,3.5198172 H 49.917407 V 31.678355 H 4.1597839 Z"
          id="path60575" />
     </clipPath>
     <pattern
@@ -899,235 +899,8 @@
   <g
      inkscape:label="Layer 1"
      inkscape:groupmode="layer"
-     id="layer1">
-    <rect
-       style="fill:#e6e6e6;fill-opacity:1;stroke:#726769;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
-       id="rect38575-6-2-2"
-       width="171.02795"
-       height="56.493431"
-       x="13.872786"
-       y="100.28587"
-       ry="5.9746838" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-2)"
-       d="m 37.014054,126.90515 c 19.78787,-0.081 19.78787,-0.081 19.78787,-0.081 v 0"
-       id="path8026-09-1" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-1-2)"
-       d="m 77.715366,126.87183 c 12.18231,-0.081 12.18231,-0.081 12.18231,-0.081 v 0"
-       id="path8026-09-6-1" />
-    <path
-       style="fill:#000080;stroke:#0000ca;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-2-8-2)"
-       d="m 36.57007,114.58635 c 20.066093,-0.081 20.066093,-0.081 20.066093,-0.081 v 0"
-       id="path8026-0-08-5" />
-    <path
-       style="fill:#000080;stroke:#0000ca;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-2-8-4-6)"
-       d="m 77.667446,114.48024 c 11.91101,-0.081 11.91101,-0.081 11.91101,-0.081 v 0"
-       id="path8026-0-08-0-9" />
-    <path
-       style="fill:#550000;stroke:#cc0302;stroke-width:0.155;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#TriangleInL-1-3-8)"
-       d="m 37.357753,119.43271 c 19.665583,-0.081 19.665583,-0.081 19.665583,-0.081 v 0"
-       id="path8026-0-0-0-8" />
-    <path
-       style="fill:#550000;stroke:#cc0302;stroke-width:0.155;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#TriangleInL-1-1-6)"
-       d="m 78.580596,118.83651 c 11.88111,-0.081 11.88111,-0.081 11.88111,-0.081 v 0"
-       id="path8026-0-0-0-0-6" />
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="29.305845"
-       y="130.63037"
-       id="text17945-8-2"><tspan
-         sodipodi:role="line"
-         id="tspan17943-6-1-8"
-         style="font-size:2.11667px;text-align:center;text-anchor:middle;stroke-width:0.264583"
-         x="29.305845"
-         y="130.63037">Electricity</tspan><tspan
-         sodipodi:role="line"
-         style="font-size:2.11667px;text-align:center;text-anchor:middle;stroke-width:0.264583"
-         x="29.305845"
-         y="133.27621"
-         id="tspan11622-5">from the grid</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:1.76389px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="40.681015"
-       y="126.14261"
-       id="text17945-3-89-8"><tspan
-         sodipodi:role="line"
-         id="tspan17943-2-2-1"
-         style="font-size:1.76389px;stroke-width:0.264583"
-         x="40.681015"
-         y="126.14261">charging (UC)</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:1.76389px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="38.67971"
-       y="118.89323"
-       id="text17945-3-8-8-0"><tspan
-         sodipodi:role="line"
-         id="tspan17943-2-1-9-1"
-         style="font-size:1.76389px;stroke-width:0.264583"
-         x="38.67971"
-         y="118.89323">discharging (V2G)</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:1.76389px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="37.669804"
-       y="114.07365"
-       id="text17945-3-88-0-2"><tspan
-         sodipodi:role="line"
-         id="tspan17943-2-8-6-5"
-         style="font-size:1.76389px;stroke-width:0.264583"
-         x="37.669804"
-         y="114.07365">charging (CC, V2G)</tspan></text>
-    <rect
-       style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
-       id="rect38575-0-9"
-       width="17.607374"
-       height="8.6461639"
-       x="59.110123"
-       y="111.95486"
-       ry="0.91440892" />
-    <rect
-       style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
-       id="rect38575-6-2-8"
-       width="17.881697"
-       height="8.6461639"
-       x="59.030113"
-       y="122.40921"
-       ry="0.91440892" />
-    <rect
-       style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.254;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:1.52400406,1.52400406;stroke-dashoffset:0;stroke-opacity:1"
-       id="rect38575-5-4-5-4"
-       width="118.88419"
-       height="26.275618"
-       x="55.505493"
-       y="108.8064"
-       ry="2.7788806" />
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="95.999886"
-       y="112.30417"
-       id="text17945-1-6-4-5"><tspan
-         sodipodi:role="line"
-         id="tspan17943-0-1-3-4"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
-         x="95.999886"
-         y="112.30417">EV Battery</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:0;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="67.455078"
-       y="114.5627"
-       id="text17945-1-6-7-8"><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
-         x="67.455078"
-         y="114.5627"
-         id="tspan9029">Controlled</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
-         x="67.455078"
-         y="116.99687"
-         id="tspan9041">Charging</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
-         x="67.455078"
-         y="119.43105"
-         id="tspan9035">V2G</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:0;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="132.735"
-       y="121.8308"
-       id="text17945-1-6-7-9-8"><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
-         x="132.735"
-         y="121.8308"
-         id="tspan1363-6-4">Car Motor</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:0;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="67.714523"
-       y="126.00728"
-       id="text17945-1-6-7-3-4"><tspan
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
-         sodipodi:role="line"
-         id="tspan11105-6-7"
-         x="67.714523"
-         y="126.00728">Uncontrolled</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
-         x="67.714523"
-         y="128.44145"
-         id="tspan1363-7-2">Charging</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="155.26756"
-       y="131.23601"
-       id="text17945-2-4-9-4"
-       inkscape:transform-center-x="-5.669335"
-       inkscape:transform-center-y="-31.912869"><tspan
-         sodipodi:role="line"
-         id="tspan17943-7-3-1-1"
-         style="font-size:2.11667px;stroke-width:0.264583"
-         x="155.26756"
-         y="131.23601">Driving Demand</tspan></text>
-    <rect
-       style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
-       id="rect38575-4-2-9"
-       width="16.505161"
-       height="8.6461639"
-       x="124.33117"
-       y="116.72412"
-       ry="0.91440892" />
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="95.450996"
-       y="130.83829"
-       id="text17945-1-6-70-3"><tspan
-         sodipodi:role="line"
-         id="tspan17943-0-1-5-5"
-         style="font-size:2.11667px;stroke-width:0.264583"
-         x="95.450996"
-         y="130.83829">Stored LiIon</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="153.75967"
-       y="107.94662"
-       id="text17945-1-6-70-7-2"><tspan
-         sodipodi:role="line"
-         id="tspan17943-0-1-5-1-1"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
-         x="153.75967"
-         y="107.94662">Electric Vehicle</tspan></text>
-    <circle
-       style="fill:#f19999;fill-opacity:1;stroke:#726769;stroke-width:0.600001;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
-       id="path43565-2-5"
-       cx="163.57796"
-       cy="121.10545"
-       r="6.8537979" />
-    <circle
-       style="fill:#70ad47;fill-opacity:1;stroke:#726769;stroke-width:0.600001;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
-       id="path43565-2-5-6"
-       cx="28.90233"
-       cy="119.23021"
-       r="6.8537979" />
-    <ellipse
-       style="fill:#e6e6e6;fill-opacity:1;stroke:#726769;stroke-width:0.600001;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
-       id="path43565-2-4-3"
-       cx="163.57796"
-       cy="121.10545"
-       inkscape:transform-center-x="9.9078765"
-       inkscape:transform-center-y="0.33872975"
-       rx="4.4881845"
-       ry="4.488184" />
+     id="layer1"
+     transform="translate(-13.872785,-100.28587)">
     <text
        xml:space="preserve"
        style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
@@ -1284,17 +1057,6 @@
          style="font-size:2.11667px;stroke-width:0.264583"
          x="39.095749"
          y="187.37321" /></text>
-    <g
-       id="g77248"
-       transform="translate(42.926896,23.982308)"
-       style="fill:#cc99ff;fill-opacity:1">
-      <path
-         style="fill:#cc99ff;fill-opacity:1;stroke:#726769;stroke-width:1.13386;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:8;stroke-dasharray:none;stroke-opacity:1"
-         clip-path="url(#clipEmfPath1)"
-         d="m 61.196821,11.099424 c 0,3.349826 -12.569347,6.059685 -28.078541,6.059685 -15.499195,0 -28.0785418,-2.709859 -28.0785418,-6.059685 0,-3.339827 12.5793468,-6.0596858 28.0785418,-6.0596858 15.509194,0 28.078541,2.7198588 28.078541,6.0596858 z m 0,0 v 36.358111 c 0,3.349826 -12.569347,6.059685 -28.078541,6.059685 -15.499195,0 -28.0785418,-2.709859 -28.0785418,-6.059685 V 11.099424"
-         id="path53204"
-         transform="matrix(0.26458333,0,0,0.26458333,49.566154,88.712954)" />
-    </g>
     <text
        xml:space="preserve"
        style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
@@ -1358,178 +1120,420 @@
          x="36.79916"
          y="194.51099" /></text>
     <g
-       id="g11080"
-       transform="translate(6.207213,-53.925163)">
-      <g
-         id="g12197"
-         transform="matrix(0.1768868,0,0,0.16273586,125.18737,164.98421)"
-         style="stroke-width:0.17682;stroke-dasharray:none">
-        <circle
-           style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.17682;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
-           id="path43565-2-8"
-           cx="187.86519"
-           cy="243.89175"
-           r="6.8537979" />
-        <circle
-           style="fill:#e6e6e6;fill-opacity:1;stroke:#726769;stroke-width:0.17682;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
-           id="path43565-2-4-7"
-           cx="187.86519"
-           cy="243.89175"
-           r="4.488184"
-           inkscape:transform-center-x="9.9078765"
-           inkscape:transform-center-y="0.33872975" />
-      </g>
+       id="g5227">
+      <rect
+         style="fill:#e6e6e6;fill-opacity:1;stroke:#726769;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect38575-6-2-2"
+         width="171.02795"
+         height="56.493431"
+         x="13.872786"
+         y="100.28587"
+         ry="5.9746838" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-2)"
+         d="m 37.014054,126.90515 c 19.78787,-0.081 19.78787,-0.081 19.78787,-0.081 v 0"
+         id="path8026-09-1" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-1-2)"
+         d="m 77.715366,126.87183 c 12.18231,-0.081 12.18231,-0.081 12.18231,-0.081 v 0"
+         id="path8026-09-6-1" />
+      <path
+         style="fill:#000080;stroke:#0000ca;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-2-8-2)"
+         d="m 36.57007,114.58635 c 20.066093,-0.081 20.066093,-0.081 20.066093,-0.081 v 0"
+         id="path8026-0-08-5" />
+      <path
+         style="fill:#000080;stroke:#0000ca;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-2-8-4-6)"
+         d="m 77.667446,114.48024 c 11.91101,-0.081 11.91101,-0.081 11.91101,-0.081 v 0"
+         id="path8026-0-08-0-9" />
+      <path
+         style="fill:#550000;stroke:#cc0302;stroke-width:0.155;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#TriangleInL-1-3-8)"
+         d="m 37.357753,119.43271 c 19.665583,-0.081 19.665583,-0.081 19.665583,-0.081 v 0"
+         id="path8026-0-0-0-8" />
+      <path
+         style="fill:#550000;stroke:#cc0302;stroke-width:0.155;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#TriangleInL-1-1-6)"
+         d="m 78.580596,118.83651 c 11.88111,-0.081 11.88111,-0.081 11.88111,-0.081 v 0"
+         id="path8026-0-0-0-0-6" />
       <text
          xml:space="preserve"
-         style="font-style:normal;font-weight:normal;font-size:1.14265px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-         x="143.00734"
-         y="190.18602"
-         id="text17945-1-0-6-4-2-4"
-         transform="scale(0.98257829,1.0177306)"><tspan
+         style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="29.305845"
+         y="130.63037"
+         id="text17945-8-2"><tspan
            sodipodi:role="line"
-           id="tspan17943-0-0-9-9-5-80"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:1.14265px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
-           x="143.00734"
-           y="190.18602">Legend</tspan></text>
-      <rect
-         style="fill:none;stroke:#726769;stroke-width:0.15;stroke-linecap:square;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
-         id="rect2231-1"
-         width="27.473532"
-         height="11.644635"
-         x="140.3719"
-         y="194.62703" />
+           id="tspan17943-6-1-8"
+           style="font-size:2.11667px;text-align:center;text-anchor:middle;stroke-width:0.264583"
+           x="29.305845"
+           y="130.63037">Electricity</tspan><tspan
+           sodipodi:role="line"
+           style="font-size:2.11667px;text-align:center;text-anchor:middle;stroke-width:0.264583"
+           x="29.305845"
+           y="133.27621"
+           id="tspan11622-5">from the grid</tspan></text>
       <text
          xml:space="preserve"
-         style="font-style:normal;font-weight:normal;font-size:1.14265px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-         x="149.99229"
-         y="195.64764"
-         id="text17945-7-8-8"
-         transform="scale(0.98257829,1.0177306)"><tspan
+         style="font-style:normal;font-weight:normal;font-size:1.76389px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="40.681015"
+         y="126.14261"
+         id="text17945-3-89-8"><tspan
            sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="149.99229"
-           y="195.64764"
-           id="tspan12664-5">Stored LiIon</tspan><tspan
-           sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="149.99229"
-           y="197.07596"
-           id="tspan12668-0">Electricity</tspan><tspan
-           sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="149.99229"
-           y="198.50427"
-           id="tspan11842">Driving Demand</tspan></text>
+           id="tspan17943-2-2-1"
+           style="font-size:1.76389px;stroke-width:0.264583"
+           x="40.681015"
+           y="126.14261">charging (UC)</tspan></text>
       <text
          xml:space="preserve"
-         style="font-style:normal;font-weight:normal;font-size:1.14265px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-         x="164.57439"
-         y="192.5941"
-         id="text17945-7-8-8-9"
-         transform="scale(0.98257829,1.0177306)"><tspan
+         style="font-style:normal;font-weight:normal;font-size:1.76389px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="38.67971"
+         y="118.89323"
+         id="text17945-3-8-8-0"><tspan
            sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="164.57439"
-           y="192.5941"
-           id="tspan11842-5">Converter</tspan><tspan
+           id="tspan17943-2-1-9-1"
+           style="font-size:1.76389px;stroke-width:0.264583"
+           x="38.67971"
+           y="118.89323">discharging (V2G)</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-weight:normal;font-size:1.76389px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="37.669804"
+         y="114.07365"
+         id="text17945-3-88-0-2"><tspan
            sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="164.57439"
-           y="194.02242"
-           id="tspan12130" /><tspan
-           sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="164.57439"
-           y="195.45073"
-           id="tspan12132">Storage</tspan><tspan
-           sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="164.57439"
-           y="196.87904"
-           id="tspan12134" /><tspan
-           sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="164.57439"
-           y="198.30736"
-           id="tspan12136">Source</tspan><tspan
-           sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="164.57439"
-           y="199.73566"
-           id="tspan12138" /><tspan
-           sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="164.57439"
-           y="201.16397"
-           id="tspan12140">Sink</tspan><tspan
-           sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="164.57439"
-           y="202.59229"
-           id="tspan12142" /><tspan
-           sodipodi:role="line"
-           style="font-size:1.14265px;stroke-width:0.264583"
-           x="164.57439"
-           y="204.0206"
-           id="tspan12144" /></text>
+           id="tspan17943-2-8-6-5"
+           style="font-size:1.76389px;stroke-width:0.264583"
+           x="37.669804"
+           y="114.07365">charging (CC, V2G)</tspan></text>
       <rect
-         style="fill:#cc99ff;fill-opacity:1;stroke:none;stroke-width:0.173096"
-         id="rect868-9-0-7"
-         width="0.50240618"
-         height="5.2124739"
-         x="198.57182"
-         y="-146.70796"
-         transform="rotate(90)" />
+         style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect38575-0-9"
+         width="17.607374"
+         height="8.6461639"
+         x="59.110123"
+         y="111.95486"
+         ry="0.91440892" />
       <rect
-         style="fill:#70ad47;fill-opacity:1;stroke:none;stroke-width:0.173096"
-         id="rect868-8-9-4"
-         width="0.50240618"
-         height="5.2124739"
-         x="200.09578"
-         y="-146.70796"
-         transform="rotate(90)" />
+         style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect38575-6-2-8"
+         width="17.881697"
+         height="8.6461639"
+         x="59.030113"
+         y="122.40921"
+         ry="0.91440892" />
       <rect
-         style="fill:#f19999;fill-opacity:1;stroke:none;stroke-width:0.173096"
-         id="rect868-8-4-2-2"
-         width="0.50240618"
-         height="5.2124739"
-         x="201.50002"
-         y="-146.70796"
-         transform="rotate(90)" />
+         style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.254;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:1.524, 1.524;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect38575-5-4-5-4"
+         width="118.88419"
+         height="26.275618"
+         x="55.505493"
+         y="108.8064"
+         ry="2.7788806" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="95.999886"
+         y="112.30417"
+         id="text17945-1-6-4-5"><tspan
+           sodipodi:role="line"
+           id="tspan17943-0-1-3-4"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
+           x="95.999886"
+           y="112.30417">EV Battery</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:0;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="67.455078"
+         y="114.5627"
+         id="text17945-1-6-7-8"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
+           x="67.455078"
+           y="114.5627"
+           id="tspan9029">Controlled</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
+           x="67.455078"
+           y="116.99687"
+           id="tspan9041">Charging</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
+           x="67.455078"
+           y="119.43104"
+           id="tspan9035">V2G</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:0;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="132.735"
+         y="121.8308"
+         id="text17945-1-6-7-9-8"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
+           x="132.735"
+           y="121.8308"
+           id="tspan1363-6-4">Car Motor</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:0;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="67.714523"
+         y="126.00728"
+         id="text17945-1-6-7-3-4"><tspan
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
+           sodipodi:role="line"
+           id="tspan11105-6-7"
+           x="67.714523"
+           y="126.00728">Uncontrolled</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
+           x="67.714523"
+           y="128.44145"
+           id="tspan1363-7-2">Charging</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="155.26756"
+         y="131.23601"
+         id="text17945-2-4-9-4"
+         inkscape:transform-center-x="-5.669335"
+         inkscape:transform-center-y="-31.912869"><tspan
+           sodipodi:role="line"
+           id="tspan17943-7-3-1-1"
+           style="font-size:2.11667px;stroke-width:0.264583"
+           x="155.26756"
+           y="131.23601">Driving Demand</tspan></text>
       <rect
-         style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.03;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
-         id="rect38575-6-2-6"
-         width="3.1597142"
-         height="1.7423772"
-         x="156.69183"
-         y="195.03334"
-         ry="0.1842719" />
+         style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect38575-4-2-9"
+         width="16.505161"
+         height="8.6461639"
+         x="124.33117"
+         y="116.72412"
+         ry="0.91440892" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="95.450996"
+         y="130.83829"
+         id="text17945-1-6-70-3"><tspan
+           sodipodi:role="line"
+           id="tspan17943-0-1-5-5"
+           style="font-size:2.11667px;stroke-width:0.264583"
+           x="95.450996"
+           y="130.83829">Stored LiIon</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="153.75967"
+         y="107.94662"
+         id="text17945-1-6-70-7-2"><tspan
+           sodipodi:role="line"
+           id="tspan17943-0-1-5-1-1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
+           x="153.75967"
+           y="107.94662">Electric Vehicle</tspan></text>
+      <circle
+         style="fill:#f19999;fill-opacity:1;stroke:#726769;stroke-width:0.600001;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+         id="path43565-2-5"
+         cx="163.57796"
+         cy="121.10545"
+         r="6.8537979" />
+      <circle
+         style="fill:#70ad47;fill-opacity:1;stroke:#726769;stroke-width:0.600001;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+         id="path43565-2-5-6"
+         cx="28.90233"
+         cy="119.23021"
+         r="6.8537979" />
       <ellipse
-         style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.0299999;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
-         id="path43565-9"
-         cx="158.34627"
-         cy="201.61845"
-         rx="1.1387426"
-         ry="1.1158823" />
+         style="fill:#e6e6e6;fill-opacity:1;stroke:#726769;stroke-width:0.600001;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+         id="path43565-2-4-3"
+         cx="163.57796"
+         cy="121.10545"
+         inkscape:transform-center-x="9.9078765"
+         inkscape:transform-center-y="0.33872975"
+         rx="4.4881845"
+         ry="4.488184" />
       <g
-         id="g77248-2"
-         transform="matrix(0.15994699,0,0,0.15519817,149.04133,183.72321)"
-         style="stroke-width:0.19041;stroke-dasharray:none">
+         id="g77248"
+         transform="translate(42.926896,23.982308)"
+         style="fill:#cc99ff;fill-opacity:1">
         <path
-           style="fill:#b3b3b3;stroke:#726769;stroke-width:0.71966;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:8;stroke-dasharray:none;stroke-opacity:1"
-           clip-path="url(#clipEmfPath1-3)"
+           style="fill:#cc99ff;fill-opacity:1;stroke:#726769;stroke-width:1.13386;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:8;stroke-dasharray:none;stroke-opacity:1"
+           clip-path="url(#clipEmfPath1)"
            d="m 61.196821,11.099424 c 0,3.349826 -12.569347,6.059685 -28.078541,6.059685 -15.499195,0 -28.0785418,-2.709859 -28.0785418,-6.059685 0,-3.339827 12.5793468,-6.0596858 28.0785418,-6.0596858 15.509194,0 28.078541,2.7198588 28.078541,6.0596858 z m 0,0 v 36.358111 c 0,3.349826 -12.569347,6.059685 -28.078541,6.059685 -15.499195,0 -28.0785418,-2.709859 -28.0785418,-6.059685 V 11.099424"
-           id="path53204-9"
+           id="path53204"
            transform="matrix(0.26458333,0,0,0.26458333,49.566154,88.712954)" />
       </g>
+      <g
+         id="g11080"
+         transform="translate(6.207213,-53.925163)">
+        <g
+           id="g12197"
+           transform="matrix(0.1768868,0,0,0.16273586,125.18737,164.98421)"
+           style="stroke-width:0.17682;stroke-dasharray:none">
+          <circle
+             style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.17682;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="path43565-2-8"
+             cx="187.86519"
+             cy="243.89175"
+             r="6.8537979" />
+          <circle
+             style="fill:#e6e6e6;fill-opacity:1;stroke:#726769;stroke-width:0.17682;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="path43565-2-4-7"
+             cx="187.86519"
+             cy="243.89175"
+             r="4.488184"
+             inkscape:transform-center-x="9.9078765"
+             inkscape:transform-center-y="0.33872975" />
+        </g>
+        <text
+           xml:space="preserve"
+           style="font-style:normal;font-weight:normal;font-size:1.14265px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+           x="143.00734"
+           y="190.18602"
+           id="text17945-1-0-6-4-2-4"
+           transform="scale(0.98257829,1.0177306)"><tspan
+             sodipodi:role="line"
+             id="tspan17943-0-0-9-9-5-80"
+             style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:1.14265px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
+             x="143.00734"
+             y="190.18602">Legend</tspan></text>
+        <rect
+           style="fill:none;stroke:#726769;stroke-width:0.15;stroke-linecap:square;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="rect2231-1"
+           width="27.473532"
+           height="11.644635"
+           x="140.3719"
+           y="194.62703" />
+        <text
+           xml:space="preserve"
+           style="font-style:normal;font-weight:normal;font-size:1.14265px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+           x="149.99229"
+           y="195.64764"
+           id="text17945-7-8-8"
+           transform="scale(0.98257829,1.0177306)"><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="149.99229"
+             y="195.64764"
+             id="tspan12664-5">Stored LiIon</tspan><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="149.99229"
+             y="197.07596"
+             id="tspan12668-0">Electricity</tspan><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="149.99229"
+             y="198.50427"
+             id="tspan11842">Driving Demand</tspan></text>
+        <text
+           xml:space="preserve"
+           style="font-style:normal;font-weight:normal;font-size:1.14265px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+           x="164.57439"
+           y="192.5941"
+           id="text17945-7-8-8-9"
+           transform="scale(0.98257829,1.0177306)"><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="164.57439"
+             y="192.5941"
+             id="tspan11842-5">Converter</tspan><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="164.57439"
+             y="194.02242"
+             id="tspan12130" /><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="164.57439"
+             y="195.45073"
+             id="tspan12132">Storage</tspan><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="164.57439"
+             y="196.87904"
+             id="tspan12134" /><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="164.57439"
+             y="198.30736"
+             id="tspan12136">Source</tspan><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="164.57439"
+             y="199.73566"
+             id="tspan12138" /><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="164.57439"
+             y="201.16397"
+             id="tspan12140">Sink</tspan><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="164.57439"
+             y="202.59229"
+             id="tspan12142" /><tspan
+             sodipodi:role="line"
+             style="font-size:1.14265px;stroke-width:0.264583"
+             x="164.57439"
+             y="204.0206"
+             id="tspan12144" /></text>
+        <rect
+           style="fill:#cc99ff;fill-opacity:1;stroke:none;stroke-width:0.173096"
+           id="rect868-9-0-7"
+           width="0.50240618"
+           height="5.2124739"
+           x="198.57182"
+           y="-146.70796"
+           transform="rotate(90)" />
+        <rect
+           style="fill:#70ad47;fill-opacity:1;stroke:none;stroke-width:0.173096"
+           id="rect868-8-9-4"
+           width="0.50240618"
+           height="5.2124739"
+           x="200.09578"
+           y="-146.70796"
+           transform="rotate(90)" />
+        <rect
+           style="fill:#f19999;fill-opacity:1;stroke:none;stroke-width:0.173096"
+           id="rect868-8-4-2-2"
+           width="0.50240618"
+           height="5.2124739"
+           x="201.50002"
+           y="-146.70796"
+           transform="rotate(90)" />
+        <rect
+           style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.03;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+           id="rect38575-6-2-6"
+           width="3.1597142"
+           height="1.7423772"
+           x="156.69183"
+           y="195.03334"
+           ry="0.1842719" />
+        <ellipse
+           style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.0299999;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="path43565-9"
+           cx="158.34627"
+           cy="201.61845"
+           rx="1.1387426"
+           ry="1.1158823" />
+        <g
+           id="g77248-2"
+           transform="matrix(0.15994699,0,0,0.15519817,149.04133,183.72321)"
+           style="stroke-width:0.19041;stroke-dasharray:none">
+          <path
+             style="fill:#b3b3b3;stroke:#726769;stroke-width:0.71966;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:8;stroke-dasharray:none;stroke-opacity:1"
+             clip-path="url(#clipEmfPath1-3)"
+             d="m 61.196821,11.099424 c 0,3.349826 -12.569347,6.059685 -28.078541,6.059685 -15.499195,0 -28.0785418,-2.709859 -28.0785418,-6.059685 0,-3.339827 12.5793468,-6.0596858 28.0785418,-6.0596858 15.509194,0 28.078541,2.7198588 28.078541,6.0596858 z m 0,0 v 36.358111 c 0,3.349826 -12.569347,6.059685 -28.078541,6.059685 -15.499195,0 -28.0785418,-2.709859 -28.0785418,-6.059685 V 11.099424"
+             id="path53204-9"
+             transform="matrix(0.26458333,0,0,0.26458333,49.566154,88.712954)" />
+        </g>
+      </g>
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-1-2-5)"
+         d="m 110.05526,120.96439 c 12.18231,-0.081 12.18231,-0.081 12.18231,-0.081 v 0"
+         id="path9761" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-1-2-5-4)"
+         d="m 142.3339,120.96439 c 12.18231,-0.081 12.18231,-0.081 12.18231,-0.081 v 0"
+         id="path9761-1" />
     </g>
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-1-2-5)"
-       d="m 110.05526,120.96439 c 12.18231,-0.081 12.18231,-0.081 12.18231,-0.081 v 0"
-       id="path9761" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-1-2-5-4)"
-       d="m 142.3339,120.96439 c 12.18231,-0.081 12.18231,-0.081 12.18231,-0.081 v 0"
-       id="path9761-1" />
   </g>
 </svg>
