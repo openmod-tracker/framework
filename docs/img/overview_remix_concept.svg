@@ -19,17 +19,17 @@
      bordercolor="#666666"
      borderopacity="1.0"
      inkscape:pageshadow="2"
-     inkscape:pageopacity="0.0"
+     inkscape:pageopacity="1"
      inkscape:pagecheckerboard="0"
      inkscape:document-units="mm"
      showgrid="false"
      inkscape:snap-bbox="true"
      inkscape:zoom="3.108143"
      inkscape:cx="143.81578"
-     inkscape:cy="157.48954"
-     inkscape:window-width="2880"
-     inkscape:window-height="1526"
-     inkscape:window-x="2869"
+     inkscape:cy="41.503882"
+     inkscape:window-width="1920"
+     inkscape:window-height="986"
+     inkscape:window-x="-11"
      inkscape:window-y="-11"
      inkscape:window-maximized="1"
      inkscape:current-layer="layer1"
@@ -1093,14 +1093,14 @@
          x="36.79916"
          y="194.51099" /></text>
     <rect
-       style="fill:#e6e6e6;fill-opacity:1;stroke:#726769;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       style="fill:#fff5e7;fill-opacity:1;stroke:#726769;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        id="rect38575-6-2-2-9"
        width="129.94771"
        height="83.429947"
        x="43.902111"
        y="198.29738"
-       ry="3"
-       rx="3" />
+       ry="10"
+       rx="10" />
     <rect
        style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.544807;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:3.26885, 3.26885;stroke-dashoffset:0;stroke-opacity:1"
        id="rect38575-5-4-5-5"
@@ -1228,14 +1228,14 @@
        transform="translate(1.44873,0.3879508)"><tspan
          x="55.352234"
          y="247.90057"
-         id="tspan9489">Fuel Import<tspan
+         id="tspan11891">Fuel Import<tspan
    y="247.90057"
-   id="tspan9491"> </tspan></tspan><tspan
+   id="tspan11893"> </tspan></tspan><tspan
          x="55.352234"
          y="250.54641"
-         id="tspan9495">CH<tspan
+         id="tspan11897">CH<tspan
    style="font-size:65%;baseline-shift:sub"
-   id="tspan9493">4</tspan></tspan></text>
+   id="tspan11895">4</tspan></tspan></text>
     <rect
        style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.32883;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        id="rect38575-6-2-9"
@@ -1253,9 +1253,9 @@
        transform="translate(44.07272,-9.0010971)"><tspan
          x="48.364536"
          y="247.90057"
-         id="tspan9499">GT-CH<tspan
+         id="tspan11901">GT-CH<tspan
    style="baseline-shift:sub"
-   id="tspan9497">4</tspan></tspan></text>
+   id="tspan11899">4</tspan></tspan></text>
     <text
        xml:space="preserve"
        style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:0;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
