@@ -24,7 +24,7 @@ Advanced features, such as the discrete expansion of power plants and unit commi
 
 Other than that, in the core_accounting module, the costs of the power plants (fuel, OMfix, OMvar, annuity) and the emission of CO2 are accounted for.
 
-The core_balance module balances the commities involved in each time step.
+The core_balance module balances the commodities involved in each time step.
 
 ## Data
 
