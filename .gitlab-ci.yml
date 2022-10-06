@@ -4,24 +4,33 @@ variables:
     description: "Set to true to build docs from GitLab"
 
 before_script:
-  - conda activate remix-tests
+  - conda activate remix-ci
 
 stages:
-  - setup
   - test
   - docs
   - no-changes
   - release
 
-setup-env:
-  stage: setup
+setup-tests:
+  stage: test
   before_script:
     - echo "skippping before script"
   script:
-    - conda remove -y -n remix-tests --all
-    - conda create -y -n remix-tests python=3.9
-    - conda activate remix-tests
+    - conda remove -y -n remix-ci --all
+    - conda create -y -n remix-ci python=3.9
+    - conda activate remix-ci
     - pip install -e .[dev]
+
+setup-docs:
+  stage: docs
+  before_script:
+    - echo "skippping before script"
+  script:
+    - conda remove -y -n remix-ci --all
+    - conda create -y -n remix-ci python=3.9
+    - conda activate remix-ci
+    - pip install -e .[docs]
 
 unit-tests:
   stage: test
