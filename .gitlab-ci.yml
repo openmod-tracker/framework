@@ -11,8 +11,6 @@ stages:
   - test
   - metrics
   - docs
-  - trigger-docs
-  - trigger-docs-test
   - no-changes
   - release
 
@@ -25,7 +23,7 @@ setup-env:
     - conda create -y -n remix-tests python=3.9
     - conda activate remix-tests
     - pip install -e .[dev]
-    
+
 unit-tests:
   stage: test
   allow_failure: true
@@ -114,7 +112,7 @@ test-packaging:
         - .gitlab-ci.yml
 
 check-metrics:
-  stage: metrics
+  stage: test
   allow_failure: true
   needs:
     - job: test-remix
@@ -213,6 +211,7 @@ pages:
     - docs/releases.md
 
 trigger-docs:
+  stage: docs
   rules:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "dev"
       changes:
@@ -225,6 +224,7 @@ trigger-docs:
     branch: dev
 
 trigger-docs-test:
+  stage: docs
   rules:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "docs-test"
       changes:
