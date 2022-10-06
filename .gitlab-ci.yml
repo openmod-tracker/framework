@@ -7,13 +7,14 @@ before_script:
   - conda activate remix-tests
 
 stages:
-  - setup-env
+  - setup
   - test
   - docs
   - no-changes
   - release
 
 setup-env:
+  stage: setup
   before_script:
     - echo "skippping before script"
   script:
