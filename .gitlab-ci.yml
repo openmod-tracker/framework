@@ -32,11 +32,21 @@ setup-docs:
     - conda activate remix-ci
     - pip install -e .[docs]
 
+setup-release:
+  stage: release
+  before_script:
+    - echo "skippping before script"
+  script:
+    - conda remove -y -n remix-ci --all
+    - conda create -y -n remix-ci python=3.9
+    - conda activate remix-ci
+    - pip install -e .[dev,docs]
+
 unit-tests:
   stage: test
   allow_failure: true
   needs:
-    - job: setup-env
+    - job: setup-tests
   script:
     - coverage run -m pytest --workers 4 testing/test_*.py --mode=solve -k "api"
     - coverage report
@@ -64,7 +74,7 @@ unit-tests:
 test-remix:
   stage: test
   needs:
-    - job: setup-env
+    - job: setup-tests
   script:
     - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve -k "instances"
   rules:
@@ -96,7 +106,7 @@ test-packaging:
   stage: test
   allow_failure: true
   needs:
-    - job: setup-env
+    - job: setup-tests
   script:
     - pip install twine
     - python setup.py sdist bdist_wheel
@@ -149,7 +159,7 @@ check-metrics:
 model2tex:
   stage: docs
   needs:
-    - job: setup-env
+    - job: setup-docs
   script:
     - remix run --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
     - model2tex.sh docs/scripts/remix -m remix
@@ -196,7 +206,6 @@ pages:
   needs:
     - job: tech-docs
   script:
-  - pip install -e .[docs]
   - python ./docs/scripts/get_changelog_from_gitlab.py
   - python -m sphinx -b html docs public
 
@@ -270,7 +279,7 @@ no-changes:
 build-notebooks:
   stage: release
   needs:
-    - job: setup-env
+    - job: setup-release
   script:
     - jupytext --to ipynb **/tutorial*.py
   artifacts:
