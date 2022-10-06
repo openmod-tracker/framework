@@ -73,7 +73,7 @@ def extract_source_data(source_file: Path):
     return markdown, tables
 
 def get_markdown(string_lines):
-    """Look for all the lines containing * // in the file and return them as a list 
+    """Look for all the lines containing * // in the file and return them as a list
     """
     markdown = [l for l in string_lines if l.startswith("* //")]
     markdown = [m.replace("* //", "").strip("/s") for m in markdown]
@@ -169,8 +169,8 @@ def convert_to_table(variables):
     for element in table_elements:
         table += element
     table = table.replace("|*|", "|Universe(*)|")
-    return table   
-    
+    return table
+
 def build_variables_tables(variables_raw):
     individual_variables = re.findall(r'(?s)(\n.*?)(?=\\\\)', variables_raw[0])
     individual_variables = [vrs for vrs in individual_variables if "&" in vrs]
@@ -223,7 +223,7 @@ def reformat_equations(equation_dict):
     for k in equation_dict.keys():
         new_dict[k] = reformat_equation(equation_dict[k])
     return new_dict
-        
+
 
 def reformat_equation(equation):
     # (?s)(\[.*?\])(?=.)
@@ -236,7 +236,9 @@ def add_header(md, title):
 title: {}
 lang: en-UK
 ---
-""".format(title)
+
+(remix_model_{}_label)
+""".format(title, title.lower().replace(" ", "_"))
     out_md = head + md if len(md) != 0 else md
     return out_md
 
@@ -255,7 +257,7 @@ lang: en-UK
     for file in file_list:
         display_name = Path(file).stem
         outfile += TEMPLATE.format(" ".join(display_name.split("_")).capitalize(), display_name.lower())
-    write_out(outfile, os.path.join(TARGET_DIRECTORY,"README.md")) 
+    write_out(outfile, os.path.join(TARGET_DIRECTORY,"README.md"))
 if __name__=="__main__":
     main()
 # %%
