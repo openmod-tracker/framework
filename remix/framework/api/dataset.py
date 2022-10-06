@@ -189,6 +189,7 @@ class ScenarioData:
     def _inherit_parameters(self):
         files = {}
         for name, path_list in self.parameters.items():
+            path_list.sort(key=lambda x: len(Path(x).parents))
             df_list = [read_file(path) for path in path_list]
             df_list = [df for df in df_list if df is not None]
             df = merge_dfs(df_list)
@@ -199,6 +200,7 @@ class ScenarioData:
     def _inherit_maps(self):
         files = {}
         for name, path_list in self.maps.items():
+            path_list.sort(key=lambda x: len(Path(x).parents))
             df_list = [read_file(path) for path in path_list]
             df_list = [df for df in df_list if df is not None]
             df = merge_dfs(df_list)
@@ -208,6 +210,7 @@ class ScenarioData:
     def _inherit_timeseries(self):
         files = {}
         for name, path_list in self.timeseries.items():
+            path_list.sort(key=lambda x: len(Path(x).parents))
             df_list = [read_file(path) for path in path_list]
             df_list = [df for df in df_list if df is not None]
             df = merge_dfs(df_list)
