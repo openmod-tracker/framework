@@ -4,8 +4,9 @@ variables:
     description: "Set to true to build docs from GitLab"
 
 before_script:
-  - pip uninstall remix.core -y
-  - pip uninstall remix.framework -y
+  - conda remove -y -n remix-tests --all
+  - conda create -y -n remix-tests python=3.9
+  - conda activate remix-tests
   - pip install -e .[dev]
 
 stages:
