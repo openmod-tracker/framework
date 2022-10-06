@@ -2,6 +2,7 @@
 title: "Mixed-Integer Programming (MIP)"
 lang: en-US
 ---
+(explanations_mip_label)=
 
 # Mixed-Integer Programming (MIP)
 

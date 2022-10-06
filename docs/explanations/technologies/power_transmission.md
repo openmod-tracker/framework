@@ -5,14 +5,19 @@ lang: en-UK
 
 # Power transmission in general
 
-In REMix, modeling power transmission networks refers to conducting a linear, steady-state power-flow analysis. In the simplest case, modeling of power transmission is realized with an economic transshipment approach. Such models are originally applied to economic transport problems. They are characterized by flow variables that represent the exchange of a particular commodity between at least two discrete locations. Applying the transshipment approach for power-flow modeling is sufficient as long as the spatial resolution is low. This means, the topology of a transmission network is spatially aggregated, e.g. from substation level to country level. Such spatially aggregated models are typically used to investigate the interactions between electricity markets or national states. 
-From a technological perspective, two typically considered transmission technologies can be distinguished: 1) Meshed High Voltage Alternating Current (HVAC) networks and (mostly) point-to-point High Voltage Direct Current (HVDC) power transmission lines. 
+In REMix, modeling power transmission networks refers to conducting a linear, steady-state power-flow analysis. In the simplest case, modeling of power transmission is realized with an economic transshipment approach. Such models are originally applied to economic transport problems. They are characterized by flow variables that represent the exchange of a particular commodity between at least two discrete locations. Applying the transshipment approach for power-flow modeling is sufficient as long as the spatial resolution is low. This means, the topology of a transmission network is spatially aggregated, e.g. from substation level to country level. Such spatially aggregated models are typically used to investigate the interactions between electricity markets or national states.
+From a technological perspective, two typically considered transmission technologies can be distinguished: 1) Meshed High Voltage Alternating Current (HVAC) networks and (mostly) point-to-point High Voltage Direct Current (HVDC) power transmission lines.
 
 ## Modeling power transmission in REMix
 
-Actual real-world power transmission systems often consist of both HVAC and HVDC transmission lines. We model these with REMix using the [Transport Module](../modules/core_transport.md) . It allows us to:
+Actual real-world power transmission systems often consist of both HVAC and
+HVDC transmission lines. We model these with REMix using the
+{ref}`transport module <remix_model_transport_label>`. It allows us to:
+
 1) Define the network by connecting nodes with edges (aka links)
-2) Specify power transmission capacities: This could the rather abstract net transfer capacities (NTCs), which are used to limit cross-border power exchange between electricity markets.
+2) Specify power transmission capacities: This could the rather abstract net
+   transfer capacities (NTCs), which are used to limit cross-border power
+   exchange between electricity markets.
 
 This is already sufficient to use the transshipment approach and thus, to model power flows in HVDC lines or in spatially strongly aggregated HVAC systems (e.g., power markets). However, modeling power flows in (roughly aggregated) electricity transmission networks with a transshipment approach is only sufficient if the magnitude and distribution of power flows can be fully controlled. This is not the case in spatially resolved HVAC grids and thus, the power transmission capacities should rather represent the grid transfer capabilities (GTCs), a physical quantity derived form the maximal current that a transmission line is able to conduct. Besides, additional constraints become necessary. Therefore, REMix is able to:
 
@@ -73,9 +78,9 @@ Next, we define the technology's features.
 
 | transport_techParam_parameter | Example |
 | ------ | ------ |
-| lifeTime           | Set to 30 to indicate a technical life time of the lines for calculating decommissioning. | 
+| lifeTime           | Set to 30 to indicate a technical life time of the lines for calculating decommissioning. |
 | freeDecom          | Set to 0 to disable decommissioning of the lines before the end of the technical life time. |
-| mipLines           | Set to 0 to allow any value for capacity expansion the lines of this technology | 
+| mipLines           | Set to 0 to allow any value for capacity expansion the lines of this technology |
 | flowUnidirectional | Set to 0 to allow bi-directional power flows |
 | flowLowerLimit     | Set to 0 to allow power flows becoming 0 |
 | flowUpperLimit     | Set to 0.9 to consider a security margin for the maximal power exchange |
@@ -85,11 +90,11 @@ After providing information on the technology, we specify the parameters of each
 **transport_linesParam.dat**
 | transport_linesParam | Example |
 | ------ | ------ |
-| linesLowerLimit | Set to the NTC published by ENTSO-E to indicate the intially possible power exchange| 
+| linesLowerLimit | Set to the NTC published by ENTSO-E to indicate the intially possible power exchange|
 | linesBuild      | Do not provide this parameter to indicate that it is equal to linesLowerLimit |
 | linesUpperLimit | Set to 15 to allow a maximal capacity expansion for each line up to 15 GW |
 | linesDelta      | Do not provide this parameter to indicate any delta |
-| noExpansion     | Set to 1, if you like to enable capacity expansion for the dedicated line | 
+| noExpansion     | Set to 1, if you like to enable capacity expansion for the dedicated line |
 | circuits        | Do not provide this parameter since it is not needed for simple transport models |
 
 

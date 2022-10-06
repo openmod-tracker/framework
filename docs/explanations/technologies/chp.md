@@ -19,15 +19,24 @@ Figure: Schema of CHP implementation in REMix.
 
 The core_sourcesink module can provide the fuel needed to run the CHP power plant and the electricity and heat demand that need to be met.
 
-The essential part to model CHP power plants is the [core_converter module](../../reference/remix.model/core_converter.html). In this module commodities can be converted into other commodities. Advanced features, such as the discrete expansion of power plants and unit commitment can be added to the CHP power plants as well. For further informations see [MIP features](../explanations/methods/advanced_method_MIP.html).
+The essential part to model CHP power plants is the
+{ref}`core_converter module <remix_model_core_converter_label>`. In this module
+commodities can be converted into other commodities. Advanced features, such as
+the discrete expansion of power plants and unit commitment can be added to the
+CHP power plants as well. For further informations see
+{ref}`MIP features <explanations_mip_label>`.
 
 Other than that, in the core_accounting module, the costs of the power plants (fuel, OMfix, OMvar, annuity) and the emission of CO2 are accounted for.
 
-The [core_balance](../../reference/remix.model/core_balance.html) module balances the commodities involved in each time step.
+The {ref}`core balance <remix_model_core_balance_label>` module balances the
+commodities involved in each time step.
 
 ## Data
 
-In this part, the data that is required for modeling CHP power plants is listed and explained for the exemplary use-case of a coal-fueled CHP plant. Further optional features can be found in [remix model reference](../../reference/remix.model/index.html).
+In this part, the data that is required for modeling CHP power plants is listed
+and explained for the exemplary use-case of a coal-fueled CHP plant. Further
+optional features can be found in
+{ref}`remix model reference <remix_model_label>`.
 
 ### Source/Sink
 
@@ -54,7 +63,7 @@ Example: FuelImport
 
 						lower	upper
 	Albania . 2050 . FuelImport . Biomass 	  0.0	1.143
-	Albania . 2050 . FuelImport . Coal	  0.0	  inf 
+	Albania . 2050 . FuelImport . Coal	  0.0	  inf
 
 
 ### Converter
@@ -69,7 +78,11 @@ Example: Powergen (mode in which a converter produces electricity), Heatgen (mod
 
 **converter_coefficient.dat**
 
-Here you can indicate the efficiencies of the available activities. The optimizer decides which activity to use. You can also use the partial load feature to run the different units of the CHP power plant with different activities. You can find more information on this feature [here](../explanations/methods/advanced_method_MIP.html).
+Here you can indicate the efficiencies of the available activities. The
+optimizer decides which activity to use. You can also use the partial load
+feature to run the different units of the CHP power plant with different
+activities. You can find more information on this feature
+{ref}`here <explanations_mip_label>`.
 
 | converter_coefficient_parameter | Example |
 | ------ | ------ |
