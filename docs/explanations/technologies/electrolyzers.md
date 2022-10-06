@@ -29,7 +29,7 @@ The core_balance module balances the commodities involved in each time step.
 
 Advanced features, such as the discrete expansion of electrolyzer unit size
 and unit commitment can be added to the electrolyzer as well. For further
-informations see {ref}`MIP features <remix_explanations_mip_label>`.
+informations see {ref}`MIP features <explanations_mip_label>`.
 
 
 ## Data

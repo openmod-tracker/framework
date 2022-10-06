@@ -237,7 +237,7 @@ title: {}
 lang: en-UK
 ---
 
-(remix_model_{}_label)
+(remix_model_{}_label)=
 """.format(title, title.lower().replace(" ", "_"))
     out_md = head + md if len(md) != 0 else md
     return out_md
