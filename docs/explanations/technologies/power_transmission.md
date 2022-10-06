@@ -12,7 +12,7 @@ From a technological perspective, two typically considered transmission technolo
 
 Actual real-world power transmission systems often consist of both HVAC and
 HVDC transmission lines. We model these with REMix using the
-{ref}`transport module <remix_model_transport_label>`. It allows us to:
+{ref}`transport module <remix_model_core_transport_label>`. It allows us to:
 
 1) Define the network by connecting nodes with edges (aka links)
 2) Specify power transmission capacities: This could the rather abstract net
