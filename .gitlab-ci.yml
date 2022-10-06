@@ -9,6 +9,8 @@ before_script:
 stages:
   - test
   - docs
+  - trigger-docs
+  - trigger-docs-test
   - no-changes
   - release
 
@@ -21,6 +23,19 @@ setup-tests:
     - conda create -y -n remix-ci python=3.9
     - conda activate remix-ci
     - pip install -e .[dev]
+  rules:
+    - if: $RUN_TESTS == "0"
+      when: never
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - testing/**/*
+        - remix/framework/**/*
+        - .gitlab-ci.yml
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - testing/**/*
+        - remix/framework/**/*
+        - .gitlab-ci.yml
 
 setup-docs:
   stage: docs
@@ -31,6 +46,15 @@ setup-docs:
     - conda create -y -n remix-ci python=3.9
     - conda activate remix-ci
     - pip install -e .[docs]
+  rules:
+    - if: $DOCS_ON_DEMAND == "1"
+      when: always
+    - if: $RUN_PAGES == "0"
+      when: never
+    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
+      changes:
+        - docs/**/*
+        - remix/framework/**/*
 
 setup-release:
   stage: release
@@ -118,15 +142,11 @@ test-packaging:
       changes:
         - testing/**/*
         - remix/framework/**/*
-        - setup.py
-        - README.md
         - .gitlab-ci.yml
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - testing/**/*
         - remix/framework/**/*
-        - setup.py
-        - README.md
         - .gitlab-ci.yml
 
 check-metrics:
@@ -228,7 +248,6 @@ pages:
     - docs/releases.md
 
 trigger-docs:
-  stage: docs
   rules:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "dev"
       changes:
@@ -241,7 +260,6 @@ trigger-docs:
     branch: dev
 
 trigger-docs-test:
-  stage: docs
   rules:
     - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "docs-test"
       changes:
