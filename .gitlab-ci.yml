@@ -4,12 +4,10 @@ variables:
     description: "Set to true to build docs from GitLab"
 
 before_script:
-  - conda remove -y -n remix-tests --all
-  - conda create -y -n remix-tests python=3.9
   - conda activate remix-tests
-  - pip install -e .[dev]
 
 stages:
+  - setup
   - test
   - metrics
   - docs
@@ -18,9 +16,21 @@ stages:
   - no-changes
   - release
 
+setup-env:
+  stage: setup
+  before_script:
+    - echo "skippping before script"
+  script:
+    - conda remove -y -n remix-tests --all
+    - conda create -y -n remix-tests python=3.9
+    - conda activate remix-tests
+    - pip install -e .[dev]
+    
 unit-tests:
   stage: test
   allow_failure: true
+  needs:
+    - job: setup-env
   script:
     - coverage run -m pytest --workers 4 testing/test_*.py --mode=solve -k "api"
     - coverage report
@@ -32,6 +42,7 @@ unit-tests:
       changes:
         - testing/**/*
         - remix/framework/**/*
+        - .gitlab-ci.yml
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - testing/**/*
@@ -46,6 +57,8 @@ unit-tests:
 
 test-remix:
   stage: test
+  needs:
+    - job: setup-env
   script:
     - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve -k "instances"
   rules:
@@ -55,10 +68,12 @@ test-remix:
       changes:
         - testing/**/*
         - remix/framework/**/*
+        - .gitlab-ci.yml
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - testing/**/*
         - remix/framework/**/*
+        - .gitlab-ci.yml
   artifacts:
     when: always
     expire_in: 3 days
@@ -74,6 +89,8 @@ test-remix:
 test-packaging:
   stage: test
   allow_failure: true
+  needs:
+    - job: setup-env
   script:
     - pip install twine
     - python setup.py sdist bdist_wheel
@@ -125,6 +142,8 @@ check-metrics:
 
 model2tex:
   stage: docs
+  needs:
+    - job: setup-env
   script:
     - remix run --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
     - model2tex.sh docs/scripts/remix -m remix
@@ -242,6 +261,8 @@ no-changes:
 
 build-notebooks:
   stage: release
+  needs:
+    - job: setup-env
   script:
     - jupytext --to ipynb **/tutorial*.py
   artifacts:
