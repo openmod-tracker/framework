@@ -14,15 +14,7 @@ stages:
   - no-changes
   - release
 
-setup-tests:
-  stage: test
-  before_script:
-    - echo "skippping before script"
-  script:
-    - conda remove -y -n remix-ci --all
-    - conda create -y -n remix-ci python=3.9
-    - conda activate remix-ci
-    - pip install -e .[dev]
+.test_rules:
   rules:
     - if: $RUN_TESTS == "0"
       when: never
@@ -38,6 +30,29 @@ setup-tests:
         - .gitlab-ci.yml
         - setup.py
 
+.doc_rules:
+  rules:
+    - if: $DOCS_ON_DEMAND == "1"
+      when: always
+    - if: $RUN_PAGES == "0"
+      when: never
+    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
+      changes:
+        - docs/**/*
+        - remix/framework/**/*
+
+setup-tests:
+  stage: test
+  before_script:
+    - echo "skippping before script"
+  script:
+    - conda remove -y -n remix-ci --all
+    - conda create -y -n remix-ci python=3.9
+    - conda activate remix-ci
+    - pip install -e .[dev]
+  rules:
+    - !reference [.test_rules, rules]
+
 setup-docs:
   stage: docs
   before_script:
@@ -48,14 +63,7 @@ setup-docs:
     - conda activate remix-ci
     - pip install -e .[docs]
   rules:
-    - if: $DOCS_ON_DEMAND == "1"
-      when: always
-    - if: $RUN_PAGES == "0"
-      when: never
-    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
-      changes:
-        - docs/**/*
-        - remix/framework/**/*
+    - !reference [.doc_rules, rules]
 
 setup-release:
   stage: release
@@ -78,6 +86,8 @@ unit-tests:
     - coverage run -m pytest --workers 4 testing/test_*.py --mode=solve -k "api"
     - coverage report
     - coverage xml
+  rules:
+    - !reference [.test_rules, rules]
   coverage: '/^TOTAL.+?(\d+\%)$/'
   artifacts:
     reports:
@@ -91,6 +101,8 @@ test-remix:
     - job: setup-tests
   script:
     - pytest --workers 4 testing/test_*.py --junitxml=report.xml --mode=solve -k "instances"
+  rules:
+    - !reference [.test_rules, rules]
   artifacts:
     when: always
     expire_in: 3 days
@@ -112,6 +124,8 @@ test-packaging:
     - pip install twine
     - python setup.py sdist bdist_wheel
     - twine check dist/*
+  rules:
+    - !reference [.test_rules, rules]
 
 check-metrics:
   stage: test
@@ -120,6 +134,8 @@ check-metrics:
     - job: test-remix
   script:
     - pytest testing/test_*.py --junitxml=report.xml --mode=metrics -k "instances"
+  rules:
+    - !reference [.test_rules, rules]
   artifacts:
     when: always
     expire_in: 3 days
@@ -136,6 +152,8 @@ model2tex:
   script:
     - remix run --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
     - model2tex.sh docs/scripts/remix -m remix
+  rules:
+    - !reference [.doc_rules, rules]
   variables:
     PAGES_BRANCH: $PAGES_BRANCH
   artifacts:
@@ -148,7 +166,9 @@ tech-docs:
   needs:
     - job: model2tex
   script:
-  - python ./docs/scripts/parse_model_markdown.py
+    - python ./docs/scripts/parse_model_markdown.py
+  rules:
+    - !reference [.doc_rules, rules]
   variables:
     PAGES_BRANCH: $PAGES_BRANCH
   artifacts:
@@ -161,9 +181,10 @@ pages:
   needs:
     - job: tech-docs
   script:
-  - python ./docs/scripts/get_changelog_from_gitlab.py
-  - python -m sphinx -b html docs public
-
+    - python ./docs/scripts/get_changelog_from_gitlab.py
+    - python -m sphinx -b html docs public
+  rules:
+    - !reference [.doc_rules, rules]
   variables:
     PAGES_URL: $PAGES_URL
     PAGES_BRANCH: $PAGES_BRANCH
