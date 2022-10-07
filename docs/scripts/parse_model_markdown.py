@@ -3,11 +3,11 @@ from pathlib import Path
 import os
 import re
 
-SOURCE_DIRECTORY = Path("./remix/core/model/source").resolve()
-TARGET_DIRECTORY = Path("./docs/tech").resolve()
+SOURCE_DIRECTORY = Path("./remix/framework/model/source").resolve()
+TARGET_DIRECTORY = Path("./docs/reference/remix.model").resolve()
 TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
 HEADER = "| Name | Title | Description | Constraints | \n"
-SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | \n"
+SEPARATOR =  "| ------ | ------ | ------ | ------ | \n"
 GENERIC = "| {0} | {1} | {2} | {3} |\n"
 TABLE_LENGTH = 4
 # %%
@@ -18,8 +18,10 @@ def main():
              if (".gms" in cur_file)]
     target_files = {s: target_directory(s) for s in file_list}
     # Construct map of equations
-    equations_raw, variables_raw, parameters_raw, symbols_raw = extract_tex_data(TEX_FILE)
+    equations_raw, variables_raw, parameters_raw, symbols_raw, sets_raw = extract_tex_data(TEX_FILE)
     equation_dict = build_equation_dictionary(equations_raw)
+    set_table = build_set_table(sets_raw)
+    variables_tables = build_variables_tables(variables_raw)
     equation_dict = reformat_equations(equation_dict)
     os.makedirs(TARGET_DIRECTORY, exist_ok=True)
     readme_list = []
@@ -31,7 +33,12 @@ def main():
         # Construct map of markdowntables
         names_tables = [parse_markdown_table(t) for t in tables]
         table_dict = {n:t for n,t in names_tables}
+        if "sets.gms" in gams_file:
+            table_dict["special_table_sets"] = set_table
 
+        variables_pair = get_variables(gams_file, variables_tables)
+        if variables_pair[1] is not None:
+             table_dict[variables_pair[0]] = variables_pair[1]
         # Construct map of placeholders with default empty value
         all_placeholders = re.findall("\{(.*?)\}", out_md)
         placeholders = {p: "" for p in all_placeholders}
@@ -52,7 +59,7 @@ def main():
         if status == 0:
             print("Parsed: {}".format(gams_file))
             readme_list.append(out_path.name)
-    write_readme(readme_list)
+    #write_readme(readme_list)
 
 def extract_source_data(source_file: Path):
     """Open source_file and extract the markdown templates [markdown],
@@ -112,6 +119,7 @@ def write_out(chunk, filepath):
 def extract_tex_data(tex_file):
     with open(tex_file, "r") as file:
         string = file.read()
+    sets_raw = re.findall(r'(?s)(\\subsection\*\{Sets\}.*?)(?=.\\end\{tabularx\})', string)
     variables_raw = re.findall(r'(?s)(\\subsection\*\{Variables\}.*?)(?=.\\end\{tabularx\})', string)
     parameters_raw = re.findall(r'(?s)(\\subsection\*\{Parameters\}.*?)(?=.\\end\{tabularx\})', string)
     symbols_raw = re.findall(r'(?s)(\\subsection\*\{Symbols\}.*?)(?=.\\end\{tabularx\})', string)
@@ -124,13 +132,75 @@ def extract_tex_data(tex_file):
     pattern = r'\\texttt\{(.*?)\}'
     replacement = r'\1'
     equations_raw = re.sub(pattern, replacement, equations_raw)
-
-    return equations_raw, variables_raw, parameters_raw, symbols_raw
+    pattern = r'\\color\{black\}\{(.*?)\}'
+    replacement = r'\1'
+    equations_raw = re.sub(pattern, replacement, equations_raw)
+    return equations_raw, variables_raw, parameters_raw, symbols_raw, sets_raw
 
 def build_equation_dictionary(equations_raw):
     individual_equations = re.findall(r'(?s)(\\subsubsection\*\{\$.*?)(?=.\\subsubsection)', equations_raw)
     return {get_label(eq): get_parsed_equation(eq) for eq in individual_equations}
 
+def build_set_table(sets_raw):
+    header = "| Name | Domain | Description | \n"
+    separator =  "| ------ | ------ | ------ | \n"
+    individual_sets = re.findall(r'(?s)(\n.*?)(?=\\\\)', sets_raw[0])
+    individual_sets = [st for st in individual_sets if "&" in st]
+    individual_sets = [[element.strip() for element in st.split("&")] for st in individual_sets]
+    individual_sets[1][0] = individual_sets[1][0].replace("\\hline \n\\endhead \n", "")
+    # Only consider Sets from the set file
+    individual_sets = [st for st in individual_sets if st[2] != ""]
+    # Get rid of the header
+    individual_sets = individual_sets[1:]
+    individual_sets = ["|"+ "|".join(s) + "| \n" for s in individual_sets]
+    table = header + separator
+    for element in individual_sets:
+        table += element
+    table = table.replace("|*|", "|Universe(*)|")
+    return table
+
+def convert_to_table(variables):
+    header = "| Name | Domain | Description | \n"
+    separator =  "| ------ | ------ | ------ | \n"
+    table_elements = ["|"+ "|".join(s) + "| \n" for s in variables]
+    table = header + separator
+    for element in table_elements:
+        table += element
+    table = table.replace("|*|", "|Universe(*)|")
+    return table   
+    
+def build_variables_tables(variables_raw):
+    individual_variables = re.findall(r'(?s)(\n.*?)(?=\\\\)', variables_raw[0])
+    individual_variables = [vrs for vrs in individual_variables if "&" in vrs]
+    individual_variables = [[element.strip() for element in vrs.split("&")] for vrs in individual_variables]
+    individual_variables[1][0] = individual_variables[1][0].replace("\\hline \n\\endhead \n", "")
+    # Get rid of the header
+    individual_variables = individual_variables[1:]
+    # converter variables
+    converter_variables = [vrs for vrs in individual_variables if vrs[0].startswith("conv\\")]
+    # storage variables
+    storage_variables = [vrs for vrs in individual_variables if vrs[0].startswith("stor")]
+    # transport variables
+    transport_variables = [vrs for vrs in individual_variables if vrs[0].startswith("tran")]
+    # sourcesink variables
+    sourcesink_variables = [vrs for vrs in individual_variables if vrs[0].startswith("sourcesink")]
+    # accounting variables
+    accounting_variables = [vrs for vrs in individual_variables if vrs[0].startswith("accounting")]
+
+    output_tables = {
+        "special_table_converter_variables": convert_to_table(converter_variables),
+        "special_table_storage_variables": convert_to_table(storage_variables),
+        "special_table_transport_variables": convert_to_table(transport_variables),
+        "special_table_sourcesink_variables": convert_to_table(sourcesink_variables),
+        "special_table_input_variables": convert_to_table(accounting_variables),
+    }
+    return output_tables
+
+def get_variables(name, tables):
+    name = Path(name).as_posix()
+    table_name = "special_table_{}_variables".format(name.split(".")[0].split("/")[-1])
+    table = tables.get(table_name, None)
+    return (table_name, table)
 def get_label(raw_equation):
     return re.findall(r'(?<=(\\label\{))(.*?)(?=(\}))', raw_equation)[0][1]
 

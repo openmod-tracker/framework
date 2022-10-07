@@ -4,6 +4,8 @@
 * // # accounting_input
 * // The parameters in this file describe the accounting of indicators in the model. 
 
+* // ## Variables
+* // {special_table_input_variables} 
 $offListing
 $onEmpty
 

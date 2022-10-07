@@ -4,6 +4,8 @@
 * // # core_storage
 * // The equations in this file describe the storages in the model. 
 
+* // ## Variables
+* // {special_table_storage_variables} 
 $offListing
 $onEmpty
 

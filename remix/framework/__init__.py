@@ -1,5 +1,5 @@
 # -*- coding: utf-8
-__version__ = '0.0.0 - Release Name'
+__version__ = '0.7.0 - dev'
 
 
 import pkg_resources

@@ -4,6 +4,8 @@
 * // # core_transport
 * // The equations in this file describe the commodity transport in the model.
 
+* // ## Variables
+* // {special_table_transport_variables} 
 $onVerbatim
 $if not set opfmethod        $setglobal opfmethod         angle
 
