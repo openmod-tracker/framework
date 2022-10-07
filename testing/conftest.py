@@ -3,7 +3,7 @@
 import pytest
 
 def pytest_addoption(parser):
-    parser.addoption("--specific", action="store", default=".")
+    parser.addoption("--specific", action="store", default="")
     parser.addoption("--timelimit", action="store", default="7200")
     parser.addoption("--mode", action="store", default=".")
     parser.addoption("--keep", action="store", default="0")
