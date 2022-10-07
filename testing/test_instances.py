@@ -247,7 +247,7 @@ class ModelRun:
                         for key, val in config['diff_parameters'].items():
                             try:
                                 val = float(val)
-                            except:
+                            except ValueError:
                                 pass
                             self.diff_parameters[key] = val
                 if 'gdx_json_parameters' in global_keys:
@@ -255,7 +255,7 @@ class ModelRun:
                         for key, val in config['gdx_json_parameters'].items():
                             try:
                                 val = float(val)
-                            except:
+                            except ValueError:
                                 pass
                             self.gdx_json_parameters[key] = val
                 if 'error_messages' in global_keys:
@@ -315,38 +315,43 @@ class ModelRun:
                     comp_op = 'eq'
                     try:
                         recorded_metric_val = float(recorded_metric_val)
-                    except TypeError:
-                        raise Exception("Metric value {} in metrics.txt cannot be converted to float.".format(recorded_metric_val))
-                    try:
-                        metric_requirement = float(metric_requirement)
-                    except:
+                    except ValueError:
+                        raise ValueError("Metric value {} in metrics.txt cannot be converted to float.".format(recorded_metric_val))
+
+                    for i in range(1, 3):
                         try:
-                            comp_op = metric_requirement[:1]
-                            metric_requirement = float(metric_requirement[1:])
-                        except:
-                            try:
-                                comp_op = metric_requirement[:2]
-                                metric_requirement = float(metric_requirement[2:])
-                            except TypeError:
+                            comp_op = metric_requirement[:i]
+                            metric_requirement = float(metric_requirement[i:])
+                            break
+                        except ValueError:
+                            if i == 2:
                                 raise Exception("Could not translate {} into valid metric criterion".format(metric_requirement))
 
+                    msg = f"Metric requirement for test is {metric_requirement}, recorded value is {recorded_metric_val}. "
                     if comp_op in ['eq', '=', '==']:
-                        assert recorded_metric_val == metric_requirement
-                    if comp_op in ['<=', 'le']:
-                        assert recorded_metric_val <= metric_requirement
-                    if comp_op in ['<', 'lt', 'l']:
-                        assert recorded_metric_val < metric_requirement
-                    if comp_op in ['>=', 'ge']:
-                        assert recorded_metric_val >= metric_requirement
-                    if comp_op in ['>', 'gt', 'g']:
-                        assert recorded_metric_val > metric_requirement
+                        expr = recorded_metric_val == metric_requirement
+                        msg += "The values must be equal."
+                    elif comp_op in ['<=', 'le']:
+                        expr = recorded_metric_val <= metric_requirement
+                        msg += "The result must be less than or equal to the requirement."
+                    elif comp_op in ['<', 'lt', 'l']:
+                        expr = recorded_metric_val < metric_requirement
+                        msg += "The result must be less than the requirement."
+                    elif comp_op in ['>=', 'ge']:
+                        expr = recorded_metric_val >= metric_requirement
+                        msg += "The result must be greater than or equal to the requirement."
+                    elif comp_op in ['>', 'gt', 'g']:
+                        expr = recorded_metric_val > metric_requirement
+                        msg += "The result must be greater than the requirement."
+                    assert expr, msg
+
             if not metric_found:
                 raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.data_path))
 
 def testcase(testcase_path, mode, keep, tc_filter, timelimit):
     try:
         timelimit = float(timelimit)
-    except:
+    except ValueError:
         timelimit = 10000000000
     curTC = ModelRun(testcase_path, mode, keep, tc_filter, timelimit)
     curTC.exec()
