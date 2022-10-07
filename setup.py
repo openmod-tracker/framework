@@ -16,12 +16,13 @@ def read(*names, **kwargs):
 
 setup(
     name='remix.framework',
-    version='0.0.0',
+    version='0.7.0.dev0',
     license='BSD-3-Clause',
     description='REMix framework',
-    long_description='TBD',
-    author='TBA',
-    author_email='TBA',
+    long_description=read("README.md"),
+    long_description_content_type='text/markdown',
+    author='REMix Developers',
+    author_email='remix@dlr.de',
     url='https://gitlab.com/remix/framework',
     packages=find_namespace_packages(include=['remix*']),
     include_package_data=True,
@@ -73,7 +74,10 @@ setup(
             'furo',
             'myst_parser',
             'sphinx',
+            'sphinx-copybutton',
+            'sphinx-design',
             'sphinxcontrib.bibtex',
+            'sphinx-autobuild',
         ],
     },
     entry_points={
