@@ -86,6 +86,7 @@ setup(
         ],
         'remix.plugins': [
             'run = remix.framework.cli.run:program_run',
+            'test = remix.framework.cli.test:program_test',
         ],
     },
 )
