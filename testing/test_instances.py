@@ -352,6 +352,6 @@ def testcase(testcase_path, mode, keep, tc_filter, timelimit):
     try:
         timelimit = float(timelimit)
     except ValueError:
-        timelimit = 10000000000
+        timelimit = 7200
     curTC = ModelRun(testcase_path, mode, keep, tc_filter, timelimit)
     curTC.exec()
