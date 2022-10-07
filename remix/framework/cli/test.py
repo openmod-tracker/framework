@@ -45,5 +45,5 @@ def program_test(
             else:
                 arg_list += ['--'+k, str(v)]
 
-        retcode = pytest.main(["-x", __testingpath__ + "/test_instances.py"] + arg_list)
+        retcode = pytest.main([__testingpath__ + "/test_instances.py"] + arg_list)
 
