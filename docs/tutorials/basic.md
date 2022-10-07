@@ -2,6 +2,7 @@
 title: Tutorials overview
 lang: en-US
 ---
+(tutorials_basic_label)=
 
 # Basic tutorials
 
