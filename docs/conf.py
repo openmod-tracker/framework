@@ -81,66 +81,66 @@ html_theme_options = {
         "color-background-hover": "rgba(62,175,124,.1)",
         "color-sidebar-item-expander-background--hover": "var(--color-background-hover--transparent)",
     },
-#     "dark_css_variables": {
-#         "font-stack": "Roboto, sans-serif",
-#         "color-foreground-primary": "#ffffffcc",
-#         "color-foreground-secondary": "#9ca0a5",
-#         "color-brand-primary": "#666666",
-#         "color-brand-content": "#3eaf7c",
-#         "color-sidebar-item-background--hover": "linear-gradient(90deg,var(--color-background-hover--transparent) 0%,var(--color-background-hover) var(--sidebar-item-spacing-horizontal),var(--color-background-hover) 100%)",
-#         "color-background-hover": "rgba(62,175,124,.1)",
-#         "color-sidebar-item-expander-background--hover": "var(--color-background-hover--transparent)",
-#    }
-# These variables "Deactivate" dark mode. I would keep it like that until we add double images for dark mode and light mode, If you want to activate it back just delete the lower config and uncomment the above config.
-    'dark_css_variables': {
+    "dark_css_variables": {
         "font-stack": "Roboto, sans-serif",
-        'color-problematic': '#b30000',
-
-        # Base Colors
-        "color-foreground-primary": "#666666",
-        "color-foreground-secondary": "#5a5c63",
-        'color-foreground-muted': '#646776', # for muted text
-        'color-foreground-border': '#878787', # for content borders
-
-        'color-background-primary': 'white', # for content
-        'color-background-secondary': '#f8f9fb', # for navigation + ToC
-        "color-background-hover": "rgba(62,175,124,.1)",
-        'color-background-hover--transparent': '#efeff400',
-        'color-background-border': '#eeebee', # for UI borders
-        'color-background-item': '#ccc', # for "background" items (eg: copybutton)
-        "color-sidebar-item-expander-background--hover": "var(--color-background-hover--transparent)",
-
-        # Announcements
-        'color-announcement-background': '#000000dd',
-        'color-announcement-text': '#eeebee',
-
-        # Brand colors
+        "color-foreground-primary": "#ffffffcc",
+        "color-foreground-secondary": "#9ca0a5",
         "color-brand-primary": "#666666",
         "color-brand-content": "#3eaf7c",
+        "color-sidebar-item-background--hover": "linear-gradient(90deg,var(--color-background-hover--transparent) 0%,var(--color-background-hover) var(--sidebar-item-spacing-horizontal),var(--color-background-hover) 100%)",
+        "color-background-hover": "rgba(62,175,124,.1)",
+        "color-sidebar-item-expander-background--hover": "var(--color-background-hover--transparent)",
+   }
+# These variables "Deactivate" dark mode. I would keep it like that until we add double images for dark mode and light mode, If you want to activate it back just delete the lower config and uncomment the above config.
+    # 'dark_css_variables': {
+        # "font-stack": "Roboto, sans-serif",
+        # 'color-problematic': '#b30000',
 
-        # Highlighted text (search)
-        'color-highlighted-background': '#ddeeff',
+        # # Base Colors
+        # "color-foreground-primary": "#666666",
+        # "color-foreground-secondary": "#5a5c63",
+        # 'color-foreground-muted': '#646776', # for muted text
+        # 'color-foreground-border': '#878787', # for content borders
 
-        # GUI Labels
-        'color-guilabel-background': '#ddeeff80',
-        'color-guilabel-border': '#bedaf580',
+        # 'color-background-primary': 'white', # for content
+        # 'color-background-secondary': '#f8f9fb', # for navigation + ToC
+        # "color-background-hover": "rgba(62,175,124,.1)",
+        # 'color-background-hover--transparent': '#efeff400',
+        # 'color-background-border': '#eeebee', # for UI borders
+        # 'color-background-item': '#ccc', # for "background" items (eg: copybutton)
+        # "color-sidebar-item-expander-background--hover": "var(--color-background-hover--transparent)",
 
-        # API documentation
-        'color-api-keyword': 'var(--color-foreground-secondary)',
-        'color-highlight-on-target': '#ffffcc',
+        # # Announcements
+        # 'color-announcement-background': '#000000dd',
+        # 'color-announcement-text': '#eeebee',
 
-        # Admonitions
-        'color-admonition-background': 'transparent',
+        # # Brand colors
+        # "color-brand-primary": "#666666",
+        # "color-brand-content": "#3eaf7c",
 
-        # Cards
-        'color-card-border': 'var(--color-background-secondary)',
-        'color-card-background': 'transparent',
-        'color-card-marginals-background': 'var(--color-background-hover)',
+        # # Highlighted text (search)
+        # 'color-highlighted-background': '#ddeeff',
 
-        # Code blocks
-        'color-code-foreground': 'black',
-        'color-code-background': '#f8f9fb',
-    }
+        # # GUI Labels
+        # 'color-guilabel-background': '#ddeeff80',
+        # 'color-guilabel-border': '#bedaf580',
+
+        # # API documentation
+        # 'color-api-keyword': 'var(--color-foreground-secondary)',
+        # 'color-highlight-on-target': '#ffffcc',
+
+        # # Admonitions
+        # 'color-admonition-background': 'transparent',
+
+        # # Cards
+        # 'color-card-border': 'var(--color-background-secondary)',
+        # 'color-card-background': 'transparent',
+        # 'color-card-marginals-background': 'var(--color-background-hover)',
+
+        # # Code blocks
+        # 'color-code-foreground': 'black',
+        # 'color-code-background': '#f8f9fb',
+    # }
 }
 
 napoleon_use_ivar = True

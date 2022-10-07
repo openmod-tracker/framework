@@ -5,7 +5,7 @@ lang: en-US
 
 # Explanations
 
-Welcome to REMix explanations! In this space, we provide in-depth background information on specific technologies relevant to future energy systems and how they can be modeled in REMix. If you haven't worked with REMix yet, please head over to [Tutorials] (../tutorials/tutorials-overview.md) to get a hands-on introduction into the model. 
+Welcome to REMix explanations! In this space, we provide in-depth background information on specific technologies relevant to future energy systems and how they can be modeled in REMix. If you haven't worked with REMix yet, please head over to [Tutorials] (../tutorials/tutorials-overview.md) to get a hands-on introduction into the model.
 
 Each explanation page provides
 
@@ -21,29 +21,35 @@ Each explanation page provides
 
 We wrote this part for users who
 
-- are aware of the different model components (modules) but do not know about all capabilities
-- are able to provide inputs be it time series or techno-economic parameters (but don't understand exactly what everything means and how to modify it)
-- can build and modify instances and run REMix and 
+- are aware of the different model components (modules) but do not know about
+  all capabilities
+- are able to provide inputs be it time series or techno-economic parameters
+  (but don't understand exactly what everything means and how to modify it)
+- can build and modify instances and run REMix and
 - have run models comprising at least the following features
-	* different converter types (fossil-fired gen with CO2 accounting; renewables)
-	* sink/source for demand modling
-	* cost minimization
-	* energy transmission (only electricity via transport model)
-	* generic storage (but no differences between different storage technologies
-	* electric vehicle modeling and respective adaptations to storage modeling
-	* combined optimization of dispatch and expansion
+  * different converter types (fossil-fired gen with CO2 accounting; renewables)
+  * sink/source for demand modling
+  * cost minimization
+  * energy transmission (only electricity via transport model)
+  * generic storage (but no differences between different storage technologies
+  * electric vehicle modeling and respective adaptations to storage modeling
+  * combined optimization of dispatch and expansion
 
-If you miss some of the above mentioned features, please head over to [Tutorials] (../tutorials/tutorials-overview.md).
+If you miss some of the above mentioned features, please head over to the
+{ref}`Tutorials <tutorials_basic_label>`.
 
-The explanations space is structured in three sections. Modules provides an explanatory reference of REMix modeling entities such as converters, buses, sources and sinks. Technologies introduces specific technologies and how they are modeled in REMix. In the section Methods, users find a deeper dive into some additional methods such as Mixed-Integer Programming in REMix. 
+The explanations space is structured in three sections. Modules provides an
+explanatory reference of REMix modeling entities such as converters, buses,
+sources and sinks. Technologies introduces specific technologies and how they
+are modeled in REMix. In the section Methods, users find a deeper dive into
+some additional methods such as Mixed-Integer Programming in REMix.
 
 ```{eval-rst}
 .. toctree::
     :glob:
     :maxdepth: 1
-    
+
     technologies/index
     methods/index
-    modules/index
 
 ```

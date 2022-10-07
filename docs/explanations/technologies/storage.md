@@ -5,21 +5,23 @@ lang: en-US
 
 # Electric and Heat Storage
 
-Energy system storage technologies are crucial sources of flexibilities in the energy system and hence essential in energy system optimization. Commonly modelled technologies are lithium-ion batteries, pumped hydro storage and hydrogen cavern or tank storage. 
+Energy system storage technologies are crucial sources of flexibilities in the energy system and hence essential in energy system optimization. Commonly modelled technologies are lithium-ion batteries, pumped hydro storage and hydrogen cavern or tank storage.
 
-In the following, basic aspects and features of modelling energy storage in REMix-MISO are explained for a linear programming problem. 
-Additional features like [Mixed Integer Programming aka MIP ](../methods/advanced_method_MIP.md) that allow advanced modelling of energy storage technologies, are not discussed here. 
+In the following, basic aspects and features of modelling energy storage in
+REMix-MISO are explained for a linear programming problem. Additional features
+like {ref}`Mixed Integer Programming (MIP) <explanations_mip_label>` that allow
+advanced modelling of energy storage technologies, are not discussed here.
 
 ## Modelling in REMix
 
-According to the overall structure of REMix, a storage technology can be divided into a converter part and a storage part as illustrated in the following schema: 
+According to the overall structure of REMix, a storage technology can be divided into a converter part and a storage part as illustrated in the following schema:
 
 ```{figure} ../../img/LIB_graphic.png
 :align: center
 Figure: Schema of storage implementation in REMix.
 ```
 
-The storage part can be understood as a reservoir storing energy. It is just the storage part that is represented by a *storage_tech* modelled in REMix. The storage technology has to be declared in the *set_storage_techs.dat* file. 
+The storage part can be understood as a reservoir storing energy. It is just the storage part that is represented by a *storage_tech* modelled in REMix. The storage technology has to be declared in the *set_storage_techs.dat* file.
 
 
 To characterise storage completely, another important element to specify is the **commodity**. As commodities refer to energy-carriers, all the commodities stored and converted by the storage and converter technologies respectively must be included in the list of commodities in *set_commodities.dat*
@@ -27,30 +29,32 @@ To characterise storage completely, another important element to specify is the 
 **set_commodities.dat**
 Example: Electricity, LiIon_stored
 
-Due to these multiple requirements for characterizing storage, many electricity and thermal storage technologies can be modelled in the same way in REMix. 
+Due to these multiple requirements for characterizing storage, many electricity and thermal storage technologies can be modelled in the same way in REMix.
 
 ## Data
 
-In this part, the data that is required for modeling storage is listed and explained for the use-case of a lithium ion battery. Further optional features can be found in [storage](../../reference/remix.model/core_storage.html) and [converter](../reference/remix.model/core_converter.html).
+In this part, the data that is required for modeling storage is listed and explained for the use-case of a lithium ion battery. Further optional features can be found in the
+{ref}`storage <remix_model_core_storage_label>` and the
+{ref}`converter <remix_model_core_converter_label>` module documentation.
 
 ### Converter
 
-The converter represents the charging and discharging units of the storage technology, so in our case a power electronic equipment. It converts electricity to chemical energy stored in the lithium ion cell stack.   
+The converter represents the charging and discharging units of the storage technology, so in our case a power electronic equipment. It converts electricity to chemical energy stored in the lithium ion cell stack.
 
 The converter part performs the **charging** and **discharging** activities and converts energy from one form e.g. electricity to the form stored and vice versa. While modelling, it is important to specify the converter part specifically as a **converter_techs** in the *set_converter_techs.dat* even if it refers to the same technology entity in a physical sense, just as in the example of a lithium-ion battery above.
 
 **set_converter_techs.dat**
 Example: LiIonBattery
 
-This decoupling adds a flexibility that is particularly important if multiple technologies can provide the same commodity for storage (think of a CSP plant where internal storage could be provided either by gas or by the solarthermal field) or if the charging and discharging technologies are different. 
-For example: In hydrogen storage the electrolyzer is associated only with charging as it converts electricity to hydrogen. The discharging is performed by the fuel cell. The activities of *charging* and *discharging* are also declared as set elements in the *set_activities.dat* file. 
+This decoupling adds a flexibility that is particularly important if multiple technologies can provide the same commodity for storage (think of a CSP plant where internal storage could be provided either by gas or by the solarthermal field) or if the charging and discharging technologies are different.
+For example: In hydrogen storage the electrolyzer is associated only with charging as it converts electricity to hydrogen. The discharging is performed by the fuel cell. The activities of *charging* and *discharging* are also declared as set elements in the *set_activities.dat* file.
 
 **set_activities.dat**
-Example: Charge, Discharge 
+Example: Charge, Discharge
 
 **converter_coefficient.dat**
 
-Here you can indicate the efficiencies of activities available to the converter - charging and discharging. 
+Here you can indicate the efficiencies of activities available to the converter - charging and discharging.
 
 | converter_coefficient_parameter | Example |
 | ------ | ------ |
@@ -79,7 +83,7 @@ The converter part of a storage technology can be limited in its activities and 
 As for power plant technologies, storage converter capacity properties are defined in *converter_capacityParam*.
 
 
-For energy storage, time independent technical parameters like upper limits, decommissioning rules and lifetime can be explicitly specified in the technical parameter of each storage technology. 
+For energy storage, time independent technical parameters like upper limits, decommissioning rules and lifetime can be explicitly specified in the technical parameter of each storage technology.
 
 **storage_techParam.dat**
 
@@ -98,7 +102,7 @@ Other parameters such as rate of self discharge, and reservoir size per unit are
 | selfdischarge | Set to 0.01 to set hourly losses of 1% of the storage level. |
 | size | Storage unit size. Set to 1 for a 1 GWh / unit storage.  |
 
-To mark the limits on charging and discharging, time series of storage level factors indicating an upper, lower or fixed bounds can be set. This is useful in problems where it is important to maintain a certain level of storage for a short or long duration. 
+To mark the limits on charging and discharging, time series of storage level factors indicating an upper, lower or fixed bounds can be set. This is useful in problems where it is important to maintain a certain level of storage for a short or long duration.
 
 **storage_levelprofile.dat**
 
@@ -109,10 +113,10 @@ To mark the limits on charging and discharging, time series of storage level fac
 | ... | ... | ... |
 
 					 t0001	t0002	...
-	DE . 2050 . LiIonBattery . upper     1	    1	...	
+	DE . 2050 . LiIonBattery . upper     1	    1	...
 	...
 
-As for all technologies, the energy capacity for a storage technology and the corresponding converter capacity for every node region modelled can be predefined in the input or determined by a lower and upper bound. Additionally, it is possible to prevent expansion of capacity completely or limit expansion upto a certain extent in a year. 
+As for all technologies, the energy capacity for a storage technology and the corresponding converter capacity for every node region modelled can be predefined in the input or determined by a lower and upper bound. Additionally, it is possible to prevent expansion of capacity completely or limit expansion upto a certain extent in a year.
 
 **converter_capacityParam.dat**
 
@@ -130,7 +134,7 @@ As for all technologies, the energy capacity for a storage technology and the co
 | unitsUpperLimit | Set to 5 to indicate that a maximum of five lithium-ion battery reservoir units can be available in this region. This means that five units can be optimized. |
 | unitsBuild | Set to 2 to indicate that two lithium-ion battery reservoir units are already existing. |
 
-> Electric Vehicles are also modelled like storage technologies. More information can be found [here](electric_vehicles.md) 
+> Electric Vehicles are also modelled like storage technologies. More information can be found [here](electric_vehicles.md)
 
 
 
@@ -146,7 +150,7 @@ As for all technologies, the energy capacity for a storage technology and the co
 
 ### Accounting
 
-In the accounting module the costs of storage technologies are calculated. 
+In the accounting module the costs of storage technologies are calculated.
 
 **set_indicators.dat**
 Examples: Invest, OMFix, OMVar

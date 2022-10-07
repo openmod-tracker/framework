@@ -16,20 +16,27 @@ Electrolysis describes the process of separating water into it's chemical compon
 Figure: Schema of electrolyzer implementation in REMix.
 ```
 
-Electrolyzers in REMix are implemented as converters ([core_converter module](../../reference/remix.model/core_converter.html)) between the commodities electricity and hydrogen. An efficiency has to be given as well as techno-economic properties such as specific investments, fix and variable operating costs. 
+Electrolyzers in REMix are implemented as converters (see
+{ref}`core_converter module <remix_model_core_converter_label>`,) between the
+commodities electricity and hydrogen. An efficiency has to be given as well as
+techno-economic properties such as specific investments, fix and variable
+operating costs.
 
-Other than that, in the core_accounting module, the costs of the electrolyzers (OMfix, OMvar, annuity) can be calculated.
+Other than that, in the core_accounting module, the costs of the electrolyzers
+(OMfix, OMvar, annuity) can be calculated.
 
 The core_balance module balances the commodities involved in each time step.
 
-Advanced features, such as the discrete expansion of electrolyzer unit size and unit commitment can be added to the electrolyzer as well. For further informations see [MIP features](../methods/advanced_method_MIP.html).
+Advanced features, such as the discrete expansion of electrolyzer unit size
+and unit commitment can be added to the electrolyzer as well. For further
+informations see {ref}`MIP features <explanations_mip_label>`.
 
 
 ## Data
 
-In this part, the data that is required for modeling electrolyzers is listed and explained. 
+In this part, the data that is required for modeling electrolyzers is listed and explained.
 
-In order for the electrolyzer to run, the input and output commodities need to be available. 
+In order for the electrolyzer to run, the input and output commodities need to be available.
 
 **set_commodities.dat**
 Example: Electricity, Hydrogen, Heat or respective aliases such as Elec and H2
@@ -67,7 +74,7 @@ Example: HydroGen (mode in which a converter produces hydrogen)
 
 ### Accounting
 
-In the accounting module, the costs associated with expansion and operation of the electrolyzer are calculated. For this, the cost components have to be defined in the respective indicator set. 
+In the accounting module, the costs associated with expansion and operation of the electrolyzer are calculated. For this, the cost components have to be defined in the respective indicator set.
 
 **set_indicators.dat**
 Examples: Invest, OMFix, OMVar

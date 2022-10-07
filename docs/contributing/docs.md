@@ -68,6 +68,10 @@ After the command has finished executing, you will get a link
 version of the website. Any changes you do to your local files in the cloned
 folder will immediately appear there after saving.
 
+N.B.: The changelog is built automatically in the CI pipeline in GitLab, so will not appear in your local build. This is not a bug.
+
+[//]: # (On https://gitlab.dlr.de/remix/framework/-/merge_requests/166, there is a description on how to build it locally anyway.)
+
 ## Creating figures in the REMix design
 
 If you happen to need a figure to better explain whatever concept you want to describe in the documentation, there is a [Wiki page](https://wiki.dlr.de/pages/viewpage.action?spaceKey=DLRENSYS&title=Graphics+and+Figures) and a [template](https://wiki.dlr.de/download/attachments/407898567/REMix_figures_template_guidelines.svg?version=1&modificationDate=1658920471953&api=v2) that were created to guide you through the process.

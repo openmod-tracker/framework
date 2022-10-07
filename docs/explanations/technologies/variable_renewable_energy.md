@@ -3,25 +3,25 @@ title: "Variable Renewable Energy Sources"
 lang: en-US
 ---
 
-# Variable Renewable Electricity (VRE) Sources 
+# Variable Renewable Electricity (VRE) Sources
 
 ## VRE background
 
-This page explains renewable energy power plants based on time-varying input, represented by converters in REMix which supply electricity. Technologies comprise photovoltaic power plants, onshore and offshore wind turbines as well as run-of-river power plants. 
+This page explains renewable energy power plants based on time-varying input, represented by converters in REMix which supply electricity. Technologies comprise photovoltaic power plants, onshore and offshore wind turbines as well as run-of-river power plants.
 
-Due to the heterogeneity of modeled technologies, we only give an abstract overview. For details of VRE modeling refer to [1-3]. The available renewable energy varies on seasonal and daily scales. In order to grasp this variation, (sub-)hourly timeseries are used to represent discrete historic years of this variability. Please be aware of limitations of drawing policy-relevant conclusions if not accounting for inter-annual variability [4].
+Due to the heterogeneity of modeled technologies, we only give an abstract overview. For details of VRE modeling refer to {footcite}`Scholz_2012, Pfenniger_2016, Staffell_2016`. The available renewable energy varies on seasonal and daily scales. In order to grasp this variation, (sub-)hourly timeseries are used to represent discrete historic years of this variability. Please be aware of limitations of drawing policy-relevant conclusions if not accounting for inter-annual variability {footcite}`Collins_2018`.
 
 ## VRE modeling in REMix
 
 ![Overview on VRE modeling in REMix.](../../img/REMix_figures_VRE.png)
 
-VRE power plants are represented in REMix by converters. They are a special case because they can be modeled with exactly one output commodity (electricity) and no input commodity. 
- 
-The variability of an energy source (e.g. wind) is represented by a normalized profile in high temporal resolution (e.g. hourly). Each value has to be in the range between 0 and 1 and represents the share of rated capacity of all installed power plants for a specific technology in a specific data node. This profile represents the respective potential of each renewable energy technology in each timestep. 
+VRE power plants are represented in REMix by converters. They are a special case because they can be modeled with exactly one output commodity (electricity) and no input commodity.
 
-Power plant capacities comprise two types of capacities: Existing capacities (exogenous input to optimization) representing the available power plant park in each data node (represented by lower limits). Newly installable capacities on the other hand may be introduced to optimize the capacity of each VRE technology in each node for a specific optimization period (e.g. a year). For this optimization step, lower and upper limits for capacities can be given in order to represent political targets or potential limitations, respectively. 
+The variability of an energy source (e.g. wind) is represented by a normalized profile in high temporal resolution (e.g. hourly). Each value has to be in the range between 0 and 1 and represents the share of rated capacity of all installed power plants for a specific technology in a specific data node. This profile represents the respective potential of each renewable energy technology in each timestep.
 
-Optionally, a reduction factor can be given, reducing the converter activity to e.g. 80% of the rated capacity. This refers to the total installed capacity comprising previously available and newly installed capacities. Decommissioning of VRE power plants is accounted for by vintage years. 
+Power plant capacities comprise two types of capacities: Existing capacities (exogenous input to optimization) representing the available power plant park in each data node (represented by lower limits). Newly installable capacities on the other hand may be introduced to optimize the capacity of each VRE technology in each node for a specific optimization period (e.g. a year). For this optimization step, lower and upper limits for capacities can be given in order to represent political targets or potential limitations, respectively.
+
+Optionally, a reduction factor can be given, reducing the converter activity to e.g. 80% of the rated capacity. This refers to the total installed capacity comprising previously available and newly installed capacities. Decommissioning of VRE power plants is accounted for by vintage years.
 
 For the cost calculation of VRE power plant expansion, additional parameters have to be given. These comprise lifetime used for vintaging, specific investment per installed capacity, economic amortization time, the technology-specific interest rate and fix operation and maintenance costs.
 
@@ -32,11 +32,14 @@ Curtailment can be considered in REMix by including a fixed activity profile for
 
 ## Data
 
-The variability of wind and PV energy sources can be modeled in REMix as a combination of [source](../../reference/remix.model/core_sourcesink.html), [converter](../../reference/remix.model/core_converter.html) and [commodity](../../reference/remix.model/sets.html#commodity).
+The variability of wind and PV energy sources can be modeled in REMix as a
+combination of {ref}`source  <remix_model_core_sourcesink_label>`,
+{ref}`converter <remix_model_core_converter_label>` and
+{ref}`commodity <remix_model_core_sets_label>`.
 
 ### Source/Sink
 
-In order for the power plants to produce electricity, this commodity needs to be specified as a set. Also a commodity can be defined that represents the curtailed electricity: 
+In order for the power plants to produce electricity, this commodity needs to be specified as a set. Also a commodity can be defined that represents the curtailed electricity:
 
 **set_commodities.dat**
 Example: Electricity, Electricity_curtailed
@@ -46,7 +49,7 @@ Example: Electricity, Electricity_curtailed
 
 The converter represents the VRE power plant, e.g. an onshore wind power plant. It produces electricity with an activity profile given. First, the converter has to defined in the file *set_converter_techs.dat*.
 
-#### Sets 
+#### Sets
 
 **set_converter_techs.dat**
 Example: Wind_onshore
@@ -95,9 +98,9 @@ In order to exogenously give a fixed park of VRE capacities set unitsLowerLimit 
 | ... | ... | ... |
 
 						  t0001	 t0002	...
-	Albania . HydroRunOfRiver . 2050 . fixed -1.955	-1.896	...	
-	...	
-	
+	Albania . HydroRunOfRiver . 2050 . fixed -1.955	-1.896	...
+	...
+
 **converter_techParam.dat**
 
 Technical parameters for every converter technology in the given year. The following sets have to be given:
@@ -113,7 +116,7 @@ Technical parameters for every converter technology in the given year. The follo
 
 ### Accounting
 
-In the accounting module the costs of the power plant are calculated. For VRE power plants, mainly investment and OMFix costs are relevant. 
+In the accounting module the costs of the power plant are calculated. For VRE power plants, mainly investment and OMFix costs are relevant.
 
 **set_indicators.dat**
 Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
@@ -153,14 +156,8 @@ Sets:
 
 ## Data sources
 
-
-
 # References
 
-[1] Y. Scholz, 2012. Renewable energy based electricity supply at low costs : development of the REMix model and application for Europe. Dissertation. Online: https://elib.uni-stuttgart.de/bitstream/11682/2032/1/thesis_ysdruck.pdf
-
-[2] S. Pfenninger and I. Staffell, 2016. Long-term patterns of European PV output using 30 years of validated hourly reanalysis and satellite data. Energy, 114, 1251–1265. Online: https://dx.doi.org/10.1016/j.energy.2016.08.060
-
-[3] I. Staffell and S. Pfenninger, 2016. Using Bias-Corrected Reanalysis to Simulate Current and Future Wind Power Output. Energy, 114, 1224–1239. Online: https://dx.doi.org/10.1016/j.energy.2016.08.068
-
-[4] S. Collins, P. Deane, B. Ó Gallachóir, S. Pfenninger, I. Staffell. 2018. Impacts of Inter-annual Wind and Solar Variations on the European Power System. Joule, 2(10), 2076-2090. Online: https://doi.org/10.1016/j.joule.2018.06.020
+```{eval-rst}
+.. footbibliography::
+```
