@@ -28,6 +28,7 @@ from remix.framework.tools.utilities import read_file
 from remix.framework.tools.utilities import to_dat
 
 
+# TODO: Get rid of attrs.
 @attrs.define
 class ScenarioData:
     """REMix scenario dataset.
@@ -360,7 +361,7 @@ class ScenarioData:
         instance.assign_attributes(descriptor=dataframes)
         instance.ready = True
         return instance
-
+    # TODO: Convert to the standard init
     @classmethod
     def init(
         cls,
@@ -404,7 +405,8 @@ def container_factory(descriptor, name="Container"):
     Returns:
         _type_: _description_
     """
-
+    # TODO: Try to write with type instead.
+    # cls = type("Test", (,), {"a": 1, "b": lambda self, x: x})
     class Class:
         """Generic container class"""
 

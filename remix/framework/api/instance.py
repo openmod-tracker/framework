@@ -53,6 +53,7 @@ class REMixInstanceB(ScenarioData):
 
     def infer_set_data(self):
         """Set Inference Functionality"""
+        # TODO: Extract to utilities.
         def is_empty(value):
             if isinstance(value, DataFrame):
                 return value.empty
@@ -113,7 +114,7 @@ class REMixInstanceB(ScenarioData):
 
     # TODO: ADD A NICE REPR METHOD THAT TELLS US WHAT IS GOING IN THE MODEL
     # def __repr__(self) ...
-
+    # TODO: find another name.
     @classmethod
     def init(
         cls,
@@ -124,7 +125,8 @@ class REMixInstanceB(ScenarioData):
         column_names=True,
         as_lists=True,
     ):
-        instance = super().init(
+        # TODO: Call the bottom constructor.
+        instance = cls.init(
             template=template,
             version=version,
             index_names=index_names,
