@@ -31,12 +31,15 @@
    tutorials/advanced
    example-projects
 
+.. _tech_docu:
+
 .. toctree::
    :maxdepth: 2
    :caption: Technical Documentation
 
-   explanations/README
+   explanations/index
    reference/index
+   
 
 .. toctree::
    :maxdepth: 2

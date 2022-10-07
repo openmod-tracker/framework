@@ -46,7 +46,7 @@ root_doc = "contents"
 pygments_style = "trac"
 html_theme = "furo"
 
-html_use_smartypants = True
+smartquotes = False
 html_last_updated_fmt = "%b %d, %Y"
 html_split_index = False
 
@@ -143,7 +143,6 @@ html_theme_options = {
     }
 }
 
-html_use_smartypants = False
 napoleon_use_ivar = True
 napoleon_use_rtype = False
 napoleon_use_param = False
