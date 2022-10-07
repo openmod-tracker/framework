@@ -31,7 +31,7 @@ def program_test(
     kwargs = locals()
     try:
         import pytest
-    except ImportError:        
+    except ImportError:
         print('## pytest is not available. Please install remix with [dev] option.')
         raise Exit(code=1)
     if not os.path.exists(__testingpath__ + "/test_instances.py"):
@@ -40,10 +40,10 @@ def program_test(
     else:
         arg_list = []
         for k, v in kwargs.items():
-            if os.name == 'nt' and k == 'workers':
+            if os.name == "nt" and k == "workers":
                 continue
             else:
-                arg_list += ['--'+k, str(v)]
+                arg_list += ["--" + k, str(v)]
 
         retcode = pytest.main(["-x", __testingpath__ + "/test_instances.py"] + arg_list)
 

@@ -1,7 +1,3 @@
-import os
-import shutil
-import sys
-
 default_test_remix_kwargs = {
     "specific": "",
     "mode": "solve",
@@ -14,10 +10,10 @@ default_test_remix_kwargs = {
 default_test_remix_help = {
     "specific":
         "Filter for test case selection.",
-        
+
     "timelimit":
         "Filter TCs based on expected runtime.",
-        
+
     "mode":
         "Decide if test instances are run (solve) or metrics are checked (metrics).",
 
@@ -27,7 +23,7 @@ default_test_remix_help = {
     "keep":
         "Instruct GAMS to keep the scratch directory (225a) after the run is "
         "finished.",
-    
+
     "workers":
         "Number of threads available concurrent for testing. Currently disabled on windows!",
 }
