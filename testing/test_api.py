@@ -175,7 +175,7 @@ class TestDataset:
         )
 
     def test_default_dataframes(self):
-        scenario = ScenarioData.init()
+        scenario = ScenarioData.from_template()
 
         assert scenario.ready, "Something went wrong during the init construction"
         assert isinstance(
