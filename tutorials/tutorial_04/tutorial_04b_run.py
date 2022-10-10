@@ -8,7 +8,7 @@ from tutorial_04a_build import m
 
 # %%
 # write all *.dat files to `tutorial_04/data/` directory
-m.write()
+m.write(fileformat="dat")
 
 # running GAMS from Python script
 m.run(

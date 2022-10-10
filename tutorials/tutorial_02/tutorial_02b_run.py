@@ -8,7 +8,7 @@ from tutorial_02a_build import m
 
 # %%
 # write all *.dat files to `tutorial_02/data/` directory by giving Instance object "m" to write_remix_dat_files
-m.write()
+m.write(fileformat="dat")
 
 # running GAMS from Python script
 m.run(
