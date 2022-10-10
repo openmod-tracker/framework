@@ -1,4 +1,4 @@
-"""Interface for running REMix from python."""
+"""Interface for running REMix from Python."""
 import os
 import shutil
 import sys
@@ -26,14 +26,14 @@ default_run_remix_kwargs = {
 }
 
 default_run_remix_help = {
-    "datadir": "Scenario root you want to run.",
+    "datadir": "Root directory of scenario you want to run.",
     "scendir": "Path (relative to the datadir) to the scenario you want to run.",
-    "resultdir": "Path to write the results to.",
-    "resultfile": "Name for the resultsfile.",
-    "lo": '"log option" of GAMS; ensures that the output from GAMS will be '
-    "visible in the terminal (`lo=3` will write out a log file).",
+    "resultdir": "Directory to write the results to.",
+    "resultfile": "Name of the result file.",
+    "lo": "'log option' of GAMS; ensures that the output from GAMS will be "
+    "visible in the terminal (`lo=3`; `lo=4` will write out a log file).",
     "names": "Give out actual variable names in case of error.",
-    "postcalc": "Run a post-calculation.",
+    "postcalc": "Run a post calculation.",
     "roundts": "Automatically round after-comma digits in large profile files where "
     "necessary to successfully read them.",
     "keep": "Instruct GAMS to keep the scratch directory (225a) after the run is "
@@ -42,8 +42,7 @@ default_run_remix_help = {
 
 
 def _find_gams_pythonapi():
-
-    # find if gams is installed
+    # find out if gams is installed
     gams_exe = shutil.which("gams")
     if gams_exe is None:
         msg = (
@@ -55,7 +54,7 @@ def _find_gams_pythonapi():
     gams_dir = os.path.dirname(gams_exe)
 
     pydir = sys.prefix
-    # for GAMS python to find the environment with remix installed
+    # for GAMS Python to find the environment with REMix installed
     if os.getenv("GMSPYTHONHOME") is None:
         os.environ["GMSPYTHONHOME"] = pydir
 
@@ -73,7 +72,7 @@ def _find_gams_pythonapi():
     gamspy = os.path.join(gams_dir, "apifiles/Python/gams")
     gamspy_api = os.path.join(gams_dir, f"apifiles/Python/api_{pyver}")
     gamspy_api = f"{gams_dir}/apifiles/Python/api_{pyver}"
-    # for GAMS python to find its own python modules
+    # for GAMS Python to find its own Python modules
     pythonpath = os.getenv("PYTHONPATH")
     if pythonpath is None:
         os.environ["PYTHONPATH"] = os.pathsep.join([gamspy, gamspy_api])
@@ -85,7 +84,7 @@ def _find_gams_pythonapi():
                 os.environ["PYTHONPATH"],
             ]
         )
-    # for your environment python to find the gams python modules
+    # for your environment Python to find the GAMS Python modules
     syspath = sys.path
     if gamspy not in syspath:
         sys.path.append(gamspy)
@@ -100,13 +99,13 @@ def run_remix(**kwargs):
     Args:
         datadir (str, optional): Path to the data directory. Defaults to "./".
         scendir (str, optional): Path to the scenario directory. Defaults to "./".
-        resultdir (str, optional): Path for results. Defaults to "./results".
-        resultfile (str, optional): Name for results file. Defaults to "remix".
+        resultdir (str, optional): Directory to write results to. Defaults to "./results".
+        resultfile (str, optional): Name of results file. Defaults to "remix".
         lo (int, optional): GAMS log options, use :code:`lo=4` for terminal log file. Defaults to 3.
         names (int, optional): Write actual variable names in case of errors. Defaults to 0.
-        postcalc (int, optional): Run post-calculation. Defaults to 1.
+        postcalc (int, optional): Run post calculation. Defaults to 1.
         roundts (int, optional): Automatically round decimals in large files. Defaults to 1.
-        keep (int, optional): ???. Defaults to 0.
+        keep (int, optional): Instruct GAMS to keep the scratch directory after the run is finished. Defaults to 0.
         **kwargs: Arbitrary keyword arguments.
 
     Returns:
@@ -144,9 +143,9 @@ def run_remix(**kwargs):
 
     for key, val in remix_parameters.items():
         if key in gams_options:
-            remix_call.append("{}={}".format(key, val))
+            remix_call.append(f"{key}={val}")
         else:
-            remix_call.append("--{}={}".format(key, val))
+            remix_call.append(f"--{key}={val}")
 
     cwd = os.getcwd()
 
