@@ -20,12 +20,12 @@
 * // the converter_coefficient_parameters "minLoad" and/or "maxLoad" for the according technologies, vintages, activities and commodities. You can then for example set different "coefficient" values for each activity in converter_coefficient.dat. |
 ** // | Outages | You have to include the converter_outageProfile.dat-file and while executing the model you have to set --method=resilience. |
 
-* // ## Sets
+* // ## {ref}`Sets <remix_model_sets_label>`
 * //
 * // ### set_converter_techs.dat
 * // In this file all converter technologies are listed that can be used within your model.
 * //
-* // ### [set_activities.dat](/explanations/features.md)
+* // ### set_activities.dat
 * // All modes with which the converter technologies can be operated need to be added here.
 * // Examples: Charge (for the charging mode of a storage), Powergen (for the mode in which a converter produces electricity), Curtailment (for the mode in which a renewable power plant is shut down), …
 * // If you would like to use the partial load feature, all activity modes that should be available for this feature need to be defined here as well.
