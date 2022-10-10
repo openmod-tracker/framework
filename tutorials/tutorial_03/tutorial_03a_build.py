@@ -101,7 +101,7 @@ link_caps
 tech_params = pd.DataFrame(
     index=pd.MultiIndex.from_product([transport_techs, m.set.yearssel])
 )
-tech_params["lifeTime"] = 40
+tech_params.loc[:, "lifeTime"] = 40
 tech_params.loc[:, "flowUpperLimit"] = 1
 
 m.parameter.transport_techparam.append(tech_params)
