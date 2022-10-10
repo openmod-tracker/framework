@@ -72,6 +72,15 @@ N.B.: The changelog is built automatically in the CI pipeline in GitLab, so will
 
 [//]: # (On https://gitlab.dlr.de/remix/framework/-/merge_requests/166, there is a description on how to build it locally anyway.)
 
+## Checking if links work
+
+Sphinx offers the option to check for broken links. You can build the docs and
+check for links using the following command:
+
+```
+sphinx-build -b linkcheck docs public
+```
+
 ## Creating figures in the REMix design
 
 If you happen to need a figure to better explain whatever concept you want to describe in the documentation, there is a [Wiki page](https://wiki.dlr.de/pages/viewpage.action?spaceKey=DLRENSYS&title=Graphics+and+Figures) and a [template](https://wiki.dlr.de/download/attachments/407898567/REMix_figures_template_guidelines.svg?version=1&modificationDate=1658920471953&api=v2) that were created to guide you through the process.
