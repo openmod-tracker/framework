@@ -306,10 +306,12 @@ def template_loader(template):
         dict: Validated template
     """
     if isinstance(template, str):
-        if template not in TEMPLATE_MAP:
+        if template in TEMPLATE_MAP:
+            with open(TEMPLATE_MAP[template], "r", encoding="utf-8") as temp_file:
+                template = json.load(temp_file)
+
+        else:
             raise KeyError(f"The given template: {template} is not implemented.")
-        with open(TEMPLATE_MAP[template], "r", encoding="utf-8") as temp_file:
-            template = json.load(temp_file)
 
     elif isinstance(template, dict):
         try:
