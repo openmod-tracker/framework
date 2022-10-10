@@ -27,14 +27,14 @@ def program_test(
     workers: Optional[int] = typer_args["workers"],
     timelimit: Optional[int] = typer_args["timelimit"]
 ):
-    """Run the remix test cases. Requires [dev] dependencies."""
+    """Run the REMix test cases. Requires [dev] dependencies."""
     kwargs = locals()
     try:
         import pytest
     except ImportError:
         print('## pytest is not available. Please install remix with [dev] option.')
         raise Exit(code=1)
-    if not os.path.exists(__testingpath__ + "/test_instances.py"):
+    if not os.path.exists(f"{__testingpath__}/test_instances.py"):
         print('## Test files were not found, please setup your development environment.')
         raise Exit(code=1)
     else:
@@ -43,7 +43,7 @@ def program_test(
             if os.name == "nt" and k == "workers":
                 continue
             else:
-                arg_list += ["--" + k, str(v)]
+                arg_list += [f"--{k}", str(v)]
 
-        retcode = pytest.main([__testingpath__ + "/test_instances.py"] + arg_list)
+        retcode = pytest.main([f"{__testingpath__}/test_instances.py"] + arg_list)
 
