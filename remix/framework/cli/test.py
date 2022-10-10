@@ -31,9 +31,9 @@ def program_test(
     kwargs = locals()
     try:
         import pytest
-    except ImportError:
+    except ImportError as e:
         print('## pytest is not available. Please install remix with [dev] option.')
-        raise Exit(code=1)
+        raise Exit(code=1) from e
     if not os.path.exists(f"{__testingpath__}/test_instances.py"):
         print('## Test files were not found, please setup your development environment.')
         raise Exit(code=1)
