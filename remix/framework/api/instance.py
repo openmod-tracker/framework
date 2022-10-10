@@ -116,7 +116,7 @@ class REMixInstanceB(ScenarioData):
     # def __repr__(self) ...
     # TODO: find another name.
     @classmethod
-    def init(
+    def from_template(
         cls,
         datadir="./data",
         template="tutorials",
@@ -126,7 +126,7 @@ class REMixInstanceB(ScenarioData):
         as_lists=True,
     ):
         # TODO: Call the bottom constructor.
-        instance = cls.init(
+        instance = super().from_template(
             template=template,
             version=version,
             index_names=index_names,
