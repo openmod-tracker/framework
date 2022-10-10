@@ -32,8 +32,8 @@ def program_main(
 
 def collect_remix_plugins():
     """Collect all installed entry points of group remix.plugins"""
-    if sys.version < (3, 10):
-        # entry_points works differently in Python 3.10
+    if sys.version_info < (3, 10):
+        # entry_points works differently in python 3.10
         eps = entry_points()["remix.plugins"]
     else:
         eps = entry_points(group="remix.plugins")
@@ -42,8 +42,12 @@ def collect_remix_plugins():
     for ep in eps:
         program.command(
             name=ep.name,
-            context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
+            context_settings={
+                "allow_extra_args": True,
+                "ignore_unknown_options": True
+            }
         )(ep.load())
+
 
     # run the program
     program()
