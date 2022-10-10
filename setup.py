@@ -62,6 +62,7 @@ setup(
         'pandas',
         'pyyaml',
         'typer',
+        'jsonschema'
     ],
     extras_require={
         'dev': [
