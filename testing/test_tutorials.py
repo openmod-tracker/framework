@@ -12,11 +12,18 @@ def pytest_generate_tests(metafunc):
         metafunc.parametrize('tutorial_path', tutorials)
 
 def test_tutorial_run(tutorial_path):
+    """These tests don't deal with content, they are to check that the tutorials are consistent and working."""
     working_directory = os.getcwd()
     parts = glob.glob(f"{tutorial_path}/*.py")
+    build_part = Path([part for part in parts if "build" in part][0]).as_posix().split("/")[-1]
     run_part = Path([part for part in parts if "run" in part][0]).as_posix().split("/")[-1]
+    evaluate_part = Path([part for part in parts if "evaluate" in part][0]).as_posix().split("/")[-1]
     os.chdir(tutorial_path)
-    callstring = f"python {run_part}"
-    return_code = sp.run(["python", run_part]).returncode
+    build_returncode = sp.run(["python", run_part]).returncode
+    run_returncode = sp.run(["python", run_part]).returncode
+    evaluate_returncode = sp.run(["python", run_part]).returncode
+
     os.chdir(working_directory)
-    assert return_code == 0
+    
+    assert (build_returncode, run_returncode, evaluate_returncode) == (0,0,0)
+
