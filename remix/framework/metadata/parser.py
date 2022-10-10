@@ -119,7 +119,7 @@ def get_fields(chunk):
         [sub.replace('"', "").strip(" ") for sub in e if len(sub) > 0] for e in elements
     ]
 
-    fields = [{k: v for k, v in zip(KEYS, element)} for element in elements]
+    fields = [dict(zip(KEYS, element)) for element in elements]
     for field in fields:
         field["type"] = "number"
         if ("constraints" in field) and (field["constraints"] != ""):
