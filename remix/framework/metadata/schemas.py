@@ -92,7 +92,7 @@ def default_dataframes(
     schemas = sm.get_schemas(version)
     schemas = {k.lower(): v for k, v in schemas.items()}
     _parameters = {k: v for k, v in schemas.items() if not k.lower().startswith("set_")}
-    _parameters = {k: v for k, v in _parameters.items() if not k.lower() == "version"}
+    _parameters = {k: v for k, v in _parameters.items() if k.lower() != "version"}
 
     parameters = {}
     timeseries = {}
@@ -105,49 +105,34 @@ def default_dataframes(
         template["profiles"] = [p.lower() for p in template["profiles"]]
         template["maps"] = [m.lower() for m in template["maps"]]
     for k, v in _parameters.items():
-        if not (is_timeseries(k) or is_map(k)):
+        if not is_timeseries(k) and not is_map(k):
             if template is None:
                 this_df = empty_dataframe(v, index_names, column_names)
-                parameters[k] = this_df if not as_lists else [this_df]
-            else:
-                if k in template["parameters"]:
-                    this_df = empty_dataframe(
-                        v,
-                        index_names,
-                        column_names,
-                        column_templates=template["parameters"][k],
-                    )
-                    parameters[k] = this_df if not as_lists else [this_df]
-                else:
-                    continue
+                parameters[k] = [this_df] if as_lists else this_df
+            elif k in template["parameters"]:
+                this_df = empty_dataframe(
+                    v,
+                    index_names,
+                    column_names,
+                    column_templates=template["parameters"][k],
+                )
+                parameters[k] = [this_df] if as_lists else this_df
         elif is_timeseries(k):
-            if template is None:
+            if template is not None and k in template["profiles"] or template is None:
                 this_df = empty_profile(v, index_names, column_names)
-                timeseries[k] = this_df if not as_lists else [this_df]
-            else:
-                if k in template["profiles"]:
-                    this_df = empty_profile(v, index_names, column_names)
-                    timeseries[k] = this_df if not as_lists else [this_df]
-                else:
-                    continue
+                timeseries[k] = [this_df] if as_lists else this_df
         elif is_map(k):
-            if template is None:
+            if template is not None and k in template["maps"] or template is None:
                 this_df = empty_dataframe(v, index_names, column_names)
-                maps[k] = this_df if not as_lists else [this_df]
-            else:
-                if k in template["maps"]:
-                    this_df = empty_dataframe(v, index_names, column_names)
-                    maps[k] = this_df if not as_lists else [this_df]
-                else:
-                    continue
+                maps[k] = [this_df] if as_lists else this_df
     if template is None:
-        sets = {k: [] for k, _ in schemas.items() if k.lower().startswith("set_")}
+        sets = {k: [] for k in schemas if k.lower().startswith("set_")}
     else:
         sets = {s: [] for s in infer_sets(template, schemas)}
     if flat:
         dictionary = {}
         for element in [parameters, sets, maps, timeseries]:
-            dictionary.update(element)
+            dictionary |= element
     else:
         dictionary = {
             "sets": sets,
