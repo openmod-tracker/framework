@@ -321,3 +321,10 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
         df = df.reindex(idx_new).fillna(0)
 
     return df
+
+def is_empty(value):
+    """Empty List OR DataFrame"""
+    if isinstance(value, DataFrame):
+        return value.empty
+    if isinstance(value, list):
+        return len(value) == 0

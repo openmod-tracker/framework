@@ -11,7 +11,8 @@ from remix.framework.api.run import run_remix
 from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_dat
-from remix.framework.metadata.schemas import sm
+from remix.framework.tools.utilities import is_empty
+from remix.framework.metadata.schemas import sm, extract_sets
 from pandas import DataFrame, MultiIndex
 
 @attrs.define
@@ -52,17 +53,7 @@ class REMixInstanceB(ScenarioData):
         return dataframes
 
     def infer_set_data(self):
-        """Set Inference Functionality"""
-        # TODO: Extract to utilities.
-        def is_empty(value):
-            if isinstance(value, DataFrame):
-                return value.empty
-            if isinstance(value, list):
-                return len(value) == 0
-
-        def extract_sets(schema):
-            this_sets = [f["reference"]["resource"] for f in schema["foreignKeys"]]
-            return this_sets
+        """Set Value Inference Functionality"""
             
         serialized_sets = self.set.serialize()
         serialized_params = self.parameter.serialize()

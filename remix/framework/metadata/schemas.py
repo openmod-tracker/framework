@@ -58,6 +58,10 @@ def is_map(name):
     """Check if the name corresponds to a map"""
     return "map_" in name.lower()
 
+def extract_sets(schema):
+    """Extract the set(Foreign Keys) elements from the schema"""
+    this_sets = [f["reference"]["resource"] for f in schema["foreignKeys"]]
+    return this_sets
 
 def default_dataframes(
     version="latest",
