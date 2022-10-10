@@ -261,7 +261,7 @@ def empty_profile(schema, index_names=False, column_names=False):
 
 def infer_sets(template, schemas):
     """Infer sets from a dictionary of maps, parameters and profiles.
-    Both schemas and elements should be lower cased.
+    Both schemas and elements should be lower case.
 
     Args:
         template (dict): Template containing a list of the explored elements.
@@ -295,23 +295,22 @@ def template_loader(template):
 
     Args:
         template (str, Mapping): If the given item is a string this function will look
-                                for an appropiate template in the local mappings. Otherwise
+                                for an appropriate template in the local mappings. Otherwise
                                 it will validate the mapping.
 
     Raises:
-        KeyError: If the string identifier does not find a template a KeyError will be raised.
-        ValidationError: If the Mapping template is not valid we will get a ValidationError.
+        KeyError: If the string identifier does not find a template, a KeyError will be raised.
+        ValidationError: If the Mapping template is not valid, we will get a ValidationError.
 
     Returns:
         dict: Validated template
     """
     if isinstance(template, str):
-        if template in TEMPLATE_MAP:
-            with open(TEMPLATE_MAP[template], "r", encoding="utf-8") as temp_file:
-                template = json.load(temp_file)
-
-        else:
+        if template not in TEMPLATE_MAP:
             raise KeyError(f"The given template: {template} is not implemented.")
+        with open(TEMPLATE_MAP[template], "r", encoding="utf-8") as temp_file:
+            template = json.load(temp_file)
+
     elif isinstance(template, dict):
         try:
             jsonschema.validate(template, schema=METADATA_PROFILE)
