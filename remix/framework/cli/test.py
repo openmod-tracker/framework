@@ -1,5 +1,4 @@
 import warnings
-from typer import Context
 from typer import Option, Exit
 from typing import Optional
 import os
