@@ -17,15 +17,15 @@ In tutorial 1, we will include renewable energy sources (PV and wind onshore), a
 
 It might be good to know that although REMix provides a lot of features to build a sophisticated energy system model, it will also run if you do not provide a file for some features. Some features are needed for every model, however (like setting an objective function).
 
-In this and all other tutorials, we will use the `REMixInstance` class to store our model parametrization in. As a result, you can find all parameters we set in that object.
+In this and all other tutorials, we will use the `Instance` class to store our model parametrization in. As a result, you can find all parameters we set in that object.
 
 ## Running the optimization (part b)
 
 Part b describes in detail how a REMix model is run. There are two steps to it.
 
-Firstly, the content of `REMixInstance` is written out to `*.dat` files in the `./data` directory. It is especially noteworthy that most values will be rounded to three digits before writing out the `*.dat` files. You should be aware of this since it can influence your results (e.g. if you provide a loss factor of 0.0004, the model would round it to 0).
+Firstly, the content of `Instance` is written out to `*.dat` files in the `./data` directory. It is especially noteworthy that most values will be rounded to three digits before writing out the `*.dat` files. You should be aware of this since it can influence your results (e.g. if you provide a loss factor of 0.0004, the model would round it to 0).
 
-Secondly, the optimization is executed by calling the `run` method of `REMixInstance`. A detailed explanation is given on which command line arguments can be used to customize the optimization output.
+Secondly, the optimization is executed by calling the `run` method of `Instance`. A detailed explanation is given on which command line arguments can be used to customize the optimization output.
 
 ## Evaluating model results (part c)
 

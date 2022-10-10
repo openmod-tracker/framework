@@ -3,7 +3,7 @@
 #
 # In this tutorial we have a closer look at **electric vehicles**.
 #
-# We will use the model from tutorial_03 as a base model by simply importing the REMixInstance `m` from there
+# We will use the model from tutorial_03 as a base model by simply importing the Instance `m` from there
 # and adding electric vehicles (EVs) to it.
 
 # %%
@@ -14,7 +14,7 @@ import pandas as pd
 import numpy as np
 
 # %%
-# load REMixInstance `m` from `tutorial_03a_build.py`
+# load Instance `m` from `tutorial_03a_build.py`
 p1 = pathlib.Path("../tutorial_03/").absolute()
 sys.path.append(p1.as_posix())
 from tutorial_03a_build import m

@@ -560,12 +560,12 @@ class TestRunner:
 class TestInstance:
 
     def test_instance_python_inference(self,example_dataframes):
-        from remix.framework.api.instance import REMixInstanceB
+        from remix.framework.api.instance import Instance
         # remove sets
         example_dataframes_without_sets = deepcopy(example_dataframes)
         example_dataframes_without_sets["sets"] = {}
         
-        model = REMixInstanceB.from_dataframes(example_dataframes_without_sets)
+        model = Instance.from_dataframes(example_dataframes_without_sets)
         model.infer_set_data()
         dfs = model.get_dataframes()
         assert set(dfs["sets"].keys()) == {'set_nodesdata', 'set_years', 'set_converter_techs', 'set_indicators'}, "Unexpected sets"

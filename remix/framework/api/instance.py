@@ -16,7 +16,13 @@ from remix.framework.metadata.schemas import sm, extract_sets
 from pandas import MultiIndex
 
 @attrs.define
-class REMixInstanceB(ScenarioData):
+class Instance(ScenarioData):
+    """This class sets up all lists necessary to build a full energy system model
+    in REMix as empty lists. These are used in the model-building process to collect
+    data in Pandas DataFrame format. Not all of these lists need to be filled to get
+    a functional REMix model.
+    """
+    
     config: dict = attrs.field(default=None)
     datadir: str = attrs.field(default="./data")
 

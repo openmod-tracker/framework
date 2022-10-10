@@ -11,7 +11,7 @@
 # components (like energy storage and transportation) as well as technologies (e.g. electric vehicles) and concepts
 # (e.g. demand response).
 #
-# DISCLAIMER: The way we are importing the REMixInstance `m` in this and the following tutorials is prone to
+# DISCLAIMER: The way we are importing the Instance `m` in this and the following tutorials is prone to
 # cause problems. It works in this special case, but we are and want to make aware that this is not best practice.
 
 # %% [markdown]
@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from remix.framework.api.instance import REMixInstanceB
+from remix.framework.api.instance import Instance
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -43,10 +43,10 @@ idx = pd.IndexSlice
 # pd.MultiIndex.from_product method to generate a multi-index (e.g. here 3 index layers with the first describing the
 # indicator, the second describing the indicator used to derive the first indicator and third the years).
 #
-# In the following section, the lists to collect the Pandas DataFrames in are initialized in the REMixInstance
+# In the following section, the lists to collect the Pandas DataFrames in are initialized in the Instance
 # `m` (as in "model"). This object is a container in which we will collect all necessary model data.
 #
-# Not all of the lists initialised with the REMixInstance `m` will be filled in this first tutorial. This is
+# Not all of the lists initialised with the Instance `m` will be filled in this first tutorial. This is
 # especially true for storage technologies and energy transportation. These two concepts (and more) will be introduced
 # in later tutorials.
 #
@@ -58,7 +58,7 @@ idx = pd.IndexSlice
 
 # %%
 # initialize model structure of REMix
-m = REMixInstanceB.from_template()
+m = Instance.from_template()
 # %% [markdown]
 # In our REMix tutorials, we are working with a config file (`config_tutorials.yaml`). This might seem exaggerated at
 # first sight, but allows for an easy extension of the model afterwards. For now, it is sufficient to adapt the GAMS

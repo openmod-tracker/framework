@@ -6,14 +6,14 @@
 # energies was mainly limited by the feed-in profiles. As a next step, in this tutorial we include technologies to
 # store the electrical energy from the volatile renewable sources and thus add a flexibility.
 #
-# As mentioned during tutorial_01, we will use it as a base model here by simply importing the REMixInstance object `m`
+# As mentioned during tutorial_01, we will use it as a base model here by simply importing the Instance object `m`
 # filled from that tutorial and adding a storage technology to it.
 
 # %%
 # importing other dependencies
 import pandas as pd
 
-# load REMixInstance object `m` for the base model from `tutorial_01a_build.py`
+# load Instance object `m` for the base model from `tutorial_01a_build.py`
 import sys
 import pathlib
 p1 = pathlib.Path("../tutorial_01/").absolute()
