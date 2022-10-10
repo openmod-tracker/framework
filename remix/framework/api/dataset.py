@@ -366,7 +366,7 @@ class ScenarioData:
         return instance
     # TODO: Convert to the standard init
     @classmethod
-    def init(
+    def from_template(
         cls,
         template=None,
         version="latest",
