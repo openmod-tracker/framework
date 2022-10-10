@@ -70,11 +70,14 @@ folder will immediately appear there after saving.
 
 ## Creating figures in the REMix design
 
-If you happen to need a figure to better explain whatever concept you want to describe in the documentation, there is a [Wiki page](https://wiki.dlr.de/pages/viewpage.action?spaceKey=DLRENSYS&title=Graphics+and+Figures) and a [template](https://wiki.dlr.de/download/attachments/407898567/REMix_figures_template_guidelines.svg?version=1&modificationDate=1658920471953&api=v2) that were created to guide you through the process.
+If you happen to need a figure to better explain whatever concept you want to
+describe in the documentation, there is a figure template you can build on:
+{download}`REMix_figures_template_guidelines.svg </img/REMix_figures_template_guidelines.svg>`
 
 ---
 
-Documentation built with [Sphinx](https://www.sphinx-doc.org/) and @pradyunsg's [Furo](https://github.com/pradyunsg/furo)
+The documentation is built with [Sphinx](https://www.sphinx-doc.org/) and
+@pradyunsg's [Furo](https://github.com/pradyunsg/furo).
 
 ## Technical documentation guide
 
