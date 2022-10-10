@@ -19,7 +19,7 @@ from tutorial_01a_build import m
 
 # %%
 # write all *.dat files to `tutorial_01/data/` by calling `write_remix_dat_files` method
-m.write()
+m.write(fileformat="dat")
 # %% [markdown]
 # ## Executing optimization model in GAMS
 #
