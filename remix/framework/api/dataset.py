@@ -33,9 +33,9 @@ from remix.framework.tools.utilities import to_dat
 class ScenarioData:
     """REMix scenario dataset.
 
-    This class main function is to contain a REMix scenario dataset.
+    This class's main function is to contain a REMix scenario dataset.
     It is mainly designed to be used with its .from_path() method which
-    parses a filepath containing .dat or .csv files into a dictionary
+    parses a file path containing .dat or .csv files into a dictionary
     of dataframes.
 
     If working with notebooks, it is recommended to use the init method.
@@ -118,10 +118,10 @@ class ScenarioData:
             raise RuntimeError("Duplicate files found in the input")
 
     def assign_attributes(self, descriptor=None):
-        """This method is the main updating method. If it is run without an argument it will assign
-        its dataframes to its Container objects. If it is run with a descriptor the descriptor can
-        be used to initialize the Containers. It is recommended that this las option is not
-        done outside of the from_datafrmes method.
+        """This method is the main updating method. If it is run without an argument, it will assign
+        its dataframes to its Container objects. If it is run with a descriptor, the descriptor can
+        be used to initialize the Containers. It is recommended that this last option is not
+        done outside of the from_dataframes method.
 
         Args:
             descriptor (DataFrame, optional): Descriptor containing REMix dataframes in deep form.
@@ -141,7 +141,6 @@ class ScenarioData:
             short_maps = {
                 k.replace("map_", ""): v for k, v in self.dataframes["maps"].items()
             }
-            self.map = container_factory(short_maps, "Maps")()
         else:
             short_sets = {
                 k.replace("set_", ""): v for k, v in descriptor["sets"].items()
@@ -152,7 +151,8 @@ class ScenarioData:
             short_maps = {
                 k.replace("map_", ""): v for k, v in descriptor["maps"].items()
             }
-            self.map = container_factory(short_maps, "Maps")()
+
+        self.map = container_factory(short_maps, "Maps")()
 
     def write(self, output_path, inspect=False, fileformat="csv"):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
@@ -316,8 +316,8 @@ class ScenarioData:
         Arguments:
             path : String or path of the input files to be parsed.
             parent_files : Files of a parent scenario.
-            version : REMix model version, defaults to latest.
-            name : name of the scenario, defaults to base.
+            version : REMix model version, defaults to "latest".
+            name : name of the scenario, defaults to "base".
         """
         instance = cls(
             path=path,
@@ -341,8 +341,8 @@ class ScenarioData:
 
         Arguments:
             dataframes : Dictionary of input dataframes.
-            version : REMix model version, defaults to latest.
-            name : name of the scenario, defaults to default.
+            version : REMix model version, defaults to "latest".
+            name : name of the scenario, defaults to "default".
         """
         defaults_deep = default_dataframes(version=version, flat=False)
         if dataframes.keys() == defaults_deep.keys():
@@ -364,6 +364,7 @@ class ScenarioData:
         instance.assign_attributes(descriptor=dataframes)
         instance.ready = True
         return instance
+
     # TODO: Convert to the standard init
     @classmethod
     def from_template(
@@ -377,10 +378,10 @@ class ScenarioData:
         """Use this method to initialize an empty scenario.
         Arguments:
             template : Template describing the data elements needed.
-            version : REMix model version, defaults to latest.
+            version : REMix model version, defaults to "latest".
             index_names : If true, the templates will have index names.
-            column_names: If true, the templates will have column names.
-            as_list: If true, the templates will be given as lists.
+            column_names : If true, the templates will have column names.
+            as_list : If true, the templates will be given as lists.
         """
         latest_df = default_dataframes(
             version=version,
@@ -399,14 +400,14 @@ def container_factory(descriptor, name="Container"):
        of this.
 
     Args:
-        descriptor (Mapping): A mapping describing the properties of the instantiated class.
-        name (str, optional): Name of the container class. Defaults to "Container".
+        descriptor (Mapping) : A mapping describing the properties of the instantiated class.
+        name (str, optional) : Name of the container class. Defaults to "Container".
 
     Raises:
-        TypeError: If the descriptor given is not a mapping we raise an error.
+        TypeError : If the descriptor given is not a mapping, we raise an error.
 
     Returns:
-        _type_: _description_
+        object : container_factory class
     """
     # TODO: Try to write with type instead.
     # cls = type("Test", (,), {"a": 1, "b": lambda self, x: x})
@@ -533,7 +534,7 @@ class DataPackage:
 
         Arguments:
             scenario : Name of inherited scenario.
-            output_path : If given will write files to this path.
+            output_path : If given, will write files to this path.
         """
         if not self.scenarios[scenario].ready:
             self.scenarios[scenario].inherit()
