@@ -58,7 +58,7 @@ idx = pd.IndexSlice
 
 # %%
 # initialize model structure of REMix
-m = REMixInstanceB.init()
+m = REMixInstanceB.from_template()
 # %% [markdown]
 # In our REMix tutorials, we are working with a config file (`config_tutorials.yaml`). This might seem exaggerated at
 # first sight, but allows for an easy extension of the model afterwards. For now, it is sufficient to adapt the GAMS
