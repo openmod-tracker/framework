@@ -5,10 +5,10 @@
 * // The equations in this file describe the converters in the model. 
 
 * // ## Advanced features
-* // 
-* // You can find a more detailed explanation of the [MIP features](https://remix.pages.gitlab.dlr.de/docs/explanations/methods/advanced_method_MIP.html).
-** // There is also a more detailed explanation on the modeling of outages at the [resilience section](https://miso.pages.gitlab.dlr.de/docs/explanations/methods/advanced_method_resilience.html).
-* // 
+* //
+* // You can find a more detailed explanation of the {ref}`MIP features <explanations_mip_label>`.
+** // There is also a more detailed explanation on the modeling of outages at the {ref}`resilience section <explanations_resilience_label>`.
+* //
 * // In the following table you can see which modifications you have to make to your data to use the different features.
 * // 
 * // | Feature | Modification |
