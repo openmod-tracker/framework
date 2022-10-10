@@ -11,13 +11,7 @@ from .main import program
 
 warnings.filterwarnings("ignore")
 
-
-typer_args = {}
-for key in default_run_remix_kwargs:
-    typer_args[key] = Option(
-        default_run_remix_kwargs[key], help=default_run_remix_help[key]
-    )
-
+typer_args = {key: Option(default_run_remix_kwargs[key], help=default_run_remix_help[key]) for key in default_run_remix_kwargs}
 
 def program_run(
     gamskwargs: Context,
@@ -31,7 +25,7 @@ def program_run(
     roundts: Optional[int] = typer_args["roundts"],
     keep: Optional[int] = typer_args["keep"],
 ):
-    """Run a remix model."""
+    """Run a REMix model."""
     kwargs = locals()
     from remix.framework import run_remix
 
