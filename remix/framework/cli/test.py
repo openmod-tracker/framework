@@ -12,12 +12,7 @@ from remix.framework import __testingpath__
 
 warnings.filterwarnings('ignore')
 
-typer_args = {}
-for key in default_test_remix_kwargs:
-    typer_args[key] = Option(
-        default_test_remix_kwargs[key],
-        help=default_test_remix_help[key]
-    )
+typer_args = {key: Option(default_test_remix_kwargs[key], help=default_test_remix_help[key]) for key in default_test_remix_kwargs}
 
 def program_test(
     specific: Optional[str] = typer_args["specific"],
@@ -32,7 +27,7 @@ def program_test(
     try:
         import pytest
     except ImportError as e:
-        print('## pytest is not available. Please install remix with [dev] option.')
+        print('## pytest is not available. Please install REMix with [dev] option.')
         raise Exit(code=1) from e
     if not os.path.exists(f"{__testingpath__}/test_instances.py"):
         print('## Test files were not found, please setup your development environment.')
