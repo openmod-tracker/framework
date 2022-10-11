@@ -134,16 +134,16 @@ accounting_converterUnits = pd.DataFrame(
 accounting_converterUnits.loc[
     idx["Invest", "global", "Battery", 2030], "perUnitBuild"
 ] = 50  # million EUR / unit
-accounting_converterUnits.loc[
+accounting_converterUnits.sort_index().loc[
     idx["Invest", "global", "Battery", 2030], "useAnnuity"
 ] = 1  # binary yes/no
-accounting_converterUnits.loc[
+accounting_converterUnits.sort_index().loc[
     idx["Invest", "global", "Battery", 2030], "amorTime"
 ] = 25  # years
-accounting_converterUnits.loc[
+accounting_converterUnits.sort_index().loc[
     idx["Invest", "global", "Battery", 2030], "interest"
 ] = 0.06  # percent/100
-accounting_converterUnits.loc[
+accounting_converterUnits.sort_index().loc[
     idx["OMFix", "global", "Battery", 2030], "perUnitTotal"
 ] = 0.75  # million EUR per unit and year
 accounting_converterUnits.fillna(0, inplace=True)
