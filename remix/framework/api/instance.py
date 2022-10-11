@@ -77,7 +77,8 @@ class REMixInstance:
                     else [read_dat(os.path.join(data_dir, file_name))] for file_name in file_names}
 
         dat_data["list_map_aggregateNodesModel"] = dat_data["list_map_aggregateNodesModel"][0]
-        dat_data["list_map_accNodes"] = dat_data["list_map_accNodes"][0]
+        if "list_map_accNodes" in dat_data:
+            dat_data["list_map_accNodes"] = dat_data["list_map_accNodes"][0]
 
         for key, value in dat_data.items():
             setattr(self, key, value)
