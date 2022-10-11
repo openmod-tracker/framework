@@ -628,7 +628,7 @@ converter_coefficient = pd.DataFrame(
 converter_coefficient.loc[idx["EVs_UC", :, "Charge", "Elec"], "coefficient"] = -1
 converter_coefficient.loc[
     idx["EVs_UC", :, "Charge", "EV_Stored"], "coefficient"
-] = 0.95  # eff from grid to battery (eff charging station)
+] = 0.95  # efficiency from grid to battery (eff charging station)
 converter_coefficient.dropna(how="all", inplace=True)
 
 m.list_converter_coefficient.append(converter_coefficient)
