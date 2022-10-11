@@ -5,11 +5,12 @@ import re
 import os
 from pathlib import Path
 import sys
+
 def pytest_generate_tests(metafunc):
-    if 'tutorial_path' in metafunc.fixturenames:
+    if "tutorial_path" in metafunc.fixturenames:
         tutorials = glob.glob(r"tutorials/*")
-        tutorials = [tut for tut in tutorials if bool(re.search("tutorial_\d\d",tut))]
-        metafunc.parametrize('tutorial_path', tutorials)
+        tutorials = [tut for tut in tutorials if bool(re.search("tutorial_\d\d", tut))]
+        metafunc.parametrize("tutorial_path", tutorials)
 
 def test_tutorial_run(tutorial_path):
     """These tests don't deal with content, they are to check that the tutorials are consistent and working."""
@@ -24,6 +25,6 @@ def test_tutorial_run(tutorial_path):
     evaluate_returncode = sp.run(["python", run_part]).returncode
 
     os.chdir(working_directory)
-    
-    assert (build_returncode, run_returncode, evaluate_returncode) == (0,0,0)
+
+    assert (build_returncode, run_returncode, evaluate_returncode) == (0, 0, 0)
 
