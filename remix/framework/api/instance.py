@@ -3,13 +3,10 @@
 """
 
 import os
-
-from remix.framework import __gamscode__
 from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_dat
 from remix.framework.api.run import run_remix
-
 
 class REMixInstance:
     """This class sets up all lists necessary to build a full energy system model
@@ -452,8 +449,8 @@ class REMixInstance:
                 name of results file. Defaults to "remix".
 
             lo (int):
-                "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write
-                out a log file). Defaults to "3".
+                "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will
+                write out a log file). Defaults to "3".
 
             names (binary):
                 instruction to give out actual variable names in case of error. Defaults to "0".
