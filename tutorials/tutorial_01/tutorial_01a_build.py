@@ -56,7 +56,8 @@ idx = pd.IndexSlice
 m = REMixInstance()
 # %% [markdown]
 #
-# For the purpose of the REMix tutorials, we have prepared some dummy data with time profiles that will also be loaded here.
+# For the purpose of the REMix tutorials, we have prepared some dummy data with time profiles that will also be loaded
+# here.
 # %%
 # load input data
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
@@ -74,9 +75,9 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # - `list_set_nodesModel` : describes the model regions which can be the same as the data regions if the optimization
 # should be done in full resolution. However, they can also be aggregated regions such as BeNeLux for aggregating
 # Belgium, Netherlands and Luxembourg.
-# - `list_map_aggregateNodesModel` : describes the aggregation mapping for data to model regions. This can be a 1:1 mapping (like
-# `CH_data` to `CH_model`) or a n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to `DE_model`) if multiple
-# data regions should be summed up to a model region.
+# - `list_map_aggregateNodesModel` : describes the aggregation mapping for data to model regions. This can be a 1:1
+# mapping (like `CH_data` to `CH_model`) or a n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to `DE_model`)
+# if multiple data regions should be summed up to a model region.
 #
 # ### Temporal scope
 #
