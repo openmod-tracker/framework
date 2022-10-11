@@ -93,6 +93,11 @@ def read_dat(file):
         df.index.names = [None, None]
         df = pd.DataFrame(index=df.index)
 
+    if (len(df.columns) == 1) and (len(df.index) == 0):
+        df = pd.read_csv(file, header=None)
+        df[0] = df[0].astype(str)
+        df = df.set_index(0)
+
     return df
 
 
