@@ -130,8 +130,8 @@ ev_parameters
 converter_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["EVs_CC"], m.list_set_yearsSel])
 )
-converter_techParam.loc[idx[["EVs_CC"], :], "lifeTime"] = 15
-converter_techParam.loc[idx[["EVs_CC"], :], "activityUpperLimit"] = 1
+converter_techParam.loc[idx["EVs_CC", :], "lifeTime"] = 15
+converter_techParam.loc[idx["EVs_CC", :], "activityUpperLimit"] = 1
 
 m.list_converter_techParam.append(converter_techParam)
 converter_techParam
@@ -292,7 +292,7 @@ storage_techParam.loc[
     idx["EV_Storage", :], "levelUpperLimit"
 ] = 1  # does not come into play
 storage_techParam.loc[
-    idx[["EV_Storage"], :], "levelLowerLimit"
+    idx["EV_Storage", :], "levelLowerLimit"
 ] = 0  # does not come into play
 
 m.list_storage_techParam.append(storage_techParam)
@@ -483,8 +483,8 @@ SoCMax_minmax
 # Defining a converter, which converts EV stored electricity into electricity for driving (actual demand - fixed)
 
 converter_techParam = pd.DataFrame(index=pd.MultiIndex.from_product([["EVs"], m.list_set_yearsSel]))
-converter_techParam.loc[idx[["EVs"], :], "lifeTime"] = 15
-converter_techParam.loc[idx[["EVs"], :], "activityUpperLimit"] = 1
+converter_techParam.loc[idx["EVs", :], "lifeTime"] = 15
+converter_techParam.loc[idx["EVs", :], "activityUpperLimit"] = 1
 
 m.list_converter_techParam.append(converter_techParam)
 converter_techParam
@@ -612,8 +612,8 @@ converter_capacityParam
 converter_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["EVs_UC"], m.list_set_yearsSel])
 )
-converter_techParam.loc[idx[["EVs_UC"], :], "lifeTime"] = 15
-converter_techParam.loc[idx[["EVs_UC"], :], "activityUpperLimit"] = 1
+converter_techParam.loc[idx["EVs_UC", :], "lifeTime"] = 15
+converter_techParam.loc[idx["EVs_UC", :], "activityUpperLimit"] = 1
 
 m.list_converter_techParam.append(converter_techParam)
 converter_techParam
