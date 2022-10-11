@@ -18,6 +18,7 @@ setup(
     name='remix.framework',
     version='0.7.0.dev0',
     license='BSD-3-Clause',
+    license_files = ('LICENSE',),
     description='REMix framework',
     long_description=read("README.md"),
     long_description_content_type='text/markdown',
