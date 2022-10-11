@@ -22,7 +22,8 @@ m.read_from_dat_files(_path_tut1_data)
 #
 # In this section, the model we built above is finally executed and optimized using GAMS. We do that from this
 # Python script using the function `run` from the REMixInstance. The model can also be optimized from
-# a terminal of choice. To do this instead, open up a terminal and call `run_remixs` AFTER writing the .dat files:
+# a terminal of choice. To do this instead, open up a terminal and call `run_remix` AFTER writing the `*.dat` files
+# with part a of the tutorial.
 #
 # ```
 # cd /path/to/tutorial_01/
@@ -49,21 +50,21 @@ m.run(
 #
 # `datadir` : instruction to look for `*.dat` files in a specific directory
 #
-# `scendir` : instruction to look for `*.dat` files in a specific directory; REMix-default: data directory
+# `scendir` : instruction to look for `*.dat` files in a specific directory; REMix default: datadir
 #
 # `resultdir` : instruction to store the resulting `*.gdx` file in a specific directory
 #
-# `resultfile` : allows to give a custom name to the output `*.gdx` file
+# `resultfile` : allows to give a custom name to the output `*.gdx` file; REMix default: "remix"
 #
-# `postcalc` : instruction whether to do a post-calculation; REMix-default: 1
+# `postcalc` : instruction whether to do a post-calculation; REMix default: 1
 #
-# `names` : instruction to give out actual variable names in case of error messages; REMix-default: 0
+# `names` : instruction to give out actual variable names in case of error messages; REMix default: 0
 #
 # `roundts` : instruction to automatically round after-comma digits in large time series files where necessary to
-# successfully read them in; REMix-default: 0
+# successfully read them in; REMix default: 0
 #
 # `keep` : keeps temporary folder with `*.csv` files built during the model run, might be interesting for debugging
-# purposes; REMix-default: 0
+# purposes; REMix default: 0
 #
 #
 # #### If the model is infeasible or a run crashes
@@ -71,7 +72,7 @@ m.run(
 # If you build a model on your own, it can always happen that it gets infeasible or the execution stops out of
 # some other reason. In that case, you can refer to the `run_remix.lst` file and look for the error marker `****`.
 #
-# You can open that file in an editor (it will be stored in the model_dir) and look for the error message.
+# You can open that file (it will be stored in the model_dir) in an editor and look for the error message.
 # Alternatively, you can also use the commandline tool grep to search for the pattern "**** Exec Error"  in the
 # file to see what is wrong.
 #
