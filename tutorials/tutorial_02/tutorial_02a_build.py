@@ -54,8 +54,8 @@ idx = pd.IndexSlice
 converter_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["Battery"], m.list_set_yearsSel])
 )
-converter_techParam.loc[idx[["Battery"], :], "lifeTime"] = 25
-converter_techParam.loc[idx[["Battery"], :], "activityUpperLimit"] = 1
+converter_techParam.loc[idx["Battery", :], "lifeTime"] = 25
+converter_techParam.loc[idx["Battery", :], "activityUpperLimit"] = 1
 
 m.list_converter_techParam.append(converter_techParam)
 converter_techParam
@@ -163,8 +163,8 @@ accounting_converterUnits
 storage_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["Battery"], m.list_set_yearsSel])
 )
-storage_techParam.loc[idx[["Battery"], :], "lifeTime"] = 25
-storage_techParam.loc[idx[["Battery"], :], "levelUpperLimit"] = 1
+storage_techParam.loc[idx["Battery", :], "lifeTime"] = 25
+storage_techParam.loc[idx["Battery", :], "levelUpperLimit"] = 1
 
 m.list_storage_techParam.append(storage_techParam)
 storage_techParam
