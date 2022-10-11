@@ -81,7 +81,7 @@ link_lengths
 transport_techs = ["HVDC"]
 
 link_caps = pd.DataFrame(
-    index=pd.MultiIndex.from_product([link_names, m.list_yearsToCalc, transport_techs])
+    index=pd.MultiIndex.from_product([link_names, m.list_set_yearsSel, transport_techs])
 )
 link_caps.loc[
     :, ["linesUpperLimit"]
@@ -94,7 +94,7 @@ link_caps
 # %%
 # "transport_techParam.dat"
 tech_params = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, m.list_yearsToCalc])
+    index=pd.MultiIndex.from_product([transport_techs, m.list_set_yearsSel])
 )
 tech_params["lifeTime"] = 40
 tech_params.loc[:, "flowUpperLimit"] = 1
@@ -108,7 +108,7 @@ tech_params
 commodity = ["Elec"]
 
 transport_coefficient = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, m.list_yearsToCalc, commodity])
+    index=pd.MultiIndex.from_product([transport_techs, m.list_set_yearsSel, commodity])
 )
 transport_coefficient["coefficient"] = 1  # GWh / h
 
@@ -119,7 +119,7 @@ transport_coefficient
 # %%
 # "transport_coefPerFlow.dat"
 coef_per_flow = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, m.list_yearsToCalc, commodity])
+    index=pd.MultiIndex.from_product([transport_techs, m.list_set_yearsSel, commodity])
 )
 coef_per_flow[
     "coefPerFlow"
@@ -134,7 +134,7 @@ coef_per_flow
 # "transport_coefPerDistance.dat"
 coef_per_dist = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [transport_techs, m.list_yearsToCalc, commodity, terrains]
+        [transport_techs, m.list_set_yearsSel, commodity, terrains]
     )
 )
 coef_per_dist.loc[
@@ -156,7 +156,7 @@ area = ["global"]
 
 link_indicators = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, transport_techs, m.list_yearsToCalc]
+        [cost_indicators, area, transport_techs, m.list_set_yearsSel]
     )
 )
 link_indicators.loc[idx["Invest", "global"], "perLineBuild"] = 180
@@ -174,7 +174,7 @@ link_indicators
 # "accounting_transportDistance.dat"
 indicators_distance = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, transport_techs, m.list_yearsToCalc, terrains]
+        [cost_indicators, area, transport_techs, m.list_set_yearsSel, terrains]
     )
 )
 indicators_distance.loc[
@@ -259,7 +259,7 @@ demand_IT_FR_CH
 # "sourcesink_config.dat" (demand configuration)
 demand_cfg = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["IT_data", "FR_data", "CH_data"], m.list_yearsToCalc, ["Demand"], ["Elec"]]
+        [["IT_data", "FR_data", "CH_data"], m.list_set_yearsSel, ["Demand"], ["Elec"]]
     )
 )
 demand_cfg["usesFixedProfile"] = 1
@@ -272,7 +272,7 @@ demand_cfg
 # "converter_capacityParam.dat"
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_set_nodesData, m.list_yearsToCalc, ["CCGT", "PV", "Wind_onshore"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["CCGT", "PV", "Wind_onshore"]]
     )
 )
 converter_capacityParam.loc[
@@ -303,7 +303,7 @@ converter_capacityParam
 # "sourcesink_annualSum.dat"
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_set_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["FuelImport"], ["CH4"]]
     )
 )
 sourcesink_annualSum.loc[
@@ -318,7 +318,7 @@ sourcesink_annualSum
 # limiting annual sum of carbon emissions
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_set_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["Emission"], ["CO2"]]
     )
 )
 sourcesink_annualSum.loc[
@@ -332,7 +332,7 @@ sourcesink_annualSum
 # "sourcesink_config.dat" (emission configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_set_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["Emission"], ["CO2"]]
     )
 )
 sourcesink_config.loc[
@@ -349,7 +349,7 @@ sourcesink_config
 # %%
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_set_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["FuelImport"], ["CH4"]]
     )
 )
 sourcesink_config.loc[
