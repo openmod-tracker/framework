@@ -132,7 +132,7 @@ def default_dataframes(
     if flat:
         dictionary = {}
         for element in [parameters, sets, maps, timeseries]:
-            dictionary |= element
+            dictionary.update(element)
     else:
         dictionary = {
             "sets": sets,
