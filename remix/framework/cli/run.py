@@ -1,7 +1,8 @@
 import warnings
+from typing import Optional
+
 from typer import Context
 from typer import Option
-from typing import Optional
 
 from remix.framework.api.run import default_run_remix_help
 from remix.framework.api.run import default_run_remix_kwargs

@@ -2,8 +2,9 @@
 __version__ = '0.7.0 - dev'
 
 
-import pkg_resources
 import os
+
+import pkg_resources
 
 __gamscode__ = pkg_resources.resource_filename('remix.framework', 'model/')
 __testingpath__ = os.path.relpath(os.path.normpath(__gamscode__ + "../../../testing/"))
