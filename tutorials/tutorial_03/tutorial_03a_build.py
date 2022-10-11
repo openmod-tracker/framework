@@ -220,7 +220,7 @@ for data_node in ["CH_data", "FR_data", "IT_data"]:
     converter_activityProfile.index.names = ["techs"]
 
     converter_activityProfile["region"] = data_node
-    converter_activityProfile["years"] = 2030
+    converter_activityProfile["years"] = "2030"
     converter_activityProfile["type"] = "upper"
     converter_activityProfile = converter_activityProfile.reset_index().set_index(
         ["region", "years", "techs", "type"]
@@ -245,7 +245,7 @@ demand_IT_FR_CH = demand_IT_FR_CH.rename(
 )
 
 # add columns and set them as index
-demand_IT_FR_CH["years"] = 2030
+demand_IT_FR_CH["years"] = "2030"
 demand_IT_FR_CH["techs"] = "Demand"
 demand_IT_FR_CH["commodity"] = "Elec"
 demand_IT_FR_CH["type"] = "fixed"

@@ -113,9 +113,9 @@ m.list_set_nodesModel = list(sorted(set(m.list_map_aggregateNodesModel.index.get
 
 # Set the years to be considered in the model and the years to be optimized
 # "set_years"
-m.list_set_years = [1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050]
+m.list_set_years = ["1980", "1990", "2000", "2010", "2020", "2030", "2040", "2050"]
 # "set_yearsSel"
-m.list_set_yearsSel = [2030]
+m.list_set_yearsSel = ["2030"]
 # %% [markdown]
 # ## Setting the objective function and indicator bounds
 #
@@ -303,7 +303,7 @@ converter_activityProfile.index.names = ["techs"]
 
 # add columns and set them as index
 converter_activityProfile["region"] = "DE_data"
-converter_activityProfile["years"] = 2030
+converter_activityProfile["years"] = "2030"
 converter_activityProfile["type"] = "upper"
 converter_activityProfile = converter_activityProfile.reset_index().set_index(
     ["region", "years", "techs", "type"]
@@ -326,43 +326,43 @@ accounting_converterUnits = pd.DataFrame(
 ).sort_index()
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", 2030], "perUnitBuild"
+    idx["Invest", "global", "CCGT", "2030"], "perUnitBuild"
 ] = 700.0  # Mio EUR per unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", 2030], "useAnnuity"
+    idx["Invest", "global", "CCGT", "2030"], "useAnnuity"
 ] = 1  # binary yes/no
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", 2030], "amorTime"
+    idx["Invest", "global", "CCGT", "2030"], "amorTime"
 ] = 30  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", 2030], "interest"
+    idx["Invest", "global", "CCGT", "2030"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "CCGT", 2030], "perUnitTotal"
+    idx["OMFix", "global", "CCGT", "2030"], "perUnitTotal"
 ] = 28.0  # Mio EUR per unit
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "PV", 2030], "perUnitBuild"
+    idx["Invest", "global", "PV", "2030"], "perUnitBuild"
 ] = 518.0
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "amorTime"] = 20
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "interest"] = 0.06
-accounting_converterUnits.loc[idx["OMFix", "global", "PV", 2030], "perUnitTotal"] = 7.7
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "useAnnuity"] = 1
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "amorTime"] = 20
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "interest"] = 0.06
+accounting_converterUnits.loc[idx["OMFix", "global", "PV", "2030"], "perUnitTotal"] = 7.7
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", 2030], "perUnitBuild"
+    idx["Invest", "global", "Wind_onshore", "2030"], "perUnitBuild"
 ] = 1368.0
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", 2030], "useAnnuity"
+    idx["Invest", "global", "Wind_onshore", "2030"], "useAnnuity"
 ] = 1
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", 2030], "amorTime"
+    idx["Invest", "global", "Wind_onshore", "2030"], "amorTime"
 ] = 25
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", 2030], "interest"
+    idx["Invest", "global", "Wind_onshore", "2030"], "interest"
 ] = 0.025
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "Wind_onshore", 2030], "perUnitTotal"
+    idx["OMFix", "global", "Wind_onshore", "2030"], "perUnitTotal"
 ] = 25.8
 accounting_converterUnits.fillna(0, inplace=True)
 
@@ -393,7 +393,7 @@ sourcesink_profile = sourcesink_profile.T
 
 # add columns and set them as index
 sourcesink_profile["nodesData"] = "DE_data"
-sourcesink_profile["years"] = 2030
+sourcesink_profile["years"] = "2030"
 sourcesink_profile["techs"] = "Demand"
 sourcesink_profile["commodity"] = "Elec"
 sourcesink_profile["type"] = "fixed"

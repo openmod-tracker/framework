@@ -197,7 +197,7 @@ charging_avail.rename(
     columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True
 )
 charging_avail["type"] = "upper"
-charging_avail["year"] = 2030
+charging_avail["year"] = "2030"
 charging_avail["tech"] = charging_avail["tech"].str.replace("BEV", "EVs_CC")
 charging_avail = charging_avail[
     [
@@ -366,7 +366,7 @@ SoCMin = pd.read_csv("../_input/vencopy_profiles/vencopy_BatMin_2050.csv")
 
 SoCMin.rename(columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True)
 SoCMin["type"] = "lower"
-SoCMin["years"] = 2030
+SoCMin["years"] = "2030"
 SoCMin["tech"] = SoCMin["tech"].str.replace("BEV", "EV_Storage")
 SoCMin = SoCMin[
     [
@@ -398,7 +398,7 @@ SoCMin.columns = SoCMin.columns.droplevel(0)
 SoCMax = pd.read_csv("../_input/vencopy_profiles/vencopy_BatMax_2050.csv")
 SoCMax.rename(columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True)
 SoCMax["type"] = "upper"
-SoCMax["years"] = 2030
+SoCMax["years"] = "2030"
 SoCMax["tech"] = SoCMax["tech"].str.replace("BEV", "EV_Storage")
 SoCMax = SoCMax[
     [
@@ -514,7 +514,7 @@ demand_driving.rename(
     columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True
 )
 demand_driving["type"] = "fixed"
-demand_driving["years"] = 2030
+demand_driving["years"] = "2030"
 demand_driving["commodity"] = "driving_energy"
 demand_driving["tech"] = demand_driving["tech"].str.replace("BEV", "DemandEV")
 demand_driving = demand_driving[
@@ -679,7 +679,7 @@ charging_avail_uc.rename(
     columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True
 )
 charging_avail_uc["type"] = "fixed"
-charging_avail_uc["years"] = 2030
+charging_avail_uc["years"] = "2030"
 charging_avail_uc["tech"] = charging_avail_uc["tech"].str.replace("BEV", "EVs_UC")
 charging_avail_uc = charging_avail_uc[charging_avail_uc["tech"] == "EVs_UC"]
 charging_avail_uc = charging_avail_uc[
