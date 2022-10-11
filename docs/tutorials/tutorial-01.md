@@ -27,7 +27,7 @@ provide a file for some features. Some features are needed for every model,
 however (like setting an objective function).
 
 In this and all other tutorials, we will use the
-:py:class:`remix.framework.api.instance.Instance` class to store our model
+{class}`remix.framework.api.instance.Instance` class to store our model
 parametrization in. As a result, you can find all parameters we set in that
 object.
 
@@ -45,8 +45,8 @@ provide a loss factor of 0.0004, the model would round it to 0).
 ```
 
 Secondly, the optimization is executed by calling the
-:py:meth:`remix.framework.api.instance.Instance.run` method of `Instance`. A
-detailed explanation is given on which command line arguments can be used to
+{meth}`remix.framework.api.instance.Instance.run` method of `Instance`.
+A detailed explanation is given on which command line arguments can be used to
 customize the optimization output.
 
 ## Evaluating model results (part c)
