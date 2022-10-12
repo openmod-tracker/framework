@@ -1,3 +1,4 @@
+"""REMix data schema manager"""
 import os
 import re
 from glob import glob
@@ -16,6 +17,8 @@ if (not METADATA_EXISTS) or METADATA_ISEMPTY:
 
 
 class Manager:
+    """REMix data schema manager"""
+
     def get_schemas(self, version="latest"):
         available_versions = list(Path(__file__).parent.joinpath("json").iterdir())
         available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or ("latest" in str(s))]
@@ -29,17 +32,28 @@ class Manager:
             if version in schema_dict:
                 schema_paths = self.find_schema_paths(schema_dict[version])
             else:
-                raise KeyError("Schemas version {} is not valid".format(version))
+                raise KeyError(f"Schemas version {version} is not valid")
 
-        schemas = {PurePath(s).parts[-1].split(".")[0]: self.load_schema(s) for s in schema_paths}
-        schemas["version"] = version if version != "latest" else PurePath(latest_version).parts[-1]
+        schemas = {
+            PurePath(s).parts[-1].split(".")[0]: self.load_schema(s)
+            for s in schema_paths
+        }
+        schemas["version"] = (
+            version if version != "latest" else PurePath(latest_version).parts[-1]
+        )
         return schemas
 
     def get_json_schema(self, version="latest"):
+        """Get the given schema as a dictionary."""
         schemas = self.get_schemas(version=version)
-        resources = [{"name": k, "schema": v} for k,v in schemas.items() if k != "version"]
-        json_schema = {"name": "REMix data v{}".format(schemas["version"]),
-                       "resources": resources}
+        resources = [
+            {"name": k, "schema": v} for k, v in schemas.items() if k != "version"
+        ]
+        ver = schemas["version"]
+        json_schema = {
+            "name": f"REMix data v{ver}",
+            "resources": resources,
+        }
         return json_schema
 
     @staticmethod
@@ -55,5 +69,8 @@ class Manager:
 
     @staticmethod
     def calculate_value(string):
+        """Calculate value of the schema semantic version."""
         vals = [int(st) for st in string.split(".") if st != "latest"]
-        return vals[0] * 100 + vals[1] * 10 + vals[2] * 1 if string != "latest" else string
+        return (
+            vals[0] * 100 + vals[1] * 10 + vals[2] * 1 if string != "latest" else string
+        )

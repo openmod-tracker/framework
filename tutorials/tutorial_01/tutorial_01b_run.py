@@ -2,7 +2,7 @@
 # # Tutorial 1 - Part b: running the model
 #
 # In the first script of this tutorial (`tutorial_01a_build.py`), we configured our model and saved its parameters in
-# the REMixInstance object `m`. In the following steps, `*.dat` files are written, which are used as inputs to the GAMS
+# the Instance object `m`. In the following steps, `*.dat` files are written, which are used as inputs to the GAMS
 # optimization. Both steps are explained in detail in this part b of the tutorial.
 
 # %%
@@ -19,12 +19,12 @@ from tutorial_01a_build import m
 
 # %%
 # write all *.dat files to `tutorial_01/data/` by calling `write_remix_dat_files` method
-m.write_to_dat_files()
+m.write(fileformat="dat")
 # %% [markdown]
 # ## Executing optimization model in GAMS
 #
 # In this section, the model we built above is finally executed and optimized using GAMS. We do that from this
-# Python script using the function `run` from the REMixInstance. The model can also be optimized from
+# Python script using the function `run` from the Instance. The model can also be optimized from
 # a terminal of choice. To do this instead, open up a terminal and call `run_remixs` AFTER writing the .dat files:
 #
 # ```

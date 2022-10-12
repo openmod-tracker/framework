@@ -20,16 +20,15 @@ metrics.txt
 /*
 *.egg-info
 !valid.json
-!setup.*
+!setup.py
 !pyproject.toml
 !/.gitlab
 !/cla
 !/docs
-!.bumpversion.cfg
+!.flake8
 !.editorconfig
 !.gitignore
 !.gitlab-ci.yml
-!.readthedocs.yml
 !ARCHITECTURE.md
 !AUTHORS.md
 !LICENSE
@@ -41,7 +40,7 @@ metrics.txt
 !/install
 !/testing
 !/tutorials
-
+!/remix/framework/metadata/templates/*json
 # Ignore markdown files in technical documentation and documentation scripts
 docs/reference/remix.model/*.md
 docs/changelog.md

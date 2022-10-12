@@ -4,11 +4,134 @@
 
 import os
 
-from remix.framework import __gamscode__
+import attrs
+from pandas import MultiIndex
+
+from remix.framework.api.dataset import ScenarioData
+from remix.framework.api.run import run_remix
+from remix.framework.metadata.schemas import extract_sets
+from remix.framework.metadata.schemas import sm
 from remix.framework.tools.utilities import concat_ts
+from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_dat
-from remix.framework.api.run import run_remix
+
+
+@attrs.define
+class Instance(ScenarioData):
+    """This class sets up all lists necessary to build a full energy system model
+    in REMix as empty lists. These are used in the model-building process to collect
+    data in Pandas DataFrame format. Not all of these lists need to be filled to get
+    a functional REMix model.
+    """
+    
+    config: dict = attrs.field(default=None)
+    datadir: str = attrs.field(default="./data")
+
+    def run(
+        self,
+        scendir=".",
+        resultfile="remix",
+        lo=3,
+        names=0,
+        postcalc=1,
+        roundts=1,
+        keep=0,
+        **kwargs,
+    ):
+        status = run_remix(
+            datadir=self.datadir,
+            scendir=scendir,
+            resultfile=resultfile,
+            lo=lo,
+            names=names,
+            postcalc=postcalc,
+            roundts=roundts,
+            keep=keep,
+            **kwargs,
+        )
+        return status
+
+    def write(self, inspect=False, fileformat="csv", infer=True):
+        if infer:
+            self.infer_set_data()
+        if not os.path.exists(self.datadir):
+            os.mkdir(self.datadir)
+        dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat)
+        return dataframes
+
+    def infer_set_data(self):
+        """Value-inference functionality for sets"""
+        serialized_sets = self.set.serialize()
+        serialized_params = self.parameter.serialize()
+        serialized_profiles = self.profile.serialize()
+        serialized_maps = self.map.serialize()
+
+        non_empty_parameters = {k: v for k, v in serialized_params.items() if not is_empty(v)}
+        non_empty_parameters = {k.lower(): v for k, v in non_empty_parameters.items()}
+        non_empty_profiles = {k: v for k, v in serialized_profiles.items() if not is_empty(v)}
+        non_empty_profiles = {k.lower(): v for k, v in non_empty_profiles.items()}
+        schemas = sm.get_schemas(self.version)
+        schemas = {k.lower(): v for k, v in schemas.items()}
+
+        infer_sets = {}
+        for element in [non_empty_parameters, non_empty_profiles]:
+            for parameter in element:
+                # ASSUMING IS ORDERED, THIS IS UGLY, MAYBE CONSIDER HAVING NAMES IN SETS
+                if parameter in schemas:
+                    parameter_sets = extract_sets(schemas[parameter])
+                    parameter_sets = [p for p in parameter_sets if p not in ["set_timemodel"]]
+                    if isinstance(element[parameter], list):
+                        element[parameter] = merge_dfs(element[parameter])
+                    else:
+                        element[parameter] = element[parameter]
+                    if isinstance(element[parameter].index, MultiIndex):
+                        for i, level in enumerate(element[parameter].index.levels):
+                            current_level = [l for l in level if l not in ["global", "horizon"]]
+                            if parameter_sets[i] not in infer_sets:
+                                infer_sets[parameter_sets[i]] = set(current_level)
+                            else:
+                                infer_sets[parameter_sets[i]].update(current_level)
+                    else:
+                        current_level = [l for l in element[parameter].index.tolist() if l not in ["global", "horizon"]]
+                        if parameter_sets[0] not in infer_sets:
+                            infer_sets[parameter_sets[0]] = set(current_level)
+                        else:
+                            infer_sets[parameter_sets[0]].update(current_level)
+
+        infer_sets = {k: list(v) for k, v in infer_sets.items() if k.lower() not in ["set_profiletypes", "set_accnodesdata"]}
+        serialized_sets.update(infer_sets)
+
+        self.assign_attributes(
+            {"parameters": non_empty_parameters,
+             "timeseries": non_empty_profiles,
+             "maps": serialized_maps,
+             "sets": serialized_sets}
+        )
+
+    # TODO: ADD A NICE REPR METHOD THAT TELLS US WHAT IS GOING IN THE MODEL
+    # def __repr__(self) ...
+    # TODO: find another name.
+    @classmethod
+    def from_template(
+        cls,
+        datadir="./data",
+        template="tutorials",
+        version="latest",
+        index_names=False,
+        column_names=True,
+        as_lists=True,
+    ):
+        # TODO: Call the bottom constructor.
+        instance = super().from_template(
+            template=template,
+            version=version,
+            index_names=index_names,
+            column_names=column_names,
+            as_lists=as_lists,
+        )
+        instance.datadir = datadir
+        return instance
 
 
 class REMixInstance:
@@ -139,7 +262,9 @@ class REMixInstance:
         # accounting nodes
         if len(self.list_nodesAccMap) > 0:
             self.list_nodesAccMap.to_dat(f"{self.scen_dir}/map_accNodes.dat")
-            list_nodesAcc = list(sorted(set(self.list_nodesAccMap.index.get_level_values(1))))
+            list_nodesAcc = list(
+                sorted(set(self.list_nodesAccMap.index.get_level_values(1)))
+            )
 
             with open(f"{self.scen_dir}/set_accNodes.dat", "w") as f:
                 for i in list_nodesAcc:
@@ -149,23 +274,33 @@ class REMixInstance:
         # converter parameters
         converter_activityProfile = merge_dfs(self.list_converter_activityProfile)
         if not converter_activityProfile.empty:
-            converter_activityProfile.round(4).to_dat(f"{self.scen_dir}/converter_activityProfile.dat")
+            converter_activityProfile.round(4).to_dat(
+                f"{self.scen_dir}/converter_activityProfile.dat"
+            )
 
         converter_capacityParam = merge_dfs(self.list_converter_capacityParam)
         if not converter_capacityParam.empty:
-            converter_capacityParam.round(3).to_dat(f"{self.scen_dir}/converter_capacityParam.dat")
+            converter_capacityParam.round(3).to_dat(
+                f"{self.scen_dir}/converter_capacityParam.dat"
+            )
 
         converter_coefficient = merge_dfs(self.list_converter_coefficient)
         if not converter_coefficient.empty:
-            converter_coefficient.round(3).to_dat(f"{self.scen_dir}/converter_coefficient.dat")
+            converter_coefficient.round(3).to_dat(
+                f"{self.scen_dir}/converter_coefficient.dat"
+            )
 
         converter_coefficientProfile = merge_dfs(self.list_converter_coefficientProfile)
         if not converter_coefficientProfile.empty:
-            converter_coefficientProfile.round(4).to_dat(f"{self.scen_dir}/converter_coefficientProfile.dat")
+            converter_coefficientProfile.round(4).to_dat(
+                f"{self.scen_dir}/converter_coefficientProfile.dat"
+            )
 
         converter_techParam = merge_dfs(self.list_converter_techParam)
         if not converter_techParam.empty:
-            converter_techParam.round(3).to_dat(f"{self.scen_dir}/converter_techParam.dat")
+            converter_techParam.round(3).to_dat(
+                f"{self.scen_dir}/converter_techParam.dat"
+            )
 
         return {
             "converter_coefficient": converter_coefficient,
@@ -186,7 +321,7 @@ class REMixInstance:
             "accounting_sourcesinkFlow",
             "accounting_storageUnits",
             "accounting_transportDistance",
-            "accounting_transportLines"
+            "accounting_transportLines",
         ]
         for param in params:
             df = merge_dfs(getattr(self, f"list_{param}"))
@@ -208,7 +343,9 @@ class REMixInstance:
         # source-sink parameters
         sourcesink_annualSum = merge_dfs(self.list_sourcesink_annualSum)
         if not sourcesink_annualSum.empty:
-            sourcesink_annualSum.round(3).to_dat(f"{self.scen_dir}/sourcesink_annualSum.dat")
+            sourcesink_annualSum.round(3).to_dat(
+                f"{self.scen_dir}/sourcesink_annualSum.dat"
+            )
 
         sourcesink_config = merge_dfs(self.list_sourcesink_config)
         if not sourcesink_config.empty:
@@ -216,7 +353,9 @@ class REMixInstance:
 
         sourcesink_profile = concat_ts(self.list_sourcesink_profile)
         if not sourcesink_profile.empty:
-            sourcesink_profile.round(3).to_dat(f"{self.scen_dir}/sourcesink_profile.dat")
+            sourcesink_profile.round(3).to_dat(
+                f"{self.scen_dir}/sourcesink_profile.dat"
+            )
 
         return {"sourcesink_config": sourcesink_config}
 
@@ -224,11 +363,15 @@ class REMixInstance:
         # storage parameters
         storage_levelProfile = merge_dfs(self.list_storage_levelProfile)
         if not storage_levelProfile.empty:
-            storage_levelProfile.round(3).to_dat(f"{self.scen_dir}/storage_levelProfile.dat")
+            storage_levelProfile.round(3).to_dat(
+                f"{self.scen_dir}/storage_levelProfile.dat"
+            )
 
         storage_reservoirParam = merge_dfs(self.list_storage_reservoirParam)
         if not storage_reservoirParam.empty:
-            storage_reservoirParam.round(3).to_dat(f"{self.scen_dir}/storage_reservoirParam.dat")
+            storage_reservoirParam.round(3).to_dat(
+                f"{self.scen_dir}/storage_reservoirParam.dat"
+            )
 
         storage_sizeParam = merge_dfs(self.list_storage_sizeParam)
         if not storage_sizeParam.empty:
@@ -245,7 +388,9 @@ class REMixInstance:
 
         storage_degradationParam = merge_dfs(self.list_storage_degradationParam)
         if not storage_SoCParam.empty:
-            storage_degradationParam.round(3).to_dat(f"{self.scen_dir}/storage_degradationParam.dat")
+            storage_degradationParam.round(3).to_dat(
+                f"{self.scen_dir}/storage_degradationParam.dat"
+            )
 
         return {"storage_reservoirParam": storage_reservoirParam}
 
@@ -255,13 +400,19 @@ class REMixInstance:
         # # corridor parameters
         transport_distanceParam = merge_dfs(self.list_transport_distanceParam)
         if not transport_distanceParam.empty:
-            transport_distanceParam.round(3).to_dat(f"{self.scen_dir}/transport_distanceParam.dat")
+            transport_distanceParam.round(3).to_dat(
+                f"{self.scen_dir}/transport_distanceParam.dat"
+            )
 
         transport_linkStartEnd = merge_dfs(self.list_transport_linkStartEnd)
         if not transport_linkStartEnd.empty:
-            transport_linkStartEnd.round(3).to_dat(f"{self.scen_dir}/transport_linkStartEnd.dat")
+            transport_linkStartEnd.round(3).to_dat(
+                f"{self.scen_dir}/transport_linkStartEnd.dat"
+            )
 
-            linksData = sorted(list(set(transport_linkStartEnd.index.get_level_values(0))))
+            linksData = sorted(
+                list(set(transport_linkStartEnd.index.get_level_values(0)))
+            )
             with open(f"{self.scen_dir}/set_linksData.dat", "w") as f:
                 for i in linksData:
                     f.write("{}\n".format(i))
@@ -269,31 +420,45 @@ class REMixInstance:
         # # network parameters
         transport_coefficient = merge_dfs(self.list_transport_coefficient)
         if not transport_coefficient.empty:
-            transport_coefficient.round(4).to_dat(f"{self.scen_dir}/transport_coefficient.dat")
+            transport_coefficient.round(4).to_dat(
+                f"{self.scen_dir}/transport_coefficient.dat"
+            )
 
         transport_coefPerDistance = merge_dfs(self.list_transport_coefPerDistance)
         if not transport_coefPerDistance.empty:
-            transport_coefPerDistance.round(4).to_dat(f"{self.scen_dir}/transport_coefPerDistance.dat")
+            transport_coefPerDistance.round(4).to_dat(
+                f"{self.scen_dir}/transport_coefPerDistance.dat"
+            )
 
         transport_coefPerFlow = merge_dfs(self.list_transport_coefPerFlow)
         if not transport_coefPerFlow.empty:
-            transport_coefPerFlow.round(4).to_dat(f"{self.scen_dir}/transport_coefPerFlow.dat")
+            transport_coefPerFlow.round(4).to_dat(
+                f"{self.scen_dir}/transport_coefPerFlow.dat"
+            )
 
         transport_gridSegments = merge_dfs(self.list_transport_gridSegments)
         if not transport_gridSegments.empty:
-            transport_gridSegments.round(3).to_dat(f"{self.scen_dir}/transport_gridSegments.dat")
+            transport_gridSegments.round(3).to_dat(
+                f"{self.scen_dir}/transport_gridSegments.dat"
+            )
 
         transport_linesParam = merge_dfs(self.list_transport_linesParam)
         if not transport_linesParam.empty:
-            transport_linesParam.round(3).to_dat(f"{self.scen_dir}/transport_linesParam.dat")
+            transport_linesParam.round(3).to_dat(
+                f"{self.scen_dir}/transport_linesParam.dat"
+            )
 
         transport_reactPerDistance = merge_dfs(self.list_transport_reactPerDistance)
         if not transport_reactPerDistance.empty:
-            transport_reactPerDistance.round(4).to_dat(f"{self.scen_dir}/transport_reactPerDistance.dat")
+            transport_reactPerDistance.round(4).to_dat(
+                f"{self.scen_dir}/transport_reactPerDistance.dat"
+            )
 
         transport_techParam = merge_dfs(self.list_transport_techParam)
         if not transport_techParam.empty:
-            transport_techParam.round(4).to_dat(f"{self.scen_dir}/transport_techParam.dat")
+            transport_techParam.round(4).to_dat(
+                f"{self.scen_dir}/transport_techParam.dat"
+            )
 
         return {
             "transport_techParam": transport_techParam,
@@ -307,7 +472,9 @@ class REMixInstance:
 
         # set_activities.dat
         if not dfs_converter["converter_coefficient"].empty:
-            activities = dfs_converter["converter_coefficient"].index.get_level_values(2)
+            activities = dfs_converter["converter_coefficient"].index.get_level_values(
+                2
+            )
             activities = sorted(list(set(activities)))
 
             with open(f"{self.scen_dir}/set_activities.dat", "w") as f:
@@ -319,10 +486,18 @@ class REMixInstance:
 
         # set_commodities.dat
         if not dfs_converter["converter_coefficient"].empty:
-            commodities += dfs_converter["converter_coefficient"].index.get_level_values(3).to_list()
+            commodities += (
+                dfs_converter["converter_coefficient"]
+                .index.get_level_values(3)
+                .to_list()
+            )
 
         if not dfs_indicator["accounting_sourcesinkFlow"].empty:
-            commodities += dfs_indicator["accounting_sourcesinkFlow"].index.get_level_values(4).to_list()
+            commodities += (
+                dfs_indicator["accounting_sourcesinkFlow"]
+                .index.get_level_values(4)
+                .to_list()
+            )
 
         commodities = sorted(list(set(commodities)))
 
@@ -336,7 +511,9 @@ class REMixInstance:
 
         # set_converter_techs.dat
         if not dfs_converter["converter_capacityParam"].empty:
-            converter_techs = dfs_converter["converter_capacityParam"].index.get_level_values(2)
+            converter_techs = dfs_converter[
+                "converter_capacityParam"
+            ].index.get_level_values(2)
             converter_techs = sorted(list(set(converter_techs)))
 
             with open(f"{self.scen_dir}/set_converter_techs.dat", "w") as f:
@@ -348,7 +525,9 @@ class REMixInstance:
 
         # set_gridsegments.dat
         if not dfs_transport["transport_gridSegments"].empty:
-            gridsegments = dfs_transport["transport_gridSegments"].index.get_level_values(0)
+            gridsegments = dfs_transport[
+                "transport_gridSegments"
+            ].index.get_level_values(0)
             gridsegments = sorted(list(set(gridsegments)))
 
             with open(f"{self.scen_dir}/set_gridsegments.dat", "w") as f:
@@ -360,26 +539,58 @@ class REMixInstance:
 
         # set_indicators.dat
         if not dfs_indicator["accounting_perIndicator"].empty:
-            indicators += dfs_indicator["accounting_perIndicator"].index.get_level_values(0).to_list()
-            indicators += dfs_indicator["accounting_perIndicator"].index.get_level_values(1).to_list()
+            indicators += (
+                dfs_indicator["accounting_perIndicator"]
+                .index.get_level_values(0)
+                .to_list()
+            )
+            indicators += (
+                dfs_indicator["accounting_perIndicator"]
+                .index.get_level_values(1)
+                .to_list()
+            )
 
         if not dfs_indicator["accounting_converterActivity"].empty:
-            indicators += dfs_indicator["accounting_converterActivity"].index.get_level_values(0).to_list()
+            indicators += (
+                dfs_indicator["accounting_converterActivity"]
+                .index.get_level_values(0)
+                .to_list()
+            )
 
         if not dfs_indicator["accounting_indicatorBounds"].empty:
-            indicators += dfs_indicator["accounting_indicatorBounds"].index.get_level_values(2).to_list()
+            indicators += (
+                dfs_indicator["accounting_indicatorBounds"]
+                .index.get_level_values(2)
+                .to_list()
+            )
 
         if not dfs_indicator["accounting_indicatorBounds_links"].empty:
-            indicators += dfs_indicator["accounting_indicatorBounds_links"].index.get_level_values(2).to_list()
+            indicators += (
+                dfs_indicator["accounting_indicatorBounds_links"]
+                .index.get_level_values(2)
+                .to_list()
+            )
 
         if not dfs_indicator["accounting_converterStartup"].empty:
-            indicators += dfs_indicator["accounting_converterStartup"].index.get_level_values(0).to_list()
+            indicators += (
+                dfs_indicator["accounting_converterStartup"]
+                .index.get_level_values(0)
+                .to_list()
+            )
 
         if not dfs_indicator["accounting_converterUnits"].empty:
-            indicators += dfs_indicator["accounting_converterUnits"].index.get_level_values(0).to_list()
+            indicators += (
+                dfs_indicator["accounting_converterUnits"]
+                .index.get_level_values(0)
+                .to_list()
+            )
 
         if not dfs_indicator["accounting_sourcesinkFlow"].empty:
-            indicators += dfs_indicator["accounting_sourcesinkFlow"].index.get_level_values(0).to_list()
+            indicators += (
+                dfs_indicator["accounting_sourcesinkFlow"]
+                .index.get_level_values(0)
+                .to_list()
+            )
 
         indicators = sorted(list(set(indicators)))
 
@@ -393,7 +604,9 @@ class REMixInstance:
 
         # set_sourcesink_techs.dat
         if not dfs_sourcesink["sourcesink_config"].empty:
-            sourcesink_techs = dfs_sourcesink["sourcesink_config"].index.get_level_values(2)
+            sourcesink_techs = dfs_sourcesink[
+                "sourcesink_config"
+            ].index.get_level_values(2)
             sourcesink_techs = sorted(list(set(sourcesink_techs)))
 
             with open(f"{self.scen_dir}/set_sourcesink_techs.dat", "w") as f:
@@ -405,7 +618,9 @@ class REMixInstance:
 
         # set_storage_techs.dat
         if not dfs_storage["storage_reservoirParam"].empty:
-            storage_techs = dfs_storage["storage_reservoirParam"].index.get_level_values(2)
+            storage_techs = dfs_storage[
+                "storage_reservoirParam"
+            ].index.get_level_values(2)
             storage_techs = sorted(list(set(storage_techs)))
 
             with open(f"{self.scen_dir}/set_storage_techs.dat", "w") as f:
@@ -417,7 +632,9 @@ class REMixInstance:
 
         # set_transport_techs.dat
         if not dfs_transport["transport_techParam"].empty:
-            transport_techs = dfs_transport["transport_techParam"].index.get_level_values(0)
+            transport_techs = dfs_transport[
+                "transport_techParam"
+            ].index.get_level_values(0)
             transport_techs = sorted(list(set(transport_techs)))
 
             with open(f"{self.scen_dir}/set_transport_techs.dat", "w") as f:
@@ -471,5 +688,5 @@ class REMixInstance:
             postcalc=postcalc,
             roundts=roundts,
             keep=keep,
-            **kwargs
+            **kwargs,
         )
