@@ -7,12 +7,12 @@
 from remix.framework.api.instance import Instance
 import pathlib as pt
 
-_path_tut3_data = pt.Path("../tutorial_04/data")
+_path_tut4_data = pt.Path("../tutorial_04/data")
 
-if not _path_tut3_data.exists():
+if not _path_tut4_data.exists():
     raise IOError("You need to run tutorial 4a first!")
 
-m = Instance.from_path(_path_tut3_data)
+m = Instance.from_path(_path_tut4_data)
 m.datadir = "./data"
 # %%
 # running GAMS from Python script
