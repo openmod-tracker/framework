@@ -7,26 +7,20 @@
 #
 # For the general structure of REMix tutorials have a look at the README.
 #
-# We will build a first base model to be used in later tutorials to build up on and include other energy system
+# We build a first base model to be used in later tutorials to build up on and include other energy system
 # components (like energy storage and transportation) as well as technologies (e.g. electric vehicles) and concepts
 # (e.g. demand response).
-#
-# DISCLAIMER: The way we are importing the Instance `m` in this and the following tutorials is prone to
-# cause problems. It works in this special case, but we are and want to make aware that this is not best practice.
 
 # %% [markdown]
 # ## Setting up Python
 #
 # In this first section, we are importing the Python packages needed to run the model and later exemplary evaluation.
-# There are also directories defined where the model data and optimization results will later be stored.
-#
-# For the purpose of the tutorials, we have prepared some dummy data with time profiles that will also be loaded here.
+# There are also directories defined where the model data and optimization results will be stored.
 
 # %%
 # importing dependencies
 import numpy as np
 import pandas as pd
-import yaml
 
 from remix.framework.api.instance import Instance
 
@@ -60,19 +54,10 @@ idx = pd.IndexSlice
 # initialize model structure of REMix
 m = Instance.from_template()
 # %% [markdown]
-# In our REMix tutorials, we are working with a config file (`config_tutorials.yaml`). This might seem exaggerated at
-# first sight, but allows for an easy extension of the model afterwards. For now, it is sufficient to adapt the GAMS
-# path according your system configuration for the tutorials to be successfully executed.
+#
+# For the purpose of the REMix tutorials, we have prepared some dummy data with time profiles that will also be loaded
+# here.
 # %%
-# load model configuration
-with open("../config_tutorials.yaml", "r") as file:
-    m.config = yaml.load(file, Loader=yaml.Loader)
-
-# loading paths to model directories from config_tutorials.yaml
-model_dir = m.config["system"]["modelDirectory"]
-data_dir = m.config["system"]["dataDirectory"]
-result_dir = m.config["system"]["resultDirectory"]
-
 # load input data
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # %% [markdown]
@@ -127,9 +112,9 @@ m.set.nodesmodel = list(sorted(set(m.map.aggregatenodesmodel.index.get_level_val
 
 # Set the years to be considered in the model and the years to be optimized
 # "set_years"
-m.set.years = [1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050]
+m.set.years = ["1980", "1990", "2000", "2010", "2020", "2030", "2040", "2050"]
 # "set_yearsSel"
-m.set.yearssel= [2030]
+m.set.yearssel= ["2030"]
 # %% [markdown]
 # ## Setting the objective function and indicator bounds
 #
@@ -243,8 +228,12 @@ converter_capacityParam.loc[idx["DE_data", :, "CCGT"], "unitsUpperLimit"] = 100 
 converter_capacityParam.loc[idx["DE_data", :, "CCGT"], "unitsLowerLimit"] = 0  # GW_el
 converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsUpperLimit"] = 40  # GW_el
 converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsLowerLimit"] = 0  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "Wind_onshore"], "unitsUpperLimit"] = 60  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "Wind_onshore"], "unitsLowerLimit"] = 0  # GW_el
+converter_capacityParam.loc[
+    idx["DE_data", :, "Wind_onshore"], "unitsUpperLimit"
+] = 60  # GW_el
+converter_capacityParam.loc[
+    idx["DE_data", :, "Wind_onshore"], "unitsLowerLimit"
+] = 0  # GW_el
 converter_capacityParam.dropna(how="all", inplace=True)
 
 m.parameter.converter_capacityparam.append(converter_capacityParam)
@@ -279,7 +268,9 @@ converter_coefficient.loc[idx["CCGT", :, :, "CO2"], "coefficient"] = 0.320  # kt
 
 converter_coefficient.loc[idx["PV", :, :, "Elec"], "coefficient"] = 1  # GWh_el
 
-converter_coefficient.loc[idx["Wind_onshore", :, :, "Elec"], "coefficient"] = 1  # GWh_el
+converter_coefficient.loc[
+    idx["Wind_onshore", :, :, "Elec"], "coefficient"
+] = 1  # GWh_el
 converter_coefficient.dropna(how="all", inplace=True)
 
 m.parameter.converter_coefficient.append(converter_coefficient)
@@ -309,7 +300,7 @@ converter_activityProfile.index.names = ["techs"]
 
 # add columns and set them as index
 converter_activityProfile["region"] = "DE_data"
-converter_activityProfile["years"] = 2030
+converter_activityProfile["years"] = "2030"
 converter_activityProfile["type"] = "upper"
 converter_activityProfile = converter_activityProfile.reset_index().set_index(
     ["region", "years", "techs", "type"]
@@ -327,35 +318,43 @@ accounting_converterUnits = pd.DataFrame(
 ).sort_index()
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", 2030], "perUnitBuild"
+    idx["Invest", "global", "CCGT", "2030"], "perUnitBuild"
 ] = 700.0  # Mio EUR per unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", 2030], "useAnnuity"
+    idx["Invest", "global", "CCGT", "2030"], "useAnnuity"
 ] = 1  # binary yes/no
-accounting_converterUnits.loc[idx["Invest", "global", "CCGT", 2030], "amorTime"] = 30  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", 2030], "interest"
+    idx["Invest", "global", "CCGT", "2030"], "amorTime"
+] = 30  # years
+accounting_converterUnits.loc[
+    idx["Invest", "global", "CCGT", "2030"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "CCGT", 2030], "perUnitTotal"
+    idx["OMFix", "global", "CCGT", "2030"], "perUnitTotal"
 ] = 28.0  # Mio EUR per unit
 
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "perUnitBuild"] = 518.0
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "amorTime"] = 20
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "interest"] = 0.06
-accounting_converterUnits.loc[idx["OMFix", "global", "PV", 2030], "perUnitTotal"] = 7.7
+accounting_converterUnits.loc[
+    idx["Invest", "global", "PV", "2030"], "perUnitBuild"
+] = 518.0
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "useAnnuity"] = 1
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "amorTime"] = 20
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "interest"] = 0.06
+accounting_converterUnits.loc[idx["OMFix", "global", "PV", "2030"], "perUnitTotal"] = 7.7
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", 2030], "perUnitBuild"
+    idx["Invest", "global", "Wind_onshore", "2030"], "perUnitBuild"
 ] = 1368.0
-accounting_converterUnits.loc[idx["Invest", "global", "Wind_onshore", 2030], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", "global", "Wind_onshore", 2030], "amorTime"] = 25
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", 2030], "interest"
+    idx["Invest", "global", "Wind_onshore", "2030"], "useAnnuity"
+] = 1
+accounting_converterUnits.loc[
+    idx["Invest", "global", "Wind_onshore", "2030"], "amorTime"
+] = 25
+accounting_converterUnits.loc[
+    idx["Invest", "global", "Wind_onshore", "2030"], "interest"
 ] = 0.025
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "Wind_onshore", 2030], "perUnitTotal"
+    idx["OMFix", "global", "Wind_onshore", "2030"], "perUnitTotal"
 ] = 25.8
 accounting_converterUnits.fillna(0, inplace=True)
 
@@ -386,11 +385,13 @@ sourcesink_profile = sourcesink_profile.T
 
 # add columns and set them as index
 sourcesink_profile["nodesData"] = "DE_data"
-sourcesink_profile["years"] = 2030
+sourcesink_profile["years"] = "2030"
 sourcesink_profile["techs"] = "Demand"
 sourcesink_profile["commodity"] = "Elec"
 sourcesink_profile["type"] = "fixed"
-sourcesink_profile = sourcesink_profile.set_index(["nodesData", "years", "techs", "commodity", "type"])
+sourcesink_profile = sourcesink_profile.set_index(
+    ["nodesData", "years", "techs", "commodity", "type"]
+)
 
 m.profile.sourcesink_profile.append(sourcesink_profile)
 sourcesink_profile
@@ -488,6 +489,17 @@ sourcesink_config.dropna(inplace=True)
 
 m.parameter.sourcesink_config.append(sourcesink_config)
 sourcesink_config
+# %% [markdown]
+# ## Appending the DataFrames
+#
+# In this section we collect the DataFrames from the previous sections and convert
+# them to `*.dat` files inside the folder which was specified in the beginning. Also
+# note that most of the DataFrames will be rounded to 3 digits automatically before
+# writing the files.
+
+# %%
+# write all *.dat files to `tutorial_01/data/` by calling `write_remix_dat_files` method
+m.write()
 # %% [markdown]
 # We have finished building our REMix data model now. In part b of this tutorial_01, we are looking into how we can
 # execute it.
