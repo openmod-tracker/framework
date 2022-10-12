@@ -764,7 +764,7 @@ m.profile.converter_activityprofile.append(charging_avail_uc_minmax)
 charging_avail_uc_minmax
 # %%
 # write all *.dat files to `tutorial_04/data/` directory
-m.write()
+m.write(fileformat="dat")
 # %% [markdown]
 #
 # That's it. We have successfully added electric vehicles to our model, specifying a share of the fleet whose charging
