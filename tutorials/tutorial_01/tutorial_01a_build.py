@@ -371,8 +371,8 @@ accounting_converterUnits
 # ### Adding a demand profile as sink
 #
 # In this part, we set a demand for the data node `DE_data` (which is aggregated to the model node `DE_model`) only.
-# The region name and year have to be included in the `map.aggregatenodesmodel` and `set.years` defined in the beginning. The
-# name for the source-sink technology (here: `Demand`) can be freely chosen.
+# The region name and year have to be included in the `map.aggregatenodesmodel` and `set.years` defined in the
+# beginning. The name for the source-sink technology (here: `Demand`) can be freely chosen.
 #
 # We need to specify that the demand is applied to the electrical commodity and that this profile needs to be
 # matched exactly on an hour-by-hour level.
