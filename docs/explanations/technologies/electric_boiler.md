@@ -11,17 +11,29 @@ An electric boiler is generally used to convert electricity into usable heat (ho
 
 ## Modeling in REMix
 
-In REMix, electric boilers are represented by the converter module ([core_converter module](../../reference/remix.model/core_converter.html)) using electricity as input commodity and heat of a certain temperature as output commodity. In doing so, electric boilers are generally characterized by their COP, which links the power input to the produced heat. Additionally, in the core_accounting module, the costs of the heat pumps (OMfix, OMvar, annuity) can be calculated based on specific investment costs as well as fixed and variable operational costs. As for all technologies, the boiler capacities may include either or both exogenous and endogenous share. The overall capacity, possibly reduced by a constant or time-variable availability and divided by the corresponding COP defines the possible heat output in each time step. 
-Advanced features, such as the discrete expansion of electrolyzer unit size and unit commitment can be added to the electrolyzer as well. For further informations see [MIP features](../methods/advanced_method_MIP.html).
+In REMix, electric boilers are represented by the
+{ref}`converter module <remix_model_core_converter_label>` using electricity as input commodity and heat of a certain
+temperature as output commodity. In doing so, electric boilers are generally characterized by their COP, which links
+the power input to the produced heat. Additionally, in the core_accounting module, the costs of the heat pumps (OMfix,
+OMvar, annuity) can be calculated based on specific investment costs as well as fixed and variable operational costs.
+As for all technologies, the boiler capacities may include either or both exogenous and endogenous share. The overall
+capacity, possibly reduced by a constant or time-variable availability and divided by the corresponding COP defines the
+possible heat output in each time step.
 
-In the core_accounting module, the costs of the electric boilers are accounted for. The costs can include investment costs, fixed operational costs and variable operational costs. 
+Advanced features, such as the discrete expansion of electrolyzer unit size and unit commitment can be added to the
+electrolyzer as well. For further informations see {ref}`MIP features <explanations_mip_label>`.
+
+In the core_accounting module, the costs of the electric boilers are accounted for. The costs can include investment
+costs, fixed operational costs and variable operational costs.
 
 The core_balance module balances the commodities involved in each time step.
 
 
 ## Data
 
-In this part, the data that is required for modeling electric boilers is listed and explained for the use-case of a large electric boiler providing high-temperature (HT) heat. Further optional features can be found in [modules](../modules/) [!!! is this correct???].
+In this part, the data that is required for modeling electric boilers is listed and explained for the use-case of a
+large electric boiler providing high-temperature (HT) heat. Further optional features can be found in
+{ref}`modules <where_do_you_want_to_link_@hcg?>`.
 
 ### Source/Sink
 
@@ -63,7 +75,8 @@ Example: HeatGen (mode in which a converter produces heat)
 
 ### Accounting
 
-In the accounting module, the costs associated with expansion and operation of the electric boilers are calculated. For this, the cost components have to be defined in the respective indicator set. 
+In the accounting module, the costs associated with expansion and operation of the electric boilers are calculated. For
+this, the cost components have to be defined in the respective indicator set.
 
 **set_indicators.dat**
 Examples: Invest, OMFix, OMVar
@@ -89,4 +102,3 @@ Examples: Invest, OMFix, OMVar
 | accounting_perIndicator_parameter | Example |
 | ------ | ------ |
 | perIndicator | You can link the different cost components, such as OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
-
