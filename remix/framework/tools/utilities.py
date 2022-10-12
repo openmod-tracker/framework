@@ -78,6 +78,8 @@ def read_dat(file):
     if isinstance(df.index, pd.RangeIndex):
         df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
         df = df.set_index(list(df.columns))
+        if type(df.index) != pd.MultiIndex:
+            df.index = df.index.astype(str)
 
     if isinstance(df.index, pd.MultiIndex):
         drop_index_levels = list(range(1, len(df.index.levels), 2))
@@ -87,13 +89,14 @@ def read_dat(file):
             idx = df.index.levels[i].astype(str)
             df.index = df.index.set_levels(idx, level=i)
     elif len(df.index) == 0 and len(df.columns) == 3:
-        # Special case of a map with one item
+        # special case of a map with one item
         df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
         df = df.set_index([0, 2])
         df.index.names = [None, None]
         df = pd.DataFrame(index=df.index)
 
-    if (len(df.columns) == 1) and (len(df.index) == 0):
+    if (len(df.index) == 0) and (len(df.columns) == 1):
+        # special case of a list with one item
         df = pd.read_csv(file, header=None)
         df[0] = df[0].astype(str)
         df = df.set_index(0)
