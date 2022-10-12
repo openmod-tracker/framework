@@ -139,6 +139,7 @@ def to_dat(df, fname):
             for element in setlist:
                 outData.write(str(element) + "\n")
 
+
 # monkey patching intended here?
 pd.DataFrame.to_dat = to_dat
 
@@ -326,7 +327,7 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
     return df
 
 def is_empty(value):
-    """Empty List OR DataFrame"""
+    """Empty list OR DataFrame"""
     if isinstance(value, pd.DataFrame):
         return value.empty
     if isinstance(value, list):
