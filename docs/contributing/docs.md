@@ -80,6 +80,41 @@ If you happen to need a figure to better explain whatever concept you want to de
 
 Documentation built with [Sphinx](https://www.sphinx-doc.org/) and @pradyunsg's [Furo](https://github.com/pradyunsg/furo)
 
+## Referencing within docs
+
+It is possible to define link anchors with
+
+```(link_anchor_label)=```
+
+and reference to these link anchors using
+
+``` {ref}`Text for link <link_anchor_label>` ```
+
+This has the advantage that independent where the document lies we want to
+reference to, we can simply insert the link anchor label. The links do not break on
+changes in the directory structure. Also, the links can be inserted in the middle
+of each document, so if you want to specifically reference a sbsection, table,
+figure or equation, you can do that.
+
+To reference sections in the GAMS code documentation (`remix.framework.model` code)
+there are default anchors for every page following this structure:
+
+``` {ref}`Text for link <remix_model_{FEATURE}_label>` ``` where `{FEATURE}` has
+to be replaced with `core_transport`, `core_sets`, etc. If you want to include
+new labels for subsections of the documentation, you have to create a new label
+inside the docstrings of the GAMS code.
+
+To reference sections in the Python code, a similar syntax can be used, but
+instead of `{ref}` at the beginning, you need to use `{func}`, `{class}`, `{meth}`
+for Python functions, classes or methods respectively depending on what you actually
+want to reference. A functioning cross reference to a `run_remix` function would be
+written as follows, for example:
+
+``` {func}`remix.framework.api.run.run_remix` ```
+
+More information about this is available in the
+[Sphinx documentation](https://www.sphinx-doc.org/en/master/usage/restructuredtext/domains.html#cross-referencing-python-objects).
+
 ## Technical documentation guide
 
 The inline code documentation of the model is used to parse the technical documentation section. There are various things that have to be taken into account when modifying the code in order for this to work properly.
