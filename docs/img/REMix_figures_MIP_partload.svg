@@ -2,9 +2,9 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   width="66.344543mm"
-   height="37.50238mm"
-   viewBox="0 0 66.344543 37.50238"
+   width="84.408447mm"
+   height="39.117027mm"
+   viewBox="0 0 84.408447 39.117027"
    version="1.1"
    id="svg5"
    inkscape:version="1.2 (dc2aedaf03, 2022-05-15)"
@@ -25,12 +25,12 @@
      showgrid="false"
      inkscape:snap-bbox="true"
      inkscape:zoom="2.9578727"
-     inkscape:cx="193.04415"
-     inkscape:cy="70.65889"
-     inkscape:window-width="1920"
-     inkscape:window-height="1017"
-     inkscape:window-x="-8"
-     inkscape:window-y="-8"
+     inkscape:cx="192.36798"
+     inkscape:cy="179.68995"
+     inkscape:window-width="3200"
+     inkscape:window-height="1721"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
      inkscape:window-maximized="1"
      inkscape:current-layer="layer1"
      inkscape:object-paths="true"
@@ -795,101 +795,96 @@
      inkscape:label="Layer 1"
      inkscape:groupmode="layer"
      id="layer1"
-     transform="translate(-99.562058,-177.34365)">
-    <g
-       id="g12200"
-       transform="matrix(1.0616328,0,0,1.0193577,3.6378026,-0.81432505)"
-       style="stroke-width:0.961279">
-      <rect
-         style="fill:#e6e6e6;fill-opacity:1;stroke:#726769;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
-         id="rect38575-6-2-2"
-         width="62.492931"
-         height="36.790207"
-         x="90.3554"
-         y="174.77473"
-         ry="3.6850715" />
-    </g>
+     transform="translate(-99.802124,-177.15118)">
+    <rect
+       style="fill:#fffaeb;fill-opacity:1;stroke:#726769;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       id="rect38575-6-2-2"
+       width="84.408447"
+       height="39.117027"
+       x="99.802124"
+       y="177.15118"
+       ry="4.1369739" />
     <text
        xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="124.45956"
+       style="font-style:normal;font-weight:normal;font-size:2.82222px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="128.16373"
        y="187.46249"
        id="text17945-1"><tspan
          sodipodi:role="line"
-         style="font-size:2.11667px;stroke-width:0.264583"
-         x="124.45956"
+         style="font-size:2.82222px;stroke-width:0.264583"
+         x="128.16373"
          y="187.46249"
          id="tspan30158">100%</tspan></text>
     <text
        xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="125.80521"
+       style="font-style:normal;font-weight:normal;font-size:2.82222px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="129.50937"
        y="192.50116"
        id="text17945-1-03"><tspan
          sodipodi:role="line"
-         style="font-size:2.11667px;stroke-width:0.264583"
-         x="125.80521"
+         style="font-size:2.82222px;stroke-width:0.264583"
+         x="129.50937"
          y="192.50116"
          id="tspan30158-8">80%              Min. load for FullAct</tspan></text>
     <text
        xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="125.80521"
+       style="font-style:normal;font-weight:normal;font-size:2.82222px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="129.50937"
        y="199.54475"
        id="text17945-1-03-8"><tspan
          sodipodi:role="line"
-         style="font-size:2.11667px;stroke-width:0.264583"
-         x="125.80521"
+         style="font-size:2.82222px;stroke-width:0.264583"
+         x="129.50937"
          y="199.54475"
          id="tspan30158-8-8">50%              Min. load for MidAct</tspan></text>
     <text
        xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="125.80521"
+       style="font-style:normal;font-weight:normal;font-size:2.82222px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="129.50937"
        y="206.60803"
        id="text17945-1-03-2"><tspan
          sodipodi:role="line"
-         style="font-size:2.11667px;stroke-width:0.264583"
-         x="125.80521"
+         style="font-size:2.82222px;stroke-width:0.264583"
+         x="129.50937"
          y="206.60803"
          id="tspan30158-8-0">20%              Min. load for MinAct</tspan></text>
     <text
        xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="127.15086"
+       style="font-style:normal;font-weight:normal;font-size:2.82222px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="130.855"
        y="211.25359"
        id="text17945-1-03-84"><tspan
          sodipodi:role="line"
-         style="font-size:2.11667px;stroke-width:0.264583"
-         x="127.15086"
+         style="font-size:2.82222px;stroke-width:0.264583"
+         x="130.855"
          y="211.25359"
          id="tspan30158-8-08">0%</tspan></text>
     <text
        xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="124.60313"
+       style="font-style:normal;font-weight:normal;font-size:2.82222px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="127.77814"
        y="182.62701"
        id="text17945-81"><tspan
          sodipodi:role="line"
          id="tspan17943-66"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
-         x="124.60313"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.82222px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
+         x="127.77814"
          y="182.62701">Load:</tspan></text>
     <text
        xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#163f5d;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="103.69339"
-       y="184.67261"
+       style="font-style:normal;font-weight:normal;font-size:3.175px;line-height:1.25;font-family:sans-serif;fill:#163f5d;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="103.06724"
+       y="182.43634"
        id="text17945-1-0-6-4-2-6-2"
        inkscape:transform-center-x="46.683415"
        inkscape:transform-center-y="-3.1036066"><tspan
          sodipodi:role="line"
          id="tspan17943-0-0-9-9-5-8-0"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#163f5d;fill-opacity:1;stroke-width:0.264583"
-         x="103.69339"
-         y="184.67261">P<tspan
-   style="font-size:65%;baseline-shift:sub;fill:#163f5d;fill-opacity:1"
-   id="tspan22221">Unit</tspan></tspan></text>
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#163f5d;fill-opacity:1;stroke-width:0.264583"
+         x="103.06724"
+         y="182.43634">P<tspan
+   style="font-size:2.82222px;baseline-shift:sub;fill:#163f5d;fill-opacity:1"
+   id="tspan22221">unit</tspan></tspan></text>
     <text
        xml:space="preserve"
        style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
@@ -1098,36 +1093,28 @@
     <rect
        style="fill:#85b7dd;fill-opacity:1;stroke:#163f5d;stroke-width:0.302986;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1"
        id="rect559-7"
-       width="17.192625"
+       width="19.60779"
        height="4.6801777"
-       x="105.3279"
+       x="105.23846"
        y="186.97394"
        ry="0" />
     <text
        xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="108.78003"
-       y="190.01015"
+       style="font-style:normal;font-weight:normal;font-size:2.82222px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="107.35635"
+       y="190.09959"
        id="text4605-6"><tspan
          sodipodi:role="line"
          id="tspan4603-6"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:sans-serif;stroke-width:0.264583"
-         x="108.78003"
-         y="190.01015">FullAct, η<tspan
-   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:65%;font-family:sans-serif;-inkscape-font-specification:sans-serif;baseline-shift:sub"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;font-family:sans-serif;-inkscape-font-specification:sans-serif;stroke-width:0.264583"
+         x="107.35635"
+         y="190.09959">FullAct, η<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;font-family:sans-serif;-inkscape-font-specification:sans-serif;baseline-shift:sub"
    id="tspan19680">3</tspan></tspan></text>
-    <rect
-       style="fill:#ffffff;fill-opacity:1;stroke:#163f5d;stroke-width:0.302986;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1"
-       id="rect559-7-2"
-       width="17.192625"
-       height="4.6801782"
-       x="105.3279"
-       y="205.90015"
-       ry="0" />
     <rect
        style="fill:#a6c5dd;fill-opacity:1;stroke:#163f5d;stroke-width:0.372679;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1"
        id="rect559-7-5"
-       width="17.127508"
+       width="19.542673"
        height="7.1078138"
        x="105.36048"
        y="191.65182"
@@ -1135,72 +1122,85 @@
     <rect
        style="fill:#c7d4dd;fill-opacity:1;stroke:#163f5d;stroke-width:0.372679;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1"
        id="rect559-7-5-5"
-       width="17.12751"
+       width="19.542673"
        height="7.1078134"
        x="105.36048"
        y="198.79462"
        ry="0" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 105.41895,210.49215 4.66762,-4.66761"
-       id="path14465" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 105.3498,208.17563 2.26466,-2.26465"
-       id="path14467" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 107.97404,210.59588 4.6849,-4.6849"
-       id="path14469" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 110.54641,210.5613 4.56389,-4.56389"
-       id="path14471" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 112.99777,210.5613 4.63304,-4.63304"
-       id="path14473" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 115.51828,210.5613 4.66762,-4.66761"
-       id="path14475" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 122.53354,205.99741 -4.46017,4.46017"
-       id="path14477" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 120.14787,210.59588 2.40296,-2.40296"
-       id="path14479" />
     <text
        xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="109.14593"
-       y="195.49866"
+       style="font-style:normal;font-weight:normal;font-size:2.82222px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="107.0961"
+       y="195.76701"
        id="text4605-6-0"><tspan
          sodipodi:role="line"
          id="tspan4603-6-9"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:sans-serif;stroke-width:0.264583"
-         x="109.14593"
-         y="195.49866">MidAct, η<tspan
-   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:65%;font-family:sans-serif;-inkscape-font-specification:sans-serif;baseline-shift:sub"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;font-family:sans-serif;-inkscape-font-specification:sans-serif;stroke-width:0.264583"
+         x="107.0961"
+         y="195.76701">MidAct, η<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;font-family:sans-serif;-inkscape-font-specification:sans-serif;baseline-shift:sub"
    id="tspan20936">2</tspan></tspan></text>
+    <g
+       id="g63649"
+       transform="matrix(1.1348595,0,0,1,-14.200908,0)"
+       style="stroke-width:0.938705">
+      <rect
+         style="fill:#ffffff;fill-opacity:1;stroke:#163f5d;stroke-width:0.284414;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1"
+         id="rect559-7-2"
+         width="17.192625"
+         height="4.6801782"
+         x="105.3279"
+         y="205.90015"
+         ry="0" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.248365px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 105.41895,210.49215 4.66762,-4.66761"
+         id="path14465" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.248365px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 105.3498,208.17563 2.26466,-2.26465"
+         id="path14467" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.248365px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 107.97404,210.59588 4.6849,-4.6849"
+         id="path14469" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.248365px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 110.54641,210.5613 4.56389,-4.56389"
+         id="path14471" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.248365px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 112.99777,210.5613 4.63304,-4.63304"
+         id="path14473" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.248365px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 115.51828,210.5613 4.66762,-4.66761"
+         id="path14475" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.248365px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 122.53354,205.99741 -4.46017,4.46017"
+         id="path14477" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.248365px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 120.14787,210.59588 2.40296,-2.40296"
+         id="path14479" />
+    </g>
     <text
        xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-       x="108.87149"
-       y="202.8167"
+       style="font-style:normal;font-weight:normal;font-size:2.82222px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+       x="107.53727"
+       y="202.99559"
        id="text4605-6-0-9"><tspan
          sodipodi:role="line"
          id="tspan4603-6-9-1"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.11667px;font-family:sans-serif;-inkscape-font-specification:sans-serif;stroke-width:0.264583"
-         x="108.87149"
-         y="202.8167">MinAct, η<tspan
-   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:65%;font-family:sans-serif;-inkscape-font-specification:sans-serif;baseline-shift:sub"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;font-family:sans-serif;-inkscape-font-specification:sans-serif;stroke-width:0.264583"
+         x="107.53727"
+         y="202.99559">MinAct, η<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;font-family:sans-serif;-inkscape-font-specification:sans-serif;baseline-shift:sub"
    id="tspan20938">1</tspan></tspan></text>
     <g
        id="g13007-9"
-       transform="rotate(180,98.552738,165.95556)">
+       transform="rotate(180,101.72772,165.95556)">
       <path
          style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-8-6-3-9-7)"
          d="m 57.28933,140.16748 6.326864,-0.081 v 0"
@@ -1212,7 +1212,7 @@
     </g>
     <g
        id="g13007-9-1"
-       transform="rotate(180,98.552738,169.38681)">
+       transform="rotate(180,101.72772,169.38681)">
       <path
          style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-8-6-3-9-7-1)"
          d="m 57.28933,140.16748 6.326864,-0.081 v 0"
@@ -1224,7 +1224,7 @@
     </g>
     <g
        id="g13007-9-0"
-       transform="rotate(180,98.552738,173.09156)">
+       transform="rotate(180,101.72772,173.09156)">
       <path
          style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-8-6-3-9-7-10)"
          d="m 57.28933,140.16748 6.326864,-0.081 v 0"

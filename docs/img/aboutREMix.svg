@@ -30,12 +30,12 @@
      borderlayer="false"
      shape-rendering="auto"
      inkscape:zoom="1.8946432"
-     inkscape:cx="-110.31101"
-     inkscape:cy="207.16302"
-     inkscape:window-width="2880"
-     inkscape:window-height="1526"
-     inkscape:window-x="2869"
-     inkscape:window-y="-11"
+     inkscape:cx="-109.7832"
+     inkscape:cy="207.69082"
+     inkscape:window-width="3200"
+     inkscape:window-height="1721"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
      inkscape:window-maximized="1"
      inkscape:current-layer="layer1">
     <inkscape:grid
@@ -127,15 +127,13 @@
      id="layer1"
      transform="translate(-8.8762474,-9.5146914)">
     <rect
-       style="fill:#e6e6e6;fill-opacity:1;stroke:#e6e6e6;stroke-width:1.12817;stroke-dasharray:none;stroke-opacity:1"
-       id="rect12926"
-       width="105.08385"
-       height="108.91454"
-       x="9.4677296"
-       y="10.052452"
-       ry="3"
-       transform="rotate(0.02432827)"
-       rx="3" />
+       style="fill:#fffaeb;fill-opacity:1;stroke:#726769;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       id="rect38575-6-2-2"
+       width="106.52399"
+       height="110.425"
+       x="8.6805382"
+       y="9.533021"
+       ry="11.678428" />
     <rect
        style="fill:#d6fcf7;fill-opacity:1;stroke:#008080;stroke-width:1.14588;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        id="rect38575-6-2"
@@ -298,16 +296,16 @@
        y="0"><tspan
          x="81.790385"
          y="229.64373"
-         id="tspan1036">How much PV to install </tspan><tspan
+         id="tspan37937">How much PV to install </tspan><tspan
          x="78.65497"
          y="243.17705"
-         id="tspan1038">across Europe each year </tspan><tspan
+         id="tspan37939">across Europe each year </tspan><tspan
          x="98.68426"
          y="256.71038"
-         id="tspan1040">to fulfil the Paris </tspan><tspan
+         id="tspan37941">to fulfil the Paris </tspan><tspan
          x="110.85222"
          y="270.2437"
-         id="tspan1042">Agreement?
+         id="tspan37943">Agreement?
 </tspan></text>
     <text
        xml:space="preserve"
@@ -318,36 +316,36 @@
        y="0"><tspan
          x="88.671893"
          y="229.64373"
-         id="tspan1044">Where to incentivize </tspan><tspan
+         id="tspan37945">Where to incentivize </tspan><tspan
          x="84.827819"
          y="243.17705"
-         id="tspan1046">controlled charging of </tspan><tspan
+         id="tspan37947">controlled charging of </tspan><tspan
          x="94.090511"
          y="256.71038"
-         id="tspan1048">electric cars in the </tspan><tspan
+         id="tspan37949">electric cars in the </tspan><tspan
          x="89.072935"
          y="270.2437"
-         id="tspan1050">German power grid?</tspan></text>
+         id="tspan37951">German power grid?</tspan></text>
     <text
        xml:space="preserve"
-       transform="matrix(0.26458333,0,0,0.26458333,-3.0938086,0.98989208)"
+       transform="matrix(0.26458333,0,0,0.26458333,-3.2334567,2.1070769)"
        id="text12782"
        style="font-size:16px;line-height:1.25;font-family:sans-serif;text-align:center;white-space:pre;shape-inside:url(#rect12784);fill:#ffffff;fill-opacity:1"
        x="28.36302"
        y="0"><tspan
          x="115.3291"
          y="286.50939"
-         id="tspan1052">Model A</tspan></text>
+         id="tspan37953">Model A</tspan></text>
     <text
        xml:space="preserve"
-       transform="matrix(0.26458333,0,0,0.26458333,48.999698,0.6764094)"
+       transform="matrix(0.26458333,0,0,0.26458333,48.999698,2.0728905)"
        id="text12782-4"
        style="font-size:16px;line-height:1.25;font-family:sans-serif;text-align:center;white-space:pre;shape-inside:url(#rect12784-5);fill:#fdfffd;fill-opacity:1"
        x="28.36302"
        y="0"><tspan
          x="115.31348"
          y="286.50939"
-         id="tspan1054">Model B</tspan></text>
+         id="tspan37955">Model B</tspan></text>
     <text
        xml:space="preserve"
        transform="matrix(0.26458333,0,0,0.26458333,-4.8504986,1.9791264)"
@@ -357,7 +355,7 @@
        y="0"><tspan
          x="87.253175"
          y="307.76866"
-         id="tspan1056">Feature 1</tspan></text>
+         id="tspan37957">Feature 1</tspan></text>
     <text
        xml:space="preserve"
        transform="matrix(0.26458333,0,0,0.26458333,46.953847,1.9791264)"
@@ -367,7 +365,7 @@
        y="0"><tspan
          x="87.253175"
          y="307.76866"
-         id="tspan1058">Feature 1</tspan></text>
+         id="tspan37959">Feature 1</tspan></text>
     <text
        xml:space="preserve"
        transform="matrix(0.26458333,0,0,0.26458333,16.302883,1.997041)"
@@ -377,7 +375,7 @@
        y="0"><tspan
          x="87.253175"
          y="307.76866"
-         id="tspan1060">Feature 2</tspan></text>
+         id="tspan37961">Feature 2</tspan></text>
     <text
        xml:space="preserve"
        transform="matrix(0.26458333,0,0,0.26458333,69.146571,1.997041)"
@@ -387,7 +385,7 @@
        y="0"><tspan
          x="87.253175"
          y="307.76866"
-         id="tspan1062">Feature 3</tspan></text>
+         id="tspan37963">Feature 3</tspan></text>
     <text
        xml:space="preserve"
        transform="matrix(0.26458333,0,0,0.26458333,0.25559981,0.10640732)"
@@ -397,7 +395,7 @@
        y="0"><tspan
          x="108.52531"
          y="420.74913"
-         id="tspan1064">Dataset A</tspan></text>
+         id="tspan37965">Dataset A</tspan></text>
     <text
        xml:space="preserve"
        transform="matrix(0.26458333,0,0,0.26458333,52.129137,0.10640732)"
@@ -407,6 +405,6 @@
        y="0"><tspan
          x="109.27466"
          y="420.74913"
-         id="tspan1066">Dataset B</tspan></text>
+         id="tspan37967">Dataset B</tspan></text>
   </g>
 </svg>
