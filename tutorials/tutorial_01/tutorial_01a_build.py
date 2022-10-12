@@ -114,7 +114,7 @@ m.set.nodesmodel = list(sorted(set(m.map.aggregatenodesmodel.index.get_level_val
 # "set_years"
 m.set.years = ["1980", "1990", "2000", "2010", "2020", "2030", "2040", "2050"]
 # "set_yearsSel"
-m.set.yearssel= ["2030"]
+m.set.yearssel = ["2030"]
 # %% [markdown]
 # ## Setting the objective function and indicator bounds
 #
@@ -313,7 +313,12 @@ converter_activityProfile
 # setting the costs of technologies
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["CCGT", "PV", "Wind_onshore"], m.set.yearssel]
+        [
+            ["Invest", "OMFix"],
+            ["global"],
+            ["CCGT", "PV", "Wind_onshore"],
+            m.set.yearssel,
+        ]
     )
 ).sort_index()
 
@@ -402,7 +407,9 @@ sourcesink_profile
 # %%
 # "sourcesink_config.dat" (demand configuration)
 sourcesink_config = pd.DataFrame(
-    index=pd.MultiIndex.from_product([m.set.nodesdata, m.set.yearssel, ["Demand"], ["Elec"]])
+    index=pd.MultiIndex.from_product(
+        [m.set.nodesdata, m.set.yearssel, ["Demand"], ["Elec"]]
+    )
 )
 sourcesink_config.loc[idx["DE_data", :, :, :], "usesFixedProfile"] = 1
 sourcesink_config.dropna(inplace=True)
@@ -499,7 +506,7 @@ sourcesink_config
 
 # %%
 # write all *.dat files to `tutorial_01/data/` by calling `write_remix_dat_files` method
-m.write()
+m.write(fileformat="dat")
 # %% [markdown]
 # We have finished building our REMix data model now. In part b of this tutorial_01, we are looking into how we can
 # execute it.
