@@ -213,7 +213,7 @@ m.parameter.accounting_storageunits = [accounting_storageUnits]
 accounting_storageUnits
 # %%
 # write all `*.dat` files to `tutorial_02/data/` directory
-m.write()
+m.write(fileformat="dat")
 # %% [markdown]
 # That's it. We have successfully added a lithium-ion battery as storage technology to our model. We can now start a
 # GAMS optimization run (part b).
