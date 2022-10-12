@@ -86,6 +86,11 @@ def read_dat(file):
             idx = df.index.levels[i].astype(str)
             df.index = df.index.set_levels(idx, level=i)
 
+    if (len(df.columns) == 1) and (len(df.index) == 0):
+        df = pd.read_csv(file, header=None)
+        df[0] = df[0].astype(str)
+        df = df.set_index(0)
+
     return df
 
 
