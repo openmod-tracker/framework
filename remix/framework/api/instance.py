@@ -9,8 +9,8 @@ from pandas import MultiIndex
 
 from remix.framework.api.dataset import ScenarioData
 from remix.framework.api.run import run_remix
-from remix.framework.metadata.schemas import extract_sets
-from remix.framework.metadata.schemas import sm
+from remix.framework.schema.templates import extract_sets
+from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
