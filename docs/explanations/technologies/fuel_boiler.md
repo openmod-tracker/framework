@@ -7,24 +7,38 @@ lang: en-US
 
 ## General
 
-A fuel boiler is generally used to convert a solid, liquid or gaseous fuel into usable heat (hot water or steam) for buildings, district heating networks and/or industry. The used fuel can be of biogenic, fossil or synthetic nature. Depending on the fuel used, CO2 emissions may occur.
+A fuel boiler is generally used to convert a solid, liquid or gaseous fuel into usable heat (hot water or steam) for
+buildings, district heating networks and/or industry. The used fuel can be of biogenic, fossil or synthetic nature.
+Depending on the fuel used, CO2 emissions may occur.
 
 ## Modeling in REMix
 
-In REMix, fuel boilers are represented by the converter module ([core_converter module](../../reference/remix.model/core_converter.html)) using the corresponding fuel, or also a variety of different fuels as input commodity and heat of a certain temperature as output commodity. Depending on the fuel type considered, other output commodities such as emittants and water may be considered. The efficiency links the input commodity to the produced heat, and may have deviating values for different input fuels. As for all technologies, the boiler capacities may include either or both exogenous and endogenous share. The overall capacity, possibly reduced by a constant or time-variable availability and divided by the corresponding efficiency defines the possible heat output in each time step. Advanced features, such as the discrete capacity expansion and unit commitment can be added to the fuel boilers as well. For further informations see [MIP features](../methods/advanced_method_MIP.html).
+In REMix, fuel boilers are represented by the {ref}`converter module <remix_model_core_converter_label>` using the
+corresponding fuel, or also a variety of different fuels as input commodity and heat of a certain temperature as output
+commodity. Depending on the fuel type considered, other output commodities such as emittants and water may be
+considered. The efficiency links the input commodity to the produced heat, and may have deviating values for different
+input fuels. As for all technologies, the boiler capacities may include either or both exogenous and endogenous share.
+The overall capacity, possibly reduced by a constant or time-variable availability and divided by the corresponding
+efficiency defines the possible heat output in each time step. Advanced features, such as the discrete capacity
+expansion and unit commitment can be added to the fuel boilers as well. For further informations see
+{ref}`MIP features <explanations_mip_label>`.
 
-In the core_accounting module, the costs of the fuel boilers and the emission of CO2 are accounted for. The costs can include investment costs, fixed operational costs and variable operational costs. 
+In the core_accounting module, the costs of the fuel boilers and the emission of CO2 are accounted for. The costs can
+include investment costs, fixed operational costs and variable operational costs.
 
 The core_balance module balances the commodities involved in each time step.
 
 
 ## Data
 
-In this part, the data that is required for modeling fuel boilers is listed and explained for the use-case of a large gas boiler providing low-temperature (LT) heat using natural gas. Further optional features can be found in [modules](../modules/) [!!! is this correct???].
+In this part, the data that is required for modeling fuel boilers is listed and explained for the use-case of a large
+gas boiler providing low-temperature (LT) heat using natural gas. Further optional features can be found in
+{ref}`modules <where_do_you_want_to_link_@hcg?>`.
 
 ### Source/Sink
 
-In order to be able run the boiler, the fuel needs to be available. In our case, the fuel can be imported as natural gas from outside the modeling scope by implementing a fuel source.
+In order to be able run the boiler, the fuel needs to be available. In our case, the fuel can be imported as natural
+gas from outside the modeling scope by implementing a fuel source.
 
 **set_commodities.dat**
 Example: Electricity, LTHeat, NatGas
@@ -48,7 +62,8 @@ Example: FuelImport
 
 ### Converter
 
-The converter represents the fuel boiler, so in our case a gas boiler. It converts the imported gas to low-temperature heat.
+The converter represents the fuel boiler, so in our case a gas boiler. It converts the imported gas to low-temperature
+heat.
 
 **set_converter_techs.dat**
 Example: NatGas_boilerLarge [!!!stimmt die Nomenklatur????]
@@ -111,4 +126,3 @@ Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
 | accounting_perIndicator_parameter | Example |
 | ------ | ------ |
 | perIndicator | Set CarbonCost for CO2 emission to 0.06 to indicate a cost of 0.06 M€/kt_CO2. Futhermore, you can link the different cost components, such as CO2 costs, fuel costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
-
