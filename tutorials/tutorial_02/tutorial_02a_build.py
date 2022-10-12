@@ -22,7 +22,7 @@ if not _path_tut1_data.exists():
     raise IOError("You need to run tutorial 1a first!")
 
 m = Instance.from_path(_path_tut1_data)
-m.inherit()
+
 m.datadir = "./data"
 
 # define often-used shortcut
