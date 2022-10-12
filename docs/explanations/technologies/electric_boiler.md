@@ -7,21 +7,24 @@ lang: en-US
 
 ## General
 
-An electric boiler is generally used to convert electricity into usable heat (hot water or steam) for buildings, district heating networks and/or industry by means of direct electric heating and thus with a coefficient of performance (COP) of lower than one.
+An electric boiler is generally used to convert electricity into usable heat (hot water or steam) for buildings,
+district heating networks and/or industry by means of direct electric heating and thus with a coefficient of
+performance (COP) of lower than one.
 
 ## Modeling in REMix
 
 In REMix, electric boilers are represented by the
 {ref}`converter module <remix_model_core_converter_label>` using electricity as input commodity and heat of a certain
 temperature as output commodity. In doing so, electric boilers are generally characterized by their COP, which links
-the power input to the produced heat. Additionally, in the core_accounting module, the costs of the heat pumps (OMfix,
-OMvar, annuity) can be calculated based on specific investment costs as well as fixed and variable operational costs.
-As for all technologies, the boiler capacities may include either or both exogenous and endogenous share. The overall
-capacity, possibly reduced by a constant or time-variable availability and divided by the corresponding COP defines the
-possible heat output in each time step.
+the power input to the produced heat. Additionally, in the
+{ref}`core_accounting module <remix_model_core_accounting_label>`, the costs of the electric boilers (OMfix, OMvar,
+annuity) can be calculated based on specific investment costs as well as fixed and variable operational costs. As for
+all technologies, the boiler capacities may include either or both exogenous and endogenous share. The overall capacity,
+possibly reduced by a constant or time-variable availability and divided by the corresponding COP defines the possible
+heat output in each time step.
 
-Advanced features, such as the discrete expansion of electrolyzer unit size and unit commitment can be added to the
-electrolyzer as well. For further informations see {ref}`MIP features <explanations_mip_label>`.
+Advanced features, such as the discrete expansion of the electric boiler size and unit commitment can be added as well.
+For further informations see {ref}`MIP features <explanations_mip_label>`.
 
 In the {ref}`core_accounting module <remix_model_core_accounting_label>`, the costs of the electric boilers are
 accounted for. The costs can include investment costs, fixed operational costs and variable operational costs.
