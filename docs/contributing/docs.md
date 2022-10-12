@@ -86,33 +86,34 @@ It is possible to define link anchors with
 
 ```(link_anchor_label)=```
 
-and reference to that link using
+and reference to these link anchors using
 
 ``` {ref}`Text for link <link_anchor_label>` ```
 
-This has the advantage, that independet where the document lies, we want to
-reference to, we can simply insert the link label. The links do not break on
-changes in the directory structure. Also, the links can be insert in the middle
-of each document, so if you want to specifically ureference a sbsection, table,
-figure or equation you can do that.
+This has the advantage that independent where the document lies we want to
+reference to, we can simply insert the link anchor label. The links do not break on
+changes in the directory structure. Also, the links can be inserted in the middle
+of each document, so if you want to specifically reference a sbsection, table,
+figure or equation, you can do that.
 
-To reference sections in the GAMS code documentation (`remix.framework.model`
-code) there are default anchors for every page following this structure:
+To reference sections in the GAMS code documentation (`remix.framework.model` code)
+there are default anchors for every page following this structure:
 
 ``` {ref}`Text for link <remix_model_{FEATURE}_label>` ``` where `{FEATURE}` has
-to be replaced with `core_transport`, `core_sets`, etc.. If you want to include
-new labels for subsection of the documentation, you have to create a new label
+to be replaced with `core_transport`, `core_sets`, etc. If you want to include
+new labels for subsections of the documentation, you have to create a new label
 inside the docstrings of the GAMS code.
 
-Finally, to reference sections in the Python code use a similar syntax, but
-instead of `{ref}` at the beginning, you need to use `func`, `class`, `meth`,
-etc. depending on what you want to reference. For the link, insert the location
-of the target inside the python structure, for example:
+To reference sections in the Python code, a similar syntax can be used, but
+instead of `{ref}` at the beginning, you need to use `{func}`, `{class}`, `{meth}`
+for Python functions, classes or methods respectively depending on what you actually
+want to reference. A functioning cross reference to a `run_remix` function would be
+written as follows, for example:
 
 ``` {func}`remix.framework.api.run.run_remix` ```
 
-More information about this is available at the
-[sphinx documentation](https://www.sphinx-doc.org/en/master/usage/restructuredtext/domains.html#cross-referencing-python-objects).
+More information about this is available in the
+[Sphinx documentation](https://www.sphinx-doc.org/en/master/usage/restructuredtext/domains.html#cross-referencing-python-objects).
 
 ## Technical documentation guide
 
