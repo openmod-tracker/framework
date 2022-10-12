@@ -12,17 +12,7 @@ Like a refrigerator or an air conditioner, a heat pump is generally a machine th
 ## Modeling in REMix
 
 In REMix, electric heat pumps are represented by the converter module ([core_converter module](../../reference/remix.model/core_converter.html)) using electricity as input commodity and heat of a certain temperature as output commodity. In doing so, heat pumps are generally characterized by their COP, which links the power input to the produced heat. Additionally, in the core_accounting module, the costs of the heat pumps (OMfix, OMvar, annuity) can be calculated based on specific investment costs as well as fixed and variable operational costs.
-As for all technologies, the heat pump capacities may include either or both exogenous and endogenous share. The overall capacity, possibly reduced by a constant or time-variable availability and divided by the corresponding COP defines the possible heat output in each time step. 
-Heat pump COPs are strongly depending on the temperature difference ∆ϑ between heat source and heat sink. Given the considerable seasonal variations in ambient temperature, this is particularly important in the case of air source heat pumps. For this reason, the optional consideration of a heat source temperature profile is available. If a heat source temperature profile is provided, hourly values of heat pump COP εHP are calculated using
-
-
-∆ϑ(t) = ϑinletHP K −ϑsource N (t) 
-
-ε HP (t) =  a1 · exp (a2 · ∆ϑ(t))   for ∆ϑ ≥ 20K
-            ε HP,max                for ∆ϑ < 20K
-
-considering the hourly average heat source temperature in each model node ϑsource(t), as well as the average inlet temperature ϑinletHP of the corresponding heat application. For all temperature differences ∆ϑ below a minimum value, a constant maximum efficiency is applied, which for higher temperature differences decreases exponentially determined by the constants a1 and a2. Alternatively, a constant COP (εHP(t) = εHP,max∀t) can be applied to HP technologies relying on heat sources featuring only minor fluctuations in temperature  
-The core_balance module balances the commodities involved in each time step.
+As for all technologies, the heat pump capacities may include either or both exogenous and endogenous share. The overall capacity, possibly reduced by a constant or time-variable availability and divided by the corresponding COP defines the possible heat output in each time step. Heat pump COPs are strongly depending on the temperature difference between heat source and heat sink. Given the considerable seasonal variations in ambient temperature, this is particularly important in the case of air source heat pumps. For this reason, provision of regional and hourly COP values is possible and recommended. Alternatively, a constant COP can be applied to HP technologies relying on heat sources featuring only minor fluctuations in temperature. The core_balance module balances the commodities involved in each time step.
 Advanced features, such as the discrete expansion of heat pump unit size and unit commitment can be added to the electrolyzer as well. For further information see MIP features [MIP features](../methods/advanced_method_MIP.html).
 
 ## Data
