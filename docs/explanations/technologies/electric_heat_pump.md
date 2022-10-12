@@ -1,27 +1,98 @@
 ---
-title: "Electric Heat Pumps"
+title: "Electric heat pumps"
 lang: en-US
 ---
 
-# Electric Heat Pumps 
+# Electric heat pump technologies
+
+## General
+
+Like a refrigerator or an air conditioner, a heat pump is generally a machine that uses electrical energy to extract heat from one reservoir and add heat to another. In the energy system, electric heat pumps are used to convert electricity and ambient heat (e.g. from the air or ground) into usable heat (hot water or steam) for buildings, district heating networks and/or industry by means of a refrigeration cycle and thus with a coefficient of performance (COP) of usually higher than one. So far, heat pumps are used mainly in buildings and for temperatures below 100 degree Celsius. This is increasingly being supplemented by the use of larger heat pumps, e.g. in heat networks. High-temperature heat pumps could also be used in the future, particularly for generating process heat, but also for storing energy.
+
+## Modeling in REMix
+
+In REMix, electric heat pumps are represented by the converter module ([core_converter module](../../reference/remix.model/core_converter.html)) using electricity as input commodity and heat of a certain temperature as output commodity. In doing so, heat pumps are generally characterized by their COP, which links the power input to the produced heat. Additionally, in the core_accounting module, the costs of the heat pumps (OMfix, OMvar, annuity) can be calculated based on specific investment costs as well as fixed and variable operational costs.
+As for all technologies, the heat pump capacities may include either or both exogenous and endogenous share. The overall capacity, possibly reduced by a constant or time-variable availability and divided by the corresponding COP defines the possible heat output in each time step. 
+Heat pump COPs are strongly depending on the temperature difference ∆ϑ between heat source and heat sink. Given the considerable seasonal variations in ambient temperature, this is particularly important in the case of air source heat pumps. For this reason, the optional consideration of a heat source temperature profile is available. If a heat source temperature profile is provided, hourly values of heat pump COP εHP are calculated using
 
 
-Electric heat pumps convert electricity and ambient heat \(e.g. from the air or ground\) into usable heat \(hot water or steam\) for buildings, district heating networks and/or industry by means of a refrigeration cycle and thus with an coefficient of performance \(COP\) of usually higher than one. In REMix, it is represented by the converter module using electricy as input commodity and heat of a certain temperature as output commodity.  
+∆ϑ(t) = ϑinletHP K −ϑsource N (t) 
 
-The boilers are generally characterized by their COP and and costs. The latter include specific investment costs as well as fixed and variable operational costs. The COP links the power input to the produced heat. As for all technologies, the boiler capacities may include either or both exogenous and endogenous share. The overall capacity, possibly reduced by a constant or time-variable availability and divided by the corresponding COP defines the possible heat output in each time step. 
+ε HP (t) =  a1 · exp (a2 · ∆ϑ(t))   for ∆ϑ ≥ 20K
+            ε HP,max                for ∆ϑ < 20K
 
-Heat pump COPs are strongly depending on the temperature difference ∆ϑ between heat source and heat sink. Given the considerable seasonal variations in ambient temperature, this is particularly important in the case of air source heat pumps. For this reason, the optional
-consideration of a heat source temperature profile has been implemented into the model. If a heat source temperature profile is provided, hourly values of heat pump coefficients of performance \(COP\) εHP are calculated using 
+considering the hourly average heat source temperature in each model node ϑsource(t), as well as the average inlet temperature ϑinletHP of the corresponding heat application. For all temperature differences ∆ϑ below a minimum value, a constant maximum efficiency is applied, which for higher temperature differences decreases exponentially determined by the constants a1 and a2. Alternatively, a constant COP (εHP(t) = εHP,max∀t) can be applied to HP technologies relying on heat sources featuring only minor fluctuations in temperature  
+The core_balance module balances the commodities involved in each time step.
+Advanced features, such as the discrete expansion of heat pump unit size and unit commitment can be added to the electrolyzer as well. For further information see MIP features [MIP features](../methods/advanced_method_MIP.html).
 
-∆ϑ\(t\) = ϑinletHP K \−ϑsource N \(t\) 
+## Data
 
-ε HP \(t\) = 	a1 \· exp \(a2 \· ∆ϑ\(t\)\)  	for ∆ϑ \≥ 20K
-			ε HP,max       			for ∆ϑ \< 20K
+In this part, the data that is required for modeling heat pumps is listed and explained.
 
-taking into account the hourly average heat source temperature in each model node ϑsource\(t\), as well as the average inlet temperature ϑinletHP of the corresponding heat application. For all temperature differences ∆ϑ below a minimum value, a constant maximum efficiency is applied, which for higher temperature differences decreases exponentially determined by the constants a1 and a2. Alternatively, a constant COP \(εHP\(t\) = εHP,max∀t\) can be applied to HP technologies relying on heat sources featuring only minor fluctuations in temperature. 
+### Source/Sink
 
->Is the concept of heat groups and Cap2Peak values still of relevance and should be explained?
+In order for the heat pumps to run, the input and output commodities need to be available.
 
-##Indicators
+**set_commodities.dat**
+Example: Electricity, Hydrogen, Heat or respective aliases such as Elec and H2
 
-Typical model outputs related to electric heat pumps are endogenously added capacities, annual and hourly heat production as well as the corresponding power demand and costs. 
+### Converter
+
+The converter represents the heat pump, e.g. an air source heat pump unit with all its ancillary equipment. It is modeled as a black-box converting electricity to heat.
+
+**set_converter_techs.dat**
+Example: HeatPump_Air2Water
+
+
+**set_activities.dat**
+Example: HeatGen (mode in which a converter produces heat)
+
+**converter_coefficient.dat**
+
+| converter_coefficient_parameter | Example |
+| ------ | ------ |
+| coefficient | Set the coefficient for electricity in the “HeatGen” mode to 1 and the coeffient of heat to 3.5 to indicate a COP of 3.5. [!!! is this correct???] |
+
+**converter_capacityParam.dat**
+
+| converter_capacity_parameter | Example |
+| ------ | ------ |
+| unitsLowerLimit | Set to 2.000 to indicate that two thousand heat pump units are already existing. |
+| unitsUpperLimit | Set to 5.000 to indicate that a maximum of five thousand heat pump units can be available in this region. This means that three thousand units can be optimized. |
+
+**converter_techParam.dat**
+
+| converter_tech_parameter | Example |
+| ------ | ------ |
+| activityUpperLimit | Set to 0.98 to indicate an availability factor of 98% for the heat pump. |
+| lifeTime | Set to 20 to indicate a technical life time of 20 years. |
+
+### Accounting
+
+In the accounting module, the costs associated with expansion and operation of the heat pumps are calculated. For this, the cost components have to be defined in the respective indicator set.
+
+**set_indicators.dat**
+Examples: Invest, OMFix, OMVar
+
+**accounting_converterActivity.dat**
+
+| accounting_converterActivity_parameter | Example |
+| ------ | ------ |
+| perActivity | Set variable operation and maintenance costs (OMVar) per activity for the heat pump to 0.007 to indicate the cost of its usage, i.e. 0.007 €/kWh. |
+
+**accounting_converterUnits.dat**
+
+| accounting_converterUnits_parameter | Example |
+| ------ | ------ |
+| perUnitBuild | Set to 1500 for “Invest” indicator to specify investment costs 1500 €/kW rated electrical power.[!!! is this correct???]|
+| useAnnuity | Set to one for "Invest" indicator to indicate that the cost should be calculated as annuities instead of absolute cost. |
+| amorTime | Set to 20 for "Invest" indicator to use an amortization time of 20 years in the annuity calculation. This is not relevant for the technical lifetime specified in converter_tech_parameter |
+| interest | Set to 0.05 for "Invest" indicator to indicate an interest rate of 5% for the calculation of the annuity factor. |
+| perUnitTotal | Set to 20 for “OMFix” indicator to indicate annual OMFix costs of 20 €/kW rated electric power. [!!! is this correct???]|
+
+**accounting_perIndicator.dat**
+
+| accounting_perIndicator_parameter | Example |
+| ------ | ------ |
+| perIndicator | You can link the different cost components, such as OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
+
