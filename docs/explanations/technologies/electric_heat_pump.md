@@ -7,13 +7,35 @@ lang: en-US
 
 ## General
 
-Like a refrigerator or an air conditioner, a heat pump is generally a machine that uses electrical energy to extract heat from one reservoir and add heat to another. In the energy system, electric heat pumps are used to convert electricity and ambient heat (e.g. from the air or ground) into usable heat (hot water or steam) for buildings, district heating networks and/or industry by means of a refrigeration cycle and thus with a coefficient of performance (COP) of usually higher than one. So far, heat pumps are used mainly in buildings and for temperatures below 100 degree Celsius. This is increasingly being supplemented by the use of larger heat pumps, e.g. in heat networks. High-temperature heat pumps could also be used in the future, particularly for generating process heat, but also for storing energy.
+Like a refrigerator or an air conditioner, a heat pump is generally a machine that uses electrical energy to extract
+heat from one reservoir and add heat to another. In the energy system, electric heat pumps are used to convert
+electricity and ambient heat (e.g. from the air or ground) into usable heat (hot water or steam) for buildings,
+district heating networks and/or industry by means of a refrigeration cycle and thus with a coefficient of performance
+(COP) of usually higher than one. So far, heat pumps are used mainly in buildings and for temperatures below 100 degree
+Celsius. This is increasingly being supplemented by the use of larger heat pumps, e.g. in heat networks.
+High-temperature heat pumps could also be used in the future, particularly for generating process heat, but also for
+storing energy.
 
 ## Modeling in REMix
 
-In REMix, electric heat pumps are represented by the converter module ([core_converter module](../../reference/remix.model/core_converter.html)) using electricity as input commodity and heat of a certain temperature as output commodity. In doing so, heat pumps are generally characterized by their COP, which links the power input to the produced heat. Additionally, in the core_accounting module, the costs of the heat pumps (OMfix, OMvar, annuity) can be calculated based on specific investment costs as well as fixed and variable operational costs.
-As for all technologies, the heat pump capacities may include either or both exogenous and endogenous share. The overall capacity, possibly reduced by a constant or time-variable availability and divided by the corresponding COP defines the possible heat output in each time step. Heat pump COPs are strongly depending on the temperature difference between heat source and heat sink. Given the considerable seasonal variations in ambient temperature, this is particularly important in the case of air source heat pumps. For this reason, provision of regional and hourly COP values is possible and recommended. Alternatively, a constant COP can be applied to HP technologies relying on heat sources featuring only minor fluctuations in temperature. The core_balance module balances the commodities involved in each time step.
-Advanced features, such as the discrete expansion of heat pump unit size and unit commitment can be added to the electrolyzer as well. For further information see MIP features [MIP features](../methods/advanced_method_MIP.html).
+In REMix, electric heat pumps are represented by the {ref}`converter module <remix_model_core_converter_label>` using
+electricity as input commodity and heat of a certain temperature as output commodity. In doing so, heat pumps are
+generally characterized by their COP, which links the power input to the produced heat. Additionally, in the
+{ref}`core_accounting module <remix_model_core_accounting_label>`, the costs of the heat pumps (OMfix, OMvar, annuity)
+can be calculated based on specific investment costs as well as fixed and variable operational costs.
+
+As for all technologies, the heat pump capacities may include either or both exogenous and endogenous share. The
+overall capacity, possibly reduced by a constant or time-variable availability and divided by the corresponding COP
+defines the possible heat output in each time step. Heat pump COPs are strongly depending on the temperature difference
+between heat source and heat sink. Given the considerable seasonal variations in ambient temperature, this is
+particularly important in the case of air source heat pumps. For this reason, provision of regional and hourly COP
+values is possible and recommended. Alternatively, a constant COP can be applied to HP technologies relying on heat
+sources featuring only minor fluctuations in temperature. The
+{ref}`core_balance module <remix_model_core_balance_label>` balances the commodities involved in each time step.
+
+
+Advanced features, such as the discrete expansion of heat pump unit size and unit commitment can be added as well. For
+further information see {ref}`MIP features <explanations_mip_label>`.
 
 ## Data
 
@@ -28,7 +50,8 @@ Example: Electricity, Hydrogen, Heat or respective aliases such as Elec and H2
 
 ### Converter
 
-The converter represents the heat pump, e.g. an air source heat pump unit with all its ancillary equipment. It is modeled as a black-box converting electricity to heat.
+The converter represents the heat pump, e.g. an air source heat pump unit with all its ancillary equipment. It is
+modeled as a black-box converting electricity to heat.
 
 **set_converter_techs.dat**
 Example: HeatPump_Air2Water
@@ -85,4 +108,3 @@ Examples: Invest, OMFix, OMVar
 | accounting_perIndicator_parameter | Example |
 | ------ | ------ |
 | perIndicator | You can link the different cost components, such as OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
-

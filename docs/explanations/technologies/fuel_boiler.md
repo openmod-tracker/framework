@@ -23,10 +23,11 @@ efficiency defines the possible heat output in each time step. Advanced features
 expansion and unit commitment can be added to the fuel boilers as well. For further informations see
 {ref}`MIP features <explanations_mip_label>`.
 
-In the core_accounting module, the costs of the fuel boilers and the emission of CO2 are accounted for. The costs can
-include investment costs, fixed operational costs and variable operational costs.
+In the {ref}`core_accounting module <remix_model_core_accounting_label>`, the costs of the fuel boilers and the emission
+of CO2 are accounted for. The costs can include investment costs, fixed operational costs and variable operational
+costs.
 
-The core_balance module balances the commodities involved in each time step.
+The {ref}`core_balance module <remix_model_core_balance_label>` balances the commodities involved in each time step.
 
 
 ## Data
