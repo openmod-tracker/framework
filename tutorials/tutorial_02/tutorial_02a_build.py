@@ -6,25 +6,24 @@
 # energies was mainly limited by the feed-in profiles. As a next step, in this tutorial we include technologies to
 # store the electrical energy from the volatile renewable sources and thus add a flexibility.
 #
-# As mentioned during tutorial_01, we will use it as a base model here by simply importing the Instance object `m`
-# filled from that tutorial and adding a storage technology to it.
+# As mentioned during tutorial_01, we will use it as a base model here by reading its `*.dat` files into a REMixInstance
+# object `m` and adding a storage technology to it.
 
 # %%
-# importing other dependencies
+# importing dependencies
+from remix.framework.api.instance import Instance
 import pandas as pd
+import pathlib as pt
 
-# load Instance object `m` for the base model from `tutorial_01a_build.py`
-import sys
-import pathlib
-p1 = pathlib.Path("../tutorial_01/").absolute()
-sys.path.append(p1.as_posix())
+# reading in model built in `tutorial_01a_build.py`
+_path_tut1_data = pt.Path("../tutorial_01/data")
 
-from tutorial_01a_build import m
+if not _path_tut1_data.exists():
+    raise IOError("You need to run tutorial 1a first!")
 
-# loading paths to model directories from config.yaml (saved in base model)
-model_dir = m.config["system"]["modelDirectory"]
-data_dir = m.config["system"]["dataDirectory"]
-result_dir = m.config["system"]["resultDirectory"]
+m = Instance.from_path(_path_tut1_data)
+m.inherit()
+m.datadir = "./data"
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -56,8 +55,8 @@ idx = pd.IndexSlice
 converter_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["Battery"], m.set.yearssel])
 )
-converter_techParam.loc[idx[["Battery"], :], "lifeTime"] = 25
-converter_techParam.loc[idx[["Battery"], :], "activityUpperLimit"] = 1
+converter_techParam.loc[idx["Battery", :], "lifeTime"] = 25
+converter_techParam.loc[idx["Battery", :], "activityUpperLimit"] = 1
 
 m.parameter.converter_techparam.append(converter_techParam)
 converter_techParam
@@ -121,22 +120,22 @@ accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [["Invest", "OMFix"], ["global"], ["Battery"], m.set.yearssel]
     )
-).sort_index()
+)
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Battery", 2030], "perUnitBuild"
+    idx["Invest", "global", "Battery", "2030"], "perUnitBuild"
 ] = 50  # million EUR / unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Battery", 2030], "useAnnuity"
+    idx["Invest", "global", "Battery", "2030"], "useAnnuity"
 ] = 1  # binary yes/no
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Battery", 2030], "amorTime"
+    idx["Invest", "global", "Battery", "2030"], "amorTime"
 ] = 25  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Battery", 2030], "interest"
+    idx["Invest", "global", "Battery", "2030"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "Battery", 2030], "perUnitTotal"
+    idx["OMFix", "global", "Battery", "2030"], "perUnitTotal"
 ] = 0.75  # million EUR per unit and year
 accounting_converterUnits.fillna(0, inplace=True)
 
@@ -155,10 +154,10 @@ accounting_converterUnits
 storage_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["Battery"], m.set.yearssel])
 )
-storage_techParam.loc[idx[["Battery"], :], "lifeTime"] = 25
-storage_techParam.loc[idx[["Battery"], :], "levelUpperLimit"] = 1
+storage_techParam.loc[idx["Battery", :], "lifeTime"] = 25
+storage_techParam.loc[idx["Battery", :], "levelUpperLimit"] = 1
 
-m.parameter.storage_techparam.append(storage_techParam)
+m.parameter.storage_techparam = [storage_techParam]
 storage_techParam
 # %% [markdown]
 # For the storage size, we need to associate a commodity (here "Elec_LiIon") and a rated capacity for every storage
@@ -173,7 +172,7 @@ storage_sizeParam = pd.DataFrame(
 storage_sizeParam.loc[idx["Battery", :, "Elec_LiIon"], "size"] = 8  # GWh_ch / unit
 storage_sizeParam.dropna(inplace=True)
 
-m.parameter.storage_sizeparam.append(storage_sizeParam)
+m.parameter.storage_sizeparam = [storage_sizeParam]
 storage_sizeParam
 # %% [markdown]
 # Now we can set the storage reservoir upper limit to 30 units for a specific model region, therefore the model can
@@ -185,10 +184,12 @@ storage_sizeParam
 storage_reservoirParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.set.nodesdata, m.set.yearssel, ["Battery"]])
 )
-storage_reservoirParam.loc[idx["DE_data", :, "Battery"], "unitsUpperLimit"] = 30  # units
+storage_reservoirParam.loc[
+    idx["DE_data", :, "Battery"], "unitsUpperLimit"
+] = 30  # units
 storage_reservoirParam.dropna(inplace=True)
 
-m.parameter.storage_reservoirparam.append(storage_reservoirParam)
+m.parameter.storage_reservoirparam = [storage_reservoirParam]
 storage_reservoirParam
 # %%
 # "accounting_storageUnits.dat"
@@ -208,8 +209,11 @@ accounting_storageUnits.loc[idx["Invest", :, :, :], "interest"] = 0.06
 accounting_storageUnits.loc[idx["OMFix", :, :, :], "perUnitTotal"] = 105.5 * 8 * 0.015
 accounting_storageUnits.fillna(0, inplace=True)
 
-m.parameter.accounting_storageunits.append(accounting_storageUnits)
+m.parameter.accounting_storageunits = [accounting_storageUnits]
 accounting_storageUnits
+# %%
+# write all `*.dat` files to `tutorial_02/data/` directory
+m.write()
 # %% [markdown]
-# That's it. We have successfully added a lithium-ion battery as storage technology to our model. We can now run the
-# script to write the *.dat files with the model definition and start a GAMS optimization run (part b).
+# That's it. We have successfully added a lithium-ion battery as storage technology to our model. We can now start a
+# GAMS optimization run (part b).
