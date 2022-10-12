@@ -24,7 +24,7 @@ if not _path_tut2_data.exists():
 
 m = Instance.from_path(_path_tut2_data)
 m.inherit()
-m.datadir = "./data"
+m.datadir = _path_tut2_data
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -208,6 +208,7 @@ indicators_distance
 # "converter_activityProfile.dat"
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 
+m.profile.converter_activityprofile = []
 for data_node in ["CH_data", "FR_data", "IT_data"]:
 
     converter_activityProfile = profiles[["PV", "Wind_onshore"]]
