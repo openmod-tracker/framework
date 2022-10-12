@@ -3,6 +3,7 @@
 """
 
 import os
+from pathlib import PurePath
 from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_dat
@@ -70,7 +71,7 @@ class REMixInstance:
             if os.path.isfile(os.path.join(data_dir, _file))
         )
 
-        dat_data = {f"list_{file_name[:-4]}": list(read_dat(os.path.join(data_dir, file_name)).index) if "set_" in file_name
+        dat_data = {f"list_{PurePath(file_name).stem}": list(read_dat(os.path.join(data_dir, file_name)).index) if "set_" in file_name
                     else [read_dat(os.path.join(data_dir, file_name))] for file_name in file_names}
 
         dat_data["list_map_aggregateNodesModel"] = dat_data["list_map_aggregateNodesModel"][0]
