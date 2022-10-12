@@ -88,6 +88,7 @@ def read_dat(file):
         for i in range(len(df.index.levels)):
             idx = df.index.levels[i].astype(str)
             df.index = df.index.set_levels(idx, level=i)
+
     elif len(df.index) == 0 and len(df.columns) == 3:
         # special case of a map with one item
         df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
@@ -100,7 +101,7 @@ def read_dat(file):
         df = pd.read_csv(file, header=None)
         df[0] = df[0].astype(str)
         df = df.set_index(0)
-
+        
     return df
 
 

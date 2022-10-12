@@ -166,3 +166,38 @@ class Instance(ScenarioData):
             setattr(self, key, value)
 
         return self
+
+    @classmethod
+    def from_path(
+        cls,
+        path,
+        parent_files=None,
+        version="latest",
+        name="base",
+        roundts=1,
+        logger=lambda x: None,
+        inherit=True,
+    ):
+        instance = super().from_path(path=path, parent_files=parent_files, version=version,
+                                 name=name, roundts=roundts, logger=logger, inherit=inherit)
+
+        serialized_sets = instance.set.serialize()
+        serialized_params = instance.parameter.serialize()
+        serialized_profiles = instance.profile.serialize()
+        serialized_maps = instance.map.serialize()
+
+        for key, param in serialized_params.items():
+            if not isinstance(param, list):
+                serialized_params[key] = [param]
+
+        for key, profile in serialized_profiles.items():
+            if not isinstance(param, list):
+                serialized_profiles[key] = [profile]
+
+        instance.assign_attributes(
+            {"parameters": serialized_params,
+             "timeseries": serialized_profiles,
+             "maps": serialized_maps,
+             "sets": serialized_sets}
+        )
+        return instance
