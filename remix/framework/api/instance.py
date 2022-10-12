@@ -3,13 +3,11 @@
 """
 
 import os
-
-from remix.framework import __gamscode__
+from pathlib import PurePath
 from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_dat
 from remix.framework.api.run import run_remix
-
 
 class REMixInstance:
     """This class sets up all lists necessary to build a full energy system model
@@ -40,10 +38,11 @@ class REMixInstance:
         self.list_converter_coefficient = []
         self.list_converter_coefficientProfile = []
         self.list_converter_techParam = []
-        self.list_nodesAccMap = []
-        self.list_nodesAggr = []
-        self.list_nodesData = []
-        self.list_nodesModel = self.list_nodesData
+        self.list_map_accNodes = []
+        self.list_set_nodesAcc = []
+        self.list_map_aggregateNodesModel = []
+        self.list_set_nodesData = []
+        self.list_set_nodesModel = self.list_set_nodesData
         self.list_sourcesink_annualSum = []
         self.list_sourcesink_config = []
         self.list_sourcesink_profile = []
@@ -62,22 +61,27 @@ class REMixInstance:
         self.list_transport_linkStartEnd = []
         self.list_transport_reactPerDistance = []
         self.list_transport_techParam = []
-        self.list_years = []
-        self.list_yearsToCalc = []
+        self.list_set_years = []
+        self.list_set_yearsSel = []
 
-    def import_from_dat_files(self, data_path):
+    def read_from_dat_files(self, data_dir):
         file_names = (
-            file
-            for file in os.listdir(data_path)
-            if os.path.isfile(os.path.join(data_path, file))
+            _file
+            for _file in os.listdir(data_dir)
+            if os.path.isfile(os.path.join(data_dir, _file))
         )
-        data_dict = {
-            "list_" + file_name[:-4]: read_dat(os.path.join(data_path, file_name))
-            for file_name in file_names
-        }
 
-        for key, value in data_dict.items():
+        dat_data = {f"list_{PurePath(file_name).stem}": list(read_dat(os.path.join(data_dir, file_name)).index) if "set_" in file_name
+                    else [read_dat(os.path.join(data_dir, file_name))] for file_name in file_names}
+
+        dat_data["list_map_aggregateNodesModel"] = dat_data["list_map_aggregateNodesModel"][0]
+        if "list_map_accNodes" in dat_data:
+            dat_data["list_map_accNodes"] = dat_data["list_map_accNodes"][0]
+
+        for key, value in dat_data.items():
             setattr(self, key, value)
+
+        return self
 
     def write_to_dat_files(self):
         self.__give_custom_names()
@@ -109,37 +113,37 @@ class REMixInstance:
 
     def __write_independent_sets_and_mapping(self):
         # sets and aggregation mapping, basis for all models
-        if len(self.list_nodesAggr) > 0:
-            self.list_nodesAggr.to_dat(f"{self.scen_dir}/map_aggregateNodesModel.dat")
+        if len(self.list_map_aggregateNodesModel) > 0:
+            self.list_map_aggregateNodesModel.to_dat(f"{self.scen_dir}/map_aggregateNodesModel.dat")
 
-        if len(self.list_nodesData) > 0:
+        if len(self.list_set_nodesData) > 0:
             with open(f"{self.scen_dir}/set_nodesData.dat", "w") as f:
-                for i in self.list_nodesData:
+                for i in self.list_set_nodesData:
                     f.write("{}\n".format(i))
 
-        if len(self.list_nodesModel) > 0:
+        if len(self.list_set_nodesModel) > 0:
             with open(f"{self.scen_dir}/set_nodesModel.dat", "w") as f:
-                for i in self.list_nodesModel:
+                for i in self.list_set_nodesModel:
                     f.write("{}\n".format(i))
 
             with open(f"{self.scen_dir}/set_nodesModelSel.dat", "w") as f:
-                for i in self.list_nodesModel:
+                for i in self.list_set_nodesModel:
                     f.write("{}\n".format(i))
 
-        if len(self.list_years) > 0:
+        if len(self.list_set_years) > 0:
             with open(f"{self.scen_dir}/set_years.dat", "w") as f:
-                for i in self.list_years:
+                for i in self.list_set_years:
                     f.write("{}\n".format(i))
 
-        if len(self.list_yearsToCalc) > 0:
+        if len(self.list_set_yearsSel) > 0:
             with open(f"{self.scen_dir}/set_yearsSel.dat", "w") as f:
-                for i in self.list_yearsToCalc:
+                for i in self.list_set_yearsSel:
                     f.write("{}\n".format(i))
 
         # accounting nodes
-        if len(self.list_nodesAccMap) > 0:
-            self.list_nodesAccMap.to_dat(f"{self.scen_dir}/map_accNodes.dat")
-            list_nodesAcc = list(sorted(set(self.list_nodesAccMap.index.get_level_values(1))))
+        if len(self.list_set_nodesAcc) > 0:
+            self.list_map_accNodes.to_dat(f"{self.scen_dir}/map_accNodes.dat")
+            list_nodesAcc = list(sorted(set(self.list_map_accNodes.index.get_level_values(1))))
 
             with open(f"{self.scen_dir}/set_accNodes.dat", "w") as f:
                 for i in list_nodesAcc:
@@ -435,7 +439,7 @@ class REMixInstance:
         keep=0,
         **kwargs,
     ):
-        """Function to run REMix model
+        """Run REMix model
 
         Args:
 
@@ -446,8 +450,8 @@ class REMixInstance:
                 name of results file. Defaults to "remix".
 
             lo (int):
-                "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will write
-                out a log file). Defaults to "3".
+                "log option" of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4` will
+                write out a log file). Defaults to "3".
 
             names (binary):
                 instruction to give out actual variable names in case of error. Defaults to "0".

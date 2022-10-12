@@ -119,19 +119,19 @@ def to_dat(df, fname):
         else:
             if len(df.index) == 0 and len(df.columns) == 0:
                 return
-            else:
-                if len(df.index) > 0 and len(df.columns) == 0:
-                    setlist = df.index.tolist()
-                    if isinstance(setlist[0], tuple):
-                        setlist = [" . ".join(i) for i in setlist]
-                    for element in setlist:
-                        outData.write(str(element) + "\n")
-                elif len(df.index) == 0:
-                    setlist = df.columns.tolist()
-                    if isinstance(setlist[0], tuple):
-                        setlist = [" . ".join(i) for i in setlist]
-                    for element in setlist:
-                        outData.write(str(element) + "\n")
+            if len(df.index) > 0 and len(df.columns) == 0:
+                setlist = df.index.tolist()
+                if isinstance(setlist[0], tuple):
+                    setlist = [" . ".join(i) for i in setlist]
+                for element in setlist:
+                    outData.write(str(element) + "\n")
+            elif len(df.index) == 0:
+                setlist = df.columns.tolist()
+                if isinstance(setlist[0], tuple):
+                    setlist = [" . ".join(i) for i in setlist]
+                for element in setlist:
+                    outData.write(str(element) + "\n")
+
 
 # monkey patching intended here?
 pd.DataFrame.to_dat = to_dat

@@ -7,26 +7,21 @@
 #
 # For the general structure of REMix tutorials have a look at the README.
 #
-# We will build a first base model to be used in later tutorials to build up on and include other energy system
+# We build a first base model to be used in later tutorials to build up on and include other energy system
 # components (like energy storage and transportation) as well as technologies (e.g. electric vehicles) and concepts
 # (e.g. demand response).
-#
-# DISCLAIMER: The way we are importing the REMixInstance `m` in this and the following tutorials is prone to
-# cause problems. It works in this special case, but we are and want to make aware that this is not best practice.
+
 
 # %% [markdown]
 # ## Setting up Python
 #
 # In this first section, we are importing the Python packages needed to run the model and later exemplary evaluation.
-# There are also directories defined where the model data and optimization results will later be stored.
-#
-# For the purpose of the tutorials, we have prepared some dummy data with time profiles that will also be loaded here.
+# There are also directories defined where the model data and optimization results will be stored.
 
 # %%
 # importing dependencies
 import numpy as np
 import pandas as pd
-import yaml
 
 from remix.framework.api.instance import REMixInstance
 
@@ -60,19 +55,10 @@ idx = pd.IndexSlice
 # initialize model structure of REMix
 m = REMixInstance()
 # %% [markdown]
-# In our REMix tutorials, we are working with a config file (`config_tutorials.yaml`). This might seem exaggerated at
-# first sight, but allows for an easy extension of the model afterwards. For now, it is sufficient to adapt the GAMS
-# path according your system configuration for the tutorials to be successfully executed.
+#
+# For the purpose of the REMix tutorials, we have prepared some dummy data with time profiles that will also be loaded
+# here.
 # %%
-# load model configuration
-with open("../config_tutorials.yaml", "r") as file:
-    m.config = yaml.load(file, Loader=yaml.Loader)
-
-# loading paths to model directories from config_tutorials.yaml
-model_dir = m.config["system"]["modelDirectory"]
-data_dir = m.config["system"]["dataDirectory"]
-result_dir = m.config["system"]["resultDirectory"]
-
 # load input data
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # %% [markdown]
@@ -84,19 +70,19 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 #
 # ### Spatial scope
 #
-# - `list_nodesData` : describes the regions for which input data is provided such as profiles and capacities for
+# - `list_set_nodesData` : describes the regions for which input data is provided such as profiles and capacities for
 # power plants
-# - `list_nodesModel` : describes the model regions which can be the same as the data regions if the optimization
+# - `list_set_nodesModel` : describes the model regions which can be the same as the data regions if the optimization
 # should be done in full resolution. However, they can also be aggregated regions such as BeNeLux for aggregating
 # Belgium, Netherlands and Luxembourg.
-# - `list_nodesAggr` : describes the aggregation mapping for data to model regions. This can be a 1:1 mapping (like
-# `CH_data` to `CH_model`) or a n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to `DE_model`) if multiple
-# data regions should be summed up to a model region.
+# - `list_map_aggregateNodesModel` : describes the aggregation mapping for data to model regions. This can be a 1:1
+# mapping (like `CH_data` to `CH_model`) or a n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to `DE_model`)
+# if multiple data regions should be summed up to a model region.
 #
 # ### Temporal scope
 #
-# - `list_years` : the individual years which can be modeled for historical and new power plants
-# - `list_yearsToCalc` : the years which should be optimized during the run. For now we only use a single year to be
+# - `list_set_years` : the individual years which can be modeled for historical and new power plants
+# - `list_set_yearsSel` : the years which should be optimized during the run. For now we only use a single year to be
 # optimized.
 #
 # Our model will comprise four regions, also referred to as "nodes", whose names can be arbitrarily chosen. Here, they
@@ -106,7 +92,7 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # %%
 # "map_aggregateNodesModel.dat"
 # DataFrame for aggregation from data to model regions
-m.list_nodesAggr = pd.DataFrame(
+m.list_map_aggregateNodesModel = pd.DataFrame(
     [
         ["CH_data", "CH_model", 1],
         ["DE_data", "DE_model", 1],
@@ -114,22 +100,22 @@ m.list_nodesAggr = pd.DataFrame(
         ["IT_data", "IT_model", 1],
     ]
 )
-m.list_nodesAggr.columns = ["nodesData", "nodesModel", "aggregate"]
-m.list_nodesAggr.set_index(["nodesData", "nodesModel"], inplace=True)
-m.list_nodesAggr["aggregate"] = ""
-m.list_nodesAggr.columns = [""]
+m.list_map_aggregateNodesModel.columns = ["nodesData", "nodesModel", "aggregate"]
+m.list_map_aggregateNodesModel.set_index(["nodesData", "nodesModel"], inplace=True)
+m.list_map_aggregateNodesModel["aggregate"] = ""
+m.list_map_aggregateNodesModel.columns = [""]
 
 # Get the data and model regions based on the mapping
 # "set_nodesData.dat"
-m.list_nodesData = list(sorted(set(m.list_nodesAggr.index.get_level_values(0))))
+m.list_set_nodesData = list(sorted(set(m.list_map_aggregateNodesModel.index.get_level_values(0))))
 # "set_nodesModel" & "set_nodesModelSel"
-m.list_nodesModel = list(sorted(set(m.list_nodesAggr.index.get_level_values(1))))
+m.list_set_nodesModel = list(sorted(set(m.list_map_aggregateNodesModel.index.get_level_values(1))))
 
 # Set the years to be considered in the model and the years to be optimized
 # "set_years"
-m.list_years = [1980, 1990, 2000, 2010, 2020, 2030, 2040, 2050]
+m.list_set_years = ["1980", "1990", "2000", "2010", "2020", "2030", "2040", "2050"]
 # "set_yearsSel"
-m.list_yearsToCalc = [2030]
+m.list_set_yearsSel = ["2030"]
 # %% [markdown]
 # ## Setting the objective function and indicator bounds
 #
@@ -147,7 +133,7 @@ m.list_yearsToCalc = [2030]
 # In the first DataFrame we define a value for the indicator `SystemCost` and column `obj` to -1 to communicate that we
 # want to minimize this indicator. Similarly, a value of 1 would indicate a maximization. The first field is used for
 # the regional and year dimensions. The value `global` uses all the regions in the system (in this example CH_model,
-# DE_model, FR_model, IT_model), whereas the value `horizon` takes into account all years in the set `list_yearsToCalc`
+# DE_model, FR_model, IT_model), whereas the value `horizon` takes into account all years in the set `list_set_yearsSel`
 # (here only 2030).
 #
 # We set a social discount rate in the same DataFrame, which will be the default value throughout the model, but can be
@@ -189,7 +175,7 @@ accounting_perIndicator = pd.DataFrame(
                 "FuelCost",
             ],
             ["global"],
-            m.list_yearsToCalc,  # we want the accounting to happen for all years we run the optimization for
+            m.list_set_yearsSel,  # we want the accounting to happen for all years we run the optimization for
         ]
     )
 )
@@ -212,7 +198,9 @@ accounting_perIndicator
 # "converter_techParam.dat"
 # setting technology parameters
 converter_techParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([["CCGT", "PV", "Wind_onshore"], m.list_yearsToCalc])
+    index=pd.MultiIndex.from_product(
+        [["CCGT", "PV", "Wind_onshore"], m.list_set_yearsSel]
+    )
 )
 converter_techParam.loc[idx["CCGT"], "lifeTime"] = 30  # years
 converter_techParam.loc[
@@ -236,15 +224,19 @@ converter_techParam
 # defining upper and/or lower limits for converter technologies
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["CCGT", "PV", "Wind_onshore"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["CCGT", "PV", "Wind_onshore"]]
     )
 )
 converter_capacityParam.loc[idx["DE_data", :, "CCGT"], "unitsUpperLimit"] = 100  # GW_el
 converter_capacityParam.loc[idx["DE_data", :, "CCGT"], "unitsLowerLimit"] = 0  # GW_el
 converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsUpperLimit"] = 40  # GW_el
 converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsLowerLimit"] = 0  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "Wind_onshore"], "unitsUpperLimit"] = 60  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "Wind_onshore"], "unitsLowerLimit"] = 0  # GW_el
+converter_capacityParam.loc[
+    idx["DE_data", :, "Wind_onshore"], "unitsUpperLimit"
+] = 60  # GW_el
+converter_capacityParam.loc[
+    idx["DE_data", :, "Wind_onshore"], "unitsLowerLimit"
+] = 0  # GW_el
 converter_capacityParam.dropna(how="all", inplace=True)
 
 m.list_converter_capacityParam.append(converter_capacityParam)
@@ -267,7 +259,7 @@ converter_coefficient = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [
             ["CCGT", "PV", "Wind_onshore"],
-            m.list_yearsToCalc,
+            m.list_set_yearsSel,
             ["Powergen"],
             ["CH4", "Elec", "CO2"],
         ]
@@ -279,7 +271,9 @@ converter_coefficient.loc[idx["CCGT", :, :, "CO2"], "coefficient"] = 0.320  # kt
 
 converter_coefficient.loc[idx["PV", :, :, "Elec"], "coefficient"] = 1  # GWh_el
 
-converter_coefficient.loc[idx["Wind_onshore", :, :, "Elec"], "coefficient"] = 1  # GWh_el
+converter_coefficient.loc[
+    idx["Wind_onshore", :, :, "Elec"], "coefficient"
+] = 1  # GWh_el
 converter_coefficient.dropna(how="all", inplace=True)
 
 m.list_converter_coefficient.append(converter_coefficient)
@@ -309,7 +303,7 @@ converter_activityProfile.index.names = ["techs"]
 
 # add columns and set them as index
 converter_activityProfile["region"] = "DE_data"
-converter_activityProfile["years"] = 2030
+converter_activityProfile["years"] = "2030"
 converter_activityProfile["type"] = "upper"
 converter_activityProfile = converter_activityProfile.reset_index().set_index(
     ["region", "years", "techs", "type"]
@@ -322,40 +316,53 @@ converter_activityProfile
 # setting the costs of technologies
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["CCGT", "PV", "Wind_onshore"], m.list_yearsToCalc]
+        [
+            ["Invest", "OMFix"],
+            ["global"],
+            ["CCGT", "PV", "Wind_onshore"],
+            m.list_set_yearsSel,
+        ]
     )
 ).sort_index()
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", 2030], "perUnitBuild"
+    idx["Invest", "global", "CCGT", "2030"], "perUnitBuild"
 ] = 700.0  # Mio EUR per unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", 2030], "useAnnuity"
+    idx["Invest", "global", "CCGT", "2030"], "useAnnuity"
 ] = 1  # binary yes/no
-accounting_converterUnits.loc[idx["Invest", "global", "CCGT", 2030], "amorTime"] = 30  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", 2030], "interest"
+    idx["Invest", "global", "CCGT", "2030"], "amorTime"
+] = 30  # years
+accounting_converterUnits.loc[
+    idx["Invest", "global", "CCGT", "2030"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "CCGT", 2030], "perUnitTotal"
+    idx["OMFix", "global", "CCGT", "2030"], "perUnitTotal"
 ] = 28.0  # Mio EUR per unit
 
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "perUnitBuild"] = 518.0
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "amorTime"] = 20
-accounting_converterUnits.loc[idx["Invest", "global", "PV", 2030], "interest"] = 0.06
-accounting_converterUnits.loc[idx["OMFix", "global", "PV", 2030], "perUnitTotal"] = 7.7
+accounting_converterUnits.loc[
+    idx["Invest", "global", "PV", "2030"], "perUnitBuild"
+] = 518.0
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "useAnnuity"] = 1
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "amorTime"] = 20
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "interest"] = 0.06
+accounting_converterUnits.loc[idx["OMFix", "global", "PV", "2030"], "perUnitTotal"] = 7.7
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", 2030], "perUnitBuild"
+    idx["Invest", "global", "Wind_onshore", "2030"], "perUnitBuild"
 ] = 1368.0
-accounting_converterUnits.loc[idx["Invest", "global", "Wind_onshore", 2030], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", "global", "Wind_onshore", 2030], "amorTime"] = 25
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", 2030], "interest"
+    idx["Invest", "global", "Wind_onshore", "2030"], "useAnnuity"
+] = 1
+accounting_converterUnits.loc[
+    idx["Invest", "global", "Wind_onshore", "2030"], "amorTime"
+] = 25
+accounting_converterUnits.loc[
+    idx["Invest", "global", "Wind_onshore", "2030"], "interest"
 ] = 0.025
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "Wind_onshore", 2030], "perUnitTotal"
+    idx["OMFix", "global", "Wind_onshore", "2030"], "perUnitTotal"
 ] = 25.8
 accounting_converterUnits.fillna(0, inplace=True)
 
@@ -367,7 +374,7 @@ accounting_converterUnits
 # ### Adding a demand profile as sink
 #
 # In this part, we set a demand for the data node `DE_data` (which is aggregated to the model node `DE_model`) only.
-# The region name and year have to be included in the `list_nodesAggr` and `list_years` defined in the beginning. The
+# The region name and year have to be included in the `list_map_aggregateNodesModel` and `list_set_years` defined in the beginning. The
 # name for the source-sink technology (here: `Demand`) can be freely chosen.
 #
 # We need to specify that the demand is applied to the electrical commodity and that this profile needs to be
@@ -386,11 +393,13 @@ sourcesink_profile = sourcesink_profile.T
 
 # add columns and set them as index
 sourcesink_profile["nodesData"] = "DE_data"
-sourcesink_profile["years"] = 2030
+sourcesink_profile["years"] = "2030"
 sourcesink_profile["techs"] = "Demand"
 sourcesink_profile["commodity"] = "Elec"
 sourcesink_profile["type"] = "fixed"
-sourcesink_profile = sourcesink_profile.set_index(["nodesData", "years", "techs", "commodity", "type"])
+sourcesink_profile = sourcesink_profile.set_index(
+    ["nodesData", "years", "techs", "commodity", "type"]
+)
 
 m.list_sourcesink_profile.append(sourcesink_profile)
 sourcesink_profile
@@ -401,7 +410,9 @@ sourcesink_profile
 # %%
 # "sourcesink_config.dat" (demand configuration)
 sourcesink_config = pd.DataFrame(
-    index=pd.MultiIndex.from_product([m.list_nodesData, m.list_yearsToCalc, ["Demand"], ["Elec"]])
+    index=pd.MultiIndex.from_product(
+        [m.list_set_nodesData, m.list_set_yearsSel, ["Demand"], ["Elec"]]
+    )
 )
 sourcesink_config.loc[idx["DE_data", :, :, :], "usesFixedProfile"] = 1
 sourcesink_config.dropna(inplace=True)
@@ -421,7 +432,7 @@ sourcesink_config
 # limiting the annual sum of fuel imports into a model region
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["FuelImport"], ["CH4"]]
     )
 )
 sourcesink_annualSum.loc[idx["DE_data", :, :, :], "upper"] = np.inf
@@ -434,7 +445,7 @@ sourcesink_annualSum
 # "sourcesink_config.dat" (import configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["FuelImport"], ["CH4"]]
     )
 )
 sourcesink_config.loc[idx["DE_data", :, :, :], "usesUpperSum"] = 1
@@ -448,7 +459,7 @@ sourcesink_config
 # setting a cost for methane imports
 accounting_sourcesinkFlow = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["FuelCost"], ["global"], m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+        [["FuelCost"], ["global"], m.list_set_yearsSel, ["FuelImport"], ["CH4"]]
     )
 )
 accounting_sourcesinkFlow["perFlow"] = 0.03060  # Mio EUR per GWh_ch CH4
@@ -467,7 +478,7 @@ accounting_sourcesinkFlow
 # limiting annual sum of carbon emissions
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["Emission"], ["CO2"]]
     )
 )
 sourcesink_annualSum.loc[idx["DE_data", :, :, :], "lower"] = -np.inf
@@ -479,7 +490,7 @@ sourcesink_annualSum
 # "sourcesink_config.dat" (emission configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["Emission"], ["CO2"]]
     )
 )
 sourcesink_config.loc[idx["DE_data", :, :, :], "usesLowerSum"] = 1
@@ -488,6 +499,17 @@ sourcesink_config.dropna(inplace=True)
 
 m.list_sourcesink_config.append(sourcesink_config)
 sourcesink_config
+# %% [markdown]
+# ## Appending the DataFrames
+#
+# In this section we collect the DataFrames from the previous sections and convert
+# them to `*.dat` files inside the folder which was specified in the beginning. Also
+# note that most of the DataFrames will be rounded to 3 digits automatically before
+# writing the files.
+
+# %%
+# write all *.dat files to `tutorial_01/data/` by calling `write_remix_dat_files` method
+m.write_to_dat_files()
 # %% [markdown]
 # We have finished building our REMix data model now. In part b of this tutorial_01, we are looking into how we can
 # execute it.

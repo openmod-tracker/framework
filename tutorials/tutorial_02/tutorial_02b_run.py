@@ -4,12 +4,17 @@
 # For further explanations on what happens in this part of the model execution, refer to `tutorial_01b_run.py`.
 # %%
 # loading model built in `tutorial_02a_build.py`
-from tutorial_02a_build import m
+from remix.framework.api.instance import REMixInstance
+import pathlib as pt
 
+_path_tut2_data = pt.Path("../tutorial_02/data")
+
+if not _path_tut2_data.exists():
+    raise IOError("You need to run tutorial 2a first!")
+
+m = REMixInstance()
+m.read_from_dat_files(_path_tut2_data)
 # %%
-# write all *.dat files to `tutorial_02/data/` directory by giving REMixInstance object "m" to write_remix_dat_files
-m.write_to_dat_files()
-
 # running GAMS from Python script
 m.run(
     resultfile="tutorial_02",

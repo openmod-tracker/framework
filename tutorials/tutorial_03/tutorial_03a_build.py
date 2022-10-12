@@ -6,29 +6,24 @@
 # include the possibility to transport energy between the model nodes.
 #
 #
-# As done before, we will use the previous tutorial_02 as a base model by simply importing the filled REMixInstance
-# `m` from that tutorial and adding a transport technology to it.
+# As done before, we will use the previous tutorial_02 as a base model by reading its `*.dat` files into a
+# REMixInstance object `m` and adding a transport technology to it.
 
 # %%
 # import dependencies
-import sys
-import pathlib
+from remix.framework.api.instance import REMixInstance
 import pandas as pd
 import numpy as np
+import pathlib as pt
 
-# import the function to write out all *.dat files
-p = pathlib.Path("../").absolute()
-sys.path.append(p.as_posix())
+# reading tutorial 2 into REMixInstance object `m`
+_path_tut2_data = pt.Path("../tutorial_02/data")
 
-# load REMixInstance `m` for the base model from `tutorial_02a_build.py`
-p1 = pathlib.Path("../tutorial_02/").absolute()
-sys.path.append(p1.as_posix())
-from tutorial_02a_build import m
+if not _path_tut2_data.exists():
+    raise IOError("You need to run tutorial 2a first!")
 
-# loading paths to model directories from `config_tutorials.yaml` (saved in base model)
-model_dir = m.config["system"]["modelDirectory"]
-data_dir = m.config["system"]["dataDirectory"]
-result_dir = m.config["system"]["resultDirectory"]
+m = REMixInstance()
+m.read_from_dat_files(_path_tut2_data)
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -43,7 +38,7 @@ idx = pd.IndexSlice
 # %%
 # transport_linkStartEnd.dat
 link_names = ["DE__FR", "FR__CH", "DE__CH", "CH__IT"]
-data_nodes = m.list_nodesData
+data_nodes = m.list_set_nodesData
 
 link_connections = pd.DataFrame(
     index=pd.MultiIndex.from_product([link_names, data_nodes])
@@ -86,7 +81,7 @@ link_lengths
 transport_techs = ["HVDC"]
 
 link_caps = pd.DataFrame(
-    index=pd.MultiIndex.from_product([link_names, m.list_yearsToCalc, transport_techs])
+    index=pd.MultiIndex.from_product([link_names, m.list_set_yearsSel, transport_techs])
 )
 link_caps.loc[
     :, ["linesUpperLimit"]
@@ -99,7 +94,7 @@ link_caps
 # %%
 # "transport_techParam.dat"
 tech_params = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, m.list_yearsToCalc])
+    index=pd.MultiIndex.from_product([transport_techs, m.list_set_yearsSel])
 )
 tech_params["lifeTime"] = 40
 tech_params.loc[:, "flowUpperLimit"] = 1
@@ -113,7 +108,7 @@ tech_params
 commodity = ["Elec"]
 
 transport_coefficient = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, m.list_yearsToCalc, commodity])
+    index=pd.MultiIndex.from_product([transport_techs, m.list_set_yearsSel, commodity])
 )
 transport_coefficient["coefficient"] = 1  # GWh / h
 
@@ -124,7 +119,7 @@ transport_coefficient
 # %%
 # "transport_coefPerFlow.dat"
 coef_per_flow = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, m.list_yearsToCalc, commodity])
+    index=pd.MultiIndex.from_product([transport_techs, m.list_set_yearsSel, commodity])
 )
 coef_per_flow[
     "coefPerFlow"
@@ -139,7 +134,7 @@ coef_per_flow
 # "transport_coefPerDistance.dat"
 coef_per_dist = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [transport_techs, m.list_yearsToCalc, commodity, terrains]
+        [transport_techs, m.list_set_yearsSel, commodity, terrains]
     )
 )
 coef_per_dist.loc[
@@ -161,7 +156,7 @@ area = ["global"]
 
 link_indicators = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, transport_techs, m.list_yearsToCalc]
+        [cost_indicators, area, transport_techs, m.list_set_yearsSel]
     )
 )
 link_indicators.loc[idx["Invest", "global"], "perLineBuild"] = 180
@@ -179,7 +174,7 @@ link_indicators
 # "accounting_transportDistance.dat"
 indicators_distance = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, transport_techs, m.list_yearsToCalc, terrains]
+        [cost_indicators, area, transport_techs, m.list_set_yearsSel, terrains]
     )
 )
 indicators_distance.loc[
@@ -225,7 +220,7 @@ for data_node in ["CH_data", "FR_data", "IT_data"]:
     converter_activityProfile.index.names = ["techs"]
 
     converter_activityProfile["region"] = data_node
-    converter_activityProfile["years"] = 2030
+    converter_activityProfile["years"] = "2030"
     converter_activityProfile["type"] = "upper"
     converter_activityProfile = converter_activityProfile.reset_index().set_index(
         ["region", "years", "techs", "type"]
@@ -250,7 +245,7 @@ demand_IT_FR_CH = demand_IT_FR_CH.rename(
 )
 
 # add columns and set them as index
-demand_IT_FR_CH["years"] = 2030
+demand_IT_FR_CH["years"] = "2030"
 demand_IT_FR_CH["techs"] = "Demand"
 demand_IT_FR_CH["commodity"] = "Elec"
 demand_IT_FR_CH["type"] = "fixed"
@@ -264,7 +259,7 @@ demand_IT_FR_CH
 # "sourcesink_config.dat" (demand configuration)
 demand_cfg = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["IT_data", "FR_data", "CH_data"], m.list_yearsToCalc, ["Demand"], ["Elec"]]
+        [["IT_data", "FR_data", "CH_data"], m.list_set_yearsSel, ["Demand"], ["Elec"]]
     )
 )
 demand_cfg["usesFixedProfile"] = 1
@@ -277,7 +272,7 @@ demand_cfg
 # "converter_capacityParam.dat"
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["CCGT", "PV", "Wind_onshore"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["CCGT", "PV", "Wind_onshore"]]
     )
 )
 converter_capacityParam.loc[
@@ -308,7 +303,7 @@ converter_capacityParam
 # "sourcesink_annualSum.dat"
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["FuelImport"], ["CH4"]]
     )
 )
 sourcesink_annualSum.loc[
@@ -323,7 +318,7 @@ sourcesink_annualSum
 # limiting annual sum of carbon emissions
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["Emission"], ["CO2"]]
     )
 )
 sourcesink_annualSum.loc[
@@ -337,7 +332,7 @@ sourcesink_annualSum
 # "sourcesink_config.dat" (emission configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["Emission"], ["CO2"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["Emission"], ["CO2"]]
     )
 )
 sourcesink_config.loc[
@@ -354,7 +349,7 @@ sourcesink_config
 # %%
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.list_nodesData, m.list_yearsToCalc, ["FuelImport"], ["CH4"]]
+        [m.list_set_nodesData, m.list_set_yearsSel, ["FuelImport"], ["CH4"]]
     )
 )
 sourcesink_config.loc[
@@ -367,3 +362,8 @@ sourcesink_config.dropna(inplace=True)
 
 m.list_sourcesink_config.append(sourcesink_config)
 sourcesink_config
+# %%
+# writing `*.dat` files to `tutorial_03/data/` directory
+m.write_to_dat_files()
+# %% [markdown]
+# That's it. We have successfully added transport links to our model. We can now start a GAMS optimization run (part b).
