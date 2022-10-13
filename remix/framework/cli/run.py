@@ -4,13 +4,11 @@ from typing import Optional
 from typer import Context
 from typer import Option
 
+
 from remix.framework.api.run import default_run_remix_help
 from remix.framework.api.run import default_run_remix_kwargs
 
-from .main import program
-
 warnings.filterwarnings('ignore')
-
 
 typer_args = {}
 for key in default_run_remix_kwargs:
@@ -18,6 +16,7 @@ for key in default_run_remix_kwargs:
         default_run_remix_kwargs[key],
         help=default_run_remix_help[key]
     )
+
 
 def program_run(
     gamskwargs: Context,

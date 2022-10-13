@@ -1,13 +1,19 @@
-import sys
-from importlib.metadata import entry_points
 from typing import Optional
-
+from typer.models import CommandInfo
 import typer
+import pkg_resources
 
 from remix.framework import __version__
 
 program = typer.Typer()
 
+CLI_PLUGINS = {
+            entry_point.name: entry_point.load()
+            for entry_point in pkg_resources.iter_entry_points("remix.plugins")
+        }
+
+for name, entry_point in CLI_PLUGINS.items():
+    program.registered_commands.append(CommandInfo(name=name, callback=entry_point))
 
 def version_callback(value: bool):
     """Function to print the REMix version on :code:`remix --version` command.
@@ -30,24 +36,4 @@ def program_main(
     pass
 
 
-def collect_remix_plugins():
-    """Collect all installed entry points of group remix.plugins"""
-    if sys.version_info < (3, 10):
-        # entry_points works differently in python 3.10
-        eps = entry_points()["remix.plugins"]
-    else:
-        eps = entry_points(group="remix.plugins")
 
-    # load all entry points
-    for ep in eps:
-        program.command(
-            name=ep.name,
-            context_settings={
-                "allow_extra_args": True,
-                "ignore_unknown_options": True
-            }
-        )(ep.load())
-
-
-    # run the program
-    program()

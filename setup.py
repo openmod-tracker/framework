@@ -87,7 +87,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'remix = remix.framework.cli.main:collect_remix_plugins',
+            'remix = remix.framework.cli.main:program',
         ],
         'remix.plugins': [
             'run = remix.framework.cli.run:program_run',
