@@ -22,6 +22,9 @@ if not _path_tut1_data.exists():
     raise IOError("You need to run tutorial 1a first!")
 
 m = Instance.from_path(_path_tut1_data)
+
+# setting the directory the model data should be written to
+# a folder named "data" in the project directory is the usual datadir in REMix
 m.datadir = "./data"
 
 # define often-used shortcut
