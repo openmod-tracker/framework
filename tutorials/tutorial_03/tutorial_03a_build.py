@@ -23,7 +23,6 @@ if not _path_tut2_data.exists():
     raise IOError("You need to run tutorial 2a first!")
 
 m = Instance.from_path(_path_tut2_data)
-m.datadir = "./data"
 
 # define often-used shortcut
 idx = pd.IndexSlice
