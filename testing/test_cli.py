@@ -30,7 +30,7 @@ class TestRun:
         result = runner.invoke(program, ["run", "--datadir=testing\instances\minimal_lp\data",
                                          f"--resultdir={tmp_path}"])
         assert result.exit_code == 0
-        assert (tmp / "remix.gdx").exists()
+        assert (tmp_path / "remix.gdx").exists()
 
 class TestTest:
     def test_test_help(self):
