@@ -14,7 +14,25 @@ class TestMain:
         result = runner.invoke(program, ["--version"])
         assert result.exit_code == 0
         assert "REMix version:" in result.stdout
+class TestRun:
+    def test_run_help(self):
+        result = runner.invoke(program, ["run", "--help"])
+        assert result.exit_code == 0
 
+        for option in ["--datadir", "--scendir", "--resultdir", "--resultfile",
+                       "--lo", "--names", "--postcalc", "--roundts", "--keep"]:
+            assert option in result.stdout
+
+    def test_run_min(self, tmp_path_factory):
+        tmp = tmp_path_factory.mktemp("tmp")
+        tmp_path =tmp.as_posix()
+
+        result = runner.invoke(program, ["run", "--datadir=testing\instances\minimal_lp\data",
+                                         f"--resultdir={tmp_path}"])
+        assert result.exit_code == 0
+        assert (tmp / "remix.gdx").exists()
+
+class TestTest:
     def test_test_help(self):
         result = runner.invoke(program, ["test", "--help"])
         assert result.exit_code == 0
@@ -25,15 +43,3 @@ class TestMain:
     def test_test_run(self):
         result = runner.invoke(program, ["test", "--specific=exact_data_and_inheritance"])
         assert result.exit_code == 0
-
-    def test_run_help(self):
-        result = runner.invoke(program, ["run", "--help"])
-        assert result.exit_code == 0
-
-        for option in ["--datadir", "--scendir", "--resultdir", "--resultfile",
-                       "--lo", "--names", "--postcalc", "--roundts", "--keep"]:
-            assert option in result.stdout
-
-@pytest.mark.skip(reason="Not implemented")
-class TestRun:
-    pass
