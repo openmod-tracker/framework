@@ -1,7 +1,7 @@
 import pytest
 from remix.framework.cli.main import program
 from typer.testing import CliRunner
-
+from pathlib import Path
 runner = CliRunner()
 class TestMain:
     def test_main_help(self):
@@ -30,7 +30,7 @@ class TestRun:
         result = runner.invoke(program, ["run", "--datadir=testing\instances\minimal_lp\data",
                                          f"--resultdir={tmp_path}"])
         assert result.exit_code == 0
-        assert (tmp_path / "remix.gdx").exists()
+        assert (Path(tmp_path) / "remix.gdx").exists()
 
 class TestTest:
     def test_test_help(self):
