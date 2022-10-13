@@ -9,6 +9,9 @@
    id="svg5"
    inkscape:version="1.2 (dc2aedaf03, 2022-05-15)"
    sodipodi:docname="JOSS_overview_remix.svg"
+   inkscape:export-filename="..\..\..\..\JOSS\JOSS_overview_remix.svg"
+   inkscape:export-xdpi="1000"
+   inkscape:export-ydpi="1000"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -25,7 +28,7 @@
      showgrid="false"
      inkscape:snap-bbox="true"
      inkscape:zoom="0.41986485"
-     inkscape:cx="-803.8301"
+     inkscape:cx="-997.94018"
      inkscape:cy="413.22821"
      inkscape:window-width="2520"
      inkscape:window-height="1481"
@@ -1713,14 +1716,14 @@
              transform="translate(142.96576,66.726358)"><tspan
                x="57.28389"
                y="247.90057"
-               id="tspan93156">CH4-Gas<tspan
+               id="tspan94602">CH4-Gas<tspan
    y="247.90057"
-   id="tspan93158"> </tspan></tspan><tspan
+   id="tspan94604"> </tspan></tspan><tspan
                x="57.28389"
                y="253.19223"
-               id="tspan93160">Turbine<tspan
+               id="tspan94606">Turbine<tspan
    y="253.19223"
-   id="tspan93162"> </tspan></tspan></text>
+   id="tspan94608"> </tspan></tspan></text>
           <text
              xml:space="preserve"
              style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.23333px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:center;text-anchor:middle;white-space:pre;inline-size:42.1125;display:inline;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
@@ -1730,12 +1733,12 @@
              transform="translate(140.49159,36.350669)"><tspan
                x="57.810993"
                y="247.90057"
-               id="tspan93164">Li-ion battery<tspan
+               id="tspan94610">Li-ion battery<tspan
    y="247.90057"
-   id="tspan93166"> </tspan></tspan><tspan
+   id="tspan94612"> </tspan></tspan><tspan
                x="57.810993"
                y="253.19223"
-               id="tspan93168">converter</tspan></text>
+               id="tspan94614">converter</tspan></text>
           <text
              xml:space="preserve"
              style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:3.52778px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
