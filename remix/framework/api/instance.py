@@ -11,10 +11,8 @@ from remix.framework.api.dataset import ScenarioData
 from remix.framework.api.run import run_remix
 from remix.framework.metadata.schemas import extract_sets
 from remix.framework.metadata.schemas import sm
-from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
-from remix.framework.tools.utilities import read_dat
 
 
 @attrs.define
@@ -73,7 +71,6 @@ class Instance(ScenarioData):
         non_empty_profiles = {k.lower(): v for k, v in non_empty_profiles.items()}
         schemas = sm.get_schemas(self.version)
         schemas = {k.lower(): v for k, v in schemas.items()}
-
 
         infer_sets = {}
         for element in [non_empty_parameters, non_empty_profiles]:
@@ -159,7 +156,7 @@ class Instance(ScenarioData):
         inherit=True,
     ):
         instance = super().from_path(path=path, parent_files=parent_files, version=version,
-                                 name=name, roundts=roundts, logger=logger, inherit=inherit)
+                                     name=name, roundts=roundts, logger=logger, inherit=inherit)
 
         serialized_sets = instance.set.serialize()
         serialized_params = instance.parameter.serialize()

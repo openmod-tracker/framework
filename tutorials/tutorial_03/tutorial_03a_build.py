@@ -23,7 +23,6 @@ if not _path_tut2_data.exists():
     raise IOError("You need to run tutorial 2a first!")
 
 m = Instance.from_path(_path_tut2_data)
-m.datadir = "./data"
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -36,7 +35,7 @@ idx = pd.IndexSlice
 # %% [markdown]
 # First we need to set up the link connections in the data by defining the starting and ending node of each link
 # %%
-# transport_linkStartEnd.dat
+# "transport_linkStartEnd.dat"
 link_names = ["DE__FR", "FR__CH", "DE__CH", "CH__IT"]
 data_nodes = m.set.nodesdata
 
@@ -58,7 +57,7 @@ link_connections
 # %% [markdown]
 # Next we define the lengths for each corridor. Here we can use different terrain types.
 # %%
-# transport_distanceParam.dat
+# "transport_distanceParam.dat"
 terrains = ["land", "sea"]
 
 link_lengths = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, terrains]))
@@ -77,7 +76,7 @@ link_lengths
 # %% [markdown]
 # With the line corridors now defined, we can start adding lines to be optimized to the model.
 # %%
-# "parameter.transport_linesparam.dat"
+# "transport_linesParam.dat"
 transport_techs = ["HVDC"]
 
 link_caps = pd.DataFrame(

@@ -34,18 +34,18 @@ idx = pd.IndexSlice
 # are used as input to the solver.
 #
 # For the creation of Pandas (pd) DataFrames, we will typically use the pd.DataFrame class. In addition, we use the
-# pd.MultiIndex.from_product method to generate a multi-index (e.g. here 3 index layers with the first describing the
+# pd.MultiIndex.from_product() method to generate a multi-index (e.g. three index layers with the first describing the
 # indicator, the second describing the indicator used to derive the first indicator and third the years).
 #
 # In the following section, the lists to collect the Pandas DataFrames in are initialized in the Instance
 # `m` (as in "model"). This object is a container in which we will collect all necessary model data.
 #
-# Not all of the lists initialised with the Instance `m` will be filled in this first tutorial. This is
+# Not all of the lists initialized with the Instance `m` will be filled in this first tutorial. This is
 # especially true for storage technologies and energy transportation. These two concepts (and more) will be introduced
 # in later tutorials.
 #
 # One more note: if you do not provide a feature (i.e. fill an empty list), REMix will run anyway without that feature
-# but with the other available files/features.
+# but with the other available files/features, unless that feature is strictly necessary, like a regional mapping.
 #
 # If you are not yet familiar with the basic functions of Pandas, you can check out the 10-minute tutorial in the
 # Pandas documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html
@@ -74,14 +74,14 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # - `set.nodesmodel` : describes the model regions which can be the same as the data regions if the optimization
 # should be done in full resolution. However, they can also be aggregated regions such as BeNeLux for aggregating
 # Belgium, Netherlands and Luxembourg.
-# - `map.aggregatenodesmodel` : describes the aggregation mapping for data to model regions. This can be a 1:1 mapping (like
-# `CH_data` to `CH_model`) or a n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to `DE_model`) if multiple
-# data regions should be summed up to a model region.
+# - `map.aggregatenodesmodel` : describes the aggregation mapping for data to model regions. This can be a 1:1 mapping
+# (like `CH_data` to `CH_model`) or a n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to `DE_model`) if
+# multiple data regions should be summed up to a model region.
 #
 # ### Temporal scope
 #
 # - `set.years` : the individual years which can be modeled for historical and new power plants
-# - `yet.yearssel` : the years which should be optimized during the run. For now we only use a single year to be
+# - `set.yearssel` : the years which should be optimized during the run. For now we only use a single year to be
 # optimized.
 #
 # Our model will comprise four regions, also referred to as "nodes", whose names can be arbitrarily chosen. Here, they
