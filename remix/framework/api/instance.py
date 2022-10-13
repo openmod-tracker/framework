@@ -147,26 +147,6 @@ class Instance(ScenarioData):
         instance.datadir = datadir
         return instance
 
-    def from_dat_files(self, data_dir):
-        file_names = (
-            _file
-            for _file in os.listdir(data_dir)
-            if os.path.isfile(os.path.join(data_dir, _file))
-        )
-
-        dat_data = {f"list_{file_name[:-4]}": list(read_dat(os.path.join(data_dir, file_name)).index) if "set_" in file_name
-                    else [read_dat(os.path.join(data_dir, file_name))] for file_name in file_names}
-
-        dat_data["list_map_aggregateNodesModel"] = dat_data["list_map_aggregateNodesModel"][0]
-        if "list_map_accNodes" in dat_data:
-            dat_data["list_map_accNodes"] = dat_data["list_map_accNodes"][0]
-
-        for key, value in dat_data.items():
-            print(key, value)
-            setattr(self, key, value)
-
-        return self
-
     @classmethod
     def from_path(
         cls,
