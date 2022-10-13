@@ -7,7 +7,7 @@
 
 # %%
 # reading in model built in `tutorial_01a_build.py`
-from remix.framework.api.instance import REMixInstance
+from remix.framework.api.instance import Instance
 import pathlib as pt
 
 _path_tut1_data = pt.Path("../tutorial_01/data")
@@ -15,13 +15,16 @@ _path_tut1_data = pt.Path("../tutorial_01/data")
 if not _path_tut1_data.exists():
     raise IOError("You need to run tutorial 1a first!")
 
-m = REMixInstance()
-m.read_from_dat_files(_path_tut1_data)
+m = Instance.from_path(_path_tut1_data)
+
+# setting the directory the model data should be written to
+# a folder "./data" in the project directory is the default in REMix
+m.datadir = _path_tut1_data
 # %% [markdown]
 # ## Executing optimization model in GAMS
 #
 # In this section, the model we built above is finally executed and optimized using GAMS. We do that from this
-# Python script using the function `run` from the REMixInstance. The model can also be optimized from
+# Python script using the function `run` from the Instance. The model can also be optimized from
 # a terminal of choice. To do this instead, open up a terminal and call `run_remix` AFTER writing the `*.dat` files
 # with part a of the tutorial.
 #

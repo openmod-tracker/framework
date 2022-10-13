@@ -4,7 +4,7 @@
 # For further explanations on what happens in this part of the model execution, refer to `tutorial_01b_run.py`.
 # %%
 # loading model built in `tutorial_04a_build.py`
-from remix.framework.api.instance import REMixInstance
+from remix.framework.api.instance import Instance
 import pathlib as pt
 
 _path_tut4_data = pt.Path("../tutorial_04/data")
@@ -12,8 +12,7 @@ _path_tut4_data = pt.Path("../tutorial_04/data")
 if not _path_tut4_data.exists():
     raise IOError("You need to run tutorial 4a first!")
 
-m = REMixInstance()
-m.read_from_dat_files(_path_tut4_data)
+m = Instance.from_path(_path_tut4_data)
 # %%
 # running GAMS from Python script
 m.run(
