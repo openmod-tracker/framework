@@ -11,10 +11,8 @@ from remix.framework.api.dataset import ScenarioData
 from remix.framework.api.run import run_remix
 from remix.framework.schema.templates import extract_sets
 from remix.framework.schema.templates import sm
-from remix.framework.tools.utilities import concat_ts
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
-from remix.framework.tools.utilities import read_dat
 
 
 @attrs.define
@@ -73,7 +71,6 @@ class Instance(ScenarioData):
         non_empty_profiles = {k.lower(): v for k, v in non_empty_profiles.items()}
         schemas = sm.get_schemas(self.version)
         schemas = {k.lower(): v for k, v in schemas.items()}
-
 
         infer_sets = {}
         for element in [non_empty_parameters, non_empty_profiles]:
@@ -147,22 +144,37 @@ class Instance(ScenarioData):
         instance.datadir = datadir
         return instance
 
-    def from_dat_files(self, data_dir):
-        file_names = (
-            _file
-            for _file in os.listdir(data_dir)
-            if os.path.isfile(os.path.join(data_dir, _file))
+    @classmethod
+    def from_path(
+        cls,
+        path,
+        parent_files=None,
+        version="latest",
+        name="base",
+        roundts=1,
+        logger=lambda x: None,
+        inherit=True,
+    ):
+        instance = super().from_path(path=path, parent_files=parent_files, version=version,
+                                     name=name, roundts=roundts, logger=logger, inherit=inherit)
+
+        serialized_sets = instance.set.serialize()
+        serialized_params = instance.parameter.serialize()
+        serialized_profiles = instance.profile.serialize()
+        serialized_maps = instance.map.serialize()
+
+        for key, param in serialized_params.items():
+            if not isinstance(param, list):
+                serialized_params[key] = [param]
+
+        for key, profile in serialized_profiles.items():
+            if not isinstance(param, list):
+                serialized_profiles[key] = [profile]
+
+        instance.assign_attributes(
+            {"parameters": serialized_params,
+             "timeseries": serialized_profiles,
+             "maps": serialized_maps,
+             "sets": serialized_sets}
         )
-
-        dat_data = {f"list_{file_name[:-4]}": list(read_dat(os.path.join(data_dir, file_name)).index) if "set_" in file_name
-                    else [read_dat(os.path.join(data_dir, file_name))] for file_name in file_names}
-
-        dat_data["list_map_aggregateNodesModel"] = dat_data["list_map_aggregateNodesModel"][0]
-        if "list_map_accNodes" in dat_data:
-            dat_data["list_map_accNodes"] = dat_data["list_map_accNodes"][0]
-
-        for key, value in dat_data.items():
-            print(key, value)
-            setattr(self, key, value)
-
-        return self
+        return instance

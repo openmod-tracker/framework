@@ -20,7 +20,6 @@ if not _path_tut3_data.exists():
     raise IOError("You need to run tutorial 3a first!")
 
 m = Instance.from_path(_path_tut3_data)
-m.inherit()
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -466,7 +465,7 @@ SoCMax_minmax = pd.DataFrame(
 
 SoCMin_minmax = SoCMin_minmax / 1000
 SoCMax_minmax = SoCMax_minmax / 1000
-
+SoCMin_minmax.index.names = [None for i in range(len(SoCMin_minmax.index.names))]
 m.profile.storage_levelprofile = [SoCMin_minmax]
 m.profile.storage_levelprofile.append(SoCMax_minmax)
 SoCMax_minmax
@@ -765,7 +764,7 @@ m.profile.converter_activityprofile.append(charging_avail_uc_minmax)
 charging_avail_uc_minmax
 # %%
 # write all *.dat files to `tutorial_04/data/` directory
-m.write()
+m.write(fileformat="dat")
 # %% [markdown]
 #
 # That's it. We have successfully added electric vehicles to our model, specifying a share of the fleet whose charging

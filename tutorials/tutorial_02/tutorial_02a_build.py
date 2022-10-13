@@ -22,7 +22,9 @@ if not _path_tut1_data.exists():
     raise IOError("You need to run tutorial 1a first!")
 
 m = Instance.from_path(_path_tut1_data)
-m.inherit()
+
+# setting the directory the model data should be written to
+# a folder "./data" in the project directory is the default in REMix
 m.datadir = "./data"
 
 # define often-used shortcut
@@ -213,7 +215,7 @@ m.parameter.accounting_storageunits = [accounting_storageUnits]
 accounting_storageUnits
 # %%
 # write all `*.dat` files to `tutorial_02/data/` directory
-m.write()
+m.write(fileformat="dat")
 # %% [markdown]
 # That's it. We have successfully added a lithium-ion battery as storage technology to our model. We can now start a
 # GAMS optimization run (part b).

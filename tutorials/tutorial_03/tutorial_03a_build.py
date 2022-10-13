@@ -23,8 +23,6 @@ if not _path_tut2_data.exists():
     raise IOError("You need to run tutorial 2a first!")
 
 m = Instance.from_path(_path_tut2_data)
-m.inherit()
-m.datadir = "./data"
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -208,6 +206,7 @@ indicators_distance
 # "converter_activityProfile.dat"
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 
+m.profile.converter_activityprofile = []
 for data_node in ["CH_data", "FR_data", "IT_data"]:
 
     converter_activityProfile = profiles[["PV", "Wind_onshore"]]
@@ -365,6 +364,6 @@ m.parameter.sourcesink_config.append(sourcesink_config)
 sourcesink_config
 # %%
 # writing `*.dat` files to `tutorial_03/data/` directory
-m.write()
+m.write(fileformat="dat")
 # %% [markdown]
 # That's it. We have successfully added transport links to our model. We can now start a GAMS optimization run (part b).
