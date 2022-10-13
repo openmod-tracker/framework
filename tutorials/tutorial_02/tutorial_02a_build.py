@@ -24,7 +24,7 @@ if not _path_tut1_data.exists():
 m = Instance.from_path(_path_tut1_data)
 
 # setting the directory the model data should be written to
-# a folder named "data" in the project directory is the usual datadir in REMix
+# a folder "./data" in the project directory is the default in REMix
 m.datadir = "./data"
 
 # define often-used shortcut
