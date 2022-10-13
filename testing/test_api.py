@@ -9,7 +9,7 @@ from remix.framework.tools.utilities import build_timeseries_range, read_csv
 from copy import deepcopy
 from types import MappingProxyType
 from remix.framework.api.run import run_remix
-
+from remix.framework.api.instance import Instance
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 
 
@@ -47,6 +47,16 @@ def example_dataframes():
     }
     return dataframes
 
+
+@pytest.fixture
+def example_dataframes_distancetypes(example_dataframes):
+    transport_coefperdistance = DataFrame(
+        columns=["coefPerDistance"],
+        index=MultiIndex.from_product([["tech_a"], ["2050"], ["commodity_a"], ["sea", "land"]]),
+    ).fillna(0)
+    example_dataframes["parameters"]["transport_coefperdistance"] = transport_coefperdistance
+    
+    return example_dataframes
 
 @pytest.fixture
 def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
@@ -558,9 +568,7 @@ class TestRunner:
 
 
 class TestInstance:
-
     def test_instance_python_inference(self,example_dataframes):
-        from remix.framework.api.instance import Instance
         # remove sets
         example_dataframes_without_sets = deepcopy(example_dataframes)
         example_dataframes_without_sets["sets"] = {}
@@ -573,3 +581,14 @@ class TestInstance:
         assert set(dfs["sets"]["set_years"]) == {"2050"}
         assert set(dfs["sets"]["set_converter_techs"]) == {"tech_a"}
         assert set(dfs["sets"]["set_indicators"]) == {"SystemCost"}
+
+    def test_instance_python_inference_no_distancetypes(self,example_dataframes_distancetypes):
+        from remix.framework.api.instance import NON_FILE_SETS
+        example_dataframes_without_sets = deepcopy(example_dataframes_distancetypes)
+        example_dataframes_without_sets["sets"] = {}
+        model = Instance.from_dataframes(example_dataframes_without_sets)
+    
+        model.infer_set_data()
+
+        dfs = model.get_dataframes()
+        assert all(s not in set(dfs["sets"].keys()) for s in ["set_distancetypes", "set_profiletypes"])
