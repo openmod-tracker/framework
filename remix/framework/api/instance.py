@@ -181,3 +181,20 @@ class Instance(ScenarioData):
              "sets": serialized_sets}
         )
         return instance
+
+    def add(self, data, attribute):
+
+        attrs = [self.map, self.parameter, self.profile, self.set]
+        found_any = False
+        for a in attrs:
+            if f"_{attribute}" in a.__dict__:
+                df = getattr(a, attribute)
+                if isinstance(df, list):
+                    df = getattr(a, attribute)[0]
+                setattr(a, attribute, merge_dfs([df, data]))
+                found_any = True
+
+        if not found_any:
+            similar = "crazy method that guesses what you could have meant, to be implemented!"
+            msg = f"The attribute {attribute} is not available. Did you mean {similar}?"
+            raise AttributeError(msg)
