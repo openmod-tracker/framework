@@ -22,7 +22,7 @@ class TestRun:
                        "--lo", "--names", "--postcalc", "--roundts", "--keep"]:
             assert option in result.stdout
 
-    def test_run_min(self, tmp_path_factory, mocker):
+    def test_run_min(self, tmp_path_factory):
         tmp = tmp_path_factory.mktemp("tmp")
         tmp_path =tmp.as_posix()
         #run_remix_mock = mocker.patch("remix.framework.cli.run.run_remix")
