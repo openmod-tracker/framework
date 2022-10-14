@@ -1,7 +1,7 @@
 from remix.framework.cli.main import program
 from typer.testing import CliRunner
 runner = CliRunner()
-
+from unittest.mock import patch
 class TestMain:
     def test_main_help(self):
         result = runner.invoke(program, ["--help"])
@@ -25,12 +25,13 @@ class TestRun:
     def test_run_min(self, tmp_path_factory, mocker):
         tmp = tmp_path_factory.mktemp("tmp")
         tmp_path =tmp.as_posix()
-        run_remix_mock = mocker.patch("remix.framework.cli.run.run_remix")
-        result = runner.invoke(program, ["run", "--datadir=testing\instances\minimal_lp\data",
-                                         f"--resultdir={tmp_path}"])
-        assert result.exit_code == 0
-        assert run_remix_mock.call_args[1]["datadir"] ==  "testing\instances\minimal_lp\data"
-        assert run_remix_mock.call_args[1]["resultdir"] ==  f"{tmp_path}"
+        #run_remix_mock = mocker.patch("remix.framework.cli.run.run_remix")
+        with patch("remix.framework.cli.run.run_remix") as run_remix_mock:
+            result = runner.invoke(program, ["run", "--datadir=testing\instances\minimal_lp\data",
+                                            f"--resultdir={tmp_path}"])
+            assert result.exit_code == 0
+            assert run_remix_mock.call_args[1]["datadir"] ==  "testing\instances\minimal_lp\data"
+            assert run_remix_mock.call_args[1]["resultdir"] ==  f"{tmp_path}"
 
 class TestTest:
     def test_test_help(self):
