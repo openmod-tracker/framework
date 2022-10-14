@@ -7,7 +7,7 @@ from typer import Option
 
 from remix.framework.api.run import default_run_remix_help
 from remix.framework.api.run import default_run_remix_kwargs
-
+from remix.framework import run_remix # If we don't import it here is hard to test
 warnings.filterwarnings('ignore')
 
 typer_args = {}
@@ -32,7 +32,7 @@ def program_run(
 ):
     """Run a remix model."""
     kwargs = locals()
-    from remix.framework import run_remix
+
 
     for arg in gamskwargs.args:
         key, value = arg.strip("--").split("=")

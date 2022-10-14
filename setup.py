@@ -70,6 +70,7 @@ setup(
             'coverage',
             'pytest',
             'pytest-cov',
+            'pytest-mock'
             'pytest-parallel',
             'black',
             'isort',

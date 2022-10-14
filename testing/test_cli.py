@@ -3,6 +3,7 @@ from remix.framework.cli.main import program
 from typer.testing import CliRunner
 from pathlib import Path
 runner = CliRunner()
+
 class TestMain:
     def test_main_help(self):
         result = runner.invoke(program, ["--help"])
@@ -23,14 +24,15 @@ class TestRun:
                        "--lo", "--names", "--postcalc", "--roundts", "--keep"]:
             assert option in result.stdout
 
-    def test_run_min(self, tmp_path_factory):
+    def test_run_min(self, tmp_path_factory, mocker):
         tmp = tmp_path_factory.mktemp("tmp")
         tmp_path =tmp.as_posix()
-
+        run_remix_mock = mocker.patch("remix.framework.cli.run.run_remix")
         result = runner.invoke(program, ["run", "--datadir=testing\instances\minimal_lp\data",
                                          f"--resultdir={tmp_path}"])
         assert result.exit_code == 0
-        assert (Path(tmp_path) / "remix.gdx").exists()
+        assert run_remix_mock.call_args[1]["datadir"] ==  "testing\instances\minimal_lp\data"
+        assert run_remix_mock.call_args[1]["resultdir"] ==  f"{tmp_path}"
 
 class TestTest:
     def test_test_help(self):
@@ -41,5 +43,8 @@ class TestTest:
             assert option in result.stdout
 
     def test_test_run(self):
+        # Not possible to mock pytest if it is not imported at the top, this gets too meta
+        # we run the normal call once and hope it does not take too long
+        # remix_test_mock =  mocker.patch("remix.framework.cli.test.pytest")
         result = runner.invoke(program, ["test", "--specific=exact_data_and_inheritance"])
         assert result.exit_code == 0
