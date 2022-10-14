@@ -127,7 +127,7 @@ class Instance(ScenarioData):
     def from_template(
         cls,
         datadir="./data",
-        template="tutorials",
+        template=None,
         version="latest",
         index_names=False,
         column_names=True,
