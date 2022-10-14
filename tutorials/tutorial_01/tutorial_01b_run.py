@@ -1,31 +1,32 @@
 # %% [markdown]
 # # Tutorial 1 - Part b: running the model
 #
-# In the first script of this tutorial (`tutorial_01a_build.py`), we configured our model and saved its parameters in
-# the REMixInstance object `m`. In the following steps, `*.dat` files are written, which are used as inputs to the GAMS
-# optimization. Both steps are explained in detail in this part b of the tutorial.
+# In the first script of this tutorial (`tutorial_01a_build.py`), we configured our model and wrote its content to
+# `*.dat` files. In the following steps, the written `*.dat` files are used as inputs to the GAMS optimization.
+# Part a of this tutorial needs to be executed before this part can be successfully run.
 
 # %%
-# loading model built in `tutorial_01a_build.py`
-from tutorial_01a_build import m
+# reading in model built in `tutorial_01a_build.py`
+from remix.framework.api.instance import Instance
+import pathlib as pt
 
-# %% [markdown]
-# ## Appending the DataFrames
-#
-# In this section we collect the DataFrames from the previous sections and convert
-# them to `*.dat` files inside the folder which was specified in the beginning. Also
-# note that most of the DataFrames will be rounded to 3 digits automatically before
-# writing the files.
+_path_tut1_data = pt.Path("../tutorial_01/data")
 
-# %%
-# write all *.dat files to `tutorial_01/data/` by calling `write_remix_dat_files` method
-m.write_to_dat_files()
+if not _path_tut1_data.exists():
+    raise IOError("You need to run tutorial 1a first!")
+
+m = Instance.from_path(_path_tut1_data)
+
+# setting the directory the model data should be written to
+# a folder "./data" in the project directory is the default in REMix
+m.datadir = _path_tut1_data
 # %% [markdown]
 # ## Executing optimization model in GAMS
 #
 # In this section, the model we built above is finally executed and optimized using GAMS. We do that from this
-# Python script using the function `run` from the REMixInstance. The model can also be optimized from
-# a terminal of choice. To do this instead, open up a terminal and call `run_remixs` AFTER writing the .dat files:
+# Python script using the function `run` from the Instance. The model can also be optimized from
+# a terminal of choice. To do this instead, open up a terminal and call `run_remix` AFTER writing the `*.dat` files
+# with part a of the tutorial.
 #
 # ```
 # cd /path/to/tutorial_01/
@@ -52,21 +53,21 @@ m.run(
 #
 # `datadir` : instruction to look for `*.dat` files in a specific directory
 #
-# `scendir` : instruction to look for `*.dat` files in a specific directory; REMix-default: data directory
+# `scendir` : instruction to look for `*.dat` files in a specific directory; REMix default: datadir
 #
 # `resultdir` : instruction to store the resulting `*.gdx` file in a specific directory
 #
-# `resultfile` : allows to give a custom name to the output `*.gdx` file
+# `resultfile` : allows to give a custom name to the output `*.gdx` file; REMix default: "remix"
 #
-# `postcalc` : instruction whether to do a post-calculation; REMix-default: 1
+# `postcalc` : instruction whether to do a post-calculation; REMix default: 1
 #
-# `names` : instruction to give out actual variable names in case of error messages; REMix-default: 0
+# `names` : instruction to give out actual variable names in case of error messages; REMix default: 0
 #
 # `roundts` : instruction to automatically round after-comma digits in large time series files where necessary to
-# successfully read them in; REMix-default: 0
+# successfully read them in; REMix default: 0
 #
 # `keep` : keeps temporary folder with `*.csv` files built during the model run, might be interesting for debugging
-# purposes; REMix-default: 0
+# purposes; REMix default: 0
 #
 #
 # #### If the model is infeasible or a run crashes
@@ -74,7 +75,7 @@ m.run(
 # If you build a model on your own, it can always happen that it gets infeasible or the execution stops out of
 # some other reason. In that case, you can refer to the `run_remix.lst` file and look for the error marker `****`.
 #
-# You can open that file in an editor (it will be stored in the model_dir) and look for the error message.
+# You can open that file (it will be stored in the model_dir) in an editor and look for the error message.
 # Alternatively, you can also use the commandline tool grep to search for the pattern "**** Exec Error"  in the
 # file to see what is wrong.
 #
