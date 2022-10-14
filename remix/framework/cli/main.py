@@ -1,22 +1,30 @@
 from typing import Optional
-from typer.models import CommandInfo
-import typer
+
 import pkg_resources
+from typer import Exit
+from typer import Option
+from typer import Typer
+from typer.models import CommandInfo
 
 from remix.framework import __version__
 
-program = typer.Typer()
+program = Typer()
 
 CLI_PLUGINS = {
-            entry_point.name: entry_point.load()
-            for entry_point in pkg_resources.iter_entry_points("remix.plugins")
-        }
+    entry_point.name: entry_point.load()
+    for entry_point in pkg_resources.iter_entry_points("remix.plugins")
+}
+CONTEXT_SETTINGS = {
+    "allow_extra_args": True,
+    "ignore_unknown_options": True
+}
 
 for name, entry_point in CLI_PLUGINS.items():
-    program.registered_commands.append(CommandInfo(name=name, callback=entry_point, context_settings={
-                "allow_extra_args": True,
-                "ignore_unknown_options": True
-            }))
+    program.registered_commands.append(
+        CommandInfo(
+            name=name, callback=entry_point, context_settings=CONTEXT_SETTINGS
+        )
+    )
 
 def version_callback(value: bool):
     """Function to print the REMix version on :code:`remix --version` command.
@@ -29,13 +37,11 @@ def version_callback(value: bool):
     """
     if value:
         print(f"REMix version: {__version__}")
-        raise typer.Exit()
+        raise Exit()
 
 
 @program.callback()
-def program_main(
-    version: Optional[bool] = typer.Option(None, "--version", callback=version_callback)
-):
+def program_main(version: Optional[bool] = Option(None, "--version", callback=version_callback)):
     pass
 
 

@@ -1,7 +1,12 @@
-from remix.framework.cli.main import program
-from typer.testing import CliRunner
-runner = CliRunner()
 from unittest.mock import patch
+
+from typer.testing import CliRunner
+
+from remix.framework.cli.main import program
+
+runner = CliRunner()
+
+
 class TestMain:
     def test_main_help(self):
         result = runner.invoke(program, ["--help"])
@@ -13,6 +18,8 @@ class TestMain:
         result = runner.invoke(program, ["--version"])
         assert result.exit_code == 0
         assert "REMix version:" in result.stdout
+
+
 class TestRun:
     def test_run_help(self):
         result = runner.invoke(program, ["run", "--help"])
@@ -43,6 +50,8 @@ class TestRun:
             assert run_remix_mock.call_args[1]["datadir"] ==  "testing\instances\minimal_lp\data"
             assert run_remix_mock.call_args[1]["resultdir"] ==  f"{tmp_path}"
             assert run_remix_mock.call_args[1]["some_unkown_argument"] == "some_value"
+
+
 class TestTest:
     def test_test_help(self):
         result = runner.invoke(program, ["test", "--help"])
