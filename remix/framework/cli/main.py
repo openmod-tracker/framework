@@ -13,7 +13,10 @@ CLI_PLUGINS = {
         }
 
 for name, entry_point in CLI_PLUGINS.items():
-    program.registered_commands.append(CommandInfo(name=name, callback=entry_point))
+    program.registered_commands.append(CommandInfo(name=name, callback=entry_point, context_settings={
+                "allow_extra_args": True,
+                "ignore_unknown_options": True
+            }))
 
 def version_callback(value: bool):
     """Function to print the REMix version on :code:`remix --version` command.
