@@ -1,7 +1,5 @@
-import pytest
 from remix.framework.cli.main import program
 from typer.testing import CliRunner
-from pathlib import Path
 runner = CliRunner()
 
 class TestMain:
