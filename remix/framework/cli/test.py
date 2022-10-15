@@ -4,12 +4,10 @@ from typing import Optional
 
 from typer import Exit
 from typer import Option
-
+from typer import Typer
 from remix.framework import __testingpath__
 from remix.framework.api.test import default_test_remix_help
 from remix.framework.api.test import default_test_remix_kwargs
-
-from .main import program
 
 warnings.filterwarnings('ignore')
 
@@ -42,4 +40,3 @@ def program_test(
                 arg_list += [f"--{k}", str(v)]
 
         retcode = pytest.main([f"{__testingpath__}/test_instances.py"] + arg_list)
-
