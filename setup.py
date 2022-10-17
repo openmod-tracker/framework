@@ -16,10 +16,12 @@ def read(*names, **kwargs):
 
 setup(
     name='remix.framework',
-    version='0.0.0',
+    version='0.7.0.dev0',
     license='BSD-3-Clause',
+    license_files = ('LICENSE',),
     description='REMix framework',
-    long_description='TBD',
+    long_description=read("README.md"),
+    long_description_content_type='text/markdown',
     author='REMix Developers',
     author_email='remix@dlr.de',
     url='https://gitlab.com/remix/framework',
@@ -61,6 +63,7 @@ setup(
         'pandas',
         'pyyaml',
         'typer',
+        'jsonschema'
     ],
     extras_require={
         'dev': [
@@ -68,6 +71,9 @@ setup(
             'pytest',
             'pytest-cov',
             'pytest-parallel',
+            'black',
+            'isort',
+            'flake8'
         ],
         'docs': [
             'furo',
@@ -81,10 +87,11 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'remix = remix.framework.cli.main:collect_remix_plugins',
+            'remix = remix.framework.cli.main:program',
         ],
         'remix.plugins': [
             'run = remix.framework.cli.run:program_run',
+            'test = remix.framework.cli.test:program_test',
         ],
     },
 )

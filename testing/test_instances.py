@@ -9,6 +9,7 @@ import time
 import numpy as np
 import pandas as pd
 from remix.framework.api.run import run_remix
+from remix.framework import __testingpath__
 
 
 try:
@@ -22,12 +23,12 @@ except ModuleNotFoundError:
 
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:
-        test_path = './testing/'
         tc_list = [os.path.join(root, cur_dir)
-             for root, dirs, files in os.walk(test_path)
+             for root, dirs, files in os.walk(__testingpath__)
              for cur_dir in dirs
              if not (cur_dir.startswith('_') or cur_dir == 'data') and os.path.isdir(os.path.join(root, cur_dir, 'data'))]
-        criterion = metafunc.config.getoption("--specific")
+        tc_filter = metafunc.config.getoption("--specific")
+        timelimit = metafunc.config.getoption("--timelimit")
         mode = metafunc.config.getoption("--mode")
         keep = metafunc.config.getoption("--keep")
         if mode == '.' or mode == 'solve':
@@ -39,12 +40,11 @@ def pytest_generate_tests(metafunc):
         keep = int(int(keep) == 1) if keep.isnumeric() else 0
         if len(tc_list_selected) > 1:
             keep = 0
-        for tc in tc_list:
-            if tc.find(criterion) > -1:
-                tc_list_selected.append(tc)
-        metafunc.parametrize('testcase_path', tc_list_selected)
+        metafunc.parametrize('testcase_path', tc_list)
         metafunc.parametrize('mode', [mode])
         metafunc.parametrize('keep', [keep])
+        metafunc.parametrize('tc_filter', [tc_filter])
+        metafunc.parametrize('timelimit', [timelimit])
 
 def gdx_to_json(gdxfile, check_symbols, round=1):
     m = gt.Container(gdxfile)
@@ -175,10 +175,12 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
     return errors
 
 class ModelRun:
-    def __init__(self, data_path: str, mode: str, keep: int):
+    def __init__(self, data_path: str, mode: str, keep: int, tc_filter: str, timelimit: int):
         self.data_path = data_path
         self.mode = mode
         self.keep = keep
+        self.tc_filter = tc_filter
+        self.timelimit = timelimit
         self.remix_parameters = {
             "datadir" : os.path.join(data_path, "data"),
             "scendir" : ".",
@@ -201,6 +203,13 @@ class ModelRun:
     def exec(self):
         self.check_files()
         self.read_cfg()
+        if self.tc_filter not in self.data_path:
+            pytest.skip("TC filtered by name.")
+        if 'runtime' in self.metrics:
+            expected_runtime = ''.join([c for c in self.metrics['runtime'] if c in '1234567890.'])
+            expected_runtime = float(expected_runtime)
+            if expected_runtime > float(self.timelimit):
+                pytest.skip("TC filtered due to expected runtime.")
         if self.mode == 'solve':
             self.run_model()
             self.compare_results()
@@ -221,7 +230,7 @@ class ModelRun:
             raise RuntimeError("Suspiciously few .dat/.csv files!")
 
     def read_cfg(self):
-        cfg_files = ['./testing/testing_global.yaml']
+        cfg_files = [__testingpath__ + '/testing_global.yaml']
         if self.config_file is not None:
             cfg_files.append(self.data_path + '/' + self.config_file)
         for cfg_file in cfg_files:
@@ -238,7 +247,7 @@ class ModelRun:
                         for key, val in config['diff_parameters'].items():
                             try:
                                 val = float(val)
-                            except:
+                            except ValueError:
                                 pass
                             self.diff_parameters[key] = val
                 if 'gdx_json_parameters' in global_keys:
@@ -246,7 +255,7 @@ class ModelRun:
                         for key, val in config['gdx_json_parameters'].items():
                             try:
                                 val = float(val)
-                            except:
+                            except ValueError:
                                 pass
                             self.gdx_json_parameters[key] = val
                 if 'error_messages' in global_keys:
@@ -306,34 +315,43 @@ class ModelRun:
                     comp_op = 'eq'
                     try:
                         recorded_metric_val = float(recorded_metric_val)
-                    except:
-                        raise Exception("Metric value {} in metrics.txt cannot be converted to float.".format(recorded_metric_val))
-                    try:
-                        metric_requirement = float(metric_requirement)
-                    except:
+                    except ValueError:
+                        raise ValueError("Metric value {} in metrics.txt cannot be converted to float.".format(recorded_metric_val))
+
+                    for i in range(1, 3):
                         try:
-                            comp_op = metric_requirement[:1]
-                            metric_requirement = float(metric_requirement[1:])
-                        except:
-                            try:
-                                comp_op = metric_requirement[:2]
-                                metric_requirement = float(metric_requirement[2:])
-                            except:
+                            comp_op = metric_requirement[:i]
+                            metric_requirement = float(metric_requirement[i:])
+                            break
+                        except ValueError:
+                            if i == 2:
                                 raise Exception("Could not translate {} into valid metric criterion".format(metric_requirement))
 
+                    msg = f"Metric requirement for test is {metric_requirement}, recorded value is {recorded_metric_val}. "
                     if comp_op in ['eq', '=', '==']:
-                        assert recorded_metric_val == metric_requirement
-                    if comp_op in ['<=', 'le']:
-                        assert recorded_metric_val <= metric_requirement
-                    if comp_op in ['<', 'lt', 'l']:
-                        assert recorded_metric_val < metric_requirement
-                    if comp_op in ['>=', 'ge']:
-                        assert recorded_metric_val >= metric_requirement
-                    if comp_op in ['>', 'gt', 'g']:
-                        assert recorded_metric_val > metric_requirement
+                        expr = recorded_metric_val == metric_requirement
+                        msg += "The values must be equal."
+                    elif comp_op in ['<=', 'le']:
+                        expr = recorded_metric_val <= metric_requirement
+                        msg += "The result must be less than or equal to the requirement."
+                    elif comp_op in ['<', 'lt', 'l']:
+                        expr = recorded_metric_val < metric_requirement
+                        msg += "The result must be less than the requirement."
+                    elif comp_op in ['>=', 'ge']:
+                        expr = recorded_metric_val >= metric_requirement
+                        msg += "The result must be greater than or equal to the requirement."
+                    elif comp_op in ['>', 'gt', 'g']:
+                        expr = recorded_metric_val > metric_requirement
+                        msg += "The result must be greater than the requirement."
+                    assert expr, msg
+
             if not metric_found:
                 raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.data_path))
 
-def testcase(testcase_path, mode, keep):
-    curTC = ModelRun(testcase_path, mode, keep)
+def testcase(testcase_path, mode, keep, tc_filter, timelimit):
+    try:
+        timelimit = float(timelimit)
+    except ValueError:
+        timelimit = 7200
+    curTC = ModelRun(testcase_path, mode, keep, tc_filter, timelimit)
     curTC.exec()

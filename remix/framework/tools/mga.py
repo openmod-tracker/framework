@@ -18,9 +18,7 @@ def int_sin_m(x: float, m: int) -> float:
     elif m == 1:
         return 1 - cos(x)
     else:
-        return (m - 1) / m * int_sin_m(x, m - 2) - cos(x) * sin(x) ** (
-            m - 1
-        ) / m
+        return (m - 1) / m * int_sin_m(x, m - 2) - cos(x) * sin(x) ** (m - 1) / m
 
 
 def primes() -> Iterator[int]:
@@ -55,7 +53,7 @@ def inverse_increasing(
     lower: float,
     upper: float,
     atol: float = 1e-10,
-    ) -> float:
+) -> float:
     """Returns func inverse of target between lower and upper
     inverse is accurate to an absolute tolerance of atol, and
     must be monotonically increasing over the interval lower

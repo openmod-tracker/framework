@@ -6,21 +6,18 @@
 # generation profiles.
 
 # %%
-# loading model built in `tutorial_02a_build.py`
-from tutorial_02a_build import m
-
-# importing other dependencies
+# importing dependencies
+from remix.framework.tools.utilities import read_remix_gdx_all
 import pandas as pd
 import matplotlib.pyplot as plt
-from remix.framework.tools.utilities import read_remix_gdx_all
 
-result_dir = m.config["system"]["resultDirectory"]
+result_dir = "./results"
 
 # define often-used shortcut
 idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
-results = read_remix_gdx_all(result_dir + "/tutorial_02.gdx")
+results = read_remix_gdx_all(f"{result_dir}/tutorial_02.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 
