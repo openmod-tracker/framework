@@ -154,7 +154,7 @@ class ScenarioData:
 
         self.map = container_factory(short_maps, "Maps")()
 
-    def write(self, output_path, inspect=False, fileformat="csv"):
+    def write(self, output_path=None, inspect=False, fileformat="csv"):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
@@ -224,10 +224,7 @@ class ScenarioData:
                 self.logger(f"{name} was inherited from {path_list[-1]}")
             dataframe = read_file(path_list[-1])
             dataframe = DataFrame() if dataframe is None else dataframe
-            if len(dataframe.index) == 0:
-                setlist = dataframe.columns.tolist()
-            else:
-                setlist = dataframe.index.tolist()
+            setlist = dataframe.index.tolist()
             _name = name.replace(".dat", "").replace(".csv", "").lower()
             files[_name] = setlist
         return files
