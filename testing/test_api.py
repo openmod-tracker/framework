@@ -233,7 +233,7 @@ class TestDataset:
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="dat")
-        assert len(list(tp.iterdir())) == 38
+        assert len(list(tp.iterdir())) == 37
 
     def test_scenario_find_files(self, temporary_dat_files):
         scen = ScenarioData.from_path(temporary_dat_files)
@@ -587,7 +587,7 @@ class TestInstance:
         # remove sets
         example_dataframes_without_sets = deepcopy(example_dataframes)
         example_dataframes_without_sets["sets"] = {}
-        
+
         model = Instance.from_dataframes(example_dataframes_without_sets)
         model.infer_set_data()
         dfs = model.get_dataframes()

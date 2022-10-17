@@ -124,21 +124,25 @@ def to_dat(df, fname):
         )
         df_out.set_index(idx_gms, inplace=True)
 
-    with open(fname, "w") as outData:
-        if not df.empty:
-            outData.write(df_out.to_string(index_names=False, sparsify=False))
-        elif len(df.index) > 0 and len(df.columns) == 0:
+    contents = ""
+    if not df.empty:
+        contents = df_out.to_string(index_names=False, sparsify=False)
+    else:
+        if len(df.index) > 0 and len(df.columns) == 0:
             setlist = df.index.tolist()
-            if isinstance(setlist[0], tuple):
-                setlist = [" . ".join(i) for i in setlist]
-            for element in setlist:
-                outData.write(str(element) + "\n")
         elif len(df.index) == 0 and len(df.columns) > 0:
             setlist = df.columns.tolist()
-            if isinstance(setlist[0], tuple):
-                setlist = [" . ".join(i) for i in setlist]
-            for element in setlist:
-                outData.write(str(element) + "\n")
+        else:
+            return
+
+        if isinstance(setlist[0], tuple):
+            setlist = [" . ".join(i) for i in setlist]
+        for element in setlist:
+            contents += str(element) + "\n"
+
+    if len(contents) > 0:
+        with open(fname, "w") as outData:
+            outData.write(contents)
 
 
 # monkey patching intended here?
