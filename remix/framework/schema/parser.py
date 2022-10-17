@@ -58,15 +58,19 @@ def main():
             build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks
         ]
 
-        for n, s in schemas:
-            filepath = TARGET_DIRECTORY_YAML / "{}.schema.yaml".format(n)
-            with open(filepath, 'w') as output:
-                yaml.dump(s, output, sort_keys=False, default_flow_style =False)
-            filepath = TARGET_DIRECTORY_JSON / "{}.schema.json".format(n)
-            with open(filepath, 'w') as output:
-                json.dump(s, output, indent=4)
+        write_schemas(schemas)
 
-    for n, s in map_schemas:
+    write_schemas(map_schemas)
+    write_schemas(set_schemas)
+
+
+def write_schemas(schemas):
+    """Write schemas to .yaml and .json
+
+    Args:
+        schemas (list): List containing the schema name and respective data
+    """
+    for n, s in schemas:
         filepath = TARGET_DIRECTORY_YAML / "{}.schema.yaml".format(n)
         with open(filepath, 'w') as output:
             yaml.dump(s, output, sort_keys=False, default_flow_style =False)
@@ -74,13 +78,6 @@ def main():
         with open(filepath, 'w') as output:
             json.dump(s, output, indent=4)
 
-    for n, s in set_schemas:
-        filepath = TARGET_DIRECTORY_YAML / "{}.schema.yaml".format(n)
-        with open(filepath, 'w') as output:
-            yaml.dump(s, output, sort_keys=False, default_flow_style =False)
-        filepath = TARGET_DIRECTORY_JSON / "{}.schema.json".format(n)
-        with open(filepath, 'w') as output:
-            json.dump(s, output, indent=4)
 
 def extract_source_data(source_file: Path):
     """Open source_file and extract the markdown templates [markdown],
