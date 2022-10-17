@@ -41,7 +41,7 @@ class TestSchemas:
 class TestParser:
     @pytest.mark.skipif(is_linux, reason="Currently not working on the ENTU")
     def test_main(self):
-        LATEST = Path(__file__).parents[1] / "remix/framework/metadata/schemas/latest"
+        LATEST = Path(__file__).parents[1] / "remix/framework/schema/json/latest"
         METADATA_EXISTS = LATEST.exists()
         METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
         

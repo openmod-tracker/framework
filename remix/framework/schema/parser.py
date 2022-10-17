@@ -46,13 +46,18 @@ def main():
         fields_fks = [parse_data(t) for t in tables]
         # NOT GENERAL == UGLY
         if "converter" in gams_file:
-            coeff_profile_dom = find_other(
-                gams_file,
-                start_pattern=r"table\sconverter\_coefficientProfileLoad",
-                end_pattern=r"\)\n",
-            )
-            ffk_coeffprofile = ("converter_coefficientprofile", [], coeff_profile_dom)
-            fields_fks.extend([ffk_coeffprofile])
+            # coeff_profile_dom = find_other(
+            #     gams_file,
+            #     start_pattern=r"table\sconverter\_coefficientProfileLoad",
+            #     end_pattern=r"\)\n",
+            # )
+            # name, title, description, fields, foreign_keys
+            ffk_coeffprofile = [field for field in fields_fks if field[0] == "converter_coefficientprofile"][0]
+            idx = fields_fks.index(ffk_coeffprofile)
+            ffk_coeffprofile= list(ffk_coeffprofile)
+            ffk_coeffprofile[-1][-1] = ffk_coeffprofile[-1][-1].split(")")[0]
+            ffk_coeffprofile[-2] = []
+            fields_fks[idx] = tuple(ffk_coeffprofile)  
         # END OF UGLYINESS
         schemas = [
             build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks
@@ -92,7 +97,8 @@ def extract_source_data(source_file: Path):
 
 def get_table(chunk):
     """Find parameter tables based on a regex pattern"""
-    table = re.findall(r"(?s)(\*\s\/\/\s\{table_.*?)(?=/;)", chunk, re.IGNORECASE)
+    ## old_pattern: (?s)(\*\s\/\/\s\{table_.*?)(?=/;)
+    table = re.findall(r"(?s)(\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=\/;)", chunk, re.IGNORECASE)
     return table[0]
 
 
@@ -134,22 +140,23 @@ def get_fields(chunk):
 def get_tables(chunk):
     """Find parameter domains based on a regex pattern
     """
+    # old_pattern:  (?s)((\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))
     #all_domains = re.findall(r'(?s)(\s+/;\ntable\s+.*?)(?=\))', chunk, re.IGNORECASE)
-    all_tables = re.findall(r'(?s)((\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))', chunk, re.IGNORECASE)
+    all_tables = re.findall(r'(?s)((\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=/;).*?)(?=\))\)', chunk, re.IGNORECASE)
     all_tables = [dom[0] for dom in all_tables]
     return all_tables
 
 
-def find_other(filename, start_pattern, end_pattern):
-    with open(filename, "r") as f:
-        lines = f.readlines()
-    chunk = "".join(lines)
-    parameters = re.findall(
-        r"(?s)({}.*?)(?={})".format(start_pattern, end_pattern), chunk, re.IGNORECASE
-    )
-    domain = parameters[0]
-    domain = domain.split("(")[-1].split(",")
-    return domain
+# def find_other(filename, start_pattern, end_pattern):
+#     with open(filename, "r") as f:
+#         lines = f.readlines()
+#     chunk = "".join(lines)
+#     parameters = re.findall(
+#         r"(?s)({}.*?)(?={})".format(start_pattern, end_pattern), chunk, re.IGNORECASE
+#     )
+#     domain = parameters[0]
+#     domain = domain.split("(")[-1].split(",")
+#     return domain
 
 
 def parse_data(raw):
@@ -163,14 +170,26 @@ def parse_data(raw):
         .strip()
         .replace("{", "")
         .replace("}", "")
-        .replace("table_", "")
+        .replace("### ", "")
+    )
+    title = (
+        raw_list[1]
+        .replace("* //", "")
+        .strip()
+        .replace("Title: ", "")
+    )
+    description = (
+        raw_list[2]
+        .replace("* //", "")
+        .strip()
+        .replace("Description: ", "")
     )
     foreign_keys = get_fks(raw)
-    return name, fields, foreign_keys
+    return name, title, description, fields, foreign_keys
 
 
 def build_schemas(name_fields_fks, set_data, equalities, profile_set):
-    name, fields, fks = name_fields_fks
+    name, title, description, fields, fks = name_fields_fks
     has_profiletypes = (
         any([f["name"] in PROFILE_FIELDS for f in fields]) and "profile" in name.lower()
     )
@@ -219,7 +238,7 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     ]
 
     foreign_key_fields.extend(fields)
-    schema = {"fields": foreign_key_fields, "foreignKeys": schema_fks}
+    schema = {"name": name, "title":title, "description":description, "fields": foreign_key_fields, "foreignKeys": schema_fks}
     return name, schema
 
 
