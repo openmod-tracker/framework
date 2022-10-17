@@ -1,5 +1,4 @@
-from re import sub
-from pandas import DataFrame, MultiIndex, concat
+from pandas import DataFrame, MultiIndex
 from pandas.testing import assert_frame_equal
 import pytest
 from remix.framework.schema.templates import default_dataframes
@@ -7,7 +6,6 @@ from remix.framework.api.dataset import ScenarioData, DataPackage, container_fac
 from pathlib import Path
 from remix.framework.tools.utilities import build_timeseries_range, read_csv
 from copy import deepcopy
-from types import MappingProxyType
 from remix.framework.api.run import run_remix
 
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
@@ -148,6 +146,13 @@ def temporary_dat_files(tmp_path_factory, example_dataframes):
     scen.write(temporary_dat_files, fileformat="dat")
     return temporary_dat_files
 
+@pytest.fixture
+def temporary_csv_files(tmp_path_factory, example_dataframes):
+    temporary_csv_files = tmp_path_factory.mktemp("tmp")
+    dfs = deepcopy(example_dataframes)
+    scen = ScenarioData.from_dataframes(dfs)
+    scen.write(temporary_csv_files, fileformat="csv")
+    return temporary_csv_files
 
 class TestDataset:
     def test_dataframe_constructor(self, example_dataframes):
@@ -293,6 +298,24 @@ class TestDataset:
 
     def test_inherit_dataframes(self, temporary_dat_files, example_dataframes):
         scen = ScenarioData.from_path(temporary_dat_files)
+        scen._arrange_files()
+        scen._split_parameters_sets()
+        scen._inherit_dataframes()
+        assert (
+            scen.dataframes.keys() == example_dataframes.keys()
+        ), "The produced dataframe keys don't match"
+        for k, v in scen.dataframes.items():
+            assert (
+                v.keys() == example_dataframes[k].keys()
+            ), f"The contents of {k} don't match"
+            for subk, subv in v.items():
+                if isinstance(subv, list):
+                    assert set(subv) == set(example_dataframes[k][subk])
+                elif isinstance(subv, DataFrame):
+                    assert set(subv.columns) == set(example_dataframes[k][subk].columns)
+
+    def test_inherit_dataframes_csv(self, temporary_csv_files, example_dataframes):
+        scen = ScenarioData.from_path(temporary_csv_files)
         scen._arrange_files()
         scen._split_parameters_sets()
         scen._inherit_dataframes()

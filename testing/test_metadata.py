@@ -1,6 +1,7 @@
 import pytest
-
-
+from remix.framework.metadata.parser import main
+from pathlib import Path
+import os, shutil
 @pytest.mark.skip(reason="Not implemented")
 class TestManager:
     def test_get_schemas(self):
@@ -32,3 +33,24 @@ class TestSchemas:
 
     def test_empty_profile(self):
         raise NotImplementedError
+
+class TestParser:
+
+    def test_main(self):
+        LATEST = Path(__file__).parents[1] / "remix/framework/metadata/schemas/latest"
+        METADATA_EXISTS = LATEST.exists()
+        METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
+        
+        if not METADATA_ISEMPTY:
+            for filename in os.listdir(LATEST):
+                file_path = os.path.join(LATEST, filename)
+                if os.path.isfile(file_path) or os.path.islink(file_path):
+                    os.unlink(file_path)
+                elif os.path.isdir(file_path):
+                    shutil.rmtree(file_path)
+        
+        main()
+        METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
+
+        assert not METADATA_ISEMPTY
+
