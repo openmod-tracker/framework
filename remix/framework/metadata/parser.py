@@ -72,19 +72,6 @@ def main():
         with open(filepath, "w") as output:
             yaml.dump(s, output, sort_keys=False, default_flow_style=False)
 
-
-def target_directory(
-    original_dir,
-):
-    source_name = SOURCE_DIRECTORY.name
-    original_path = Path(original_dir)
-    parent = original_path.parent.name
-    file_name = original_path.name.replace(".gms", ".md")
-    new_name = "_".join([parent, file_name]) if parent != source_name else file_name
-    target_dir = TARGET_DIRECTORY.joinpath(new_name)
-    return target_dir
-
-
 def extract_source_data(source_file: Path):
     """Open source_file and extract the markdown templates [markdown],
     and the raw parameter tables [tables]

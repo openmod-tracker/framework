@@ -52,11 +52,17 @@ idx = pd.IndexSlice
 
 # %%
 # initialize model structure of REMix
-m = Instance.from_template()
+m = Instance.from_template(template="tutorials")
 # %% [markdown]
 #
-# For the purpose of the REMix tutorials, we have prepared some dummy data with time profiles that will also be loaded
-# here.
+# When printing `m`, you will see all REMix features it includes. For the tutorials, we have prepared a specific
+# template "tutorials" that only includes the parameters, profiles, sets and maps that are used during this first
+# tutorial to keep things neat and concise here.
+#
+# If you want to load a REMix instance with all possible features instead, just call
+# `m = Instance.from_template()` instead.
+#
+# For the purpose of the REMix tutorials, we have prepared some dummy data with time profiles that are loaded here.
 # %%
 # load input data
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
