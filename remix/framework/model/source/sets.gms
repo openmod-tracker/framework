@@ -482,5 +482,5 @@ option map_nodesAccounting < map_accNodes;
 * ==== Generic sets  ====
 * These set names are repeated across different profile parameters.
 * they are not strictly related to each other  and are not input data but
-* are needed to validation.
+* are needed for validation.
 ** // PROFILE: profileTypes|Profile Types|set_profileTypes.csv

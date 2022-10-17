@@ -16,7 +16,8 @@ variables
 ;
 * // ## Input Files
 * // ### sourcesink_config
-* // Configuration for sources and sinks with upper, fixed, and lower profiles and with upper, fixed, and lower sums given as bool values.
+* // Title: Sources and Sinks Configuration
+* // Description: Configuration for sources and sinks with upper, fixed, and lower profiles and with upper, fixed, and lower sums given as bool values.
 * // {table_sourcesink_config}
 set pc_sourcesink_config
     /
@@ -42,7 +43,8 @@ parameter sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourc
 $batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config) sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config) smax
 
 * // ### sourcesink_profile
-* // Parameter for the source and sink profiles given as either upper, fixed or lower profile.
+* // Title: Sources and Sinks Profiles
+* // Description: Parameter for the source and sink profiles given as either upper, fixed or lower profile.
 * // {table_sourcesink_profile}
 set pc_sourcesink_profile
     /
@@ -64,7 +66,8 @@ option sourcesink_profileIn < sourcesink_profileLoad;
 option clear = sourcesink_profileLoad;
 
 * // ### sourcesink_annualSum
-* // Value for the upper, fixed or lower annual sums for the sources and sinks.
+* // Title: Sources and Sinks Annual Sums
+* // Description: Value for the upper, fixed or lower annual sums for the sources and sinks.
 * // {table_sourcesink_annualSum}
 set pc_sourcesink_annualSum
     /

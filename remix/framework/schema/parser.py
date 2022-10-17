@@ -24,9 +24,9 @@ PROFILE_VALUE = {"name": "Value", "title": "Profile values", "type": "number"}
 
 def main():
     file_list = [os.path.join(root, cur_file)
-             for root, dirs, files in os.walk(SOURCE_DIRECTORY)
-             for cur_file in files
-             if (".gms" in cur_file)]
+                 for root, dirs, files in os.walk(SOURCE_DIRECTORY)
+                 for cur_file in files
+                 if (".gms" in cur_file)]
     [os.makedirs(t, exist_ok=True)for t in TARGETS]
     sets_file = next(f for f in file_list if Path(f).stem == "sets")
     set_data = get_all_sets(sets_file)
