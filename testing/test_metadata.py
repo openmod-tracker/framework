@@ -1,5 +1,5 @@
 import pytest
-from remix.framework.metadata.parser import main
+from remix.framework.schema.parser import main
 from pathlib import Path
 import os, shutil
 @pytest.mark.skip(reason="Not implemented")
