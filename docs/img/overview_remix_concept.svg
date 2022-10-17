@@ -25,12 +25,21 @@
      showgrid="false"
      inkscape:snap-bbox="true"
      inkscape:zoom="3.108143"
+<<<<<<< HEAD
      inkscape:cx="234.86693"
      inkscape:cy="232.77565"
      inkscape:window-width="3200"
      inkscape:window-height="1721"
      inkscape:window-x="-9"
      inkscape:window-y="-9"
+=======
+     inkscape:cx="144.13751"
+     inkscape:cy="119.52475"
+     inkscape:window-width="2520"
+     inkscape:window-height="1481"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+>>>>>>> 6d1812d38e1f51fbe3dbbbd7c84525a82e00bde0
      inkscape:window-maximized="1"
      inkscape:current-layer="layer1"
      inkscape:object-paths="true"
@@ -1100,14 +1109,19 @@
          x="36.79916"
          y="194.51099" /></text>
     <rect
-       style="fill:#fff5e7;fill-opacity:1;stroke:#726769;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       style="fill:#fffaeb;fill-opacity:1;stroke:#726769;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        id="rect38575-6-2-2-9"
        width="132.58661"
        height="85.047333"
        x="43.902111"
        y="198.29738"
+<<<<<<< HEAD
        ry="10.193862"
        rx="10.203074" />
+=======
+       ry="5"
+       rx="5" />
+>>>>>>> 6d1812d38e1f51fbe3dbbbd7c84525a82e00bde0
     <rect
        style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.544807;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:3.26885, 3.26885;stroke-dashoffset:0;stroke-opacity:1"
        id="rect38575-5-4-5-5"
@@ -1235,6 +1249,7 @@
        transform="translate(0.39039666,0.3879508)"><tspan
          x="55.352234"
          y="247.90057"
+<<<<<<< HEAD
          id="tspan48277">Fuel<tspan
    y="247.90057"
    id="tspan48279"> </tspan></tspan><tspan
@@ -1248,6 +1263,16 @@
          id="tspan48287">CH<tspan
    style="baseline-shift:sub"
    id="tspan48285">4</tspan></tspan></text>
+=======
+         id="tspan6135">Fuel Import<tspan
+   y="247.90057"
+   id="tspan6137"> </tspan></tspan><tspan
+         x="55.352234"
+         y="250.54641"
+         id="tspan6141">CH<tspan
+   style="font-size:65%;baseline-shift:sub"
+   id="tspan6139">4</tspan></tspan></text>
+>>>>>>> 6d1812d38e1f51fbe3dbbbd7c84525a82e00bde0
     <rect
        style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.32883;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        id="rect38575-6-2-9"
@@ -1265,9 +1290,15 @@
        transform="translate(44.07272,-9.0010971)"><tspan
          x="48.364536"
          y="247.90057"
+<<<<<<< HEAD
          id="tspan48291">GT-CH<tspan
    style="baseline-shift:sub"
    id="tspan48289">4</tspan></tspan></text>
+=======
+         id="tspan6145">GT-CH<tspan
+   style="baseline-shift:sub"
+   id="tspan6143">4</tspan></tspan></text>
+>>>>>>> 6d1812d38e1f51fbe3dbbbd7c84525a82e00bde0
     <text
        xml:space="preserve"
        style="font-style:normal;font-weight:normal;font-size:2.11667px;line-height:0;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
@@ -1302,7 +1333,11 @@
        cy="218.93329"
        r="6.8537979" />
     <circle
+<<<<<<< HEAD
        style="fill:#fff5e7;fill-opacity:1;stroke:#000000;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:0;paint-order:markers stroke fill"
+=======
+       style="fill:#fffaeb;fill-opacity:1;stroke:#000000;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:0;paint-order:markers stroke fill"
+>>>>>>> 6d1812d38e1f51fbe3dbbbd7c84525a82e00bde0
        id="path43565-2-4-72"
        cx="159.37212"
        cy="218.93329"
@@ -1340,7 +1375,11 @@
        cy="241.51216"
        r="6.8537979" />
     <circle
+<<<<<<< HEAD
        style="fill:#fff5e7;fill-opacity:1;stroke:#70ad47;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+=======
+       style="fill:#fffaeb;fill-opacity:1;stroke:#70ad47;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+>>>>>>> 6d1812d38e1f51fbe3dbbbd7c84525a82e00bde0
        id="path43565-2-4-72-7"
        cx="159.37212"
        cy="241.51216"
