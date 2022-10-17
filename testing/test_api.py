@@ -179,14 +179,6 @@ class TestDataset:
             example_dataframes["parameters"]["converter_capacityparam"],
         )
 
-    def test_default_dataframes(self):
-        scenario = ScenarioData.from_template()
-
-        assert scenario.ready, "Something went wrong during the init construction"
-        assert isinstance(
-            scenario, ScenarioData
-        ), "Something went wrong during the init construction"
-
     def test_wrong_dataframes(self):
         defaults_shallow = default_dataframes(flat=True)
         wrong_dataframes = defaults_shallow.copy()

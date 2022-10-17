@@ -120,30 +120,6 @@ class Instance(ScenarioData):
              "sets": serialized_sets}
         )
 
-    # TODO: ADD A NICE REPR METHOD THAT TELLS US WHAT IS GOING IN THE MODEL
-    # def __repr__(self) ...
-    # TODO: find another name.
-    @classmethod
-    def from_template(
-        cls,
-        datadir="./data",
-        template=None,
-        version="latest",
-        index_names=False,
-        column_names=True,
-        as_lists=True,
-    ):
-        # TODO: Call the bottom constructor.
-        instance = super().from_template(
-            template=template,
-            version=version,
-            index_names=index_names,
-            column_names=column_names,
-            as_lists=as_lists,
-        )
-        instance.datadir = datadir
-        return instance
-
     @classmethod
     def from_path(
         cls,

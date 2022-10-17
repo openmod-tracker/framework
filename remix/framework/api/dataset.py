@@ -371,35 +371,6 @@ class ScenarioData:
         instance.ready = True
         return instance
 
-    # TODO: Convert to the standard init
-    @classmethod
-    def from_template(
-        cls,
-        template=None,
-        version="latest",
-        index_names=False,
-        column_names=False,
-        as_lists=False,
-    ):
-        """Use this method to initialize an empty scenario.
-        Arguments:
-            template : Template describing the data elements needed.
-            version : REMix model version, defaults to "latest".
-            index_names : If true, the templates will have index names.
-            column_names : If true, the templates will have column names.
-            as_list : If true, the templates will be given as lists.
-        """
-        latest_df = default_dataframes(
-            version=version,
-            template=template,
-            column_names=column_names,
-            index_names=index_names,
-            as_lists=as_lists,
-        )
-        instance = cls.from_dataframes(latest_df)
-        instance.ready = True
-        return instance
-
 
 def container_factory(descriptor, name="Container"):
     """Dynamic instantiation of classes is very tricky. This factory function takes care
