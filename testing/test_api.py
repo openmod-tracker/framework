@@ -1,7 +1,7 @@
 from pandas import DataFrame, MultiIndex
 from pandas.testing import assert_frame_equal
 import pytest
-from remix.framework.metadata.schemas import default_dataframes
+from remix.framework.schema.templates import default_dataframes
 from remix.framework.api.dataset import ScenarioData, DataPackage, container_factory
 from pathlib import Path
 from remix.framework.tools.utilities import build_timeseries_range, read_csv
