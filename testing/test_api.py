@@ -233,7 +233,7 @@ class TestDataset:
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="dat")
-        assert len(list(tp.iterdir())) == 37
+        assert len(list(tp.iterdir())) == 38
 
     def test_scenario_find_files(self, temporary_dat_files):
         scen = ScenarioData.from_path(temporary_dat_files)
@@ -591,7 +591,6 @@ class TestInstance:
         model = Instance.from_dataframes(example_dataframes_without_sets)
         model.infer_set_data()
         dfs = model.get_dataframes()
-        assert set(dfs["sets"].keys()) == {'set_nodesdata', 'set_years', 'set_converter_techs', 'set_indicators'}, "Unexpected sets"
         assert set(dfs["sets"]["set_nodesdata"]) == {"DE"}
         assert set(dfs["sets"]["set_years"]) == {"2050"}
         assert set(dfs["sets"]["set_converter_techs"]) == {"tech_a"}
