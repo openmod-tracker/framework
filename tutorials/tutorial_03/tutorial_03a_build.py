@@ -52,7 +52,7 @@ link_connections.loc[idx["CH__IT", "CH_data"], ["start"]] = 1
 link_connections.loc[idx["CH__IT", "IT_data"], ["end"]] = 1
 link_connections = link_connections.dropna(how="all").fillna(0)
 
-m.parameter.transport_linkstartend = [link_connections]
+m.parameter.add(link_connections, "transport_linkstartend")
 link_connections
 # %% [markdown]
 # Next we define the lengths for each corridor. Here we can use different terrain types.
@@ -71,8 +71,7 @@ link_lengths.loc[idx["DE__CH", "sea"], ["distance"]] = 0.0
 link_lengths.loc[idx["CH__IT", "sea"], ["distance"]] = 0.0
 # link_lengths = link_lengths.dropna()
 
-m.parameter.transport_distanceparam = [link_lengths]
-link_lengths
+m.parameter.add(link_lengths, "transport_distanceparam")
 # %% [markdown]
 # With the line corridors now defined, we can start adding lines to be optimized to the model.
 # %%
@@ -86,7 +85,7 @@ link_caps.loc[
     :, ["linesUpperLimit"]
 ] = 100  # Allow to build 15 GW for all links as the upper limit
 
-m.parameter.transport_linesparam = [link_caps]
+m.parameter.add(link_caps, "transport_linesparam")
 link_caps
 # %% [markdown]
 # Define the technology information of the network
@@ -98,7 +97,7 @@ tech_params = pd.DataFrame(
 tech_params.loc[:, "lifeTime"] = 40
 tech_params.loc[:, "flowUpperLimit"] = 1
 
-m.parameter.transport_techparam = [tech_params]
+m.parameter.add(tech_params, "transport_techparam")
 tech_params
 # %% [markdown]
 # Define the commodity and rated capacity of the network technology
@@ -111,7 +110,7 @@ transport_coefficient = pd.DataFrame(
 )
 transport_coefficient["coefficient"] = 1  # GWh / h
 
-m.parameter.transport_coefficient = [transport_coefficient]
+m.parameter.add(transport_coefficient, "transport_coefficient")
 transport_coefficient
 # %% [markdown]
 # Define the losses for the converter stations
@@ -124,7 +123,7 @@ coef_per_flow[
     "coefPerFlow"
 ] = -0.014  # electrical losses of 14 MWh/h for each flow of 1 GWh/h
 
-m.parameter.transport_coefperflow = [coef_per_flow]
+m.parameter.add(coef_per_flow, "transport_coefperflow")
 coef_per_flow
 
 # %% [markdown]
@@ -143,7 +142,7 @@ coef_per_dist.loc[
 )  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km distance
 coef_per_dist.loc[idx[:, :, :, "sea"], idx["coefPerDistance"]] = -0.00003
 
-m.parameter.transport_coefperdistance = [coef_per_dist]
+m.parameter.add(coef_per_dist, "transport_coefperdistance")
 coef_per_dist
 # %% [markdown]
 # Define indicators for each line built
@@ -165,7 +164,7 @@ link_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
 link_indicators.loc[idx["OMFix", "global"], "perLineTotal"] = 1.8
 link_indicators = link_indicators.fillna(0)
 
-m.parameter.accounting_transportlines = [link_indicators]
+m.parameter.add(link_indicators, "accounting_transportlines")
 link_indicators
 # %% [markdown]
 # Define indicators for each line-km built (this needs the additional set for terrain modifiers, such as land and sea)
@@ -197,7 +196,7 @@ indicators_distance.loc[
 ] = 0.00975
 indicators_distance = indicators_distance.fillna(0)
 
-m.parameter.accounting_transportdistance = [indicators_distance]
+m.parameter.add(indicators_distance, "accounting_transportdistance")
 indicators_distance
 # %% [markdown]
 # ## Adding additional demand and converters to the model
@@ -206,7 +205,6 @@ indicators_distance
 # "converter_activityProfile.dat"
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 
-m.profile.converter_activityprofile = []
 for data_node in ["CH_data", "FR_data", "IT_data"]:
 
     converter_activityProfile = profiles[["PV", "Wind_onshore"]]
@@ -226,7 +224,7 @@ for data_node in ["CH_data", "FR_data", "IT_data"]:
         ["region", "years", "techs", "type"]
     )
 
-    m.profile.converter_activityprofile.append(converter_activityProfile)
+    m.profile.add(converter_activityProfile, "converter_activityprofile")
 
 m.profile.converter_activityprofile
 converter_activityProfile
@@ -253,7 +251,7 @@ demand_IT_FR_CH = demand_IT_FR_CH.set_index(
     ["years", "techs", "commodity", "type"], append=True
 )
 
-m.profile.sourcesink_profile.append(demand_IT_FR_CH)
+m.profile.add(demand_IT_FR_CH, "sourcesink_profile")
 demand_IT_FR_CH
 # %%
 # "sourcesink_config.dat" (demand configuration)
@@ -264,7 +262,7 @@ demand_cfg = pd.DataFrame(
 )
 demand_cfg["usesFixedProfile"] = 1
 
-m.parameter.sourcesink_config.append(demand_cfg)
+m.parameter.add(demand_cfg, "sourcesink_config")
 demand_cfg
 # %% [markdown]
 # Add converter capacities to the data nodes of France, Switzerland and Italy.
@@ -296,7 +294,7 @@ converter_capacityParam.loc[
 
 converter_capacityParam = converter_capacityParam.dropna(how="all")
 
-m.parameter.converter_capacityparam.append(converter_capacityParam)
+m.parameter.add(converter_capacityParam, "converter_capacityparam")
 converter_capacityParam
 # %%
 # limiting the annual sum of fuel imports into a model region
@@ -311,7 +309,7 @@ sourcesink_annualSum.loc[
 ] = np.inf
 sourcesink_annualSum.dropna(inplace=True)
 
-m.parameter.sourcesink_annualsum.append(sourcesink_annualSum)
+m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")
 sourcesink_annualSum
 
 # %%
@@ -326,7 +324,7 @@ sourcesink_annualSum.loc[
 ] = -np.inf
 sourcesink_annualSum.dropna(inplace=True)
 
-m.parameter.sourcesink_annualsum.append(sourcesink_annualSum)
+m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")
 sourcesink_annualSum
 # %%
 # "sourcesink_config.dat" (emission configuration)
@@ -343,7 +341,7 @@ sourcesink_config.loc[
 ] = 1
 sourcesink_config.dropna(inplace=True)
 
-m.parameter.sourcesink_config.append(sourcesink_config)
+m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
 
 # %%
@@ -360,7 +358,7 @@ sourcesink_config.loc[
 ] = 1
 sourcesink_config.dropna(inplace=True)
 
-m.parameter.sourcesink_config.append(sourcesink_config)
+m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
 # %%
 # writing `*.dat` files to `tutorial_03/data/` directory

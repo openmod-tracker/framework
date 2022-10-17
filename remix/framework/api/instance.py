@@ -141,14 +141,6 @@ class Instance(ScenarioData):
         serialized_profiles = instance.profile.serialize()
         serialized_maps = instance.map.serialize()
 
-        for key, param in serialized_params.items():
-            if not isinstance(param, list):
-                serialized_params[key] = [param]
-
-        for key, profile in serialized_profiles.items():
-            if not isinstance(param, list):
-                serialized_profiles[key] = [profile]
-
         instance.assign_attributes({
             "parameters": serialized_params,
             "timeseries": serialized_profiles,
