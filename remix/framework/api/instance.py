@@ -4,7 +4,6 @@
 
 import os
 
-import attrs
 from pandas import MultiIndex
 
 from remix.framework.api.dataset import ScenarioData
@@ -15,7 +14,6 @@ from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
 
 
-@attrs.define
 class Instance(ScenarioData):
     """This class sets up all lists necessary to build a full energy system model
     in REMix as empty lists. These are used in the model-building process to collect
@@ -23,8 +21,10 @@ class Instance(ScenarioData):
     a functional REMix model.
     """
 
-    config: dict = attrs.field(default=None)
-    datadir: str = attrs.field(default="./data")
+    def __init__(self, **kwargs) -> None:
+        super().__init__(**kwargs)
+        self.datadir = kwargs.get("datadir", "./data")
+        self.config = kwargs.get("config", None)
 
     def run(
         self,
@@ -155,8 +155,10 @@ class Instance(ScenarioData):
         logger=lambda x: None,
         inherit=True,
     ):
-        instance = super().from_path(path=path, parent_files=parent_files, version=version,
-                                     name=name, roundts=roundts, logger=logger, inherit=inherit)
+        instance = super().from_path(
+            path=path, parent_files=parent_files, version=version,
+            name=name, roundts=roundts, logger=logger, inherit=inherit
+        )
 
         serialized_sets = instance.set.serialize()
         serialized_params = instance.parameter.serialize()
@@ -171,27 +173,10 @@ class Instance(ScenarioData):
             if not isinstance(param, list):
                 serialized_profiles[key] = [profile]
 
-        instance.assign_attributes(
-            {"parameters": serialized_params,
-             "timeseries": serialized_profiles,
-             "maps": serialized_maps,
-             "sets": serialized_sets}
-        )
+        instance.assign_attributes({
+            "parameters": serialized_params,
+            "timeseries": serialized_profiles,
+            "maps": serialized_maps,
+            "sets": serialized_sets
+        })
         return instance
-
-    def add(self, data, attribute):
-
-        attrs = [self.map, self.parameter, self.profile, self.set]
-        found_any = False
-        for a in attrs:
-            if f"_{attribute}" in a.__dict__:
-                df = getattr(a, attribute)
-                if isinstance(df, list):
-                    df = getattr(a, attribute)[0]
-                setattr(a, attribute, merge_dfs([df, data]))
-                found_any = True
-
-        if not found_any:
-            similar = "crazy method that guesses what you could have meant, to be implemented!"
-            msg = f"The attribute {attribute} is not available. Did you mean {similar}?"
-            raise AttributeError(msg)

@@ -101,7 +101,7 @@ def read_dat(file):
         df = pd.read_csv(file, header=None)
         df[0] = df[0].astype(str)
         df = df.set_index(0)
-        
+
     return df
 
 

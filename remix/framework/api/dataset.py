@@ -28,8 +28,6 @@ from remix.framework.tools.utilities import read_file
 from remix.framework.tools.utilities import to_dat
 
 
-# TODO: Get rid of attrs.
-@attrs.define
 class ScenarioData:
     """REMix scenario dataset.
 
@@ -50,26 +48,37 @@ class ScenarioData:
         dataframes: Dataframes contained in the object.
         roundts : If 1, the output functions will round time series values.
     """
+    def __init__(self, **kwargs) -> None:
 
-    path: Path = attrs.field(default=None)
-    errors: list = attrs.field(factory=list)
-    files: list = attrs.field(factory=list)
-    name: str = attrs.field(default="base")
-    parent_files: list = attrs.field(default=None)
-    version: str = attrs.field(default="latest")
-    dataframes: dict = attrs.field(default=None)
-    ready: dict = attrs.field(default=False)
-    roundts: int = attrs.field(default=0)
-    logger = attrs.field(default=lambda x: None)
-    arranged_files: dict = attrs.field(init=False)
-    sets: dict = attrs.field(init=False)
-    parameters: dict = attrs.field(init=False)
-    timeseries: dict = attrs.field(init=False)
-    maps: dict = attrs.field(init=False)
-    set: dict = attrs.field(init=False)
-    parameter: dict = attrs.field(init=False)
-    profile: dict = attrs.field(init=False)
-    map: dict = attrs.field(init=False)
+        dataframes = kwargs.get("dataframes", None)
+        self.errors = kwargs.get("errors", [])
+        self.files = kwargs.get("files", [])
+        self.logger = lambda x: None
+        self.name = kwargs.get("name", "base")
+        self.parent_files = kwargs.get("files", None)
+        self.path = kwargs.get("path", None)
+        self.roundts = kwargs.get("roundts", 0)
+        self.version = kwargs.get("version", "latest")
+
+        self.ready = False
+
+        self.dataframes = default_dataframes()
+
+        self.assign_attributes(descriptor=self.dataframes)
+
+        self.datafields_lookup = {}
+        datafields = {
+            "sets": "set",
+            "parameters": "parameter",
+            "maps": "map",
+            "timeseries": "profile"
+        }
+
+        if dataframes is not None:
+            for k, v in dataframes.items():
+                for df_key, df in v.items():
+                    obj = getattr(self, datafields[k])
+                    obj.add(df, df_key.replace("set_", "").replace("map_", ""))
 
     def _find_files(self):
         files = list(Path(self.path).glob("*.dat"))
@@ -357,8 +366,8 @@ class ScenarioData:
                 mssn = "[" + " ".join(missing).strip(" ") + "]"
                 raise KeyError(f"the keys: {mssn} are not valid")
             dataframes = distribute_dictionary(dataframes)
+
         instance = cls(path=None, version=version, name=name, dataframes=dataframes)
-        instance.assign_attributes(descriptor=dataframes)
         instance.ready = True
         return instance
 
@@ -435,6 +444,14 @@ def container_factory(descriptor, name="Container"):
             ]
             _attrs = [a for a in _attrs if a != "name"]
             return f"{self.name} with the following items: {_attrs}"
+
+        def add(self, new_data, label):
+            if f"_{label}" in self.__dict__.keys():
+                current_data = getattr(self, f"_{label}")
+                if self.name == "Sets":
+                    current_data.extend(new_data)
+                else:
+                    setattr(self, "_" + label, merge_dfs([new_data, current_data]))
 
         def serialize(self):
             """Covnert the container into a dictionary"""
