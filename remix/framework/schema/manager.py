@@ -5,14 +5,14 @@ from glob import glob
 from pathlib import Path
 from pathlib import PurePath
 
-import yaml
+import json
 
-LATEST = Path(__file__).parent.joinpath("schemas").joinpath("latest")
-METADATA_EXISTS = LATEST.exists()
+LATEST = Path(__file__).parent.joinpath("json").joinpath("latest")
+METADATA_EXISTS =  LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
-if (not METADATA_EXISTS) or METADATA_ISEMPTY:
-    from remix.framework.metadata.parser import main as parse
 
+if (not METADATA_EXISTS) or METADATA_ISEMPTY:
+    from remix.framework.schema.parser import main as parse
     parse()
 
 
@@ -20,14 +20,9 @@ class Manager:
     """REMix data schema manager"""
 
     def get_schemas(self, version="latest"):
-        """Get schemas from the local storage."""
-        available_versions = list(Path(__file__).parent.joinpath("schemas").iterdir())
-        available_versions = [
-            s
-            for s in available_versions
-            if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or ("latest" in str(s))
-        ]
-        schema_dict = {PurePath(s).parts[-1]: s for s in available_versions}
+        available_versions = list(Path(__file__).parent.joinpath("json").iterdir())
+        available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or ("latest" in str(s))]
+        schema_dict = {PurePath(s).parts[-1]:s for s in available_versions}
         version_values = {self.calculate_value(k): v for k, v in schema_dict.items()}
         latest_version = version_values[max(version_values.keys())]
 
@@ -63,15 +58,13 @@ class Manager:
 
     @staticmethod
     def find_schema_paths(path):
-        """Find schemas in the local storage path."""
-        schema_paths = glob(os.path.join(path, "*.schema.yaml"))
+        schema_paths = glob(os.path.join(path, "*.schema.json"))
         return schema_paths
 
     @staticmethod
     def load_schema(path):
-        """Load the schema."""
-        with open(os.path.join(path), "rb") as fil:
-            schema = yaml.safe_load(fil.read())
+        with open(os.path.join(path), "rb") as f:
+            schema = json.loads(f.read())
         return schema
 
     @staticmethod
