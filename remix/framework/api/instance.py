@@ -1,13 +1,8 @@
 """
 
 """
-import copy
 import os
-from collections.abc import MutableMapping
-from collections.abc import MutableSequence
-from collections.abc import MutableSet
-
-from pandas import MultiIndex
+from pandas import DataFrame, MultiIndex
 
 from remix.framework.api.dataset import ScenarioData
 from remix.framework.api.run import run_remix
@@ -29,8 +24,8 @@ class Instance(ScenarioData):
 
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
-
-        self.assign_attributes(descriptor=default_dataframes())
+        as_lists = kwargs.get("as_lists", False)
+        self.assign_attributes(descriptor=default_dataframes(as_lists=as_lists))
 
         datafields = {
             "sets": "set",
@@ -209,6 +204,7 @@ class Instance(ScenarioData):
         roundts=1,
         logger=lambda x: None,
         inherit=True,
+        as_lists=False
     ):
         instance = super().from_path(
             path=path,
@@ -219,8 +215,16 @@ class Instance(ScenarioData):
             logger=logger,
             inherit=inherit
         )
+        if as_lists:
+            descriptor = instance.dataframes
+            for k, v in descriptor.items():
+                if k != "sets":
+                    descriptor[k][v] = [descriptor[k][v]]
+            instance.assign_attributes(descriptor=descriptor)
+            instance.update_dataframes()
 
-        instance.assign_attributes(descriptor=instance.dataframes)
+        else:
+            instance.assign_attributes(descriptor=instance.dataframes)
         return instance
 
 
@@ -246,9 +250,12 @@ def container_factory(descriptor, name="Container"):
         def __init__(self):
             self.name = name
             for key, value in descriptor.items():
-                if isinstance(value, (MutableSet, MutableMapping, MutableSequence)):
-                    value = copy.deepcopy(value)
-                setattr(self, "_" + key.lower(), value)
+                if isinstance(value, (list, DataFrame)):
+                    setattr(self, "_" + key.lower(), value)
+                else:
+                    wrong_type = type(value)
+                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, try list or pandas.DataFrame")
+
 
         def __repr__(self):
             _attrs = [
@@ -274,7 +281,16 @@ def container_factory(descriptor, name="Container"):
                 if self.name == "Sets":
                     current_data.extend(new_data)
                 else:
-                    setattr(self, "_" + label, merge_dfs([new_data, current_data]))
+                    if isinstance(current_data, DataFrame):
+                        setattr(self, "_" + label, merge_dfs([new_data, current_data]))
+                    elif isinstance(current_data, list):
+                        if isinstance(new_data, list):
+                            current_data.extend(new_data)
+                        elif isinstance(new_data, DataFrame):
+                            current_data.append(new_data)
+                        else:
+                            wrong_type = type(new_data)
+                            raise TypeError(f"{wrong_type} is not valid try a pandas.DataFrame or a list")
 
         def serialize(self):
             """Covnert the container into a dictionary"""

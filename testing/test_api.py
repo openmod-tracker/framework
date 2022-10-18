@@ -495,11 +495,15 @@ class TestDataset:
             scenario = ScenarioData.from_dataframes(wrong_dataframes)
 
     def test_container_factory_repr(self):
-        MyClass = container_factory({"attribute": 1}, "MyClass")
+        MyClass = container_factory({"attribute": [1]}, "MyClass")
         instance = MyClass()
         assert instance.__repr__() == "MyClass with the following items: ['attribute']"
         assert instance.__str__() == "MyClass with the following items: ['attribute']"
 
+    def test_container_factory_error(self):
+        with pytest.raises(TypeError) as e_info:
+            MyClass = container_factory({"attribute": 1}, "MyClass")
+            instance = MyClass()
 class TestRunner:
 
     def test_normal_run(self, tmp_path):
