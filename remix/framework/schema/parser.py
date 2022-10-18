@@ -22,7 +22,7 @@ PROFILE_FIELDS = ["fixed", "lower", "upper"]
 PROFILE_VALUE = {"name": "Value", "title": "Profile values", "type": "number"}
 
 
-def main():
+def main(as_resource=True):
     file_list = [os.path.join(root, cur_file)
                  for root, _, files in os.walk(SOURCE_DIRECTORY)
                  for cur_file in files
@@ -58,26 +58,32 @@ def main():
             build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks
         ]
 
-        write_schemas(schemas)
+        write_schemas(schemas, as_resource)
 
-    write_schemas(map_schemas)
-    write_schemas(set_schemas)
+    write_schemas(map_schemas, as_resource)
+    write_schemas(set_schemas, as_resource)
 
 
-def write_schemas(schemas):
+def write_schemas(schemas, as_resource=True):
     """Write schemas to .yaml and .json
 
     Args:
         schemas (list): List containing the schema name and respective data
     """
-    for n, s in schemas:
+    for n, t, d, s in schemas:
+        resource = {
+            "name": n,
+            "title": t,
+            "description": d,
+            "schema": s
+        }
         filepath = TARGET_DIRECTORY_YAML / "{}.schema.yaml".format(n)
+        output_file = resource if as_resource else s
         with open(filepath, 'w') as output:
-            yaml.dump(s, output, sort_keys=False, default_flow_style =False)
+            yaml.dump(output_file, output, sort_keys=False, default_flow_style =False)
         filepath = TARGET_DIRECTORY_JSON / "{}.schema.json".format(n)
         with open(filepath, 'w') as output:
-            json.dump(s, output, indent=4)
-
+            json.dump(output_file, output, indent=4)
 
 def extract_source_data(source_file: Path):
     """Open source_file and extract the markdown templates [markdown],
@@ -218,8 +224,8 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     ]
 
     foreign_key_fields.extend(fields)
-    schema = {"name": name, "title":title, "description":description, "fields": foreign_key_fields, "foreignKeys": schema_fks}
-    return name, schema
+    schema = { "fields": foreign_key_fields, "foreignKeys": schema_fks}
+    return name, title, description, schema
 
 
 def get_all_sets(filename):
@@ -251,9 +257,6 @@ def build_set_schema(set_data):
     name, title, extension, description = set_data
     type = "string" if name not in YEARTYPES else "number"
     schema = {
-        "name": name,
-        "title": title,
-        "description": description,
         "fields": [
             {
                 "name": name,
@@ -264,7 +267,7 @@ def build_set_schema(set_data):
         ],
         "primaryKey": name,
     }
-    return extension, schema
+    return extension, title, description, schema
 
 
 def get_all_maps(filename):
@@ -323,7 +326,9 @@ def build_map_schemas(map_, sets, equalities):
         {"fields": [m], "reference": {"fields": [m], "resource": set_maps[m][1]}}
         for m in map_[0:-1]
     ]
-    return map_[-1], {"name": map_[-1], "title": title, "description": description, "fields": fields, "foreignKeys": foreignKeys}
+    name = map_[-1]
+    schema = {"fields": fields, "foreignKeys": foreignKeys}
+    return name , title,  description, schema
 
 
 if __name__ == "__main__":

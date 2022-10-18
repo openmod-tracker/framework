@@ -1,10 +1,20 @@
 import pytest
 from remix.framework.schema.parser import main
+from remix.framework.schema.templates import sm
 from pathlib import Path
 import os, shutil
 import platform
-
+import jsonschema
+import requests
+import json
 is_linux = platform.system() == "Linux"
+
+@pytest.fixture
+def table_schema():
+    PROFILE = "https://specs.frictionlessdata.io/schemas/table-schema.json"
+    response = requests.get(PROFILE).json()
+    return response
+
 @pytest.mark.skip(reason="Not implemented")
 class TestManager:
     def test_get_schemas(self):
@@ -57,4 +67,23 @@ class TestParser:
         METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
 
         assert not METADATA_ISEMPTY
+
+    def test_validate_schemas(self,table_schema):
+        schemas = sm.get_schemas()
+        validator = jsonschema.Draft4Validator(table_schema)
+        for schema in schemas:
+            try:
+                validator.validate(schema)
+            except jsonschema.ValidationError:
+                for e in validator.iter_errors(schema):
+                    print(e)
+                raise jsonschema.ValidationError
+
+    def test_get_tabular_package_template(self):
+        package_template = sm.get_tabular_package_template()
+        
+        for key in ["name", "profile", "resources"]:
+            assert key in package_template.keys()
+
+        
 

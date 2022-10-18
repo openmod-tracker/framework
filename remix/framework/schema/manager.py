@@ -19,7 +19,7 @@ if (not METADATA_EXISTS) or METADATA_ISEMPTY:
 class Manager:
     """REMix data schema manager"""
 
-    def get_schemas(self, version="latest"):
+    def get_resources(self, version="latest"):
         available_versions = list(Path(__file__).parent.joinpath("json").iterdir())
         available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or ("latest" in str(s))]
         schema_dict = {PurePath(s).parts[-1]:s for s in available_versions}
@@ -43,18 +43,28 @@ class Manager:
         )
         return schemas
 
-    def get_json_schema(self, version="latest"):
-        """Get the given schema as a dictionary."""
-        schemas = self.get_schemas(version=version)
-        resources = [
-            {"name": k, "schema": v} for k, v in schemas.items() if k != "version"
-        ]
-        ver = schemas["version"]
-        json_schema = {
-            "name": f"REMix data v{ver}",
-            "resources": resources,
+    def get_schemas(self, version="latest"):
+        """Get as proper schemas."""
+        resources = self.get_resources(version=version)
+        schemas = {
+            k: v["schema"] for k, v in resources.items() if k != "version"
         }
-        return json_schema
+        return schemas
+
+    def get_tabular_package_template(self, version="latest"):
+        """Get the given schema as a dictionary."""
+        resources = self.get_resources(version=version)
+        resource_array = [
+            v for k, v in resources.items() if k != "version"
+        ]
+        ver = resources["version"]
+        package = {
+            "name": f"REMix data v{ver}",
+            "profile": "tabular-data-package",
+            "resources": resource_array
+            
+        }
+        return package
 
     @staticmethod
     def find_schema_paths(path):
