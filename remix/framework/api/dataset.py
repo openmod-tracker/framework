@@ -8,9 +8,6 @@ Todo:
     * Implement caching to harmonize with inheritance.
 """
 import copy
-from collections.abc import MutableMapping
-from collections.abc import MutableSequence
-from collections.abc import MutableSet
 from os.path import exists
 from os.path import join
 from pathlib import Path
@@ -50,7 +47,7 @@ class ScenarioData:
     """
     def __init__(self, **kwargs) -> None:
 
-        dataframes = kwargs.get("dataframes", None)
+        self.dataframes = kwargs.get("dataframes", None)
         self.errors = kwargs.get("errors", [])
         self.files = kwargs.get("files", [])
         self.logger = lambda x: None
@@ -61,24 +58,6 @@ class ScenarioData:
         self.version = kwargs.get("version", "latest")
 
         self.ready = False
-
-        self.dataframes = default_dataframes()
-
-        self.assign_attributes(descriptor=self.dataframes)
-
-        self.datafields_lookup = {}
-        datafields = {
-            "sets": "set",
-            "parameters": "parameter",
-            "maps": "map",
-            "timeseries": "profile"
-        }
-
-        if dataframes is not None:
-            for k, v in dataframes.items():
-                for df_key, df in v.items():
-                    obj = getattr(self, datafields[k])
-                    obj.add(df, df_key.replace("set_", "").replace("map_", ""))
 
     def _find_files(self):
         files = list(Path(self.path).glob("*.dat"))
@@ -126,43 +105,6 @@ class ScenarioData:
         if len(duplicates) > 0:
             raise RuntimeError("Duplicate files found in the input")
 
-    def assign_attributes(self, descriptor=None):
-        """This method is the main updating method. If it is run without an argument, it will assign
-        its dataframes to its Container objects. If it is run with a descriptor, the descriptor can
-        be used to initialize the Containers. It is recommended that this last option is not
-        done outside of the from_dataframes method.
-
-        Args:
-            descriptor (DataFrame, optional): Descriptor containing REMix dataframes in deep form.
-                                              Defaults to None.
-        """
-        if descriptor is None:
-            short_sets = {
-                k.replace("set_", ""): v for k, v in self.dataframes["sets"].items()
-            }
-            self.set = container_factory(short_sets, "Sets")()
-            self.parameter = container_factory(
-                self.dataframes["parameters"], "Parameters"
-            )()
-            self.profile = container_factory(
-                self.dataframes["timeseries"], "Profiles"
-            )()
-            short_maps = {
-                k.replace("map_", ""): v for k, v in self.dataframes["maps"].items()
-            }
-        else:
-            short_sets = {
-                k.replace("set_", ""): v for k, v in descriptor["sets"].items()
-            }
-            self.set = container_factory(short_sets, "Sets")()
-            self.parameter = container_factory(descriptor["parameters"], "Parameters")()
-            self.profile = container_factory(descriptor["timeseries"], "Profiles")()
-            short_maps = {
-                k.replace("map_", ""): v for k, v in descriptor["maps"].items()
-            }
-
-        self.map = container_factory(short_maps, "Maps")()
-
     def write(self, output_path=None, inspect=False, fileformat="csv"):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
@@ -171,7 +113,7 @@ class ScenarioData:
             inspect : If true, this function will return the dataframes.
             fileformat : Format of the inherited files.
         """
-        dataframes = self.get_dataframes()
+        dataframes = self.dataframes
         sets = dataframes["sets"]
         parameters = dataframes["parameters"]
         timeseries = dataframes["timeseries"]
@@ -271,29 +213,6 @@ class ScenarioData:
             files[name.replace(".dat", "").replace(".csv", "").lower()] = dataframe
         return files
 
-    def get_dataframes(self):
-        """Method to get this scenario dataframes."""
-        if not self.ready:
-            self.inherit()
-        self.update_dataframes()
-        return self.dataframes
-
-    def update_dataframes(self):
-        """Update dataframes using the current state of containers"""
-        sets = self.set.serialize()
-        sets = {f"set_{k}": v for k, v in sets.items()}
-        parameters = self.parameter.serialize()
-        timeseries = self.profile.serialize()
-        maps = self.map.serialize()
-        maps = {f"map_{k}": v for k, v in maps.items()}
-        dataframes = {
-            "sets": sets,
-            "maps": maps,
-            "parameters": parameters,
-            "timeseries": timeseries,
-        }
-        self.dataframes = dataframes
-
     def inherit(self):
         """Build dataframes based on the given input files"""
         if isinstance(self.path, str):
@@ -302,7 +221,6 @@ class ScenarioData:
         self._split_parameters_sets()
         self._search_duplicates()
         self._inherit_dataframes()
-        self.assign_attributes()
         self.ready = True
 
     @classmethod
@@ -370,84 +288,6 @@ class ScenarioData:
         instance = cls(path=None, version=version, name=name, dataframes=dataframes)
         instance.ready = True
         return instance
-
-
-def container_factory(descriptor, name="Container"):
-    """Dynamic instantiation of classes is very tricky. This factory function takes care
-       of this.
-
-    Args:
-        descriptor (Mapping) : A mapping describing the properties of the instantiated class.
-        name (str, optional) : Name of the container class. Defaults to "Container".
-
-    Raises:
-        TypeError : If the descriptor given is not a mapping, we raise an error.
-
-    Returns:
-        object : container_factory class
-    """
-    # TODO: Try to write with type instead.
-    # cls = type("Test", (,), {"a": 1, "b": lambda self, x: x})
-    class Class:
-        """Generic container class"""
-
-        def __init__(self):
-            self.name = name
-            for key, value in descriptor.items():
-                if isinstance(value, (MutableSet, MutableMapping, MutableSequence)):
-                    value = copy.deepcopy(value)
-                setattr(self, "_" + key.lower(), value)
-
-        def __repr__(self):
-            _attrs = [
-                a
-                for a in dir(self)
-                if not a.startswith("_") and not callable(getattr(self, a))
-            ]
-            _attrs = [a for a in _attrs if a != "name"]
-            return f"{self.name} with the following items: {_attrs}"
-
-        def __str__(self):
-            _attrs = [
-                a
-                for a in dir(self)
-                if not a.startswith("_") and not callable(getattr(self, a))
-            ]
-            _attrs = [a for a in _attrs if a != "name"]
-            return f"{self.name} with the following items: {_attrs}"
-
-        def add(self, new_data, label):
-            if f"_{label}" in self.__dict__.keys():
-                current_data = getattr(self, f"_{label}")
-                if self.name == "Sets":
-                    current_data.extend(new_data)
-                else:
-                    setattr(self, "_" + label, merge_dfs([new_data, current_data]))
-
-        def serialize(self):
-            """Covnert the container into a dictionary"""
-            serialized = self.__dict__.copy()
-            serialized = {s.strip("_"): v for s, v in serialized.items() if s != "name"}
-            return serialized
-
-    for k, _ in descriptor.items():
-        setattr(Class, k.lower(), __managed_attribute(k))
-    Class.__name__ = name.title()
-    return Class
-
-
-def __managed_attribute(name: str):
-    storage_name = "_" + name.lower()
-
-    @property
-    def prop(self):
-        return getattr(self, storage_name)
-
-    @prop.setter
-    def prop(self, value):
-        setattr(self, storage_name, value)
-
-    return prop
 
 
 @attrs.define
@@ -528,7 +368,7 @@ class DataPackage:
                 output_path=output_path, inspect=True, fileformat=fileformat
             )
         else:
-            dataframes = self.scenarios[scenario].get_dataframes()
+            dataframes = self.scenarios[scenario].dataframes
         return dataframes
 
     def inherit_all(self, output_path, fileformat="dat"):
