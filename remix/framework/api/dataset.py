@@ -460,9 +460,6 @@ def __managed_attribute(name: str):
         setattr(self, storage_name, value)
 
     return prop
-
-
-@attrs.define
 class DataPackage:
     """REMix data package. Container of one or more scenarios.
 
@@ -470,14 +467,12 @@ class DataPackage:
         path : Main directory of the package.
         version : List of files contained in the object.
     """
-
-    path: Path = attrs.field(default=None)
-    version: str = attrs.field(default="latest")
-    roundts: int = attrs.field(default=0)
-    logger = attrs.field(default=lambda x: None)
-    scenarios: dict = attrs.field(factory=dict)
-
-    def __attrs_post_init__(self):
+    def __init__(self, path=None, version="latest", **kwargs):
+        self.path = path
+        self.version = version
+        self.roundts = kwargs.get("roundts", "0")
+        self.logger = kwargs.get("logger", lambda x: None)
+        self.scenarios = kwargs.get("scenarios", {})
         if isinstance(self.path, str):
             self.path = Path(self.path)
         self.find_scenarios()
