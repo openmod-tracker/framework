@@ -25,6 +25,7 @@ class Instance(ScenarioData):
         super().__init__(**kwargs)
         self.datadir = kwargs.get("datadir", "./data")
         self.config = kwargs.get("config", None)
+        self.ready = True
 
     def run(
         self,
@@ -113,12 +114,12 @@ class Instance(ScenarioData):
             # GAMS does not like set_years unsorted (maybe also others?)
             serialized_sets[_set[4:]].sort()
 
-        self.assign_attributes(
-            {"parameters": non_empty_parameters,
-             "timeseries": non_empty_profiles,
-             "maps": serialized_maps,
-             "sets": serialized_sets}
-        )
+        self.assign_attributes({
+            "parameters": non_empty_parameters,
+            "timeseries": non_empty_profiles,
+            "maps": serialized_maps,
+            "sets": serialized_sets
+        })
 
     @classmethod
     def from_path(
