@@ -9,10 +9,6 @@ from remix.framework.schema.manager import Manager
 from remix.framework.tools.utilities import build_timeseries_range
 
 PROFILEIDS = ["profile", "timeseries"]
-
-TEMPLATES = Path(__file__).parent.joinpath("templates")
-TEMPLATE_MAP = {"tutorials": TEMPLATES.joinpath("tutorials.json")}
-
 IGNORED_SETS = ["set_profileTypes", "set_soc", "set_distanceTypes"]
 INCLUDED_SETS = ["set_yearssel"]
 METADATA_PROFILE = {
@@ -65,7 +61,6 @@ def extract_sets(schema):
 
 def default_dataframes(
     version="latest",
-    template=None,
     index_names=False,
     column_names=False,
     as_lists=False,
@@ -77,8 +72,6 @@ def default_dataframes(
     Args:
         version (str, optional): Model version to be fetched from the schemas.
             Defaults to "latest".
-        template (dict, optional): Template with elements to be considered.
-            Defaults to None.
         index_names (bool, optional): If True, the index names will appear in the dataframes.
             Defaults to False.
         column_names (bool, optional): If True, the empty dataframes will be given default columns.
@@ -97,38 +90,17 @@ def default_dataframes(
     parameters = {}
     timeseries = {}
     maps = {}
-    if template is not None:
-        template = template_loader(template)
-        template["parameters"] = {
-            k.lower(): v for k, v in template["parameters"].items()
-        }
-        template["profiles"] = [p.lower() for p in template["profiles"]]
-        template["maps"] = [m.lower() for m in template["maps"]]
     for k, v in _parameters.items():
         if not is_timeseries(k) and not is_map(k):
-            if template is None:
-                this_df = empty_dataframe(v, index_names, column_names)
-                parameters[k] = [this_df] if as_lists else this_df
-            elif k in template["parameters"]:
-                this_df = empty_dataframe(
-                    v,
-                    index_names,
-                    column_names,
-                    column_templates=template["parameters"][k],
-                )
-                parameters[k] = [this_df] if as_lists else this_df
+            this_df = empty_dataframe(v, index_names, column_names)
+            parameters[k] = [this_df] if as_lists else this_df
         elif is_timeseries(k):
-            if template is not None and k in template["profiles"] or template is None:
-                this_df = empty_profile(v, index_names, column_names)
-                timeseries[k] = [this_df] if as_lists else this_df
+            this_df = empty_profile(v, index_names, column_names)
+            timeseries[k] = [this_df] if as_lists else this_df
         elif is_map(k):
-            if template is not None and k in template["maps"] or template is None:
-                this_df = empty_dataframe(v, index_names, column_names)
-                maps[k] = [this_df] if as_lists else this_df
-    if template is None:
-        sets = {k: [] for k in schemas if k.lower().startswith("set_")}
-    else:
-        sets = {s: [] for s in infer_sets(template, schemas)}
+            this_df = empty_dataframe(v, index_names, column_names)
+            maps[k] = [this_df] if as_lists else this_df
+    sets = {k: [] for k in schemas if k.lower().startswith("set_")}
     if flat:
         dictionary = {}
         for element in [parameters, sets, maps, timeseries]:
@@ -172,7 +144,7 @@ def distribute_dictionary(dictionary):
 
 
 def empty_dataframe(
-    schema, index_names=False, column_names=False, column_templates=None
+    schema, index_names=False, column_names=False
 ):
     """Helper function to generate an empty dataframe based on schema.
 
@@ -180,9 +152,6 @@ def empty_dataframe(
         schema (dict): Schema of the tabular data.
         index_names (bool, optional): If True, the index names will be added. Defaults to False.
         column_names (bool, optional): If True, the column names will be added. Defaults to False.
-        column_templates (list, optional): A list of the columns that you want to use.
-            Good for simplicity.
-
     Returns:
         DataFrame: Empty dataframe.
     """
@@ -190,14 +159,7 @@ def empty_dataframe(
     index_columns = [fk["fields"][0] for fk in schema["foreignKeys"]]
     value_columns = [col for col in all_columns if col not in index_columns]
     if column_names:
-        if column_templates is None:
-            out_columns = value_columns
-        else:
-            if len([col for col in column_templates if col in value_columns]) == 0:
-                # Wrong names or empty columns were given
-                out_columns = value_columns
-            else:
-                out_columns = [col for col in column_templates if col in value_columns]
+        out_columns = value_columns
         complete_columns = index_columns.copy()
         complete_columns.extend(out_columns)
         dataframe = DataFrame({col: [] for col in complete_columns})
@@ -273,34 +235,3 @@ def infer_sets(template, schemas):
             sets.remove(ignored)
     sets.update(INCLUDED_SETS)
     return sets
-
-
-def template_loader(template):
-    """Helper function to load and validate the data templates created by the user.
-
-    Args:
-        template (str, Mapping): If the given item is a string this function will look
-                                for an appropriate template in the local mappings. Otherwise
-                                it will validate the mapping.
-
-    Raises:
-        KeyError: If the string identifier does not find a template, a KeyError will be raised.
-        ValidationError: If the Mapping template is not valid, we will get a ValidationError.
-
-    Returns:
-        dict: Validated template
-    """
-    if isinstance(template, str):
-        if template not in TEMPLATE_MAP:
-            raise KeyError(f"The given template: {template} is not implemented.")
-
-        with open(TEMPLATE_MAP[template], "r", encoding="utf-8") as temp_file:
-            template = json.load(temp_file)
-
-    elif isinstance(template, dict):
-        try:
-            jsonschema.validate(template, schema=METADATA_PROFILE)
-        except ValidationError as exc:
-            # Do some user friendly error handling
-            raise ValidationError("Your template has some errors") from exc
-    return template
