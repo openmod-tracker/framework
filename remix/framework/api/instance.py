@@ -1,10 +1,8 @@
 """
 
 """
-
-import os
-
 import copy
+import os
 from collections.abc import MutableMapping
 from collections.abc import MutableSequence
 from collections.abc import MutableSet
@@ -13,16 +11,15 @@ from pandas import MultiIndex
 
 from remix.framework.api.dataset import ScenarioData
 from remix.framework.api.run import run_remix
-
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import extract_sets
 from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
 
+NON_FILE_SETS = ["set_distancetypes", "set_profiletypes"]  # Sets that are in the parameters but are no input files
 
-NON_FILE_SETS = ["set_distancetypes", "set_profiletypes"] # Sets that are in the parameters but are no input files
-@attrs.define
+
 class Instance(ScenarioData):
     """This class sets up all lists necessary to build a full energy system model
     in REMix as empty lists. These are used in the model-building process to collect
@@ -225,6 +222,7 @@ class Instance(ScenarioData):
 
         instance.assign_attributes(descriptor=instance.dataframes)
         return instance
+
 
 def container_factory(descriptor, name="Container"):
     """Dynamic instantiation of classes is very tricky. This factory function takes care
