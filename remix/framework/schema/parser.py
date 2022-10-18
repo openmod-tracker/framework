@@ -42,7 +42,8 @@ def main():
     for gams_file in file_list:
         # Extract data from the .gms files
         tables = extract_source_data(gams_file)
-
+        if "sets" in gams_file:
+            tables = [t for t in tables if "### map_" not in t]
         fields_fks = [parse_data(t) for t in tables]
         # NOT GENERAL == UGLY
         if "converter" in gams_file:
@@ -270,8 +271,15 @@ def get_all_maps(filename):
     with open(filename, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
-    maps = re.findall(r"(?s)(\*\*\s+\/\/\s+MAP.*?)(?=.csv)", chunk, re.IGNORECASE)
+    maps = re.findall(r"(?s)(\*\*\s+\/\/\s+MAP.*?)(?=\nset)", chunk, re.IGNORECASE)
     map_data = [s.split(r"MAP:")[-1].strip().split("|") for s in maps]
+    for mapd_d in map_data:
+        mapd_d[-1], map_info = mapd_d[-1].split(".csv")
+        map_info = map_info.split("\n")
+        map_description = [i for i in map_info if "Description: " in i][0].split("Description: ")[-1]
+        map_title = [i for i in map_info if "Title: " in i][0].split("Title: ")[-1]
+        mapd_d.append(map_description)
+        mapd_d.append(map_title)
     map_data = [[sub.strip() for sub in m] for m in map_data]
     return map_data
 
@@ -303,6 +311,9 @@ def get_all_unions(filename):
 
 
 def build_map_schemas(map_, sets, equalities):
+    title = map_[-1]
+    description = map_[-2]
+    map_ = map_[:-2]
     map_ = [mp if mp not in equalities else equalities[mp] for mp in map_]
     set_maps = {m[0]: m[1:] for m in sets if m[0] in map_[0:-1]}
     fields = [
@@ -312,7 +323,7 @@ def build_map_schemas(map_, sets, equalities):
         {"fields": [m], "reference": {"fields": [m], "resource": set_maps[m][1]}}
         for m in map_[0:-1]
     ]
-    return map_[-1], {"fields": fields, "foreignKeys": foreignKeys}
+    return map_[-1], {"name": map_[-1], "title": title, "description": description, "fields": fields, "foreignKeys": foreignKeys}
 
 
 if __name__ == "__main__":

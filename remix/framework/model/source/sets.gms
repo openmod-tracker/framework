@@ -58,7 +58,10 @@ set nodesModelSel(nodesModel) "Selected model nodes."
 alias (nodesModelSel,nodesModelSel_a)
 
 ** // MAP: nodesData | nodesModel | map_aggregatenodesmodel.csv
-set aggregateNodesModel(nodesData,nodesModel) "Aggregate nodes model describes the mapping between model nodes and data nodes." / 
+* // ### map_aggregatenodesmodel
+* // Title: Map Aggregate Nodes Model
+* // Description: Aggregate nodes model describes the mapping between model nodes and data nodes.
+set aggregateNodesModel(nodesData,nodesModel)  / 
 $onDelim
 $if exist %gams.scrDir%/map_aggregatenodesmodel.csv $include %gams.scrDir%/map_aggregatenodesmodel.csv
 $offDelim
@@ -434,7 +437,8 @@ set map_accYearsPostCalc(accYears,years);
 
 ** // MAP: nodesData | accNodes | map_accnodes.csv
 * // ### map_accNodes
-* // Map accounting nodes describes the mapping between model accounting nodes and data nodes.
+* // Title: Map Accounting Nodes
+* // Description: Map accounting nodes describes the mapping between model accounting nodes and data nodes.
 set map_accNodesLoad(nodesData,accNodesModel)
 / 
 $onDelim
