@@ -1,10 +1,12 @@
-import subprocess as sp
-import pytest
 import glob
-import re
 import os
+import re
+import shutil
+import subprocess as sp
 from pathlib import Path
-import sys
+
+import pytest
+
 
 def pytest_generate_tests(metafunc):
     if "tutorial_path" in metafunc.fixturenames:
@@ -17,6 +19,7 @@ def test_tutorial_run(tutorial_path):
     """These tests don't deal with content, they are to check that the tutorials are consistent and working."""
     working_directory = os.getcwd()
     parts = glob.glob(f"{tutorial_path}/*.py")
+    shutil.rmtree(Path(f"{tutorial_path}/data"), ignore_errors=True)
     build_part = Path([part for part in parts if "build" in part][0]).as_posix().split("/")[-1]
     run_part = Path([part for part in parts if "run" in part][0]).as_posix().split("/")[-1]
     evaluate_part = Path([part for part in parts if "evaluate" in part][0]).as_posix().split("/")[-1]
