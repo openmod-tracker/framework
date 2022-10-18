@@ -212,7 +212,7 @@ set transport_techs(techs) "Transport techs describes the transport technologies
 $if exist %gams.scrDir%/set_transport_techs.csv $include %gams.scrDir%/set_transport_techs.csv
 $if not exist %gams.scrDir%/set_transport_techs.csv $log "No set elements for transport technologies included."
 /;
-** // SET: sourcesink_techs | Source/Sink technologies | set_sourcesink_techs.csv
+** // SET: sourcesink_techs | Source and Sink technologies | set_sourcesink_techs.csv
 set sourcesink_techs(techs) "Sources and sinks describes the source and sink technologies in the model." /
 $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
 $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for source and sink technologies included."
@@ -221,7 +221,7 @@ $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for s
 
 * ==== degradation states (storage) ====
 ** // SET: degradation_states | Degradation states | set_degradation_states.csv
-Set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
+set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
 $onmulti
 Set degradation_states "user definded unit states" / 
 $ondelim
@@ -368,8 +368,8 @@ option linksModelToCalc < transport_incidenceModel;
 
 
 * ==== sets and mappings for aggregations ====
-** // SET: accNodes | Source / Accounting nodes | set_accnodes.csv
-set accNodesLoad(*) 
+** // SET: accNodes | Accounting nodes | set_accnodes.csv
+set accNodesLoad(*) "Accounting nodes are the model accounting regions."
 /
   global
 $onDelim

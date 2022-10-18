@@ -24,7 +24,7 @@ PROFILE_VALUE = {"name": "Value", "title": "Profile values", "type": "number"}
 
 def main():
     file_list = [os.path.join(root, cur_file)
-                 for root, dirs, files in os.walk(SOURCE_DIRECTORY)
+                 for root, _, files in os.walk(SOURCE_DIRECTORY)
                  for cur_file in files
                  if (".gms" in cur_file)]
     [os.makedirs(t, exist_ok=True)for t in TARGETS]
@@ -46,12 +46,6 @@ def main():
         fields_fks = [parse_data(t) for t in tables]
         # NOT GENERAL == UGLY
         if "converter" in gams_file:
-            # coeff_profile_dom = find_other(
-            #     gams_file,
-            #     start_pattern=r"table\sconverter\_coefficientProfileLoad",
-            #     end_pattern=r"\)\n",
-            # )
-            # name, title, description, fields, foreign_keys
             ffk_coeffprofile = [field for field in fields_fks if field[0] == "converter_coefficientprofile"][0]
             idx = fields_fks.index(ffk_coeffprofile)
             ffk_coeffprofile= list(ffk_coeffprofile)
@@ -111,7 +105,6 @@ def get_fks(chunk):
 
 def get_fields(chunk):
     raw_list = chunk.split("\n")
-    name = raw_list[0].replace("* //", "").strip().replace("{", "").replace("}", "")
     elements = [l.strip() for l in raw_list if len(l.strip()) != 0]
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+", e)]
     elements = [re.sub(r"\s+\"", "|", e).strip(",").split("|") for e in elements]
@@ -141,23 +134,9 @@ def get_tables(chunk):
     """Find parameter domains based on a regex pattern
     """
     # old_pattern:  (?s)((\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))
-    #all_domains = re.findall(r'(?s)(\s+/;\ntable\s+.*?)(?=\))', chunk, re.IGNORECASE)
     all_tables = re.findall(r'(?s)((\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=/;).*?)(?=\))\)', chunk, re.IGNORECASE)
     all_tables = [dom[0] for dom in all_tables]
     return all_tables
-
-
-# def find_other(filename, start_pattern, end_pattern):
-#     with open(filename, "r") as f:
-#         lines = f.readlines()
-#     chunk = "".join(lines)
-#     parameters = re.findall(
-#         r"(?s)({}.*?)(?={})".format(start_pattern, end_pattern), chunk, re.IGNORECASE
-#     )
-#     domain = parameters[0]
-#     domain = domain.split("(")[-1].split(",")
-#     return domain
-
 
 def parse_data(raw):
     """Transform the list of parameter strings into fields of the schema."""
@@ -246,8 +225,13 @@ def get_all_sets(filename):
     with open(filename, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
-    sets = re.findall(r"(?s)(\*\*\s+\/\/\s+SET.*?)(?=.csv)", chunk, re.IGNORECASE)
+    # old pattern: (?s)(\*\*\s+\/\/\s+SET.*?)(?=.csv)
+    sets = re.findall(r"(?s)(\*\*\s+\/\/\s+SET.*?)(?=\/)", chunk, re.IGNORECASE)
     sets_data = [s.split(r"SET:")[-1].strip().split("|") for s in sets]
+    for set_d in sets_data:
+        set_d[-1], set_description = set_d[-1].split(".csv")
+        set_description = set_description.split("\"")[1]
+        set_d.append(set_description)
     sets_data = [[sub.strip() for sub in s] for s in sets_data]
     return sets_data
 
@@ -258,13 +242,17 @@ def get_profile_set(filename):
     chunk = "".join(lines)
     sets = re.findall(r"(?s)(\*\*\s+\/\/\s+PROFILE.*?)(?=.csv)", chunk, re.IGNORECASE)
     profile_set = [s.split(r"PROFILE:")[-1].strip().split("|") for s in sets]
+    profile_set[0].append("Labels for profile levels")
     return profile_set
 
 
 def build_set_schema(set_data):
-    name, title, extension = set_data
+    name, title, extension, description = set_data
     type = "string" if name not in YEARTYPES else "number"
     schema = {
+        "name": name,
+        "title": title,
+        "description": description,
         "fields": [
             {
                 "name": name,
@@ -303,8 +291,13 @@ def get_all_unions(filename):
     with open(filename, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
-    unions = re.findall(r"(?s)(\*\*\s+\/\/\s+UNION.*?)(?=.csv)", chunk, re.IGNORECASE)
+    # old pattern: (?s)(\*\*\s+\/\/\s+UNION.*?)(?=.csv)
+    unions = re.findall(r"(?s)(\*\*\s+\/\/\s+UNION.*?)(?=\/)", chunk, re.IGNORECASE)
     union_data = [s.split(r"UNION:")[-1].strip().split("|") for s in unions]
+    for union_d in union_data:
+        union_d[-1], union_description = union_d[-1].split(".csv")
+        union_description = union_description.split("\"")[1]
+        union_d.append(union_description)
     union_data = [[sub.strip() for sub in u] for u in union_data]
     return union_data
 
