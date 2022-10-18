@@ -13,13 +13,16 @@ from pandas import MultiIndex
 
 from remix.framework.api.dataset import ScenarioData
 from remix.framework.api.run import run_remix
-from remix.framework.metadata.schemas import default_dataframes
-from remix.framework.metadata.schemas import extract_sets
-from remix.framework.metadata.schemas import sm
+
+from remix.framework.schema.templates import default_dataframes
+from remix.framework.schema.templates import extract_sets
+from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
 
 
+NON_FILE_SETS = ["set_distancetypes", "set_profiletypes"] # Sets that are in the parameters but are no input files
+@attrs.define
 class Instance(ScenarioData):
     """This class sets up all lists necessary to build a full energy system model
     in REMix as empty lists. These are used in the model-building process to collect
@@ -126,17 +129,18 @@ class Instance(ScenarioData):
 
         # overwrite empty sets with automatically generated sets
         for _set, data in infer_sets.items():
-            if _set[4:] in serialized_sets:
-                if len(serialized_sets[_set[4:]]) == 0:
-                    serialized_sets[_set[4:]] = data
+            if _set.lower() not in NON_FILE_SETS:
+                if _set[4:] in serialized_sets:
+                    if len(serialized_sets[_set[4:]]) == 0:
+                        serialized_sets[_set[4:]] = data
+                    else:
+                        serialized_sets[_set[4:]].extend(data)
+                        serialized_sets[_set[4:]] = list(set(serialized_sets[_set[4:]]))
                 else:
-                    serialized_sets[_set[4:]].extend(data)
-                    serialized_sets[_set[4:]] = list(set(serialized_sets[_set[4:]]))
-            else:
-                serialized_sets[_set[4:]] = data
+                    serialized_sets[_set[4:]] = data
 
-            # GAMS does not like set_years unsorted (maybe also others?)
-            serialized_sets[_set[4:]].sort()
+                # GAMS does not like set_years unsorted (maybe also others?)
+                serialized_sets[_set[4:]].sort()
 
         self.assign_attributes({
             "parameters": non_empty_parameters,

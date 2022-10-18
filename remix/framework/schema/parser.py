@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 
 import yaml
+import json
 
 from remix.framework import __gamscode__
 from remix.framework import __version__
@@ -10,8 +11,10 @@ from remix.framework import __version__
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
 SOURCE_DIRECTORY = __gamscode__
 MODEL_VERSION = "latest"
-TARGET_DIRECTORY = Path(__file__).parent.joinpath("schemas/{}".format(MODEL_VERSION))
-YEARTYPES = []  # ["years", "vintage", "yearsToCalc",]
+TARGET_DIRECTORY_YAML = Path(__file__).parent.joinpath("yaml/{}".format(MODEL_VERSION))
+TARGET_DIRECTORY_JSON = Path(__file__).parent.joinpath("json/{}".format(MODEL_VERSION))
+TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
+YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
 KEYS = ["name", "title", "description", "constraints"]
 VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
 REPEAT_SUFFIXES = ["_left", "_right"]
@@ -20,13 +23,11 @@ PROFILE_VALUE = {"name": "Value", "title": "Profile values", "type": "number"}
 
 
 def main():
-    file_list = [
-        os.path.join(root, cur_file)
-        for root, dirs, files in os.walk(SOURCE_DIRECTORY)
-        for cur_file in files
-        if (".gms" in cur_file)
-    ]
-    os.makedirs(TARGET_DIRECTORY, exist_ok=True)
+    file_list = [os.path.join(root, cur_file)
+             for root, dirs, files in os.walk(SOURCE_DIRECTORY)
+             for cur_file in files
+             if (".gms" in cur_file)]
+    [os.makedirs(t, exist_ok=True)for t in TARGETS]
     sets_file = next(f for f in file_list if Path(f).stem == "sets")
     set_data = get_all_sets(sets_file)
     set_profile = get_profile_set(sets_file)
@@ -57,20 +58,26 @@ def main():
             build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks
         ]
 
-        for n, s in schemas:
-            filepath = TARGET_DIRECTORY / "{}.schema.yaml".format(n)
-            with open(filepath, "w") as output:
-                yaml.dump(s, output, sort_keys=False, default_flow_style=False)
+        write_schemas(schemas)
 
-    for n, s in map_schemas:
-        filepath = TARGET_DIRECTORY / "{}.schema.yaml".format(n)
-        with open(filepath, "w") as output:
-            yaml.dump(s, output, sort_keys=False, default_flow_style=False)
+    write_schemas(map_schemas)
+    write_schemas(set_schemas)
 
-    for n, s in set_schemas:
-        filepath = TARGET_DIRECTORY / "{}.schema.yaml".format(n)
-        with open(filepath, "w") as output:
-            yaml.dump(s, output, sort_keys=False, default_flow_style=False)
+
+def write_schemas(schemas):
+    """Write schemas to .yaml and .json
+
+    Args:
+        schemas (list): List containing the schema name and respective data
+    """
+    for n, s in schemas:
+        filepath = TARGET_DIRECTORY_YAML / "{}.schema.yaml".format(n)
+        with open(filepath, 'w') as output:
+            yaml.dump(s, output, sort_keys=False, default_flow_style =False)
+        filepath = TARGET_DIRECTORY_JSON / "{}.schema.json".format(n)
+        with open(filepath, 'w') as output:
+            json.dump(s, output, indent=4)
+
 
 def extract_source_data(source_file: Path):
     """Open source_file and extract the markdown templates [markdown],

@@ -7,7 +7,6 @@ input data.
 Todo:
     * Implement caching to harmonize with inheritance.
 """
-import copy
 from os.path import exists
 from os.path import join
 from pathlib import Path
@@ -15,10 +14,10 @@ from pathlib import Path
 import attrs
 from pandas import DataFrame
 
-from remix.framework.metadata.schemas import default_dataframes
-from remix.framework.metadata.schemas import distribute_dictionary
-from remix.framework.metadata.schemas import is_map
-from remix.framework.metadata.schemas import is_timeseries
+from remix.framework.schema.templates import default_dataframes
+from remix.framework.schema.templates import distribute_dictionary
+from remix.framework.schema.templates import is_map
+from remix.framework.schema.templates import is_timeseries
 from remix.framework.tools.utilities import get_limited_df
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_file
