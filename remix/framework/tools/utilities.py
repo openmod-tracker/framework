@@ -140,9 +140,8 @@ def to_dat(df, fname):
         for element in setlist:
             contents += str(element) + "\n"
 
-    if len(contents) > 0:
-        with open(fname, "w") as outData:
-            outData.write(contents)
+    with open(fname, "w") as outData:
+        outData.write(contents)
 
 
 # monkey patching intended here?
