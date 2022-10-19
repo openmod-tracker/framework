@@ -21,7 +21,7 @@ storing energy.
 In REMix, electric heat pumps are represented by the {ref}`converter module <remix_model_core_converter_label>` using
 electricity as input commodity and heat of a certain temperature as output commodity. In doing so, heat pumps are
 generally characterized by their COP, which links the power input to the produced heat. Additionally, in the
-{ref}`core_accounting module <remix_model_core_accounting_label>`, the costs of the heat pumps (OMfix, OMvar, annuity)
+core_accounting module, the costs of the heat pumps (OMfix, OMvar, annuity)
 can be calculated based on specific investment costs as well as fixed and variable operational costs.
 
 As for all technologies, the heat pump capacities may include either or both exogenous and endogenous share. The

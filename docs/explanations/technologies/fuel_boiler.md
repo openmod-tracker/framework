@@ -23,7 +23,7 @@ efficiency defines the possible heat output in each time step. Advanced features
 expansion and unit commitment can be added to the fuel boilers as well. For further informations see
 {ref}`MIP features <explanations_mip_label>`.
 
-In the {ref}`core_accounting module <remix_model_core_accounting_label>`, the costs of the fuel boilers and the emission
+In the core_accounting module, the costs of the fuel boilers and the emission
 of CO2 are accounted for. The costs can include investment costs, fixed operational costs and variable operational
 costs.
 
@@ -34,7 +34,7 @@ The {ref}`core_balance module <remix_model_core_balance_label>` balances the com
 
 In this part, the data that is required for modeling fuel boilers is listed and explained for the use-case of a large
 gas boiler providing low-temperature (LT) heat using natural gas. Further optional features can be found in
-{ref}`modules <where_do_you_want_to_link_@hcg?>`.
+{ref}`remix model reference <remix_model_label>`.
 
 ### Source/Sink
 

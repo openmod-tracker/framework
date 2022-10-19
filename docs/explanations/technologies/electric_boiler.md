@@ -8,25 +8,23 @@ lang: en-US
 ## General
 
 An electric boiler is generally used to convert electricity into usable heat (hot water or steam) for buildings,
-district heating networks and/or industry by means of direct electric heating and thus with a coefficient of
-performance (COP) of lower than one.
+district heating networks and/or industry by means of direct electric heating and thus with an efficiency of lower than one.
 
 ## Modeling in REMix
 
 In REMix, electric boilers are represented by the
 {ref}`converter module <remix_model_core_converter_label>` using electricity as input commodity and heat of a certain
-temperature as output commodity. In doing so, electric boilers are generally characterized by their COP, which links
-the power input to the produced heat. Additionally, in the
-{ref}`core_accounting module <remix_model_core_accounting_label>`, the costs of the electric boilers (OMfix, OMvar,
+temperature as output commodity. In doing so, electric boilers are generally characterized by their efficiency, which links
+the power input to the produced heat. Additionally, in the core_accounting module, the costs of the electric boilers (OMfix, OMvar,
 annuity) can be calculated based on specific investment costs as well as fixed and variable operational costs. As for
 all technologies, the boiler capacities may include either or both exogenous and endogenous share. The overall capacity,
-possibly reduced by a constant or time-variable availability and divided by the corresponding COP defines the possible
+possibly reduced by a constant or time-variable availability and divided by the corresponding efficiency defines the possible
 heat output in each time step.
 
 Advanced features, such as the discrete expansion of the electric boiler size and unit commitment can be added as well.
 For further informations see {ref}`MIP features <explanations_mip_label>`.
 
-In the {ref}`core_accounting module <remix_model_core_accounting_label>`, the costs of the electric boilers are
+In the core_accounting module, the costs of the electric boilers are
 accounted for. The costs can include investment costs, fixed operational costs and variable operational costs.
 
 The {ref}`core_balance module <remix_model_core_balance_label>` balances the commodities involved in each time step.
@@ -36,7 +34,7 @@ The {ref}`core_balance module <remix_model_core_balance_label>` balances the com
 
 In this part, the data that is required for modeling electric boilers is listed and explained for the use-case of a
 large electric boiler providing high-temperature (HT) heat. Further optional features can be found in
-{ref}`modules <where_do_you_want_to_link_@hcg?>`.
+{ref}`remix model reference <remix_model_label>`.
 
 ### Source/Sink
 
