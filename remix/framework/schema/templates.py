@@ -11,36 +11,6 @@ from remix.framework.tools.utilities import build_timeseries_range
 PROFILEIDS = ["profile", "timeseries"]
 IGNORED_SETS = ["set_profileTypes", "set_soc", "set_distanceTypes"]
 INCLUDED_SETS = ["set_yearssel"]
-METADATA_PROFILE = {
-    "$schema": "http://json-schema.org/draft-07/schema#",
-    "description": "REMix default model template schema.",
-    "type": "object",
-    "additionalProperties": False,
-    "properties": {
-        "_comment": {"description": "Comments on the template", "type": "string"},
-        "parameters": {
-            "description": "Mapping of parameters and the columns you want to use",
-            "type": "object",
-            "patternProperties": {".*": {"type": "array"}},
-        },
-        "profiles": {
-            "description": "Array of all the profiles you want.",
-            "type": "array",
-            "items": {"type": "string"},
-        },
-        "maps": {
-            "description": "Array of all the maps you want.",
-            "type": "array",
-            "items": {"type": "string"},
-        },
-        "sets": {
-            "description": "Array of all the sets you want.",
-            "type": "array",
-            "items": {"type": "string"},
-        },
-    },
-}
-
 
 sm = Manager()
 
