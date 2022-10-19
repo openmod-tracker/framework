@@ -22,11 +22,11 @@ PROFILE_FIELDS = ["fixed", "lower", "upper"]
 PROFILE_VALUE = {"name": "Value", "title": "Profile values", "type": "number"}
 
 
-def main():
+def main(as_resource=True):
     file_list = [os.path.join(root, cur_file)
-             for root, dirs, files in os.walk(SOURCE_DIRECTORY)
-             for cur_file in files
-             if (".gms" in cur_file)]
+                 for root, _, files in os.walk(SOURCE_DIRECTORY)
+                 for cur_file in files
+                 if (".gms" in cur_file)]
     [os.makedirs(t, exist_ok=True)for t in TARGETS]
     sets_file = next(f for f in file_list if Path(f).stem == "sets")
     set_data = get_all_sets(sets_file)
@@ -42,42 +42,48 @@ def main():
     for gams_file in file_list:
         # Extract data from the .gms files
         tables = extract_source_data(gams_file)
-
+        if "sets" in gams_file:
+            tables = [t for t in tables if "### map_" not in t]
         fields_fks = [parse_data(t) for t in tables]
         # NOT GENERAL == UGLY
         if "converter" in gams_file:
-            coeff_profile_dom = find_other(
-                gams_file,
-                start_pattern=r"table\sconverter\_coefficientProfileLoad",
-                end_pattern=r"\)\n",
-            )
-            ffk_coeffprofile = ("converter_coefficientprofile", [], coeff_profile_dom)
-            fields_fks.extend([ffk_coeffprofile])
+            ffk_coeffprofile = [field for field in fields_fks if field[0] == "converter_coefficientprofile"][0]
+            idx = fields_fks.index(ffk_coeffprofile)
+            ffk_coeffprofile= list(ffk_coeffprofile)
+            ffk_coeffprofile[-1][-1] = ffk_coeffprofile[-1][-1].split(")")[0]
+            ffk_coeffprofile[-2] = []
+            fields_fks[idx] = tuple(ffk_coeffprofile)  
         # END OF UGLYINESS
         schemas = [
             build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks
         ]
 
-        write_schemas(schemas)
+        write_schemas(schemas, as_resource)
 
-    write_schemas(map_schemas)
-    write_schemas(set_schemas)
+    write_schemas(map_schemas, as_resource)
+    write_schemas(set_schemas, as_resource)
 
 
-def write_schemas(schemas):
+def write_schemas(schemas, as_resource=True):
     """Write schemas to .yaml and .json
 
     Args:
         schemas (list): List containing the schema name and respective data
     """
-    for n, s in schemas:
+    for n, t, d, s in schemas:
+        resource = {
+            "name": n,
+            "title": t,
+            "description": d,
+            "schema": s
+        }
         filepath = TARGET_DIRECTORY_YAML / "{}.schema.yaml".format(n)
+        output_file = resource if as_resource else s
         with open(filepath, 'w') as output:
-            yaml.dump(s, output, sort_keys=False, default_flow_style =False)
+            yaml.dump(output_file, output, sort_keys=False, default_flow_style =False)
         filepath = TARGET_DIRECTORY_JSON / "{}.schema.json".format(n)
         with open(filepath, 'w') as output:
-            json.dump(s, output, indent=4)
-
+            json.dump(output_file, output, indent=4)
 
 def extract_source_data(source_file: Path):
     """Open source_file and extract the markdown templates [markdown],
@@ -92,7 +98,8 @@ def extract_source_data(source_file: Path):
 
 def get_table(chunk):
     """Find parameter tables based on a regex pattern"""
-    table = re.findall(r"(?s)(\*\s\/\/\s\{table_.*?)(?=/;)", chunk, re.IGNORECASE)
+    ## old_pattern: (?s)(\*\s\/\/\s\{table_.*?)(?=/;)
+    table = re.findall(r"(?s)(\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=\/;)", chunk, re.IGNORECASE)
     return table[0]
 
 
@@ -105,7 +112,6 @@ def get_fks(chunk):
 
 def get_fields(chunk):
     raw_list = chunk.split("\n")
-    name = raw_list[0].replace("* //", "").strip().replace("{", "").replace("}", "")
     elements = [l.strip() for l in raw_list if len(l.strip()) != 0]
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+", e)]
     elements = [re.sub(r"\s+\"", "|", e).strip(",").split("|") for e in elements]
@@ -134,23 +140,10 @@ def get_fields(chunk):
 def get_tables(chunk):
     """Find parameter domains based on a regex pattern
     """
-    #all_domains = re.findall(r'(?s)(\s+/;\ntable\s+.*?)(?=\))', chunk, re.IGNORECASE)
-    all_tables = re.findall(r'(?s)((\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))', chunk, re.IGNORECASE)
+    # old_pattern:  (?s)((\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))
+    all_tables = re.findall(r'(?s)((\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=/;).*?)(?=\))\)', chunk, re.IGNORECASE)
     all_tables = [dom[0] for dom in all_tables]
     return all_tables
-
-
-def find_other(filename, start_pattern, end_pattern):
-    with open(filename, "r") as f:
-        lines = f.readlines()
-    chunk = "".join(lines)
-    parameters = re.findall(
-        r"(?s)({}.*?)(?={})".format(start_pattern, end_pattern), chunk, re.IGNORECASE
-    )
-    domain = parameters[0]
-    domain = domain.split("(")[-1].split(",")
-    return domain
-
 
 def parse_data(raw):
     """Transform the list of parameter strings into fields of the schema."""
@@ -163,14 +156,26 @@ def parse_data(raw):
         .strip()
         .replace("{", "")
         .replace("}", "")
-        .replace("table_", "")
+        .replace("### ", "")
+    )
+    title = (
+        raw_list[1]
+        .replace("* //", "")
+        .strip()
+        .replace("Title: ", "")
+    )
+    description = (
+        raw_list[2]
+        .replace("* //", "")
+        .strip()
+        .replace("Description: ", "")
     )
     foreign_keys = get_fks(raw)
-    return name, fields, foreign_keys
+    return name, title, description, fields, foreign_keys
 
 
 def build_schemas(name_fields_fks, set_data, equalities, profile_set):
-    name, fields, fks = name_fields_fks
+    name, title, description, fields, fks = name_fields_fks
     has_profiletypes = (
         any([f["name"] in PROFILE_FIELDS for f in fields]) and "profile" in name.lower()
     )
@@ -219,16 +224,21 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     ]
 
     foreign_key_fields.extend(fields)
-    schema = {"fields": foreign_key_fields, "foreignKeys": schema_fks}
-    return name, schema
+    schema = { "fields": foreign_key_fields, "foreignKeys": schema_fks}
+    return name, title, description, schema
 
 
 def get_all_sets(filename):
     with open(filename, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
-    sets = re.findall(r"(?s)(\*\*\s+\/\/\s+SET.*?)(?=.csv)", chunk, re.IGNORECASE)
+    # old pattern: (?s)(\*\*\s+\/\/\s+SET.*?)(?=.csv)
+    sets = re.findall(r"(?s)(\*\*\s+\/\/\s+SET.*?)(?=\/)", chunk, re.IGNORECASE)
     sets_data = [s.split(r"SET:")[-1].strip().split("|") for s in sets]
+    for set_d in sets_data:
+        set_d[-1], set_description = set_d[-1].split(".csv")
+        set_description = set_description.split("\"")[1]
+        set_d.append(set_description)
     sets_data = [[sub.strip() for sub in s] for s in sets_data]
     return sets_data
 
@@ -239,11 +249,12 @@ def get_profile_set(filename):
     chunk = "".join(lines)
     sets = re.findall(r"(?s)(\*\*\s+\/\/\s+PROFILE.*?)(?=.csv)", chunk, re.IGNORECASE)
     profile_set = [s.split(r"PROFILE:")[-1].strip().split("|") for s in sets]
+    profile_set[0].append("Labels for profile levels")
     return profile_set
 
 
 def build_set_schema(set_data):
-    name, title, extension = set_data
+    name, title, extension, description = set_data
     type = "string" if name not in YEARTYPES else "number"
     schema = {
         "fields": [
@@ -256,15 +267,22 @@ def build_set_schema(set_data):
         ],
         "primaryKey": name,
     }
-    return extension, schema
+    return extension, title, description, schema
 
 
 def get_all_maps(filename):
     with open(filename, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
-    maps = re.findall(r"(?s)(\*\*\s+\/\/\s+MAP.*?)(?=.csv)", chunk, re.IGNORECASE)
+    maps = re.findall(r"(?s)(\*\*\s+\/\/\s+MAP.*?)(?=\nset)", chunk, re.IGNORECASE)
     map_data = [s.split(r"MAP:")[-1].strip().split("|") for s in maps]
+    for mapd_d in map_data:
+        mapd_d[-1], map_info = mapd_d[-1].split(".csv")
+        map_info = map_info.split("\n")
+        map_description = [i for i in map_info if "Description: " in i][0].split("Description: ")[-1]
+        map_title = [i for i in map_info if "Title: " in i][0].split("Title: ")[-1]
+        mapd_d.append(map_description)
+        mapd_d.append(map_title)
     map_data = [[sub.strip() for sub in m] for m in map_data]
     return map_data
 
@@ -284,13 +302,21 @@ def get_all_unions(filename):
     with open(filename, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
-    unions = re.findall(r"(?s)(\*\*\s+\/\/\s+UNION.*?)(?=.csv)", chunk, re.IGNORECASE)
+    # old pattern: (?s)(\*\*\s+\/\/\s+UNION.*?)(?=.csv)
+    unions = re.findall(r"(?s)(\*\*\s+\/\/\s+UNION.*?)(?=\/)", chunk, re.IGNORECASE)
     union_data = [s.split(r"UNION:")[-1].strip().split("|") for s in unions]
+    for union_d in union_data:
+        union_d[-1], union_description = union_d[-1].split(".csv")
+        union_description = union_description.split("\"")[1]
+        union_d.append(union_description)
     union_data = [[sub.strip() for sub in u] for u in union_data]
     return union_data
 
 
 def build_map_schemas(map_, sets, equalities):
+    title = map_[-1]
+    description = map_[-2]
+    map_ = map_[:-2]
     map_ = [mp if mp not in equalities else equalities[mp] for mp in map_]
     set_maps = {m[0]: m[1:] for m in sets if m[0] in map_[0:-1]}
     fields = [
@@ -300,7 +326,9 @@ def build_map_schemas(map_, sets, equalities):
         {"fields": [m], "reference": {"fields": [m], "resource": set_maps[m][1]}}
         for m in map_[0:-1]
     ]
-    return map_[-1], {"fields": fields, "foreignKeys": foreignKeys}
+    name = map_[-1]
+    schema = {"fields": fields, "foreignKeys": foreignKeys}
+    return name , title,  description, schema
 
 
 if __name__ == "__main__":
