@@ -52,7 +52,7 @@ idx = pd.IndexSlice
 
 # %%
 # initialize model structure of REMix
-m = Instance()
+m = Instance(as_lists=True)
 # %% [markdown]
 #
 # When printing `m`, you will see all REMix features it includes. For the tutorials, we have prepared a specific

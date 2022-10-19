@@ -21,7 +21,7 @@ _path_tut1_data = pt.Path("../tutorial_01/data")
 if not _path_tut1_data.exists():
     raise IOError("You need to run tutorial 1a first!")
 
-m = Instance.from_path(_path_tut1_data)
+m = Instance.from_path(_path_tut1_data, as_lists=True)
 
 # setting the directory the model data should be written to
 # a folder "./data" in the project directory is the default in REMix

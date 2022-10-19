@@ -19,7 +19,7 @@ _path_tut3_data = pt.Path("../tutorial_03/data")
 if not _path_tut3_data.exists():
     raise IOError("You need to run tutorial 3a first!")
 
-m = Instance.from_path(_path_tut3_data)
+m = Instance.from_path(_path_tut3_data, as_lists=True)
 
 # define often-used shortcut
 idx = pd.IndexSlice

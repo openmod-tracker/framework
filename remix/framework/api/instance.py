@@ -215,16 +215,16 @@ class Instance(ScenarioData):
             logger=logger,
             inherit=inherit
         )
-        if as_lists:
-            descriptor = instance.dataframes
-            for k, v in descriptor.items():
-                if k != "sets":
-                    descriptor[k][v] = [descriptor[k][v]]
-            instance.assign_attributes(descriptor=descriptor)
-            instance.update_dataframes()
-
-        else:
-            instance.assign_attributes(descriptor=instance.dataframes)
+        complete_descriptor = default_dataframes(as_lists=as_lists)
+        descriptor = instance.dataframes
+        for k, v in descriptor.items():
+            for sk in v.keys():
+                if as_lists and k != "sets":
+                    complete_descriptor[k][sk] = [descriptor[k][sk]]
+                else: 
+                    complete_descriptor[k][sk] = descriptor[k][sk]
+        instance.assign_attributes(descriptor=complete_descriptor)
+        instance.update_dataframes()
         return instance
 
 
