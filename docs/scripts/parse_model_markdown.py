@@ -2,7 +2,7 @@
 from pathlib import Path
 import os
 import re
-
+from remix.framework.schema.templates import sm
 SOURCE_DIRECTORY = Path("./remix/framework/model/source").resolve()
 TARGET_DIRECTORY = Path("./docs/reference/remix.model").resolve()
 TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
@@ -10,6 +10,8 @@ HEADER = "| Name | Title |  Description | Constraints | Requirement |\n"
 SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | \n"
 GENERIC = "| {0} | {1} | {2} | {3} |  {4} |\n"
 TABLE_LENGTH = 5
+
+schemas = sm.get_schemas("latest")
 # %%
 def main():
     file_list = [os.path.join(root, cur_file)
@@ -21,6 +23,7 @@ def main():
     equations_raw, variables_raw, parameters_raw, symbols_raw, sets_raw = extract_tex_data(TEX_FILE)
     equation_dict = build_equation_dictionary(equations_raw)
     set_table = build_set_table(sets_raw)
+    set_input_files_content = build_input_files_content()
     variables_tables = build_variables_tables(variables_raw)
     equation_dict = reformat_equations(equation_dict)
     os.makedirs(TARGET_DIRECTORY, exist_ok=True)
@@ -35,6 +38,7 @@ def main():
         table_dict = {n:t for n,t in names_tables}
         if "sets.gms" in gams_file:
             table_dict["special_table_sets"] = set_table
+            table_dict["special_table_set_input_files"] = set_input_files_content
 
         variables_pair = get_variables(gams_file, variables_tables)
         if variables_pair[1] is not None:
@@ -49,6 +53,8 @@ def main():
         placeholders.update(this_equations_dict)
         # Use the placeholder map to apply the format into the markdown file
         out_md = out_md.format(**placeholders)
+        out_md = out_md.replace("Title: ", "**Title**: ")
+        out_md = out_md.replace("Description: ", "**Description**: ")
         # Find the output path using a map
         out_path = target_files[gams_file]
         # Add md header
@@ -95,7 +101,14 @@ def parse_markdown_table(raw):
     elements = [re.sub("\s+\"", "|",e).strip(",").split("|") for e in elements]
     elements = [[sub.replace("\"", "").strip(" ") for sub in e if len(sub)>0] for e in elements]
     [element.extend(["required"]) if "required:true" in element[-1] else element.extend(["optional"])  for element in elements]
-    table = "\n" + HEADER + SEPARATOR
+    # Get table domain from schemas
+    domain_sets = [f["fields"] for f in schemas.get(name.replace("table_", ""), {"foreignKeys": []}).get("foreignKeys")]
+    domain = []
+    for ds in domain_sets:
+        domain.extend(ds)
+    domain = ", ".join(domain)
+    DOMAIN = f"**Domain**: {domain}  "
+    table = DOMAIN + "\n" + HEADER + SEPARATOR
 
     for element in elements:
         padded = [element[i] if i < len(element) else "---" for i in range(TABLE_LENGTH) ]
@@ -258,6 +271,21 @@ lang: en-UK
         display_name = Path(file).stem
         outfile += TEMPLATE.format(" ".join(display_name.split("_")).capitalize(), display_name.lower())
     write_out(outfile, os.path.join(TARGET_DIRECTORY,"README.md"))
+
+def build_input_files_content():
+    resources = sm.get_resources()
+    sets = {sc:it for sc, it in resources.items() if "set_" in sc}
+    content= ""
+    for cnt in sets.values():
+        name = cnt["name"]
+        HEADER3 = f"### {name}\n"
+        title = cnt["title"]
+        TITLE = f"**Title**: {title}  \n"
+        description = cnt["description"]
+        DESCRIPTION = f"**Description**: {description}  \n"
+        set_markdown = HEADER3 + TITLE + DESCRIPTION
+        content += set_markdown
+    return content
 if __name__=="__main__":
     main()
 # %%
