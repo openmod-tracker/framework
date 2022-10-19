@@ -52,7 +52,7 @@ idx = pd.IndexSlice
 
 # %%
 # initialize model structure of REMix
-m = Instance.from_template(template="tutorials")
+m = Instance()
 # %% [markdown]
 #
 # When printing `m`, you will see all REMix features it includes. For the tutorials, we have prepared a specific
@@ -60,7 +60,7 @@ m = Instance.from_template(template="tutorials")
 # tutorial to keep things neat and concise here.
 #
 # If you want to load a REMix instance with all possible features instead, just call
-# `m = Instance.from_template()` instead.
+# `m = Instance()` instead.
 #
 # For the purpose of the REMix tutorials, we have prepared some dummy data with time profiles that are loaded here.
 # %%
