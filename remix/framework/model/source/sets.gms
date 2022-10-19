@@ -6,6 +6,9 @@
 
 * // ## Reference
 * // {special_table_sets} 
+
+* // ## Input Files
+* // {special_table_set_input_files}
 $onEmpty
 $offListing
 * ==== model time steps ====
@@ -59,8 +62,8 @@ alias (nodesModelSel,nodesModelSel_a)
 
 ** // MAP: nodesData | nodesModel | map_aggregatenodesmodel.csv
 * // ### map_aggregatenodesmodel
-* // Title: Map Aggregate Nodes Model
-* // Description: Aggregate nodes model describes the mapping between model nodes and data nodes.
+* // Title: Map Aggregate Nodes Model  
+* // Description: Aggregate nodes model describes the mapping between model nodes and data nodes.  
 set aggregateNodesModel(nodesData,nodesModel)  / 
 $onDelim
 $if exist %gams.scrDir%/map_aggregatenodesmodel.csv $include %gams.scrDir%/map_aggregatenodesmodel.csv
@@ -246,8 +249,8 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 
 * ==== links aggregation ====
 * // ### transport_linkStartEnd
-* // Title: Transport Link Start to End
-* // Description: Transport links describes the start and end model nodes.
+* // Title: Transport Link Start to End  
+* // Description: Transport links describes the start and end model nodes.  
 * // {table_transport_linkStartEnd} 
 set pc_transport_linkStartEnd
     /
@@ -439,8 +442,8 @@ set map_accYearsPostCalc(accYears,years);
 
 ** // MAP: nodesData | accNodes | map_accnodes.csv
 * // ### map_accNodes
-* // Title: Map Accounting Nodes
-* // Description: Map accounting nodes describes the mapping between model accounting nodes and data nodes.
+* // Title: Map Accounting Nodes  
+* // Description: Map accounting nodes describes the mapping between model accounting nodes and data nodes.  
 set map_accNodesLoad(nodesData,accNodesModel)
 / 
 $onDelim

@@ -23,6 +23,7 @@ def main():
     equations_raw, variables_raw, parameters_raw, symbols_raw, sets_raw = extract_tex_data(TEX_FILE)
     equation_dict = build_equation_dictionary(equations_raw)
     set_table = build_set_table(sets_raw)
+    set_input_files_content = build_input_files_content()
     variables_tables = build_variables_tables(variables_raw)
     equation_dict = reformat_equations(equation_dict)
     os.makedirs(TARGET_DIRECTORY, exist_ok=True)
@@ -37,6 +38,7 @@ def main():
         table_dict = {n:t for n,t in names_tables}
         if "sets.gms" in gams_file:
             table_dict["special_table_sets"] = set_table
+            table_dict["special_table_set_input_files"] = set_input_files_content
 
         variables_pair = get_variables(gams_file, variables_tables)
         if variables_pair[1] is not None:
@@ -269,6 +271,21 @@ lang: en-UK
         display_name = Path(file).stem
         outfile += TEMPLATE.format(" ".join(display_name.split("_")).capitalize(), display_name.lower())
     write_out(outfile, os.path.join(TARGET_DIRECTORY,"README.md"))
+
+def build_input_files_content():
+    resources = sm.get_resources()
+    sets = {sc:it for sc, it in resources.items() if "set_" in sc}
+    content= ""
+    for cnt in sets.values():
+        name = cnt["name"]
+        HEADER3 = f"### {name}\n"
+        title = cnt["title"]
+        TITLE = f"**Title**: {title}  \n"
+        description = cnt["description"]
+        DESCRIPTION = f"**Description**: {description}  \n"
+        set_markdown = HEADER3 + TITLE + DESCRIPTION
+        content += set_markdown
+    return content
 if __name__=="__main__":
     main()
 # %%
