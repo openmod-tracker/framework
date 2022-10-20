@@ -265,7 +265,7 @@ def build_set_schema(set_data):
                 "constraints": {"unique": True},
             }
         ],
-        "primaryKey": name,
+        "primaryKey": [name],
     }
     return extension, title, description, schema
 
