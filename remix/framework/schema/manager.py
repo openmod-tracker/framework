@@ -24,7 +24,7 @@ class Manager:
 
     def __init__(self):
         # Check schema consistency by init
-        self.get_schemas()
+        self.check_latest()
 
     def check_latest(self):
         if (not METADATA_EXISTS) or METADATA_ISEMPTY:
