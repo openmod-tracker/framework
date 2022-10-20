@@ -257,7 +257,7 @@ def container_factory(descriptor, name="Container"):
             return f"{self.name} with the following items: {_attrs}"
 
         def add(self, new_data, label):
-            if f"_{label}" in self.__dict__.keys():
+            if f"_{label}" in self.__dict__.keys() and label != "name":
                 current_data = getattr(self, f"_{label}")
                 if self.name == "Sets":
                     current_data.extend(new_data)
@@ -273,6 +273,12 @@ def container_factory(descriptor, name="Container"):
                         else:
                             wrong_type = type(new_data)
                             raise TypeError(f"{wrong_type} is not valid try a pandas.DataFrame or a list")
+            else:
+                msg = (
+                    f"The Instance {self.name} do not have any data with the label \"{label}\". Please check, if you"
+                    "specified the correct label."
+                )
+                raise AttributeError(msg)
 
         def serialize(self):
             """Covnert the container into a dictionary"""
