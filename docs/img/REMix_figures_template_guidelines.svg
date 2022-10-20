@@ -24,13 +24,13 @@
      inkscape:document-units="mm"
      showgrid="false"
      inkscape:snap-bbox="true"
-     inkscape:zoom="2.0460068"
-     inkscape:cx="681.81591"
-     inkscape:cy="724.09338"
-     inkscape:window-width="3200"
-     inkscape:window-height="1721"
-     inkscape:window-x="-9"
-     inkscape:window-y="-9"
+     inkscape:zoom="0.72337264"
+     inkscape:cx="975.98383"
+     inkscape:cy="545.36207"
+     inkscape:window-width="1920"
+     inkscape:window-height="1001"
+     inkscape:window-x="471"
+     inkscape:window-y="1791"
      inkscape:window-maximized="1"
      inkscape:current-layer="layer1"
      inkscape:object-paths="true"
@@ -813,7 +813,7 @@
          x="2.8546326"
          y="4.2607527">Guidelines</tspan></text>
     <rect
-       style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        id="rect38575-6-2"
        width="22.453741"
        height="8.6461639"
@@ -1391,19 +1391,19 @@
          x="158.47897"
          y="116.47538">Transport</tspan></text>
     <circle
-       style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+       style="fill:#b3b3b3;fill-opacity:1;stroke:none;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
        id="path43565"
        cx="94.896446"
        cy="125.90135"
        r="6.8537979" />
     <circle
-       style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+       style="fill:#b3b3b3;fill-opacity:1;stroke:none;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
        id="path43565-2"
        cx="129.87668"
        cy="125.38402"
        r="6.8537979" />
     <circle
-       style="fill:#e6e6e6;fill-opacity:1;stroke:#726769;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+       style="fill:#fffaeb;fill-opacity:1;stroke:none;stroke-width:0.6;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
        id="path43565-2-4"
        cx="129.87668"
        cy="125.38402"
@@ -1421,15 +1421,15 @@
          transform="matrix(0.26458333,0,0,0.26458333,49.566154,88.712954)" />
     </g>
     <path
-       style="fill:#b3b3b3;fill-opacity:1;fill-rule:evenodd;stroke:#81797a;stroke-width:0.3;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       style="fill:#b3b3b3;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.3;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        d="m 159.18969,121.25944 h 8.25458 v -1.65092 l 3.30183,3.30185 -3.30183,3.30184 v -1.65092 h -8.25458 z"
        id="path60543" />
     <path
-       style="fill:#b3b3b3;fill-opacity:1;fill-rule:evenodd;stroke:#81797a;stroke-width:0.3;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       style="fill:#b3b3b3;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.3;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        d="m 159.47537,130.94005 3.30183,-3.30184 v 1.65092 h 8.25457 v 3.30183 h -8.25457 v 1.65092 z"
        id="path60562" />
     <path
-       style="fill:#b3b3b3;fill-opacity:1;fill-rule:evenodd;stroke:#726769;stroke-width:0.3;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       style="fill:#b3b3b3;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.3;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        d="m 159.93258,139.73829 3.30182,-3.30183 v 1.65092 h 4.99508 v -1.65092 l 3.30183,3.30183 -3.30183,3.30183 v -1.65091 h -4.99508 v 1.65091 z"
        id="path60581" />
     <path
