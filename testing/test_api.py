@@ -647,6 +647,11 @@ class TestInstance:
         model.set.add(["C", "C"], "nodesdata")
         assert model.set.nodesdata == ["C"]
 
+    def test_addition_of_mixed_lists_and_dataframes(self):
+        model = Instance()
+        model.set.add(["C", "C"], "nodesdata")
+        assert model.set.nodesdata == ["C"]
+
     def test_addition_of_unordered_years_to_sets(self, tmp_path_factory):
         model = Instance()
         model.set.add(["2030", "2050", "2040"], "years")
@@ -659,3 +664,26 @@ class TestInstance:
         model_from_path = Instance.from_path(temporary_dat_path)
 
         assert model_from_path.set.years == model.set.years
+
+    def test_adding_list_to_list(self, example_dataframes):
+        inst = Instance(as_lists=True)
+        inst.parameter.add([example_dataframes["parameters"]["converter_capacityparam"]], "converter_capacityparam")
+
+        assert isinstance(inst.parameter.converter_capacityparam, list)
+        assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
+
+    def test_adding_df_to_list(self, example_dataframes):
+        inst = Instance(as_lists=True)
+        inst.parameter.add(example_dataframes["parameters"]["converter_capacityparam"], "converter_capacityparam")
+
+        assert isinstance(inst.parameter.converter_capacityparam, list)
+        assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
+
+    def test_adding_nonexistingkeyword(self):
+        inst = Instance()
+        placeholder = "It should not matter what the data looks like, keyword is checked first!"
+        with pytest.raises(AttributeError):
+            inst.set.add(placeholder, "name")
+
+        with pytest.raises(AttributeError):
+            inst.parameter.add(placeholder, "converter_techparm")
