@@ -258,6 +258,10 @@ def container_factory(descriptor, name="Container"):
 
         def add(self, new_data, label):
             if f"_{label}" in self.__dict__.keys() and label != "name":
+                if not isinstance(new_data, list) and not isinstance(new_data, DataFrame):
+                    wrong_type = type(new_data)
+                    raise TypeError(f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame or a list.")
+
                 current_data = getattr(self, f"_{label}")
                 if self.name == "Sets":
                     current_data.extend(new_data)
@@ -270,9 +274,6 @@ def container_factory(descriptor, name="Container"):
                             current_data.extend(new_data)
                         elif isinstance(new_data, DataFrame):
                             current_data.append(new_data)
-                        else:
-                            wrong_type = type(new_data)
-                            raise TypeError(f"{wrong_type} is not valid try a pandas.DataFrame or a list")
             else:
                 msg = (
                     f"The Instance {self.name} do not have any data with the label \"{label}\". Please check, if you"

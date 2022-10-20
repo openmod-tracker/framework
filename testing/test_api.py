@@ -679,6 +679,11 @@ class TestInstance:
         assert isinstance(inst.parameter.converter_capacityparam, list)
         assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
 
+    def test_adding_nonsupported_type_to_list(self, example_dataframes):
+        inst = Instance()
+        with pytest.raises(TypeError):
+            inst.parameter.add("adding string datatype should not work", "converter_capacityparam")
+
     def test_adding_nonexistingkeyword(self):
         inst = Instance()
         placeholder = "It should not matter what the data looks like, keyword is checked first!"
