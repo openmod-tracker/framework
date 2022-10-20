@@ -40,7 +40,7 @@ metrics.txt
 !/install
 !/testing
 !/tutorials
-!/remix/framework/metadata/templates/*json
+!/remix/framework/schema/templates/*json
 # Ignore markdown files in technical documentation and documentation scripts
 docs/reference/remix.model/*.md
 docs/changelog.md
