@@ -7,6 +7,7 @@ import platform
 import jsonschema
 import requests
 import json
+from remix.framework import __versionhome__
 is_linux = platform.system() == "Linux"
 
 @pytest.fixture
@@ -51,7 +52,7 @@ class TestSchemas:
 class TestParser:
     @pytest.mark.skipif(is_linux, reason="Currently not working on the ENTU")
     def test_main(self):
-        LATEST = Path(__file__).parents[1] / "remix/framework/schema/json/latest"
+        LATEST = Path(__versionhome__) / "schema/json"
         METADATA_EXISTS = LATEST.exists()
         METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
         
