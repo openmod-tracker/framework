@@ -80,10 +80,8 @@ class Instance(ScenarioData):
 
     def infer_set_data(self):
         """Value-inference functionality for sets"""
-        serialized_sets = self.set.serialize()
         serialized_params = self.parameter.serialize()
         serialized_profiles = self.profile.serialize()
-        serialized_maps = self.map.serialize()
 
         non_empty_parameters = {k: v for k, v in serialized_params.items() if not is_empty(v)}
         non_empty_parameters = {k.lower(): v for k, v in non_empty_parameters.items()}
@@ -119,27 +117,10 @@ class Instance(ScenarioData):
 
         infer_sets = {k: list(v) for k, v in infer_sets.items() if k.lower() not in ["set_profiletypes", "set_accnodesdata"]}
 
-        # overwrite empty sets with automatically generated sets
+        # write automatically generated sets into .set attribute
         for _set, data in infer_sets.items():
             if _set.lower() not in NON_FILE_SETS:
-                if _set[4:] in serialized_sets:
-                    if len(serialized_sets[_set[4:]]) == 0:
-                        serialized_sets[_set[4:]] = data
-                    else:
-                        serialized_sets[_set[4:]].extend(data)
-                        serialized_sets[_set[4:]] = list(set(serialized_sets[_set[4:]]))
-                else:
-                    serialized_sets[_set[4:]] = data
-
-                # GAMS does not like set_years unsorted (maybe also others?)
-                serialized_sets[_set[4:]].sort()
-
-        self.assign_attributes({
-            "parameters": non_empty_parameters,
-            "timeseries": non_empty_profiles,
-            "maps": serialized_maps,
-            "sets": serialized_sets
-        })
+                self.set.add(data, _set[4:])
 
     def update_dataframes(self):
         """Update dataframes using the current state of containers"""
@@ -221,7 +202,7 @@ class Instance(ScenarioData):
             for sk in v.keys():
                 if as_lists and k != "sets":
                     complete_descriptor[k][sk] = [descriptor[k][sk]]
-                else: 
+                else:
                     complete_descriptor[k][sk] = descriptor[k][sk]
         instance.assign_attributes(descriptor=complete_descriptor)
         instance.update_dataframes()
@@ -280,6 +261,8 @@ def container_factory(descriptor, name="Container"):
                 current_data = getattr(self, f"_{label}")
                 if self.name == "Sets":
                     current_data.extend(new_data)
+                    current_data.sort()
+                    setattr(self, "_" + label, list(set(current_data)))
                 else:
                     if isinstance(current_data, DataFrame):
                         setattr(self, "_" + label, merge_dfs([new_data, current_data]))
