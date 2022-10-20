@@ -261,11 +261,10 @@ def container_factory(descriptor, name="Container"):
                 current_data = getattr(self, f"_{label}")
                 if self.name == "Sets":
                     current_data.extend(new_data)
-                    current_data.sort()
-                    setattr(self, "_" + label, list(set(current_data)))
+                    setattr(self, f"_{label}", sorted(list(set(current_data))))
                 else:
                     if isinstance(current_data, DataFrame):
-                        setattr(self, "_" + label, merge_dfs([new_data, current_data]))
+                        setattr(self, f"_{label}", merge_dfs([new_data, current_data]))
                     elif isinstance(current_data, list):
                         if isinstance(new_data, list):
                             current_data.extend(new_data)
