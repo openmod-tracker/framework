@@ -83,10 +83,8 @@ class Instance(ScenarioData):
         serialized_params = self.parameter.serialize()
         serialized_profiles = self.profile.serialize()
 
-        non_empty_parameters = {k: v for k, v in serialized_params.items() if not is_empty(v)}
-        non_empty_parameters = {k.lower(): v for k, v in non_empty_parameters.items()}
-        non_empty_profiles = {k: v for k, v in serialized_profiles.items() if not is_empty(v)}
-        non_empty_profiles = {k.lower(): v for k, v in non_empty_profiles.items()}
+        non_empty_parameters = {k.lower(): v for k, v in serialized_params.items() if not is_empty(v)}
+        non_empty_profiles = {k.lower(): v for k, v in serialized_profiles.items() if not is_empty(v)}
         schemas = sm.get_schemas(self.version)
         schemas = {k.lower(): v for k, v in schemas.items()}
 
