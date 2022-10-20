@@ -10,8 +10,7 @@ Todo:
 from os.path import exists
 from os.path import join
 from pathlib import Path
-
-import attrs
+ 
 from pandas import DataFrame
 
 from remix.framework.schema.templates import default_dataframes
