@@ -115,6 +115,21 @@ class Instance(ScenarioData):
                         else:
                             infer_sets[parameter_sets[0]].update(current_level)
 
+        if isinstance(self.map.aggregatenodesmodel, list):
+            for list_elem in self.map.aggregatenodesmodel:
+                self.set.add(list(list_elem.index.get_level_values(0)), "nodesdata")
+                self.set.add(list(list_elem.index.get_level_values(1)), "nodesmodel")
+        else:
+            self.set.add(list(self.map.aggregatenodesmodel.index.get_level_values(0)), "nodesdata")
+            self.set.add(list(self.map.aggregatenodesmodel.index.get_level_values(1)), "nodesmodel")
+
+        if isinstance(self.map.accnodes, list):
+            for list_elem in self.map.accnodes:
+                if len(list_elem.index) != 0:
+                    self.set.add(list(list_elem.index.get_level_values(1)), "accnodes")
+        else:
+            self.set.add(list(self.map.accnodes.index.get_level_values(1)), "accnodes")
+
         infer_sets = {k: list(v) for k, v in infer_sets.items() if k.lower() not in ["set_profiletypes", "set_accnodesdata"]}
 
         # write automatically generated sets into .set attribute
