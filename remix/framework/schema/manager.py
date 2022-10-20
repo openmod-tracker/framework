@@ -4,20 +4,58 @@ import re
 from glob import glob
 from pathlib import Path
 from pathlib import PurePath
-
+import jsonschema
 import json
-
+import requests
+from remix.framework.schema.parser import main as parse
+import logging
 LATEST = Path(__file__).parent.joinpath("json").joinpath("latest")
 METADATA_EXISTS =  LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
-
-if (not METADATA_EXISTS) or METADATA_ISEMPTY:
-    from remix.framework.schema.parser import main as parse
-    parse()
-
-
+LOCAL_PROFILE = Path(__file__).parent.joinpath("json").joinpath("table-schema.json")
+PROFILE = "https://specs.frictionlessdata.io/schemas/table-schema.json"
 class Manager:
     """REMix data schema manager"""
+    
+    def __init__(self):
+        # Check schema consistency by init
+        self.get_schemas()
+
+    def check_latest(self):
+        if (not METADATA_EXISTS) or METADATA_ISEMPTY:
+            parse()
+        # validate
+        if METADATA_EXISTS:
+            if not LOCAL_PROFILE.exists():
+                response = requests.get(PROFILE)
+                if response.status_code == 200:
+                    validation_profile = response.json()
+                    with open(LOCAL_PROFILE, "w") as fp:
+                        json.dump(validation_profile, fp)
+                else:
+                    logging.INFO("The metadata profile could not be downloaded, skipping validation")
+                    return
+            else:
+                with open(LOCAL_PROFILE, "r") as fp:
+                    validation_profile =json.load(fp)    
+            validator_class = jsonschema.validators.validator_for(validation_profile)
+            validator = validator_class(validation_profile)
+            try:
+                schemas = self.get_schemas("latest")
+            except KeyError:
+                logging.INFO("The local schemas are invalid, deleting and downloading again")
+                parse()
+            errors = {}
+            for schema in schemas:
+                try:
+                    validator.validate(schema)
+                except jsonschema.ValidationError:
+                    errors[schema] = []
+                    for e in validator.iter_errors(schema):
+                        errors[schema].append(e)
+            if len(errors.keys()) != 0:
+                wrong_schemas = list(errors.keys())
+                raise jsonschema.ValidationError(f"There was errors in: {wrong_schemas}")
 
     def get_resources(self, version="latest"):
         available_versions = list(Path(__file__).parent.joinpath("json").iterdir())

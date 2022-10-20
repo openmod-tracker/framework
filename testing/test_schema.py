@@ -69,19 +69,10 @@ class TestParser:
         assert not METADATA_ISEMPTY
 
     def test_validate_schemas(self,table_schema):
-        schemas = sm.get_schemas()
-        validator = jsonschema.Draft4Validator(table_schema)
-        for schema in schemas:
-            try:
-                validator.validate(schema)
-            except jsonschema.ValidationError:
-                for e in validator.iter_errors(schema):
-                    print(e)
-                raise jsonschema.ValidationError
+        sm.check_latest()
 
     def test_get_tabular_package_template(self):
         package_template = sm.get_tabular_package_template()
-        
         for key in ["name", "profile", "resources"]:
             assert key in package_template.keys()
 
