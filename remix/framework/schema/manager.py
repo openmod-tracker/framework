@@ -1,22 +1,27 @@
 """REMix data schema manager"""
+import json
+import logging
 import os
 import re
 from glob import glob
 from pathlib import Path
 from pathlib import PurePath
+
 import jsonschema
-import json
 import requests
+
 from remix.framework.schema.parser import main as parse
-import logging
+
 LATEST = Path(__file__).parent.joinpath("json").joinpath("latest")
-METADATA_EXISTS =  LATEST.exists()
+METADATA_EXISTS = LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
 LOCAL_PROFILE = Path(__file__).parent.joinpath("json").joinpath("table-schema.json")
 PROFILE = "https://specs.frictionlessdata.io/schemas/table-schema.json"
+
+
 class Manager:
     """REMix data schema manager"""
-    
+
     def __init__(self):
         # Check schema consistency by init
         self.get_schemas()
@@ -33,17 +38,21 @@ class Manager:
                     with open(LOCAL_PROFILE, "w") as fp:
                         json.dump(validation_profile, fp)
                 else:
-                    logging.INFO("The metadata profile could not be downloaded, skipping validation")
+                    logging.INFO(
+                        "The metadata profile could not be downloaded, skipping validation"
+                    )
                     return
             else:
                 with open(LOCAL_PROFILE, "r") as fp:
-                    validation_profile =json.load(fp)    
+                    validation_profile = json.load(fp)
             validator_class = jsonschema.validators.validator_for(validation_profile)
             validator = validator_class(validation_profile)
             try:
                 schemas = self.get_schemas("latest")
             except KeyError:
-                logging.INFO("The local schemas are invalid, deleting and downloading again")
+                logging.INFO(
+                    "The local schemas are invalid, deleting and downloading again"
+                )
                 parse()
             errors = {}
             for schema in schemas:
@@ -55,12 +64,18 @@ class Manager:
                         errors[schema].append(e)
             if len(errors.keys()) != 0:
                 wrong_schemas = list(errors.keys())
-                raise jsonschema.ValidationError(f"There was errors in: {wrong_schemas}")
+                raise jsonschema.ValidationError(
+                    f"There was errors in: {wrong_schemas}"
+                )
 
     def get_resources(self, version="latest"):
         available_versions = list(Path(__file__).parent.joinpath("json").iterdir())
-        available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or ("latest" in str(s))]
-        schema_dict = {PurePath(s).parts[-1]:s for s in available_versions}
+        available_versions = [
+            s
+            for s in available_versions
+            if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or ("latest" in str(s))
+        ]
+        schema_dict = {PurePath(s).parts[-1]: s for s in available_versions}
         version_values = {self.calculate_value(k): v for k, v in schema_dict.items()}
         latest_version = version_values[max(version_values.keys())]
 
@@ -84,23 +99,27 @@ class Manager:
     def get_schemas(self, version="latest"):
         """Get as proper schemas."""
         resources = self.get_resources(version=version)
-        schemas = {
-            k: v["schema"] for k, v in resources.items() if k != "version"
-        }
+        schemas = {k: v["schema"] for k, v in resources.items() if k != "version"}
+        return schemas
+
+    def get_schemas_oem(self, version="latest"):
+        """Schemas compatible with the Open Energy Metadata"""
+        resources = self.get_resources(version=version)
+        schemas = {k: v["schema"] for k, v in resources.items() if k != "version"}
+        for sc in schemas:
+            for field in sc["fields"]:
+                pass
         return schemas
 
     def get_tabular_package_template(self, version="latest"):
         """Get the given schema as a dictionary."""
         resources = self.get_resources(version=version)
-        resource_array = [
-            v for k, v in resources.items() if k != "version"
-        ]
+        resource_array = [v for k, v in resources.items() if k != "version"]
         ver = resources["version"]
         package = {
             "name": f"REMix data v{ver}",
             "profile": "tabular-data-package",
-            "resources": resource_array
-            
+            "resources": resource_array,
         }
         return package
 
