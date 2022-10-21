@@ -29,7 +29,7 @@ def merge_dfs(df_list):
     if len(df_list) > 0:
         df_out = pd.concat(df_list, axis=0)
         df_out = df_out.groupby(level=list(range(df_out.index.nlevels))).agg("last")
-        df_out = df_out.fillna(0).sort_index()
+        df_out = df_out.sort_index()
     else:
         df_out = pd.DataFrame()
 

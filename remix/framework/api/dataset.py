@@ -135,9 +135,9 @@ class ScenarioData:
                 if not dataframe.empty:
                     self.logger(f"Inheriting data for file {ifile}")
                     if extension == ".dat":
-                        to_dat(dataframe, join(output_path, filename))
+                        to_dat(dataframe.dropna(how="all", axis=1), join(output_path, filename))
                     else:
-                        dataframe.to_csv(join(output_path, filename))
+                        dataframe.dropna(how="all", axis=1).to_csv(join(output_path, filename))
 
         for ifile, dataframe in maps.items():
             filename = ifile + extension
@@ -287,6 +287,8 @@ class ScenarioData:
         instance = cls(path=None, version=version, name=name, dataframes=dataframes)
         instance.ready = True
         return instance
+
+
 class DataPackage:
     """REMix data package. Container of one or more scenarios.
 

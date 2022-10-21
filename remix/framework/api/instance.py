@@ -25,7 +25,9 @@ class Instance(ScenarioData):
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         as_lists = kwargs.get("as_lists", False)
-        self.assign_attributes(descriptor=default_dataframes(as_lists=as_lists))
+        self.assign_attributes(
+            descriptor=default_dataframes(as_lists=as_lists, index_names=True, column_names=True)
+        )
 
         datafields = {
             "sets": "set",
@@ -73,6 +75,7 @@ class Instance(ScenarioData):
         if infer:
             self.infer_set_data()
         self.update_dataframes()
+
         if not os.path.exists(self.datadir):
             os.mkdir(self.datadir)
         dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat)
