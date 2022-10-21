@@ -78,7 +78,8 @@ class Instance(ScenarioData):
 
         if not os.path.exists(self.datadir):
             os.mkdir(self.datadir)
-        dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat)
+        dataframes = self.build_dataframes_to_write()
+        dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat, dataframes=dataframes)
         return dataframes
 
     def infer_set_data(self):
@@ -141,6 +142,21 @@ class Instance(ScenarioData):
         }
         self.dataframes = dataframes
 
+    def build_dataframes_to_write(self):
+        sets = self.set.serialize()
+        sets = {f"set_{k}": v for k, v in sets.items()}
+        parameters = self.parameter.dataframes_with_defaults()
+        timeseries = self.profile.serialize()
+        maps = self.map.serialize()
+        maps = {f"map_{k}": v for k, v in maps.items()}
+        dataframes = {
+            "sets": sets,
+            "maps": maps,
+            "parameters": parameters,
+            "timeseries": timeseries,
+        }
+        return dataframes
+
     def assign_attributes(self, descriptor=None):
         """This method is the main updating method. If it is run without an argument, it will assign
         its dataframes to its Container objects. If it is run with a descriptor, the descriptor can
@@ -199,14 +215,17 @@ class Instance(ScenarioData):
             logger=logger,
             inherit=inherit
         )
-        complete_descriptor = default_dataframes(as_lists=as_lists)
+        complete_descriptor = default_dataframes(as_lists=as_lists, column_names=True)
         descriptor = instance.dataframes
         for k, v in descriptor.items():
             for sk in v.keys():
-                if as_lists and k != "sets":
-                    complete_descriptor[k][sk] = [descriptor[k][sk]]
-                else:
+                # if as_lists and k != "sets":
+                #     complete_descriptor[k][sk] = [descriptor[k][sk]]
+                # else:
+                if k == "sets":
                     complete_descriptor[k][sk] = descriptor[k][sk]
+                else:
+                    complete_descriptor[k][sk] = merge_dfs([descriptor[k][sk], complete_descriptor[k][sk]])
         instance.assign_attributes(descriptor=complete_descriptor)
         instance.update_dataframes()
         return instance
@@ -241,7 +260,7 @@ def container_factory(descriptor, name="Container"):
                     raise TypeError(f"The element {k} has type {wrong_type} which is not valid, try list or pandas.DataFrame")
 
             self._make_attrs()
-            self.set_default_values_from_schemas()
+            self._set_default_values_from_schemas()
 
         def __repr__(self):
             return f"{self.name} with the following items: {self._attrs}"
@@ -288,21 +307,22 @@ def container_factory(descriptor, name="Container"):
                     else:
                         current_data.append(new_data)
 
-        def set_default_values_from_schemas(self):
+        def _set_default_values_from_schemas(self):
             schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
-            required_schemas = {schema: schemas[schema] for schema in schemas if schema in self._attrs}
+            required_schemas = {
+                schema: schemas[schema] for schema in schemas if schema in self._attrs
+            }
             self.defaults = {}
 
             if self.name == "Parameters":
-                for schema in required_schemas:
-                    required_schemas[schema]["fields"]
-                    self.defaults[schema] = {
-                        f.get("name"): float(f.get("default", 0))
-                        for f in required_schemas[schema]["fields"]
+                for schema_name in required_schemas:
+                    index_names = [fk["fields"][0] for fk in required_schemas[schema_name]["foreignKeys"]]
+                    self.defaults[schema_name] = {
+                        f.get("name"): float(f.get("constraints", {}).get("default", 0))
+                        for f in required_schemas[schema_name]["fields"]
+                        if f.get("name") not in index_names
                     }
-
-        def get_default_values(self, dataframe):
-            pass
+                    self.defaults[schema_name]
 
         def serialize(self):
             """
@@ -316,6 +336,14 @@ def container_factory(descriptor, name="Container"):
             serialized = {s: self.__dict__[f"_{s}"] for s in self._attrs}
             return serialized
 
+        def dataframes_with_defaults(self):
+            dataframes = {}
+            for label in self._attrs:
+                dataframes[label] = self.__dict__[f"_{label}"].fillna(self.defaults[label])
+                dataframes[label] = dataframes[label].loc[:, (dataframes[label] != 0).any()]
+
+            return dataframes
+
         def _check_data_on_add(self, data, label):
 
             if label not in self._attrs:
@@ -327,8 +355,8 @@ def container_factory(descriptor, name="Container"):
 
             # TODO: Eliminate options for lists in .add()!
             if not isinstance(data, DataFrame) and not isinstance(data, list):
-                    wrong_type = type(data)
-                    raise TypeError(f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame or a list.")
+                wrong_type = type(data)
+                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame or a list.")
 
 
     for k, _ in descriptor.items():

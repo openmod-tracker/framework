@@ -104,7 +104,7 @@ class ScenarioData:
         if len(duplicates) > 0:
             raise RuntimeError("Duplicate files found in the input")
 
-    def write(self, output_path=None, inspect=False, fileformat="csv"):
+    def write(self, output_path=None, inspect=False, fileformat="csv", dataframes=None):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
@@ -112,7 +112,9 @@ class ScenarioData:
             inspect : If true, this function will return the dataframes.
             fileformat : Format of the inherited files.
         """
-        dataframes = self.dataframes
+        if dataframes is None:
+            dataframes = self.dataframes
+
         sets = dataframes["sets"]
         parameters = dataframes["parameters"]
         timeseries = dataframes["timeseries"]
