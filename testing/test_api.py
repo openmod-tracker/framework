@@ -631,9 +631,9 @@ class TestInstance:
         model.update_dataframes()
 
         # compare values of model.set and model.dataframe["sets"]
-        for _key, value in model.set.__dict__.items():
-            if len(value) > 0 and value != "Sets":
-                assert value == model.dataframes["sets"][f"set{_key}"]
+        for _key in model.set._attrs:
+            if len(model.set.__dict__[f"_{_key}"]) > 0:
+                assert model.set.__dict__[f"_{_key}"] == model.dataframes["sets"][f"set_{_key}"]
 
     def test_sorted_sets(self):
         model = Instance()
@@ -665,6 +665,16 @@ class TestInstance:
 
         assert model_from_path.set.years == model.set.years
 
+    def test_adding_list_to_df(self, example_dataframes):
+        inst = Instance()
+        p_ex = example_dataframes["parameters"]["converter_capacityparam"]
+        inst.parameter.add([p_ex], "converter_capacityparam")
+
+        inst.write()
+        p = inst.parameter.converter_capacityparam
+        assert isinstance(p, DataFrame)
+        assert p.loc[p_ex.index, "unitsUpperLimit"].squeeze() == 1
+
     def test_adding_list_to_list(self, example_dataframes):
         inst = Instance(as_lists=True)
         inst.parameter.add([example_dataframes["parameters"]["converter_capacityparam"]], "converter_capacityparam")
@@ -679,10 +689,23 @@ class TestInstance:
         assert isinstance(inst.parameter.converter_capacityparam, list)
         assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
 
-    def test_adding_nonsupported_type_to_list(self, example_dataframes):
+    def test_adding_nonsupported_type(self):
         inst = Instance()
         with pytest.raises(TypeError):
             inst.parameter.add("adding string datatype should not work", "converter_capacityparam")
+
+    def test_adding_mismatched_columns(self, example_dataframes):
+        inst = Instance()
+
+        modified_df = deepcopy(example_dataframes)
+        modified_df["parameters"]["converter_capacityparam"].rename(
+            columns={"unitsUpperLimit": "unitsUpperLmit"}, inplace=True
+        )
+        with pytest.raises(ValueError):
+            inst.parameter.add(modified_df["parameters"]["converter_capacityparam"], "converter_capacityparam")
+
+    def test_adding_mismatched_indices(self):
+        pass
 
     def test_adding_nonexistingkeyword(self):
         inst = Instance()

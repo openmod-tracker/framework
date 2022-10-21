@@ -125,11 +125,11 @@ def empty_dataframe(
     Returns:
         DataFrame: Empty dataframe.
     """
-    all_columns = [col["name"] for col in schema["fields"]]
-    index_columns = [fk["fields"][0] for fk in schema["foreignKeys"]]
-    value_columns = [col for col in all_columns if col not in index_columns]
     if column_names:
-        out_columns = value_columns
+        all_columns = [col["name"] for col in schema["fields"]]
+        index_columns = [fk["fields"][0] for fk in schema["foreignKeys"]]
+        out_columns = [col for col in all_columns if col not in index_columns]
+
         complete_columns = index_columns.copy()
         complete_columns.extend(out_columns)
         dataframe = DataFrame({col: [] for col in complete_columns})
