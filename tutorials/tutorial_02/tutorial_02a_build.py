@@ -60,7 +60,7 @@ converter_techParam = pd.DataFrame(
 converter_techParam.loc[idx["Battery", :], "lifeTime"] = 25
 converter_techParam.loc[idx["Battery", :], "activityUpperLimit"] = 1
 
-m.parameter.converter_techparam.append(converter_techParam)
+m.parameter.add(converter_techParam, "converter_techparam")
 converter_techParam
 # %%
 # "converter_capacityParam.dat"
@@ -74,7 +74,7 @@ converter_capacityParam.loc[
 ] = 30  # GW_el
 converter_capacityParam.dropna(inplace=True)
 
-m.parameter.converter_capacityparam.append(converter_capacityParam)
+m.parameter.add(converter_capacityParam, "converter_capacityparam")
 converter_capacityParam
 # %% [markdown]
 # In contrast to the previous modeling of converter units for conventional power plants, we now need to define a
@@ -114,7 +114,7 @@ converter_coefficient.loc[
 ] = -1.05  # GW_el in LiIon
 converter_coefficient.dropna(how="all", inplace=True)
 
-m.parameter.converter_coefficient.append(converter_coefficient)
+m.parameter.add(converter_coefficient, "converter_coefficient")
 converter_coefficient
 # %%
 # "accounting_converterUnits.dat"
@@ -141,7 +141,7 @@ accounting_converterUnits.loc[
 ] = 0.75  # million EUR per unit and year
 accounting_converterUnits.fillna(0, inplace=True)
 
-m.parameter.accounting_converterunits.append(accounting_converterUnits)
+m.parameter.add(accounting_converterUnits, "accounting_converterunits")
 accounting_converterUnits
 # %% [markdown]
 # ### The storage reservoir
@@ -159,7 +159,7 @@ storage_techParam = pd.DataFrame(
 storage_techParam.loc[idx["Battery", :], "lifeTime"] = 25
 storage_techParam.loc[idx["Battery", :], "levelUpperLimit"] = 1
 
-m.parameter.storage_techparam = [storage_techParam]
+m.parameter.add(storage_techParam, "storage_techparam")
 storage_techParam
 # %% [markdown]
 # For the storage size, we need to associate a commodity (here "Elec_LiIon") and a rated capacity for every storage
@@ -174,7 +174,7 @@ storage_sizeParam = pd.DataFrame(
 storage_sizeParam.loc[idx["Battery", :, "Elec_LiIon"], "size"] = 8  # GWh_ch / unit
 storage_sizeParam.dropna(inplace=True)
 
-m.parameter.storage_sizeparam = [storage_sizeParam]
+m.parameter.add(storage_sizeParam, "storage_sizeparam")
 storage_sizeParam
 # %% [markdown]
 # Now we can set the storage reservoir upper limit to 30 units for a specific model region, therefore the model can
@@ -191,7 +191,7 @@ storage_reservoirParam.loc[
 ] = 30  # units
 storage_reservoirParam.dropna(inplace=True)
 
-m.parameter.storage_reservoirparam = [storage_reservoirParam]
+m.parameter.add(storage_reservoirParam, "storage_reservoirparam")
 storage_reservoirParam
 # %%
 # "accounting_storageUnits.dat"
@@ -211,7 +211,7 @@ accounting_storageUnits.loc[idx["Invest", :, :, :], "interest"] = 0.06
 accounting_storageUnits.loc[idx["OMFix", :, :, :], "perUnitTotal"] = 105.5 * 8 * 0.015
 accounting_storageUnits.fillna(0, inplace=True)
 
-m.parameter.accounting_storageunits = [accounting_storageUnits]
+m.parameter.add(accounting_storageUnits, "accounting_storageunits")
 accounting_storageUnits
 # %%
 # write all `*.dat` files to `tutorial_02/data/` directory
