@@ -22,6 +22,7 @@ def example_dataframes():
         "set_nodesdata": ["DE_BW"],
         "set_years": ["2050"],
         "set_indicators": ["SystemCost"],
+        "set_accnodes": ["Europe"]
     }
     index = MultiIndex.from_product([["DE_BW"], ["2050"], ["tech_a"]])
     accounting_indicatorbounds = DataFrame(
@@ -41,7 +42,8 @@ def example_dataframes():
     timeseries = {"converter_activityprofile": converter_activityprofile}
     map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")]))
     map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")]))
-    maps = {"map_aggregatenodesmodel": map_aggregatenodesmodel}
+    map_accnodes = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "Europe"), ("DE_BA", "Europe")]))
+    maps = {"map_aggregatenodesmodel": map_aggregatenodesmodel, "map_accnodes": map_accnodes}
     dataframes = {
         "sets": sets,
         "parameters": parameters,
@@ -181,7 +183,7 @@ class TestDataset:
         ), "Something went wrong during the from dataframes construction"
 
         assert scenario.dataframes["sets"]["set_converter_techs"] == ["tech_a", "tech_b"]
-        assert scenario.dataframes["sets"]["set_nodesdata"] == ["DE"]
+        assert scenario.dataframes["sets"]["set_nodesdata"] == ["DE_BW"]
         assert scenario.dataframes["sets"]["set_years"] == ["2050"]
         assert scenario.dataframes["sets"]["set_indicators"] == ["SystemCost"]
 
@@ -239,6 +241,8 @@ class TestDataset:
             "set_years.dat",
             "map_aggregatenodesmodel.dat",
             "set_nodesdata.dat",
+            "set_accnodes.dat",
+            "map_accnodes.dat",
             "set_converter_techs.dat",
             "accounting_indicatorbounds.dat",
             "converter_capacityparam.dat",
@@ -373,7 +377,7 @@ class TestDataset:
         scenario.dataframes["maps"]["map_aggregatenodesmodel"] = new_map
 
         scenario.write(tp, inspect=False, fileformat="csv")
-        assert len(list(tp.iterdir())) == 8
+        assert len(list(tp.iterdir())) == 10
         converter_capacityparam = read_csv(f"{tp}/converter_capacityparam.csv")
         map_aggregatenodesmodel = read_csv(f"{tp}/map_aggregatenodesmodel.csv")
 
@@ -396,14 +400,13 @@ class TestDataset:
         dp.inherit_scenario("base", base_path, fileformat="dat")
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
 
-        assert len(list(sub_path.iterdir())) == 8
-        assert len(list(sub_path.iterdir())) == 8
+        assert len(list(sub_path.iterdir())) == 10
 
         with open(sub_path / "set_nodesdata.dat", "r") as subset:
             data = subset.read()
             sets = data.strip().split("\n")
 
-        assert set(sets) == {"DE", "FR", "IT"}
+        assert set(sets) == {"DE_BW", "FR", "IT"}
 
     def test_threescenario_dat_package(
         self, example_three_level_multiscenario, tmp_path
@@ -420,21 +423,20 @@ class TestDataset:
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
         dp.inherit_scenario("sub/sub", sub_sub_path, fileformat="dat")
 
-        assert len(list(sub_path.iterdir())) == 8
-        assert len(list(sub_path.iterdir())) == 8
-        assert len(list(sub_sub_path.iterdir())) == 8
+        assert len(list(sub_path.iterdir())) == 10
+        assert len(list(sub_sub_path.iterdir())) == 10
 
         with open(sub_path / "set_nodesdata.dat", "r") as subset:
             data = subset.read()
             sets = data.strip().split("\n")
 
-        assert set(sets) == {"DE", "FR", "IT"}
+        assert set(sets) == {"DE_BW", "FR", "IT"}
 
         with open(sub_sub_path / "set_nodesdata.dat", "r") as subset:
             data = subset.read()
             sets = data.strip().split("\n")
 
-        assert set(sets) == {"DE", "FR", "IT", "ES"}
+        assert set(sets) == {"DE_BW", "FR", "IT", "ES"}
 
     def test_inherit_all_package(self,  example_three_level_multiscenario, tmp_path):
         dp = DataPackage(example_three_level_multiscenario)
@@ -442,7 +444,7 @@ class TestDataset:
 
         assert len(list(tmp_path.iterdir())) == 3
         for sub_dir in tmp_path.iterdir():
-            assert len(list(Path(sub_dir).iterdir())) == 8
+            assert len(list(Path(sub_dir).iterdir())) == 10
 
     def test_multiscenario_csv_package(self, example_multiscenario_csvfiles, tmp_path):
         dp = DataPackage(example_multiscenario_csvfiles)
@@ -453,20 +455,19 @@ class TestDataset:
         dp.inherit_scenario("base", base_path, fileformat="dat")
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
 
-        assert len(list(sub_path.iterdir())) == 8
-        assert len(list(sub_path.iterdir())) == 8
+        assert len(list(sub_path.iterdir())) == 10
 
         with open(sub_path / "set_nodesdata.dat", "r") as subset:
             data = subset.read()
             sets = data.strip().split("\n")
 
-        assert set(sets) == {"DE", "FR", "IT"}
+        assert set(sets) == {"DE_BW", "FR", "IT"}
 
     def test_load_package_fron_string(self, temporary_dat_files):
         dp = DataPackage(str(temporary_dat_files))
         dataframes = dp.inherit_scenario("base")
 
-        assert set(dataframes["sets"]["set_nodesdata"]) == {"DE"}
+        assert set(dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
     def test_inherit_scenario_at_init(self, temporary_dat_files):
         scenario = ScenarioData.from_path(
@@ -477,7 +478,7 @@ class TestDataset:
             inherit=True,
         )
 
-        assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE"}
+        assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
     def test_inherit_scenario_from_str(self, temporary_dat_files):
         scenario = ScenarioData.from_path(
@@ -488,7 +489,7 @@ class TestDataset:
             inherit=True,
         )
 
-        assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE"}
+        assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
     def test_scenario_wrong_keys(self, example_dataframes):
         wrong_dataframes = deepcopy(example_dataframes)
@@ -536,6 +537,7 @@ class TestInstance:
         model.update_dataframes()
         dfs = model.dataframes
         assert set(dfs["sets"]["set_nodesdata"]) == {"DE_BW", "DE_BA"}
+        assert set(dfs["sets"]["set_accnodes"]) == {"Europe"}
         assert set(dfs["sets"]["set_years"]) == {"2050"}
         assert set(dfs["sets"]["set_converter_techs"]) == {"tech_a"}
         assert set(dfs["sets"]["set_indicators"]) == {"SystemCost"}
@@ -590,13 +592,13 @@ class TestInstance:
         inst.update_dataframes()
         dfs = inst.dataframes
 
-        assert set(dfs["sets"]["set_nodesdata"]) == set(["DE", "FR"])
+        assert set(dfs["sets"]["set_nodesdata"]) == set(["DE_BW", "FR"])
 
         dfs["sets"]["set_nodesdata"].append("ES")
 
         inst.assign_attributes(dfs)
 
-        assert set(inst.set.nodesdata) == {"DE", "FR", "ES"}
+        assert set(inst.set.nodesdata) == {"DE_BW", "FR", "ES"}
 
     def test_write_from_path_roundtrip(self, temporary_dat_files, tmp_path_factory):
         inst = Instance.from_path(temporary_dat_files)
