@@ -524,7 +524,7 @@ class TestRunner:
 
 
 class TestInstance:
-    def test_instance_python_inference(self,example_dataframes):
+    def test_instance_python_inference(self, example_dataframes):
         # remove sets
         example_dataframes_without_sets = deepcopy(example_dataframes)
         example_dataframes_without_sets["sets"] = {}
@@ -595,3 +595,100 @@ class TestInstance:
         inst.assign_attributes(dfs)
 
         assert set(inst.set.nodesdata) == {"DE", "FR", "ES"}
+
+    def test_write_from_path_roundtrip(self, temporary_dat_files, tmp_path_factory):
+        inst = Instance.from_path(temporary_dat_files)
+
+        inst.set.nodesdata.append("FR")
+
+        temporary_dat_path = tmp_path_factory.mktemp("tmp")
+        inst.datadir = temporary_dat_path
+        inst.write(fileformat="dat")
+
+        inst_from_path = Instance.from_path(inst.datadir)
+
+        assert set(inst_from_path.set.serialize()) == set(inst.set.serialize())
+        assert set(inst_from_path.map.serialize()) == set(inst.map.serialize())
+        assert set(inst_from_path.parameter.serialize()) == set(inst.parameter.serialize())
+        assert set(inst_from_path.profile.serialize()) == set(inst.profile.serialize())
+
+    def test_sorted_inference_of_sets(self, example_dataframes):
+        # remove sets
+        example_dataframes_without_sets = deepcopy(example_dataframes)
+        example_dataframes_without_sets["sets"] = {}
+
+        model = Instance.from_dataframes(example_dataframes_without_sets)
+
+        # make two more additions to the instance
+        converter_capacityparam = deepcopy(model.parameter.converter_capacityparam)
+        converter_capacityparam.index = converter_capacityparam.index.set_levels(["FR"], level=0)
+        model.parameter.add(deepcopy(converter_capacityparam), "converter_capacityparam")
+        converter_capacityparam.index = converter_capacityparam.index.set_levels([["DE"], ["tech_b"]], level=[0, 2])
+        model.parameter.add(deepcopy(converter_capacityparam), "converter_capacityparam")
+
+        # generate sets and write to dataframes
+        model.infer_set_data()
+        model.update_dataframes()
+
+        # compare values of model.set and model.dataframe["sets"]
+        for _key, value in model.set.__dict__.items():
+            if len(value) > 0 and value != "Sets":
+                assert value == model.dataframes["sets"][f"set{_key}"]
+
+    def test_sorted_sets(self):
+        model = Instance()
+        sets_to_add = ["C", "B", "10", "A"]
+        model.set.add(sets_to_add, "nodesdata")
+
+        assert model.set.nodesdata == sorted(sets_to_add)
+
+    def test_addition_of_identical_sets(self):
+        model = Instance()
+        model.set.add(["C", "C"], "nodesdata")
+        assert model.set.nodesdata == ["C"]
+
+    def test_addition_of_mixed_lists_and_dataframes(self):
+        model = Instance()
+        model.set.add(["C", "C"], "nodesdata")
+        assert model.set.nodesdata == ["C"]
+
+    def test_addition_of_unordered_years_to_sets(self, tmp_path_factory):
+        model = Instance()
+        model.set.add(["2030", "2050", "2040"], "years")
+
+        temporary_dat_path = tmp_path_factory.mktemp("tmp")
+
+        # save model, reload it and check if order of years is sorted
+        model.datadir = temporary_dat_path
+        model.write()
+        model_from_path = Instance.from_path(temporary_dat_path)
+
+        assert model_from_path.set.years == model.set.years
+
+    def test_adding_list_to_list(self, example_dataframes):
+        inst = Instance(as_lists=True)
+        inst.parameter.add([example_dataframes["parameters"]["converter_capacityparam"]], "converter_capacityparam")
+
+        assert isinstance(inst.parameter.converter_capacityparam, list)
+        assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
+
+    def test_adding_df_to_list(self, example_dataframes):
+        inst = Instance(as_lists=True)
+        inst.parameter.add(example_dataframes["parameters"]["converter_capacityparam"], "converter_capacityparam")
+
+        assert isinstance(inst.parameter.converter_capacityparam, list)
+        assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
+
+    def test_adding_nonsupported_type_to_list(self, example_dataframes):
+        inst = Instance()
+        with pytest.raises(TypeError):
+            inst.parameter.add("adding string datatype should not work", "converter_capacityparam")
+
+    def test_adding_nonexistingkeyword(self):
+        inst = Instance()
+        placeholder = "It should not matter what the data looks like, keyword is checked first!"
+        with pytest.raises(AttributeError):
+            inst.set.add(placeholder, "name")
+
+        with pytest.raises(AttributeError):
+            inst.parameter.add(placeholder, "converter_techparm")

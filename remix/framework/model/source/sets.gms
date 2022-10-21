@@ -6,6 +6,9 @@
 
 * // ## Reference
 * // {special_table_sets} 
+
+* // ## Input Files
+* // {special_table_set_input_files}
 $onEmpty
 $offListing
 * ==== model time steps ====
@@ -58,7 +61,10 @@ set nodesModelSel(nodesModel) "Selected model nodes."
 alias (nodesModelSel,nodesModelSel_a)
 
 ** // MAP: nodesData | nodesModel | map_aggregatenodesmodel.csv
-set aggregateNodesModel(nodesData,nodesModel) "Aggregate nodes model describes the mapping between model nodes and data nodes." / 
+* // ### map_aggregatenodesmodel
+* // Title: Map Aggregate Nodes Model  
+* // Description: Aggregate nodes model describes the mapping between model nodes and data nodes.  
+set aggregateNodesModel(nodesData,nodesModel)  / 
 $onDelim
 $if exist %gams.scrDir%/map_aggregatenodesmodel.csv $include %gams.scrDir%/map_aggregatenodesmodel.csv
 $offDelim
@@ -212,7 +218,7 @@ set transport_techs(techs) "Transport techs describes the transport technologies
 $if exist %gams.scrDir%/set_transport_techs.csv $include %gams.scrDir%/set_transport_techs.csv
 $if not exist %gams.scrDir%/set_transport_techs.csv $log "No set elements for transport technologies included."
 /;
-** // SET: sourcesink_techs | Source/Sink technologies | set_sourcesink_techs.csv
+** // SET: sourcesink_techs | Source and Sink technologies | set_sourcesink_techs.csv
 set sourcesink_techs(techs) "Sources and sinks describes the source and sink technologies in the model." /
 $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
 $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for source and sink technologies included."
@@ -221,7 +227,7 @@ $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for s
 
 * ==== degradation states (storage) ====
 ** // SET: degradation_states | Degradation states | set_degradation_states.csv
-Set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
+set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
 $onmulti
 Set degradation_states "user definded unit states" / 
 $ondelim
@@ -242,7 +248,9 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 /;
 
 * ==== links aggregation ====
-* // Transport links describes the start and end model nodes.
+* // ### transport_linkStartEnd
+* // Title: Transport Link Start to End  
+* // Description: Transport links describes the start and end model nodes.  
 * // {table_transport_linkStartEnd} 
 set pc_transport_linkStartEnd
     /
@@ -368,8 +376,8 @@ option linksModelToCalc < transport_incidenceModel;
 
 
 * ==== sets and mappings for aggregations ====
-** // SET: accNodes | Source / Accounting nodes | set_accnodes.csv
-set accNodesLoad(*) 
+** // SET: accNodes | Accounting nodes | set_accnodes.csv
+set accNodesLoad(*) "Accounting nodes are the model accounting regions."
 /
   global
 $onDelim
@@ -434,7 +442,8 @@ set map_accYearsPostCalc(accYears,years);
 
 ** // MAP: nodesData | accNodes | map_accnodes.csv
 * // ### map_accNodes
-* // Map accounting nodes describes the mapping between model accounting nodes and data nodes.
+* // Title: Map Accounting Nodes  
+* // Description: Map accounting nodes describes the mapping between model accounting nodes and data nodes.  
 set map_accNodesLoad(nodesData,accNodesModel)
 / 
 $onDelim
@@ -482,5 +491,5 @@ option map_nodesAccounting < map_accNodes;
 * ==== Generic sets  ====
 * These set names are repeated across different profile parameters.
 * they are not strictly related to each other  and are not input data but
-* are needed to validation.
+* are needed for validation.
 ** // PROFILE: profileTypes|Profile Types|set_profileTypes.csv

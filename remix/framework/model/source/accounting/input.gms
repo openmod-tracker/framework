@@ -11,7 +11,8 @@ $onEmpty
 
 * // ## Input Files
 * // ### accounting_converterUnits
-* // Comprises coefficients to account for indicators of converter units.
+* // Title: Accounting Converter Units
+* // Description: Comprises coefficients to account for indicators of converter units.
 * // {table_accounting_converterUnits} 
 set pc_accounting_converterUnits 
     /
@@ -30,7 +31,8 @@ $if not exist %gams.scrDir%/accounting_converterunits.csv $log "No accounting fo
 ;
 
 * // ### accounting_converterActivity
-* // Comprises coefficients to account for indicators that arise through activities performed by units.
+* // Title: Accounting Converter Activity
+* // Description: Comprises coefficients to account for indicators that arise through activities performed by units.
 * // {table_accounting_converterActivity} 
 set pc_accounting_converterActivity
     /
@@ -44,7 +46,8 @@ $if not exist %gams.scrDir%/accounting_converteractivity.csv $log "No accounting
 ;
 
 * // ### accounting_converterStartup
-* // Comprises coefficients to account for costs arising from converter unit startups and/or ramping.
+* // Title: Accounting Converter Startup
+* // Description: Comprises coefficients to account for costs arising from converter unit startups and/or ramping.
 * // {table_accounting_converterStartup} 
 set pc_accounting_converterStartup 
     /
@@ -61,7 +64,8 @@ $if not exist %gams.scrDir%/accounting_converterstartup.csv $log "No accounting 
 ;
 
 * // ### accounting_storageUnits
-* // Comprises coefficients to account for costs of storage units.
+* // Title: Accounting Storage Units
+* // Description: Comprises coefficients to account for costs of storage units.
 * // {table_accounting_storageUnits} 
 set pc_accounting_storageUnits 
     /
@@ -80,7 +84,8 @@ $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for 
 ;
 
 * // ### accounting_transportLines
-* // Comprises coefficients to account for costs arising from building and using transport lines per line built.
+* // Title: Accounting Transport Lines
+* // Description: Comprises coefficients to account for costs arising from building and using transport lines per line built.
 * // {table_accounting_transportLines} 
 set pc_accounting_transportLines 
     /
@@ -102,7 +107,8 @@ $if not exist %gams.scrDir%/accounting_transportlines.csv $log "No accounting fo
 ;
 
 * // ### accounting_transportDistance
-* // Comprises coefficients to account for costs arising from building and using transport lines relative to the line lengths.
+* // Title: Accounting Transport Distance
+* // Description: Comprises coefficients to account for costs arising from building and using transport lines relative to the line lengths.
 * // {table_accounting_transportDistance} 
 set pc_accounting_transportDistance 
     /
@@ -124,7 +130,8 @@ $if not exist %gams.scrDir%/accounting_transportdistance.csv $log "No accounting
 ;
 
 * // ### accounting_sourcesinkFlow
-* // Comprises coefficients to account for costs arising from sources and sinks per commodity flow or per peak.
+* // Title: Accounting Sources and Sinks Flow
+* // Description: Comprises coefficients to account for costs arising from sources and sinks per commodity flow or per peak.
 * // {table_accounting_sourcesinkFlow} 
 set pc_accounting_sourcesinkFlow 
     /
@@ -139,7 +146,8 @@ $if not exist %gams.scrDir%/accounting_sourcesinkflow.csv $log "No accounting fo
 ;
 
 * // ### accounting_perIndicator
-* // Accounting per indicator describe accounting coefficients per indicator used for endpoint indicators.
+* // Title: Accounting per Indicator
+* // Description: Accounting per indicator describe accounting coefficients per indicator used for endpoint indicators.
 * // {table_accounting_perIndicator} 
 set pc_accounting_perIndicator
     /
@@ -153,7 +161,8 @@ $if not exist %gams.scrDir%/accounting_perindicator.csv $log "No accounting for 
 ;
 
 * // ### accounting_indicatorBounds
-* // Accounting indicator bounds describe overall indicator bounds such as the objective value, social discount rate, lower and upper bounds for the indicator etc.
+* // Title: Accounting Indicator Bounds
+* // Description: Accounting indicator bounds describe overall indicator bounds such as the objective value, social discount rate, lower and upper bounds for the indicator etc.
 * // {table_accounting_indicatorBounds} 
 set pc_accounting_indicatorBounds
     /
@@ -179,7 +188,8 @@ $if not exist %gams.scrDir%/accounting_indicatorbounds.csv $log "No bounds for i
 ;
 
 * // ### accounting_indicatorBounds_links
-* // Accounting indicator bounds per links describe fixed, upper and lower values for the indicator for each link.
+* // Title: Accounting Indicator Bounds Links
+* // Description: Accounting indicator bounds per links describe fixed, upper and lower values for the indicator for each link.
 * // {table_accounting_indicatorBounds_links} 
 set pc_accounting_indicatorBounds_links
     /
