@@ -19,11 +19,11 @@ EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 def example_dataframes():
     sets = {
         "set_converter_techs": ["tech_a", "tech_b"],
-        "set_nodesdata": ["DE"],
+        "set_nodesdata": ["DE_BW"],
         "set_years": ["2050"],
         "set_indicators": ["SystemCost"],
     }
-    index = MultiIndex.from_product([["DE"], ["2050"], ["tech_a"]])
+    index = MultiIndex.from_product([["DE_BW"], ["2050"], ["tech_a"]])
     accounting_indicatorbounds = DataFrame(
         {"discount": [0.03], "endyear": [1], "obj": [1]},
         index=MultiIndex.from_product([["global"], ["horizon"], ["SystemCost"]]),
@@ -36,10 +36,11 @@ def example_dataframes():
     }
     converter_activityprofile = DataFrame(
         columns=build_timeseries_range(),
-        index=MultiIndex.from_product([["DE"], ["2050"], ["tech_a"], ["upper"]]),
+        index=MultiIndex.from_product([["DE_BW"], ["2050"], ["tech_a"], ["upper"]]),
     ).fillna(0)
     timeseries = {"converter_activityprofile": converter_activityprofile}
-    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE", "DE")]))
+    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")]))
+    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")]))
     maps = {"map_aggregatenodesmodel": map_aggregatenodesmodel}
     dataframes = {
         "sets": sets,
@@ -377,11 +378,12 @@ class TestDataset:
         map_aggregatenodesmodel = read_csv(f"{tp}/map_aggregatenodesmodel.csv")
 
         assert tuple(converter_capacityparam.index) == (
-            ("DE", "2050", "tech_a"),
+            ("DE_BW", "2050", "tech_a"),
             ("FR", "2050", "tech_a"),
         ), "The parameters were not built correctly"
         assert tuple(map_aggregatenodesmodel.index) == (
-            ("DE", "DE"),
+            ("DE_BA", "DE"),
+            ("DE_BW", "DE"),
             ("FR", "FR"),
         ), "The maps were not built correctly"
 
@@ -533,7 +535,7 @@ class TestInstance:
         model.infer_set_data()
         model.update_dataframes()
         dfs = model.dataframes
-        assert set(dfs["sets"]["set_nodesdata"]) == {"DE"}
+        assert set(dfs["sets"]["set_nodesdata"]) == {"DE_BW", "DE_BA"}
         assert set(dfs["sets"]["set_years"]) == {"2050"}
         assert set(dfs["sets"]["set_converter_techs"]) == {"tech_a"}
         assert set(dfs["sets"]["set_indicators"]) == {"SystemCost"}

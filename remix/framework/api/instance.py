@@ -82,9 +82,11 @@ class Instance(ScenarioData):
         """Value-inference functionality for sets"""
         serialized_params = self.parameter.serialize()
         serialized_profiles = self.profile.serialize()
+        serialized_maps = self.map.serialize()
 
         non_empty_parameters = {k.lower(): v for k, v in serialized_params.items() if not is_empty(v)}
         non_empty_profiles = {k.lower(): v for k, v in serialized_profiles.items() if not is_empty(v)}
+        non_empty_maps = {k.lower(): v for k, v in serialized_maps.items() if not is_empty(v)}
         schemas = sm.get_schemas(self.version)
         schemas = {k.lower(): v for k, v in schemas.items()}
 
@@ -112,21 +114,23 @@ class Instance(ScenarioData):
                             infer_sets[parameter_sets[0]] = set(current_level)
                         else:
                             infer_sets[parameter_sets[0]].update(current_level)
-
-        if isinstance(self.map.aggregatenodesmodel, list):
-            for list_elem in self.map.aggregatenodesmodel:
-                self.set.add(list(list_elem.index.get_level_values(0)), "nodesdata")
-                self.set.add(list(list_elem.index.get_level_values(1)), "nodesmodel")
-        else:
-            self.set.add(list(self.map.aggregatenodesmodel.index.get_level_values(0)), "nodesdata")
-            self.set.add(list(self.map.aggregatenodesmodel.index.get_level_values(1)), "nodesmodel")
-
-        if isinstance(self.map.accnodes, list):
-            for list_elem in self.map.accnodes:
-                if len(list_elem.index) != 0:
-                    self.set.add(list(list_elem.index.get_level_values(1)), "accnodes")
-        else:
-            self.set.add(list(self.map.accnodes.index.get_level_values(1)), "accnodes")
+        for _map in non_empty_maps:
+            map_name = f"map_{_map}" 
+            if map_name in schemas:
+                map_sets = extract_sets(schemas[map_name])
+                if isinstance(non_empty_maps[_map], list):
+                    for list_elem in non_empty_maps[_map]:
+                        for i, level in enumerate(list_elem.index.levels):
+                            if map_sets[i] not in infer_sets:
+                                infer_sets[map_sets[i]] = set(level)
+                            else:
+                                infer_sets[map_sets[i]].update(level)
+                else:
+                    for i, level in enumerate(non_empty_maps[_map].index.levels):
+                        if map_sets[i] not in infer_sets:
+                            infer_sets[map_sets[i]] = set(level)
+                        else:
+                            infer_sets[map_sets[i]].update(level)
 
         infer_sets = {k: list(v) for k, v in infer_sets.items() if k.lower() not in ["set_profiletypes", "set_accnodesdata"]}
 
