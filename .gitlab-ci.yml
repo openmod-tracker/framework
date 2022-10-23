@@ -218,6 +218,8 @@ trigger-docs-test:
     branch: docs-test
 
 no-changes:
+  before_script:
+    - echo "skippping before script"
   rules:
     - if: $RUN_TESTS == "0"
       when: never
