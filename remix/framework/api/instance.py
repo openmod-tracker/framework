@@ -120,11 +120,12 @@ class Instance(ScenarioData):
                 map_sets = extract_sets(schemas[map_name])
                 if isinstance(non_empty_maps[_map], list):
                     for list_elem in non_empty_maps[_map]:
-                        for i, level in enumerate(list_elem.index.levels):
-                            if map_sets[i] not in infer_sets:
-                                infer_sets[map_sets[i]] = set(level)
-                            else:
-                                infer_sets[map_sets[i]].update(level)
+                        if isinstance(list_elem, MultiIndex):
+                            for i, level in enumerate(list_elem.index.levels):
+                                if map_sets[i] not in infer_sets:
+                                    infer_sets[map_sets[i]] = set(level)
+                                else:
+                                    infer_sets[map_sets[i]].update(level)
                 else:
                     for i, level in enumerate(non_empty_maps[_map].index.levels):
                         if map_sets[i] not in infer_sets:
