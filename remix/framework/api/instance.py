@@ -367,7 +367,7 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
         def __init__(self):
             self.name = name
             for key, value in descriptor.items():
-                if isinstance(value, DataFrame):
+                if isinstance(value, (DataFrame, list)):
                     setattr(self, "_" + key.lower(), value)
                 else:
                     wrong_type = type(value)
@@ -396,15 +396,18 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
             ValueError
                 In case illegal column names are provided in the new data.
             """
-            if not set(new_data.columns).issubset(current_data.columns) and len(current_data.columns) > 0:
-                illegal = list(set(new_data.columns) - set(current_data.columns))
-                msg = (
-                    f"You have provided the following illegal column names: \"" + "\", \"".join(illegal) +
-                    f"\". The list of available column names for {label} are: \"" +
-                    "\", \"".join(current_data.columns)+ "\"."
-                )
-                raise ValueError(msg)
-            setattr(self, f"_{label}", merge_dfs([new_data, current_data]))
+            if isinstance(current_data, DataFrame) and isinstance(new_data, DataFrame):
+                if not set(new_data.columns).issubset(current_data.columns) and len(current_data.columns) > 0:
+                    illegal = list(set(new_data.columns) - set(current_data.columns))
+                    msg = (
+                        f"You have provided the following illegal column names: \"" + "\", \"".join(illegal) +
+                        f"\". The list of available column names for {label} are: \"" +
+                        "\", \"".join(current_data.columns)+ "\"."
+                    )
+                    raise ValueError(msg)
+                setattr(self, f"_{label}", merge_dfs([new_data, current_data]))
+            else:
+                current_data.append(new_data)
 
         def _check_datatype_on_add(self, data):
             """Check if datatypes of new data are correct.
@@ -419,7 +422,7 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
             TypeError
                 If the data is not a pandas.DataFrame instance.
             """
-            if not isinstance(data, DataFrame):
+            if not isinstance(data, (DataFrame, list)):
                 wrong_type = type(data)
                 raise TypeError(f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame.")
 
@@ -451,7 +454,14 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
             """
             dataframes = {}
             for label in self._attrs:
-                dataframes[label] = self.__dict__[f"_{label}"].fillna(self.defaults[label])
+                if isinstance(self.__dict__[f"_{label}"], list):
+                    df_out = DataFrame()
+                    for df in self.__dict__[f"_{label}"]:
+                        df_out = merge_dfs([df, df_out])
+
+                    dataframes[label] = df_out.fillna(self.defaults[label])
+                else:
+                    dataframes[label] = self.__dict__[f"_{label}"].fillna(self.defaults[label])
                 dataframes[label] = dataframes[label].loc[:, (dataframes[label] != 0).any()]
 
             return dataframes
