@@ -106,7 +106,7 @@ set pc_converter_techParam
     mipUnits                "MIP Units | Model the units of the technology as integer values. | enum:[0,1]"
     mipDispatch             "MIP Dispatch | Track online state of units as integer values. | enum:[0,1]"
     activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors. | minimum:0;lessThan:[activityUpperLimit]"
-    activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors. | minimum:0"
+    activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors. | minimum:0;default:1"
     activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step. | minimum:0;lessThan:[activityUpperLimit]"
     startupLimit            "Startup Limit | Number of startups allowed per unit. | minimum:0"
     minUptime               "Minimum Uptime | Minimum number of simulation intervals a unit is required to remain online after startup. | minimum:0"
@@ -129,7 +129,7 @@ $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology paramete
 set pc_converter_activityProfile
     /
     lower               "Lower profile | Lower profile for converter activity |"
-    upper               "Upper profile | Upper profile for converter activity |"
+    upper               "Upper profile | Upper profile for converter activity | potentialdefault:'?'"
     fixed               "Fixed profile | Fixed profile for converter activity |"
     /;
 table converter_activityProfileLoad(nodesData,years,converter_techs,pc_converter_activityProfile,timeModel)
