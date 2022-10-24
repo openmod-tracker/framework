@@ -115,23 +115,14 @@ class Instance(ScenarioData):
                         else:
                             infer_sets[parameter_sets[0]].update(current_level)
         for _map in non_empty_maps:
-            map_name = f"map_{_map}" 
+            map_name = f"map_{_map}"
             if map_name in schemas:
                 map_sets = extract_sets(schemas[map_name])
                 if isinstance(non_empty_maps[_map], list):
                     for list_elem in non_empty_maps[_map]:
-                        if isinstance(list_elem, MultiIndex):
-                            for i, level in enumerate(list_elem.index.levels):
-                                if map_sets[i] not in infer_sets:
-                                    infer_sets[map_sets[i]] = set(level)
-                                else:
-                                    infer_sets[map_sets[i]].update(level)
+                        infer_sets = self._infer_sets_from_maps_dfs(infer_sets, list_elem, map_sets)
                 else:
-                    for i, level in enumerate(non_empty_maps[_map].index.levels):
-                        if map_sets[i] not in infer_sets:
-                            infer_sets[map_sets[i]] = set(level)
-                        else:
-                            infer_sets[map_sets[i]].update(level)
+                    infer_sets = self._infer_sets_from_maps_dfs(infer_sets, non_empty_maps[_map], map_sets)
 
         infer_sets = {k: list(v) for k, v in infer_sets.items() if k.lower() not in ["set_profiletypes", "set_accnodesdata"]}
 
@@ -139,6 +130,20 @@ class Instance(ScenarioData):
         for _set, data in infer_sets.items():
             if _set.lower() not in NON_FILE_SETS:
                 self.set.add(data, _set[4:])
+
+    def _infer_sets_from_maps_dfs(self, infer_sets, df, map_sets):
+
+        if isinstance(df.index, MultiIndex):
+            for i, level in enumerate(df.index.levels):
+                if map_sets[i] not in infer_sets:
+                    infer_sets[map_sets[i]] = set(level)
+                else:
+                    infer_sets[map_sets[i]].update(level)
+
+            return infer_sets
+        else:
+            msg = ""
+            raise TypeError(msg)
 
     def update_dataframes(self):
         """Update dataframes using the current state of containers"""
