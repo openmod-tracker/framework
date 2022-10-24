@@ -43,7 +43,7 @@ def merge_dicts(dict1, dict2, update_only=False):
     Return a new dictionary by merging two dictionaries recursively.
 
     Example
-    =======
+    -------
     Run the function with updating and appending:
     >>> from remix.framework.tools.utilities import merge_dicts
     >>> dict1 = {"a": {"b": 2}, "c": 1}

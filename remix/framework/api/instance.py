@@ -233,22 +233,135 @@ class Instance(ScenarioData):
 
 
 def container_factory(descriptor, name="Container", custom_defaults=None):
-    """Dynamic instantiation of classes is very tricky. This factory function takes care
-       of this.
+    """Dynamic instantiation of classes is very tricky. This factory function takes care of this.
 
-    Args:
-        descriptor (Mapping) : A mapping describing the properties of the instantiated class.
-        name (str, optional) : Name of the container class. Defaults to "Container".
+    Parameters
+    ----------
+    descriptor : Mapping
+        A mapping describing the properties of the instantiated class.
+    name : str, optional
+         Name of the container class, by default "Container"
+    custom_defaults : dict, optional
+        Dictionary with default values for some datafields, by default None
 
-    Raises:
-        TypeError : If the descriptor given is not a mapping, we raise an error.
-
-    Returns:
-        object : container_factory class
+    Returns
+    -------
+    object
+        container_factory Class or Sets instance
     """
+    class Sets:
+        def __init__(self):
+            self.name = name
+            for key, value in descriptor.items():
+                if isinstance(value, list):
+                    setattr(self, "_" + key.lower(), value)
+                else:
+                    wrong_type = type(value)
+                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, use a lists instead.")
+
+            self._make_attrs()
+
+        def __repr__(self):
+            return f"{self.name} with the following items: {self._attrs}"
+
+        def __str__(self):
+            return f"{self.name} with the following items: {self._attrs}"
+
+        def _add(self, current_data, new_data, label):
+            """Concatenate the new data given with the existing data.
+
+            Parameters
+            ----------
+            current_data : list
+                Existing data of the model.
+            new_data : list
+                New data to be added to the model.
+            label : str
+                Name of the datafield
+            """
+            current_data.extend(new_data)
+            setattr(self, f"_{label}", sorted(list(set(current_data))))
+
+        def _check_datatype_on_add(self, data):
+            """Check if datatypes of new data are correct.
+
+            Parameters
+            ----------
+            data : list
+                Data to be added to the model.
+
+            Raises
+            ------
+            TypeError
+                If the data is not a list.
+            """
+            if not isinstance(data, list):
+                wrong_type = type(data)
+                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a list.")
+
+        def _check_label_on_add(self, label):
+            """Check if the label of the datafield specified is valid.
+
+            Parameters
+            ----------
+            label : str
+                Label for the datafield
+
+            Raises
+            ------
+            AttributeError
+                If the label is available.
+            """
+            if label not in self._attrs:
+                msg = (
+                    f"The Instance {self.name} do not have any data with the label \"{label}\". Please check, if you"
+                    "specified the correct label."
+                )
+                raise AttributeError(msg)
+
+        def _make_attrs(self):
+            """Extract all dataflieds of a class object."""
+            _attrs = [
+                a
+                for a in dir(self)
+                if not a.startswith("_") and not callable(getattr(self, a))
+            ]
+            self._attrs = [a for a in _attrs if a not in ["name", "custom_defaults"]]
+
+        def add(self, new_data, label):
+            """Add new data to the exsisting data while checking the validity of the new data beforehand.
+
+            Parameters
+            ----------
+            new_data : pd.Dataframe, list
+                New data to be added to the datacontainer.
+            label : str
+                Name of the data to be added.
+            """
+            self._check_label_on_add(label)
+            self._check_datatype_on_add(new_data)
+
+            current_data = getattr(self, f"_{label}")
+            self._add(current_data, new_data, label)
+
+        def serialize(self):
+            """
+            Covnert the container into a dictionary
+              ^^
+            Do not fix this typo, it breaks the api Tests. Hours wasted to try and fix it: 42
+            Please increment if you added more to this counter against advised by it.
+
+            Returns
+            -------
+            dict
+                Dictionary containing datafields only.
+            """
+            return {s: self.__dict__[f"_{s}"] for s in self._attrs}
+
+
     # TODO: Try to write with type instead.
     # cls = type("Test", (,), {"a": 1, "b": lambda self, x: x})
-    class Class:
+    class Class(Sets):
         """Generic container class"""
 
         def __init__(self):
@@ -266,29 +379,23 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
             if self.name == "Parameters":
                 self._set_default_values_from_schemas()
 
-        def __repr__(self):
-            return f"{self.name} with the following items: {self._attrs}"
-
-        def __str__(self):
-            return f"{self.name} with the following items: {self._attrs}"
-
-        def _make_attrs(self):
-            _attrs = [
-                a
-                for a in dir(self)
-                if not a.startswith("_") and not callable(getattr(self, a))
-            ]
-            self._attrs = [a for a in _attrs if a not in ["name", "custom_defaults"]]
-
-        def add(self, new_data, label):
-
-            self._check_label_on_add(label)
-            self._check_datatype_on_add(new_data)
-
-            current_data = getattr(self, f"_{label}")
-            self._add(current_data, new_data, label)
-
         def _add(self, current_data, new_data, label):
+            """Concatenate the new data given with the existing data.
+
+            Parameters
+            ----------
+            current_data : pd.DataFrame
+                Existing data of the model.
+            new_data : pd.DataFrame
+                New data to be added to the model.
+            label : str
+                Name of the datafield
+
+            Raises
+            ------
+            ValueError
+                In case illegal column names are provided in the new data.
+            """
             if not set(new_data.columns).issubset(current_data.columns) and len(current_data.columns) > 0:
                 illegal = list(set(new_data.columns) - set(current_data.columns))
                 msg = (
@@ -299,21 +406,25 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
                 raise ValueError(msg)
             setattr(self, f"_{label}", merge_dfs([new_data, current_data]))
 
-        def _check_label_on_add(self, label):
-
-            if label not in self._attrs:
-                msg = (
-                    f"The Instance {self.name} do not have any data with the label \"{label}\". Please check, if you"
-                    "specified the correct label."
-                )
-                raise AttributeError(msg)
-
         def _check_datatype_on_add(self, data):
+            """Check if datatypes of new data are correct.
+
+            Parameters
+            ----------
+            data : pd.DataFrame
+                Data to be added to the model.
+
+            Raises
+            ------
+            TypeError
+                If the data is not a pandas.DataFrame instance.
+            """
             if not isinstance(data, DataFrame):
                 wrong_type = type(data)
                 raise TypeError(f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame.")
 
         def _set_default_values_from_schemas(self):
+            """Read schemas as set the defaults for all columns of all parameters."""
             schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
             required_schemas = {
                 schema: schemas[schema] for schema in schemas if schema in self._attrs
@@ -331,44 +442,19 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
                 self.defaults = merge_dicts(self.defaults, self.custom_defaults, update_only=True)
 
         def get_dataframes_with_defaults(self):
+            """Get dictionary of dataframes with missing values replaced by the default values.
+
+            Returns
+            -------
+            dict
+                Dictionary with the dataframes and missing values filled with defaults.
+            """
             dataframes = {}
             for label in self._attrs:
                 dataframes[label] = self.__dict__[f"_{label}"].fillna(self.defaults[label])
                 dataframes[label] = dataframes[label].loc[:, (dataframes[label] != 0).any()]
 
             return dataframes
-
-        def serialize(self):
-            """
-            Covnert the container into a dictionary
-              ^^
-            Do not fix this typo, it breaks the api Tests. Hours wasted to try and fix it: 42
-            Please increment if you added more to this counter against advised by it.
-            """
-            return {s: self.__dict__[f"_{s}"] for s in self._attrs}
-
-
-    class Sets(Class):
-        def __init__(self):
-            self.name = name
-            for key, value in descriptor.items():
-                if isinstance(value, list):
-                    setattr(self, "_" + key.lower(), value)
-                else:
-                    wrong_type = type(value)
-                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, use a lists instead.")
-
-            self._make_attrs()
-
-        def _add(self, current_data, new_data, label):
-
-            current_data.extend(new_data)
-            setattr(self, f"_{label}", sorted(list(set(current_data))))
-
-        def _check_datatype_on_add(self, data):
-            if not isinstance(data, list):
-                wrong_type = type(data)
-                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a list.")
 
     if name == "Sets":
         for k, _ in descriptor.items():
