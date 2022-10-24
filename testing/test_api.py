@@ -1,19 +1,23 @@
+import os
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
 from pandas import DataFrame
 from pandas import IndexSlice as idx
 from pandas import MultiIndex
-import os
 from pandas.testing import assert_frame_equal
-import pytest
-from remix.framework.schema.templates import default_dataframes
+
 from remix.framework.api.dataset import DataPackage
 from remix.framework.api.dataset import ScenarioData
-from remix.framework.api.instance import container_factory
-from pathlib import Path
-from remix.framework.tools.utilities import build_timeseries_range, read_dat
-from remix.framework.tools.utilities import read_csv
-from copy import deepcopy
-from remix.framework.api.run import run_remix
 from remix.framework.api.instance import Instance
+from remix.framework.api.instance import container_factory
+from remix.framework.api.run import run_remix
+from remix.framework.schema.templates import default_dataframes
+from remix.framework.tools.utilities import build_timeseries_range
+from remix.framework.tools.utilities import read_csv
+from remix.framework.tools.utilities import read_dat
+
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 
 
