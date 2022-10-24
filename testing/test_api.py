@@ -504,6 +504,8 @@ class TestDataset:
         with pytest.raises(TypeError) as e_info:
             MyClass = container_factory({"attribute": 1}, "MyClass")
             instance = MyClass()
+
+
 class TestRunner:
 
     def test_normal_run(self, tmp_path):

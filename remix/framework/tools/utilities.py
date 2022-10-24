@@ -39,7 +39,29 @@ def merge_dfs(df_list):
 
 
 def merge_dicts(dict1, dict2, update_only=False):
-    """Return a new dictionary by merging two dictionaries recursively."""
+    """
+    Return a new dictionary by merging two dictionaries recursively.
+
+    Example
+    =======
+    Run the function with updating and appending:
+    >>> from remix.framework.tools.utilities import merge_dicts
+    >>> dict1 = {"a": {"b": 2}, "c": 1}
+    >>> dict2 = {"a": {"b": 3, "c": 5}, "d": {"e": 0}}
+    >>> result = merge_dicts(dict1, dict2)
+    >>> result["a"]["b"]
+    3
+    >>> result["a"]["c"]
+    5
+    >>> result["d"]
+    {'e': 0}
+
+    Allowing updating only will throw an error:
+    >>> result = merge_dicts(dict1, dict2, update_only=True)
+    Traceback (most recent call last):
+      ...
+    AttributeError: The key "c" of dict2 is not in the current level keys of dict1. If you call this method with update_only=True you cannot add new keys to dict1. Available keys of dict1 at this level are "b".
+    """
     result = deepcopy(dict1)
 
     for key, value in dict2.items():
