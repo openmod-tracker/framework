@@ -115,7 +115,6 @@ def run_remix(**kwargs):
         You can import the :code:`run_remix` method on the remix.framework level:
 
         >>> from remix.framework import run_remix
-        run_remix(datadir="./data")
 
     """
     _find_gams_pythonapi()

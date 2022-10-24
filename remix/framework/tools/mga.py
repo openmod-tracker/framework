@@ -12,7 +12,18 @@ from typing import List
 
 
 def int_sin_m(x: float, m: int) -> float:
-    """Computes the integral of sin^m(t) dt from 0 to x recursively"""
+    """Computes the integral of sin^m(t) dt from 0 to x recursively
+
+    Example
+    =======
+    >>> from math import pi
+    >>> from remix.framework.tools.mga import int_sin_m
+    >>> twopi = 2 * pi
+    >>> twopi == int_sin_m(2 * pi, 0)
+    True
+    >>> int_sin_m(2 * pi, 1)
+    0.0
+    """
     if m == 0:
         return x
     elif m == 1:

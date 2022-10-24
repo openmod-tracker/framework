@@ -147,7 +147,7 @@ class Instance(ScenarioData):
     def build_dataframes_to_write(self):
         sets = self.set.serialize()
         sets = {f"set_{k}": v for k, v in sets.items()}
-        parameters = self.parameter.dataframes_with_defaults()
+        parameters = self.parameter.get_dataframes_with_defaults()
         timeseries = self.profile.serialize()
         maps = self.map.serialize()
         maps = {f"map_{k}": v for k, v in maps.items()}
@@ -206,7 +206,8 @@ class Instance(ScenarioData):
         roundts=1,
         logger=lambda x: None,
         inherit=True,
-        as_lists=False
+        as_lists=False,
+        custom_defaults=None
     ):
         instance = super().from_path(
             path=path,
@@ -215,15 +216,13 @@ class Instance(ScenarioData):
             name=name,
             roundts=roundts,
             logger=logger,
-            inherit=inherit
+            inherit=inherit,
+            custom_defaults=custom_defaults
         )
         complete_descriptor = default_dataframes(as_lists=as_lists, column_names=True)
         descriptor = instance.dataframes
         for k, v in descriptor.items():
             for sk in v.keys():
-                # if as_lists and k != "sets":
-                #     complete_descriptor[k][sk] = [descriptor[k][sk]]
-                # else:
                 if k == "sets":
                     complete_descriptor[k][sk] = descriptor[k][sk]
                 else:
@@ -255,7 +254,7 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
         def __init__(self):
             self.name = name
             for key, value in descriptor.items():
-                if isinstance(value, (list, DataFrame)):
+                if isinstance(value, DataFrame):
                     setattr(self, "_" + key.lower(), value)
                 else:
                     wrong_type = type(value)
@@ -263,7 +262,9 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
 
             self.custom_defaults = custom_defaults
             self._make_attrs()
-            self._set_default_values_from_schemas()
+
+            if self.name == "Parameters":
+                self._set_default_values_from_schemas()
 
         def __repr__(self):
             return f"{self.name} with the following items: {self._attrs}"
@@ -281,34 +282,36 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
 
         def add(self, new_data, label):
 
-            self._check_data_on_add(new_data, label)
+            self._check_label_on_add(label)
+            self._check_datatype_on_add(new_data)
 
             current_data = getattr(self, f"_{label}")
-            # TODO: Eliminate options for lists in .add() -> own class for Sets!
-            if self.name == "Sets":
-                current_data.extend(new_data)
-                setattr(self, f"_{label}", sorted(list(set(current_data))))
-            else:
-                if isinstance(current_data, DataFrame):
-                    if isinstance(new_data, DataFrame):
-                        if not set(new_data.columns).issubset(current_data.columns) and len(current_data.columns) > 0:
-                            illegal = list(set(new_data.columns) - set(current_data.columns))
-                            msg = (
-                                f"You have provided the following illegal column names: \"" + "\", \"".join(illegal) +
-                                f"\". The list of available column names for {label} are: \"" +
-                                "\", \"".join(current_data.columns)+ "\"."
-                            )
-                            raise ValueError(msg)
-                    if isinstance(new_data, list):
-                        df_list = new_data + [current_data]
-                    else:
-                        df_list = [new_data, current_data]
-                    setattr(self, f"_{label}", merge_dfs(df_list))
-                elif isinstance(current_data, list):
-                    if isinstance(new_data, list):
-                        current_data.extend(new_data)
-                    else:
-                        current_data.append(new_data)
+            self._add(current_data, new_data, label)
+
+        def _add(self, current_data, new_data, label):
+            if not set(new_data.columns).issubset(current_data.columns) and len(current_data.columns) > 0:
+                illegal = list(set(new_data.columns) - set(current_data.columns))
+                msg = (
+                    f"You have provided the following illegal column names: \"" + "\", \"".join(illegal) +
+                    f"\". The list of available column names for {label} are: \"" +
+                    "\", \"".join(current_data.columns)+ "\"."
+                )
+                raise ValueError(msg)
+            setattr(self, f"_{label}", merge_dfs([new_data, current_data]))
+
+        def _check_label_on_add(self, label):
+
+            if label not in self._attrs:
+                msg = (
+                    f"The Instance {self.name} do not have any data with the label \"{label}\". Please check, if you"
+                    "specified the correct label."
+                )
+                raise AttributeError(msg)
+
+        def _check_datatype_on_add(self, data):
+            if not isinstance(data, DataFrame):
+                wrong_type = type(data)
+                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame.")
 
         def _set_default_values_from_schemas(self):
             schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
@@ -317,16 +320,23 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
             }
             self.defaults = {}
 
-            if self.name == "Parameters":
-                for schema_name in required_schemas:
-                    index_names = [fk["fields"][0] for fk in required_schemas[schema_name]["foreignKeys"]]
-                    self.defaults[schema_name] = {
-                        f.get("name"): float(f.get("constraints", {}).get("default", 0))
-                        for f in required_schemas[schema_name]["fields"]
-                        if f.get("name") not in index_names
-                    }
-                if self.custom_defaults is not None:
-                    self.defaults = merge_dicts(self.defaults, self.custom_defaults, update_only=True)
+            for schema_name in required_schemas:
+                index_names = [fk["fields"][0] for fk in required_schemas[schema_name]["foreignKeys"]]
+                self.defaults[schema_name] = {
+                    f.get("name"): float(f.get("constraints", {}).get("default", 0))
+                    for f in required_schemas[schema_name]["fields"]
+                    if f.get("name") not in index_names
+                }
+            if self.custom_defaults is not None:
+                self.defaults = merge_dicts(self.defaults, self.custom_defaults, update_only=True)
+
+        def get_dataframes_with_defaults(self):
+            dataframes = {}
+            for label in self._attrs:
+                dataframes[label] = self.__dict__[f"_{label}"].fillna(self.defaults[label])
+                dataframes[label] = dataframes[label].loc[:, (dataframes[label] != 0).any()]
+
+            return dataframes
 
         def serialize(self):
             """
@@ -337,32 +347,38 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
             """
             return {s: self.__dict__[f"_{s}"] for s in self._attrs}
 
-        def dataframes_with_defaults(self):
-            dataframes = {}
-            for label in self._attrs:
-                dataframes[label] = self.__dict__[f"_{label}"].fillna(self.defaults[label])
-                dataframes[label] = dataframes[label].loc[:, (dataframes[label] != 0).any()]
 
-            return dataframes
+    class Sets(Class):
+        def __init__(self):
+            self.name = name
+            for key, value in descriptor.items():
+                if isinstance(value, list):
+                    setattr(self, "_" + key.lower(), value)
+                else:
+                    wrong_type = type(value)
+                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, use a lists instead.")
 
-        def _check_data_on_add(self, data, label):
+            self._make_attrs()
 
-            if label not in self._attrs:
-                msg = (
-                    f"The Instance {self.name} do not have any data with the label \"{label}\". Please check, if you"
-                    "specified the correct label."
-                )
-                raise AttributeError(msg)
+        def _add(self, current_data, new_data, label):
 
-            # TODO: Eliminate options for lists in .add()!
-            if not isinstance(data, DataFrame) and not isinstance(data, list):
+            current_data.extend(new_data)
+            setattr(self, f"_{label}", sorted(list(set(current_data))))
+
+        def _check_datatype_on_add(self, data):
+            if not isinstance(data, list):
                 wrong_type = type(data)
-                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame or a list.")
+                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a list.")
 
-
-    for k, _ in descriptor.items():
-        setattr(Class, k.lower(), __managed_attribute(k))
-    Class.__name__ = name.title()
+    if name == "Sets":
+        for k, _ in descriptor.items():
+            setattr(Sets, k.lower(), __managed_attribute(k))
+        Sets.__name__ = name.title()
+        return Sets
+    else:
+        for k, _ in descriptor.items():
+            setattr(Class, k.lower(), __managed_attribute(k))
+        Class.__name__ = name.title()
     return Class
 
 
