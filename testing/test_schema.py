@@ -37,6 +37,10 @@ class TestManager:
         for key in ["name", "profile", "resources"]:
             assert key in package_template.keys()
 
+    def test_get_oem_metadata(self):
+        metadata = sm.get_schemas_oem("latest")
+        pass
+
 
 
 @pytest.mark.skip(reason="Not implemented")

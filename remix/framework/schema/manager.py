@@ -106,9 +106,13 @@ class Manager:
         """Schemas compatible with the Open Energy Metadata"""
         resources = self.get_resources(version=version)
         schemas = {k: v["schema"] for k, v in resources.items() if k != "version"}
-        for sc in schemas:
+        out_schemas = []
+        for sc in schemas.values():
             for field in sc["fields"]:
-                pass
+                # Remove non compatible properties.
+                for elem in field.keys():
+                    if elem not in ["name", "description", "type"]:
+                        field.pop(elem)
         return schemas
 
     def get_tabular_package_template(self, version="latest"):
