@@ -1,5 +1,7 @@
 # collection of functions to evaluate REMix results
 import os
+from collections.abc import Mapping
+from copy import deepcopy
 from io import StringIO
 from pathlib import Path
 
@@ -35,6 +37,19 @@ def merge_dfs(df_list):
 
     return df_out
 
+
+def merge_dicts(dict1, dict2):
+    """Return a new dictionary by merging two dictionaries recursively."""
+
+    result = deepcopy(dict1)
+
+    for key, value in dict2.items():
+        if isinstance(value, Mapping):
+            result[key] = merge_dicts(result.get(key, {}), value)
+        else:
+            result[key] = deepcopy(dict2[key])
+
+    return result
 
 def concat_ts(df_list):
     """Function to concatenate profiles from list of Pandas DataFrames

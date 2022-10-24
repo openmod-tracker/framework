@@ -11,6 +11,7 @@ from remix.framework.schema.templates import extract_sets
 from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
+from remix.framework.tools.utilities import merge_dicts
 
 NON_FILE_SETS = ["set_distancetypes", "set_profiletypes"]  # Sets that are in the parameters but are no input files
 
@@ -25,8 +26,9 @@ class Instance(ScenarioData):
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         as_lists = kwargs.get("as_lists", False)
+        custom_defaults = kwargs.get("custom_defaults", None)
         self.assign_attributes(
-            descriptor=default_dataframes(as_lists=as_lists, index_names=True, column_names=True)
+            descriptor=default_dataframes(as_lists=as_lists, index_names=True, column_names=True), custom_defaults=custom_defaults,
         )
 
         datafields = {
@@ -157,7 +159,7 @@ class Instance(ScenarioData):
         }
         return dataframes
 
-    def assign_attributes(self, descriptor=None):
+    def assign_attributes(self, descriptor=None, custom_defaults=None):
         """This method is the main updating method. If it is run without an argument, it will assign
         its dataframes to its Container objects. If it is run with a descriptor, the descriptor can
         be used to initialize the Containers. It is recommended that this last option is not
@@ -186,7 +188,7 @@ class Instance(ScenarioData):
                 k.replace("set_", ""): v for k, v in descriptor["sets"].items()
             }
             self.set = container_factory(short_sets, "Sets")()
-            self.parameter = container_factory(descriptor["parameters"], "Parameters")()
+            self.parameter = container_factory(descriptor["parameters"], "Parameters", custom_defaults)()
             self.profile = container_factory(descriptor["timeseries"], "Profiles")()
             short_maps = {
                 k.replace("map_", ""): v for k, v in descriptor["maps"].items()
@@ -231,7 +233,7 @@ class Instance(ScenarioData):
         return instance
 
 
-def container_factory(descriptor, name="Container"):
+def container_factory(descriptor, name="Container", custom_defaults=None):
     """Dynamic instantiation of classes is very tricky. This factory function takes care
        of this.
 
@@ -259,6 +261,7 @@ def container_factory(descriptor, name="Container"):
                     wrong_type = type(value)
                     raise TypeError(f"The element {k} has type {wrong_type} which is not valid, try list or pandas.DataFrame")
 
+            self.custom_defaults = custom_defaults
             self._make_attrs()
             self._set_default_values_from_schemas()
 
@@ -274,7 +277,7 @@ def container_factory(descriptor, name="Container"):
                 for a in dir(self)
                 if not a.startswith("_") and not callable(getattr(self, a))
             ]
-            self._attrs = [a for a in _attrs if a != "name"]
+            self._attrs = [a for a in _attrs if a not in ["name", "custom_defaults"]]
 
         def add(self, new_data, label):
 
@@ -322,7 +325,8 @@ def container_factory(descriptor, name="Container"):
                         for f in required_schemas[schema_name]["fields"]
                         if f.get("name") not in index_names
                     }
-                    self.defaults[schema_name]
+                if self.custom_defaults is not None:
+                    self.defaults = merge_dicts(self.defaults, self.custom_defaults)
 
         def serialize(self):
             """
