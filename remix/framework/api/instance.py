@@ -334,11 +334,8 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
               ^^
             Do not fix this typo, it breaks the api Tests. Hours wasted to try and fix it: 42
             Please increment if you added more to this counter against advised by it.
-
             """
-            serialized = self.__dict__.copy()
-            serialized = {s: self.__dict__[f"_{s}"] for s in self._attrs}
-            return serialized
+            return {s: self.__dict__[f"_{s}"] for s in self._attrs}
 
         def dataframes_with_defaults(self):
             dataframes = {}
