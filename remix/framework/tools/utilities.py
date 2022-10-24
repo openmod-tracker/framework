@@ -38,18 +38,26 @@ def merge_dfs(df_list):
     return df_out
 
 
-def merge_dicts(dict1, dict2):
+def merge_dicts(dict1, dict2, update_only=False):
     """Return a new dictionary by merging two dictionaries recursively."""
-
     result = deepcopy(dict1)
 
     for key, value in dict2.items():
+        if update_only:
+            if key not in result:
+                msg = (
+                    f"The key \"{key}\" of dict2 is not in the current level keys of dict1. If you call this method "
+                    "with update_only=True you cannot add new keys to dict1. Available keys of dict1 at this level "
+                    "are \"" +  "\", \"".join(result.keys()) + "\"."
+                )
+                raise AttributeError(msg)
         if isinstance(value, Mapping):
-            result[key] = merge_dicts(result.get(key, {}), value)
+            result[key] = merge_dicts(result.get(key, {}), value, update_only=update_only)
         else:
             result[key] = deepcopy(dict2[key])
 
     return result
+
 
 def concat_ts(df_list):
     """Function to concatenate profiles from list of Pandas DataFrames

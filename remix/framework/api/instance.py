@@ -326,7 +326,7 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
                         if f.get("name") not in index_names
                     }
                 if self.custom_defaults is not None:
-                    self.defaults = merge_dicts(self.defaults, self.custom_defaults)
+                    self.defaults = merge_dicts(self.defaults, self.custom_defaults, update_only=True)
 
         def serialize(self):
             """
