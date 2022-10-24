@@ -80,7 +80,7 @@ unit-tests:
   needs:
     - job: setup-tests
   script:
-    - coverage run --source=remix -m pytest testing/test_*.py --mode=solve -k "not instances"
+    - coverage run --source=remix -m pytest testing --mode=solve -k "not instances" remix --doctest-modules
     - coverage report
     - coverage xml
   rules:
