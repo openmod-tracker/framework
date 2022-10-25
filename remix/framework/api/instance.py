@@ -26,9 +26,10 @@ class Instance(ScenarioData):
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         as_lists = kwargs.get("as_lists", False)
-        custom_defaults = kwargs.get("custom_defaults", None)
+        self.custom_defaults = kwargs.get("custom_defaults", None)
+        self.schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
         self.assign_attributes(
-            descriptor=default_dataframes(as_lists=as_lists, index_names=True, column_names=True), custom_defaults=custom_defaults,
+            descriptor=default_dataframes(as_lists=as_lists, index_names=True, column_names=True, schemas=self.schemas)
         )
 
         datafields = {
@@ -93,15 +94,14 @@ class Instance(ScenarioData):
         non_empty_parameters = {k.lower(): v for k, v in non_empty_parameters.items()}
         non_empty_profiles = {k: v for k, v in serialized_profiles.items() if not is_empty(v)}
         non_empty_profiles = {k.lower(): v for k, v in non_empty_profiles.items()}
-        schemas = sm.get_schemas(self.version)
-        schemas = {k.lower(): v for k, v in schemas.items()}
+
 
         infer_sets = {}
         for element in [non_empty_parameters, non_empty_profiles]:
             for parameter in element:
                 # ASSUMING IS ORDERED, THIS IS UGLY, MAYBE CONSIDER HAVING NAMES IN SETS
-                if parameter in schemas:
-                    parameter_sets = extract_sets(schemas[parameter])
+                if parameter in self.schemas:
+                    parameter_sets = extract_sets(self.schemas[parameter])
                     parameter_sets = [p for p in parameter_sets if p not in ["set_timemodel"]]
                     if isinstance(element[parameter], list):
                         element[parameter] = merge_dfs(element[parameter])
@@ -159,7 +159,7 @@ class Instance(ScenarioData):
         }
         return dataframes
 
-    def assign_attributes(self, descriptor=None, custom_defaults=None):
+    def assign_attributes(self, descriptor=None):
         """This method is the main updating method. If it is run without an argument, it will assign
         its dataframes to its Container objects. If it is run with a descriptor, the descriptor can
         be used to initialize the Containers. It is recommended that this last option is not
@@ -174,9 +174,9 @@ class Instance(ScenarioData):
                 k.replace("set_", ""): v for k, v in self.dataframes["sets"].items()
             }
             self.set = container_factory(short_sets, "Sets")()
-            self.parameter = container_factory(
-                self.dataframes["parameters"], "Parameters"
-            )()
+            self.parameter = container_factory(self.dataframes["parameters"], "Parameters")(
+                self.schemas, custom_defaults=self.custom_defaults
+            )
             self.profile = container_factory(
                 self.dataframes["timeseries"], "Profiles"
             )()
@@ -188,7 +188,9 @@ class Instance(ScenarioData):
                 k.replace("set_", ""): v for k, v in descriptor["sets"].items()
             }
             self.set = container_factory(short_sets, "Sets")()
-            self.parameter = container_factory(descriptor["parameters"], "Parameters", custom_defaults)()
+            self.parameter = container_factory(descriptor["parameters"], "Parameters")(
+                self.schemas, custom_defaults=self.custom_defaults
+            )
             self.profile = container_factory(descriptor["timeseries"], "Profiles")()
             short_maps = {
                 k.replace("map_", ""): v for k, v in descriptor["maps"].items()
@@ -232,7 +234,7 @@ class Instance(ScenarioData):
         return instance
 
 
-def container_factory(descriptor, name="Container", custom_defaults=None):
+def container_factory(descriptor, name="Container"):
     """Dynamic instantiation of classes is very tricky. This factory function takes care of this.
 
     Parameters
@@ -431,17 +433,17 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
 
     class DataFrameDCWithDefaults(DataFrameDC):
 
-        def __init__(self):
+        def __init__(self, schemas, custom_defaults=None):
             super().__init__()
 
+            self.schemas = schemas
             self.custom_defaults = custom_defaults
             self._set_default_values_from_schemas()
 
         def _set_default_values_from_schemas(self):
             """Read schemas as set the defaults for all columns of all parameters."""
-            schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
             required_schemas = {
-                schema: schemas[schema] for schema in schemas if schema in self._attrs
+                schema: self.schemas[schema] for schema in self.schemas if schema in self._attrs
             }
             self.defaults = {}
 
