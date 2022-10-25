@@ -30,7 +30,8 @@ class Manager:
         if (not METADATA_EXISTS) or METADATA_ISEMPTY:
             parse()
         # validate
-        if METADATA_EXISTS:
+        internal_check = LATEST.exists()
+        if internal_check:
             if not LOCAL_PROFILE.exists():
                 response = requests.get(PROFILE)
                 if response.status_code == 200:
