@@ -1,11 +1,14 @@
 """REMix data schema manager"""
+import json
 import os
 import re
 from glob import glob
 from pathlib import Path
 from pathlib import PurePath
-from remix.framework import __versionhome__, __remixhome__, __version__
-import json
+
+from remix.framework import __remixhome__
+from remix.framework import __version__
+from remix.framework import __versionhome__
 
 LATEST = Path(__versionhome__).joinpath("schema").joinpath("json")
 METADATA_EXISTS =  LATEST.exists()
