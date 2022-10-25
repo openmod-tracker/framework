@@ -132,18 +132,13 @@ class Instance(ScenarioData):
                 self.set.add(data, _set[4:])
 
     def _infer_sets_from_maps_dfs(self, infer_sets, df, map_sets):
-
         if isinstance(df.index, MultiIndex):
             for i, level in enumerate(df.index.levels):
                 if map_sets[i] not in infer_sets:
                     infer_sets[map_sets[i]] = set(level)
                 else:
                     infer_sets[map_sets[i]].update(level)
-
-            return infer_sets
-        else:
-            msg = ""
-            raise TypeError(msg)
+        return infer_sets
 
     def update_dataframes(self):
         """Update dataframes using the current state of containers"""
