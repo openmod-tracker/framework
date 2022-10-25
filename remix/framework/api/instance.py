@@ -249,55 +249,15 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
     object
         container_factory Class or Sets instance
     """
-    class Sets:
+    class GenericDC:
         def __init__(self):
             self.name = name
-            for key, value in descriptor.items():
-                if isinstance(value, list):
-                    setattr(self, "_" + key.lower(), value)
-                else:
-                    wrong_type = type(value)
-                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, use a lists instead.")
-
-            self._make_attrs()
 
         def __repr__(self):
             return f"{self.name} with the following items: {self._attrs}"
 
         def __str__(self):
             return f"{self.name} with the following items: {self._attrs}"
-
-        def _add(self, current_data, new_data, label):
-            """Concatenate the new data given with the existing data.
-
-            Parameters
-            ----------
-            current_data : list
-                Existing data of the model.
-            new_data : list
-                New data to be added to the model.
-            label : str
-                Name of the datafield
-            """
-            current_data.extend(new_data)
-            setattr(self, f"_{label}", sorted(list(set(current_data))))
-
-        def _check_datatype_on_add(self, data):
-            """Check if datatypes of new data are correct.
-
-            Parameters
-            ----------
-            data : list
-                Data to be added to the model.
-
-            Raises
-            ------
-            TypeError
-                If the data is not a list.
-            """
-            if not isinstance(data, list):
-                wrong_type = type(data)
-                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a list.")
 
         def _check_label_on_add(self, label):
             """Check if the label of the datafield specified is valid.
@@ -359,13 +319,59 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
             return {s: self.__dict__[f"_{s}"] for s in self._attrs}
 
 
-    # TODO: Try to write with type instead.
-    # cls = type("Test", (,), {"a": 1, "b": lambda self, x: x})
-    class Class(Sets):
+    class ListDC(GenericDC):
+
+        def __init__(self):
+            super().__init__()
+
+            for key, value in descriptor.items():
+                if isinstance(value, list):
+                    setattr(self, "_" + key.lower(), value)
+                else:
+                    wrong_type = type(value)
+                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, use a lists instead.")
+
+            self._make_attrs()
+
+        def _add(self, current_data, new_data, label):
+            """Concatenate the new data given with the existing data.
+
+            Parameters
+            ----------
+            current_data : list
+                Existing data of the model.
+            new_data : list
+                New data to be added to the model.
+            label : str
+                Name of the datafield
+            """
+            current_data.extend(new_data)
+            setattr(self, f"_{label}", sorted(list(set(current_data))))
+
+        def _check_datatype_on_add(self, data):
+            """Check if datatypes of new data are correct.
+
+            Parameters
+            ----------
+            data : list
+                Data to be added to the model.
+
+            Raises
+            ------
+            TypeError
+                If the data is not a list.
+            """
+            if not isinstance(data, list):
+                wrong_type = type(data)
+                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a list.")
+
+
+    class DataFrameDC(GenericDC):
         """Generic container class"""
 
         def __init__(self):
-            self.name = name
+            super().__init__()
+
             for key, value in descriptor.items():
                 if isinstance(value, (DataFrame, list)):
                     setattr(self, "_" + key.lower(), value)
@@ -373,11 +379,7 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
                     wrong_type = type(value)
                     raise TypeError(f"The element {k} has type {wrong_type} which is not valid, try list or pandas.DataFrame")
 
-            self.custom_defaults = custom_defaults
             self._make_attrs()
-
-            if self.name == "Parameters":
-                self._set_default_values_from_schemas()
 
         def _add(self, current_data, new_data, label):
             """Concatenate the new data given with the existing data.
@@ -426,6 +428,15 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
                 wrong_type = type(data)
                 raise TypeError(f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame.")
 
+
+    class DataFrameDCWithDefaults(DataFrameDC):
+
+        def __init__(self):
+            super().__init__()
+
+            self.custom_defaults = custom_defaults
+            self._set_default_values_from_schemas()
+
         def _set_default_values_from_schemas(self):
             """Read schemas as set the defaults for all columns of all parameters."""
             schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
@@ -467,15 +478,16 @@ def container_factory(descriptor, name="Container", custom_defaults=None):
             return dataframes
 
     if name == "Sets":
-        for k, _ in descriptor.items():
-            setattr(Sets, k.lower(), __managed_attribute(k))
-        Sets.__name__ = name.title()
-        return Sets
+        c = ListDC
+    elif name == "Parameters":
+        c = DataFrameDCWithDefaults
     else:
-        for k, _ in descriptor.items():
-            setattr(Class, k.lower(), __managed_attribute(k))
-        Class.__name__ = name.title()
-    return Class
+        c = DataFrameDC
+
+    for k, _ in descriptor.items():
+        setattr(c, k.lower(), __managed_attribute(k))
+    c.__name__ = name.title()
+    return c
 
 
 def __managed_attribute(name: str):
