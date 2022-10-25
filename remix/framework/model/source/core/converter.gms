@@ -79,8 +79,8 @@ positive variables
 * // {table_converter_capacityParam} 
 set pc_converter_capacityParam
     /
-    unitsBuild          "Units Build | Exogenously given units to be built in a given year. Can be used for path optimization. | minimum:0;lessThan:[unitsUpperLimit]"
-    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. Mminimum number of units that need to be expanded by the optimizer. | minimum:0;lessThan:[unitsBuild,unitsUpperLimit];required:True"
+    unitsBuild          "Units Build | Exogenously given units to be built in a given year. Can be used for path optimization. | minimum:0;lessThan:['unitsUpperLimit']"
+    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. Mminimum number of units that need to be expanded by the optimizer. | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'];required:True"
     unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized. | minimum:0;required:True"
     noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion. | enum:[0,1]"
     /;
@@ -105,13 +105,13 @@ set pc_converter_techParam
     freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time. | enum:[0,1]"
     mipUnits                "MIP Units | Model the units of the technology as integer values. | enum:[0,1]"
     mipDispatch             "MIP Dispatch | Track online state of units as integer values. | enum:[0,1]"
-    activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors. | minimum:0;lessThan:[activityUpperLimit]"
+    activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors. | minimum:0;lessThan:['activityUpperLimit']"
     activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors. | minimum:0"
-    activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step. | minimum:0;lessThan:[activityUpperLimit]"
+    activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step. | minimum:0;lessThan:['activityUpperLimit']"
     startupLimit            "Startup Limit | Number of startups allowed per unit. | minimum:0"
     minUptime               "Minimum Uptime | Minimum number of simulation intervals a unit is required to remain online after startup. | minimum:0"
     minDowntime             "Minimum Downtime | Minimum number of simulation intervals a unit is required to remain offline after shutdown. | minimum:0"
-    mipPartialLoadMin       "MIP Partial Load Minimum | This parameter indicates if at least one of the units' activities has a minimum load requirement. | minimum:0;lessThan:[mipPartialLoadMax]"
+    mipPartialLoadMin       "MIP Partial Load Minimum | This parameter indicates if at least one of the units' activities has a minimum load requirement. | minimum:0;lessThan:['mipPartialLoadMax']"
     mipPartialLoadMax       "MIP Partial Load Maximum | This parameter indicates if at least one of the units' activities has a maximum load requirement. | minimum:0"
     mipDetailedPartialLoad  "MIP Detailed Partial Load | Units in a certain mode can access all activities which do not require a stricter mode. Furthermore, one unit can use several activities. This increases computational complexity. | enum:[0,1]"
     /;
