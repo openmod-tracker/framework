@@ -102,28 +102,6 @@ class Manager:
         schemas = {k: v["schema"] for k, v in resources.items() if k != "version"}
         return schemas
 
-    def get_schemas_oem(self, version="latest"):
-        """Schemas compatible with the Open Energy Metadata"""
-        # FIXME: Do we really need this? OMI handles extra fields...
-        # FIXME: Return schemas or resources?
-        resources = self.get_resources(version=version)
-        schemas = {k: v["schema"] for k, v in resources.items() if k != "version"}
-        out_schemas = []
-        for sc in schemas.values():
-            new_fields = []
-            sorting_index = {f["name"]: i for i, f in enumerate(sc["fields"])}
-            for field in sc["fields"]:
-                # Remove non compatible properties.
-                current_field = {}
-                for k, v in field.items():
-                    if k in ["name", "description", "type", "isAbout", "valueReference"]:
-                        current_field[k] = v
-                new_fields.append(current_field)
-            new_fields.sort(key=lambda x: sorting_index[x["name"]])
-            sc["fields"] = new_fields
-            out_schemas.append(sc)
-        return out_schemas
-
     def get_tabular_package_template(self, version="latest"):
         """Get the given schema as a dictionary."""
         resources = self.get_resources(version=version)
