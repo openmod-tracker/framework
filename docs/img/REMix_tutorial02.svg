@@ -7,7 +7,7 @@
    viewBox="0 0 185.25223 117.08794"
    version="1.1"
    id="svg5"
-   inkscape:version="1.2 (dc2aedaf03, 2022-05-15)"
+   inkscape:version="1.2.1 (9c6d41e410, 2022-07-14)"
    sodipodi:docname="REMix_tutorial02.svg"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
@@ -25,8 +25,8 @@
      showgrid="false"
      inkscape:snap-bbox="true"
      inkscape:zoom="1.0230034"
-     inkscape:cx="244.37846"
-     inkscape:cy="173.50871"
+     inkscape:cx="367.54521"
+     inkscape:cy="146.13832"
      inkscape:window-width="1920"
      inkscape:window-height="1001"
      inkscape:window-x="471"
@@ -1321,10 +1321,10 @@
          style="fill:none;fill-opacity:1;stroke:#726769;stroke-width:0.2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:1.2, 1.2;stroke-dashoffset:0;stroke-opacity:1"
          id="rect38575-5-4-5-4-9"
          width="59.307762"
-         height="26.80574"
+         height="23.148039"
          x="161.14259"
-         y="197.19839"
-         ry="0.62899327"
+         y="197.19843"
+         ry="0.5431658"
          inkscape:export-xdpi="195.66573"
          inkscape:export-ydpi="195.66573" />
       <path
@@ -1525,26 +1525,10 @@
          y="216.48248"
          id="text17945-1-6-33"><tspan
            sodipodi:role="line"
-           id="tspan17943-0-1-9"
            style="font-size:2.82222px;text-align:center;text-anchor:middle;stroke-width:0.264583"
            x="209.67821"
-           y="216.48248">Stored</tspan><tspan
-           sodipodi:role="line"
-           style="font-size:2.82222px;text-align:center;text-anchor:middle;stroke-width:0.264583"
-           x="209.67821"
-           y="220.01025"
-           id="tspan19525">LiIon</tspan></text>
-      <text
-         xml:space="preserve"
-         style="font-style:normal;font-weight:normal;font-size:2.82222px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-         x="188.73283"
-         y="195.81918"
-         id="text17945-1-6-33-2"><tspan
-           sodipodi:role="line"
-           id="tspan17943-0-1-9-2"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.82222px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
-           x="188.73283"
-           y="195.81918">Lithium-Ion Battery</tspan></text>
+           y="216.48248"
+           id="tspan19525">Stored LiIon</tspan></text>
       <path
          style="fill:none;stroke:#000000;stroke-width:0.148956;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-8-6-3-8-7-2)"
          d="m 189.66465,204.98114 c 10.64181,-0.081 10.64181,-0.081 10.64181,-0.081 v 0"
@@ -1564,7 +1548,7 @@
       </g>
       <g
          id="g21355"
-         transform="translate(25.13186,-25.667508)">
+         transform="translate(25.13186,-25.138341)">
         <ellipse
            style="fill:#b3b3b3;fill-opacity:1;stroke:#726769;stroke-width:0.03;stroke-linecap:square;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
            id="path43565-2-8-9"
@@ -1761,14 +1745,14 @@
       <text
          xml:space="preserve"
          style="font-style:normal;font-weight:normal;font-size:2.82222px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
-         x="99.671669"
-         y="161.41"
+         x="197.43527"
+         y="162.70317"
          id="text17945-1-6-33-2-5"><tspan
            sodipodi:role="line"
            id="tspan17943-0-1-9-2-5"
            style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:2.82222px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';stroke-width:0.264583"
-           x="99.671669"
-           y="161.41">System Boundaries</tspan></text>
+           x="197.43527"
+           y="162.70317">System Boundaries</tspan></text>
     </g>
   </g>
 </svg>
