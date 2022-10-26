@@ -8,7 +8,7 @@
    version="1.1"
    id="svg5"
    inkscape:version="1.2 (dc2aedaf03, 2022-05-15)"
-   sodipodi:docname="REMix_CHP_coal.svg"
+   sodipodi:docname="REMix_CHP.svg"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -1133,21 +1133,18 @@
        style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-8-6-3)"
        d="m 52.169274,223.39566 c 15.710557,-0.11817 15.710557,-0.11817 15.710557,-0.11817 v 0"
        id="path8026-09-6-6-9"
-       inkscape:export-filename="C:\Users\mior_fa\Desktop\EV in ESOM\EVmiso.png"
        inkscape:export-xdpi="1000"
        inkscape:export-ydpi="1000" />
     <path
        style="fill:none;stroke:#000000;stroke-width:0.154717;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-8-6-3-7)"
        d="m 92.45919,223.39777 c 13.07123,-0.12276 13.07123,-0.12276 13.07123,-0.12276 v 0"
        id="path8026-09-6-6-9-9"
-       inkscape:export-filename="C:\Users\mior_fa\Desktop\EV in ESOM\EVmiso.png"
        inkscape:export-xdpi="1000"
        inkscape:export-ydpi="1000" />
     <path
        style="fill:none;stroke:#000000;stroke-width:0.155224;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-8-6-3-7-0)"
        d="m 87.894831,198.00028 c 17.529219,-0.11817 17.529219,-0.11817 17.529219,-0.11817 v 0"
        id="path8026-09-6-6-9-9-3"
-       inkscape:export-filename="C:\Users\mior_fa\Desktop\EV in ESOM\EVmiso.png"
        inkscape:export-xdpi="1000"
        inkscape:export-ydpi="1000" />
     <ellipse
@@ -1314,7 +1311,6 @@
        cx="44.398277"
        cy="223.01413"
        r="6.8537979"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573" />
     <rect
@@ -1325,7 +1321,6 @@
        x="69.358124"
        y="218.70523"
        ry="0.92000622"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573" />
     <text
@@ -1334,7 +1329,6 @@
        x="114.66089"
        y="233.42709"
        id="text17945-1-0-6-7-6-9-0"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573"><tspan
          sodipodi:role="line"
@@ -1353,7 +1347,6 @@
        cx="114.55729"
        cy="223.00858"
        r="6.8537979"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573" />
     <circle
@@ -1364,7 +1357,6 @@
        r="4.488184"
        inkscape:transform-center-x="9.9078765"
        inkscape:transform-center-y="0.33872975"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573" />
     <text
@@ -1373,7 +1365,6 @@
        x="112.85093"
        y="269.68738"
        id="text17945-1-0-6-7-6-9-0-7"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573"
        transform="translate(-0.5486453,-11.247772)"><tspan
@@ -1389,7 +1380,6 @@
        x="114.66951"
        y="258.60336"
        id="text17945-1-0-6-7-6-9-0-3"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573"><tspan
          sodipodi:role="line"
@@ -1405,7 +1395,6 @@
        cx="114.55729"
        cy="248.20906"
        r="6.8537979"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573" />
     <circle
@@ -1416,7 +1405,6 @@
        r="4.488184"
        inkscape:transform-center-x="9.9078765"
        inkscape:transform-center-y="0.33872975"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573" />
     <text
@@ -1425,7 +1413,6 @@
        x="76.930954"
        y="224.13528"
        id="text17945-1-0-6-8"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573"><tspan
          sodipodi:role="line"
@@ -1439,7 +1426,6 @@
        x="44.005947"
        y="233.18611"
        id="text17945-1-0-6-7-6-7"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573"><tspan
          sodipodi:role="line"
@@ -1458,7 +1444,6 @@
        x="114.50121"
        y="207.84648"
        id="text17945-1-0-6-7-6-9-0-6"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573"><tspan
          sodipodi:role="line"
@@ -1479,7 +1464,6 @@
        cx="114.55729"
        cy="197.79903"
        r="6.8537979"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573" />
     <circle
@@ -1490,7 +1474,6 @@
        r="4.488184"
        inkscape:transform-center-x="9.9078765"
        inkscape:transform-center-y="0.33872975"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573" />
     <rect
@@ -1501,28 +1484,24 @@
        x="53.737408"
        y="191.1552"
        ry="1.4970393"
-       inkscape:export-filename="C:\Users\sasa_si\Downloads\Coal_PP.png"
        inkscape:export-xdpi="195.66573"
        inkscape:export-ydpi="195.66573" />
     <path
        style="fill:none;stroke:#000000;stroke-width:0.15496;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-mid:url(#TriangleOutL-4-3-8-6-3-7-7)"
        d="m 87.894814,248.28793 c 17.531056,-0.12057 17.531056,-0.12057 17.531056,-0.12057 v 0"
        id="path8026-09-6-6-9-9-0"
-       inkscape:export-filename="C:\Users\mior_fa\Desktop\EV in ESOM\EVmiso.png"
        inkscape:export-xdpi="1000"
        inkscape:export-ydpi="1000" />
     <path
        style="fill:none;stroke:#000000;stroke-width:0.163117;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1"
        d="m 87.911153,228.77924 c 0.110278,19.36907 0.110278,19.36907 0.110278,19.36907 v 0"
        id="path8026-09-6-6-9-9-38"
-       inkscape:export-filename="C:\Users\mior_fa\Desktop\EV in ESOM\EVmiso.png"
        inkscape:export-xdpi="1000"
        inkscape:export-ydpi="1000" />
     <path
        style="fill:none;stroke:#000000;stroke-width:0.150756;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1"
        d="m 87.904811,197.88185 c 0.122638,19.36884 0.122638,19.36884 0.122638,19.36884 v 0"
        id="path8026-09-6-6-9-9-38-0"
-       inkscape:export-filename="C:\Users\mior_fa\Desktop\EV in ESOM\EVmiso.png"
        inkscape:export-xdpi="1000"
        inkscape:export-ydpi="1000" />
     <text

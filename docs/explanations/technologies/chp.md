@@ -12,7 +12,7 @@ CHP power plants convert a (fossil) fuel into electricity and heat (and CO2). An
 ## CHP in REMix
 
 
-```{figure} ../../img/CHP_Coal.png
+```{figure} /img/REMix_CHP.svg
 :align: center
 Figure: Schema of CHP implementation in REMix.
 ```
@@ -146,4 +146,3 @@ Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
 | accounting_perIndicator_parameter | Example |
 | ------ | ------ |
 | perIndicator | Set CarbonCost for CO2 emission to 0.06 to indicate a cost of 0.06 M€/kt_CO2. Futhermore, you can link the different cost components, such as CO2 costs, fuel costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
-

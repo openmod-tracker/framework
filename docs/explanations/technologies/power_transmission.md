@@ -104,9 +104,8 @@ For performing a LOPF with DC-power flow contraints, we have to provide the reac
 Furthermore, it is necessary to specify **transport_gridSegments.dat**, where we indicate for which gridSegment we want to perform consider the LOPF by setting **useDCopf** to 1. In **transport_linesParam.dat** the **circuits** indicate the number of electrical circuits used for the LOPF.
 
 The follwing flow-chart might help you to decide which modeling approach to use and which parameters to provide:
-<div style="text-align: center;">
 
-![Overview on transport concept in REMix](../../img/explanations_power-flow.svg)
-
-</div>
-
+```{figure} /img/old_files/explanation_power-flow.jpg
+:align: center
+Figure: Overview on transport concept in REMix.
+```
