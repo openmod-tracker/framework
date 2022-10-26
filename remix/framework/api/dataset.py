@@ -50,7 +50,7 @@ class ScenarioData:
         self.files = kwargs.get("files", [])
         self.logger = lambda x: None
         self.name = kwargs.get("name", "base")
-        self.parent_files = kwargs.get("parent_files", None)
+        self.parent_files = kwargs.get("parent_files", [])
         self.path = kwargs.get("path", None)
         self.roundts = kwargs.get("roundts", 0)
         self.version = kwargs.get("version", "latest")
