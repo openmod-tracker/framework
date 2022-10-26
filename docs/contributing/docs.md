@@ -68,6 +68,10 @@ After the command has finished executing, you will get a link
 version of the website. Any changes you do to your local files in the cloned
 folder will immediately appear there after saving.
 
+N.B.: The changelog is built automatically in the CI pipeline in GitLab, so will not appear in your local build. This is not a bug.
+
+[//]: # (On https://gitlab.dlr.de/remix/framework/-/merge_requests/166, there is a description on how to build it locally anyway.)
+
 ## Creating figures in the REMix design
 
 If you happen to need a figure to better explain whatever concept you want to
@@ -78,6 +82,41 @@ describe in the documentation, there is a figure template you can build on:
 
 The documentation is built with [Sphinx](https://www.sphinx-doc.org/) and
 @pradyunsg's [Furo](https://github.com/pradyunsg/furo).
+
+## Referencing within docs
+
+It is possible to define link anchors with
+
+```(link_anchor_label)=```
+
+and reference to these link anchors using
+
+``` {ref}`Text for link <link_anchor_label>` ```
+
+This has the advantage that independent where the document lies we want to
+reference to, we can simply insert the link anchor label. The links do not break on
+changes in the directory structure. Also, the links can be inserted in the middle
+of each document, so if you want to specifically reference a sbsection, table,
+figure or equation, you can do that.
+
+To reference sections in the GAMS code documentation (`remix.framework.model` code)
+there are default anchors for every page following this structure:
+
+``` {ref}`Text for link <remix_model_{FEATURE}_label>` ``` where `{FEATURE}` has
+to be replaced with `core_transport`, `core_sets`, etc. If you want to include
+new labels for subsections of the documentation, you have to create a new label
+inside the docstrings of the GAMS code.
+
+To reference sections in the Python code, a similar syntax can be used, but
+instead of `{ref}` at the beginning, you need to use `{func}`, `{class}`, `{meth}`
+for Python functions, classes or methods respectively depending on what you actually
+want to reference. A functioning cross reference to a `run_remix` function would be
+written as follows, for example:
+
+``` {func}`remix.framework.api.run.run_remix` ```
+
+More information about this is available in the
+[Sphinx documentation](https://www.sphinx-doc.org/en/master/usage/restructuredtext/domains.html#cross-referencing-python-objects).
 
 ## Technical documentation guide
 

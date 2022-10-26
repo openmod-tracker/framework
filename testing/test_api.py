@@ -1,48 +1,197 @@
-from pandas import DataFrame, MultiIndex
+from pandas import DataFrame
+from pandas import MultiIndex
 from pandas.testing import assert_frame_equal
 import pytest
-from remix.framework.metadata.schemas import default_dataframes
+from remix.framework.schema.templates import default_dataframes
+from remix.framework.api.dataset import DataPackage
 from remix.framework.api.dataset import ScenarioData
+from remix.framework.api.instance import container_factory
 from pathlib import Path
-
+from remix.framework.tools.utilities import build_timeseries_range
+from remix.framework.tools.utilities import read_csv
+from copy import deepcopy
+from remix.framework.api.run import run_remix
+from remix.framework.api.instance import Instance
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
+
 
 @pytest.fixture
 def example_dataframes():
-    sets = {"set_converter_techs": ["tech_a", "tech_b"],
-            "set_nodesdata": ["DE"],
-            "set_years": ["2050"],
-            "set_indicators": ["SystemCost"]}
+    sets = {
+        "set_converter_techs": ["tech_a", "tech_b"],
+        "set_nodesdata": ["DE"],
+        "set_years": ["2050"],
+        "set_indicators": ["SystemCost"],
+    }
     index = MultiIndex.from_product([["DE"], ["2050"], ["tech_a"]])
-    accounting_indicatorbounds = DataFrame({"discount":[0.03], "endyear": [1], "obj": [1]},
-                                            index=MultiIndex.from_product([["global"],["horizon"], ["SystemCost"]]))
-    parameters = {"converter_capacityparam": DataFrame({"unitsLowerLimit": 0, "unitsUpperLimit": 1}, index=index),
-                  "accounting_indicatorbounds": accounting_indicatorbounds}
-    timeseries = {}
-    maps = {}
-    dataframes = {"sets": sets, "parameters": parameters,
-                  "timeseries": timeseries, "maps": maps}
+    accounting_indicatorbounds = DataFrame(
+        {"discount": [0.03], "endyear": [1], "obj": [1]},
+        index=MultiIndex.from_product([["global"], ["horizon"], ["SystemCost"]]),
+    )
+    parameters = {
+        "converter_capacityparam": DataFrame(
+            {"unitsLowerLimit": 0, "unitsUpperLimit": 1}, index=index
+        ),
+        "accounting_indicatorbounds": accounting_indicatorbounds,
+    }
+    converter_activityprofile = DataFrame(
+        columns=build_timeseries_range(),
+        index=MultiIndex.from_product([["DE"], ["2050"], ["tech_a"], ["upper"]]),
+    ).fillna(0)
+    timeseries = {"converter_activityprofile": converter_activityprofile}
+    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE", "DE")]))
+    maps = {"map_aggregatenodesmodel": map_aggregatenodesmodel}
+    dataframes = {
+        "sets": sets,
+        "parameters": parameters,
+        "timeseries": timeseries,
+        "maps": maps,
+    }
     return dataframes
+
+
+@pytest.fixture
+def example_dataframes_distancetypes(example_dataframes):
+    transport_coefperdistance = DataFrame(
+        columns=["coefPerDistance"],
+        index=MultiIndex.from_product([["tech_a"], ["2050"], ["commodity_a"], ["sea", "land"]]),
+    ).fillna(0)
+    example_dataframes["parameters"]["transport_coefperdistance"] = transport_coefperdistance
+
+    return example_dataframes
+
+@pytest.fixture
+def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
+
+    dfs = deepcopy(example_dataframes)
+    scen = ScenarioData.from_dataframes(dfs)
+    temporary_sub_dat_files = tmp_path_factory.mktemp("tmp")
+    scen.write(temporary_sub_dat_files, fileformat="dat")
+
+    sets = example_dataframes["sets"]
+    set_nodesdata = deepcopy(sets["set_nodesdata"])
+    set_nodesdata.extend(["FR", "IT"])
+    subscenario = {
+        "sets": {
+            "set_nodesdata": set_nodesdata,
+        },
+        "parameters": {},
+        "maps": {},
+        "timeseries": {},
+    }
+    scen_sub = ScenarioData.from_dataframes(subscenario)
+    sub = temporary_sub_dat_files / "sub"
+    sub.mkdir()
+    scen_sub.write(sub, fileformat="dat")
+    return temporary_sub_dat_files
+
+
+@pytest.fixture
+def example_three_level_multiscenario(tmp_path_factory, example_dataframes):
+
+    dfs = deepcopy(example_dataframes)
+    scen = ScenarioData.from_dataframes(dfs)
+    temporary_sub_dat_files = tmp_path_factory.mktemp("tmp")
+    scen.write(temporary_sub_dat_files, fileformat="dat")
+
+    sets = example_dataframes["sets"]
+    set_nodesdata = deepcopy(sets["set_nodesdata"])
+    set_nodesdata.extend(["FR", "IT"])
+    subscenario = {
+        "sets": {
+            "set_nodesdata": set_nodesdata,
+        },
+        "parameters": {},
+        "maps": {},
+        "timeseries": {},
+    }
+    scen_sub = ScenarioData.from_dataframes(subscenario)
+    sub = temporary_sub_dat_files / "sub"
+    sub.mkdir()
+    scen_sub.write(sub, fileformat="dat")
+
+    set_nodesdata.extend(["ES"])
+    subscenario = {
+        "sets": {
+            "set_nodesdata": set_nodesdata,
+        },
+        "parameters": {},
+        "maps": {},
+        "timeseries": {},
+    }
+    scen_sub_sub = ScenarioData.from_dataframes(subscenario)
+    sub_sub = temporary_sub_dat_files / "sub" / "sub"
+    sub_sub.mkdir()
+    scen_sub_sub.write(sub_sub, fileformat="dat")
+    return temporary_sub_dat_files
+
+
+@pytest.fixture
+def example_multiscenario_csvfiles(tmp_path_factory, example_dataframes):
+
+    dfs = deepcopy(example_dataframes)
+    scen = ScenarioData.from_dataframes(dfs)
+    temporary_sub_dat_files = tmp_path_factory.mktemp("tmp")
+    scen.write(temporary_sub_dat_files, fileformat="csv")
+
+    sets = example_dataframes["sets"]
+    set_nodesdata = deepcopy(sets["set_nodesdata"])
+    set_nodesdata.extend(["FR", "IT"])
+    subscenario = {
+        "sets": {
+            "set_nodesdata": set_nodesdata,
+        },
+        "parameters": {},
+        "maps": {},
+        "timeseries": {},
+    }
+    scen_sub = ScenarioData.from_dataframes(subscenario)
+    sub = temporary_sub_dat_files / "sub"
+    sub.mkdir()
+    scen_sub.write(sub, fileformat="csv")
+    return temporary_sub_dat_files
+
+
+@pytest.fixture
+def temporary_dat_files(tmp_path_factory, example_dataframes):
+    temporary_dat_files = tmp_path_factory.mktemp("tmp")
+    dfs = deepcopy(example_dataframes)
+    scen = ScenarioData.from_dataframes(dfs)
+    scen.write(temporary_dat_files, fileformat="dat")
+    return temporary_dat_files
+
+@pytest.fixture
+def temporary_csv_files(tmp_path_factory, example_dataframes):
+    temporary_csv_files = tmp_path_factory.mktemp("tmp")
+    dfs = deepcopy(example_dataframes)
+    scen = ScenarioData.from_dataframes(dfs)
+    scen.write(temporary_csv_files, fileformat="csv")
+    return temporary_csv_files
+
 class TestDataset:
     def test_dataframe_constructor(self, example_dataframes):
         scenario = ScenarioData.from_dataframes(example_dataframes)
 
-        assert scenario.ready, "Something went wrong during the from dataframes construction"
-        assert isinstance(scenario, ScenarioData), "Something went wrong during the from dataframes construction"
+        assert (
+            scenario.ready
+        ), "Something went wrong during the from dataframes construction"
+        assert isinstance(
+            scenario, ScenarioData
+        ), "Something went wrong during the from dataframes construction"
 
-        assert scenario.set.converter_techs == ["tech_a", "tech_b"]
-        assert scenario.set.nodesdata == ["DE"]
-        assert scenario.set.years == ["2050"]
-        assert scenario.set.indicators == ["SystemCost"]
+        assert scenario.dataframes["sets"]["set_converter_techs"] == ["tech_a", "tech_b"]
+        assert scenario.dataframes["sets"]["set_nodesdata"] == ["DE"]
+        assert scenario.dataframes["sets"]["set_years"] == ["2050"]
+        assert scenario.dataframes["sets"]["set_indicators"] == ["SystemCost"]
 
-        assert_frame_equal(scenario.parameter.accounting_indicatorbounds, example_dataframes["parameters"]["accounting_indicatorbounds"])
-        assert_frame_equal(scenario.parameter.converter_capacityparam, example_dataframes["parameters"]["converter_capacityparam"])
-
-    def test_default_dataframes(self):
-        scenario = ScenarioData.init()
-
-        assert scenario.ready, "Something went wrong during the init construction"
-        assert isinstance(scenario, ScenarioData), "Something went wrong during the init construction"
+        assert_frame_equal(
+            scenario.dataframes["parameters"]["accounting_indicatorbounds"],
+            example_dataframes["parameters"]["accounting_indicatorbounds"],
+        )
+        assert_frame_equal(
+            scenario.dataframes["parameters"]["converter_capacityparam"],
+            example_dataframes["parameters"]["converter_capacityparam"],
+        )
 
     def test_wrong_dataframes(self):
         defaults_shallow = default_dataframes(flat=True)
@@ -51,40 +200,495 @@ class TestDataset:
         with pytest.raises(KeyError) as e_info:
             scenario = ScenarioData.from_dataframes(wrong_dataframes)
 
-
     def test_flat_dataframes(self, example_dataframes):
         only_values = [v for v in example_dataframes.values()]
         flat_input = {}
         for vals in only_values:
             flat_input.update(vals)
         scenario = ScenarioData.from_dataframes(flat_input)
-        assert scenario.ready, "Something went wrong during the from dataframes construction"
-
+        assert (
+            scenario.ready
+        ), "Something went wrong during the from dataframes construction"
 
     def test_path_constructor(self):
-        scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
+        scenario = ScenarioData.from_path(
+            EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
+        )
         scenario.inherit()
         assert scenario.ready, "Something went wrong during the from path construction"
 
-        assert "DE" in scenario.set.nodesdata
-        assert scenario.set.years == ["2020"]
+        assert "DE" in scenario.dataframes["sets"]["set_nodesdata"]
+        assert scenario.dataframes["sets"]["set_years"] == ["2020"]
+
+    def test_write(self, tmp_path):
+        scenario = ScenarioData.from_path(
+            EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
+        )
+        scenario.inherit()
+        tp = tmp_path / "data"
+        tp.mkdir()
+        scenario.write(tp, inspect=False, fileformat="dat")
+        assert len(list(tp.iterdir())) == 38
+
+    def test_scenario_find_files(self, temporary_dat_files):
+        scen = ScenarioData.from_path(temporary_dat_files)
+        scen._find_files()
+        file_names = [Path(f).name for f in scen.files]
+        assert set(file_names) == {
+            "set_years.dat",
+            "map_aggregatenodesmodel.dat",
+            "set_nodesdata.dat",
+            "set_converter_techs.dat",
+            "accounting_indicatorbounds.dat",
+            "converter_capacityparam.dat",
+            "set_indicators.dat",
+            "converter_activityprofile.dat",
+        }, "The files found in the scenario do not match."
+
+    def test_scenario_arrange_files(self, temporary_dat_files):
+        scen = ScenarioData.from_path(temporary_dat_files)
+        scen._arrange_files()
+        scen.arranged_files
+        assert all(
+            [len(v) == 1 for v in scen.arranged_files.values()]
+        ), "There was unexpected duplicates in arranged files."
+
+    def test_split_parameters_sets(self, temporary_dat_files):
+        scen = ScenarioData.from_path(temporary_dat_files)
+        scen._arrange_files()
+        scen._split_parameters_sets()
+        assert all(
+            [len(v) == 1 for v in scen.parameters.values()]
+        ), "There was unexpected duplicates in parameter files."
+        assert all(
+            [len(v) == 1 for v in scen.sets.values()]
+        ), "There was unexpected duplicates in set files."
+        assert all(
+            [len(v) == 1 for v in scen.timeseries.values()]
+        ), "There was unexpected duplicates in timeseries files."
+        assert all(
+            [len(v) == 1 for v in scen.maps.values()]
+        ), "There was unexpected duplicates in maps files."
+
+    def test_search_duplicates_raise(self, temporary_dat_files):
+        scen = ScenarioData.from_path(temporary_dat_files)
+        scen._arrange_files()
+        scen._split_parameters_sets()
+        # Adding some duplicate
+        scen.files.append(
+            scen.parameters["converter_capacityparam.dat"][0].replace(
+                "converter_capacityparam", "converter_capacityParam"
+            )
+        )
+        with pytest.raises(RuntimeError) as exc_info:
+            scen._search_duplicates()
+        assert (
+            exc_info.value.args[0] == "Duplicate files found in the input"
+        ), "The duplicate file error was not raised properly"
+
+    def test_search_duplicates_pass(self, temporary_dat_files):
+        scen = ScenarioData.from_path(temporary_dat_files)
+        scen._arrange_files()
+        scen._split_parameters_sets()
+
+    def test_inherit_dataframes(self, temporary_dat_files, example_dataframes):
+        scen = ScenarioData.from_path(temporary_dat_files)
+        scen._arrange_files()
+        scen._split_parameters_sets()
+        scen._inherit_dataframes()
+        assert (
+            scen.dataframes.keys() == example_dataframes.keys()
+        ), "The produced dataframe keys don't match"
+        for k, v in scen.dataframes.items():
+            assert (
+                v.keys() == example_dataframes[k].keys()
+            ), f"The contents of {k} don't match"
+            for subk, subv in v.items():
+                if isinstance(subv, list):
+                    assert set(subv) == set(example_dataframes[k][subk])
+                elif isinstance(subv, DataFrame):
+                    assert set(subv.columns) == set(example_dataframes[k][subk].columns)
+
+    def test_inherit_dataframes_csv(self, temporary_csv_files, example_dataframes):
+        scen = ScenarioData.from_path(temporary_csv_files)
+        scen._arrange_files()
+        scen._split_parameters_sets()
+        scen._inherit_dataframes()
+        assert (
+            scen.dataframes.keys() == example_dataframes.keys()
+        ), "The produced dataframe keys don't match"
+        for k, v in scen.dataframes.items():
+            assert (
+                v.keys() == example_dataframes[k].keys()
+            ), f"The contents of {k} don't match"
+            for subk, subv in v.items():
+                if isinstance(subv, list):
+                    assert set(subv) == set(example_dataframes[k][subk])
+                elif isinstance(subv, DataFrame):
+                    assert set(subv.columns) == set(example_dataframes[k][subk].columns)
+
+    def test_write_csv_roundtrip(self, tmp_path):
+        scenario = ScenarioData.from_path(
+            EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
+        )
+        scenario.inherit()
+        tp = tmp_path / "data"
+        tp.mkdir()
+        scenario.write(tp, inspect=False, fileformat="csv")
+        assert len(list(tp.iterdir())) == 38
+
+        scenario_csv = ScenarioData.from_path(
+            tp, parent_files=None, version="latest", name="base"
+        )
+        scenario_csv.inherit()
+
+        for attribute in ["maps", "parameters", "timeseries", "sets"]:
+            for key, value in scenario.dataframes[attribute].items():
+                if attribute == "sets":
+                    assert set(value) == set(scenario_csv.dataframes[attribute][key])
+                else:
+                    if len(value.index) > 0:
+                        assert set(value.index) == set(scenario_csv.dataframes[attribute][key].index)
+                    if len(value.columns) > 0:
+                        assert set(value.columns) == set(scenario_csv.dataframes[attribute][key].columns)
+
+    def test_write_csv_from_list(self, tmp_path, temporary_dat_files):
+        scenario = ScenarioData.from_path(
+            temporary_dat_files, parent_files=None, version="latest", name="base"
+        )
+        scenario.inherit()
+        tp = tmp_path / "data"
+        tp.mkdir()
+        index = MultiIndex.from_product([["FR"], ["2050"], ["tech_a"]])
+        old_param = scenario.dataframes["parameters"]["converter_capacityparam"]
+        new_param = [
+            old_param,
+            DataFrame({"unitsLowerLimit": 0, "unitsUpperLimit": 1}, index=index),
+        ]
+        scenario.dataframes["parameters"]["converter_capacityparam"] = new_param
+
+        old_map = scenario.dataframes["maps"]["map_aggregatenodesmodel"]
+        new_map = [old_map, DataFrame(index=MultiIndex.from_tuples([("FR", "FR")]))]
+        scenario.dataframes["maps"]["map_aggregatenodesmodel"] = new_map
+
+        scenario.write(tp, inspect=False, fileformat="csv")
+        assert len(list(tp.iterdir())) == 8
+        converter_capacityparam = read_csv(f"{tp}/converter_capacityparam.csv")
+        map_aggregatenodesmodel = read_csv(f"{tp}/map_aggregatenodesmodel.csv")
+
+        assert tuple(converter_capacityparam.index) == (
+            ("DE", "2050", "tech_a"),
+            ("FR", "2050", "tech_a"),
+        ), "The parameters were not built correctly"
+        assert tuple(map_aggregatenodesmodel.index) == (
+            ("DE", "DE"),
+            ("FR", "FR"),
+        ), "The maps were not built correctly"
+
+    def test_multiscenario_dat_package(self, example_multiscenario_datfiles, tmp_path):
+        dp = DataPackage(example_multiscenario_datfiles)
+        base_path = tmp_path / "base"
+        base_path.mkdir()
+        sub_path = tmp_path / "sub"
+        sub_path.mkdir()
+        dp.inherit_scenario("base", base_path, fileformat="dat")
+        dp.inherit_scenario("sub", sub_path, fileformat="dat")
+
+        assert len(list(sub_path.iterdir())) == 8
+        assert len(list(sub_path.iterdir())) == 8
+
+        with open(sub_path / "set_nodesdata.dat", "r") as subset:
+            data = subset.read()
+            sets = data.strip().split("\n")
+
+        assert set(sets) == {"DE", "FR", "IT"}
+
+    def test_threescenario_dat_package(
+        self, example_three_level_multiscenario, tmp_path
+    ):
+        dp = DataPackage(example_three_level_multiscenario)
+        base_path = tmp_path / "base"
+        base_path.mkdir()
+        sub_path = tmp_path / "sub"
+        sub_path.mkdir()
+        sub_sub_path = tmp_path / "sub_sub"
+        sub_sub_path.mkdir()
+
+        dp.inherit_scenario("base", base_path, fileformat="dat")
+        dp.inherit_scenario("sub", sub_path, fileformat="dat")
+        dp.inherit_scenario("sub/sub", sub_sub_path, fileformat="dat")
+
+        assert len(list(sub_path.iterdir())) == 8
+        assert len(list(sub_path.iterdir())) == 8
+        assert len(list(sub_sub_path.iterdir())) == 8
+
+        with open(sub_path / "set_nodesdata.dat", "r") as subset:
+            data = subset.read()
+            sets = data.strip().split("\n")
+
+        assert set(sets) == {"DE", "FR", "IT"}
+
+        with open(sub_sub_path / "set_nodesdata.dat", "r") as subset:
+            data = subset.read()
+            sets = data.strip().split("\n")
+
+        assert set(sets) == {"DE", "FR", "IT", "ES"}
+
+    def test_inherit_all_package(self,  example_three_level_multiscenario, tmp_path):
+        dp = DataPackage(example_three_level_multiscenario)
+        dp.inherit_all(tmp_path)
+
+        assert len(list(tmp_path.iterdir())) == 3
+        for sub_dir in tmp_path.iterdir():
+            assert len(list(Path(sub_dir).iterdir())) == 8
+
+    def test_multiscenario_csv_package(self, example_multiscenario_csvfiles, tmp_path):
+        dp = DataPackage(example_multiscenario_csvfiles)
+        base_path = tmp_path / "base"
+        base_path.mkdir()
+        sub_path = tmp_path / "sub"
+        sub_path.mkdir()
+        dp.inherit_scenario("base", base_path, fileformat="dat")
+        dp.inherit_scenario("sub", sub_path, fileformat="dat")
+
+        assert len(list(sub_path.iterdir())) == 8
+        assert len(list(sub_path.iterdir())) == 8
+
+        with open(sub_path / "set_nodesdata.dat", "r") as subset:
+            data = subset.read()
+            sets = data.strip().split("\n")
+
+        assert set(sets) == {"DE", "FR", "IT"}
+
+    def test_load_package_fron_string(self, temporary_dat_files):
+        dp = DataPackage(str(temporary_dat_files))
+        dataframes = dp.inherit_scenario("base")
+
+        assert set(dataframes["sets"]["set_nodesdata"]) == {"DE"}
+
+    def test_inherit_scenario_at_init(self, temporary_dat_files):
+        scenario = ScenarioData.from_path(
+            temporary_dat_files,
+            parent_files=None,
+            version="latest",
+            name="base",
+            inherit=True,
+        )
+
+        assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE"}
+
+    def test_inherit_scenario_from_str(self, temporary_dat_files):
+        scenario = ScenarioData.from_path(
+            str(temporary_dat_files),
+            parent_files=None,
+            version="latest",
+            name="base",
+            inherit=True,
+        )
+
+        assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE"}
+
+    def test_scenario_wrong_keys(self, example_dataframes):
+        wrong_dataframes = deepcopy(example_dataframes)
+        wrong_dataframes["sets"]["set_wrong"] = ["WRONG"]
+        with pytest.raises(KeyError) as e_info:
+            scenario = ScenarioData.from_dataframes(wrong_dataframes)
+
+    def test_container_factory_repr(self):
+        MyClass = container_factory({"attribute": [1]}, "MyClass")
+        instance = MyClass()
+        assert instance.__repr__() == "MyClass with the following items: ['attribute']"
+        assert instance.__str__() == "MyClass with the following items: ['attribute']"
+
+    def test_container_factory_error(self):
+        with pytest.raises(TypeError) as e_info:
+            MyClass = container_factory({"attribute": 1}, "MyClass")
+            instance = MyClass()
+class TestRunner:
+
+    def test_normal_run(self, tmp_path):
+        results = tmp_path/"results"
+        results.mkdir()
+        code = run_remix(datadir=EXAMPLE_DATA_PATH, resultdir=results, resultfile="remix")
+
+        assert code == 0
+        assert (tmp_path / "results" / "remix.gdx").exists
 
 
-    def test_get_dataframes(self):
-        scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
-        dataframes = scenario.get_dataframes()
+    def test_failing_run(self, tmp_path):
+        results = tmp_path/"results"
+        results.mkdir()
+        code = run_remix(datadir=tmp_path, resultdir=results, resultfile="remix")
+
+        assert code == 3
+
+
+class TestInstance:
+    def test_instance_python_inference(self, example_dataframes):
+        # remove sets
+        example_dataframes_without_sets = deepcopy(example_dataframes)
+        example_dataframes_without_sets["sets"] = {}
+
+        model = Instance.from_dataframes(example_dataframes_without_sets)
+        model.infer_set_data()
+        model.update_dataframes()
+        dfs = model.dataframes
+        assert set(dfs["sets"]["set_nodesdata"]) == {"DE"}
+        assert set(dfs["sets"]["set_years"]) == {"2050"}
+        assert set(dfs["sets"]["set_converter_techs"]) == {"tech_a"}
+        assert set(dfs["sets"]["set_indicators"]) == {"SystemCost"}
+
+    def test_dataframes(self):
+        instance = Instance.from_path(
+            EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
+        )
+        dataframes = instance.dataframes
 
         assert "sets" in dataframes
         assert "parameters" in dataframes
         assert "timeseries" in dataframes
         assert "maps" in dataframes
 
-    def test_write(self, tmp_path):
-        scenario = ScenarioData.from_path(EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base")
-        tp = tmp_path / "data"
-        tp.mkdir()
-        scenario.write(tp, inspect=False, format="dat")
-        assert len(list(tp.iterdir())) == 38
+    def test_assign_attributes_descriptor(
+        self, temporary_dat_files, example_dataframes
+    ):
+        inst = Instance.from_path(temporary_dat_files)
+        inst._arrange_files()
+        inst._split_parameters_sets()
+        inst._inherit_dataframes()
+        inst.assign_attributes()
 
-class TestRun:
-    pass
+        assert (
+            inst.set.converter_techs
+            == example_dataframes["sets"]["set_converter_techs"]
+        )
+        assert inst.set.nodesdata == example_dataframes["sets"]["set_nodesdata"]
+        assert inst.set.years == example_dataframes["sets"]["set_years"]
+        assert inst.set.indicators == example_dataframes["sets"]["set_indicators"]
+
+        assert (
+            inst.parameter.converter_capacityparam["unitsLowerLimit"][0]
+            == example_dataframes["parameters"]["converter_capacityparam"][
+                "unitsLowerLimit"
+            ][0]
+        )
+        assert (
+            inst.parameter.accounting_indicatorbounds["discount"][0]
+            == example_dataframes["parameters"]["accounting_indicatorbounds"][
+                "discount"
+            ][0]
+        )
+
+    def test_assign_attributes_roundtrip(self, temporary_dat_files):
+        inst = Instance.from_path(temporary_dat_files)
+        inst.inherit()
+
+        inst.set.nodesdata.append("FR")
+
+        inst.update_dataframes()
+        dfs = inst.dataframes
+
+        assert set(dfs["sets"]["set_nodesdata"]) == set(["DE", "FR"])
+
+        dfs["sets"]["set_nodesdata"].append("ES")
+
+        inst.assign_attributes(dfs)
+
+        assert set(inst.set.nodesdata) == {"DE", "FR", "ES"}
+
+    def test_write_from_path_roundtrip(self, temporary_dat_files, tmp_path_factory):
+        inst = Instance.from_path(temporary_dat_files)
+
+        inst.set.nodesdata.append("FR")
+
+        temporary_dat_path = tmp_path_factory.mktemp("tmp")
+        inst.datadir = temporary_dat_path
+        inst.write(fileformat="dat")
+
+        inst_from_path = Instance.from_path(inst.datadir)
+
+        assert set(inst_from_path.set.serialize()) == set(inst.set.serialize())
+        assert set(inst_from_path.map.serialize()) == set(inst.map.serialize())
+        assert set(inst_from_path.parameter.serialize()) == set(inst.parameter.serialize())
+        assert set(inst_from_path.profile.serialize()) == set(inst.profile.serialize())
+
+    def test_sorted_inference_of_sets(self, example_dataframes):
+        # remove sets
+        example_dataframes_without_sets = deepcopy(example_dataframes)
+        example_dataframes_without_sets["sets"] = {}
+
+        model = Instance.from_dataframes(example_dataframes_without_sets)
+
+        # make two more additions to the instance
+        converter_capacityparam = deepcopy(model.parameter.converter_capacityparam)
+        converter_capacityparam.index = converter_capacityparam.index.set_levels(["FR"], level=0)
+        model.parameter.add(deepcopy(converter_capacityparam), "converter_capacityparam")
+        converter_capacityparam.index = converter_capacityparam.index.set_levels([["DE"], ["tech_b"]], level=[0, 2])
+        model.parameter.add(deepcopy(converter_capacityparam), "converter_capacityparam")
+
+        # generate sets and write to dataframes
+        model.infer_set_data()
+        model.update_dataframes()
+
+        # compare values of model.set and model.dataframe["sets"]
+        for _key, value in model.set.__dict__.items():
+            if len(value) > 0 and value != "Sets":
+                assert value == model.dataframes["sets"][f"set{_key}"]
+
+    def test_sorted_sets(self):
+        model = Instance()
+        sets_to_add = ["C", "B", "10", "A"]
+        model.set.add(sets_to_add, "nodesdata")
+
+        assert model.set.nodesdata == sorted(sets_to_add)
+
+    def test_addition_of_identical_sets(self):
+        model = Instance()
+        model.set.add(["C", "C"], "nodesdata")
+        assert model.set.nodesdata == ["C"]
+
+    def test_addition_of_mixed_lists_and_dataframes(self):
+        model = Instance()
+        model.set.add(["C", "C"], "nodesdata")
+        assert model.set.nodesdata == ["C"]
+
+    def test_addition_of_unordered_years_to_sets(self, tmp_path_factory):
+        model = Instance()
+        model.set.add(["2030", "2050", "2040"], "years")
+
+        temporary_dat_path = tmp_path_factory.mktemp("tmp")
+
+        # save model, reload it and check if order of years is sorted
+        model.datadir = temporary_dat_path
+        model.write()
+        model_from_path = Instance.from_path(temporary_dat_path)
+
+        assert model_from_path.set.years == model.set.years
+
+    def test_adding_list_to_list(self, example_dataframes):
+        inst = Instance(as_lists=True)
+        inst.parameter.add([example_dataframes["parameters"]["converter_capacityparam"]], "converter_capacityparam")
+
+        assert isinstance(inst.parameter.converter_capacityparam, list)
+        assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
+
+    def test_adding_df_to_list(self, example_dataframes):
+        inst = Instance(as_lists=True)
+        inst.parameter.add(example_dataframes["parameters"]["converter_capacityparam"], "converter_capacityparam")
+
+        assert isinstance(inst.parameter.converter_capacityparam, list)
+        assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
+
+    def test_adding_nonsupported_type_to_list(self, example_dataframes):
+        inst = Instance()
+        with pytest.raises(TypeError):
+            inst.parameter.add("adding string datatype should not work", "converter_capacityparam")
+
+    def test_adding_nonexistingkeyword(self):
+        inst = Instance()
+        placeholder = "It should not matter what the data looks like, keyword is checked first!"
+        with pytest.raises(AttributeError):
+            inst.set.add(placeholder, "name")
+
+        with pytest.raises(AttributeError):
+            inst.parameter.add(placeholder, "converter_techparm")

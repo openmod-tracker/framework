@@ -11,6 +11,7 @@ try:
 except ModuleNotFoundError:
     gt = None
     from remix.framework.api.run import _find_gams_pythonapi
+
     _find_gams_pythonapi()
     import gamstransfer as gt
 
@@ -77,6 +78,8 @@ def read_dat(file):
     if isinstance(df.index, pd.RangeIndex):
         df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
         df = df.set_index(list(df.columns))
+        if type(df.index) != pd.MultiIndex:
+            df.index = df.index.astype(str)
 
     if isinstance(df.index, pd.MultiIndex):
         drop_index_levels = list(range(1, len(df.index.levels), 2))
@@ -85,6 +88,19 @@ def read_dat(file):
         for i in range(len(df.index.levels)):
             idx = df.index.levels[i].astype(str)
             df.index = df.index.set_levels(idx, level=i)
+
+    elif len(df.index) == 0 and len(df.columns) == 3:
+        # special case of a map with one item
+        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
+        df = df.set_index([0, 2])
+        df.index.names = [None, None]
+        df = pd.DataFrame(index=df.index)
+
+    if (len(df.index) == 0) and (len(df.columns) == 1):
+        # special case of a list with one item
+        df = pd.read_csv(file, header=None)
+        df[0] = df[0].astype(str)
+        df = df.set_index(0)
 
     return df
 
@@ -108,25 +124,25 @@ def to_dat(df, fname):
         )
         df_out.set_index(idx_gms, inplace=True)
 
-    with open(fname, "w") as outData:
-        if (not df.empty):
-            outData.write(df_out.to_string(index_names=False, sparsify=False))
+    contents = ""
+    if not df.empty:
+        contents = df_out.to_string(index_names=False, sparsify=False)
+    else:
+        if len(df.index) > 0 and len(df.columns) == 0:
+            setlist = df.index.tolist()
+        elif len(df.index) == 0 and len(df.columns) > 0:
+            setlist = df.columns.tolist()
         else:
-            if len(df.index) == 0 and len(df.columns) == 0:
-                return
-            else:
-                if len(df.index) > 0 and len(df.columns) == 0:
-                    setlist = df.index.tolist()
-                    if isinstance(setlist[0], tuple):
-                        setlist = [" . ".join(i) for i in setlist]
-                    for element in setlist:
-                        outData.write(str(element) + "\n")
-                elif len(df.index) == 0:
-                    setlist = df.columns.tolist()
-                    if isinstance(setlist[0], tuple):
-                        setlist = [" . ".join(i) for i in setlist]
-                    for element in setlist:
-                        outData.write(str(element) + "\n")
+            return
+
+        if isinstance(setlist[0], tuple):
+            setlist = [" . ".join(i) for i in setlist]
+        for element in setlist:
+            contents += str(element) + "\n"
+
+    with open(fname, "w") as outData:
+        outData.write(contents)
+
 
 # monkey patching intended here?
 pd.DataFrame.to_dat = to_dat
@@ -156,11 +172,17 @@ def get_limited_df(df, file, _logger=None):
         lmax = max([len(l) for l in textbuf.getvalue().splitlines()])
         if lmax < 80e3:
             if _logger is not None:
-                _logger("Maximum line length {} for file {} - continuing".format(lmax, file))
+                _logger(
+                    "Maximum line length {} for file {} - continuing".format(lmax, file)
+                )
             return df_new
         else:
             if _logger is not None:
-                _logger("Maximum line length {} for file {} - automatic rounding to fewer digits".format(lmax, file))
+                _logger(
+                    "Maximum line length {} for file {} - automatic rounding to fewer digits".format(
+                        lmax, file
+                    )
+                )
     return df_new
 
 
@@ -185,11 +207,22 @@ def read_csv(file):
         df = pd.read_csv(file, header=None)
         df[0] = df[0].astype(str)
         df = df.set_index(0)
+        if all([" . " in s for s in list(df.index)]):
+            # this seems to be a map
+            df.index = pd.MultiIndex.from_tuples(
+                [tuple(s.split(" . ")) for s in df.index]
+            )
+
     else:
         index_cols = [col for col in df.columns if "Unnamed" in col]
         index_length = len(index_cols)
+        # Turn the indexes into strings (?) performance penalty?
+
         df = df.set_index(index_cols)
         df.index.names = [None] * index_length
+        for i in range(len(df.index.levels)):
+            idx = df.index.levels[i].astype(str)
+            df.index = df.index.set_levels(idx, level=i)
     return df
 
 
@@ -208,7 +241,7 @@ def read_file(file):
     elif file.endswith(".dat"):
         df = read_dat(file)
     else:
-        assert 1 == 0, "File extension not valid"
+        raise TypeError("File extension not valid")
     return df
 
 
@@ -265,24 +298,41 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
     """
 
     df = gt_container.data[gdx_symbol].records.copy()
-    df = df.rename(columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col})
+    df = df.rename(
+        columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col}
+    )
     df = df.set_index(df.columns.to_list()[:-1])
 
     if "timeModel" in df.index.names and "timeModel" in gt_container.data:
-        lvl_pre = list(range(len(df.index.names))[:df.index.names.index("timeModel")])
+        lvl_pre = list(range(len(df.index.names))[: df.index.names.index("timeModel")])
         lvl_time = [df.index.names.index("timeModel")]
-        lvl_post = list(range(len(df.index.names))[df.index.names.index("timeModel"):][1:])
+        lvl_post = list(
+            range(len(df.index.names))[df.index.names.index("timeModel") :][1:]
+        )
         lvl_reorder = lvl_time + lvl_pre + lvl_post
 
-        timeidx = pd.Index(gt_container.data["timeModel"].records["uni_0"].cat.categories.values)
-        mi = pd.MultiIndex.from_product([timeidx, df.index.droplevel(lvl_time).unique().to_list()])
+        timeidx = pd.Index(
+            gt_container.data["timeModel"].records["uni_0"].cat.categories.values
+        )
+        mi = pd.MultiIndex.from_product(
+            [timeidx, df.index.droplevel(lvl_time).unique().to_list()]
+        )
 
         mi_time = mi.get_level_values(0)
         mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
 
-        idx_new = pd.MultiIndex.from_arrays([mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))])
+        idx_new = pd.MultiIndex.from_arrays(
+            [mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))]
+        )
         idx_new = idx_new.reorder_levels(lvl_reorder)
         idx_new.names = df.index.names
         df = df.reindex(idx_new).fillna(0)
 
     return df
+
+def is_empty(value):
+    """Empty list OR DataFrame"""
+    if isinstance(value, pd.DataFrame):
+        return value.empty
+    if isinstance(value, list):
+        return len(value) == 0
