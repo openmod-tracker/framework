@@ -103,7 +103,7 @@ class ScenarioData:
         if len(duplicates) > 0:
             raise RuntimeError("Duplicate files found in the input")
 
-    def write(self, output_path=None, inspect=False, fileformat="csv"):
+    def write(self, output_path=None, inspect=False, fileformat="csv", profile_format="wide"):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
@@ -126,17 +126,30 @@ class ScenarioData:
                     self.logger(f"Inheriting data for file {ifile}")
                     for element in setlist:
                         out_data.write(str(element) + "\n")
-        for element in [parameters, timeseries]:
-            for ifile, dataframe in element.items():
-                filename = ifile + extension
-                if isinstance(dataframe, list):
-                    dataframe = merge_dfs(dataframe)
-                if not dataframe.empty:
-                    self.logger(f"Inheriting data for file {ifile}")
-                    if extension == ".dat":
-                        to_dat(dataframe, join(output_path, filename))
-                    else:
-                        dataframe.to_csv(join(output_path, filename))
+
+        for ifile, dataframe in parameters.items():
+            filename = ifile + extension
+            if isinstance(dataframe, list):
+                dataframe = merge_dfs(dataframe)
+            if not dataframe.empty:
+                self.logger(f"Inheriting data for file {ifile}")
+                if extension == ".dat":
+                    to_dat(dataframe, join(output_path, filename))
+                else:
+                    dataframe.to_csv(join(output_path, filename))
+
+        for ifile, dataframe in timeseries.items():
+            filename = ifile + extension
+            if isinstance(dataframe, list):
+                dataframe = merge_dfs(dataframe)
+            if not dataframe.empty:
+                self.logger(f"Inheriting data for file {ifile}")
+                if extension == ".dat":
+                    to_dat(dataframe, join(output_path, filename))
+                else:
+                    if profile_format == "tall":
+                        dataframe.stack()
+                    dataframe.to_csv(join(output_path, filename))
 
         for ifile, dataframe in maps.items():
             filename = ifile + extension
