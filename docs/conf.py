@@ -45,24 +45,25 @@ on_rtd = os.environ.get("READTHEDOCS", None) == "True"
 root_doc = "contents"
 
 pygments_style = "trac"
-html_theme = "furo"
+html_theme = "pydata_sphinx_theme"
 
 smartquotes = False
 html_last_updated_fmt = "%b %d, %Y"
 html_split_index = False
 
-html_sidebars = {
-    "**": [
-        "sidebar/brand.html",
-        "versioning.html",
-        "sidebar/search.html",
-        "sidebar/scroll-start.html",
-        "sidebar/navigation.html",
-        "sidebar/ethical-ads.html",
-        "sidebar/scroll-end.html",
-        "sidebar/variant-selector.html",
-    ],
-}
+#html_sidebars = {
+#    "**": [
+#        "sidebar/brand.html",
+#        "versioning.html",
+#        "sidebar/search.html",
+#        "sidebar/scroll-start.html",
+#        "sidebar/navigation.html",
+#        "sidebar/ethical-ads.html",
+#        "sidebar/scroll-end.html",
+#        "sidebar/variant-selector.html",
+#    ],
+#}
+
 html_short_title = "%s-%s" % (project, version)
 templates_path = ["_templates"]
 html_static_path = ["_static"]

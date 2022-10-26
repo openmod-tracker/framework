@@ -179,7 +179,7 @@ pages:
     - job: tech-docs
   script:
     - python ./docs/scripts/get_changelog_from_gitlab.py
-    - python -m sphinx -b html docs public
+    - sphinx-multiversion docs public
   rules:
     - !reference [.doc_rules, rules]
   variables:
