@@ -81,7 +81,7 @@ describe in the documentation, there is a figure template you can build on:
 ---
 
 The documentation is built with [Sphinx](https://www.sphinx-doc.org/) and
-@pradyunsg's [Furo](https://github.com/pradyunsg/furo).
+the [PyData Sphinx theme](https://github.com/pydata/pydata-sphinx-theme).
 
 ## Referencing within docs
 
