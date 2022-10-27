@@ -15,26 +15,28 @@ INCLUDED_SETS = ["set_yearssel"]
 sm = Manager()
 
 
-def is_timeseries(name):
+def is_timeseries(name: str) -> bool:
     """Check if the name corresponds to a timeseries"""
     return any(identifier in name.lower() for identifier in PROFILEIDS)
 
 
-def is_map(name):
+def is_map(name: str) -> bool:
     """Check if the name corresponds to a map"""
     return "map_" in name.lower()
 
-def extract_sets(schema):
+
+def extract_sets(schema: dict) -> list:
     """Extract the set(Foreign Keys) elements from the schema"""
     this_sets = [f["reference"]["resource"] for f in schema["foreignKeys"]]
     return this_sets
 
+
 def default_dataframes(
-    version="latest",
-    index_names=False,
-    column_names=False,
-    as_lists=False,
-    flat=False,
+    version: str = "latest",
+    index_names: bool = False,
+    column_names: bool = False,
+    as_lists: bool = False,
+    flat: bool = False,
 ) -> dict:
     """Build a dictionary with default dataframe values.
     This can be used as a reference to build model instances.
@@ -85,7 +87,7 @@ def default_dataframes(
     return dictionary
 
 
-def distribute_dictionary(dictionary):
+def distribute_dictionary(dictionary: dict) -> dict:
     """Helper function to transform from a flat format dictioanry to a deep one.
 
     Args:
@@ -114,7 +116,7 @@ def distribute_dictionary(dictionary):
 
 
 def empty_dataframe(
-    schema, index_names=False, column_names=False
+    schema: dict, index_names: bool = False, column_names: bool = False
 ):
     """Helper function to generate an empty dataframe based on schema.
 
@@ -143,7 +145,7 @@ def empty_dataframe(
     return dataframe
 
 
-def empty_profile(schema, index_names=False, column_names=False):
+def empty_profile(schema: dict, index_names: bool = False, column_names: bool = False):
     """Helper function to build an empty profile dataframe.
 
     Args:
@@ -176,7 +178,7 @@ def empty_profile(schema, index_names=False, column_names=False):
     return profile
 
 
-def infer_sets(template, schemas):
+def infer_sets(template: dict, schemas: dict) -> set:
     """Infer sets from a dictionary of maps, parameters and profiles.
     Both schemas and elements should be lower case.
 
