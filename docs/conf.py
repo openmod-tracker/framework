@@ -98,7 +98,7 @@ html_theme_options = {
     "navbar_end": ["version-switcher", "theme-switcher", "navbar-icon-links"],
     "footer_items": ["copyright", "sphinx-version"],
     "switcher": {
-        "version_match": switcher_version,
+        "version_match": version_match,
         "json_url": json_url,
     },
 }
