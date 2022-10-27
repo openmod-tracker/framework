@@ -110,6 +110,6 @@ napoleon_use_param = False
 
 
 smv_tag_whitelist = r'^.*$'                   # Include all tags
-smv_branch_whitelist = r'^(dev|.*-pages)$'    # Include dev branch or branches ending in -pages
+smv_branch_whitelist = r'^(dev|pages.*)$'    # Include dev branch or branches starting with pages
 smv_remote_whitelist = r'^origin$'            # Include any remote
 smv_released_pattern = r'^\d+\.\d+.\d+$'      # All semantically versioned releases
