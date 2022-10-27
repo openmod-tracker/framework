@@ -2,7 +2,8 @@
 import os
 from io import StringIO
 from pathlib import Path
-
+from typing import Union
+from types import FunctionType
 import numpy as np
 import pandas as pd
 
@@ -16,7 +17,7 @@ except ModuleNotFoundError:
     import gamstransfer as gt
 
 
-def merge_dfs(df_list):
+def merge_dfs(df_list: list):
     """Function to merge list of Pandas DataFrames to one common DataFrame
 
     Args:
@@ -36,7 +37,7 @@ def merge_dfs(df_list):
     return df_out
 
 
-def concat_ts(df_list):
+def concat_ts(df_list: list):
     """Function to concatenate profiles from list of Pandas DataFrames
 
     Args:
@@ -57,7 +58,7 @@ def concat_ts(df_list):
     return df_out
 
 
-def read_dat(file):
+def read_dat(file: str):
     """Function to read :code:`.dat` files into Pandas DataFrames.
 
     Args:
@@ -105,7 +106,7 @@ def read_dat(file):
     return df
 
 
-def to_dat(df, fname):
+def to_dat(df: pd.DataFrame, fname: str):
     """Function to transform Pandas DataFrames to :code:`.dat` files
 
     Args:
@@ -148,7 +149,7 @@ def to_dat(df, fname):
 pd.DataFrame.to_dat = to_dat
 
 
-def get_limited_df(df, file, _logger=None):
+def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x: None):
     """
     Limit a DataFrame to 80,000 lines.
 
@@ -186,7 +187,7 @@ def get_limited_df(df, file, _logger=None):
     return df_new
 
 
-def read_csv(file):
+def read_csv(file: str):
     """
     Read input data for a DataFrame from a .csv file.
 
@@ -226,7 +227,7 @@ def read_csv(file):
     return df
 
 
-def read_file(file):
+def read_file(file: str):
     """
     Read input data for a DataFrame from a .csv or .dat file.
 
@@ -245,7 +246,7 @@ def read_file(file):
     return df
 
 
-def build_timeseries_range(as_list=False):
+def build_timeseries_range(as_list: bool = False):
     """
     Build a list for the timesteps of the REMix model.
 
@@ -262,7 +263,7 @@ def build_timeseries_range(as_list=False):
     return steps
 
 
-def read_remix_gdx_all(gdx_path):
+def read_remix_gdx_all(gdx_path: str):
     """Function to read in :code:`.gdx` file into dictionary of Pandas DataFrames with GAMS Transfer
 
     Args:
@@ -283,7 +284,7 @@ def read_remix_gdx_all(gdx_path):
     return results
 
 
-def read_remix_gdx_symbol(gt_container, gdx_symbol):
+def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str):
     """Function to read in gdx files into Pandas DataFrames with GAMS Transfer
 
     Args:
@@ -330,7 +331,7 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
 
     return df
 
-def is_empty(value):
+def is_empty(value: Union[pd.DataFrame, list]):
     """Empty list OR DataFrame"""
     if isinstance(value, pd.DataFrame):
         return value.empty
