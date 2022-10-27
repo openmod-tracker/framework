@@ -79,8 +79,8 @@ html_theme_options = {
     "header_links_before_dropdown": 5,
     "logo": {
         "text": "REMix",
-        "image_dark": "images/logo.png",
-        "image_dark": "images/logo.png",
+        "image_dark": "logo.png",
+        "image_dark": "logo.png",
     },
     "use_edit_page_button": True,
     "show_toc_level": 1,
@@ -90,7 +90,6 @@ html_theme_options = {
     "show_nav_level": 1,
     "navbar_start": ["navbar-logo"],
     "navbar_end": ["version-switcher", "theme-switcher", "navbar-icon-links"],
-    "navbar_persistent": [""],
     "footer_items": ["copyright", "sphinx-version"],
     "switcher": {
         "version_match": switcher_version,
