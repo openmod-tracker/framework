@@ -7,11 +7,12 @@ input data.
 Todo:
     * Implement caching to harmonize with inheritance.
 """
+from __future__ import annotations
 from os.path import exists
 from os.path import join
 from pathlib import Path
 from typing import Union
-from __future__ import annotations
+from types import FunctionType
 
 from pandas import DataFrame
 
@@ -255,7 +256,7 @@ class ScenarioData:
         version: str = "latest",
         name: str = "base",
         roundts: int = 1,
-        logger: function = lambda x: None,
+        logger: FunctionType = lambda x: None,
         inherit: bool = False,
     ) -> ScenarioData:
         """Factory method to create an instance of ScenarioData from a
