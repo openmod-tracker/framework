@@ -10,7 +10,9 @@ Todo:
 from os.path import exists
 from os.path import join
 from pathlib import Path
- 
+from typing import Union
+from __future__ import annotations
+
 from pandas import DataFrame
 
 from remix.framework.schema.templates import default_dataframes
@@ -43,8 +45,8 @@ class ScenarioData:
         dataframes: Dataframes contained in the object.
         roundts : If 1, the output functions will round time series values.
     """
-    def __init__(self, **kwargs) -> None:
 
+    def __init__(self, **kwargs) -> None:
         self.dataframes = kwargs.get("dataframes", None)
         self.errors = kwargs.get("errors", [])
         self.files = kwargs.get("files", [])
@@ -57,7 +59,9 @@ class ScenarioData:
 
         self.ready = False
 
-    def _find_files(self):
+    def _find_files(self) -> None:
+        """Find all the files with the extension .dat if this finds nothing, i
+        t will look for the csv extension instead."""
         files = list(Path(self.path).glob("*.dat"))
         if len(files) == 0:
             files = list(Path(self.path).glob("*.csv"))
@@ -65,7 +69,7 @@ class ScenarioData:
         self.files.extend(files)
         self.files = list(set(self.files))
 
-    def _arrange_files(self):
+    def _arrange_files(self) -> None:
         """
         If multiple subscenarios are present, it ensures all file names are
         lowercase and creates a dictionary with file names, which are the same
@@ -78,7 +82,10 @@ class ScenarioData:
                 self.arranged_files[file_name] = []
             self.arranged_files[file_name].append(ifile)
 
-    def _split_parameters_sets(self):
+    def _split_parameters_sets(self) -> None:
+        """Separate the different types of input files. Sets, Parameters, Profiles and Maps.
+        This only cheks for file names.
+        """
         self.sets = {
             k: v for k, v in self.arranged_files.items() if k.lower().startswith("set_")
         }
@@ -94,7 +101,13 @@ class ScenarioData:
         self.timeseries = {k: v for k, v in parameters.items() if is_timeseries(k)}
         self.maps = {k: v for k, v in parameters.items() if is_map(k)}
 
-    def _search_duplicates(self):
+    def _search_duplicates(self) -> None:
+        """Checks for the possibility of an input file to be twice in the dataset. Mostly related to
+        capitalized titles being considered different files in most systems.
+
+        Raises:
+            RuntimeError: If some file was found to exist twice it will stop the program.
+        """
         duplicates = [
             str(ifile).lower()
             for ifile in self.files
@@ -103,7 +116,9 @@ class ScenarioData:
         if len(duplicates) > 0:
             raise RuntimeError("Duplicate files found in the input")
 
-    def write(self, output_path=None, inspect=False, fileformat="csv"):
+    def write(
+        self, output_path=None, inspect=False, fileformat="csv"
+    ) -> Union[None, dict]:
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
@@ -153,7 +168,10 @@ class ScenarioData:
         }
         return dataframes if inspect else None
 
-    def _inherit_dataframes(self):
+    def _inherit_dataframes(self) -> None:
+        """Wrapper method for the extraction of file data.
+        If the data comes from a parent scenario it will be Inherited from it.
+        """
         sets = self._inherit_sets()
         parameters = self._inherit_parameters()
         timeseries = self._inherit_timeseries()
@@ -166,6 +184,8 @@ class ScenarioData:
         }
 
     def _inherit_sets(self):
+        """Extract the data from the set input files.
+        These are mostly csv with one entry and no header."""
         files = {}
         for name, path_list in self.sets.items():
             if len(path_list) > 1:
@@ -179,6 +199,8 @@ class ScenarioData:
         return files
 
     def _inherit_parameters(self):
+        """Extract the data from the parameter input files.
+        Parameters are tabular data in .dat or .csv format"""
         files = {}
         for name, path_list in self.parameters.items():
             path_list.sort(key=lambda x: len(Path(x).parents))
@@ -190,6 +212,8 @@ class ScenarioData:
         return files
 
     def _inherit_maps(self):
+        """Extract the data from the map input files.
+        Maps are usually point delimited files with two columns."""
         files = {}
         for name, path_list in self.maps.items():
             path_list.sort(key=lambda x: len(Path(x).parents))
@@ -200,6 +224,8 @@ class ScenarioData:
         return files
 
     def _inherit_timeseries(self):
+        """Extract the data from the profile input files.
+        Profiles have a special format very similar to parameters but with a time index."""
         files = {}
         for name, path_list in self.timeseries.items():
             path_list.sort(key=lambda x: len(Path(x).parents))
@@ -224,14 +250,14 @@ class ScenarioData:
     @classmethod
     def from_path(
         cls,
-        path,
-        parent_files=None,
-        version="latest",
-        name="base",
-        roundts=1,
-        logger=lambda x: None,
-        inherit=False,
-    ):
+        path: Union[str, Path],
+        parent_files: list = None,
+        version: str = "latest",
+        name: str = "base",
+        roundts: int = 1,
+        logger: function = lambda x: None,
+        inherit: bool = False,
+    ) -> ScenarioData:
         """Factory method to create an instance of ScenarioData from a
         filepath.
 
@@ -258,7 +284,9 @@ class ScenarioData:
         return instance
 
     @classmethod
-    def from_dataframes(cls, dataframes: dict, version="latest", name="default"):
+    def from_dataframes(
+        cls, dataframes: dict, version: str = "latest", name: str = "default"
+    ) -> ScenarioData:
         """Factory method to create an instance of ScenarioData from a
         dictionary of dataframes.
 
@@ -287,6 +315,8 @@ class ScenarioData:
         instance = cls(path=None, version=version, name=name, dataframes=dataframes)
         instance.ready = True
         return instance
+
+
 class DataPackage:
     """REMix data package. Container of one or more scenarios.
 
@@ -294,6 +324,7 @@ class DataPackage:
         path : Main directory of the package.
         version : List of files contained in the object.
     """
+
     def __init__(self, path=None, version="latest", **kwargs):
         self.path = path
         self.version = version
