@@ -111,5 +111,5 @@ napoleon_use_param = False
 
 smv_tag_whitelist = r'^(pages).*$'            # Include pages tag
 smv_branch_whitelist = r'^(dev|docs-test).*$' # Include dev / docs-test branches
-smv_remote_whitelist = None                   # Only use local branches
+smv_remote_whitelist = r'^(origin)$'          # Include branches from origin
 smv_released_pattern = r'^tags/.*$'           # Tags only
