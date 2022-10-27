@@ -179,6 +179,8 @@ pages:
     - job: tech-docs
   script:
     - python ./docs/scripts/get_changelog_from_gitlab.py
+    - sphinx-multiversion docs public --dump-metadata > docs/scripts/smv_branches.json
+    - python ./docs/scripts/parse_smv.py
     - sphinx-multiversion docs public
   rules:
     - !reference [.doc_rules, rules]

@@ -93,7 +93,7 @@ html_theme_options = {
     "footer_items": ["copyright", "sphinx-version"],
     "switcher": {
         "version_match": switcher_version,
-        "json_url": "https://numpy.org/doc/_static/versions.json",
+        "json_url": "https://remix.pages.gitlab.dlr.de/framework/_static/versions.json",
     },
 }
 
