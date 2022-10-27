@@ -7,6 +7,6 @@ with open("docs/scripts/smv_versions.json") as f:
 base_url = 'https://pages.remix.gitlab.dlr.de/framework/'
 versions = [{'name': v, 'version': v, 'url': f"{base_url}{v}/"} for v in svm_versions]
 
-os.makedirs("public/_static") 
+os.makedirs("public/_static", exist_ok=True) 
 with open("public/_static/versions.json", 'w') as f:
     json.dump(versions, f, indent=2)
