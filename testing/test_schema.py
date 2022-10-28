@@ -1,5 +1,5 @@
 import pytest
-from remix.framework.schema.parser import main
+from remix.framework.schema.parser import main as parse
 from remix.framework.schema.templates import sm
 from pathlib import Path
 import os, shutil
@@ -54,6 +54,7 @@ class TestParser:
     def test_main(self):
         clean_metadata()
         LATEST = Path(__versionhome__) / "schema/json"
+        parse()
         METADATA_EXISTS = LATEST.exists()
         METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
         assert not METADATA_ISEMPTY
