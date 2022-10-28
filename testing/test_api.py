@@ -77,11 +77,16 @@ def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
     sets = example_dataframes["sets"]
     set_nodesdata = deepcopy(sets["set_nodesdata"])
     set_nodesdata.extend(["FR", "IT"])
+    index = MultiIndex.from_product([set_nodesdata, ["2050"], ["tech_a"]])
     subscenario = {
         "sets": {
             "set_nodesdata": set_nodesdata,
         },
-        "parameters": {},
+        "parameters": {
+        "converter_capacityparam": DataFrame(
+            {"unitsLowerLimit": 0, "unitsUpperLimit": 1}, index=index
+        ),
+    },
         "maps": {},
         "timeseries": {},
     }
@@ -407,7 +412,10 @@ class TestDataset:
             data = subset.read()
             sets = data.strip().split("\n")
 
+        df = read_dat(sub_path / "converter_capacityparam.dat")
+
         assert set(sets) == {"DE", "FR", "IT"}
+        assert tuple(df.index) == (('DE', '2050', 'tech_a'), ('FR', '2050', 'tech_a'), ('IT', '2050', 'tech_a'))
 
     def test_threescenario_dat_package(
         self, example_three_level_multiscenario, tmp_path

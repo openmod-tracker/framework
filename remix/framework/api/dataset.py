@@ -10,8 +10,7 @@ Todo:
 from os.path import exists
 from os.path import join
 from pathlib import Path
-
-import attrs
+ 
 from pandas import DataFrame
 
 from remix.framework.schema.templates import default_dataframes
@@ -51,7 +50,7 @@ class ScenarioData:
         self.files = kwargs.get("files", [])
         self.logger = lambda x: None
         self.name = kwargs.get("name", "base")
-        self.parent_files = kwargs.get("files", None)
+        self.parent_files = kwargs.get("parent_files", [])
         self.path = kwargs.get("path", None)
         self.roundts = kwargs.get("roundts", 0)
         self.version = kwargs.get("version", "latest")
@@ -245,6 +244,8 @@ class ScenarioData:
             version : REMix model version, defaults to "latest".
             name : name of the scenario, defaults to "base".
         """
+        if parent_files is None:
+            parent_files = []
         instance = cls(
             path=path,
             parent_files=parent_files,
@@ -254,8 +255,7 @@ class ScenarioData:
             roundts=roundts,
             custom_defaults=custom_defaults
         )
-        if parent_files is not None:
-            instance.files.extend(parent_files)
+        instance.files.extend(parent_files)
         instance._find_files()
         if inherit:
             instance.inherit()

@@ -1,13 +1,16 @@
 """REMix data schema manager"""
+import json
 import os
 import re
 from glob import glob
 from pathlib import Path
 from pathlib import PurePath
 
-import json
+from remix.framework import __remixhome__
+from remix.framework import __version__
+from remix.framework import __versionhome__
 
-LATEST = Path(__file__).parent.joinpath("json").joinpath("latest")
+LATEST = Path(__versionhome__).joinpath("schema").joinpath("json")
 METADATA_EXISTS =  LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
 
@@ -20,11 +23,10 @@ class Manager:
     """REMix data schema manager"""
 
     def get_resources(self, version="latest"):
-        available_versions = list(Path(__file__).parent.joinpath("json").iterdir())
-        available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or ("latest" in str(s))]
+        available_versions = list(Path(__remixhome__).iterdir())
+        available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or (f"{__version__}" in str(s))]
         schema_dict = {PurePath(s).parts[-1]:s for s in available_versions}
-        version_values = {self.calculate_value(k): v for k, v in schema_dict.items()}
-        latest_version = version_values[max(version_values.keys())]
+        latest_version = LATEST.as_posix()
 
         if version == "latest":
             schema_paths = self.find_schema_paths(latest_version)

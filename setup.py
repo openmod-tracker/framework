@@ -57,7 +57,6 @@ setup(
     ],
     python_requires='>=3.8',
     install_requires=[
-        'attrs',
         'networkx',
         'numpy',
         'pandas',
@@ -77,13 +76,14 @@ setup(
             'flake8'
         ],
         'docs': [
-            'furo',
             'myst_parser',
             'sphinx',
             'sphinx-copybutton',
             'sphinx-design',
             'sphinxcontrib.bibtex',
             'sphinx-autobuild',
+            'sphinx-multiversion',
+            'pydata-sphinx-theme<=0.10.1'
         ],
     },
     entry_points={
