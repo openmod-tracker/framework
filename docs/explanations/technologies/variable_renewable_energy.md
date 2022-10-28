@@ -13,7 +13,11 @@ Due to the heterogeneity of modeled technologies, we only give an abstract overv
 
 ## VRE modeling in REMix
 
-![Overview on VRE modeling in REMix.](../../img/REMix_figures_VRE.png)
+
+```{figure} /img/REMix_VRE.svg
+:align: center
+Figure: Modeling concept for VRE.
+```
 
 VRE power plants are represented in REMix by converters. They are a special case because they can be modeled with exactly one output commodity (electricity) and no input commodity.
 

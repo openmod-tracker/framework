@@ -11,7 +11,7 @@ Electrolysis describes the process of separating water into it's chemical compon
 
 ## Modeling in REMix
 
-```{figure} ../../img/Electrolyzer_graphic.png
+```{figure} /img/REMix_electrolysers.svg
 :align: center
 Figure: Schema of electrolyzer implementation in REMix.
 ```
@@ -100,4 +100,3 @@ Examples: Invest, OMFix, OMVar
 | accounting_perIndicator_parameter | Example |
 | ------ | ------ |
 | perIndicator | You can link the different cost components, such as OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
-
