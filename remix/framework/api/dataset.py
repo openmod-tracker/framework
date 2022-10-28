@@ -23,6 +23,7 @@ from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_file
 from remix.framework.tools.utilities import to_dat
 
+
 class Dataset:
     """Dataset interface of the REMix scenario dataset.
 
@@ -153,6 +154,7 @@ class Dataset:
         instance.ready = True
         return instance
 
+
 class DirectoryDataset(Dataset):
     """REMix scenario directory dataset.
 
@@ -184,7 +186,7 @@ class DirectoryDataset(Dataset):
         self.roundts = kwargs.get("roundts", 0)
         self.version = kwargs.get("version", "latest")
         self.ready = False
-        self.__schemas = None 
+        self.__schemas = None
 
     def _find_files(self):
         files = list(Path(self.path).glob("*.dat"))
@@ -315,7 +317,8 @@ class DirectoryDataset(Dataset):
         except ValueError:
             if self.__schemas is None:
                 from remix.framework.schema.templates import sm
-                self.__schemas = {k.lower():v for k, v in sm.get_schemas().items()}
+
+                self.__schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
             file_schema = self.__schemas[Path(input).stem.lower()]
             dataframe = read_named_csv(input, file_schema)
         return dataframe
@@ -355,7 +358,6 @@ class DirectoryDataset(Dataset):
         if inherit:
             instance.inherit()
         return instance
-
 
 
 class DataPackage:
