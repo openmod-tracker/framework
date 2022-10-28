@@ -228,7 +228,7 @@ class Instance(ScenarioData):
                 if k == "sets":
                     complete_descriptor[k][sk] = descriptor[k][sk]
                 else:
-                    complete_descriptor[k][sk] = merge_dfs([descriptor[k][sk], complete_descriptor[k][sk]])
+                    complete_descriptor[k][sk] = merge_dfs([complete_descriptor[k][sk], descriptor[k][sk]])
         instance.assign_attributes(descriptor=complete_descriptor)
         instance.update_dataframes()
         return instance
@@ -409,7 +409,7 @@ def container_factory(descriptor, name="Container"):
                         "\", \"".join(current_data.columns)+ "\"."
                     )
                     raise ValueError(msg)
-                setattr(self, f"_{label}", merge_dfs([new_data, current_data]))
+                setattr(self, f"_{label}", merge_dfs([current_data, new_data]))
             else:
                 current_data.append(new_data)
 
