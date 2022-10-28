@@ -186,9 +186,9 @@ def get_limited_df(df, file, _logger=None):
     return df_new
 
 
-def read_csv(file):
+def read_unnamed_csv(file):
     """
-    Read input data for a DataFrame from a .csv file.
+    Read input data with no column names in the csv inputs.
 
     Note:
         This function expects that the index columns are empty.
@@ -225,7 +225,6 @@ def read_csv(file):
             df.index = df.index.set_levels(idx, level=i)
     return df
 
-
 def read_file(file):
     """
     Read input data for a DataFrame from a .csv or .dat file.
@@ -237,7 +236,7 @@ def read_file(file):
         pandas.DataFrame: Pandas.DataFrame with the data stored from the file.
     """
     if file.endswith(".csv"):
-        df = read_csv(file)
+        df = read_unnamed_csv(file)
     elif file.endswith(".dat"):
         df = read_dat(file)
     else:
