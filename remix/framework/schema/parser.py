@@ -6,13 +6,13 @@ import yaml
 import json
 
 from remix.framework import __gamscode__
-from remix.framework import __version__
+from remix.framework import __versionhome__
 
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
 SOURCE_DIRECTORY = __gamscode__
 MODEL_VERSION = "latest"
-TARGET_DIRECTORY_YAML = Path(__file__).parent.joinpath("yaml/{}".format(MODEL_VERSION))
-TARGET_DIRECTORY_JSON = Path(__file__).parent.joinpath("json/{}".format(MODEL_VERSION))
+TARGET_DIRECTORY_YAML = Path(__versionhome__).joinpath("schema").joinpath("yaml")
+TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("json")
 TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
 YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
 KEYS = ["name", "title", "description", "constraints"]

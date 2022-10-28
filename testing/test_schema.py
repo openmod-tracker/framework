@@ -4,13 +4,11 @@ from remix.framework.schema.templates import sm
 from pathlib import Path
 import os, shutil
 import platform
-import jsonschema
-import requests
-import json
+from remix.framework import __versionhome__, __remixhome__
 is_linux = platform.system() == "Linux"
 
-LATEST = Path(__file__).parents[1] / "remix/framework/schema/json/latest"
-LOCAL_PROFILE = Path(__file__).parents[1].joinpath("remix/framework/schema/json/table-schema.json")
+LATEST = Path(__versionhome__) / "schema/json"
+LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("table-schema.json")
 
 def clean_metadata():
     metadata_exists = LATEST.exists()
@@ -55,7 +53,7 @@ class TestTemplates:
 class TestParser:
     def test_main(self):
         clean_metadata()
-        main()
+        LATEST = Path(__versionhome__) / "schema/json"
         METADATA_EXISTS = LATEST.exists()
         METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
         assert not METADATA_ISEMPTY

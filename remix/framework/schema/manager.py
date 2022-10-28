@@ -1,21 +1,22 @@
 """REMix data schema manager"""
 import json
-import logging
 import os
 import re
 from glob import glob
 from pathlib import Path
 from pathlib import PurePath
-
+import logging
+from remix.framework import __remixhome__
+from remix.framework import __version__
+from remix.framework import __versionhome__
 import jsonschema
 import requests
 
 from remix.framework.schema.parser import main as parse
-
-LATEST = Path(__file__).parent.joinpath("json").joinpath("latest")
-METADATA_EXISTS = LATEST.exists()
+LATEST = Path(__versionhome__).joinpath("schema").joinpath("json")
+METADATA_EXISTS =  LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
-LOCAL_PROFILE = Path(__file__).parent.joinpath("json").joinpath("table-schema.json")
+LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("table-schema.json")
 PROFILE = "https://specs.frictionlessdata.io/schemas/table-schema.json"
 
 
@@ -32,6 +33,8 @@ class Manager:
         # validate
         internal_check = LATEST.exists()
         if internal_check:
+            if not LOCAL_PROFILE.parent.is_dir():
+                LOCAL_PROFILE.parent.mkdir(exist_ok=True)
             if not LOCAL_PROFILE.exists():
                 response = requests.get(PROFILE)
                 if response.status_code == 200:
@@ -70,15 +73,10 @@ class Manager:
                 )
 
     def get_resources(self, version="latest"):
-        available_versions = list(Path(__file__).parent.joinpath("json").iterdir())
-        available_versions = [
-            s
-            for s in available_versions
-            if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or ("latest" in str(s))
-        ]
-        schema_dict = {PurePath(s).parts[-1]: s for s in available_versions}
-        version_values = {self.calculate_value(k): v for k, v in schema_dict.items()}
-        latest_version = version_values[max(version_values.keys())]
+        available_versions = list(Path(__remixhome__).iterdir())
+        available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or (f"{__version__}" in str(s))]
+        schema_dict = {PurePath(s).parts[-1]:s for s in available_versions}
+        latest_version = LATEST.as_posix()
 
         if version == "latest":
             schema_paths = self.find_schema_paths(latest_version)

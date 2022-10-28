@@ -11,7 +11,7 @@ Some key features include:
 - Energy system sectors and beyond such as modeling of energy-water nexus
 - Multi-criteria optimization for ecological and resilience indicators
 
-For the documentation of REMix see https://remix.pages.gitlab.dlr.de/docs/.
+For the documentation of REMix see https://remix.pages.gitlab.dlr.de/framework/.
 
 1. [How to use](#how-to-use)
 2. [Latest publications using REMix](#latest-publications-using-remix)
@@ -65,7 +65,7 @@ in the online documentation.
 Contributions are welcome, and they are greatly appreciated! Every little bit
 helps, and credit will always be given. To learn how to contribute to REMix we
 have included a respective section in our
-[online documentation](https://remix.pages.gitlab.dlr.de/docs/contributing.html).
+[online documentation](https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html).
 
 ## Authors and contributors
 
