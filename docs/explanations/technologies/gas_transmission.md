@@ -7,9 +7,10 @@ lang: en-UK
 
 The transport of gas (methane and/or hydrogen) can be modelled similarly to the example for electricity transport described above. There are, however, different kinds of energy needs and losses that occur in gas pipelines compared to power lines. The major difference of gas transport to electricity transport is visualised in the figure below.
 
-<p align="center">  
-  <img src="../../img/tutorial-05_gas-compression.png" height="300">
-</p>
+```{figure} /img/old_files/tutorial-05_gas-compression.png
+:align: center
+Figure: Modeling concept for gas transport.
+```
 
 The **transportCoefficient** describes the losses in gas transport due to leakage per distance of 1000 km. It is given as share of the overall transported gas flow. A transportCoefficient of -0.0001 results in a loss of 1 MWh/h over a distance of 1000 km with a set coefficient of 1 GWh/h of the pipeline.
 
@@ -25,16 +26,16 @@ The energy transportation module serves as the basis for building multi-regional
 ## General concept
 ## Advanced features
 
-In more complex energy system models we also need to consider transport of commodities between model regions. 
+In more complex energy system models we also need to consider transport of commodities between model regions.
 In the corresponding Tutorial 5, we look at a simple transportation model for electricity, but also more complex networks such as directional gas grids or linear optimal power flow modelling is possible in REMix.
 Commodity transportation from one region to another is implemented in REMix as lines. Lines are associated with different parameters such as distance and capacity.
 There is also the possibility to define terrain types ("land", "sea", ...). The transport of commodities is represented as energy flows.
 These are usually bidirectional, but can also be defined unidirectional, which is especially of relevance for gas grids or HVDC power lines.
 The figure below shows an example of the transport of an arbitrary commodity from one region A to a region B.
 
-```{figure} /img/tutorial-05_transport.png
+```{figure} /img/REMix_figures_gas_transport.svg
 :align: center
-Figure: Modeling concept for transport.
+Figure: Modeling concept for gas transport.
 ```
 
 ## Parameters
@@ -77,7 +78,7 @@ The **reactPerDistance** indicates the specific reactance per distance. The typi
 
 The transport of gas (methane and/or hydrogen) can be modelled similarly to the example for electricity transport described above. There are, however, different kinds of energy needs and losses that occur in gas pipelines compared to power lines. The major difference of gas transport to electricity transport is visualised in the figure below.
 
-```{figure} /img/tutorial-05_gas-compression.png
+```{figure} /img/old_files/tutorial-05_gas-compression.png
 :align: center
 Figure: Modeling concept for gas transport.
 ```

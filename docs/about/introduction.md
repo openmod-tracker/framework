@@ -24,7 +24,7 @@ temporal dimension.
 The following figure from {cite}`Cao2021` may give an exemplary impression how
 models created with REMix can be generally characterized.
 
-```{figure} /about/img/ESOMs.png
+```{figure} /img/ESOM_scope.svg
 :align: center
 Figure: Characterization of REMix models.
 ```

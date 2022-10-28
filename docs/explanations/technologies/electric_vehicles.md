@@ -26,7 +26,7 @@ The converter from fleet battery to electric demand for driving translates the c
 
 ## Modeling in REMix
 
-```{figure} ../../img/REMix_electric_vehicles.svg
+```{figure} /img/REMix_electric_vehicles.svg
 :align: center
 Figure: Schema of electric vehicle fleet implementation in REMix.
 ```
