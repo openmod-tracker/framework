@@ -63,7 +63,8 @@ setup(
         'pyyaml',
         'typer',
         'jsonschema',
-        'requests'
+        'requests',
+        'polars'
     ],
     extras_require={
         'dev': [

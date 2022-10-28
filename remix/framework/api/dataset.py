@@ -186,7 +186,7 @@ class DirectoryDataset(Dataset):
         self.roundts = kwargs.get("roundts", 0)
         self.version = kwargs.get("version", "latest")
         self.ready = False
-        self.__schemas = None
+        self._schemas = None
 
     def _find_files(self):
         files = list(Path(self.path).glob("*.dat"))
@@ -254,7 +254,7 @@ class DirectoryDataset(Dataset):
                 self.logger(f"{name} was inherited from {path_list[-1]}")
             dataframe = self.read_file(
                 path_list[-1]
-            )  # <- FIXME: Compatibility with named csvs
+            )
             dataframe = DataFrame() if dataframe is None else dataframe
             setlist = dataframe.index.tolist()
             _name = name.replace(".dat", "").replace(".csv", "").lower()
@@ -267,7 +267,7 @@ class DirectoryDataset(Dataset):
             path_list.sort(key=lambda x: len(Path(x).parents))
             df_list = [
                 self.read_file(path) for path in path_list
-            ]  # <- FIXME: Compatibility with named csvs
+            ]
             df_list = [frame for frame in df_list if frame is not None]
             dataframe = merge_dfs(df_list)
             _name = name.replace(".dat", "").replace(".csv", "").lower()
@@ -280,7 +280,7 @@ class DirectoryDataset(Dataset):
             path_list.sort(key=lambda x: len(Path(x).parents))
             df_list = [
                 self.read_file(path) for path in path_list
-            ]  # <- FIXME: Compatibility with named csvs
+            ]
             df_list = [frame for frame in df_list if frame is not None]
             dataframe = merge_dfs(df_list)
             files[name.replace(".dat", "").replace(".csv", "").lower()] = dataframe
@@ -309,17 +309,16 @@ class DirectoryDataset(Dataset):
         self._search_duplicates()
         self._inherit_dataframes()
         self.ready = True
-
+        
     def read_file(self, input: str) -> DataFrame:
         """This interface was added to have flexible input file reading."""
         try:
             dataframe = read_file(input)
         except ValueError:
-            if self.__schemas is None:
+            if self._schemas is None:
                 from remix.framework.schema.templates import sm
-
-                self.__schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
-            file_schema = self.__schemas[Path(input).stem.lower()]
+                self._schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
+            file_schema = self._schemas[Path(input).stem.lower()]
             dataframe = read_named_csv(input, file_schema)
         return dataframe
 
