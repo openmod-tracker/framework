@@ -413,8 +413,8 @@ class TestDataset:
 
         df = read_dat(sub_path / "converter_capacityparam.dat")
 
-        assert set(sets) == {"DE", "FR", "IT"}
-        assert tuple(df.index) == (('DE', '2050', 'tech_a'), ('FR', '2050', 'tech_a'), ('IT', '2050', 'tech_a'))
+        assert set(sets) == {"DE_BW", "FR", "IT"}
+        assert tuple(df.index) == (('DE_BW', '2050', 'tech_a'), ('FR', '2050', 'tech_a'), ('IT', '2050', 'tech_a'))
 
     def test_threescenario_dat_package(
         self, example_three_level_multiscenario, tmp_path
