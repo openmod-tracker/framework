@@ -4,7 +4,7 @@
 import os
 from pandas import DataFrame, MultiIndex
 
-from remix.framework.api.dataset import ScenarioData
+from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.api.run import run_remix
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import extract_sets
@@ -15,7 +15,7 @@ from remix.framework.tools.utilities import merge_dfs
 NON_FILE_SETS = ["set_distancetypes", "set_profiletypes"]  # Sets that are in the parameters but are no input files
 
 
-class Instance(ScenarioData):
+class Instance(DirectoryDataset):
     """This class sets up all lists necessary to build a full energy system model
     in REMix as empty lists. These are used in the model-building process to collect
     data in Pandas DataFrame format. Not all of these lists need to be filled to get
