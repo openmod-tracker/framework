@@ -84,7 +84,7 @@ class PolarsDataset(DirectoryDataset):
             dataframe = self.read_file(
                 path_list[-1]
             )
-            setlist = dataframe.column_1.to_list()
+            setlist = dataframe.set.to_list()
             _name = name.replace(".dat", "").replace(".csv", "").lower()
             files[_name] = setlist
         return files
@@ -166,7 +166,9 @@ class PolarsDataset(DirectoryDataset):
         else:
             if "set_" in _input:
                 has_header=False
+                columns = ["set"]
             else:
                 has_header=True
-            dataframe = pl.read_csv(_input,has_header=has_header)           
+                columns=None
+            dataframe = pl.read_csv(_input,has_header=has_header, new_columns=columns)           
         return dataframe
