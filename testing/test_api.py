@@ -1,8 +1,13 @@
+import os
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
 from pandas import DataFrame
+from pandas import IndexSlice as idx
 from pandas import MultiIndex
 from pandas.testing import assert_frame_equal
-import pytest
-from remix.framework.schema.templates import default_dataframes
+
 from remix.framework.api.dataset import DataPackage
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.api.instance import container_factory
@@ -12,6 +17,13 @@ from remix.framework.tools.utilities import read_unnamed_csv
 from copy import deepcopy
 from remix.framework.api.run import run_remix
 from remix.framework.api.instance import Instance
+from remix.framework.api.instance import container_factory
+from remix.framework.api.run import run_remix
+from remix.framework.schema.templates import default_dataframes
+from remix.framework.tools.utilities import build_timeseries_range
+from remix.framework.tools.utilities import read_unnamed_csv
+from remix.framework.tools.utilities import read_dat
+
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 
 
@@ -511,16 +523,7 @@ class TestDataset:
         with pytest.raises(KeyError) as e_info:
             scenario = DirectoryDataset.from_dataframes(wrong_dataframes)
 
-    def test_container_factory_repr(self):
-        MyClass = container_factory({"attribute": [1]}, "MyClass")
-        instance = MyClass()
-        assert instance.__repr__() == "MyClass with the following items: ['attribute']"
-        assert instance.__str__() == "MyClass with the following items: ['attribute']"
 
-    def test_container_factory_error(self):
-        with pytest.raises(TypeError) as e_info:
-            MyClass = container_factory({"attribute": 1}, "MyClass")
-            instance = MyClass()
 class TestRunner:
 
     def test_normal_run(self, tmp_path):
@@ -541,6 +544,17 @@ class TestRunner:
 
 
 class TestInstance:
+    def test_container_factory_sets_repr(self):
+        MyClass = container_factory({"attribute": [1]}, "Sets")
+        instance = MyClass()
+        assert instance.__repr__() == "Sets with the following items: ['attribute']"
+        assert instance.__str__() == "Sets with the following items: ['attribute']"
+
+    def test_container_factory_error(self):
+        with pytest.raises(TypeError) as e_info:
+            MyClass = container_factory({"attribute": 1}, "MyClass")
+            instance = MyClass()
+
     def test_instance_python_inference(self, example_dataframes):
         # remove sets
         example_dataframes_without_sets = deepcopy(example_dataframes)
@@ -648,9 +662,27 @@ class TestInstance:
         model.update_dataframes()
 
         # compare values of model.set and model.dataframe["sets"]
-        for _key, value in model.set.__dict__.items():
-            if len(value) > 0 and value != "Sets":
-                assert value == model.dataframes["sets"][f"set{_key}"]
+        for _key in model.set._attrs:
+            if len(model.set.__dict__[f"_{_key}"]) > 0:
+                assert model.set.__dict__[f"_{_key}"] == model.dataframes["sets"][f"set_{_key}"]
+
+    def test_custom_defaults(self, example_dataframes, tmp_path_factory):
+        model = Instance.from_dataframes(example_dataframes, custom_defaults={"converter_capacityparam": {"unitsBuild": 0.5}})
+        assert model.parameter.defaults["converter_capacityparam"]["unitsBuild"] == 0.5
+
+        model.datadir = tmp_path_factory.mktemp("tmp")
+        model.write(fileformat="dat")
+        datcontents = read_dat(os.path.join(model.datadir, "converter_capacityparam.dat"))
+
+        assert datcontents.loc[idx["DE", "2050", "tech_a"], "unitsBuild"] == 0.5
+
+    def test_invalid_custom_defaults(self):
+        # test errors first level
+        with pytest.raises(AttributeError):
+            Instance.from_dataframes(example_dataframes, custom_defaults={"converter_capacitypasam": {"unitsBuild": 0.5}})
+        # and in second level, however it is weird that this is an error, any idea why @wetz_mn?
+        with pytest.raises(AttributeError):
+            Instance.from_dataframes(example_dataframes, custom_defaults={"converter_capacityparam": {"unitsBuilt": 0.5}})
 
     def test_sorted_sets(self):
         model = Instance()
@@ -682,24 +714,29 @@ class TestInstance:
 
         assert model_from_path.set.years == model.set.years
 
-    def test_adding_list_to_list(self, example_dataframes):
-        inst = Instance(as_lists=True)
-        inst.parameter.add([example_dataframes["parameters"]["converter_capacityparam"]], "converter_capacityparam")
-
-        assert isinstance(inst.parameter.converter_capacityparam, list)
-        assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
-
-    def test_adding_df_to_list(self, example_dataframes):
-        inst = Instance(as_lists=True)
-        inst.parameter.add(example_dataframes["parameters"]["converter_capacityparam"], "converter_capacityparam")
-
-        assert isinstance(inst.parameter.converter_capacityparam, list)
-        assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
-
-    def test_adding_nonsupported_type_to_list(self, example_dataframes):
+    def test_adding_nonsupported_type(self):
         inst = Instance()
         with pytest.raises(TypeError):
             inst.parameter.add("adding string datatype should not work", "converter_capacityparam")
+        # add a list to the parameters
+        with pytest.raises(TypeError):
+            inst.parameter.add([DataFrame()], "converter_capacityparam")
+        # add a dataframe to the sets
+        with pytest.raises(TypeError):
+            inst.set.add(DataFrame(), "accnodes")
+
+    def test_adding_mismatched_columns(self, example_dataframes):
+        inst = Instance()
+
+        modified_df = deepcopy(example_dataframes)
+        modified_df["parameters"]["converter_capacityparam"].rename(
+            columns={"unitsUpperLimit": "unitsUpperLmit"}, inplace=True
+        )
+        with pytest.raises(ValueError):
+            inst.parameter.add(modified_df["parameters"]["converter_capacityparam"], "converter_capacityparam")
+
+    def test_adding_mismatched_indices(self):
+        pass
 
     def test_adding_nonexistingkeyword(self):
         inst = Instance()

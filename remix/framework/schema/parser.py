@@ -16,7 +16,7 @@ TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("json"
 TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
 YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
 KEYS = ["name", "title", "description", "constraints"]
-VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
+VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique", "default"]
 REPEAT_SUFFIXES = ["_left", "_right"]
 PROFILE_FIELDS = ["fixed", "lower", "upper"]
 PROFILE_VALUE = {"name": "Value", "title": "Profile values", "type": "number"}
@@ -52,7 +52,7 @@ def main(as_resource=True):
             ffk_coeffprofile= list(ffk_coeffprofile)
             ffk_coeffprofile[-1][-1] = ffk_coeffprofile[-1][-1].split(")")[0]
             ffk_coeffprofile[-2] = []
-            fields_fks[idx] = tuple(ffk_coeffprofile)  
+            fields_fks[idx] = tuple(ffk_coeffprofile)
         # END OF UGLYINESS
         schemas = [
             build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks

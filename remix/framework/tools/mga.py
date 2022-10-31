@@ -12,7 +12,30 @@ from typing import List
 
 
 def int_sin_m(x: float, m: int) -> float:
-    """Computes the integral of sin^m(t) dt from 0 to x recursively"""
+    """Computes the integral of sin^m(t) dt from 0 to x recursively
+
+    Parameters
+    ----------
+    x : float
+        Upper boundary for integration.
+    m : int
+        Exponent of sinus function.
+
+    Returns
+    -------
+    float
+        Integral value
+
+    Example
+    -------
+    >>> from math import pi
+    >>> from remix.framework.tools.mga import int_sin_m
+    >>> twopi = 2 * pi
+    >>> twopi == int_sin_m(2 * pi, 0)
+    True
+    >>> int_sin_m(2 * pi, 1)
+    0.0
+    """
     if m == 0:
         return x
     elif m == 1:
@@ -22,7 +45,7 @@ def int_sin_m(x: float, m: int) -> float:
 
 
 def primes() -> Iterator[int]:
-    """Returns an infinite generator of prime numbers"""
+    """Returns an infinite generator of prime numbers."""
     yield from (2, 3, 5, 7)
     composites = {}
     ps = primes()

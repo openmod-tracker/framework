@@ -332,6 +332,7 @@ class DirectoryDataset(Dataset):
         roundts=1,
         logger=lambda x: None,
         inherit=False,
+        custom_defaults=None
     ):
         """Factory method to create an instance of DirectoryDataset from a
         filepath.
@@ -351,13 +352,13 @@ class DirectoryDataset(Dataset):
             name=name,
             logger=logger,
             roundts=roundts,
+            custom_defaults=custom_defaults
         )
         instance.files.extend(parent_files)
         instance._find_files()
         if inherit:
             instance.inherit()
         return instance
-
 
 class DataPackage:
     """REMix data package. Container of one or more scenarios.
