@@ -332,7 +332,8 @@ class DirectoryDataset(Dataset):
         roundts=1,
         logger=lambda x: None,
         inherit=False,
-        custom_defaults=None
+        custom_defaults=None,
+        **kwargs
     ):
         """Factory method to create an instance of DirectoryDataset from a
         filepath.
@@ -352,7 +353,8 @@ class DirectoryDataset(Dataset):
             name=name,
             logger=logger,
             roundts=roundts,
-            custom_defaults=custom_defaults
+            custom_defaults=custom_defaults,
+            **kwargs
         )
         instance.files.extend(parent_files)
         instance._find_files()

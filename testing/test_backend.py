@@ -16,11 +16,8 @@ class TestExcelBackend:
     def test_excel_input(self, tmp_path):
         pass
 
-    def test_excel_output(self, tmp_path, ):
-        scenario_example = ExcelInstance.from_path(
-            EXAMPLE_DATA_PATH, inherit=True
-        )
-        dataframes = scenario_example.dataframes
-        instance = ExcelInstance.from_dataframes(dataframes=dataframes, workbook="example.xlsx", index_names=True, column_names=True)
+    def test_excel_output(self, tmp_path):
+        instance = ExcelInstance.from_path(path=EXAMPLE_DATA_PATH, workbook=f"{tmp_path}/example.xlsx", inherit=True)
         instance.write(fileformat="xlsx")
+        assert Path(f"{tmp_path}/example.xlsx").exists()
 

@@ -209,7 +209,8 @@ class Instance(DirectoryDataset):
         logger=lambda x: None,
         inherit=True,
         as_lists=False,
-        custom_defaults=None
+        custom_defaults=None,
+        **kwargs
     ):
         instance = super().from_path(
             path=path,
@@ -219,16 +220,18 @@ class Instance(DirectoryDataset):
             roundts=roundts,
             logger=logger,
             inherit=inherit,
-            custom_defaults=custom_defaults
+            custom_defaults=custom_defaults,
+            **kwargs
         )
-        complete_descriptor = default_dataframes(as_lists=as_lists, column_names=True)
+        index_names= kwargs.get("index_names", False)
+        complete_descriptor = default_dataframes(as_lists=as_lists, column_names=True, index_names=index_names)
         descriptor = instance.dataframes
         for k, v in descriptor.items():
             for sk in v.keys():
                 if k == "sets":
                     complete_descriptor[k][sk] = descriptor[k][sk]
                 else:
-                    complete_descriptor[k][sk] = merge_dfs([descriptor[k][sk], complete_descriptor[k][sk]])
+                    complete_descriptor[k][sk] = merge_dfs([complete_descriptor[k][sk], descriptor[k][sk]])
         instance.assign_attributes(descriptor=complete_descriptor)
         instance.update_dataframes()
         return instance

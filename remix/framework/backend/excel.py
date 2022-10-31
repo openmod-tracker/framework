@@ -1,4 +1,5 @@
 from pathlib import Path
+from xml.dom.minidom import NamedNodeMap
 from remix.framework.api.instance import Instance
 from remix.framework.schema.templates import default_dataframes
 from pandas import DataFrame, read_excel, ExcelWriter
@@ -67,3 +68,21 @@ class ExcelInstance(Instance):
         if fileformat == "xlsx":
             self.workbook.close()
         return dataframes
+    
+    @classmethod
+    def from_path(
+        cls,
+        path,
+        parent_files=None,
+        version="latest",
+        name="base",
+        roundts=1,
+        logger=lambda x: None,
+        inherit=True,
+        as_lists=False,
+        custom_defaults=None,
+        **kwargs
+    ):
+        return super().from_path(path=path,parent_files=parent_files, version=version,name=name,
+                                 roundts=roundts, logger=logger, inherit=inherit, as_lists=as_lists,
+                                 custom_defaults=custom_defaults, index_names=True, **kwargs)
