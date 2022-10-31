@@ -25,7 +25,9 @@ class Instance(DirectoryDataset):
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         as_lists = kwargs.get("as_lists", False)
-        self.assign_attributes(descriptor=default_dataframes(as_lists=as_lists))
+        index_names= kwargs.get("as_lists", False)
+        column_names= kwargs.get("as_lists", False)
+        self.assign_attributes(descriptor=default_dataframes(index_names=index_names, column_names=column_names, as_lists=as_lists))
 
         datafields = {
             "sets": "set",

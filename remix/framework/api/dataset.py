@@ -67,7 +67,7 @@ class Dataset:
         parameters = dataframes["parameters"]
         timeseries = dataframes["timeseries"]
         maps = dataframes["maps"]
-        extension = ".dat" if fileformat == "dat" else ".csv"
+        extension = f".{fileformat}"
         for ifile, setlist in sets.items():
             self.write_set_file(
                 data=setlist, parent=output_path, name=ifile, extension=extension
