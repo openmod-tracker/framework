@@ -11,4 +11,4 @@ def main_inheritance(
     if scenario == ".":
         scenario = "base"
     data_package = DataPackage(base_path, roundts=roundts, logger=_logger)
-    data_package.inherit_scenario(scenario, scr_dir, fileformat=".csv")
+    data_package.inherit_scenario(scenario, scr_dir, fileformat="csv")

@@ -124,7 +124,7 @@ class Dataset:
         self.write_parameter_file(data, parent, name, extension)
 
     @classmethod
-    def from_dataframes(cls, dataframes: dict, version="latest", name="default"):
+    def from_dataframes(cls, dataframes: dict, version="latest", name="default", **kwargs):
         """Factory method to create an instance of AbstractDataset from a
         dictionary of dataframes.
 
@@ -150,7 +150,7 @@ class Dataset:
                 raise KeyError(f"the keys: {mssn} are not valid")
             dataframes = distribute_dictionary(dataframes)
 
-        instance = cls(path=None, version=version, name=name, dataframes=dataframes)
+        instance = cls(path=None, version=version, name=name, dataframes=dataframes, **kwargs)
         instance.ready = True
         return instance
 
