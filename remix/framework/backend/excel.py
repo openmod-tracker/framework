@@ -9,8 +9,10 @@ class ExcelInstance(Instance):
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         self.workbook_path = kwargs.get("workbook", None)
+        if self.workbook_path is not None:
+            self.load_workbook_data()
 
-    def load_workbook_data(self, sheet_name: str) -> DataFrame:
+    def load_workbook_data(self) -> DataFrame:
         """Assuming all the input data is in the same workbook."""
         self.workbook
         pass
