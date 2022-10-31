@@ -30,6 +30,7 @@ def merge_dfs(df_list):
     """
     if len(df_list) > 0:
         df_out = pd.concat(df_list, axis=0)
+        df_out.index.names = df_list[0].index.names
         df_out = df_out.groupby(level=list(range(df_out.index.nlevels))).agg("last")
         df_out = df_out.sort_index()
     else:
@@ -129,6 +130,7 @@ def read_dat(file):
     if isinstance(df.index, pd.MultiIndex):
         drop_index_levels = list(range(1, len(df.index.levels), 2))
         df.index = df.index.droplevel(drop_index_levels)
+        df.index.names = [None] * len(df.index.levels)
 
         for i in range(len(df.index.levels)):
             idx = df.index.levels[i].astype(str)
