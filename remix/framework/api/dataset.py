@@ -315,6 +315,7 @@ class DirectoryDataset(Dataset):
         try:
             dataframe = read_file(input)
         except ValueError:
+            # FIXME: Very problematic, use something that is not a try except clause.
             if self._schemas is None:
                 from remix.framework.schema.templates import sm
                 self._schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
