@@ -80,6 +80,7 @@ class Instance(ScenarioData):
         if read_result:
             resultdir = kwargs.get("resultdir", default_run_remix_kwargs["resultdir"])
             self.result = read_remix_gdx_all(f"{resultdir}/{resultfile}.gdx")
+            self.calculate_transport_losses()
         return status
 
     def write(self, inspect=False, fileformat="csv", infer=True):
@@ -205,6 +206,55 @@ class Instance(ScenarioData):
             }
 
         self.map = container_factory(short_maps, "Maps")()
+
+    def calculate_transport_losses(self):
+        """Allocate losses for transport by coefPerFlow and coefPerDistance
+
+        TODO: -Organize nicely and simplify where possible.
+        TODO: -Create some tests for verification.
+        TODO: -Include stuff like reactance, line/link aggregation/....
+
+        """
+        coef_per_flow = self.parameter.transport_coefperflow.copy()
+        coef_per_flow.index.rename({"vintage": "years", "transport_techs": "techs"}, inplace=True)
+        transport_loss_perFlow = self.result["transport_line_flows"].join(coef_per_flow, on=["techs", "years", "commodity"])
+        result = self.parameter.transport_distanceparam.join(self.parameter.transport_coefperdistance)
+
+        loss_per_flow_by_dist = (
+            (result["distance"] * result["coefPerDistance"]).groupby(
+                ["linksData", "transport_techs", "vintage", "commodity"]
+            ).sum().to_frame(name="coefPerFlow")
+        )
+
+        aggregatenodesmodels = self.map.aggregatenodesmodel.index.to_frame().drop(columns=["nodesData"]).droplevel("nodesModel").squeeze()
+        linkstartend_with_nodesmodel = self.parameter.transport_linkstartend.copy()
+        linkstartend_with_nodesmodel.index = linkstartend_with_nodesmodel.index.set_levels(linkstartend_with_nodesmodel.index.get_level_values("nodesData").map(aggregatenodesmodels), level="nodesData")
+        linkstartend_with_nodesmodel.droplevel(["nodesData"]).drop(columns=["start", "end"]).groupby(["linksData"]).sum()
+
+        # get starts and ends for all lines
+        m_start = linkstartend_with_nodesmodel.loc[:, "start"].values != 0
+        m_end = linkstartend_with_nodesmodel.loc[:, "end"].values != 0
+        linkstartend_with_nodesmodel.loc[m_end, "nodesModel_end"] = linkstartend_with_nodesmodel.loc[m_end].index.get_level_values("nodesData")
+        linkstartend_with_nodesmodel.loc[m_start, "nodesModel_start"] = linkstartend_with_nodesmodel.loc[m_start].index.get_level_values("nodesData")
+
+        # map
+        linkstartend_with_nodesmodel_with_startend = linkstartend_with_nodesmodel.droplevel(["nodesData"]).drop(columns=["start", "end"]).groupby(["linksData"]).sum()
+        loss_per_flow_by_dist_by_line = loss_per_flow_by_dist.join(linkstartend_with_nodesmodel_with_startend).groupby(["transport_techs", "vintage", "commodity", "nodesModel_end", "nodesModel_start"]).sum()
+        loss_per_flow_by_dist_by_line.index.rename({"transport_techs": "techs", "vintage": "years"}, inplace=True)
+        transport_loss_perDistance = self.result["transport_line_flows"].join(loss_per_flow_by_dist_by_line, on=["techs", "years", "commodity", "nodesModel_end", "nodesModel_start"])
+
+        # Calculate the losses per distance and with that the base value for transport_perFlow
+        loss_perDistance = self.result["transport_line_flows"]["value"] * transport_loss_perDistance["coefPerFlow"]
+        transport_perFlow_base = self.result["transport_line_flows"]["value"] - loss_perDistance / 2
+
+        # Calculate the losses per flow and total losses
+        loss_perFlow = transport_perFlow_base / (1 + transport_loss_perFlow["coefPerFlow"] / 2) * transport_loss_perFlow["coefPerFlow"]
+
+        # write results on self.result dictionary
+        transport_losses = loss_perFlow + loss_perDistance
+        self.result["transport_line_losses"] = transport_losses.to_frame(name="value")
+        self.result["transport_line_losses"]["perFlow"] = loss_perFlow
+        self.result["transport_line_losses"]["perDistance"] = loss_perDistance
 
     @classmethod
     def from_path(
