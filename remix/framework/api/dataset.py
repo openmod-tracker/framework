@@ -185,6 +185,7 @@ class DirectoryDataset(Dataset):
         self.path = kwargs.get("path", None)
         self.roundts = kwargs.get("roundts", 0)
         self.version = kwargs.get("version", "latest")
+        self.errors = kwargs.get("errors", [])
         self.ready = False
         self._schemas = None
 

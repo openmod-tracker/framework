@@ -1,8 +1,7 @@
 from pathlib import Path
-from xml.dom.minidom import NamedNodeMap
 from remix.framework.api.instance import Instance
 from remix.framework.schema.templates import default_dataframes
-from pandas import DataFrame, read_excel, ExcelWriter
+from pandas import DataFrame, read_excel, ExcelWriter, ExcelFile
 from remix.framework.tools.utilities import merge_dfs
 from openpyxl import load_workbook
 class ExcelInstance(Instance):
@@ -10,12 +9,25 @@ class ExcelInstance(Instance):
         super().__init__(**kwargs)
         self.workbook_path = kwargs.get("workbook", None)
         if self.workbook_path is not None:
-            self.load_workbook_data()
+            if Path(self.workbook_path).exists():
+                self.load_workbook_data()
 
     def load_workbook_data(self) -> DataFrame:
         """Assuming all the input data is in the same workbook."""
-        self.workbook
-        pass
+        dataframes = default_dataframes(index_names=True, column_names=True)
+        workbook = ExcelFile(self.workbook_path)
+        sheet_names = [s.lower() for s in workbook.sheet_names]
+        for element in ["parameters", "timeseries", "maps"]:
+            for param in dataframes[element].keys():
+                if param.lower() in sheet_names:
+                    file_dataframe= read_excel(workbook, sheet_name=param.lower())
+                    index_names = list(dataframes[element][param].index.names)
+                    index_names = [idx for idx in index_names if idx.lower() != "timemodel"]
+                    file_dataframe = file_dataframe.set_index(index_names)
+                    dataframes[element][param] = merge_dfs([dataframes[element][param], file_dataframe])
+        self.assign_attributes(descriptor=dataframes)
+        self.update_dataframes()
+        self.ready = True
 
     def write_map_file(self, data, parent, name, extension):
         if extension == ".xlsx":
@@ -63,28 +75,17 @@ class ExcelInstance(Instance):
                 else:
                     self.workbook = ExcelWriter(self.workbook_path, engine='openpyxl') 
             else:
-                workbook = load_workbook(self.datadir.join("remix.xlsx"))
-                self.workbook = ExcelWriter(self.datadir.join("remix.xlsx"), engine='openpyxl') 
-                self.workbook.book = workbook
+                self.workbook = ExcelWriter(Path(self.datadir).joinpath("remix.xlsx"), engine='openpyxl') 
         dataframes = super().write(inspect=inspect, fileformat=fileformat,infer=infer)
         if fileformat == "xlsx":
             self.workbook.close()
         return dataframes
     
     @classmethod
-    def from_path(
-        cls,
-        path,
-        parent_files=None,
-        version="latest",
-        name="base",
-        roundts=1,
-        logger=lambda x: None,
-        inherit=True,
-        as_lists=False,
-        custom_defaults=None,
-        **kwargs
+    def from_dataframes(
+        cls, dataframes: dict, version="latest", name="default", **kwargs
     ):
-        return super().from_path(path=path,parent_files=parent_files, version=version,name=name,
-                                 roundts=roundts, logger=logger, inherit=inherit, as_lists=as_lists,
-                                 custom_defaults=custom_defaults, index_names=True, **kwargs)
+        instance = super().from_dataframes(
+            dataframes=dataframes, version=version, name=name, index_names=True, **kwargs
+        )
+        return instance
