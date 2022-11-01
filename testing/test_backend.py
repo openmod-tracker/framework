@@ -28,8 +28,8 @@ class TestPolarsBackend:
         scenario.write(output_path=tmp_path)
 
 class TestExcelBackend:
-    def test_excel_input(self, temporal_excel_file):
-        instance = ExcelInstance(workbook=temporal_excel_file)
+    def test_excel_input_output(self, temporal_excel_file, tmp_path):
+        instance = ExcelInstance(workbook=temporal_excel_file, datadir=tmp_path)
         instance.write(fileformat="csv", infer=True)
-        pass
+        assert len(list(tmp_path.iterdir())) == 37
 
