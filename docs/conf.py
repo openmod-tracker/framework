@@ -46,6 +46,9 @@ root_doc = "index"
 
 pygments_style = "trac"
 html_theme = "pydata_sphinx_theme"
+html_logo = html_logo = "_static/images/logo.png"
+html_favicon = "_static/images/logo.png"
+html_sourcelink_suffix = ""
 
 smartquotes = False
 html_last_updated_fmt = "%b %d, %Y"
@@ -85,8 +88,7 @@ html_theme_options = {
     "header_links_before_dropdown": 5,
     "logo": {
         "text": "REMix",
-        "image_dark": "_static/images/logo.png",
-        "image_dark": "_static/images/logo.png",
+        "image_dark": "_static/images/logo.svg",
     },
     "use_edit_page_button": True,
     "show_toc_level": 1,
