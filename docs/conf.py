@@ -40,8 +40,7 @@ extlinks = {
     "issue": ("https://gitlab.com/remix/framework/issues/%s", "#%s"),
     "pr": ("https://gitlab.com/remix/framework/pull/%s", "PR #%s"),
 }
-# on_rtd is whether we are on readthedocs.org
-on_rtd = os.environ.get("READTHEDOCS", None) == "True"
+
 root_doc = "index"
 
 pygments_style = "trac"
@@ -114,7 +113,7 @@ napoleon_use_rtype = False
 napoleon_use_param = False
 
 
-smv_tag_whitelist = r'^.*$'                         # Include all tags
-smv_branch_whitelist = r'^(dev|docs-test|pages.*)$' # Include dev branch or branches starting with pages
-smv_remote_whitelist = r'^origin$'                  # Include any remote
-smv_released_pattern = r'^\d+\.\d+.\d+$'            # All semantically versioned releases
+smv_tag_whitelist = r'^.*$'                          # Include all tags
+smv_branch_whitelist = r'^(dev|docs\-test|pages.*)$' # Include dev branch or branches starting with pages
+smv_remote_whitelist = r'^origin$'                   # Include any remote
+smv_released_pattern = r'^\d+\.\d+.\d+$'             # All semantically versioned releases
