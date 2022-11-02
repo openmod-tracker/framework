@@ -272,33 +272,7 @@ class Instance(DirectoryDataset):
                 if k == "sets":
                     complete_descriptor[k][sk] = descriptor[k][sk]
                 else:
-                    complete_descriptor[k][sk] = merge_dfs(
-                        [complete_descriptor[k][sk], descriptor[k][sk]]
-                    )
-        instance.assign_attributes(descriptor=complete_descriptor)
-        instance.update_dataframes()
-        return instance
-
-    @classmethod
-    def from_dataframes(
-        cls, dataframes: dict, version="latest", name="default", **kwargs
-    ):
-        instance = super().from_dataframes(
-            dataframes=dataframes, version=version, name=name, **kwargs
-        )
-        index_names = kwargs.get("index_names", False)
-        complete_descriptor = default_dataframes(
-            column_names=True, index_names=index_names
-        )
-        descriptor = instance.dataframes
-        for k, v in descriptor.items():
-            for sk in v.keys():
-                if k == "sets":
-                    complete_descriptor[k][sk] = descriptor[k][sk]
-                else:
-                    complete_descriptor[k][sk] = merge_dfs(
-                        [complete_descriptor[k][sk], descriptor[k][sk]]
-                    )
+                    complete_descriptor[k][sk] = merge_dfs([complete_descriptor[k][sk], descriptor[k][sk]])
         instance.assign_attributes(descriptor=complete_descriptor)
         instance.update_dataframes()
         return instance
@@ -488,7 +462,7 @@ def container_factory(descriptor, name="Container"):
                         + '".'
                     )
                     raise ValueError(msg)
-                setattr(self, f"_{label}", merge_dfs([new_data, current_data]))
+                setattr(self, f"_{label}", merge_dfs([current_data, new_data]))
             else:
                 current_data.append(new_data)
 
