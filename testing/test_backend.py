@@ -5,7 +5,7 @@ from remix.framework.api.instance import Instance
 from pathlib import Path
 
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
-
+NAMED_MODEL_INSTANCE = Path(r"testing/input/named_csv_input")
 
 @pytest.fixture
 def example_dataframes():
@@ -22,7 +22,7 @@ def temporal_excel_file(tmp_path, example_dataframes):
 class TestPolarsBackend:
     def test_polars_csv_input(self, tmp_path):
         scenario = PolarsDataset.from_path(
-            EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
+            NAMED_MODEL_INSTANCE, parent_files=None, version="latest", name="base"
         )
         scenario.inherit()
         scenario.write(output_path=tmp_path)
