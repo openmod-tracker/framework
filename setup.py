@@ -64,7 +64,8 @@ setup(
         'typer',
         'jsonschema',
         'requests',
-        'polars'
+        'polars',
+        'excel'
     ],
     extras_require={
         'dev': [
