@@ -65,7 +65,7 @@ setup(
         'jsonschema',
         'requests',
         'polars',
-        'excel'
+        'openpyxl'
     ],
     extras_require={
         'dev': [
