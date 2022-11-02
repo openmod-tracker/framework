@@ -84,7 +84,7 @@ class PolarsDataset(DirectoryDataset):
             dataframe = self.read_file(
                 path_list[-1]
             )
-            setlist = dataframe.set.to_list()
+            setlist = dataframe["set"].to_list()
             _name = name.replace(".dat", "").replace(".csv", "").lower()
             files[_name] = setlist
         return files
@@ -143,7 +143,7 @@ class PolarsDataset(DirectoryDataset):
         if isinstance(data, list):
             data = merge_dfs(data)
         self.logger(f"Inheriting data for file {name}")
-        data.to_csv(join(parent, filename))
+        data.write_csv(join(parent, filename))
 
     def write_profile_file(self, data, parent, name, extension):
         self.write_parameter_file(data, parent, name, extension)
