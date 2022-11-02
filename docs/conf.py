@@ -88,7 +88,7 @@ html_theme_options = {
     "header_links_before_dropdown": 5,
     "logo": {
         "text": "REMix",
-        "image_dark": "_static/images/logo.svg",
+        "image_dark": "images/logo.png",
     },
     "use_edit_page_button": True,
     "show_toc_level": 1,
