@@ -96,13 +96,19 @@ these steps:
 
 -  Rebase your local ``dev`` branch from the REMix ``dev`` branch as
    described above.
--  Checkout a new branch from your local ``dev`` branch. The name of the
-   branch should start with
-
+-  Checkout a new branch from your local ``dev`` branch. 
+-  In the REMix development, we follow a naming convention
+   for feature branches. The name of a should start with
    -  ``fix/`` if you want to fix something in the code.
-   -  ``features/`` if you want to add a new feature.
-   -  ``docs/`` if you want to change documentation. For example,
-      ``git checkout -b fix/what-does-your-branch-fix``.
+   -  ``feature/`` if you want to add a new feature.
+   -  ``pages/`` if you want to change documentation (this will enable 
+      it appearing in the public documentation automatically).
+-  It is helpful to include the number of the issue the branch/merge
+request is addressing.
+-  An example for the creation of a feature branch following this best
+   practices could look like this:
+
+   ``git checkout -b fix/647-what-does-your-branch-fix``.
 
 -  Change, add or remove code and/or documentation.
 -  Make your changes and commit them.
