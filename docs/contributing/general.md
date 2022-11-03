@@ -34,6 +34,8 @@ active development:
 We will walk you through changing your REMix set up to make active
 development possible and give an overview on the entry points mentioned.
 
+(contributing_active_dev_label)=
+
 ## Workflow for active development
 
 We use `git` as software versioning tool to maintain and develop
@@ -96,12 +98,12 @@ these steps:
 
 -  Rebase your local `dev` branch from the REMix `dev` branch as
    described above.
--  Checkout a new branch from your local `dev` branch. 
+-  Checkout a new branch from your local `dev` branch.
 -  In the REMix development, we follow a naming convention
    for feature branches. The name of a should start with
    -  `fix/` if you want to fix something in the code.
    -  `feature/` if you want to add a new feature.
-   -  `pages/` if you want to change documentation (this will enable 
+   -  `pages/` if you want to change documentation (this will enable
       it appearing in the public documentation automatically).
 -  It is helpful to include the number of the issue the branch/merge
 request is addressing, e.g. `#647`.
