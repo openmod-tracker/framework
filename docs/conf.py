@@ -40,12 +40,14 @@ extlinks = {
     "issue": ("https://gitlab.com/remix/framework/issues/%s", "#%s"),
     "pr": ("https://gitlab.com/remix/framework/pull/%s", "PR #%s"),
 }
-# on_rtd is whether we are on readthedocs.org
-on_rtd = os.environ.get("READTHEDOCS", None) == "True"
+
 root_doc = "index"
 
 pygments_style = "trac"
+
 html_theme = "pydata_sphinx_theme"
+html_favicon = "_static/images/logo.png"
+html_sourcelink_suffix = ""
 
 smartquotes = False
 html_last_updated_fmt = "%b %d, %Y"
@@ -60,19 +62,15 @@ html_css_files = ["css/custom.css"]
 # Define the json_url for our version switcher.
 json_url = "https://remix.pages.gitlab.dlr.de/framework/_static/versions.json"
 
-# Define the version we use for matching in the version switcher.
-version_match = os.environ.get("READTHEDOCS_VERSION")
-# If READTHEDOCS_VERSION doesn't exist, we're not on RTD
-# If it is an integer, we're in a PR build and the version isn't correct.
-if not version_match or version_match.isdigit():
-    # For local development, infer the version to match from the package.
-    if "dev" in release or "rc" in release:
-        version_match = "latest"
-        # We want to keep the relative reference if we are in dev mode
-        # but we want the whole url if we are effectively in a released version
-        json_url = "_static/switcher.json"
-    else:
-        version_match = release
+# Set up the version switcher.  The versions.json is stored in the doc repo.
+if os.environ.get('CIRCLE_JOB', False) and \
+        os.environ.get('CIRCLE_BRANCH', '') != 'main':
+    # For PR, name is set to its ref
+    switcher_version = os.environ['CIRCLE_BRANCH']
+elif ".dev" in version:
+    switcher_version = "devdocs"
+else:
+    switcher_version = f"{version}"
 
 html_theme_options = {
     "external_links": [
@@ -85,8 +83,8 @@ html_theme_options = {
     "header_links_before_dropdown": 5,
     "logo": {
         "text": "REMix",
-        "image_dark": "_static/images/logo.png",
-        "image_dark": "_static/images/logo.png",
+        "image_light": "images/logo.png",
+        "image_dark": "images/logo.png"
     },
     "use_edit_page_button": True,
     "show_toc_level": 1,
@@ -98,7 +96,7 @@ html_theme_options = {
     "navbar_end": ["version-switcher", "theme-switcher", "navbar-icon-links"],
     "footer_items": ["copyright", "sphinx-version"],
     "switcher": {
-        "version_match": version_match,
+        "version_match": switcher_version,
         "json_url": json_url,
     },
 }
@@ -115,7 +113,7 @@ napoleon_use_rtype = False
 napoleon_use_param = False
 
 
-smv_tag_whitelist = r'^.*$'                   # Include all tags
-smv_branch_whitelist = r'^(dev|pages.*)$'    # Include dev branch or branches starting with pages
-smv_remote_whitelist = r'^origin$'            # Include any remote
-smv_released_pattern = r'^\d+\.\d+.\d+$'      # All semantically versioned releases
+smv_tag_whitelist = r'^.*$'                          # Include all tags
+smv_branch_whitelist = r'^(dev|docs\-test|pages.*)$' # Include dev branch or branches starting with pages
+smv_remote_whitelist = r'^origin$'                   # Include any remote
+smv_released_pattern = r'^\d+\.\d+.\d+$'             # All semantically versioned releases
