@@ -36,7 +36,7 @@ development possible and give an overview on the entry points mentioned.
 
 ## Workflow for active development
 
-We use ``git`` as software versioning tool to maintain and develop
+We use `git` as software versioning tool to maintain and develop
 REMix. You can make changes to the source code on your local copy of the
 software and create a merge request to include your changes in the
 official software. Information on
@@ -46,12 +46,12 @@ are provided in the offical GitLab documentation.
 Before creating a merge request on REMix you have to
 
 1. create a fork of the repository in your own account and
-2. delete the ``framework`` folder containing the REMix installation
+2. delete the `framework` folder containing the REMix installation
    from your machine. Note, you do NOT need to reinstall REMix after
    this process.
 
-After this, open a terminal or git bash in the ``remix`` folder (the
-folder where your ``framework`` installation used to be) and clone your
+After this, open a terminal or git bash in the `remix` folder (the
+folder where your `framework` installation used to be) and clone your
 fork:
 
 ```bash
@@ -64,7 +64,7 @@ or if you are using ssh:
 git clone git@gitlab.com:YOUR_GITLAB_USERNAME/framework.git
 ```
 
-This creates a new folder ``framework`` and downloads the contents from
+This creates a new folder `framework` and downloads the contents from
 your fork of the source code. Then install REMix develop and/or documentation
 requirements:
 
@@ -75,11 +75,11 @@ pip install -e .[dev]
 pip install -e .[docs]
 ```
 
-In order to stay in sync with the original ``remix/framework`` repository, we
+In order to stay in sync with the original `remix/framework` repository, we
 add a link as remote to your local copy of REMix. We will call the link
-``"upstream"``. Fetch branches available and after that, you can pull changes
-from a specific branch of the REMix repository (branch ``"dev"`` in the example
-below). Adjust the link in case you are using ``ssh`` instead of ``https``.
+`upstream`. Fetch branches available and after that, you can pull changes
+from a specific branch of the REMix repository (branch `dev` in the example
+below). Adjust the link in case you are using `ssh` instead of `https`.
 
 ```bash
 git remote add upstream https://gitlab.com/dlr-ve/remix/framework.git
@@ -90,18 +90,18 @@ git checkout dev
 git pull upstream dev --rebase
 ```
 
-We use the ``--rebase`` command to avoid merge commits for every
+We use the `--rebase` command to avoid merge commits for every
 upstream pull. If you want to make changes to REMix, you can now follow
 these steps:
 
--  Rebase your local ``dev`` branch from the REMix ``dev`` branch as
+-  Rebase your local `dev` branch from the REMix `dev` branch as
    described above.
--  Checkout a new branch from your local ``dev`` branch. 
+-  Checkout a new branch from your local `dev` branch. 
 -  In the REMix development, we follow a naming convention
    for feature branches. The name of a should start with
-   -  ``fix/`` if you want to fix something in the code.
-   -  ``feature/`` if you want to add a new feature.
-   -  ``pages/`` if you want to change documentation (this will enable 
+   -  `fix/` if you want to fix something in the code.
+   -  `feature/` if you want to add a new feature.
+   -  `pages/` if you want to change documentation (this will enable 
       it appearing in the public documentation automatically).
 -  It is helpful to include the number of the issue the branch/merge
 request is addressing, e.g. `#647`.
@@ -203,13 +203,13 @@ framework/
 Improving the documentation is a very low level entry point to contribution. If
 you spot any mistakes or typos in the documentation, we invite you to create a
 merge request. In order to do that, follow the steps listed above. The online
-documentation can be found in the ``docs`` subdirectory of ``framework``. More
+documentation can be found in the `docs` subdirectory of `framework`. More
 information about the documentation contribution can be
 
 ## Implement pre- or postprocessing tools (Python)
 
 The pre- and postprocessing of any model instance is done using Python.
-In the framework folder structure, you will find the ``pytools/``
+In the framework folder structure, you will find the `pytools/`
 subdirectory which contains all Python code required for pre- and
 postprocessing the model instance and to start an optimization run.
 
@@ -231,13 +231,13 @@ options, parameters and how to use them properly.
 A merge request will automatically run these tests. However, you can run
 the tests on your local machine as well prior to opening the merge
 request. To do that, in your Python environment with REMix installed
-install the ``pytest`` package and then run
+install the `pytest` package and then run
 
 ```bash
 python -m pytest
 ```
 
-from the root of the ``framework`` code.
+from the root of the `framework` code.
 
 If you want to add your own tests, you can add them in the testing subdirectory.
 In case you have any questions on setting up specific tests, do not hesitate to
