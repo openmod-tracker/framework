@@ -82,7 +82,7 @@ set pc_converter_capacityParam
     unitsBuild          "Units Build | Exogenously given units to be built in a given year. Can be used for path optimization. | minimum:0;lessThan:[unitsUpperLimit]"
     unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. Mminimum number of units that need to be expanded by the optimizer. | minimum:0;lessThan:[unitsBuild,unitsUpperLimit];required:True"
     unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized. | minimum:0;required:True;default:'inf'"
-    noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion. | enum:[0,1]"
+    noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion.  | | boolean | |"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
 $onDelim
@@ -102,9 +102,9 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 set pc_converter_techParam
     /
     lifeTime                "Technology Lifetime | Technical life time of the unit for calculating decommissioning. A life time of zero means that the technology is not available. | minimum:0;required:True"
-    freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time. | enum:[0,1]"
-    mipUnits                "MIP Units | Model the units of the technology as integer values. | enum:[0,1]"
-    mipDispatch             "MIP Dispatch | Track online state of units as integer values. | enum:[0,1]"
+    freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time.  | | boolean | |"
+    mipUnits                "MIP Units | Model the units of the technology as integer values.  | | boolean | |"
+    mipDispatch             "MIP Dispatch | Track online state of units as integer values.  | | boolean | |"
     activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors. | minimum:0;lessThan:[activityUpperLimit]"
     activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors. | minimum:0;default:1"
     activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step. | minimum:0;lessThan:[activityUpperLimit]"
@@ -113,7 +113,7 @@ set pc_converter_techParam
     minDowntime             "Minimum Downtime | Minimum number of simulation intervals a unit is required to remain offline after shutdown. | minimum:0"
     mipPartialLoadMin       "MIP Partial Load Minimum | This parameter indicates if at least one of the units' activities has a minimum load requirement. | minimum:0;lessThan:[mipPartialLoadMax]"
     mipPartialLoadMax       "MIP Partial Load Maximum | This parameter indicates if at least one of the units' activities has a maximum load requirement. | minimum:0"
-    mipDetailedPartialLoad  "MIP Detailed Partial Load | Units in a certain mode can access all activities which do not require a stricter mode. Furthermore, one unit can use several activities. This increases computational complexity. | enum:[0,1]"
+    mipDetailedPartialLoad  "MIP Detailed Partial Load | Units in a certain mode can access all activities which do not require a stricter mode. Furthermore, one unit can use several activities. This increases computational complexity.  | | boolean | |"
     /;
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
 $onDelim

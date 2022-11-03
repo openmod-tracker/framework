@@ -59,7 +59,7 @@ set pc_storage_reservoirParam
     unitsBuild          "Units Build | Exogenously given units to be built in a given year. | minimum:0",
     unitsLowerLimit     "Units Lower Limit | Lower limit on total number of units for all vintage classes. | minimum:0;lessThan:[unitsBuild,unitsUpperLimit]",
     unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units for all vintage classes. | minimum:0;moreThan:[unitsBuild];default:'inf'",
-    noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion. | enum:[0,1]"
+    noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion.  | | boolean | |"
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $onDelim
@@ -73,18 +73,18 @@ $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_tec
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")            smin
 
 * // ### storage_techParam
-* // Title: Storage Technology Parameters  
-* // Description: Storage technology parameters describe the operational properties of the storage.  
+* // Title: Storage Technology Parameters
+* // Description: Storage technology parameters describe the operational properties of the storage.
 * // {table_storage_techParam}
 set pc_storage_techParam
     /
     lifeTime                     "Technical lifetime | Technical lifetime of the unit for calculating decommissioning. | minimum:0"
-    freeDecom                    "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time. | enum:[0,1]"
-    mipUnits                     "MIP units | Model the units of the technology as integer values. | enum:[0,1]"
+    freeDecom                    "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time.  | | boolean | |"
+    mipUnits                     "MIP units | Model the units of the technology as integer values.  | | boolean | |"
     levelLowerLimit              "Storage level lower limit | Factor per unit for the lower limit of the storage level. |"
     levelUpperLimit              "Storage level upper limit | Factor per unit for the upper limit of the storage level. |"
     annualDegradation            "Annual Degradation | Yearly reduction of upper limit due to storage unit degradation. |"
-    usageDegradation             "Usage Degradation | Indicate whether the storage unit has charge-based degradation states. | enum:[0,1]"
+    usageDegradation             "Usage Degradation | Indicate whether the storage unit has charge-based degradation states.  | | boolean | |"
     sequentialDegradationStates  "Sequential Degradation States | The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time. |"
     sequentialSoC                "Sequential SoC | The unit states of charge have to be used in sequential order and can only involve two neighboring SoCs at any time. |"
     maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour. |"

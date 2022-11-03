@@ -59,7 +59,7 @@ set pc_transport_linesParam
     linesLowerLimit     "Lines lower limit | Lower limit on total lines for all vintage classes | minimum:0;lessThan:[linesBuild,linesUpperLimit]"
     linesUpperLimit     "Lines upper limit | Upper limit on total number of lines of all vintage classes | minimum:0;default:'inf'"
     linesDelta          "Lines delta | Maximum allowed delta of lines per year | minimum:0"
-    noExpansion         "Prevent expansion | Prevent expansion beyond exogenous capacity expansion | enum:[0,1]"
+    noExpansion         "Prevent expansion | Prevent expansion beyond exogenous capacity expansion  | | boolean | |"
     circuits            "Circuits | Number of electrical circuits used for DC-opf reactance calculation | minimum:0"
     /;
 table transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam)
@@ -76,9 +76,9 @@ $if not exist %gams.scrDir%/transport_linesparam.csv $log "No bounds for transpo
 set pc_transport_techParam
     /
     lifeTime            "Technical lifetime | Technical life time of the unit for calculating decommissioning. | minimum:0"
-    freeDecom           "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time. | enum:[0,1]"
-    mipLines            "MIP lines | Model the lines of the technology as integer values. | enum:[0,1]"
-    flowUnidirectional  "Flow unidirectional | Allow lines to be used in only one direction (start to end). | enum:[0,1]"
+    freeDecom           "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time.  | | boolean | |"
+    mipLines            "MIP lines | Model the lines of the technology as integer values.  | | boolean | |"
+    flowUnidirectional  "Flow unidirectional | Allow lines to be used in only one direction (start to end).  | | boolean | |"
     flowLowerLimit      "Flow lower limit | Lower limit for the flow factor per line. | minimum:0;lessThan:[flowUpperLimit]"
     flowUpperLimit      "Flow upper limit | Upper limit for the flow factor per line. | minimum:0;default:'inf'"
     /;
@@ -190,7 +190,7 @@ $if not exist %gams.scrDir%/transport_distanceparam.csv $log "No distances for t
 * // {table_transport_gridSegments}
 set pc_transport_gridSegments
     /
-    useDCopf            "Use DC optimal power flow | Use DC optimal power flow for the grid segment with all contained link and transport technology combinations | enum:[0,1]"
+    useDCopf            "Use DC optimal power flow | Use DC optimal power flow for the grid segment with all contained link and transport technology combinations  | | boolean | |"
     /;
 table transport_gridSegmentsLoad(gridSegments,linksData,transport_techs,pc_transport_gridSegments)
 $onDelim
