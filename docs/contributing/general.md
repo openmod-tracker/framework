@@ -104,11 +104,11 @@ these steps:
    -  ``pages/`` if you want to change documentation (this will enable 
       it appearing in the public documentation automatically).
 -  It is helpful to include the number of the issue the branch/merge
-request is addressing.
+request is addressing, e.g. `#647`.
 -  An example for the creation of a feature branch following this best
    practices could look like this:
 
-   ``git checkout -b fix/647-what-does-your-branch-fix``.
+   `git checkout -b fix/#647-what-does-your-branch-fix`.
 
 -  Change, add or remove code and/or documentation.
 -  Make your changes and commit them.
