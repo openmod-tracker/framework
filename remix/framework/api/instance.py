@@ -2,7 +2,10 @@
 
 """
 import os
-from pandas import DataFrame, MultiIndex
+
+import numpy as np
+from pandas import DataFrame
+from pandas import MultiIndex
 
 from remix.framework.api.dataset import ScenarioData
 from remix.framework.api.run import run_remix
@@ -467,7 +470,7 @@ def container_factory(descriptor, name="Container"):
             for schema_name in required_schemas:
                 index_names = [fk["fields"][0] for fk in required_schemas[schema_name]["foreignKeys"]]
                 self.defaults[schema_name] = {
-                    f.get("name"): float(f.get("constraints", {}).get("default", 0))
+                    f.get("name"): float(f.get("constraints", {}).get("default", np.nan))
                     for f in required_schemas[schema_name]["fields"]
                     if f.get("name") not in index_names
                 }
@@ -492,7 +495,8 @@ def container_factory(descriptor, name="Container"):
                     dataframes[label] = df_out.fillna(self.defaults[label])
                 else:
                     dataframes[label] = self.__dict__[f"_{label}"].fillna(self.defaults[label])
-                dataframes[label] = dataframes[label].loc[:, (dataframes[label] != 0).any()]
+                dataframes[label] = dataframes[label].loc[:, ~(np.isnan(dataframes[label]).all())]
+                dataframes[label] = dataframes[label].fillna(0)
 
             return dataframes
 
