@@ -36,7 +36,8 @@ approved, the documentation will be rebuilt automatically.
 When wanting to generate new content for the documentation and not just fix existing one, it might be easier to
 create a merge request from a GitLab issue. If you are creating a new branch, make sure to prefix its name with 
 `pages/`, so that it will automatically be built and appear in the drop-down menu in the top right corner of the
-documentation page (https://remix.pages.gitlab.dlr.de/framework/dev/index.html).
+documentation page (https://remix.pages.gitlab.dlr.de/framework/dev/index.html). For a general introduction on
+how to contribute to REMix, head to https://remix.pages.gitlab.dlr.de/framework/dev/contributing/general.html#workflow-for-active-development .
 
 
 ## Adding a new page
