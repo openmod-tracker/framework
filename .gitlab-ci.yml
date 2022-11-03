@@ -33,7 +33,7 @@ stages:
       changes:
         - docs/**/*
         - remix/framework/**/*
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"  && $CI_MERGE_REQUEST_LABELS == "pages"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME =~ /^pages/
       changes:
         - docs/**/*
         - remix/framework/**/*
