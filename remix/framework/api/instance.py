@@ -82,11 +82,11 @@ class Instance(ScenarioData):
         """Value-inference functionality for sets"""
         serialized_params = self.parameter.serialize()
         serialized_profiles = self.profile.serialize()
+        serialized_maps = self.map.serialize()
 
-        non_empty_parameters = {k: v for k, v in serialized_params.items() if not is_empty(v)}
-        non_empty_parameters = {k.lower(): v for k, v in non_empty_parameters.items()}
-        non_empty_profiles = {k: v for k, v in serialized_profiles.items() if not is_empty(v)}
-        non_empty_profiles = {k.lower(): v for k, v in non_empty_profiles.items()}
+        non_empty_parameters = {k.lower(): v for k, v in serialized_params.items() if not is_empty(v)}
+        non_empty_profiles = {k.lower(): v for k, v in serialized_profiles.items() if not is_empty(v)}
+        non_empty_maps = {k.lower(): v for k, v in serialized_maps.items() if not is_empty(v)}
         schemas = sm.get_schemas(self.version)
         schemas = {k.lower(): v for k, v in schemas.items()}
 
@@ -114,6 +114,15 @@ class Instance(ScenarioData):
                             infer_sets[parameter_sets[0]] = set(current_level)
                         else:
                             infer_sets[parameter_sets[0]].update(current_level)
+        for _map in non_empty_maps:
+            map_name = f"map_{_map}"
+            if map_name in schemas:
+                map_sets = extract_sets(schemas[map_name])
+                if isinstance(non_empty_maps[_map], list):
+                    for list_elem in non_empty_maps[_map]:
+                        infer_sets = self._infer_sets_from_maps_dfs(infer_sets, list_elem, map_sets)
+                else:
+                    infer_sets = self._infer_sets_from_maps_dfs(infer_sets, non_empty_maps[_map], map_sets)
 
         infer_sets = {k: list(v) for k, v in infer_sets.items() if k.lower() not in ["set_profiletypes", "set_accnodesdata"]}
 
@@ -121,6 +130,15 @@ class Instance(ScenarioData):
         for _set, data in infer_sets.items():
             if _set.lower() not in NON_FILE_SETS:
                 self.set.add(data, _set[4:])
+
+    def _infer_sets_from_maps_dfs(self, infer_sets, df, map_sets):
+        if isinstance(df.index, MultiIndex):
+            for i, level in enumerate(df.index.levels):
+                if map_sets[i] not in infer_sets:
+                    infer_sets[map_sets[i]] = set(level)
+                else:
+                    infer_sets[map_sets[i]].update(level)
+        return infer_sets
 
     def update_dataframes(self):
         """Update dataframes using the current state of containers"""
