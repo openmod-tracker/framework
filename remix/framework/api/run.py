@@ -111,11 +111,11 @@ def run_remix(**kwargs):
     Returns:
         int: Get the result of the command line run_remix.gms call (subprocess.Popen.returncode)
 
-    Examples:
-        You can import the :code:`run_remix` method on the remix.framework level:
+    Example
+    -------
+    You can import the :code:`run_remix` method on the remix.framework level:
 
-        >>> from remix.framework import run_remix
-        run_remix(datadir="./data")
+    >>> from remix.framework import run_remix
 
     """
     _find_gams_pythonapi()

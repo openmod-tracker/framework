@@ -2,7 +2,10 @@
 
 """
 import os
-from pandas import DataFrame, MultiIndex
+
+import numpy as np
+from pandas import DataFrame
+from pandas import MultiIndex
 
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.api.run import run_remix
@@ -11,6 +14,7 @@ from remix.framework.schema.templates import extract_sets
 from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
+from remix.framework.tools.utilities import merge_dicts
 
 NON_FILE_SETS = ["set_distancetypes", "set_profiletypes"]  # Sets that are in the parameters but are no input files
 
@@ -25,7 +29,11 @@ class Instance(DirectoryDataset):
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         as_lists = kwargs.get("as_lists", False)
-        self.assign_attributes(descriptor=default_dataframes(as_lists=as_lists))
+        self.custom_defaults = kwargs.get("custom_defaults", None)
+        self.schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
+        self.assign_attributes(
+            descriptor=default_dataframes(as_lists=as_lists, index_names=True, column_names=True, schemas=self.schemas)
+        )
 
         datafields = {
             "sets": "set",
@@ -73,9 +81,11 @@ class Instance(DirectoryDataset):
         if infer:
             self.infer_set_data()
         self.update_dataframes()
+
         if not os.path.exists(self.datadir):
             os.mkdir(self.datadir)
-        dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat)
+        dataframes = self.build_dataframes_to_write()
+        dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat, dataframes=dataframes)
         return dataframes
 
     def infer_set_data(self):
@@ -87,15 +97,13 @@ class Instance(DirectoryDataset):
         non_empty_parameters = {k.lower(): v for k, v in serialized_params.items() if not is_empty(v)}
         non_empty_profiles = {k.lower(): v for k, v in serialized_profiles.items() if not is_empty(v)}
         non_empty_maps = {k.lower(): v for k, v in serialized_maps.items() if not is_empty(v)}
-        schemas = sm.get_schemas(self.version)
-        schemas = {k.lower(): v for k, v in schemas.items()}
 
         infer_sets = {}
         for element in [non_empty_parameters, non_empty_profiles]:
             for parameter in element:
                 # ASSUMING IS ORDERED, THIS IS UGLY, MAYBE CONSIDER HAVING NAMES IN SETS
-                if parameter in schemas:
-                    parameter_sets = extract_sets(schemas[parameter])
+                if parameter in self.schemas:
+                    parameter_sets = extract_sets(self.schemas[parameter])
                     parameter_sets = [p for p in parameter_sets if p not in ["set_timemodel"]]
                     if isinstance(element[parameter], list):
                         element[parameter] = merge_dfs(element[parameter])
@@ -116,8 +124,8 @@ class Instance(DirectoryDataset):
                             infer_sets[parameter_sets[0]].update(current_level)
         for _map in non_empty_maps:
             map_name = f"map_{_map}"
-            if map_name in schemas:
-                map_sets = extract_sets(schemas[map_name])
+            if map_name in self.schemas:
+                map_sets = extract_sets(self.schemas[map_name])
                 if isinstance(non_empty_maps[_map], list):
                     for list_elem in non_empty_maps[_map]:
                         infer_sets = self._infer_sets_from_maps_dfs(infer_sets, list_elem, map_sets)
@@ -156,6 +164,21 @@ class Instance(DirectoryDataset):
         }
         self.dataframes = dataframes
 
+    def build_dataframes_to_write(self):
+        sets = self.set.serialize()
+        sets = {f"set_{k}": v for k, v in sets.items()}
+        parameters = self.parameter.get_dataframes_with_defaults()
+        timeseries = self.profile.serialize()
+        maps = self.map.serialize()
+        maps = {f"map_{k}": v for k, v in maps.items()}
+        dataframes = {
+            "sets": sets,
+            "maps": maps,
+            "parameters": parameters,
+            "timeseries": timeseries,
+        }
+        return dataframes
+
     def assign_attributes(self, descriptor=None):
         """This method is the main updating method. If it is run without an argument, it will assign
         its dataframes to its Container objects. If it is run with a descriptor, the descriptor can
@@ -171,9 +194,9 @@ class Instance(DirectoryDataset):
                 k.replace("set_", ""): v for k, v in self.dataframes["sets"].items()
             }
             self.set = container_factory(short_sets, "Sets")()
-            self.parameter = container_factory(
-                self.dataframes["parameters"], "Parameters"
-            )()
+            self.parameter = container_factory(self.dataframes["parameters"], "Parameters")(
+                self.schemas, custom_defaults=self.custom_defaults
+            )
             self.profile = container_factory(
                 self.dataframes["timeseries"], "Profiles"
             )()
@@ -185,7 +208,9 @@ class Instance(DirectoryDataset):
                 k.replace("set_", ""): v for k, v in descriptor["sets"].items()
             }
             self.set = container_factory(short_sets, "Sets")()
-            self.parameter = container_factory(descriptor["parameters"], "Parameters")()
+            self.parameter = container_factory(descriptor["parameters"], "Parameters")(
+                self.schemas, custom_defaults=self.custom_defaults
+            )
             self.profile = container_factory(descriptor["timeseries"], "Profiles")()
             short_maps = {
                 k.replace("map_", ""): v for k, v in descriptor["maps"].items()
@@ -203,7 +228,8 @@ class Instance(DirectoryDataset):
         roundts=1,
         logger=lambda x: None,
         inherit=True,
-        as_lists=False
+        as_lists=False,
+        custom_defaults=None
     ):
         instance = super().from_path(
             path=path,
@@ -212,103 +238,279 @@ class Instance(DirectoryDataset):
             name=name,
             roundts=roundts,
             logger=logger,
-            inherit=inherit
+            inherit=inherit,
+            custom_defaults=custom_defaults
         )
-        complete_descriptor = default_dataframes(as_lists=as_lists)
+        complete_descriptor = default_dataframes(as_lists=as_lists, column_names=True)
         descriptor = instance.dataframes
         for k, v in descriptor.items():
             for sk in v.keys():
-                if as_lists and k != "sets":
-                    complete_descriptor[k][sk] = [descriptor[k][sk]]
-                else:
+                if k == "sets":
                     complete_descriptor[k][sk] = descriptor[k][sk]
+                else:
+                    complete_descriptor[k][sk] = merge_dfs([complete_descriptor[k][sk], descriptor[k][sk]])
         instance.assign_attributes(descriptor=complete_descriptor)
         instance.update_dataframes()
         return instance
 
 
 def container_factory(descriptor, name="Container"):
-    """Dynamic instantiation of classes is very tricky. This factory function takes care
-       of this.
+    """Dynamic instantiation of classes is very tricky. This factory function takes care of this.
 
-    Args:
-        descriptor (Mapping) : A mapping describing the properties of the instantiated class.
-        name (str, optional) : Name of the container class. Defaults to "Container".
+    Parameters
+    ----------
+    descriptor : Mapping
+        A mapping describing the properties of the instantiated class.
+    name : str, optional
+         Name of the container class, by default "Container"
+    custom_defaults : dict, optional
+        Dictionary with default values for some datafields, by default None
 
-    Raises:
-        TypeError : If the descriptor given is not a mapping, we raise an error.
-
-    Returns:
-        object : container_factory class
+    Returns
+    -------
+    object
+        container_factory Class or Sets instance
     """
-    # TODO: Try to write with type instead.
-    # cls = type("Test", (,), {"a": 1, "b": lambda self, x: x})
-    class Class:
-        """Generic container class"""
-
+    class GenericDC:
         def __init__(self):
             self.name = name
-            for key, value in descriptor.items():
-                if isinstance(value, (list, DataFrame)):
-                    setattr(self, "_" + key.lower(), value)
-                else:
-                    wrong_type = type(value)
-                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, try list or pandas.DataFrame")
-
 
         def __repr__(self):
-            _attrs = [
-                a
-                for a in dir(self)
-                if not a.startswith("_") and not callable(getattr(self, a))
-            ]
-            _attrs = [a for a in _attrs if a != "name"]
-            return f"{self.name} with the following items: {_attrs}"
+            return f"{self.name} with the following items: {self._attrs}"
 
         def __str__(self):
-            _attrs = [
-                a
-                for a in dir(self)
-                if not a.startswith("_") and not callable(getattr(self, a))
-            ]
-            _attrs = [a for a in _attrs if a != "name"]
-            return f"{self.name} with the following items: {_attrs}"
+            return f"{self.name} with the following items: {self._attrs}"
 
-        def add(self, new_data, label):
-            if f"_{label}" in self.__dict__.keys() and label != "name":
-                if not isinstance(new_data, list) and not isinstance(new_data, DataFrame):
-                    wrong_type = type(new_data)
-                    raise TypeError(f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame or a list.")
+        def _check_label_on_add(self, label):
+            """Check if the label of the datafield specified is valid.
 
-                current_data = getattr(self, f"_{label}")
-                if self.name == "Sets":
-                    current_data.extend(new_data)
-                    setattr(self, f"_{label}", sorted(list(set(current_data))))
-                else:
-                    if isinstance(current_data, DataFrame):
-                        setattr(self, f"_{label}", merge_dfs([new_data, current_data]))
-                    elif isinstance(current_data, list):
-                        if isinstance(new_data, list):
-                            current_data.extend(new_data)
-                        elif isinstance(new_data, DataFrame):
-                            current_data.append(new_data)
-            else:
+            Parameters
+            ----------
+            label : str
+                Label for the datafield
+
+            Raises
+            ------
+            AttributeError
+                If the label is available.
+            """
+            if label not in self._attrs:
                 msg = (
                     f"The Instance {self.name} do not have any data with the label \"{label}\". Please check, if you"
                     "specified the correct label."
                 )
                 raise AttributeError(msg)
 
+        def _make_attrs(self):
+            """Extract all dataflieds of a class object."""
+            _attrs = [
+                a
+                for a in dir(self)
+                if not a.startswith("_") and not callable(getattr(self, a))
+            ]
+            self._attrs = [a for a in _attrs if a not in ["name", "custom_defaults"]]
+
+        def add(self, new_data, label):
+            """Add new data to the exsisting data while checking the validity of the new data beforehand.
+
+            Parameters
+            ----------
+            new_data : pd.Dataframe, list
+                New data to be added to the datacontainer.
+            label : str
+                Name of the data to be added.
+            """
+            self._check_label_on_add(label)
+            self._check_datatype_on_add(new_data)
+
+            current_data = getattr(self, f"_{label}")
+            self._add(current_data, new_data, label)
+
         def serialize(self):
-            """Covnert the container into a dictionary"""
-            serialized = self.__dict__.copy()
-            serialized = {s.strip("_"): v for s, v in self.__dict__.items() if s != "name"}
-            return serialized
+            """
+            Covnert the container into a dictionary
+              ^^
+            Do not fix this typo, it breaks the api Tests. Hours wasted to try and fix it: 42
+            Please increment if you added more to this counter against advised by it.
+
+            Returns
+            -------
+            dict
+                Dictionary containing datafields only.
+            """
+            return {s: self.__dict__[f"_{s}"] for s in self._attrs}
+
+
+    class ListDC(GenericDC):
+
+        def __init__(self):
+            super().__init__()
+
+            for key, value in descriptor.items():
+                if isinstance(value, list):
+                    setattr(self, "_" + key.lower(), value)
+                else:
+                    wrong_type = type(value)
+                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, use a lists instead.")
+
+            self._make_attrs()
+
+        def _add(self, current_data, new_data, label):
+            """Concatenate the new data given with the existing data.
+
+            Parameters
+            ----------
+            current_data : list
+                Existing data of the model.
+            new_data : list
+                New data to be added to the model.
+            label : str
+                Name of the datafield
+            """
+            current_data.extend(new_data)
+            setattr(self, f"_{label}", sorted(list(set(current_data))))
+
+        def _check_datatype_on_add(self, data):
+            """Check if datatypes of new data are correct.
+
+            Parameters
+            ----------
+            data : list
+                Data to be added to the model.
+
+            Raises
+            ------
+            TypeError
+                If the data is not a list.
+            """
+            if not isinstance(data, list):
+                wrong_type = type(data)
+                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a list.")
+
+
+    class DataFrameDC(GenericDC):
+        """Generic container class"""
+
+        def __init__(self):
+            super().__init__()
+
+            for key, value in descriptor.items():
+                if isinstance(value, (DataFrame, list)):
+                    setattr(self, "_" + key.lower(), value)
+                else:
+                    wrong_type = type(value)
+                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, try list or pandas.DataFrame")
+
+            self._make_attrs()
+
+        def _add(self, current_data, new_data, label):
+            """Concatenate the new data given with the existing data.
+
+            Parameters
+            ----------
+            current_data : pd.DataFrame
+                Existing data of the model.
+            new_data : pd.DataFrame
+                New data to be added to the model.
+            label : str
+                Name of the datafield
+
+            Raises
+            ------
+            ValueError
+                In case illegal column names are provided in the new data.
+            """
+            if isinstance(current_data, DataFrame) and isinstance(new_data, DataFrame):
+                if not set(new_data.columns).issubset(current_data.columns) and len(current_data.columns) > 0:
+                    illegal = list(set(new_data.columns) - set(current_data.columns))
+                    msg = (
+                        f"You have provided the following illegal column names: \"" + "\", \"".join(illegal) +
+                        f"\". The list of available column names for {label} are: \"" +
+                        "\", \"".join(current_data.columns)+ "\"."
+                    )
+                    raise ValueError(msg)
+                setattr(self, f"_{label}", merge_dfs([current_data, new_data]))
+            else:
+                current_data.append(new_data)
+
+        def _check_datatype_on_add(self, data):
+            """Check if datatypes of new data are correct.
+
+            Parameters
+            ----------
+            data : pd.DataFrame
+                Data to be added to the model.
+
+            Raises
+            ------
+            TypeError
+                If the data is not a pandas.DataFrame instance.
+            """
+            if not isinstance(data, (DataFrame, list)):
+                wrong_type = type(data)
+                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame.")
+
+
+    class DataFrameDCWithDefaults(DataFrameDC):
+
+        def __init__(self, schemas, custom_defaults=None):
+            super().__init__()
+
+            self.schemas = schemas
+            self.custom_defaults = custom_defaults
+            self._set_default_values_from_schemas()
+
+        def _set_default_values_from_schemas(self):
+            """Read schemas as set the defaults for all columns of all parameters."""
+            required_schemas = {
+                schema: self.schemas[schema] for schema in self.schemas if schema in self._attrs
+            }
+            self.defaults = {}
+
+            for schema_name in required_schemas:
+                index_names = [fk["fields"][0] for fk in required_schemas[schema_name]["foreignKeys"]]
+                self.defaults[schema_name] = {
+                    f.get("name"): float(f.get("constraints", {}).get("default", np.nan))
+                    for f in required_schemas[schema_name]["fields"]
+                    if f.get("name") not in index_names
+                }
+            if self.custom_defaults is not None:
+                self.defaults = merge_dicts(self.defaults, self.custom_defaults, update_only=True)
+
+        def get_dataframes_with_defaults(self):
+            """Get dictionary of dataframes with missing values replaced by the default values.
+
+            Returns
+            -------
+            dict
+                Dictionary with the dataframes and missing values filled with defaults.
+            """
+            dataframes = {}
+            for label in self._attrs:
+                if isinstance(self.__dict__[f"_{label}"], list):
+                    df_out = self.__dict__[f"_{label}"][0]
+                    for df in self.__dict__[f"_{label}"][1:]:
+                        df_out = merge_dfs([df_out, df])
+
+                    dataframes[label] = df_out.fillna(self.defaults[label])
+                else:
+                    dataframes[label] = self.__dict__[f"_{label}"].fillna(self.defaults[label])
+                dataframes[label] = dataframes[label].loc[:, ~(np.isnan(dataframes[label]).all())]
+                dataframes[label] = dataframes[label].fillna(0)
+
+            return dataframes
+
+    if name == "Sets":
+        c = ListDC
+    elif name == "Parameters":
+        c = DataFrameDCWithDefaults
+    else:
+        c = DataFrameDC
 
     for k, _ in descriptor.items():
-        setattr(Class, k.lower(), __managed_attribute(k))
-    Class.__name__ = name.title()
-    return Class
+        setattr(c, k.lower(), __managed_attribute(k))
+    c.__name__ = name.title()
+    return c
 
 
 def __managed_attribute(name: str):
