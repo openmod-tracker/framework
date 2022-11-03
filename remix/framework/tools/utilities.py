@@ -333,6 +333,9 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
 def is_empty(value):
     """Empty list OR DataFrame"""
     if isinstance(value, pd.DataFrame):
+        if value.empty:
+            if isinstance(value.index, pd.MultiIndex):
+                return all(len(i) == 0 for i in value.index.values)
         return value.empty
     if isinstance(value, list):
         return len(value) == 0
