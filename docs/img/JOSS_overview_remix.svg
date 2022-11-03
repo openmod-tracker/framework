@@ -26,12 +26,12 @@
      showgrid="false"
      inkscape:snap-bbox="true"
      inkscape:zoom="0.72572936"
-     inkscape:cx="1096.8276"
-     inkscape:cy="1002.4398"
-     inkscape:window-width="1920"
-     inkscape:window-height="1001"
-     inkscape:window-x="-9"
-     inkscape:window-y="-9"
+     inkscape:cx="1057.5568"
+     inkscape:cy="1442.6866"
+     inkscape:window-width="2880"
+     inkscape:window-height="1526"
+     inkscape:window-x="2869"
+     inkscape:window-y="-11"
      inkscape:window-maximized="1"
      inkscape:current-layer="g1109886"
      inkscape:object-paths="true"
@@ -1891,11 +1891,11 @@
              transform="translate(675.27607,24.351758)"><tspan
                x="57.810993"
                y="247.90057"
-               id="tspan5204">Solar 
+               id="tspan3711">Solar 
 </tspan><tspan
                x="57.810993"
                y="257.60196"
-               id="tspan5206">Photovoltaic</tspan></text><g
+               id="tspan3713">Photovoltaic</tspan></text><g
              style="clip-rule:evenodd;fill-rule:evenodd;image-rendering:optimizeQuality;shape-rendering:geometricPrecision;text-rendering:geometricPrecision"
              id="g10307-2"
              transform="matrix(0.02019245,0,0,0.02309457,687.31358,267.54175)"><g
@@ -2192,13 +2192,13 @@
              transform="translate(771.7335,22.669103)"><tspan
                x="57.28389"
                y="247.90057"
-               id="tspan5208">Gas 
+               id="tspan3715">Gas 
 </tspan><tspan
                x="57.28389"
                y="257.60196"
-               id="tspan5210">Turbine<tspan
+               id="tspan3717">Turbine<tspan
    y="257.60196"
-   id="tspan5212"> </tspan></tspan></text></g><rect
+   id="tspan3719"> </tspan></tspan></text></g><rect
            style="fill:#fffaeb;fill-opacity:0;stroke:#726769;stroke-width:0.385051;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
            id="rect38575-6-2-9-8-1-7-05"
            width="74.491516"
@@ -2405,14 +2405,14 @@
          transform="translate(1017.9754,294.92317)"><tspan
            x="57.810993"
            y="247.90057"
-           id="tspan5214">Lithium-Ion<tspan
+           id="tspan3721">Lithium-Ion<tspan
    y="247.90057"
-   id="tspan5216"> </tspan></tspan><tspan
+   id="tspan3723"> </tspan></tspan><tspan
            x="57.810993"
            y="257.60196"
-           id="tspan5218">Battery<tspan
+           id="tspan3725">Battery<tspan
    y="257.60196"
-   id="tspan5220"> </tspan></tspan></text><g
+   id="tspan3727"> </tspan></tspan></text><g
          id="Ebene_x0020_1-0-5"
          transform="matrix(0.01000029,0,0,0.01000029,1004.2974,518.44242)"
          style="clip-rule:evenodd;fill-rule:evenodd;image-rendering:optimizeQuality;shape-rendering:geometricPrecision;text-rendering:geometricPrecision">
@@ -2932,7 +2932,7 @@
              id="tspan76759-9-8-7-2-3"
              style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:Frutiger;-inkscape-font-specification:Frutiger;stroke-width:0.264583"
              x="838.8183"
-             y="840.71906">Electricity tranpsmission</tspan></text><text
+             y="840.71906">Electricity transmission</tspan></text><text
            xml:space="preserve"
            style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:7.05556px;line-height:1.25;font-family:Frutiger;-inkscape-font-specification:'Frutiger Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
            x="1015.3671"
