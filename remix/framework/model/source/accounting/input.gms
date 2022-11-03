@@ -177,8 +177,8 @@ set pc_accounting_indicatorBounds
     discount            "Discount | The social discount rate for the indicator. |"
     integral            "Integral Indicator | If enabled, the indicator will also be accounted for the years between the year slices.  | | boolean | |"
     endyear             "End Year for Integral| (Only required for integral indicators) The number of years used for the last year slice or perpetuity.|"
-    mga                 "Modelling to Generate Alternatives (MGA)|Set the indicator to a MGA distance to be maximized.  | | boolean | |"
-    pareto              "Pareto front indicator | Set the seconday indicator for the Pareto front indicator, -1 for minimization, 1 for maximization. | enum:[1,0,-1]"
+    mga                 "Modeling to Generate Alternatives (MGA)|Set the indicator to a MGA distance to be maximized.  | | boolean | |"
+    pareto              "Pareto-front indicator | Set the secondary indicator for the Pareto-front indicator, -1 for minimization, 1 for maximization. | enum:[1,0,-1]"
     /;
 table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
 $onDelim

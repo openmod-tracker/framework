@@ -128,7 +128,7 @@ set pc_storage_SoCParam
     SoC             "State of charge | Nominal SoC of this state. |"
     cRate           "Maximum charge rate | Maximum charge rate at current SoC. |"
     eRate           "Minimum charge rate | Maximum discharge rate at current SoC. |"
-    selfdischarge   "Self discharge (SoC) | self-discharge rate at current SoC. |"
+    selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC. |"
     /;
 table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
 $ondelim
