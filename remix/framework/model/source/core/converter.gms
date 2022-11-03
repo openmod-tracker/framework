@@ -129,7 +129,7 @@ $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology paramete
 set pc_converter_activityProfile
     /
     lower               "Lower profile | Lower profile for converter activity |"
-    upper               "Upper profile | Upper profile for converter activity | potentialdefault:'?'"
+    upper               "Upper profile | Upper profile for converter activity |"
     fixed               "Fixed profile | Fixed profile for converter activity |"
     /;
 table converter_activityProfileLoad(nodesData,years,converter_techs,pc_converter_activityProfile,timeModel)
