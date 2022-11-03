@@ -468,9 +468,9 @@ def container_factory(descriptor, name="Container"):
             dataframes = {}
             for label in self._attrs:
                 if isinstance(self.__dict__[f"_{label}"], list):
-                    df_out = DataFrame()
-                    for df in self.__dict__[f"_{label}"]:
-                        df_out = merge_dfs([df, df_out])
+                    df_out = self.__dict__[f"_{label}"][0]
+                    for df in self.__dict__[f"_{label}"][1:]:
+                        df_out = merge_dfs([df_out, df])
 
                     dataframes[label] = df_out.fillna(self.defaults[label])
                 else:
