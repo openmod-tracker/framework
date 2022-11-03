@@ -64,7 +64,7 @@ class Manager:
             "name": f"REMix data v{ver}",
             "profile": "tabular-data-package",
             "resources": resource_array
-            
+
         }
         return package
 
