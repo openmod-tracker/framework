@@ -27,15 +27,15 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      showgrid="false"
-     inkscape:zoom="1.5707155"
-     inkscape:cx="427.83051"
-     inkscape:cy="381.03655"
+     inkscape:zoom="1.1106636"
+     inkscape:cx="622.15059"
+     inkscape:cy="267.85789"
      inkscape:window-width="1920"
      inkscape:window-height="1001"
      inkscape:window-x="-9"
      inkscape:window-y="-9"
      inkscape:window-maximized="1"
-     inkscape:current-layer="g214" />
+     inkscape:current-layer="switch36" />
   <defs
      id="defs2">
     <marker
@@ -367,10 +367,10 @@
        id="path32"
        style="stroke-width:0.999999" />
     <g
-       transform="translate(-0.5 -0.5)"
-       id="g38">
+       transform="translate(0.46306293,-0.26378271)"
+       id="g38-4">
       <switch
-         id="switch36">
+         id="switch36-9">
         <foreignObject
            style="overflow: visible; text-align: left;"
            pointer-events="none"
@@ -394,26 +394,26 @@
            font-family="Tahoma"
            font-size="10px"
            text-anchor="middle"
-           id="text34"
+           id="text34-5"
            style="font-size:10.6667px"><tspan
              sodipodi:role="line"
-             id="tspan902"
+             id="tspan902-3"
              x="79.800728"
              y="180.39493"><tspan
                style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.6667px;font-family:Frutiger;-inkscape-font-specification:Frutiger"
-               id="tspan899">Strongly</tspan></tspan><tspan
+               id="tspan899-1">Strongly</tspan></tspan><tspan
              sodipodi:role="line"
-             id="tspan904"
+             id="tspan904-5"
              x="79.800728"
              y="194.1265"><tspan
                style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.6667px;font-family:Frutiger;-inkscape-font-specification:Frutiger"
-               id="tspan906">aggregated</tspan></tspan><tspan
+               id="tspan906-3">aggregated</tspan></tspan><tspan
              sodipodi:role="line"
              x="79.800728"
              y="207.85806"
-             id="tspan908"><tspan
+             id="tspan908-7"><tspan
                style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.6667px;font-family:Frutiger;-inkscape-font-specification:Frutiger"
-               id="tspan910">network?</tspan></tspan></text>
+               id="tspan910-9">network?</tspan></tspan></text>
       </switch>
     </g>
     <rect
@@ -428,60 +428,6 @@
        pointer-events="none"
        id="rect40"
        style="stroke-width:1" />
-    <g
-       transform="translate(-0.5,-19.407616)"
-       id="g46">
-      <switch
-         id="switch44">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 98px; height: 1px; padding-top: 100px; margin-left: 31px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Provide <xhtml:font
-   style="font-size: 9px;">linksData, linkStartEnd, linesParam, techParam, distanceParam</xhtml:font>
-</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
-        <text
-           x="80"
-           y="103"
-           fill="#000000"
-           font-family="Tahoma"
-           font-size="10px"
-           text-anchor="middle"
-           id="text42"
-           style="font-size:10.6667px"><tspan
-             sodipodi:role="line"
-             id="tspan3314"
-             x="80"
-             y="103"><tspan
-               style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.6667px;font-family:Frutiger;-inkscape-font-specification:Frutiger"
-               id="tspan2561">Provide linksData,</tspan></tspan><tspan
-             sodipodi:role="line"
-             id="tspan3316"
-             x="80"
-             y="116.73157"><tspan
-               style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.6667px;font-family:Frutiger;-inkscape-font-specification:Frutiger"
-               id="tspan3318">linksStartEnd,</tspan></tspan><tspan
-             sodipodi:role="line"
-             x="80"
-             y="130.46313"
-             id="tspan4070">linesParam, techParam,</tspan><tspan
-             sodipodi:role="line"
-             x="80"
-             y="143.79651"
-             id="tspan4822">distanceParam</tspan></text>
-      </switch>
-    </g>
     <g
        id="g2533"
        transform="rotate(-90,80,137.19)">
@@ -519,6 +465,7 @@
                data-drawio-colors="color: rgb(0, 0, 0); ">
               <xhtml:div
                  style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Modeling<xhtml:br />
+
 HVAC?</xhtml:div>
             </xhtml:div>
           </xhtml:div>
@@ -960,6 +907,7 @@ HVAC?</xhtml:div>
                data-drawio-colors="color: rgb(0, 0, 0); ">
               <xhtml:div
                  style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Modeling<xhtml:br />
+
 HVDC, too?</xhtml:div>
             </xhtml:div>
           </xhtml:div>
@@ -1037,13 +985,13 @@ HVDC, too?</xhtml:div>
       </switch>
     </g>
     <path
-       d="M 440 415 L 504.38 415"
+       d="m 439.50159,415 h 61.06146"
        fill="none"
-       stroke="rgb(0, 0, 0)"
+       stroke="#000000"
        stroke-miterlimit="10"
        pointer-events="none"
        id="path162"
-       style="marker-end:url(#marker16427)" />
+       style="stroke-width:1;marker-end:url(#marker16427)" />
     <g
        transform="translate(9.4039893,6.25272)"
        id="g170">
@@ -1133,11 +1081,11 @@ HVDC, too?</xhtml:div>
        id="path184"
        style="stroke-width:1;marker-end:url(#marker14274)" />
     <rect
-       x="508.56754"
+       x="505.38428"
        y="385"
-       width="108.59481"
+       width="111.77807"
        height="60"
-       rx="9.7735329"
+       rx="10.060026"
        ry="9"
        fill="#ffffff"
        stroke="#000000"
@@ -1230,7 +1178,7 @@ HVDC, too?</xhtml:div>
       </switch>
     </g>
     <g
-       transform="translate(156.14235,8.821713)"
+       transform="translate(343.41778,9.7220756)"
        id="g130-9">
       <switch
          id="switch128-0">
@@ -1261,29 +1209,114 @@ HVDC, too?</xhtml:div>
            style="font-size:10.6667px;stroke-width:1"
            transform="scale(1.0141827,0.98601564)"><tspan
              sodipodi:role="line"
-             id="tspan11299-3"
              x="401.1561"
              y="393.60114"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.6667px;font-family:Frutiger;-inkscape-font-specification:Frutiger;stroke-width:1">Define two</tspan><tspan
-             sodipodi:role="line"
-             id="tspan11301-3"
-             x="401.1561"
-             y="407.3327"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.6667px;font-family:Frutiger;-inkscape-font-specification:Frutiger;stroke-width:1">gridSegments, e.g.</tspan><tspan
-             sodipodi:role="line"
-             x="401.1561"
-             y="421.06427"
-             id="tspan16415"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.6667px;font-family:Frutiger;-inkscape-font-specification:Frutiger;stroke-width:1">HVAC <tspan
-   style="font-size:9.33333px"
-   id="tspan19323">(useDCopf=1)</tspan> &amp;</tspan><tspan
-             sodipodi:role="line"
-             x="401.1561"
-             y="434.79584"
              style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.6667px;font-family:Frutiger;-inkscape-font-specification:Frutiger;stroke-width:1"
-             id="tspan16423">HVDC <tspan
-   style="font-size:9.33333px"
-   id="tspan19327">(useDCopf=0)</tspan></tspan></text>
+             id="tspan16423" /></text>
+      </switch>
+    </g>
+    <g
+       transform="translate(678.17416,114.54714)"
+       id="g38">
+      <switch
+         id="switch36">
+        <foreignObject
+           style="overflow: visible; text-align: left;"
+           pointer-events="none"
+           width="100%"
+           height="100%"
+           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <xhtml:div
+             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 190px; margin-left: 41px;">
+            <xhtml:div
+               style="box-sizing: border-box; font-size: 0px; text-align: center;"
+               data-drawio-colors="color: rgb(0, 0, 0); ">
+              <xhtml:div
+                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Strongly aggregated network?</xhtml:div>
+            </xhtml:div>
+          </xhtml:div>
+        </foreignObject>
+        <text
+           x="-116.47833"
+           y="282.13589"
+           fill="#000000"
+           font-family="Tahoma"
+           font-size="10px"
+           text-anchor="middle"
+           id="text34"
+           style="font-size:10.6667px"><tspan
+             sodipodi:role="line"
+             x="-116.47833"
+             y="282.13589"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:Frutiger;-inkscape-font-specification:Frutiger"
+             id="tspan801">Define two</tspan><tspan
+             sodipodi:role="line"
+             x="-116.47833"
+             y="295.86746"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:Frutiger;-inkscape-font-specification:Frutiger"
+             id="tspan803">gridSegments, e.g.</tspan><tspan
+             sodipodi:role="line"
+             x="-116.47833"
+             y="309.59903"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:Frutiger;-inkscape-font-specification:Frutiger"
+             id="tspan805">HVAC (useDCopf=1) &amp;</tspan><tspan
+             sodipodi:role="line"
+             x="-116.47833"
+             y="323.3306"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:Frutiger;-inkscape-font-specification:Frutiger"
+             id="tspan807">HVDC (useDCopf=0)</tspan></text>
+      </switch>
+    </g>
+    <g
+       transform="translate(-0.66663339,-97.165831)"
+       id="g38-43">
+      <switch
+         id="switch36-94">
+        <foreignObject
+           style="overflow: visible; text-align: left;"
+           pointer-events="none"
+           width="100%"
+           height="100%"
+           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <xhtml:div
+             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 190px; margin-left: 41px;">
+            <xhtml:div
+               style="box-sizing: border-box; font-size: 0px; text-align: center;"
+               data-drawio-colors="color: rgb(0, 0, 0); ">
+              <xhtml:div
+                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Strongly aggregated network?</xhtml:div>
+            </xhtml:div>
+          </xhtml:div>
+        </foreignObject>
+        <text
+           x="79.800728"
+           y="180.39493"
+           fill="#000000"
+           font-family="Tahoma"
+           font-size="10px"
+           text-anchor="middle"
+           id="text34-1"
+           style="font-size:10.6667px"><tspan
+             sodipodi:role="line"
+             x="79.800728"
+             y="180.39493"
+             id="tspan724-8"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:Frutiger;-inkscape-font-specification:Frutiger">Provide linksData,</tspan><tspan
+             sodipodi:role="line"
+             x="79.800728"
+             y="194.1265"
+             id="tspan726-1"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:Frutiger;-inkscape-font-specification:Frutiger">linksStartEnd,</tspan><tspan
+             sodipodi:role="line"
+             x="79.800728"
+             y="207.85806"
+             id="tspan728-4"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:Frutiger;-inkscape-font-specification:Frutiger">linesParam, techParam,</tspan><tspan
+             sodipodi:role="line"
+             x="79.800728"
+             y="221.58963"
+             id="tspan730-1"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:Frutiger;-inkscape-font-specification:Frutiger">distanceParam</tspan></text>
       </switch>
     </g>
   </g>
