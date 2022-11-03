@@ -21,15 +21,15 @@ variables
 * // {table_sourcesink_config}
 set pc_sourcesink_config
     /
-    usesFixedProfile            "Uses fixed profile timeseries | Fixed profile for flows from source / to sink  | | boolean | |"
-    usesLowerProfile            "Uses lower profile timeseries | Lower bound profile for flows from source / to sink  | | boolean | |"
-    usesUpperProfile            "Uses upper profile timeseries | Upper bound profile for flows from source / to sink  | | boolean | |"
-    usesFixedSum                "Uses fixed sum | Fixed annual sum for flows from source / to sink  | | boolean | |"
-    usesLowerSum                "Uses lower sum | Lower bound annual sum for flows from source / to sink  | | boolean | |"
-    usesUpperSum                "Uses upper sum | Upper bound annual sum for flows from source / to sink  | | boolean | |"
-    scaleFixProfileWithFixSum   "Scale fixed profile with sum | Given fixed profile will be preprocessed to fit with given fixed annual sum  | | boolean | |"
-    scaleLowProfileWithLowSum   "Scale lower profile with sum | Given lower profile will be preprocessed to fit with given lower annual sum  | | boolean | |"
-    scaleUpProfileWithUpSum     "Scale upper profile with sum | Given upper profile will be preprocessed to fit with given upper annual sum  | | boolean | |"
+    usesFixedProfile            "Uses fixed profile timeseries | Fixed profile for flows from source / to sink | | boolean | |"
+    usesLowerProfile            "Uses lower profile timeseries | Lower bound profile for flows from source / to sink | | boolean | |"
+    usesUpperProfile            "Uses upper profile timeseries | Upper bound profile for flows from source / to sink | | boolean | |"
+    usesFixedSum                "Uses fixed sum | Fixed annual sum for flows from source / to sink | | boolean | |"
+    usesLowerSum                "Uses lower sum | Lower bound annual sum for flows from source / to sink | | boolean | |"
+    usesUpperSum                "Uses upper sum | Upper bound annual sum for flows from source / to sink | | boolean | |"
+    scaleFixProfileWithFixSum   "Scale fixed profile with sum | Given fixed profile will be preprocessed to fit with given fixed annual sum | | boolean | |"
+    scaleLowProfileWithLowSum   "Scale lower profile with sum | Given lower profile will be preprocessed to fit with given lower annual sum | | boolean | |"
+    scaleUpProfileWithUpSum     "Scale upper profile with sum | Given upper profile will be preprocessed to fit with given upper annual sum | | boolean | |"
 
     /;
 table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config)
