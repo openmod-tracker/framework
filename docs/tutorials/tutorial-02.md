@@ -12,3 +12,8 @@ There are two storage technologies being introduced in this tutorial 2, which ar
 In part c, we will see what influence the additional flexibility provided by the possibility to store electricity has on the results of the optimization.
 
 In the bonus tasks, it is showcased how to introduce an additional storage technology, which is a vanadium redox-flow battery, to analyze the cost sensitivity of storage reservoirs.
+
+```{figure} /img/REMix_tutorial02.svg
+:align: center
+Figure: Modeling overview for tutorial 2.
+```

@@ -33,7 +33,7 @@ There is also the possibility to define terrain types ("land", "sea", ...). The 
 These are usually bidirectional, but can also be defined unidirectional, which is especially of relevance for gas grids or HVDC power lines.
 The figure below shows an example of the transport of an arbitrary commodity from one region A to a region B.
 
-```{figure} /img/REMix_figures_gas_transport.svg
+```{figure} /img/REMix_gas_transport.svg
 :align: center
 Figure: Modeling concept for gas transport.
 ```
