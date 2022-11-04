@@ -194,11 +194,11 @@ def plot_network(
                     solid_capstyle="round",
                 )
 
+            elif start in centroids.keys():
+                print(f"No centroid defined for model node {end}")
+
             else:
-                if start not in centroids.keys():
-                    print("No centroid defined for model node {}".format(start))
-                else:
-                    print("No centroid defined for model node {}".format(end))
+                print(f"No centroid defined for model node {start}")
 
     # for ilink in df.index.values:
     #     start, end = ilink.split("__")
