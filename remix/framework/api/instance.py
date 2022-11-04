@@ -507,11 +507,12 @@ def container_factory(descriptor, name="Container"):
                 else:
                     dataframes[label] = self.__dict__[f"_{label}"].fillna(self.defaults[label])
 
-                for col in dataframes[label].columns:
-                    dataframes[label][col] = dataframes[label][col].astype(self.datatypes[label][col])
-
-                dataframes[label] = dataframes[label].loc[:, ~(np.isnan(dataframes[label]).all())]
-                dataframes[label] = dataframes[label].fillna(0)
+                if not dataframes[label].empty:
+                    dataframes[label] = dataframes[label].loc[:, ~(np.isnan(dataframes[label]).all())]
+                    dataframes[label] = dataframes[label].fillna(0)
+                    dataframes[label] = dataframes[label].astype(
+                        {k: v for k, v in self.datatypes[label].items() if k in dataframes[label].columns}
+                    )
 
             return dataframes
 
