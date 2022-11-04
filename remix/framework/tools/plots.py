@@ -14,12 +14,8 @@ except ModuleNotFoundError:
 
 try:
     from mpl_toolkits.basemap import Basemap
-    os.environ[
-        "PROJ_LIB"
-    ] = "C:/mambaforge-data/pkgs/proj-8.2.1-h5ed7ab8_0/Library/share"  # is needed for basemap package
 except ModuleNotFoundError:
     Basemap = None
-    print("To use the plot module, you need to install basemap.")
 
 
 idx = pd.IndexSlice
