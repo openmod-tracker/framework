@@ -123,8 +123,6 @@ $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology paramete
 ;
 
 * // ### converter_activityProfile
-* // Activity profiles set the limits of converter activities per time step.
-* // {table_converter_activityProfile}
 * // Title: Converter Activity Profiles  
 * // Description: Activity profiles set the limits of converter activities per time step.  
 * // {table_converter_activityProfile}
