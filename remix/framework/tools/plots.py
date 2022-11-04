@@ -1,16 +1,22 @@
 import os
-
-import matplotlib
-import matplotlib.pyplot as plt
 import pandas as pd
-from matplotlib.collections import PatchCollection
-from matplotlib.patches import Polygon
 
-os.environ[
-    "PROJ_LIB"
-] = "C:/mambaforge-data/pkgs/proj-8.2.1-h5ed7ab8_0/Library/share"  # is needed for basemap package
+try:
+    import matplotlib
+    import matplotlib.pyplot as plt
+    from matplotlib.collections import PatchCollection
+    from matplotlib.patches import Polygon
+except ModuleNotFoundError:
+    print("To use the plot module, you need to install matplotlib.")
 
-from mpl_toolkits.basemap import Basemap
+try:
+    from mpl_toolkits.basemap import Basemap
+    os.environ[
+        "PROJ_LIB"
+    ] = "C:/mambaforge-data/pkgs/proj-8.2.1-h5ed7ab8_0/Library/share"  # is needed for basemap package
+except ModuleNotFoundError:
+    print("To use the plot module, you need to install basemap.")
+
 
 idx = pd.IndexSlice
 
@@ -51,6 +57,7 @@ def plot_choropleth(
     )
 
     m.fillcontinents(color="#e0e0e0")
+
     m.readshapefile(shp_file, "map_layer", drawbounds=False)
 
     patches = {}
@@ -60,7 +67,6 @@ def plot_choropleth(
         patches[info[shp_attrcol]].append(Polygon(shape, True))
 
     cmap = matplotlib.cm.get_cmap(cmap)
-
     if limits is None:
         limits = [None, None]
     if limits[0] is None:
@@ -115,11 +121,13 @@ def plot_network(
     fig=None,
     cbar=True,
 ):
+
     print(id(limits))
 
     if ax is None:
         fig = plt.figure(figsize=[15, 10])
         ax = fig.add_axes([0.1, 0.1, 0.8, 0.8])
+
     m = Basemap(
         llcrnrlon=lon[0],
         urcrnrlon=lon[1],
@@ -133,12 +141,15 @@ def plot_network(
         lat_ts=20.0,
         fix_aspect=True,
     )
+
     m.fillcontinents(color="#e0e0e0")
+
     if title is not None:
         ax.set_title(title)
 
     # Plot model regions
     m.readshapefile(shp_file, "map_layer", drawbounds=False)
+
     patches = {}
     for info, shape in zip(m.map_layer_info, m.map_layer):
         if info[shp_attrcol] not in patches.keys():
@@ -158,7 +169,6 @@ def plot_network(
 
     # Plot network
     cmap = matplotlib.cm.get_cmap(cmap)
-
     if limits is None:
         limits = [None, None]
     if limits[0] is None:
@@ -174,6 +184,7 @@ def plot_network(
             start, end = ilink
         else:
             raise ("Error obtaining the link index")
+
         if not df.isna().loc[ilink].any():
             if start in centroids.keys() and end in centroids.keys():
                 m.drawgreatcircle(
@@ -183,7 +194,6 @@ def plot_network(
                     color="k",
                     solid_capstyle="round",
                 )
-
                 m.drawgreatcircle(
                     *centroids[start],
                     *centroids[end],
@@ -193,12 +203,11 @@ def plot_network(
                     ),
                     solid_capstyle="round",
                 )
-
-            elif start in centroids.keys():
-                print(f"No centroid defined for model node {end}")
-
             else:
-                print(f"No centroid defined for model node {start}")
+                if start not in centroids.keys():
+                    print("No centroid defined for model node {}".format(start))
+                else:
+                    print("No centroid defined for model node {}".format(end))
 
     # for ilink in df.index.values:
     #     start, end = ilink.split("__")
