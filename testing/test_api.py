@@ -2,6 +2,7 @@ import os
 from copy import deepcopy
 from pathlib import Path
 
+import numpy as np
 import pytest
 from pandas import DataFrame
 from pandas import IndexSlice as idx
@@ -632,6 +633,37 @@ class TestInstance:
         assert set(inst_from_path.parameter.serialize()) == set(inst.parameter.serialize())
         assert set(inst_from_path.profile.serialize()) == set(inst.profile.serialize())
 
+
+    def test_writing_columns_with_only_default_values_but_explicitly_set_by_user(self, example_dataframes, tmp_path_factory):
+        inst = Instance.from_dataframes(example_dataframes)
+
+        temporary_dat_path = tmp_path_factory.mktemp("tmp")
+        inst.datadir = temporary_dat_path
+
+        # add a new converter with unitsUpperLimit
+        index = MultiIndex.from_product([["DE_SH"], ["2050"], ["tech_a", "tech_b"]])
+        df = DataFrame(
+            {"unitsUpperLimit": 1}, index=index
+        )
+        inst.parameter.add(df, "converter_capacityparam")
+
+        # the written data must have the "unitsLowerLimit" column, as the value 0.0 is explicitly set in the default dataframes
+        inst.write(fileformat="dat")
+        datcontents = read_dat(os.path.join(inst.datadir, "converter_capacityparam.dat"))
+        assert "unitsLowerLimit" in datcontents.columns
+
+        # now the column "unitsLowerLimit" should vanish: all data nan, all defaults zero
+        inst.parameter.converter_capacityparam.loc[idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"] = np.nan
+        inst.write(fileformat="dat")
+        datcontents = read_dat(os.path.join(inst.datadir, "converter_capacityparam.dat"))
+        assert "unitsLowerLimit" not in datcontents.columns
+
+        # now we want to get back that column, with setting one value that is equal to the default (0.0)
+        inst.parameter.converter_capacityparam.loc[idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"] = 0.0
+        inst.write(fileformat="dat")
+        datcontents = read_dat(os.path.join(inst.datadir, "converter_capacityparam.dat"))
+        assert "unitsLowerLimit" in datcontents.columns
+
     def test_sorted_inference_of_sets(self, example_dataframes):
         # remove sets
         example_dataframes_without_sets = deepcopy(example_dataframes)
@@ -663,7 +695,7 @@ class TestInstance:
         model.write(fileformat="dat")
         datcontents = read_dat(os.path.join(model.datadir, "converter_capacityparam.dat"))
 
-        assert datcontents.loc[idx["DE", "2050", "tech_a"], "unitsBuild"] == 0.5
+        assert datcontents.loc[idx["DE_BW", "2050", "tech_a"], "unitsBuild"] == 0.5
 
     def test_invalid_custom_defaults(self):
         # test errors first level
@@ -708,8 +740,9 @@ class TestInstance:
         with pytest.raises(TypeError):
             inst.parameter.add("adding string datatype should not work", "converter_capacityparam")
         # add a list to the parameters
-        with pytest.raises(TypeError):
-            inst.parameter.add([DataFrame()], "converter_capacityparam")
+        # this is currently possible, so it should throw errors, we can revive the test, once list support is dropped
+        # with pytest.raises(TypeError):
+        #     inst.parameter.add([DataFrame()], "converter_capacityparam")
         # add a dataframe to the sets
         with pytest.raises(TypeError):
             inst.set.add(DataFrame(), "accnodes")
@@ -724,8 +757,9 @@ class TestInstance:
         with pytest.raises(ValueError):
             inst.parameter.add(modified_df["parameters"]["converter_capacityparam"], "converter_capacityparam")
 
+    @pytest.mark.skip(reason="Not implemented")
     def test_adding_mismatched_indices(self):
-        pass
+        raise NotImplementedError
 
     def test_adding_nonexistingkeyword(self):
         inst = Instance()
