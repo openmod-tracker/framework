@@ -36,6 +36,7 @@ $endif.gdx_mipconverter
     transport_line_flows
     transport_line_flows_annual
     transport_line_losses
+    transport_line_losses_annual
 
     storage_caps
     storage_flows

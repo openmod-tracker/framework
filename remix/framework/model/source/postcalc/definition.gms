@@ -456,6 +456,10 @@ transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModel
                 transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
                 * transport_distanceParam(linksModel,distanceType,"distance")))));
 
+transport_line_losses_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"netto")
+    = sum(timeModelToCalc,
+        transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity));
+
 
 * ==== storage capacities ====
 

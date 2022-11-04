@@ -36,6 +36,7 @@ parameter transport_line_caps(%scenidx%nodesModel_start,nodesModel_end,linksMode
 parameter transport_line_flows(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity);
 parameter transport_line_flows_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType);
 parameter transport_line_losses(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity);
+parameter transport_line_losses_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType);
 
 parameter storage_size_max(nodesModel,years,techs,commodity);
 parameter storage_size_min(nodesModel,years,techs,commodity);
