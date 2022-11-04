@@ -6,8 +6,8 @@
 
 * // ## Advanced features
 * //
-* // You can find a more detailed explanation of the [MIP features](https://remix.pages.gitlab.dlr.de/docs/explanations/methods/advanced_method_MIP.html).
-** // There is also a more detailed explanation on the modeling of outages at the [resilience section](https://miso.pages.gitlab.dlr.de/docs/explanations/methods/advanced_method_resilience.html).
+* // You can find a more detailed explanation of the {ref}`MIP features <explanations_mip_label>`.
+** // There is also a more detailed explanation on the modeling of outages at the {ref}`resilience section <explanations_resilience_label>`.
 * //
 * // In the following table you can see which modifications you have to make to your data to use the different features.
 * //
@@ -20,12 +20,12 @@
 * // the converter_coefficient_parameters "minLoad" and/or "maxLoad" for the according technologies, vintages, activities and commodities. You can then for example set different "coefficient" values for each activity in converter_coefficient.dat |
 ** // | Outages | You have to include the converter_outageProfile.dat-file and while executing the model you have to set --method=resilience |
 
-* // ## Sets
+* // ## {ref}`Sets <remix_model_sets_label>`
 * //
 * // ### set_converter_techs.dat
 * // In this file all converter technologies are listed that can be used within your model.
 * //
-* // ### [set_activities.dat](/explanations/features.md)
+* // ### set_activities.dat
 * // All modes with which the converter technologies can be operated need to be added here.
 * // Examples: Charge (for the charging mode of a storage), Powergen (for the mode in which a converter produces electricity), Curtailment (for the mode in which a renewable power plant is shut down), …
 * // If you would like to use the partial load feature, all activity modes that should be available for this feature need to be defined here as well.
@@ -79,8 +79,8 @@ positive variables
 * // {table_converter_capacityParam}
 set pc_converter_capacityParam
     /
-    unitsBuild          "Units Build | Exogenously given units to be built in a given year. Can be used for path optimization | minimum:0;lessThan:[unitsUpperLimit]"
-    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. Mminimum number of units that need to be expanded by the optimizer | minimum:0;lessThan:[unitsBuild,unitsUpperLimit];required:True"
+    unitsBuild          "Units Build | Exogenously given units to be built in a given year. Can be used for path optimization | minimum:0;lessThan:['unitsUpperLimit']"
+    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. Mminimum number of units that need to be expanded by the optimizer | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'];required:True"
     unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized | minimum:0;required:True;default:'inf'"
     noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | |"
     /;
@@ -105,13 +105,13 @@ set pc_converter_techParam
     freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | |"
     mipUnits                "MIP Units | Model the units of the technology as integer values | | boolean | |"
     mipDispatch             "MIP Dispatch | Track online state of units as integer values | | boolean | |"
-    activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors | minimum:0;lessThan:[activityUpperLimit]"
+    activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors | minimum:0;lessThan:['activityUpperLimit']"
     activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors | minimum:0;default:1"
-    activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step | minimum:0;lessThan:[activityUpperLimit]"
+    activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step | minimum:0;lessThan:['activityUpperLimit']"
     startupLimit            "Startup Limit | Number of startups allowed per unit | minimum:0"
     minUptime               "Minimum Uptime | Minimum number of simulation intervals a unit is required to remain online after startup | minimum:0"
     minDowntime             "Minimum Downtime | Minimum number of simulation intervals a unit is required to remain offline after shutdown | minimum:0"
-    mipPartialLoadMin       "MIP Partial Load Minimum | This parameter indicates if at least one of the units' activities has a minimum load requirement | minimum:0;lessThan:[mipPartialLoadMax]"
+    mipPartialLoadMin       "MIP Partial Load Minimum | This parameter indicates if at least one of the units' activities has a minimum load requirement | minimum:0;lessThan:['mipPartialLoadMax']"
     mipPartialLoadMax       "MIP Partial Load Maximum | This parameter indicates if at least one of the units' activities has a maximum load requirement | minimum:0"
     mipDetailedPartialLoad  "MIP Detailed Partial Load | Units in a certain mode can access all activities which do not require a stricter mode. Furthermore, one unit can use several activities. This increases computational complexity | | boolean | |"
     /;
@@ -123,6 +123,8 @@ $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology paramete
 ;
 
 * // ### converter_activityProfile
+* // Activity profiles set the limits of converter activities per time step.
+* // {table_converter_activityProfile}
 * // Title: Converter Activity Profiles  
 * // Description: Activity profiles set the limits of converter activities per time step.  
 * // {table_converter_activityProfile}

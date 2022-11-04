@@ -55,8 +55,8 @@ variables
 * // {table_transport_linesParam}
 set pc_transport_linesParam
     /
-    linesBuild          "Lines build | Exogenously given lines to be built in a given year | minimum:0;lessThan:[linesUpperLimit]"
-    linesLowerLimit     "Lines lower limit | Lower limit on total lines for all vintage classes | minimum:0;lessThan:[linesBuild,linesUpperLimit]"
+    linesBuild          "Lines build | Exogenously given lines to be built in a given year | minimum:0;lessThan:['linesUpperLimit']"
+    linesLowerLimit     "Lines lower limit | Lower limit on total lines for all vintage classes | minimum:0;lessThan:['linesBuild','linesUpperLimit']"
     linesUpperLimit     "Lines upper limit | Upper limit on total number of lines of all vintage classes | minimum:0;default:'inf'"
     linesDelta          "Lines delta | Maximum allowed delta of lines per year | minimum:0"
     noExpansion         "Prevent expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | |"
@@ -79,7 +79,7 @@ set pc_transport_techParam
     freeDecom           "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | |"
     mipLines            "MIP lines | Model the lines of the technology as integer values | | boolean | |"
     flowUnidirectional  "Flow unidirectional | Allow lines to be used in only one direction (start to end) | | boolean | |"
-    flowLowerLimit      "Flow lower limit | Lower limit for the flow factor per line | minimum:0;lessThan:[flowUpperLimit]"
+    flowLowerLimit      "Flow lower limit | Lower limit for the flow factor per line | minimum:0;lessThan:['flowUpperLimit']"
     flowUpperLimit      "Flow upper limit | Upper limit for the flow factor per line | minimum:0;default:'inf'"
     /;
 table transport_techParam(transport_techs,vintage,pc_transport_techParam)
