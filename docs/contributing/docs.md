@@ -26,9 +26,19 @@ To get a rough idea on which type of documentation to place where, the following
 
 ## Fixing typos and other smaller mistakes
 
-To modify an existing page, create a merge request. After the changes are
-committed to the repository and approved, the documentation will be rebuilt
-automatically.
+If you find mistakes are typos in the documentation, you are invited to fix them if you like. To do so, you can
+simply click the "Edit this page" button and follow along. After the changes are committed to the repository and
+approved, the documentation will be rebuilt automatically.
+
+
+## Generating new content
+
+When wanting to generate new content for the documentation and not just fix existing one, it might be easier to
+create a merge request from a GitLab issue. If you are creating a new branch, make sure to prefix its name with
+`pages/`, so that it will automatically be built and appear in the drop-down menu in the top right corner of the
+documentation page. For a general introduction on how to contribute to REMix, head to
+{ref}`this section <contributing_active_dev_label>`.
+
 
 ## Adding a new page
 
@@ -83,11 +93,14 @@ sphinx-build -b linkcheck docs public
 
 ## Creating figures in the REMix design
 
-If you happen to need a figure to better explain whatever concept you want to describe in the documentation, there is a [Wiki page](https://wiki.dlr.de/pages/viewpage.action?spaceKey=DLRENSYS&title=Graphics+and+Figures) and a [template](https://wiki.dlr.de/download/attachments/407898567/REMix_figures_template_guidelines.svg?version=1&modificationDate=1658920471953&api=v2) that were created to guide you through the process.
+If you happen to need a figure to better explain whatever concept you want to
+describe in the documentation, there is a figure template you can build on:
+{download}`REMix_figures_template_guidelines.svg </img/REMix_figures_template_guidelines.svg>`
 
 ---
 
-Documentation built with [Sphinx](https://www.sphinx-doc.org/) and @pradyunsg's [Furo](https://github.com/pradyunsg/furo)
+The documentation is built with [Sphinx](https://www.sphinx-doc.org/) and
+the [PyData Sphinx theme](https://github.com/pydata/pydata-sphinx-theme).
 
 ## Referencing within docs
 

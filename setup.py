@@ -57,13 +57,13 @@ setup(
     ],
     python_requires='>=3.8',
     install_requires=[
-        'attrs',
         'networkx',
         'numpy',
         'pandas',
         'pyyaml',
         'typer',
-        'jsonschema'
+        'jsonschema',
+        'requests'
     ],
     extras_require={
         'dev': [
@@ -76,18 +76,19 @@ setup(
             'flake8'
         ],
         'docs': [
-            'furo',
             'myst_parser',
             'sphinx',
             'sphinx-copybutton',
             'sphinx-design',
             'sphinxcontrib.bibtex',
             'sphinx-autobuild',
+            'sphinx-multiversion',
+            'pydata-sphinx-theme<=0.10.1'
         ],
     },
     entry_points={
         'console_scripts': [
-            'remix = remix.framework.cli.main:collect_remix_plugins',
+            'remix = remix.framework.cli.main:program',
         ],
         'remix.plugins': [
             'run = remix.framework.cli.run:program_run',

@@ -20,6 +20,7 @@ extensions = [
     "sphinx_design",
     "sphinxcontrib.bibtex",
     "sphinx.ext.mathjax",
+    "sphinx_multiversion",
 ]
 
 bibtex_bibfiles = ["references.bib"]
@@ -39,110 +40,80 @@ extlinks = {
     "issue": ("https://gitlab.com/remix/framework/issues/%s", "#%s"),
     "pr": ("https://gitlab.com/remix/framework/pull/%s", "PR #%s"),
 }
-# on_rtd is whether we are on readthedocs.org
-on_rtd = os.environ.get("READTHEDOCS", None) == "True"
-root_doc = "contents"
+
+root_doc = "index"
 
 pygments_style = "trac"
-html_theme = "furo"
+
+html_theme = "pydata_sphinx_theme"
+html_favicon = "_static/images/logo.png"
+html_sourcelink_suffix = ""
 
 smartquotes = False
 html_last_updated_fmt = "%b %d, %Y"
 html_split_index = False
 
-html_sidebars = {
-    "**": [
-        "sidebar/brand.html",
-        "sidebar/search.html",
-        "sidebar/scroll-start.html",
-        "sidebar/navigation.html",
-        "sidebar/ethical-ads.html",
-        "sidebar/scroll-end.html",
-        "sidebar/variant-selector.html",
-    ],
-}
 html_short_title = "%s-%s" % (project, version)
 templates_path = ["_templates"]
 html_static_path = ["_static"]
-html_css_files = [
-    "css/custom.css",
-]
-html_additional_pages = {"index": "index.html"}
+html_css_files = ["css/custom.css"]
+
+
+# Define the json_url for our version switcher.
+json_url = "https://remix.pages.gitlab.dlr.de/framework/_static/versions.json"
+
+# Set up the version switcher.  The versions.json is stored in the doc repo.
+if os.environ.get('CIRCLE_JOB', False) and \
+        os.environ.get('CIRCLE_BRANCH', '') != 'main':
+    # For PR, name is set to its ref
+    switcher_version = os.environ['CIRCLE_BRANCH']
+elif ".dev" in version:
+    switcher_version = "devdocs"
+else:
+    switcher_version = f"{version}"
+
 html_theme_options = {
-    "light_logo": "images/logo.png",
-    "dark_logo": "images/logo.png",
-    "light_css_variables": {
-        "font-stack": "Roboto, sans-serif",
-        "color-foreground-primary": "#666666",
-        "color-foreground-secondary": "#5a5c63",
-        "color-brand-primary": "#666666",
-        "color-brand-content": "#3eaf7c",
-        "color-sidebar-item-background--hover": "linear-gradient(90deg,var(--color-background-hover--transparent) 0%,var(--color-background-hover) var(--sidebar-item-spacing-horizontal),var(--color-background-hover) 100%)",
-        "color-background-hover": "rgba(62,175,124,.1)",
-        "color-sidebar-item-expander-background--hover": "var(--color-background-hover--transparent)",
+    "external_links": [
+        {
+            "url": "https://gitlab.dlr.de/remix/framework/-/releases",
+            "name": "Changelog",
+        },
+    ],
+    "gitlab_url": "https://gitlab.dlr.de/remix/framework",
+    "header_links_before_dropdown": 5,
+    "logo": {
+        "text": "REMix",
+        "image_light": "images/logo.png",
+        "image_dark": "images/logo.png"
     },
-    "dark_css_variables": {
-        "font-stack": "Roboto, sans-serif",
-        "color-foreground-primary": "#ffffffcc",
-        "color-foreground-secondary": "#9ca0a5",
-        "color-brand-primary": "#666666",
-        "color-brand-content": "#3eaf7c",
-        "color-sidebar-item-background--hover": "linear-gradient(90deg,var(--color-background-hover--transparent) 0%,var(--color-background-hover) var(--sidebar-item-spacing-horizontal),var(--color-background-hover) 100%)",
-        "color-background-hover": "rgba(62,175,124,.1)",
-        "color-sidebar-item-expander-background--hover": "var(--color-background-hover--transparent)",
-   }
-# These variables "Deactivate" dark mode. I would keep it like that until we add double images for dark mode and light mode, If you want to activate it back just delete the lower config and uncomment the above config.
-    # 'dark_css_variables': {
-        # "font-stack": "Roboto, sans-serif",
-        # 'color-problematic': '#b30000',
+    "use_edit_page_button": True,
+    "show_toc_level": 1,
+    "navbar_align": "left",
+    "navbar_center": ["navbar-nav"],
+    "announcement": "",
+    "show_nav_level": 1,
+    "navbar_start": ["navbar-logo"],
+    "navbar_end": ["version-switcher", "theme-switcher", "navbar-icon-links"],
+    "footer_items": ["copyright", "sphinx-version"],
+    "switcher": {
+        "version_match": switcher_version,
+        "json_url": json_url,
+    },
+}
 
-        # # Base Colors
-        # "color-foreground-primary": "#666666",
-        # "color-foreground-secondary": "#5a5c63",
-        # 'color-foreground-muted': '#646776', # for muted text
-        # 'color-foreground-border': '#878787', # for content borders
-
-        # 'color-background-primary': 'white', # for content
-        # 'color-background-secondary': '#f8f9fb', # for navigation + ToC
-        # "color-background-hover": "rgba(62,175,124,.1)",
-        # 'color-background-hover--transparent': '#efeff400',
-        # 'color-background-border': '#eeebee', # for UI borders
-        # 'color-background-item': '#ccc', # for "background" items (eg: copybutton)
-        # "color-sidebar-item-expander-background--hover": "var(--color-background-hover--transparent)",
-
-        # # Announcements
-        # 'color-announcement-background': '#000000dd',
-        # 'color-announcement-text': '#eeebee',
-
-        # # Brand colors
-        # "color-brand-primary": "#666666",
-        # "color-brand-content": "#3eaf7c",
-
-        # # Highlighted text (search)
-        # 'color-highlighted-background': '#ddeeff',
-
-        # # GUI Labels
-        # 'color-guilabel-background': '#ddeeff80',
-        # 'color-guilabel-border': '#bedaf580',
-
-        # # API documentation
-        # 'color-api-keyword': 'var(--color-foreground-secondary)',
-        # 'color-highlight-on-target': '#ffffcc',
-
-        # # Admonitions
-        # 'color-admonition-background': 'transparent',
-
-        # # Cards
-        # 'color-card-border': 'var(--color-background-secondary)',
-        # 'color-card-background': 'transparent',
-        # 'color-card-marginals-background': 'var(--color-background-hover)',
-
-        # # Code blocks
-        # 'color-code-foreground': 'black',
-        # 'color-code-background': '#f8f9fb',
-    # }
+html_context = {
+    "gitlab_user": "remix",
+    "gitlab_repo": "framework",
+    "gitlab_version": "dev",
+    "doc_path": "docs",
 }
 
 napoleon_use_ivar = True
 napoleon_use_rtype = False
 napoleon_use_param = False
+
+
+smv_tag_whitelist = r'^.*$'                          # Include all tags
+smv_branch_whitelist = r'^(dev|docs\-test|pages.*)$' # Include dev branch or branches starting with pages
+smv_remote_whitelist = r'^origin$'                   # Include any remote
+smv_released_pattern = r'^\d+\.\d+.\d+$'             # All semantically versioned releases
