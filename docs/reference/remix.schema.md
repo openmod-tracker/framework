@@ -1,32 +1,32 @@
-# remix.framework.metadata package
+# remix.framework.schema package
 
 ```{eval-rst}
 .. toctree::
    :maxdepth: 2
 ```
 
-## remix.framework.metadata.manager module
+## remix.framework.schema.manager module
 
 ```{eval-rst}
-.. automodule:: remix.framework.metadata.manager
+.. automodule:: remix.framework.schema.manager
    :members:
    :undoc-members:
    :show-inheritance:
 ```
 
-## remix.framework.metadata.parser module
+## remix.framework.schema.parser module
 
 ```{eval-rst}
-.. automodule:: remix.framework.metadata.parser
+.. automodule:: remix.framework.schema.parser
    :members:
    :undoc-members:
    :show-inheritance:
 ```
 
-## remix.framework.metadata.schemas module
+## remix.framework.schema.templates module
 
 ```{eval-rst}
-.. automodule:: remix.framework.metadata.schemas
+.. automodule:: remix.framework.schema.templates
    :members:
    :undoc-members:
    :show-inheritance:
