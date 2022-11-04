@@ -82,6 +82,15 @@ N.B.: The changelog is built automatically in the CI pipeline in GitLab, so will
 
 [//]: # (On https://gitlab.dlr.de/remix/framework/-/merge_requests/166, there is a description on how to build it locally anyway.)
 
+## Checking if links work
+
+Sphinx offers the option to check for broken links. You can build the docs and
+check for links using the following command:
+
+```
+sphinx-build -b linkcheck docs public
+```
+
 ## Creating figures in the REMix design
 
 If you happen to need a figure to better explain whatever concept you want to
