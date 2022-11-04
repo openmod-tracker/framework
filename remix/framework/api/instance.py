@@ -65,7 +65,7 @@ class Instance(ScenarioData):
         postcalc=1,
         roundts=1,
         keep=0,
-        read_result=True,
+        read_result=False,
         **kwargs,
     ):
         status = run_remix(
