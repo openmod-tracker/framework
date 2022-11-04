@@ -257,25 +257,6 @@
        id="g14">
       <switch
          id="switch12">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 10px; margin-left: 320px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 8px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; font-weight: bold; white-space: nowrap;">
-                <xhtml:font
-                   style="font-size: 12px;">Power transmission in REMix</xhtml:font>
-              </xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="320.63666"
            y="13.909958"
@@ -321,22 +302,6 @@
        id="g30">
       <switch
          id="switch28">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 250px; margin-left: 80px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; background-color: rgb(255, 255, 255); white-space: nowrap;">no</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="80"
            y="253"
@@ -371,22 +336,6 @@
        id="g38-4">
       <switch
          id="switch36-9">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 190px; margin-left: 41px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Strongly aggregated network?</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="79.800728"
            y="180.39493"
@@ -452,24 +401,6 @@
        id="g58">
       <switch
          id="switch56">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 310px; margin-left: 41px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Modeling<xhtml:br />
-
-HVAC?</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="81.350548"
            y="308.048"
@@ -498,22 +429,6 @@ HVAC?</xhtml:div>
        id="g68">
       <switch
          id="switch66">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 180px; margin-left: 138px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; background-color: rgb(255, 255, 255); white-space: nowrap;">yes</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="138"
            y="183"
@@ -540,22 +455,6 @@ HVAC?</xhtml:div>
        id="g78">
       <switch
          id="switch76">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 300px; margin-left: 139px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; background-color: rgb(255, 255, 255); white-space: nowrap;">yes</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="139"
            y="303"
@@ -588,22 +487,6 @@ HVAC?</xhtml:div>
        id="g90">
       <switch
          id="switch88">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 30px; margin-left: 240px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; font-weight: bold; white-space: nowrap;">Transhipment model</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="240"
            y="33"
@@ -642,22 +525,6 @@ HVAC?</xhtml:div>
        id="g102">
       <switch
          id="switch100">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 98px; height: 1px; padding-top: 190px; margin-left: 191px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Don't forget providing map_accNodes</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="240"
            y="181.74547"
@@ -697,22 +564,6 @@ HVAC?</xhtml:div>
        id="g110">
       <switch
          id="switch108">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 540px; margin-left: 201px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Done</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="240"
            y="543"
@@ -754,22 +605,6 @@ HVAC?</xhtml:div>
        id="g122">
       <switch
          id="switch120">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 30px; margin-left: 400px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; font-weight: bold; white-space: nowrap;">DC-power flow</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="400"
            y="33"
@@ -801,22 +636,6 @@ HVAC?</xhtml:div>
        id="g130">
       <switch
          id="switch128">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 98px; height: 1px; padding-top: 310px; margin-left: 351px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Provide gridSegments setting useDCopf=1</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="401.35056"
            y="308.048"
@@ -853,22 +672,6 @@ HVAC?</xhtml:div>
        id="g140">
       <switch
          id="switch138">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 470px; margin-left: 400px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; background-color: rgb(255, 255, 255); white-space: nowrap;">no</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="400"
            y="473"
@@ -894,24 +697,6 @@ HVAC?</xhtml:div>
        id="g148">
       <switch
          id="switch146">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 415px; margin-left: 361px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Modeling<xhtml:br />
-
-HVDC, too?</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="401.35056"
            y="411.69745"
@@ -955,22 +740,6 @@ HVDC, too?</xhtml:div>
        id="g160">
       <switch
          id="switch158">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 540px; margin-left: 361px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Done</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="400"
            y="543"
@@ -997,22 +766,6 @@ HVDC, too?</xhtml:div>
        id="g170">
       <switch
          id="switch168">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 400px; margin-left: 450px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: nowrap;">yes</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="450"
            y="403"
@@ -1039,25 +792,6 @@ HVDC, too?</xhtml:div>
        id="g182">
       <switch
          id="switch180">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 30px; margin-left: 560px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 12px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; font-weight: bold; white-space: nowrap;">
-                <xhtml:font
-                   style="font-size: 10px;">Transhipment &amp; DC-power flow</xhtml:font>
-              </xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="560"
            y="34"
@@ -1106,22 +840,6 @@ HVDC, too?</xhtml:div>
        id="g202">
       <switch
          id="switch200">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 540px; margin-left: 521px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Done</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="560"
            y="543"
@@ -1148,22 +866,6 @@ HVDC, too?</xhtml:div>
        id="g212">
       <switch
          id="switch210">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 375px; margin-left: 80px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; background-color: rgb(255, 255, 255); white-space: nowrap;">no</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="80"
            y="378"
@@ -1182,22 +884,6 @@ HVDC, too?</xhtml:div>
        id="g130-9">
       <switch
          id="switch128-0">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 98px; height: 1px; padding-top: 310px; margin-left: 351px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Provide gridSegments setting useDCopf=1</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="401.1561"
            y="393.60114"
@@ -1220,22 +906,6 @@ HVDC, too?</xhtml:div>
        id="g38">
       <switch
          id="switch36">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 190px; margin-left: 41px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Strongly aggregated network?</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="-116.47833"
            y="282.13589"
@@ -1272,22 +942,6 @@ HVDC, too?</xhtml:div>
        id="g38-43">
       <switch
          id="switch36-94">
-        <foreignObject
-           style="overflow: visible; text-align: left;"
-           pointer-events="none"
-           width="100%"
-           height="100%"
-           requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-          <xhtml:div
-             style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 190px; margin-left: 41px;">
-            <xhtml:div
-               style="box-sizing: border-box; font-size: 0px; text-align: center;"
-               data-drawio-colors="color: rgb(0, 0, 0); ">
-              <xhtml:div
-                 style="display: inline-block; font-size: 10px; font-family: Tahoma; color: rgb(0, 0, 0); line-height: 1.2; pointer-events: none; white-space: normal; overflow-wrap: normal;">Strongly aggregated network?</xhtml:div>
-            </xhtml:div>
-          </xhtml:div>
-        </foreignObject>
         <text
            x="79.800728"
            y="180.39493"
