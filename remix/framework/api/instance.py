@@ -336,10 +336,7 @@ def container_factory(descriptor, name="Container"):
 
         def serialize(self):
             """
-            Covnert the container into a dictionary
-              ^^
-            Do not fix this typo, it breaks the api Tests. Hours wasted to try and fix it: 42
-            Please increment if you added more to this counter against advised by it.
+            Convert the container into a dictionary
 
             Returns
             -------
