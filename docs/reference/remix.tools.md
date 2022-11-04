@@ -27,8 +27,7 @@
    :show-inheritance:
 ```
 
-remix.framework.tools.utilities module
---------------------------------------
+## remix.framework.tools.utilities module
 
 .. automodule:: remix.framework.tools.utilities
    :members:

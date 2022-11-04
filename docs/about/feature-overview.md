@@ -11,7 +11,7 @@ lang: en-US
 
 REMix comes with several features to address a large variety of research questions in the field of energy systems analysis. In general we distinguish most of these features between planning of operation (dispatch optimization) and investments into new system components (expansion planning). Usually, the optimization is done as a minimization of costs. However, what to minimize is rather a matter of input data you provide to REMix.
 
-In addition, there are technical features which may help you to performantly solve your model or to scale and modify a model according to your specific needs. In the following, we also shortly introduce those features, which are described in more detail in [Explanations](../explanations/features.md).
+In addition, there are technical features which may help you to performantly solve your model or to scale and modify a model according to your specific needs. In the following, we also shortly introduce those features, which are described in more detail in {ref}`Explanations <explanations_label>`.
 
 ### Dispatch optimization
 
@@ -35,7 +35,7 @@ Especially the operation of large thermal power plants is subject to technical c
 
 ### Expansion planning
 
-By expansion planning we usually refer to an extension of the capacities of converters, transmission lines and storage units. In other words, in addition to dispatch optimization you allow the increase of the upper limits that constrain the converter activity, flow and reservoir size, respectively. This increase is usually subject to costs, i.e. investment costs for building new or extending existing energy infrastructure. Accordingly, the result of a classical expansion planning for converters would be a least-cost power plant portfolio.
+By expansion planning we usually referk to an extension of the capacities of converters, transmission lines and storage units. In other words, in addition to dispatch optimization you allow the increase of the upper limits that constrain the converter activity, flow and reservoir size, respectively. This increase is usually subject to costs, i.e. investment costs for building new or extending existing energy infrastructure. Accordingly, the result of a classical expansion planning for converters would be a least-cost power plant portfolio.
 
 #### Integer capacity expansion
 

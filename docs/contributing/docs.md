@@ -26,9 +26,19 @@ To get a rough idea on which type of documentation to place where, the following
 
 ## Fixing typos and other smaller mistakes
 
-To modify an existing page, create a merge request. After the changes are
-committed to the repository and approved, the documentation will be rebuilt
-automatically.
+If you find mistakes are typos in the documentation, you are invited to fix them if you like. To do so, you can
+simply click the "Edit this page" button and follow along. After the changes are committed to the repository and
+approved, the documentation will be rebuilt automatically.
+
+
+## Generating new content
+
+When wanting to generate new content for the documentation and not just fix existing one, it might be easier to
+create a merge request from a GitLab issue. If you are creating a new branch, make sure to prefix its name with
+`pages/`, so that it will automatically be built and appear in the drop-down menu in the top right corner of the
+documentation page. For a general introduction on how to contribute to REMix, head to
+{ref}`this section <contributing_active_dev_label>`.
+
 
 ## Adding a new page
 
@@ -71,6 +81,15 @@ folder will immediately appear there after saving.
 N.B.: The changelog is built automatically in the CI pipeline in GitLab, so will not appear in your local build. This is not a bug.
 
 [//]: # (On https://gitlab.dlr.de/remix/framework/-/merge_requests/166, there is a description on how to build it locally anyway.)
+
+## Checking if links work
+
+Sphinx offers the option to check for broken links. You can build the docs and
+check for links using the following command:
+
+```
+sphinx-build -b linkcheck docs public
+```
 
 ## Creating figures in the REMix design
 

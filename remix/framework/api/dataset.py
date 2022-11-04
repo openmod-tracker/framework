@@ -262,7 +262,7 @@ class ScenarioData:
         return instance
 
     @classmethod
-    def from_dataframes(cls, dataframes: dict, version="latest", name="default", custom_defaults=None):
+    def from_dataframes(cls, dataframes: dict, version="latest", name="default", custom_defaults=None, **kwargs):
         """Factory method to create an instance of ScenarioData from a
         dictionary of dataframes.
 
@@ -288,7 +288,7 @@ class ScenarioData:
                 raise KeyError(f"the keys: {mssn} are not valid")
             dataframes = distribute_dictionary(dataframes)
 
-        instance = cls(path=None, version=version, name=name, dataframes=dataframes, custom_defaults=custom_defaults)
+        instance = cls(version=version, name=name, dataframes=dataframes, custom_defaults=custom_defaults, **kwargs)
         instance.ready = True
         return instance
 

@@ -57,8 +57,8 @@ SOS1 variables
 set pc_storage_reservoirParam
     /
     unitsBuild          "Units Build | Exogenously given units to be built in a given year. | minimum:0",
-    unitsLowerLimit     "Units Lower Limit | Lower limit on total number of units for all vintage classes. | minimum:0;lessThan:[unitsBuild,unitsUpperLimit]",
-    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units for all vintage classes. | minimum:0;moreThan:[unitsBuild];default:'inf'",
+    unitsLowerLimit     "Units Lower Limit | Lower limit on total number of units for all vintage classes. | minimum:0;lessThan:['unitsBuild','unitsUpperLimit']",
+    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units for all vintage classes. | minimum:0;moreThan:['unitsBuild'];default:'inf'",
     noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion. | enum:[0,1]"
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
