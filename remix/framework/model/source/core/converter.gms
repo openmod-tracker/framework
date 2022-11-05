@@ -76,12 +76,12 @@ positive variables
 * // ### converter_capacityParam
 * // Title: Converter Capacity Parameters  
 * // Description: Capacity parameters describe the expansion boundary conditions.  
-* // {table_converter_capacityParam} 
+* // {table_converter_capacityParam}
 set pc_converter_capacityParam
     /
     unitsBuild          "Units Build | Exogenously given units to be built in a given year. Can be used for path optimization. | minimum:0;lessThan:['unitsUpperLimit']"
     unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. Mminimum number of units that need to be expanded by the optimizer. | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'];required:True"
-    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized. | minimum:0;required:True"
+    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized. | minimum:0;required:True;default:'inf'"
     noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion. | enum:[0,1]"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
@@ -98,7 +98,7 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 * // ### converter_techParam
 * // Title: Converter Technology Parameters  
 * // Description: Technology parameters describe the operational properties of the converter.  
-* // {table_converter_techParam} 
+* // {table_converter_techParam}
 set pc_converter_techParam
     /
     lifeTime                "Technology Lifetime | Technical life time of the unit for calculating decommissioning. A life time of zero means that the technology is not available. | minimum:0;required:True"
@@ -106,7 +106,7 @@ set pc_converter_techParam
     mipUnits                "MIP Units | Model the units of the technology as integer values. | enum:[0,1]"
     mipDispatch             "MIP Dispatch | Track online state of units as integer values. | enum:[0,1]"
     activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors. | minimum:0;lessThan:['activityUpperLimit']"
-    activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors. | minimum:0"
+    activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors. | minimum:0;default:1"
     activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step. | minimum:0;lessThan:['activityUpperLimit']"
     startupLimit            "Startup Limit | Number of startups allowed per unit. | minimum:0"
     minUptime               "Minimum Uptime | Minimum number of simulation intervals a unit is required to remain online after startup. | minimum:0"
@@ -125,7 +125,7 @@ $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology paramete
 * // ### converter_activityProfile
 * // Title: Converter Activity Profiles  
 * // Description: Activity profiles set the limits of converter activities per time step.  
-* // {table_converter_activityProfile} 
+* // {table_converter_activityProfile}
 set pc_converter_activityProfile
     /
     lower               "Lower profile | Lower profile for converter activity |"
@@ -147,7 +147,7 @@ option clear = converter_activityProfileLoad;
 * // ### converter_coefficient
 * // Title: Converter Coefficients  
 * // Description: Converter coefficients are used to indicate the rates at which the commodities are transformed by the activities.  
-* // {table_converter_coefficient} 
+* // {table_converter_coefficient}
 set pc_converter_coefficient
     /
     coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. Negative values indicate inputs, positive values outputs.| required:True"

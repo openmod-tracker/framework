@@ -51,7 +51,7 @@ def main(as_resource=True):
             ffk_coeffprofile= list(ffk_coeffprofile)
             ffk_coeffprofile[-1][-1] = ffk_coeffprofile[-1][-1].split(")")[0]
             ffk_coeffprofile[-2] = []
-            fields_fks[idx] = tuple(ffk_coeffprofile)  
+            fields_fks[idx] = tuple(ffk_coeffprofile)
         # END OF UGLYINESS
         schemas = [
             build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks
