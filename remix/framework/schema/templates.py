@@ -128,6 +128,7 @@ def empty_dataframe(
     Returns:
         DataFrame: Empty dataframe.
     """
+
     if column_names:
         all_columns = [col["name"] for col in schema["fields"]]
         index_columns = [fk["fields"][0] for fk in schema["foreignKeys"]]

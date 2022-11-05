@@ -15,7 +15,7 @@ TARGET_DIRECTORY_YAML = Path(__versionhome__).joinpath("schema").joinpath("yaml"
 TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("json")
 TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
 YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
-KEYS = ["name", "title", "description", "constraints"]
+KEYS = ["name", "title", "description", "constraints", "type"]
 REPEAT_SUFFIXES = ["_left", "_right"]
 PROFILE_FIELDS = ["fixed", "lower", "upper"]
 PROFILE_VALUE = {"name": "Value", "title": "Profile values", "type": "number"}
@@ -120,7 +120,8 @@ def get_fields(chunk):
 
     fields = [dict(zip(KEYS, element)) for element in elements]
     for field in fields:
-        field["type"] = "number"
+        if "type" not in field:
+            field["type"] = "number"
         if ("constraints" in field) and (field["constraints"] != ""):
             constraints = field["constraints"].split(";")
             constraints = [c.split(":") for c in constraints]
