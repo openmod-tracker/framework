@@ -34,20 +34,20 @@ class TestRun:
         tmp_path =tmp.as_posix()
         #run_remix_mock = mocker.patch("remix.framework.cli.run.run_remix")
         with patch("remix.framework.cli.run.run_remix") as run_remix_mock:
-            result = runner.invoke(program, ["run", "--datadir=testing\instances\minimal_lp\data",
+            result = runner.invoke(program, ["run", "--datadir=testing/instances/minimal_lp/data",
                                             f"--resultdir={tmp_path}"])
             assert result.exit_code == 0
-            assert run_remix_mock.call_args[1]["datadir"] ==  "testing\instances\minimal_lp\data"
+            assert run_remix_mock.call_args[1]["datadir"] ==  "testing/instances/minimal_lp/data"
             assert run_remix_mock.call_args[1]["resultdir"] ==  f"{tmp_path}"
 
     def test_run_unkown_argument(self):
         tmp_path = "result_directory_mock"
         #run_remix_mock = mocker.patch("remix.framework.cli.run.run_remix")
         with patch("remix.framework.cli.run.run_remix") as run_remix_mock:
-            result = runner.invoke(program, ["run", "--datadir=testing\instances\minimal_lp\data",
+            result = runner.invoke(program, ["run", "--datadir=testing/instances/minimal_lp/data",
                                             f"--resultdir={tmp_path}", "--some_unkown_argument=some_value"])
             assert result.exit_code == 0
-            assert run_remix_mock.call_args[1]["datadir"] ==  "testing\instances\minimal_lp\data"
+            assert run_remix_mock.call_args[1]["datadir"] ==  "testing/instances/minimal_lp/data"
             assert run_remix_mock.call_args[1]["resultdir"] ==  f"{tmp_path}"
             assert run_remix_mock.call_args[1]["some_unkown_argument"] == "some_value"
 

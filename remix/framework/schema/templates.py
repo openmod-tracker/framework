@@ -35,6 +35,7 @@ def default_dataframes(
     column_names=False,
     as_lists=False,
     flat=False,
+    schemas=None
 ) -> dict:
     """Build a dictionary with default dataframe values.
     This can be used as a reference to build model instances.
@@ -52,8 +53,10 @@ def default_dataframes(
     Returns:
         dict: Dictionary with the requested dataframes.
     """
-    schemas = sm.get_schemas(version)
-    schemas = {k.lower(): v for k, v in schemas.items()}
+    if schemas is None:
+        schemas = sm.get_schemas(version)
+        schemas = {k.lower(): v for k, v in schemas.items()}
+
     _parameters = {k: v for k, v in schemas.items() if not k.lower().startswith("set_")}
     _parameters = {k: v for k, v in _parameters.items() if k.lower() != "version"}
 
@@ -125,11 +128,12 @@ def empty_dataframe(
     Returns:
         DataFrame: Empty dataframe.
     """
-    all_columns = [col["name"] for col in schema["fields"]]
-    index_columns = [fk["fields"][0] for fk in schema["foreignKeys"]]
-    value_columns = [col for col in all_columns if col not in index_columns]
+
     if column_names:
-        out_columns = value_columns
+        all_columns = [col["name"] for col in schema["fields"]]
+        index_columns = [fk["fields"][0] for fk in schema["foreignKeys"]]
+        out_columns = [col for col in all_columns if col not in index_columns]
+
         complete_columns = index_columns.copy()
         complete_columns.extend(out_columns)
         dataframe = DataFrame({col: [] for col in complete_columns})

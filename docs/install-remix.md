@@ -31,16 +31,29 @@ pip install -e .
 In case something went wrong, please have a look at the list of frequent
 issues below or open an issue on [our REMix GitLab](https://gitlab.com/remix/framework/issues).
 
-## FAQ: TODO
-
-## Run a REMix model
+## Create and run a REMix model
 
 To create and run REMix models after the installation, you will need to
-set up project folders for every model. We provide numerous
-[tutorials and example projects](https://gitlab.com/dlr-ve/remix/projects),
-which can be used to gain first experience working with the REMix
-optimization framework. The organization of your projects on your machine
-should look like this:
+set up project folders for every model. We provide some tutorials in the
+{ref}`tutorial's section <tutorials_basic_label>`, which can be used to gain
+first experience working with the REMix optimization framework. Furthermore,
+there are some larger example projects available on the
+[projects gitlab repository](https://gitlab.com/dlr-ve/remix/tutorials/). You
+can manually download them or clone the repository:
+
+```bash
+git clone https://gitlab.com/dlr-ve/remix/projects.git
+```
+To run any of the examples, you can navigate into the project's directory and
+use the `remix run` command.
+
+```bash
+cd ../project
+remix run --datadir=./data/
+```
+
+If you want to start your own project, the organization of a project on your
+machine should look like this:
 
 ```bash
 project/
@@ -54,23 +67,8 @@ project/
 └── ...
 ```
 
-To learn more about the structure and inheritance logic please check out the inheritance section.
-
-You can run the [tutorials and example applications](https://gitlab.com/dlr-ve/remix/tutorials/basic.html) mentionend above by opening a Terminal or Git Bash and cloning the repository:
-
-```bash
-git clone https://gitlab.com/dlr-ve/remix/projects.git
-```
-To run any of the examples, you can navigate into the
-project's directory and use the `remix run` command.
-
-```bash
-cd ../project
-remix run --datadir=./data/
-```
-
-The [tutorials section](./tutorials/basic.md) of the online documentation provides further step-by-step guides on how to set
-up and run a REMix model.
+To learn more about the structure and inheritance logic please check out the
+{ref}`inheritance section <explanations_inheritance_label>`.
 
 ## Update REMix to the latest version
 
@@ -80,7 +78,8 @@ In your environment run
 pip install remix.framework --upgrade
 ```
 
-We list notable changes of the API on the [changelog](https://gitlab.com/dlr-ve/remix/changelog.html).
+We list notable changes of the API on the
+[changelog](https://gitlab.com/dlr-ve/remix/changelog.html).
 
 
 ## Use the developer version of REMix
@@ -89,9 +88,12 @@ Checkout the desired branch of REMix and pull the latest changes.
 Branches available are:
 
 - main: Latest stable release of REMix. API-breaking changes will be announced.
-- dev: Development branch, which is mostly stable. API-breaking changes can be included into this branch without any prior notice.
+- dev: Development branch, which is mostly stable. API-breaking changes can be
+  included into this branch without any prior notice.
 - all others: Specific changes to implement single features or fix bugs.
-These branches are typically under active development and are not ensured (see below to get the list of branches available).
+
+These branches are typically under active development and are not ensured (see
+below to get the list of branches available).
 
 - specific version: You can check out a specific version of REMix, e.g. `0.7.0`.
 

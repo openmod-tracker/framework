@@ -10,7 +10,7 @@ Todo:
 from os.path import exists
 from os.path import join
 from pathlib import Path
- 
+
 from pandas import DataFrame
 
 from remix.framework.schema.templates import default_dataframes
@@ -103,7 +103,7 @@ class ScenarioData:
         if len(duplicates) > 0:
             raise RuntimeError("Duplicate files found in the input")
 
-    def write(self, output_path=None, inspect=False, fileformat="csv"):
+    def write(self, output_path=None, inspect=False, fileformat="csv", dataframes=None):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
@@ -111,7 +111,9 @@ class ScenarioData:
             inspect : If true, this function will return the dataframes.
             fileformat : Format of the inherited files.
         """
-        dataframes = self.dataframes
+        if dataframes is None:
+            dataframes = self.dataframes
+
         sets = dataframes["sets"]
         parameters = dataframes["parameters"]
         timeseries = dataframes["timeseries"]
@@ -231,6 +233,7 @@ class ScenarioData:
         roundts=1,
         logger=lambda x: None,
         inherit=False,
+        custom_defaults=None
     ):
         """Factory method to create an instance of ScenarioData from a
         filepath.
@@ -250,6 +253,7 @@ class ScenarioData:
             name=name,
             logger=logger,
             roundts=roundts,
+            custom_defaults=custom_defaults
         )
         instance.files.extend(parent_files)
         instance._find_files()
@@ -258,7 +262,7 @@ class ScenarioData:
         return instance
 
     @classmethod
-    def from_dataframes(cls, dataframes: dict, version="latest", name="default"):
+    def from_dataframes(cls, dataframes: dict, version="latest", name="default", custom_defaults=None, **kwargs):
         """Factory method to create an instance of ScenarioData from a
         dictionary of dataframes.
 
@@ -284,9 +288,11 @@ class ScenarioData:
                 raise KeyError(f"the keys: {mssn} are not valid")
             dataframes = distribute_dictionary(dataframes)
 
-        instance = cls(path=None, version=version, name=name, dataframes=dataframes)
+        instance = cls(version=version, name=name, dataframes=dataframes, custom_defaults=custom_defaults, **kwargs)
         instance.ready = True
         return instance
+
+
 class DataPackage:
     """REMix data package. Container of one or more scenarios.
 
