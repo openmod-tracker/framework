@@ -327,8 +327,7 @@ def container_factory(descriptor, name="Container"):
             self._add(current_data, new_data, label)
 
         def serialize(self):
-            """
-            Convert the container into a dictionary
+            """Convert the container into a dictionary
 
             Returns
             -------

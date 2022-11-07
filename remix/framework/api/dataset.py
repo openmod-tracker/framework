@@ -71,8 +71,7 @@ class ScenarioData:
         self.files = list(set(self.files))
 
     def _arrange_files(self) -> None:
-        """
-        If multiple subscenarios are present, it ensures all file names are
+        """If multiple subscenarios are present, it ensures all file names are
         lowercase and creates a dictionary with file names, which are the same
         but belong to different subscenarios.
         """

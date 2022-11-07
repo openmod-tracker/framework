@@ -40,8 +40,7 @@ def merge_dfs(df_list: list):
 
 
 def merge_dicts(dict1, dict2, update_only=False):
-    """
-    Return a new dictionary by merging two dictionaries recursively.
+    """Return a new dictionary by merging two dictionaries recursively.
 
     Example
     -------
@@ -195,8 +194,7 @@ pd.DataFrame.to_dat = to_dat
 
 
 def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x: None):
-    """
-    Limit a DataFrame to 80,000 lines.
+    """Limit a DataFrame to 80,000 lines.
 
     Args:
         df (pandas.DataFrame): Original DataFrame from raw input data.
@@ -233,8 +231,7 @@ def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x
 
 
 def read_csv(file: str):
-    """
-    Read input data for a DataFrame from a .csv file.
+    """Read input data for a DataFrame from a .csv file.
 
     Note:
         This function expects that the index columns are empty.
@@ -273,8 +270,7 @@ def read_csv(file: str):
 
 
 def read_file(file: str):
-    """
-    Read input data for a DataFrame from a .csv or .dat file.
+    """Read input data for a DataFrame from a .csv or .dat file.
 
     Args:
         file (str): Path to the file
@@ -292,8 +288,7 @@ def read_file(file: str):
 
 
 def build_timeseries_range(as_list: bool = False):
-    """
-    Build a list for the timesteps of the REMix model.
+    """Build a list for the timesteps of the REMix model.
 
     Args:
         as_list (bool, optional): Get the timeseries as list. Defaults to False.
