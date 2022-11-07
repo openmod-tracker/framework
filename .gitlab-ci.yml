@@ -171,8 +171,8 @@ check-metrics:
 
 pages:
   stage: docs
-  needs:
-    - job: tech-docs
+  # needs:
+  #   - job: tech-docs
   script:
     - python ./docs/scripts/get_changelog_from_gitlab.py
     - sphinx-multiversion docs public --dump-metadata > docs/scripts/smv_versions.json
