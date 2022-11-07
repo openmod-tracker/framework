@@ -2,7 +2,10 @@
 
 """
 import os
-from pandas import DataFrame, MultiIndex
+
+import numpy as np
+from pandas import DataFrame
+from pandas import MultiIndex
 
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.api.run import run_remix
@@ -88,7 +91,7 @@ class Instance(DirectoryDataset):
         self.update_dataframes()
 
         if not os.path.exists(self.datadir):
-            os.mkdir(self.datadir)
+            os.makedirs(self.datadir)
         dataframes = self.build_dataframes_to_write()
         dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat)
         return dataframes
@@ -102,8 +105,6 @@ class Instance(DirectoryDataset):
         non_empty_parameters = {k.lower(): v for k, v in serialized_params.items() if not is_empty(v)}
         non_empty_profiles = {k.lower(): v for k, v in serialized_profiles.items() if not is_empty(v)}
         non_empty_maps = {k.lower(): v for k, v in serialized_maps.items() if not is_empty(v)}
-        schemas = sm.get_schemas(self.version)
-        schemas = {k.lower(): v for k, v in schemas.items()}
 
         infer_sets = {}
         for element in [non_empty_parameters, non_empty_profiles]:
@@ -139,8 +140,8 @@ class Instance(DirectoryDataset):
                             infer_sets[parameter_sets[0]].update(current_level)
         for _map in non_empty_maps:
             map_name = f"map_{_map}"
-            if map_name in schemas:
-                map_sets = extract_sets(schemas[map_name])
+            if map_name in self.schemas:
+                map_sets = extract_sets(self.schemas[map_name])
                 if isinstance(non_empty_maps[_map], list):
                     for list_elem in non_empty_maps[_map]:
                         infer_sets = self._infer_sets_from_maps_dfs(infer_sets, list_elem, map_sets)
@@ -353,10 +354,7 @@ def container_factory(descriptor, name="Container"):
 
         def serialize(self):
             """
-            Covnert the container into a dictionary
-              ^^
-            Do not fix this typo, it breaks the api Tests. Hours wasted to try and fix it: 42
-            Please increment if you added more to this counter against advised by it.
+            Convert the container into a dictionary
 
             Returns
             -------
@@ -491,9 +489,9 @@ def container_factory(descriptor, name="Container"):
 
             self.schemas = schemas
             self.custom_defaults = custom_defaults
-            self._set_default_values_from_schemas()
+            self._set_default_values_and_dtypes_from_schemas()
 
-        def _set_default_values_from_schemas(self):
+        def _set_default_values_and_dtypes_from_schemas(self):
             """Read schemas as set the defaults for all columns of all parameters."""
             required_schemas = {
                 schema: self.schemas[schema]
@@ -501,6 +499,7 @@ def container_factory(descriptor, name="Container"):
                 if schema in self._attrs
             }
             self.defaults = {}
+            self.datatypes = {}
 
             for schema_name in required_schemas:
                 index_names = [
@@ -508,7 +507,17 @@ def container_factory(descriptor, name="Container"):
                     for fk in required_schemas[schema_name]["foreignKeys"]
                 ]
                 self.defaults[schema_name] = {
-                    f.get("name"): float(f.get("constraints", {}).get("default", 0))
+                    f.get("name"): float(f.get("constraints", {}).get("default", np.nan))
+                    for f in required_schemas[schema_name]["fields"]
+                    if f.get("name") not in index_names
+                }
+                dtype_lookup = {
+                    "number": float,
+                    "integer": int,
+                    "boolean": int,
+                }
+                self.datatypes[schema_name] = {
+                    f.get("name"): dtype_lookup[f.get("type", "number")]
                     for f in required_schemas[schema_name]["fields"]
                     if f.get("name") not in index_names
                 }
@@ -528,18 +537,20 @@ def container_factory(descriptor, name="Container"):
             dataframes = {}
             for label in self._attrs:
                 if isinstance(self.__dict__[f"_{label}"], list):
-                    df_out = DataFrame()
-                    for df in self.__dict__[f"_{label}"]:
-                        df_out = merge_dfs([df, df_out])
+                    df_out = self.__dict__[f"_{label}"][0]
+                    for df in self.__dict__[f"_{label}"][1:]:
+                        df_out = merge_dfs([df_out, df])
 
                     dataframes[label] = df_out.fillna(self.defaults[label])
                 else:
-                    dataframes[label] = self.__dict__[f"_{label}"].fillna(
-                        self.defaults[label]
+                    dataframes[label] = self.__dict__[f"_{label}"].fillna(self.defaults[label])
+
+                if not dataframes[label].empty:
+                    dataframes[label] = dataframes[label].loc[:, ~(np.isnan(dataframes[label]).all())]
+                    dataframes[label] = dataframes[label].fillna(0)
+                    dataframes[label] = dataframes[label].astype(
+                        {k: v for k, v in self.datatypes[label].items() if k in dataframes[label].columns}
                     )
-                dataframes[label] = dataframes[label].loc[
-                    :, (dataframes[label] != 0).any()
-                ]
 
             return dataframes
 

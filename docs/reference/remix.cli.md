@@ -22,3 +22,12 @@
    :undoc-members:
    :show-inheritance:
 ```
+
+## remix.framework.cli.test module
+
+```{eval-rst}
+.. automodule:: remix.framework.cli.test
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```

@@ -15,8 +15,7 @@ TARGET_DIRECTORY_YAML = Path(__versionhome__).joinpath("schema").joinpath("yaml"
 TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("json")
 TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
 YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
-KEYS = ["name", "title", "description", "constraints"]
-VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique", "default"]
+KEYS = ["name", "title", "description", "constraints", "type"]
 REPEAT_SUFFIXES = ["_left", "_right"]
 PROFILE_FIELDS = ["fixed", "lower", "upper"]
 PROFILE_VALUE = {"name": "Value", "title": "Profile values", "type": "number"}
@@ -121,12 +120,13 @@ def get_fields(chunk):
 
     fields = [dict(zip(KEYS, element)) for element in elements]
     for field in fields:
-        field["type"] = "number"
+        if "type" not in field:
+            field["type"] = "number"
         if ("constraints" in field) and (field["constraints"] != ""):
             constraints = field["constraints"].split(";")
             constraints = [c.split(":") for c in constraints]
             field["constraints"] = {
-                c[0]: eval(c[1]) for c in constraints if c[0] in VALID_CONSTRAINTS
+                c[0]: eval(c[1]) for c in constraints
             }
         else:
             field.pop("constraints", None)
@@ -265,7 +265,7 @@ def build_set_schema(set_data):
                 "constraints": {"unique": True},
             }
         ],
-        "primaryKey": name,
+        "primaryKey": [name],
     }
     return extension, title, description, schema
 

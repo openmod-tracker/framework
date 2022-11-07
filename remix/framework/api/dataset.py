@@ -54,7 +54,7 @@ class Dataset:
         self.version = kwargs.get("version", "latest")
         self.ready = False
 
-    def write(self, output_path=None, inspect=False, fileformat="csv"):
+    def write(self, output_path=None, inspect=False, fileformat="csv", **kwargs):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
@@ -62,7 +62,9 @@ class Dataset:
             inspect : If true, this function will return the dataframes.
             fileformat : Format of the inherited files.
         """
-        dataframes = self.dataframes
+        dataframes = kwargs.get("dataframes", None)
+        if dataframes is None:
+            dataframes = self.dataframes
         sets = dataframes["sets"]
         parameters = dataframes["parameters"]
         timeseries = dataframes["timeseries"]
@@ -334,7 +336,6 @@ class DirectoryDataset(Dataset):
         roundts=1,
         logger=lambda x: None,
         inherit=False,
-        custom_defaults=None,
         **kwargs
     ):
         """Factory method to create an instance of DirectoryDataset from a
@@ -355,7 +356,6 @@ class DirectoryDataset(Dataset):
             name=name,
             logger=logger,
             roundts=roundts,
-            custom_defaults=custom_defaults,
             **kwargs
         )
         instance.files.extend(parent_files)
