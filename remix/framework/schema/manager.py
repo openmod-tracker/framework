@@ -11,7 +11,7 @@ from remix.framework import __version__
 from remix.framework import __versionhome__
 import jsonschema
 import requests
-
+from typing import Union
 from remix.framework.schema.parser import main as parse
 LATEST = Path(__versionhome__).joinpath("schema").joinpath("json")
 METADATA_EXISTS =  LATEST.exists()
