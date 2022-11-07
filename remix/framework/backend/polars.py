@@ -1,10 +1,16 @@
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import build_timeseries_range
-import polars as pl
 from pathlib import Path
 from io import StringIO
 from os.path import join
+import logging
+
+try:
+    import polars as pl
+except ImportError as e:
+    logging.warning("To use the pola.rs backend install the polars library. Tip: use pip install remix[polars]")
+    pl = None
 
 def get_limited_df(df, file, _logger=None, file_schema=None):
     """
@@ -75,6 +81,12 @@ def merge_dfs(df_list, schema):
     return df_out
 
 class PolarsDataset(DirectoryDataset):
+
+    def __init__(self, **kwargs):
+        if pl is None:
+            raise ImportError("Please install the polars library to use this feature. Tip: use pip install remix[polars]")
+        super().__init__(**kwargs)
+
     def _inherit_sets(self):
         files = {}
         for name, path_list in self.sets.items():
