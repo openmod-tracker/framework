@@ -93,7 +93,7 @@ class Instance(DirectoryDataset):
         if not os.path.exists(self.datadir):
             os.makedirs(self.datadir)
         dataframes = self.build_dataframes_to_write()
-        dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat)
+        dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat, dataframes=dataframes)
         return dataframes
 
     def infer_set_data(self):
