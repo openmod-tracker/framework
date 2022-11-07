@@ -33,7 +33,7 @@ stages:
       changes:
         - docs/**/*
         - remix/framework/**/*
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"  && $CI_MERGE_REQUEST_LABELS == "pages"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME =~ /^pages/
       changes:
         - docs/**/*
         - remix/framework/**/*
@@ -80,7 +80,7 @@ unit-tests:
   needs:
     - job: setup-tests
   script:
-    - coverage run --source=remix -m pytest testing/test_*.py --mode=solve -k "not instances"
+    - coverage run --source=remix -m pytest testing --mode=solve -k "not instances" remix --doctest-modules
     - coverage report
     - coverage xml
   rules:

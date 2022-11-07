@@ -1,5 +1,7 @@
 # collection of functions to evaluate REMix results
 import os
+from collections.abc import Mapping
+from copy import deepcopy
 from io import StringIO
 from pathlib import Path
 
@@ -29,11 +31,54 @@ def merge_dfs(df_list):
     if len(df_list) > 0:
         df_out = pd.concat(df_list, axis=0)
         df_out = df_out.groupby(level=list(range(df_out.index.nlevels))).agg("last")
-        df_out = df_out.fillna(0).sort_index()
+        df_out = df_out.sort_index()
     else:
         df_out = pd.DataFrame()
 
     return df_out
+
+
+def merge_dicts(dict1, dict2, update_only=False):
+    """
+    Return a new dictionary by merging two dictionaries recursively.
+
+    Example
+    -------
+    Run the function with updating and appending:
+    >>> from remix.framework.tools.utilities import merge_dicts
+    >>> dict1 = {"a": {"b": 2}, "c": 1}
+    >>> dict2 = {"a": {"b": 3, "c": 5}, "d": {"e": 0}}
+    >>> result = merge_dicts(dict1, dict2)
+    >>> result["a"]["b"]
+    3
+    >>> result["a"]["c"]
+    5
+    >>> result["d"]
+    {'e': 0}
+
+    Allowing updating only will throw an error:
+    >>> result = merge_dicts(dict1, dict2, update_only=True)
+    Traceback (most recent call last):
+      ...
+    AttributeError: The key "c" of dict2 is not in the current level keys of dict1. If you call this method with update_only=True you cannot add new keys to dict1. Available keys of dict1 at this level are "b".
+    """
+    result = deepcopy(dict1)
+
+    for key, value in dict2.items():
+        if update_only:
+            if key not in result:
+                msg = (
+                    f"The key \"{key}\" of dict2 is not in the current level keys of dict1. If you call this method "
+                    "with update_only=True you cannot add new keys to dict1. Available keys of dict1 at this level "
+                    "are \"" +  "\", \"".join(result.keys()) + "\"."
+                )
+                raise AttributeError(msg)
+        if isinstance(value, Mapping):
+            result[key] = merge_dicts(result.get(key, {}), value, update_only=update_only)
+        else:
+            result[key] = deepcopy(dict2[key])
+
+    return result
 
 
 def concat_ts(df_list):
@@ -332,6 +377,9 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
 def is_empty(value):
     """Empty list OR DataFrame"""
     if isinstance(value, pd.DataFrame):
+        if value.empty:
+            if isinstance(value.index, pd.MultiIndex):
+                return all(len(i) == 0 for i in value.index.values)
         return value.empty
     if isinstance(value, list):
         return len(value) == 0

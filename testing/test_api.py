@@ -1,8 +1,14 @@
+import os
+from copy import deepcopy
+from pathlib import Path
+
+import numpy as np
+import pytest
 from pandas import DataFrame
+from pandas import IndexSlice as idx
 from pandas import MultiIndex
 from pandas.testing import assert_frame_equal
-import pytest
-from remix.framework.schema.templates import default_dataframes
+
 from remix.framework.api.dataset import DataPackage
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.api.instance import container_factory
@@ -12,6 +18,13 @@ from remix.framework.tools.utilities import read_unnamed_csv
 from copy import deepcopy
 from remix.framework.api.run import run_remix
 from remix.framework.api.instance import Instance
+from remix.framework.api.instance import container_factory
+from remix.framework.api.run import run_remix
+from remix.framework.schema.templates import default_dataframes
+from remix.framework.tools.utilities import build_timeseries_range
+from remix.framework.tools.utilities import read_csv
+from remix.framework.tools.utilities import read_dat
+
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 
 
@@ -19,11 +32,12 @@ EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 def example_dataframes():
     sets = {
         "set_converter_techs": ["tech_a", "tech_b"],
-        "set_nodesdata": ["DE"],
+        "set_nodesdata": ["DE_BW"],
         "set_years": ["2050"],
         "set_indicators": ["SystemCost"],
+        "set_accnodes": ["Europe"]
     }
-    index = MultiIndex.from_product([["DE"], ["2050"], ["tech_a"]])
+    index = MultiIndex.from_product([["DE_BW"], ["2050"], ["tech_a"]])
     accounting_indicatorbounds = DataFrame(
         {"discount": [0.03], "endyear": [1], "obj": [1]},
         index=MultiIndex.from_product([["global"], ["horizon"], ["SystemCost"]]),
@@ -36,11 +50,13 @@ def example_dataframes():
     }
     converter_activityprofile = DataFrame(
         columns=build_timeseries_range(),
-        index=MultiIndex.from_product([["DE"], ["2050"], ["tech_a"], ["upper"]]),
+        index=MultiIndex.from_product([["DE_BW"], ["2050"], ["tech_a"], ["upper"]]),
     ).fillna(0)
     timeseries = {"converter_activityprofile": converter_activityprofile}
-    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE", "DE")]))
-    maps = {"map_aggregatenodesmodel": map_aggregatenodesmodel}
+    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")]))
+    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")]))
+    map_accnodes = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "Europe"), ("DE_BA", "Europe")]))
+    maps = {"map_aggregatenodesmodel": map_aggregatenodesmodel, "map_accnodes": map_accnodes}
     dataframes = {
         "sets": sets,
         "parameters": parameters,
@@ -185,7 +201,7 @@ class TestDataset:
         ), "Something went wrong during the from dataframes construction"
 
         assert scenario.dataframes["sets"]["set_converter_techs"] == ["tech_a", "tech_b"]
-        assert scenario.dataframes["sets"]["set_nodesdata"] == ["DE"]
+        assert scenario.dataframes["sets"]["set_nodesdata"] == ["DE_BW"]
         assert scenario.dataframes["sets"]["set_years"] == ["2050"]
         assert scenario.dataframes["sets"]["set_indicators"] == ["SystemCost"]
 
@@ -243,6 +259,8 @@ class TestDataset:
             "set_years.dat",
             "map_aggregatenodesmodel.dat",
             "set_nodesdata.dat",
+            "set_accnodes.dat",
+            "map_accnodes.dat",
             "set_converter_techs.dat",
             "accounting_indicatorbounds.dat",
             "converter_capacityparam.dat",
@@ -391,11 +409,12 @@ class TestDataset:
         map_aggregatenodesmodel = read_unnamed_csv(f"{tp}/map_aggregatenodesmodel.csv")
 
         assert tuple(converter_capacityparam.index) == (
-            ("DE", "2050", "tech_a"),
+            ("DE_BW", "2050", "tech_a"),
             ("FR", "2050", "tech_a"),
         ), "The parameters were not built correctly"
         assert tuple(map_aggregatenodesmodel.index) == (
-            ("DE", "DE"),
+            ("DE_BA", "DE"),
+            ("DE_BW", "DE"),
             ("FR", "FR"),
         ), "The maps were not built correctly"
 
@@ -408,8 +427,7 @@ class TestDataset:
         dp.inherit_scenario("base", base_path, fileformat="dat")
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
 
-        assert len(list(sub_path.iterdir())) == 8
-        assert len(list(sub_path.iterdir())) == 8
+        assert len(list(sub_path.iterdir())) == 10
 
         with open(sub_path / "set_nodesdata.dat", "r") as subset:
             data = subset.read()
@@ -417,8 +435,8 @@ class TestDataset:
 
         df = read_dat(sub_path / "converter_capacityparam.dat")
 
-        assert set(sets) == {"DE", "FR", "IT"}
-        assert tuple(df.index) == (('DE', '2050', 'tech_a'), ('FR', '2050', 'tech_a'), ('IT', '2050', 'tech_a'))
+        assert set(sets) == {"DE_BW", "FR", "IT"}
+        assert tuple(df.index) == (('DE_BW', '2050', 'tech_a'), ('FR', '2050', 'tech_a'), ('IT', '2050', 'tech_a'))
 
     def test_threescenario_dat_package(
         self, example_three_level_multiscenario, tmp_path
@@ -435,21 +453,20 @@ class TestDataset:
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
         dp.inherit_scenario("sub/sub", sub_sub_path, fileformat="dat")
 
-        assert len(list(sub_path.iterdir())) == 8
-        assert len(list(sub_path.iterdir())) == 8
-        assert len(list(sub_sub_path.iterdir())) == 8
+        assert len(list(sub_path.iterdir())) == 10
+        assert len(list(sub_sub_path.iterdir())) == 10
 
         with open(sub_path / "set_nodesdata.dat", "r") as subset:
             data = subset.read()
             sets = data.strip().split("\n")
 
-        assert set(sets) == {"DE", "FR", "IT"}
+        assert set(sets) == {"DE_BW", "FR", "IT"}
 
         with open(sub_sub_path / "set_nodesdata.dat", "r") as subset:
             data = subset.read()
             sets = data.strip().split("\n")
 
-        assert set(sets) == {"DE", "FR", "IT", "ES"}
+        assert set(sets) == {"DE_BW", "FR", "IT", "ES"}
 
     def test_inherit_all_package(self,  example_three_level_multiscenario, tmp_path):
         dp = DataPackage(example_three_level_multiscenario)
@@ -457,7 +474,7 @@ class TestDataset:
 
         assert len(list(tmp_path.iterdir())) == 3
         for sub_dir in tmp_path.iterdir():
-            assert len(list(Path(sub_dir).iterdir())) == 8
+            assert len(list(Path(sub_dir).iterdir())) == 10
 
     def test_multiscenario_csv_package(self, example_multiscenario_csvfiles, tmp_path):
         dp = DataPackage(example_multiscenario_csvfiles)
@@ -468,20 +485,19 @@ class TestDataset:
         dp.inherit_scenario("base", base_path, fileformat="dat")
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
 
-        assert len(list(sub_path.iterdir())) == 8
-        assert len(list(sub_path.iterdir())) == 8
+        assert len(list(sub_path.iterdir())) == 10
 
         with open(sub_path / "set_nodesdata.dat", "r") as subset:
             data = subset.read()
             sets = data.strip().split("\n")
 
-        assert set(sets) == {"DE", "FR", "IT"}
+        assert set(sets) == {"DE_BW", "FR", "IT"}
 
     def test_load_package_fron_string(self, temporary_dat_files):
         dp = DataPackage(str(temporary_dat_files))
         dataframes = dp.inherit_scenario("base")
 
-        assert set(dataframes["sets"]["set_nodesdata"]) == {"DE"}
+        assert set(dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
     def test_inherit_scenario_at_init(self, temporary_dat_files):
         scenario = DirectoryDataset.from_path(
@@ -492,7 +508,7 @@ class TestDataset:
             inherit=True,
         )
 
-        assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE"}
+        assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
     def test_inherit_scenario_from_str(self, temporary_dat_files):
         scenario = DirectoryDataset.from_path(
@@ -503,7 +519,7 @@ class TestDataset:
             inherit=True,
         )
 
-        assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE"}
+        assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
     def test_scenario_wrong_keys(self, example_dataframes):
         wrong_dataframes = deepcopy(example_dataframes)
@@ -511,16 +527,7 @@ class TestDataset:
         with pytest.raises(KeyError) as e_info:
             scenario = DirectoryDataset.from_dataframes(wrong_dataframes)
 
-    def test_container_factory_repr(self):
-        MyClass = container_factory({"attribute": [1]}, "MyClass")
-        instance = MyClass()
-        assert instance.__repr__() == "MyClass with the following items: ['attribute']"
-        assert instance.__str__() == "MyClass with the following items: ['attribute']"
 
-    def test_container_factory_error(self):
-        with pytest.raises(TypeError) as e_info:
-            MyClass = container_factory({"attribute": 1}, "MyClass")
-            instance = MyClass()
 class TestRunner:
 
     def test_normal_run(self, tmp_path):
@@ -541,6 +548,17 @@ class TestRunner:
 
 
 class TestInstance:
+    def test_container_factory_sets_repr(self):
+        MyClass = container_factory({"attribute": [1]}, "Sets")
+        instance = MyClass()
+        assert instance.__repr__() == "Sets with the following items: ['attribute']"
+        assert instance.__str__() == "Sets with the following items: ['attribute']"
+
+    def test_container_factory_error(self):
+        with pytest.raises(TypeError) as e_info:
+            MyClass = container_factory({"attribute": 1}, "MyClass")
+            instance = MyClass()
+
     def test_instance_python_inference(self, example_dataframes):
         # remove sets
         example_dataframes_without_sets = deepcopy(example_dataframes)
@@ -550,7 +568,8 @@ class TestInstance:
         model.infer_set_data()
         model.update_dataframes()
         dfs = model.dataframes
-        assert set(dfs["sets"]["set_nodesdata"]) == {"DE"}
+        assert set(dfs["sets"]["set_nodesdata"]) == {"DE_BW", "DE_BA"}
+        assert set(dfs["sets"]["set_accnodes"]) == {"Europe"}
         assert set(dfs["sets"]["set_years"]) == {"2050"}
         assert set(dfs["sets"]["set_converter_techs"]) == {"tech_a"}
         assert set(dfs["sets"]["set_indicators"]) == {"SystemCost"}
@@ -605,13 +624,13 @@ class TestInstance:
         inst.update_dataframes()
         dfs = inst.dataframes
 
-        assert set(dfs["sets"]["set_nodesdata"]) == set(["DE", "FR"])
+        assert set(dfs["sets"]["set_nodesdata"]) == set(["DE_BW", "FR"])
 
         dfs["sets"]["set_nodesdata"].append("ES")
 
         inst.assign_attributes(dfs)
 
-        assert set(inst.set.nodesdata) == {"DE", "FR", "ES"}
+        assert set(inst.set.nodesdata) == {"DE_BW", "FR", "ES"}
 
     def test_write_from_path_roundtrip(self, temporary_dat_files, tmp_path_factory):
         inst = Instance.from_path(temporary_dat_files)
@@ -628,6 +647,37 @@ class TestInstance:
         assert set(inst_from_path.map.serialize()) == set(inst.map.serialize())
         assert set(inst_from_path.parameter.serialize()) == set(inst.parameter.serialize())
         assert set(inst_from_path.profile.serialize()) == set(inst.profile.serialize())
+
+
+    def test_writing_columns_with_only_default_values_but_explicitly_set_by_user(self, example_dataframes, tmp_path_factory):
+        inst = Instance.from_dataframes(example_dataframes)
+
+        temporary_dat_path = tmp_path_factory.mktemp("tmp")
+        inst.datadir = temporary_dat_path
+
+        # add a new converter with unitsUpperLimit
+        index = MultiIndex.from_product([["DE_SH"], ["2050"], ["tech_a", "tech_b"]])
+        df = DataFrame(
+            {"unitsUpperLimit": 1}, index=index
+        )
+        inst.parameter.add(df, "converter_capacityparam")
+
+        # the written data must have the "unitsLowerLimit" column, as the value 0.0 is explicitly set in the default dataframes
+        inst.write(fileformat="dat")
+        datcontents = read_dat(os.path.join(inst.datadir, "converter_capacityparam.dat"))
+        assert "unitsLowerLimit" in datcontents.columns
+
+        # now the column "unitsLowerLimit" should vanish: all data nan, all defaults zero
+        inst.parameter.converter_capacityparam.loc[idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"] = np.nan
+        inst.write(fileformat="dat")
+        datcontents = read_dat(os.path.join(inst.datadir, "converter_capacityparam.dat"))
+        assert "unitsLowerLimit" not in datcontents.columns
+
+        # now we want to get back that column, with setting one value that is equal to the default (0.0)
+        inst.parameter.converter_capacityparam.loc[idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"] = 0.0
+        inst.write(fileformat="dat")
+        datcontents = read_dat(os.path.join(inst.datadir, "converter_capacityparam.dat"))
+        assert "unitsLowerLimit" in datcontents.columns
 
     def test_sorted_inference_of_sets(self, example_dataframes):
         # remove sets
@@ -648,9 +698,27 @@ class TestInstance:
         model.update_dataframes()
 
         # compare values of model.set and model.dataframe["sets"]
-        for _key, value in model.set.__dict__.items():
-            if len(value) > 0 and value != "Sets":
-                assert value == model.dataframes["sets"][f"set{_key}"]
+        for _key in model.set._attrs:
+            if len(model.set.__dict__[f"_{_key}"]) > 0:
+                assert model.set.__dict__[f"_{_key}"] == model.dataframes["sets"][f"set_{_key}"]
+
+    def test_custom_defaults(self, example_dataframes, tmp_path_factory):
+        model = Instance.from_dataframes(example_dataframes, custom_defaults={"converter_capacityparam": {"unitsBuild": 0.5}})
+        assert model.parameter.defaults["converter_capacityparam"]["unitsBuild"] == 0.5
+
+        model.datadir = tmp_path_factory.mktemp("tmp")
+        model.write(fileformat="dat")
+        datcontents = read_dat(os.path.join(model.datadir, "converter_capacityparam.dat"))
+
+        assert datcontents.loc[idx["DE_BW", "2050", "tech_a"], "unitsBuild"] == 0.5
+
+    def test_invalid_custom_defaults(self):
+        # test errors first level
+        with pytest.raises(AttributeError):
+            Instance.from_dataframes(example_dataframes, custom_defaults={"converter_capacitypasam": {"unitsBuild": 0.5}})
+        # and in second level, however it is weird that this is an error, any idea why @wetz_mn?
+        with pytest.raises(AttributeError):
+            Instance.from_dataframes(example_dataframes, custom_defaults={"converter_capacityparam": {"unitsBuilt": 0.5}})
 
     def test_sorted_sets(self):
         model = Instance()
@@ -682,24 +750,31 @@ class TestInstance:
 
         assert model_from_path.set.years == model.set.years
 
-    def test_adding_list_to_list(self, example_dataframes):
-        inst = Instance(as_lists=True)
-        inst.parameter.add([example_dataframes["parameters"]["converter_capacityparam"]], "converter_capacityparam")
-
-        assert isinstance(inst.parameter.converter_capacityparam, list)
-        assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
-
-    def test_adding_df_to_list(self, example_dataframes):
-        inst = Instance(as_lists=True)
-        inst.parameter.add(example_dataframes["parameters"]["converter_capacityparam"], "converter_capacityparam")
-
-        assert isinstance(inst.parameter.converter_capacityparam, list)
-        assert all(inst.parameter.converter_capacityparam[1] == example_dataframes["parameters"]["converter_capacityparam"])
-
-    def test_adding_nonsupported_type_to_list(self, example_dataframes):
+    def test_adding_nonsupported_type(self):
         inst = Instance()
         with pytest.raises(TypeError):
             inst.parameter.add("adding string datatype should not work", "converter_capacityparam")
+        # add a list to the parameters
+        # this is currently possible, so it should throw errors, we can revive the test, once list support is dropped
+        # with pytest.raises(TypeError):
+        #     inst.parameter.add([DataFrame()], "converter_capacityparam")
+        # add a dataframe to the sets
+        with pytest.raises(TypeError):
+            inst.set.add(DataFrame(), "accnodes")
+
+    def test_adding_mismatched_columns(self, example_dataframes):
+        inst = Instance()
+
+        modified_df = deepcopy(example_dataframes)
+        modified_df["parameters"]["converter_capacityparam"].rename(
+            columns={"unitsUpperLimit": "unitsUpperLmit"}, inplace=True
+        )
+        with pytest.raises(ValueError):
+            inst.parameter.add(modified_df["parameters"]["converter_capacityparam"], "converter_capacityparam")
+
+    @pytest.mark.skip(reason="Not implemented")
+    def test_adding_mismatched_indices(self):
+        raise NotImplementedError
 
     def test_adding_nonexistingkeyword(self):
         inst = Instance()
