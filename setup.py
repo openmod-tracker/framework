@@ -52,6 +52,15 @@ POLARS = ["polars"]
 
 EXCEL = ["openpyxl"]
 
+DEV = [
+    "coverage",
+    "pytest",
+    "pytest-cov",
+    "pytest-parallel",
+    "black",
+    "isort",
+    "flake8",
+]
 EXTRAS_REQUIRE = {
     "dev": DEV,
     "docs": DOCS,
