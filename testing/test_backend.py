@@ -1,11 +1,16 @@
 import pytest
 from remix.framework.backend.polars import PolarsDataset
+from remix.framework.backend.polars import pl
 from remix.framework.backend.excel import ExcelInstance
+from remix.framework.backend.excel import load_workbook
 from remix.framework.api.instance import Instance
 from pathlib import Path
 
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 NAMED_MODEL_INSTANCE = Path(r"testing/input/named_csv_input")
+
+HAS_POLARS = True if pl is not None else False
+HAS_OPENPYXL = True if load_workbook is not None else False
 
 @pytest.fixture
 def example_dataframes():
@@ -19,6 +24,7 @@ def temporal_excel_file(tmp_path, example_dataframes):
     excel_instance.write(fileformat="xlsx")
     assert Path(f"{tmp_path}/example.xlsx").exists()
     return f"{tmp_path}/example.xlsx"
+@pytest.mark.skipif(not HAS_POLARS, reason="Requieres polars extra")
 class TestPolarsBackend:
     def test_polars_csv_input(self, tmp_path):
         scenario = PolarsDataset.from_path(
@@ -26,7 +32,7 @@ class TestPolarsBackend:
         )
         scenario.inherit()
         scenario.write(output_path=tmp_path)
-
+@pytest.mark.skipif(not HAS_OPENPYXL, reason="Requieres excel extra")
 class TestExcelBackend:
     def test_excel_input_output(self, temporal_excel_file, tmp_path):
         instance = ExcelInstance(workbook=temporal_excel_file, datadir=tmp_path)
