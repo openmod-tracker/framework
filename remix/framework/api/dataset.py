@@ -54,7 +54,7 @@ class Dataset:
         self.version = kwargs.get("version", "latest")
         self.ready = False
 
-    def write(self, output_path=None, inspect=False, fileformat="csv"):
+    def write(self, output_path=None, inspect=False, fileformat="csv", **kwargs):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
@@ -62,12 +62,14 @@ class Dataset:
             inspect : If true, this function will return the dataframes.
             fileformat : Format of the inherited files.
         """
-        dataframes = self.dataframes
+        dataframes = kwargs.get("dataframes", None)
+        if dataframes is None:
+            dataframes = self.dataframes
         sets = dataframes["sets"]
         parameters = dataframes["parameters"]
         timeseries = dataframes["timeseries"]
         maps = dataframes["maps"]
-        extension = ".dat" if fileformat == "dat" else ".csv"
+        extension = f".{fileformat}"
         for ifile, setlist in sets.items():
             self.write_set_file(
                 data=setlist, parent=output_path, name=ifile, extension=extension
@@ -124,7 +126,7 @@ class Dataset:
         self.write_parameter_file(data, parent, name, extension)
 
     @classmethod
-    def from_dataframes(cls, dataframes: dict, version="latest", name="default"):
+    def from_dataframes(cls, dataframes: dict, version="latest", name="default", **kwargs):
         """Factory method to create an instance of AbstractDataset from a
         dictionary of dataframes.
 
@@ -150,7 +152,7 @@ class Dataset:
                 raise KeyError(f"the keys: {mssn} are not valid")
             dataframes = distribute_dictionary(dataframes)
 
-        instance = cls(path=None, version=version, name=name, dataframes=dataframes)
+        instance = cls(path=None, version=version, name=name, dataframes=dataframes, **kwargs)
         instance.ready = True
         return instance
 
@@ -185,8 +187,9 @@ class DirectoryDataset(Dataset):
         self.path = kwargs.get("path", None)
         self.roundts = kwargs.get("roundts", 0)
         self.version = kwargs.get("version", "latest")
+        self.errors = kwargs.get("errors", [])
         self.ready = False
-        self.__schemas = None
+        self._schemas = None
 
     def _find_files(self):
         files = list(Path(self.path).glob("*.dat"))
@@ -254,7 +257,7 @@ class DirectoryDataset(Dataset):
                 self.logger(f"{name} was inherited from {path_list[-1]}")
             dataframe = self.read_file(
                 path_list[-1]
-            )  # <- FIXME: Compatibility with named csvs
+            )
             dataframe = DataFrame() if dataframe is None else dataframe
             setlist = dataframe.index.tolist()
             _name = name.replace(".dat", "").replace(".csv", "").lower()
@@ -267,7 +270,7 @@ class DirectoryDataset(Dataset):
             path_list.sort(key=lambda x: len(Path(x).parents))
             df_list = [
                 self.read_file(path) for path in path_list
-            ]  # <- FIXME: Compatibility with named csvs
+            ]
             df_list = [frame for frame in df_list if frame is not None]
             dataframe = merge_dfs(df_list)
             _name = name.replace(".dat", "").replace(".csv", "").lower()
@@ -280,7 +283,7 @@ class DirectoryDataset(Dataset):
             path_list.sort(key=lambda x: len(Path(x).parents))
             df_list = [
                 self.read_file(path) for path in path_list
-            ]  # <- FIXME: Compatibility with named csvs
+            ]
             df_list = [frame for frame in df_list if frame is not None]
             dataframe = merge_dfs(df_list)
             files[name.replace(".dat", "").replace(".csv", "").lower()] = dataframe
@@ -309,17 +312,17 @@ class DirectoryDataset(Dataset):
         self._search_duplicates()
         self._inherit_dataframes()
         self.ready = True
-
+        
     def read_file(self, input: str) -> DataFrame:
         """This interface was added to have flexible input file reading."""
         try:
             dataframe = read_file(input)
         except ValueError:
-            if self.__schemas is None:
+            # FIXME: Very problematic, use something that is not a try except clause.
+            if self._schemas is None:
                 from remix.framework.schema.templates import sm
-
-                self.__schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
-            file_schema = self.__schemas[Path(input).stem.lower()]
+                self._schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
+            file_schema = self._schemas[Path(input).stem.lower()]
             dataframe = read_named_csv(input, file_schema)
         return dataframe
 
@@ -333,7 +336,7 @@ class DirectoryDataset(Dataset):
         roundts=1,
         logger=lambda x: None,
         inherit=False,
-        custom_defaults=None
+        **kwargs
     ):
         """Factory method to create an instance of DirectoryDataset from a
         filepath.
@@ -353,7 +356,7 @@ class DirectoryDataset(Dataset):
             name=name,
             logger=logger,
             roundts=roundts,
-            custom_defaults=custom_defaults
+            **kwargs
         )
         instance.files.extend(parent_files)
         instance._find_files()
