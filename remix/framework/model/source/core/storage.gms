@@ -23,7 +23,11 @@ positive variables
     ) "Total number of active storage units in the system"
 
   storage_level(timeModel,nodesModel,years,storage_techs,vintage,commodity
-    ) "Storage level per unit and commodity"
+    ) "Storage level per commodity"
+  storage_charge(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Positive storage level changes"
+  storage_discharge(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Negative storage level changes"
 
   storage_unitsStateTracker(nodesModel,years,yearsCom,storage_techs,vintage,degradation_states
     ) "Degradation state tracking based on unit age and usage"
@@ -87,8 +91,10 @@ set pc_storage_techParam
     usageDegradation             "Usage Degradation | Indicate whether the storage unit has charge-based degradation states | | boolean | |"
     sequentialDegradationStates  "Sequential Degradation States | The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time |"
     sequentialSoC                "Sequential SoC | The unit states of charge have to be used in sequential order and can only involve two neighboring SoCs at any time |"
-    maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour |"
+    maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour | minimum:0"
     maxERate                     "Max Discharging Rate | Maximum discharging rate in unit capacities per hour | minimum:0"
+    chargingLoss                 "Relative charging loss"
+    dischargingLoss              "Relative discharging loss"
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
 $onDelim
@@ -436,6 +442,10 @@ equations
     ) "Limit charging rate based on unit capacity."
   Eq_storage_eRateLimit(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Limit discharging rate based on unit capacity."
+  Eq_storage_charge(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Positive change in state of charge is influx."
+  Eq_storage_discharge(timeModel,nodesModel,years,storage_techs,vintage,commodity
+    ) "Negative change in state of charge is outflux."
 
   Eq_storage_levelStateSum(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Sum of degradation class storage levels is the global level."
@@ -652,6 +662,10 @@ Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
     + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs")
+    + (storage_techParam(storage_techs,vintage,"chargingLoss")/(1 - storage_techParam(storage_techs,vintage,"chargingLoss")))
+    * storage_charge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    + storage_techParam(storage_techs,vintage,"dischargingLoss")
+    * storage_discharge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_sizeParam(storage_techs,vintage,commodity,"size")
     * sum(soc_states$(storage_usedTechSoCState(storage_techs,vintage,soc_states)
                         and storage_validSoCRange(storage_techs,vintage)), 
@@ -686,6 +700,30 @@ Eq_storage_eRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,stora
     - storage_techParam(storage_techs,vintage,"maxERate")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
     * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage);
+    
+* // ### Storage Charging
+* // Increases in storage levels are accounted as charging amounts.
+* // {Eq_storage_charge}
+Eq_storage_charge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_techParam(storage_techs,vintage,"chargingLoss") > 0)
+    ..
+    storage_charge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =g=
+    storage_level(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
+    
+* // ### Storage Discharging
+* // Decreases in storage levels are accounted as discharging amounts.
+* // {Eq_storage_discharge}
+Eq_storage_discharge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+      and storage_techParam(storage_techs,vintage,"dischargingLoss") > 0)
+    ..
+    storage_discharge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    =g=
+    storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
 
 * // ### Storage Level Sum (degradation)
 * // The storage level is accounted individually by commissioning year in the case of degradation in order to prohibit the model to assign pre-existing storage cycles to newly built storage reservoirs and thereby avoiding degradation. All those storage levels represent the total storage level.
@@ -884,6 +922,8 @@ Model M_storage
   Eq_storage_unitsStatesNoRecovery
   Eq_storage_cRateLimit
   Eq_storage_eRateLimit
+  Eq_storage_charge
+  Eq_storage_discharge
   Eq_storage_levelStateSum
   Eq_storage_levelUpperLimitPerAge
   Eq_storage_chargeBasedDegradationDistribution
