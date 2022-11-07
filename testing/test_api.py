@@ -22,7 +22,7 @@ from remix.framework.api.instance import container_factory
 from remix.framework.api.run import run_remix
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.tools.utilities import build_timeseries_range
-from remix.framework.tools.utilities import read_csv
+from remix.framework.tools.utilities import read_unnamed_csv
 from remix.framework.tools.utilities import read_dat
 
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
@@ -404,7 +404,7 @@ class TestDataset:
         scenario.dataframes["maps"]["map_aggregatenodesmodel"] = new_map
 
         scenario.write(tp, inspect=False, fileformat="csv")
-        assert len(list(tp.iterdir())) == 8
+        assert len(list(tp.iterdir())) == 10
         converter_capacityparam = read_unnamed_csv(f"{tp}/converter_capacityparam.csv")
         map_aggregatenodesmodel = read_unnamed_csv(f"{tp}/map_aggregatenodesmodel.csv")
 
