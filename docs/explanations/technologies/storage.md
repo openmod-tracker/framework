@@ -16,7 +16,7 @@ advanced modelling of energy storage technologies, are not discussed here.
 
 According to the overall structure of REMix, a storage technology can be divided into a converter part and a storage part as illustrated in the following schema:
 
-```{figure} ../../img/LIB_graphic.png
+```{figure} /img/old_files/LIB_graphic.png
 :align: center
 Figure: Schema of storage implementation in REMix.
 ```

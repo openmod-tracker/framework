@@ -13,8 +13,6 @@ stages:
 
 .test_rules:
   rules:
-    - if: $RUN_TESTS == "0"
-      when: never
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
         - testing/**/*
@@ -31,9 +29,11 @@ stages:
   rules:
     - if: $DOCS_ON_DEMAND == "1"
       when: always
-    - if: $RUN_PAGES == "0"
-      when: never
-    - if: $UPSTREAM_BRANCH == $PAGES_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - docs/**/*
+        - remix/framework/**/*
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME =~ /^pages/
       changes:
         - docs/**/*
         - remix/framework/**/*
@@ -80,7 +80,7 @@ unit-tests:
   needs:
     - job: setup-tests
   script:
-    - coverage run --source=remix -m pytest testing/test_*.py --mode=solve -k "not instances"
+    - coverage run --source=remix -m pytest testing --mode=solve -k "not instances" remix --doctest-modules
     - coverage report
     - coverage xml
   rules:
@@ -151,8 +151,6 @@ model2tex:
     - model2tex.sh docs/scripts/remix -m remix
   rules:
     - !reference [.doc_rules, rules]
-  variables:
-    PAGES_BRANCH: $PAGES_BRANCH
   artifacts:
     expire_in: 1 day
     paths:
@@ -166,8 +164,6 @@ tech-docs:
     - python ./docs/scripts/parse_model_markdown.py
   rules:
     - !reference [.doc_rules, rules]
-  variables:
-    PAGES_BRANCH: $PAGES_BRANCH
   artifacts:
     expire_in: 1 day
     paths:
@@ -179,43 +175,28 @@ pages:
     - job: tech-docs
   script:
     - python ./docs/scripts/get_changelog_from_gitlab.py
-    - python -m sphinx -b html docs public
+    - sphinx-multiversion docs public --dump-metadata > docs/scripts/smv_versions.json
+    - python ./docs/scripts/parse_smv.py
+    - sphinx-multiversion docs public
+    - | # Add index.html to public root to redirect to $CI_DEFAULT_BRANCH/index.html
+      cat >public/index.html << EOF
+      <!DOCTYPE html>
+        <html>
+          <head>
+            <title>Redirecting to $CI_DEFAULT_BRANCH branch</title>
+            <meta charset="utf-8">
+            <meta http-equiv="refresh" content="0; url=./$CI_DEFAULT_BRANCH/index.html">
+            <link rel="canonical" href="$CI_PAGES_URL/$CI_DEFAULT_BRANCH/index.html">
+          </head>
+        </html>
+      EOF
   rules:
     - !reference [.doc_rules, rules]
-  variables:
-    PAGES_URL: $PAGES_URL
-    PAGES_BRANCH: $PAGES_BRANCH
   artifacts:
     expire_in: 1 hour
     paths:
     - public
     - docs/releases.md
-
-trigger-docs:
-  stage: docs
-  rules:
-    - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "dev"
-      changes:
-        - docs/**/*
-        - remix/framework/**/*
-  variables:
-    UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
-  trigger:
-    project: remix/docs
-    branch: dev
-
-trigger-docs-test:
-  stage: docs
-  rules:
-    - if: $CI_PROJECT_ID == "5228" && $CI_COMMIT_REF_NAME == "docs-test"
-      changes:
-        - docs/**/*
-        - remix/framework/**/*
-  variables:
-    UPSTREAM_BRANCH: $CI_COMMIT_REF_NAME
-  trigger:
-    project: remix/docs-test
-    branch: docs-test
 
 no-changes:
   before_script:

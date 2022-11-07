@@ -1,27 +1,78 @@
 """REMix data schema manager"""
+import json
 import os
 import re
 from glob import glob
 from pathlib import Path
 from pathlib import PurePath
+import logging
+from remix.framework import __remixhome__
+from remix.framework import __version__
+from remix.framework import __versionhome__
+import jsonschema
+import requests
 
-import json
-from typing import Union
-
-LATEST = Path(__file__).parent.joinpath("json").joinpath("latest")
-METADATA_EXISTS = LATEST.exists()
+from remix.framework.schema.parser import main as parse
+LATEST = Path(__versionhome__).joinpath("schema").joinpath("json")
+METADATA_EXISTS =  LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
-
-if (not METADATA_EXISTS) or METADATA_ISEMPTY:
-    from remix.framework.schema.parser import main as parse
-
-    parse()
+LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("table-schema.json")
+PROFILE = "https://specs.frictionlessdata.io/schemas/table-schema.json"
 
 
 class Manager:
     """REMix data schema manager. This class has methods to get the schemas from their input files."""
 
-    def get_resources(self, version: str = "latest") -> dict:
+    def __init__(self):
+        # Check schema consistency by init
+        self.check_latest()
+
+    def check_latest(self):
+        if (not METADATA_EXISTS) or METADATA_ISEMPTY:
+            parse()
+        # validate
+        internal_check = LATEST.exists()
+        if internal_check:
+            if not LOCAL_PROFILE.parent.is_dir():
+                LOCAL_PROFILE.parent.mkdir(exist_ok=True)
+            if not LOCAL_PROFILE.exists():
+                response = requests.get(PROFILE)
+                if response.status_code == 200:
+                    validation_profile = response.json()
+                    with open(LOCAL_PROFILE, "w") as fp:
+                        json.dump(validation_profile, fp)
+                else:
+                    logging.INFO(
+                        "The metadata profile could not be downloaded, skipping validation"
+                    )
+                    return
+            else:
+                with open(LOCAL_PROFILE, "r") as fp:
+                    validation_profile = json.load(fp)
+            validator_class = jsonschema.validators.validator_for(validation_profile)
+            validator = validator_class(validation_profile)
+            try:
+                schemas = self.get_schemas("latest")
+            except KeyError:
+                logging.INFO(
+                    "The local schemas are invalid, deleting and downloading again"
+                )
+                parse()
+            errors = {}
+            for schema in schemas:
+                try:
+                    validator.validate(schema)
+                except jsonschema.ValidationError:
+                    errors[schema] = []
+                    for e in validator.iter_errors(schema):
+                        errors[schema].append(e)
+            if len(errors.keys()) != 0:
+                wrong_schemas = list(errors.keys())
+                raise jsonschema.ValidationError(
+                    f"There was errors in: {wrong_schemas}"
+                )
+
+    def get_resources(self, version="latest"):
         """Get the model schemas as they are written by the parser. This includes keys that are not
         valid in the context of a tabular data schema but are necessary for a resource schema.
 
@@ -34,15 +85,10 @@ class Manager:
         Returns:
             dict: Dictionary with the resource schemas of the model.
         """
-        available_versions = list(Path(__file__).parent.joinpath("json").iterdir())
-        available_versions = [
-            s
-            for s in available_versions
-            if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or ("latest" in str(s))
-        ]
-        schema_dict = {PurePath(s).parts[-1]: s for s in available_versions}
-        version_values = {self.calculate_value(k): v for k, v in schema_dict.items()}
-        latest_version = version_values[max(version_values.keys())]
+        available_versions = list(Path(__remixhome__).iterdir())
+        available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or (f"{__version__}" in str(s))]
+        schema_dict = {PurePath(s).parts[-1]:s for s in available_versions}
+        latest_version = LATEST.as_posix()
 
         if version == "latest":
             schema_paths = self.find_schema_paths(latest_version)

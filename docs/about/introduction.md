@@ -11,7 +11,7 @@ framework we mean a collection of mutually compatible source codes required for
 one particular model, which can be combined in a modular manner. In this way
 you can reutilize the same modeling concepts (and associated source codes) to
 address different content focuses based on a common set of available model
-[features](/explanations/features.md).
+{ref}`features <explanations_label>`.
 
 REMix is developed for studies in the field of energy system modeling. This
 means you would usually use it to set up energy system optimization models
@@ -24,7 +24,7 @@ temporal dimension.
 The following figure from {cite}`Cao2021` may give an exemplary impression how
 models created with REMix can be generally characterized.
 
-```{figure} /about/img/ESOMs.png
+```{figure} /img/ESOM_scope.svg
 :align: center
 Figure: Characterization of REMix models.
 ```

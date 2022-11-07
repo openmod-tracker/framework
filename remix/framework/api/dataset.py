@@ -118,7 +118,7 @@ class ScenarioData:
             raise RuntimeError("Duplicate files found in the input")
 
     def write(
-        self, output_path=None, inspect=False, fileformat="csv"
+        self, output_path=None, inspect=False, fileformat="csv", dataframes=None
     ) -> Union[None, dict]:
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
@@ -127,7 +127,9 @@ class ScenarioData:
             inspect : If true, this function will return the dataframes.
             fileformat : Format of the inherited files.
         """
-        dataframes = self.dataframes
+        if dataframes is None:
+            dataframes = self.dataframes
+
         sets = dataframes["sets"]
         parameters = dataframes["parameters"]
         timeseries = dataframes["timeseries"]
@@ -258,6 +260,7 @@ class ScenarioData:
         roundts: int = 1,
         logger: FunctionType = lambda x: None,
         inherit: bool = False,
+        **kwargs
     ) -> ScenarioData:
         """Factory method to create an instance of ScenarioData from a
         filepath.
@@ -277,6 +280,7 @@ class ScenarioData:
             name=name,
             logger=logger,
             roundts=roundts,
+            **kwargs
         )
         instance.files.extend(parent_files)
         instance._find_files()
@@ -286,7 +290,7 @@ class ScenarioData:
 
     @classmethod
     def from_dataframes(
-        cls, dataframes: dict, version: str = "latest", name: str = "default"
+        cls, dataframes: dict, version: str = "latest", name: str = "default", **kwargs
     ) -> ScenarioData:
         """Factory method to create an instance of ScenarioData from a
         dictionary of dataframes.
@@ -313,7 +317,7 @@ class ScenarioData:
                 raise KeyError(f"the keys: {mssn} are not valid")
             dataframes = distribute_dictionary(dataframes)
 
-        instance = cls(path=None, version=version, name=name, dataframes=dataframes)
+        instance = cls(version=version, name=name, dataframes=dataframes, **kwargs)
         instance.ready = True
         return instance
 
