@@ -13,8 +13,9 @@ system models nowadays.
 
 ```{eval-rst}
 .. toctree::
+    :glob:
     :maxdepth: 1
 
-    tutorial-05
-    tutorial-06
+    tutorial-0[!1-4]
+    tutorial-[1-9][0-9]
 ```
