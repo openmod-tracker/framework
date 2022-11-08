@@ -82,8 +82,9 @@ setup(
             'sphinx-design',
             'sphinxcontrib.bibtex',
             'sphinx-autobuild',
-            'sphinx-multiversion',
-            'pydata-sphinx-theme<=0.10.1'
+            'sphinx-multiversion @ git+https://github.com/areleu/sphinx-multiversion.git',
+            'pydata-sphinx-theme<=0.10.1',
+            'jupytext'
         ],
     },
     entry_points={

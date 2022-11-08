@@ -29,10 +29,8 @@ it: <https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html>
 
 ```{eval-rst}
 .. toctree::
+    :glob:
     :maxdepth: 1
 
-    tutorial-01
-    tutorial-02
-    tutorial-03
-    tutorial-04
+    tutorial-0[1-4]
 ```
