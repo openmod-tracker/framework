@@ -27,9 +27,7 @@ zliterature
 :caption: Tutorials and Example Applications
 
 install-remix
-tutorials/basic
-tutorials/advanced
-example-projects
+tutorials/tutorials-intro
 ```
 
 ```{toctree}

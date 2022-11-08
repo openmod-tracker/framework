@@ -1,27 +1,23 @@
 ---
-title: Tutorials overview
+title: Basic tutorials
 lang: en-US
 ---
 (tutorials_basic_label)=
 
 # Basic tutorials
 
-The REMix tutorials are Python scripts. A detailed explanation on how to work
-with them can be found in the `./tutorials` directory of the REMix repository
-in the `README.md`. Below, you find an overview of the subpages that give an
-introduction into the content of each tutorial.
-
-The tutorials under the headline "Basic tutorials" introduce the very basic
+The basic tutorials introduce the very basic
 concepts of building and running an energy system optimization model with
 REMix. These basic concepts are:
 
 - converters (e.g., conventional and renewable power plants, electrolyzers,
-  compressor units, ...)
-- sources and sinks (primarily demands and imports)
+  compressor units, ...) [-> Tutorial 1]
+- sources and sinks (primarily demands and imports) [-> Tutorial 1]
 - storage technologies (e.g., lithium-ion battery, pumped hydro storage, ...)
+[-> Tutorial 2]
 - energy transmission (e.g., electrical grids or natural gas and hydrogen
-  pipelines)
-- electric vehicles (controlled and uncontrolled charging)
+  pipelines) [-> Tutorial 3]
+- electric vehicles (controlled and uncontrolled charging)  [-> Tutorial 4]
 
 ```{note}
 If you are not yet familiar with the basic functions of the Pandas package, you
@@ -29,6 +25,7 @@ can check out the 10-minute tutorial to try to get a little more accustomed to
 it: <https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html>
 
 ```
+
 
 ```{eval-rst}
 .. toctree::

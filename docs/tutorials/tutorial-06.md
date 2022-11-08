@@ -1,8 +1,8 @@
 ---
-title: "Tutorial 6: ..."
+title: "06: ..."
 lang: en-US
 ---
 
-# Tutorial 6: ...
+# 06: ...
 
-...
+more content to come
