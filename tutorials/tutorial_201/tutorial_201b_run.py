@@ -1,22 +1,22 @@
 # %% [markdown]
 # ## Part b: running the model
 #
-# For further explanations on what happens in this part of the model execution, refer to `tutorial_01b_run.py`.
+# For further explanations on what happens in this part of the model execution, refer to `tutorial_101b_run`.
 # %%
-# loading model built in `tutorial_03a_build.py`
+# loading model built in `tutorial_201a_build`
 from remix.framework.api.instance import Instance
 import pathlib as pt
 
-_path_tut3_data = pt.Path("../tutorial_03/data")
+_path_tut201_data = pt.Path("../tutorial_201/data")
 
-if not _path_tut3_data.exists():
-    raise IOError("You need to run tutorial 3a first!")
+if not _path_tut201_data.exists():
+    raise IOError("You need to run tutorial 201a first!")
 
-m = Instance.from_path(_path_tut3_data)
+m = Instance.from_path(_path_tut201_data)
 # %%
 # running GAMS from Python script
 m.run(
-    resultfile="tutorial_03",
+    resultfile="tutorial_201",
     lo=3,
     names=1,
     postcalc=1,

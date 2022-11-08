@@ -1,5 +1,5 @@
 # %% [markdown]
-# # Tutorial 1
+# # Tutorial 101 - Converters, sources and sinks
 #
 # ## Part a: setting up the model
 #

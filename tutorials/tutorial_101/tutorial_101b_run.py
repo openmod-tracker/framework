@@ -1,25 +1,25 @@
 # %% [markdown]
 # ## Part b: running the model
 #
-# In the first script of this tutorial (`tutorial_01a_build`), we configured our model and wrote its content to
+# In the first script of this tutorial (part a), we configured our model and wrote its content to
 # `*.dat` files. In the following steps, the written `*.dat` files are used as inputs to the GAMS optimization.
 # Part a of this tutorial needs to be executed before this part can be successfully run.
 
 # %%
-# reading in model built in `tutorial_01a_build.py`
+# reading in model built in `tutorial_101a_build`
 from remix.framework.api.instance import Instance
 import pathlib as pt
 
-_path_tut1_data = pt.Path("../tutorial_01/data")
+_path_tut101_data = pt.Path("../tutorial_101/data")
 
-if not _path_tut1_data.exists():
-    raise IOError("You need to run tutorial 1a first!")
+if not _path_tut101_data.exists():
+    raise IOError("You need to run tutorial 101a first!")
 
-m = Instance.from_path(_path_tut1_data)
+m = Instance.from_path(_path_tut101_data)
 
 # setting the directory the model data should be written to
 # a folder "./data" in the project directory is the default in REMix
-m.datadir = _path_tut1_data
+m.datadir = _path_tut101_data
 # %% [markdown]
 # ### Executing optimization model in GAMS
 #
@@ -38,7 +38,7 @@ m.datadir = _path_tut1_data
 # %%
 # running GAMS from Python script
 m.run(
-    resultfile="tutorial_01",
+    resultfile="tutorial_101",
     lo=3,
     postcalc=1,
     roundts=1,

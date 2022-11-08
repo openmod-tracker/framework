@@ -1,4 +1,4 @@
-# Tutorial 1 - part d: bonus tasks
+# Part d: bonus tasks
 
 ## (1) Error handling - Part 1: Using the `*.lst` file
 

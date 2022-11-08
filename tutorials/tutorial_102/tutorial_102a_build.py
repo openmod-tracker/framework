@@ -1,5 +1,5 @@
 # %% [markdown]
-# # Tutorial 2
+# # Tutorial 102 - Storage technologies
 #
 # ## Part a: setting up the model
 #
@@ -8,7 +8,7 @@
 # energies was mainly limited by the feed-in profiles. As a next step, in this tutorial we include technologies to
 # store the electrical energy from the volatile renewable sources and thus add a flexibility.
 #
-# As mentioned during tutorial_01, we will use it as a base model here by reading its `*.dat` files into a REMixInstance
+# As mentioned during tutorial_101, we will use it as a base model here by reading its `*.dat` files into an Instance
 # object `m` and adding a storage technology to it.
 
 # %%
@@ -17,8 +17,8 @@ from remix.framework.api.instance import Instance
 import pandas as pd
 import pathlib as pt
 
-# reading in model built in `tutorial_01a_build.py`
-_path_tut1_data = pt.Path("../tutorial_01/data")
+# reading in model built in `tutorial_101a_build`
+_path_tut1_data = pt.Path("../tutorial_101/data")
 
 if not _path_tut1_data.exists():
     raise IOError("You need to run tutorial 1a first!")
@@ -34,8 +34,8 @@ idx = pd.IndexSlice
 # %% [markdown]
 # ### Adding a storage technology
 #
-# After loading the model and dependencies from our base model (i.e. `tutorial_01a_build.py`), we can now simply add the
-# components of the storage.
+# After loading the model and dependencies from our base model (i.e. `tutorial_101a_build.py`), we can now simply add
+# the components of the storage.
 #
 # Storage technologies are typically comprised of two parts:
 # (1) the energy storage itself;

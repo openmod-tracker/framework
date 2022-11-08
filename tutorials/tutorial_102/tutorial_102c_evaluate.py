@@ -1,7 +1,7 @@
 # %% [markdown]
 # ## Part c: evaluation of results
 #
-# As in tutorial_01, we want to have a quick look at the optimization results. The first part will be an overview of
+# As in tutorial_101, we want to have a quick look at the optimization results. The first part will be an overview of
 # installed capacities again, in the second part we will have a look at the influence that the battery has on the
 # generation profiles.
 
@@ -17,7 +17,7 @@ result_dir = "./results"
 idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
-results = read_remix_gdx_all(f"{result_dir}/tutorial_02.gdx")
+results = read_remix_gdx_all(f"{result_dir}/tutorial_102.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 

@@ -3,7 +3,7 @@
 #
 # We have now learned how to set up and run a basic energy system model in REMix that should have solved correctly.
 #
-# You can now open up the file `tutorial_01.gdx` in the `results` folder to see the results of the optimization. Try to
+# You can now open up the file `tutorial_101.gdx` in the `results` folder to see the results of the optimization. Try to
 # find out the total system costs and how the system costs are split up between investment and fuel costs as well as
 # how many gas turbines are required to fulfil the electricity demand at each hour of the year.
 #
@@ -25,7 +25,7 @@ idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
 
-results = read_remix_gdx_all(f"{result_dir}/tutorial_01.gdx")
+results = read_remix_gdx_all(f"{result_dir}/tutorial_101.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 #

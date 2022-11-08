@@ -1,5 +1,5 @@
 # %% [markdown]
-# # Tutorial 3
+# # Tutorial 103 - Inter-regional energy transportation
 #
 # ## Part a: setting up the model
 #
@@ -7,8 +7,7 @@
 # technologies to store the electrical energy from the volatile renewable sources. As a next step, in this tutorial we
 # include the possibility to transport energy between the model nodes.
 #
-#
-# As done before, we will use the previous tutorial_02 as a base model by reading its `*.dat` files into a
+# As done before, we will use the previous tutorial_102 as a base model by reading its `*.dat` files into a
 # Instance object `m` and adding a transport technology to it.
 
 # %%
@@ -18,13 +17,13 @@ import pandas as pd
 import numpy as np
 import pathlib as pt
 
-# reading tutorial 2 into REMixInstance object `m`
-_path_tut2_data = pt.Path("../tutorial_02/data")
+# reading previous tutorial into Instance object `m`
+_path_tut102_data = pt.Path("../tutorial_102/data")
 
-if not _path_tut2_data.exists():
-    raise IOError("You need to run tutorial 2a first!")
+if not _path_tut102_data.exists():
+    raise IOError("You need to run tutorial 102a first!")
 
-m = Instance.from_path(_path_tut2_data)
+m = Instance.from_path(_path_tut102_data)
 
 # define often-used shortcut
 idx = pd.IndexSlice

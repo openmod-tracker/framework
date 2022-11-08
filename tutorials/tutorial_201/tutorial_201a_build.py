@@ -1,11 +1,11 @@
 # %% [markdown]
-# # Tutorial 4
+# # Tutorial 201 - Electric vehicles
 #
 # ## Part a: setting up the model
 #
-# In this tutorial we have a closer look at **electric vehicles**.
+# In this tutorial we have a closer look at **electric vehicles** with controlled and uncontrolled charging.
 #
-# We will use the model from tutorial_03 as a base model by reading its `*.dat` files into a Instance object `m`
+# We will use the model from tutorial_103 as a base model by reading its `*.dat` files into a Instance object `m`
 # and adding electric vehicles (EVs) to it.
 
 # %%
@@ -15,11 +15,11 @@ import pandas as pd
 import numpy as np
 import pathlib as pt
 
-# reading tutorial 3 into REMixInstance object `m`
-_path_tut3_data = pt.Path("../tutorial_03/data")
+# reading tutorial 103 into REMixInstance object `m`
+_path_tut3_data = pt.Path("../tutorial_103/data")
 
 if not _path_tut3_data.exists():
-    raise IOError("You need to run tutorial 3a first!")
+    raise IOError("You need to run tutorial 103a first!")
 
 m = Instance.from_path(_path_tut3_data)
 

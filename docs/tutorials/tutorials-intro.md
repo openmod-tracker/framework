@@ -1,5 +1,5 @@
 ---
-title: Introduction to tutorials
+title: Introduction to REMix tutorials
 lang: en-US
 ---
 (tutorials_introduction_label)=
@@ -9,6 +9,10 @@ lang: en-US
 This page gives a general overview of the structure of the REMix tutorials.
 The REMix tutorials are Python scripts that are being translated to iPython
 notebooks automatically using the `jupytext` package.
+
+The tutorials are separated into a basic and an advanced category. The
+numbering of the basic tutorials starts with a 1, the advanced tutorials
+with a 2.
 
 ## Building the model (part a)
 
@@ -44,7 +48,7 @@ and plot some exemplary results.
 ## Bonus tasks (part d)
 
 The bonus tasks try to give some extended knowledge on the model building in REMix.
-In tutorial 1, for example, an introduction into error handling in REMix/GAMS is
+In tutorial 101, for example, an introduction into error handling in REMix/GAMS is
 given. Others compare the influence of implementing different technologies on the
 overall optimization results.
 

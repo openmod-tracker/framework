@@ -24,7 +24,7 @@ zliterature
 
 ```{toctree}
 :maxdepth: 2
-:caption: Tutorials and Example Applications
+:caption: Tutorials
 
 install-remix
 tutorials/tutorials-intro

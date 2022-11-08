@@ -17,7 +17,7 @@ result_dir = "./results"
 idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
-results = read_remix_gdx_all(f"{result_dir}/tutorial_04.gdx")
+results = read_remix_gdx_all(f"{result_dir}/tutorial_201.gdx")
 # %% [markdown]
 # ## Evaluating converter capacities
 #
