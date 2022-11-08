@@ -87,7 +87,7 @@ set pc_storage_techParam
     usageDegradation             "Usage Degradation | Indicate whether the storage unit has charge-based degradation states | | boolean | |"
     sequentialDegradationStates  "Sequential Degradation States | The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time |"
     sequentialSoC                "Sequential SoC | The unit states of charge have to be used in sequential order and can only involve two neighboring SoCs at any time |"
-    maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour |"
+    maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour | minimum:0"
     maxERate                     "Max Discharging Rate | Maximum discharging rate in unit capacities per hour | minimum:0"
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
@@ -126,8 +126,8 @@ $onempty
 set pc_storage_SoCParam 
     / 
     SoC             "State of charge | Nominal SoC of this state |"
-    cRate           "Maximum charge rate | Maximum charge rate at current SoC |"
-    eRate           "Minimum charge rate | Maximum discharge rate at current SoC |"
+    cRate           "Maximum charge rate | Maximum charge rate at current SoC | minimum:0"
+    eRate           "Maximum discharge rate | Maximum discharge rate at current SoC | minimum:0"
     selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC |"
     /;
 table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
