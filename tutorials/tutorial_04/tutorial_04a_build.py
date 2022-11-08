@@ -1,5 +1,7 @@
 # %% [markdown]
-# # Tutorial 4 - part a: setting up the model
+# # Tutorial 4
+#
+# ## Part a: setting up the model
 #
 # In this tutorial we have a closer look at **electric vehicles**.
 #
@@ -276,10 +278,11 @@ converter_activityProfile = converter_activityProfile.swaplevel(i=1, j=2, axis=0
 m.profile.add(converter_activityProfile, "converter_activityprofile")
 converter_activityProfile
 # %% [markdown]
-# ## Adding a storage reservoir for the battery fleet
+# ### Adding a storage reservoir for the battery fleet
+#
 # Now that we have a converter representing the charging station we need to add a storage reservoir that represent the
 # fleet battery
-
+#
 # %%
 # EV Storage Reservoir
 # technology parameters
@@ -355,7 +358,8 @@ accounting_storageUnits = accounting_storageUnits.dropna(how="all").fillna(0)
 m.parameter.add(accounting_storageUnits, "accounting_storageunits")
 accounting_storageUnits
 # %%
-# Adding EV Storage (SoC) profiles
+# ### Adding EV Storage (SoC) profiles
+#
 # EV Flexible Load
 # The flexible load profile describes the fraction of the capacity that can be shifted at the given time,
 # it is associated with the converter component of EV storage.
@@ -470,7 +474,7 @@ m.profile.add(SoCMin_minmax, "storage_levelprofile")
 m.profile.add(SoCMax_minmax, "storage_levelprofile")
 SoCMax_minmax
 # %% [markdown]
-# Adding EV Demand for Driving (Sink)
+# ### Adding EV Demand for Driving (Sink)
 
 # We now need to add a demand for driving, which represent the power needed for propulsion. It is modelled as a sink
 # which is supplied by a new commodity called 'electricity for driving', which represents the outflow from the vehicle
@@ -598,8 +602,8 @@ converter_capacityParam["unitsLowerLimit"] = max_capacity["unitsUpperLimit"].val
 m.parameter.add(converter_capacityParam, "converter_capacityparam")
 converter_capacityParam
 # %% [markdown]
-# EV Storage Converter (Charging Infrastucture - Energy System) for uncontrolled charging (UC)
-
+# ### EV Storage Converter (Charging Infrastucture - Energy System) for uncontrolled charging (UC)
+#
 # Uncontrolled charging is simply modelled as an additional inflexible demand. To this scope, we define a new converter
 # (the charging station) which converts the electricity coming from the electrical grid into Li-Ion stored in the
 # EV fleet battery.

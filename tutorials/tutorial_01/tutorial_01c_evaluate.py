@@ -1,5 +1,5 @@
 # %% [markdown]
-# # Tutorial 1 - Part c: evaluation of results
+# ## Part c: evaluation of results
 #
 # We have now learned how to set up and run a basic energy system model in REMix that should have solved correctly.
 #

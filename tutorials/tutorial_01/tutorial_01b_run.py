@@ -1,7 +1,7 @@
 # %% [markdown]
-# # Tutorial 1 - Part b: running the model
+# ## Part b: running the model
 #
-# In the first script of this tutorial (`tutorial_01a_build.py`), we configured our model and wrote its content to
+# In the first script of this tutorial (`tutorial_01a_build`), we configured our model and wrote its content to
 # `*.dat` files. In the following steps, the written `*.dat` files are used as inputs to the GAMS optimization.
 # Part a of this tutorial needs to be executed before this part can be successfully run.
 
@@ -21,7 +21,7 @@ m = Instance.from_path(_path_tut1_data)
 # a folder "./data" in the project directory is the default in REMix
 m.datadir = _path_tut1_data
 # %% [markdown]
-# ## Executing optimization model in GAMS
+# ### Executing optimization model in GAMS
 #
 # In this section, the model we built above is finally executed and optimized using GAMS. We do that from this
 # Python script using the function `run` from the Instance. The model can also be optimized from
@@ -44,7 +44,7 @@ m.run(
     roundts=1,
 )
 # %% [markdown]
-# ### Explanation for command line arguments to GAMS function call
+# #### Explanation for command line arguments to GAMS function call
 #
 # `lo=3` : log option of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=4`
 #          will write out a log file)

@@ -1,5 +1,7 @@
 # %% [markdown]
-# # Tutorial 1 - part a: setting up the model
+# # Tutorial 1
+#
+# ## Part a: setting up the model
 #
 # This is the first tutorial to introduce a way to set up a model in REMix. It presents a basic model with four regions
 # including renewable energy sources, conventional power plant technologies, an electrical demand and accounting for
@@ -12,7 +14,7 @@
 # (e.g. demand response).
 
 # %% [markdown]
-# ## Setting up Python
+# ### Setting up Python
 #
 # In this first section, we are importing the Python packages needed to run the model and later exemplary evaluation.
 # There are also directories defined where the model data and optimization results will be stored.
@@ -27,7 +29,7 @@ from remix.framework.api.instance import Instance
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]
-# ## General introduction to building models in REMix
+# ### General introduction to building models in REMix
 #
 # For the setup of a model in REMix, preprocessing of data is necessary. To do that, the tutorials make use of Pandas
 # DataFrames. These are separately set up and collected in lists, before these are being written to *.dat files that
@@ -67,13 +69,13 @@ m = Instance()
 # load input data
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # %% [markdown]
-# ## Defining the model scope
+# ### Defining the model scope
 #
 # Here is where the model building starts. First of all, we define the model scope.
 #
 # The model scope describes the fundamental dimensions of the model, e.g. which distinct regions and years are modeled.
 #
-# ### Spatial scope
+# #### Spatial scope
 #
 # - `set.nodesdata` : describes the regions for which input data is provided such as profiles and capacities for
 # power plants
@@ -84,7 +86,7 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # (like `CH_data` to `CH_model`) or a n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to `DE_model`) if
 # multiple data regions should be summed up to a model region.
 #
-# ### Temporal scope
+# #### Temporal scope
 #
 # - `set.years` : the individual years which can be modeled for historical and new power plants
 # - `set.yearssel` : the years which should be optimized during the run. For now we only use a single year to be
@@ -124,7 +126,7 @@ m.set.add(["1980", "1990", "2000", "2010", "2020", "2030", "2040", "2050"], "yea
 # "set_yearsSel"
 m.set.add(["2030"], "yearssel")
 # %% [markdown]
-# ## Setting the objective function and indicator bounds
+# ### Setting the objective function and indicator bounds
 #
 # Models in REMix are usually optimized based on a cost-minimization approach. The framework theoretically also allows
 # other approaches.
@@ -191,9 +193,9 @@ accounting_perIndicator["perIndicator"] = 1
 m.parameter.add(accounting_perIndicator, "accounting_perindicator")
 accounting_perIndicator
 # %% [markdown]
-# ## Converter technologies
+# ### Converter technologies
 #
-# ### Adding converter technologies
+# #### Adding converter technologies
 #
 # In this section, the basic structure of including different converter technologies in REMix is introduced.
 #
@@ -374,9 +376,9 @@ accounting_converterUnits.fillna(0, inplace=True)
 m.parameter.add(accounting_converterUnits, "accounting_converterunits")
 accounting_converterUnits
 # %% [markdown]
-# ## Sources and sinks
+# ### Sources and sinks
 #
-# ### Adding a demand profile as sink
+# #### Adding a demand profile as sink
 #
 # In this part, we set a demand for the data node `DE_data` (which is aggregated to the model node `DE_model`) only.
 # The region name and year have to be included in the `map.aggregatenodesmodel` and `set.years` defined in the
@@ -425,7 +427,7 @@ sourcesink_config.dropna(inplace=True)
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
 # %% [markdown]
-# ### Add sources for fuels and sinks for carbon emissions
+# #### Add sources for fuels and sinks for carbon emissions
 #
 # Since CCGT uses CH4 as a fuel, we need to allow import of CH4 for the model region `DE_model` (since the technology is
 # only installed there). This is very similar to the source-sink technology we used for the electrical demand. However,
@@ -505,16 +507,15 @@ sourcesink_config.dropna(inplace=True)
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
 # %% [markdown]
-# ## Appending the DataFrames
+# ### Writing DataFrames to files
 #
 # In this section we collect the DataFrames from the previous sections and convert
-# them to `*.dat` files inside the folder which was specified in the beginning. Also
-# note that most of the DataFrames will be rounded to 3 digits automatically before
-# writing the files.
+# them to `*.dat` files inside the folder which was specified in the beginning or
+# the `data/` directory by default. Writing to `*.csv` files will work similarly.
 
 # %%
-# write all *.dat files to `tutorial_01/data/` by calling `write_remix_dat_files` method
+# write all *.dat files to `tutorial_01/data/`
 m.write(fileformat="dat")
 # %% [markdown]
-# We have finished building our REMix data model now. In part b of this tutorial_01, we are looking into how we can
-# execute it.
+# We have finished building our REMix data model now. In part b of this tutorial_01,
+# we are looking into how we can execute it.

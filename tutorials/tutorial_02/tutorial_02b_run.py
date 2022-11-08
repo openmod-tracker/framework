@@ -1,5 +1,5 @@
 # %% [markdown]
-# # Tutorial 2 - Part b: running the model
+# ## Part b: running the model
 #
 # For further explanations on what happens in this part of the model execution, refer to `tutorial_01b_run.py`.
 # %%

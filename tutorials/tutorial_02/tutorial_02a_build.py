@@ -1,5 +1,7 @@
 # %% [markdown]
-# # Tutorial 2 - part a: setting up the model
+# # Tutorial 2
+#
+# ## Part a: setting up the model
 #
 # In this tutorial we have a closer look at **storage technologies**. In the first tutorial we had renewable energies in
 # the system and checked two weeks with the highest and lowest renewable generation. The feed-in from renewable
@@ -30,7 +32,7 @@ m.datadir = "./data"
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]
-# ## Adding a storage technology
+# ### Adding a storage technology
 #
 # After loading the model and dependencies from our base model (i.e. `tutorial_01a_build.py`), we can now simply add the
 # components of the storage.
@@ -43,7 +45,7 @@ idx = pd.IndexSlice
 # and discharging a storage reservoir and that reservoir itself that contains the chosen commodity (in this case
 # electricity).
 #
-# ### The charging/discharging unit (=converter)
+# #### The charging/discharging unit (=converter)
 #
 # First, we will define the storage converter, i.e. the charging/discharging unit.
 #
@@ -144,7 +146,7 @@ accounting_converterUnits.fillna(0, inplace=True)
 m.parameter.add(accounting_converterUnits, "accounting_converterunits")
 accounting_converterUnits
 # %% [markdown]
-# ### The storage reservoir
+# #### The storage reservoir
 #
 # The storage features are always connected to a node and commodity combination and allow storing the connected
 # commodity freely up to the rated capacity of the storage reservoir. We account for storage units in the same manner
