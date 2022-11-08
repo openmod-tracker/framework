@@ -32,5 +32,5 @@ it: <https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html>
     :glob:
     :maxdepth: 1
 
-    tutorial-0[1-4]
+    tutorial-0[1-3]
 ```
