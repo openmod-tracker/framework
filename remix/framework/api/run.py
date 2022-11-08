@@ -54,7 +54,7 @@ def _find_gams_pythonapi():
 
     gams_dir = os.path.dirname(gams_exe)
 
-    pydir = sys.prefix
+    pydir = os.path.split(os.path.realpath(sys.executable))[0]
     # for GAMS Python to find the environment with REMix installed
     if os.getenv("GMSPYTHONHOME") is None:
         os.environ["GMSPYTHONHOME"] = pydir
@@ -68,19 +68,19 @@ def _find_gams_pythonapi():
     pyver = f"{sys.version_info.major}{sys.version_info.minor}"
     gamspy = os.path.join(gams_dir, "apifiles/Python/gams")
     gamspy_api = os.path.join(gams_dir, f"apifiles/Python/api_{pyver}")
-    # gamspy_api = f"{gams_dir}/apifiles/Python/api_{pyver}"
-    # # for GAMS Python to find its own Python modules
-    # pythonpath = os.getenv("PYTHONPATH")
-    # if pythonpath is None:
-    #     os.environ["PYTHONPATH"] = os.pathsep.join([gamspy, gamspy_api])
-    # elif "apifiles/Python/gams" not in pythonpath:
-    #     os.environ["PYTHONPATH"] = os.pathsep.join(
-    #         [
-    #             gamspy,
-    #             gamspy_api,
-    #             os.environ["PYTHONPATH"],
-    #         ]
-    #     )
+
+    # for GAMS Python to find its own Python modules
+    pythonpath = os.getenv("PYTHONPATH")
+    if pythonpath is None:
+        os.environ["PYTHONPATH"] = os.pathsep.join([gamspy, gamspy_api])
+    elif "apifiles/Python/gams" not in pythonpath:
+        os.environ["PYTHONPATH"] = os.pathsep.join(
+            [
+                gamspy,
+                gamspy_api,
+                os.environ["PYTHONPATH"],
+            ]
+        )
 
     # for your environment Python to find the GAMS Python modules
     syspath = sys.path
