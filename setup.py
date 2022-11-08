@@ -72,7 +72,7 @@ setup(
             'coverage',
             'flake8',
             'isort',
-            'pytest',
+            'pytest<=7.1.3',
             'pytest-cov',
             'pytest-parallel',
         ],
