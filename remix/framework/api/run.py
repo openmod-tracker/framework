@@ -6,6 +6,7 @@ from subprocess import PIPE
 from subprocess import Popen
 
 from remix.framework import __gamscode__
+from find_libpython import find_libpython
 
 
 class GAMSPathError(Exception):
@@ -53,20 +54,13 @@ def _find_gams_pythonapi():
 
     gams_dir = os.path.dirname(gams_exe)
 
-    pydir = os.path.split(os.path.split(os.path.realpath(sys.executable))[0])[0]
+    pydir = sys.prefix
     # for GAMS Python to find the environment with REMix installed
     if os.getenv("GMSPYTHONHOME") is None:
         os.environ["GMSPYTHONHOME"] = pydir
 
     if os.getenv("GMSPYTHONLIB") is None:
-        if os.name == "posix":
-            pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
-            os.environ["GMSPYTHONLIB"] = os.path.join(
-                pydir, "lib", f"libpython{pyver}.so"
-            )
-        else:
-            pyver = f"{sys.version_info.major}{sys.version_info.minor}"
-            os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")
+        os.environ["GMSPYTHONLIB"] = find_libpython()
 
     pyver = f"{sys.version_info.major}{sys.version_info.minor}"
     gamspy = os.path.join(gams_dir, "apifiles/Python/gams")
