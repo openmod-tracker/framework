@@ -63,12 +63,12 @@ DEV = [
 ]
 EXTRAS_REQUIRE = {
     "dev": DEV,
-    "docs": DOCS,
     "polars": POLARS,
     "excel": EXCEL,
 }
 
 EXTRAS_REQUIRE["all"] = list(itertools.chain.from_iterable(EXTRAS_REQUIRE.values()))
+EXTRAS_REQUIRE["docs"] = DOCS
 
 setup(
     name="remix.framework",
