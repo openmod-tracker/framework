@@ -83,7 +83,8 @@ setup(
             'sphinxcontrib.bibtex',
             'sphinx-autobuild',
             'sphinx-multiversion',
-            'pydata-sphinx-theme<=0.10.1'
+            'pydata-sphinx-theme<=0.10.1',
+            'jupytext'
         ],
     },
     entry_points={
