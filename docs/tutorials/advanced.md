@@ -16,6 +16,6 @@ system models nowadays.
     :glob:
     :maxdepth: 1
 
-    tutorial-0[!1-4]
+    tutorial-0[!1-3]
     tutorial-[1-9][0-9]
 ```
