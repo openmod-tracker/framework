@@ -46,7 +46,7 @@ setup-tests:
   script:
     - mamba remove -y -n ci-remix-test --all
     - mamba create -y -n ci-remix-test python=3.9
-    - mamba activate mamba activate ci-remix-test
+    - mamba activate ci-remix-test
     - pip install -e .[dev,polars,excel]
   rules:
     - !reference [.test_rules, rules]
