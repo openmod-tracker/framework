@@ -52,10 +52,11 @@ def _find_gams_pythonapi():
         )
         raise GAMSPathError(msg)
 
+    pydir = sys.exec_prefix
 
     # for GAMS Python to find the environment with REMix installed
     if os.getenv("GMSPYTHONHOME") is None:
-        os.environ["GMSPYTHONHOME"] = sys.exec_prefix
+        os.environ["GMSPYTHONHOME"] = pydir
 
     if os.getenv("GMSPYTHONLIB") is None:
         os.environ["GMSPYTHONLIB"] = find_libpython()
@@ -64,7 +65,7 @@ def _find_gams_pythonapi():
     print(os.getenv("GMSPYTHONLIB"))
 
     pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
-    sitepkg = os.path.join(sys.exec_prefix, "lib", f"python{sys.exec_prefix}", "site-packages ")
+    sitepkg = os.path.join(pydir, "lib", f"python{pyver}", "site-packages")
 
     gams_pyver = f"{sys.version_info.major}{sys.version_info.minor}"
     gams_dir = os.path.dirname(gams_exe)
