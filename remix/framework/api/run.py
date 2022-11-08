@@ -62,22 +62,26 @@ def _find_gams_pythonapi():
     if os.getenv("GMSPYTHONLIB") is None:
         os.environ["GMSPYTHONLIB"] = find_libpython()
 
+    print(os.getenv("GMSPYTHONHOME"))
+    print(os.getenv("GMSPYTHONLIB"))
+
     pyver = f"{sys.version_info.major}{sys.version_info.minor}"
     gamspy = os.path.join(gams_dir, "apifiles/Python/gams")
     gamspy_api = os.path.join(gams_dir, f"apifiles/Python/api_{pyver}")
-    gamspy_api = f"{gams_dir}/apifiles/Python/api_{pyver}"
-    # for GAMS Python to find its own Python modules
-    pythonpath = os.getenv("PYTHONPATH")
-    if pythonpath is None:
-        os.environ["PYTHONPATH"] = os.pathsep.join([gamspy, gamspy_api])
-    elif "apifiles/Python/gams" not in pythonpath:
-        os.environ["PYTHONPATH"] = os.pathsep.join(
-            [
-                gamspy,
-                gamspy_api,
-                os.environ["PYTHONPATH"],
-            ]
-        )
+    # gamspy_api = f"{gams_dir}/apifiles/Python/api_{pyver}"
+    # # for GAMS Python to find its own Python modules
+    # pythonpath = os.getenv("PYTHONPATH")
+    # if pythonpath is None:
+    #     os.environ["PYTHONPATH"] = os.pathsep.join([gamspy, gamspy_api])
+    # elif "apifiles/Python/gams" not in pythonpath:
+    #     os.environ["PYTHONPATH"] = os.pathsep.join(
+    #         [
+    #             gamspy,
+    #             gamspy_api,
+    #             os.environ["PYTHONPATH"],
+    #         ]
+    #     )
+
     # for your environment Python to find the GAMS Python modules
     syspath = sys.path
     if gamspy not in syspath:
