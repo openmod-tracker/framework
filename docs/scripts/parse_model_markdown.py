@@ -3,9 +3,11 @@ from pathlib import Path
 import os
 import re
 from remix.framework.schema.templates import sm
-SOURCE_DIRECTORY = Path("./remix/framework/model/source").resolve()
-TARGET_DIRECTORY = Path("./docs/reference/remix.model").resolve()
-TEX_FILE = Path("./docs/scripts/remix.tex").resolve()
+import sys
+
+SOURCE_PATH = "remix/framework/model/source"
+DOCUMENTATION_PATH = "docs/reference/remix.model"
+TEX_FILE_PATH = "docs/scripts/remix.tex"
 HEADER = "| Name | Title |  Description | Constraints | Requirement |\n"
 SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | \n"
 GENERIC = "| {0} | {1} | {2} | {3} |  {4} |\n"
@@ -14,19 +16,34 @@ TABLE_LENGTH = 5
 schemas = sm.get_schemas("latest")
 # %%
 def main():
+    if len(sys.argv) > 1:
+        base_dir = sys.argv[1]
+        if Path(base_dir).exists():
+            compile_markdown_from_model(base_dir)
+        else:
+            raise ValueError(f"The given directory: {base_dir} does not exists.")
+    else:
+        compile_markdown_from_model(".")
+
+def compile_markdown_from_model(base_directory):
+    source_directory = Path(base_directory).joinpath(SOURCE_PATH).resolve()
+    if not source_directory.exists():
+        raise ValueError(f"The source directory: {source_directory} does not exist.")
+    output_directory = Path(base_directory).joinpath(DOCUMENTATION_PATH).resolve()
+    tex_file = Path(base_directory).joinpath(TEX_FILE_PATH).resolve()
     file_list = [os.path.join(root, cur_file)
-             for root, dirs, files in os.walk(SOURCE_DIRECTORY)
+             for root, dirs, files in os.walk(source_directory)
              for cur_file in files
              if (".gms" in cur_file)]
-    target_files = {s: target_directory(s) for s in file_list}
+    target_files = {s: name_target_files(s, source_directory, output_directory) for s in file_list}
     # Construct map of equations
-    equations_raw, variables_raw, parameters_raw, symbols_raw, sets_raw = extract_tex_data(TEX_FILE)
+    equations_raw, variables_raw, parameters_raw, symbols_raw, sets_raw = extract_tex_data(tex_file)
     equation_dict = build_equation_dictionary(equations_raw)
     set_table = build_set_table(sets_raw)
     set_input_files_content = build_input_files_content()
     variables_tables = build_variables_tables(variables_raw)
     equation_dict = reformat_equations(equation_dict)
-    os.makedirs(TARGET_DIRECTORY, exist_ok=True)
+    os.makedirs(output_directory, exist_ok=True)
     readme_list = []
     for gams_file in file_list:
         # Extract data from the .gms files
@@ -65,7 +82,6 @@ def main():
         if status == 0:
             print("Parsed: {}".format(gams_file))
             readme_list.append(out_path.name)
-    #write_readme(readme_list)
 
 def extract_source_data(source_file: Path):
     """Open source_file and extract the markdown templates [markdown],
@@ -115,13 +131,13 @@ def parse_markdown_table(raw):
         table += GENERIC.format(*padded)
     return name, table
 
-def target_directory(original_dir, ):
-    source_name = SOURCE_DIRECTORY.name
+def name_target_files(original_dir, source_directory, output_directory):
+    source_name = source_directory.name
     original_path = Path(original_dir)
     parent = original_path.parent.name
     file_name = original_path.name.replace(".gms", ".md")
     new_name = "_".join([parent,file_name]) if parent != source_name else file_name
-    target_dir = TARGET_DIRECTORY.joinpath(new_name)
+    target_dir = output_directory.joinpath(new_name)
     return target_dir
 
 def write_out(chunk, filepath):
@@ -255,7 +271,7 @@ lang: en-UK
     out_md = head + md if len(md) != 0 else md
     return out_md
 
-def write_readme(file_list):
+def write_readme(file_list, output_directory):
     HEAD = """---
 title: Technical Documentation
 lang: en-UK
@@ -270,7 +286,7 @@ lang: en-UK
     for file in file_list:
         display_name = Path(file).stem
         outfile += TEMPLATE.format(" ".join(display_name.split("_")).capitalize(), display_name.lower())
-    write_out(outfile, os.path.join(TARGET_DIRECTORY,"README.md"))
+    write_out(outfile, os.path.join(output_directory,"README.md"))
 
 def build_input_files_content():
     resources = sm.get_resources()
@@ -286,6 +302,6 @@ def build_input_files_content():
         set_markdown = HEADER3 + TITLE + DESCRIPTION
         content += set_markdown
     return content
+
 if __name__=="__main__":
     main()
-# %%
