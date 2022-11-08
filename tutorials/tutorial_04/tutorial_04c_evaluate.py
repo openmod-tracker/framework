@@ -1,9 +1,9 @@
 # %% [markdown]
-# # Tutorial 4 - Part c: evaluation of results
+# ## Part c: evaluation of results
 #
-# As in tutorial_01, we want to have a quick look at the optimization results. The first part will be an overview of
-# installed capacities again, in the second part we will have a look at the influence that electric vehicles have on the
-# generation profiles.
+# As in the other tutorials, we want to have a quick look at the optimization results. The first part will be an
+# overview of installed capacities again, in the second part we will have a look at the influence that electric
+# vehicles have on the generation profiles.
 
 # %%
 # importing dependencies
@@ -33,7 +33,7 @@ ev_cc_caps = caps.loc[idx[:, :, "EVs_CC", :, "total"], :]
 print(ev_cc_caps)
 print(ev_uc_caps)
 # %% [markdown]
-# ## Evaluating EV demand profiles
+# ### Evaluating EV demand profiles
 
 # %%
 # convert commodity balances to a Pandas DataFrame

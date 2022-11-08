@@ -1,5 +1,7 @@
 # %% [markdown]
-# # Tutorial 3 - part a: setting up the model
+# # Tutorial 3
+#
+# ## Part a: setting up the model
 #
 # In this tutorial we have a closer look at **transport technologies**. In the second tutorial we had added
 # technologies to store the electrical energy from the volatile renewable sources. As a next step, in this tutorial we
@@ -27,7 +29,7 @@ m = Instance.from_path(_path_tut2_data)
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]
-# ## Adding a transport technology
+# ### Adding a transport technology
 #
 # After loading the model and dependencies from our base model, we can now simply add the components of the transport
 # technology. In this tutorial, this will be a high-voltage direct current ("HVDC") grid.
@@ -199,8 +201,9 @@ indicators_distance = indicators_distance.fillna(0)
 m.parameter.add(indicators_distance, "accounting_transportdistance")
 indicators_distance
 # %% [markdown]
-# ## Adding additional demand and converters to the model
-# Add profiles for PV and Wind onshore in for data nodes of France, Switzerland and Italy.
+# ### Adding additional demand and converters to the model
+#
+# Add profiles for PV and Wind onshore in for data nodes of FR, CH and IT.
 # %%
 # "converter_activityProfile.dat"
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
@@ -229,7 +232,7 @@ for data_node in ["CH_data", "FR_data", "IT_data"]:
 m.profile.converter_activityprofile
 converter_activityProfile
 # %% [markdown]
-# Add demand data nodes of France, Switzerland and Italy.
+# Add demand data nodes of FR, CH and IT.
 # %%
 # "sourcesink_profile.dat"
 demand_IT_FR_CH = profiles[["demand_IT", "demand_FR", "demand_CH"]]
@@ -265,7 +268,7 @@ demand_cfg["usesFixedProfile"] = 1
 m.parameter.add(demand_cfg, "sourcesink_config")
 demand_cfg
 # %% [markdown]
-# Add converter capacities to the data nodes of France, Switzerland and Italy.
+# Add converter capacities to the data nodes of FR, CH and IT.
 # %%
 # "converter_capacityParam.dat"
 converter_capacityParam = pd.DataFrame(
