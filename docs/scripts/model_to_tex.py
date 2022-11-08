@@ -11,7 +11,6 @@ DOCFILE_PATH = "docs/scripts/remix"
 TESTCASE_PATH = "testing/instances/minimal_lp/data"
 
 def main():
-    print(sys.argv)
     if len(sys.argv) > 1:
         base_dir = sys.argv[1]       
     else:
