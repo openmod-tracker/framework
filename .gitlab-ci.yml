@@ -45,7 +45,7 @@ setup-tests:
     - echo "Setting up ci-remix-test environment"
   script:
     - mamba env remove -y -n ci-remix-test
-    - mamba env create -y -n ci-remix-test python=3.9
+    - mamba create -y -n ci-remix-test python=3.9
     - mamba activate ci-remix-test
     - pip install -e .[dev]
   rules:
@@ -57,7 +57,7 @@ setup-docs:
     - echo "Setting up ci-remix-docs environment"
   script:
     - mamba env remove -y -n ci-remix-docs
-    - mamba env create -y -n ci-remix-docs python=3.9
+    - mamba create -y -n ci-remix-docs python=3.9
     - mamba activate ci-remix-docs
     - pip install -e .[docs]
   rules:
