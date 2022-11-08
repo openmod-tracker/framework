@@ -23,6 +23,8 @@ def parse_markdown_from_tutorials(base_directory):
     for tutorial_directoy in tutorial_directories:
         tutorial_number = re.search(r"\_(\d\d)", tutorial_directoy)[1]
         tutorial_parts = glob.glob(Path(tutorial_directoy).as_posix() + "/tutorial*.py")
+        # sorting in case it is accessed randomly
+        tutorial_parts.sort(key=lambda x: re.search("_\d\d(\w)_", x)[1])
         current_tutorial = ""
         for part in tutorial_parts:
             compiled = jt.read(part)
