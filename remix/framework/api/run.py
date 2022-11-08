@@ -53,7 +53,7 @@ def _find_gams_pythonapi():
 
     gams_dir = os.path.dirname(gams_exe)
 
-    pydir = sys.prefix
+    pydir = os.path.split(os.path.split(os.path.realpath(sys.executable))[0])[0]
     # for GAMS Python to find the environment with REMix installed
     if os.getenv("GMSPYTHONHOME") is None:
         os.environ["GMSPYTHONHOME"] = pydir
