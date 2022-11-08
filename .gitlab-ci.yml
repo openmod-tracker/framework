@@ -10,7 +10,7 @@ stages:
 
 .test_rules:
   before_script:
-    - source activate /tmp/gitlab-runner/envs/ci-remix-test
+    - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
   rules:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
@@ -26,7 +26,7 @@ stages:
 
 .doc_rules:
   before_script:
-    - source activate /tmp/gitlab-runner/envs/ci-remix-docs
+    - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
   rules:
     - if: $DOCS_ON_DEMAND == "1"
       when: always
@@ -46,7 +46,7 @@ setup-tests:
   script:
     - rm -rf /tmp/gitlab-runner/envs/ci-remix-test
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-test
-    - source activate /tmp/gitlab-runner/envs/ci-remix-test
+    - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
     - pip install -e .[dev]
   rules:
     - !reference [.test_rules, rules]
@@ -58,7 +58,7 @@ setup-docs:
   script:
     - rm -rf /tmp/gitlab-runner/envs/ci-remix-docs
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-docs
-    - source activate /tmp/gitlab-runner/envs/ci-remix-docs
+    - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
     - pip install -e .[dev]
   rules:
     - !reference [.doc_rules, rules]
