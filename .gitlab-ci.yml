@@ -3,15 +3,14 @@ variables:
     value: "0"
     description: "Set to true to build docs from GitLab"
 
-before_script:
-  - mamba activate remix-ci
-
 stages:
   - test
   - docs
   - release
 
 .test_rules:
+  before_script:
+    - mamba activate ci-remix-test
   rules:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
@@ -26,6 +25,8 @@ stages:
         - setup.py
 
 .doc_rules:
+  before_script:
+    - mamba activate ci-remix-docs
   rules:
     - if: $DOCS_ON_DEMAND == "1"
       when: always
@@ -41,11 +42,11 @@ stages:
 setup-tests:
   stage: test
   before_script:
-    - echo "skippping before script"
+    - echo "Setting up ci-remix-test environment"
   script:
-    - mamba remove -y -n remix-ci --all
-    - mamba create -y -n remix-ci python=3.9
-    - mamba activate remix-ci
+    - mamba remove -y -n ci-remix-test --all
+    - mamba create -y -n ci-remix-test python=3.9
+    - mamba activate mamba activate ci-remix-test
     - pip install -e .[dev,polars,excel]
   rules:
     - !reference [.test_rules, rules]
@@ -53,11 +54,11 @@ setup-tests:
 setup-docs:
   stage: docs
   before_script:
-    - echo "skippping before script"
+    - echo "Setting up ci-remix-docs environment"
   script:
-    - mamba remove -y -n remix-ci --all
-    - mamba create -y -n remix-ci python=3.9
-    - mamba activate remix-ci
+    - mamba remove -y -n ci-remix-docs --all
+    - mamba create -y -n ci-remix-docs python=3.9
+    - mamba activate ci-remix-docs
     - pip install -e .[docs]
   rules:
     - !reference [.doc_rules, rules]
@@ -79,6 +80,8 @@ unit-tests:
   allow_failure: true
   needs:
     - job: setup-tests
+  before_script:
+    - !reference [.test_rules, before_script]
   script:
     - coverage run --source=remix -m pytest testing --mode=solve -k "not instances" remix --doctest-modules
     - coverage report
@@ -96,6 +99,8 @@ test-remix:
   stage: test
   needs:
     - job: setup-tests
+  before_script:
+    - !reference [.test_rules, before_script]
   script:
     - remix test
   rules:
@@ -117,6 +122,8 @@ test-packaging:
   allow_failure: true
   needs:
     - job: setup-tests
+  before_script:
+    - !reference [.test_rules, before_script]
   script:
     - pip install twine
     - python setup.py sdist bdist_wheel
@@ -129,6 +136,8 @@ check-metrics:
   allow_failure: true
   needs:
     - job: test-remix
+  before_script:
+    - !reference [.test_rules, before_script]
   script:
     - remix test --mode=metrics
   rules:
@@ -146,6 +155,8 @@ model2tex:
   stage: docs
   needs:
     - job: setup-docs
+  before_script:
+    - !reference [.doc_rules, before_script]
   script:
     - remix run --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
     - model2tex.sh docs/scripts/remix -m remix
@@ -160,6 +171,8 @@ tech-docs:
   stage: docs
   needs:
     - job: model2tex
+  before_script:
+    - !reference [.doc_rules, before_script]
   script:
     - python ./docs/scripts/parse_model_markdown.py
   rules:
@@ -173,6 +186,8 @@ pages:
   stage: docs
   needs:
     - job: tech-docs
+  before_script:
+    - !reference [.doc_rules, before_script]
   script:
     - python ./docs/scripts/get_changelog_from_gitlab.py
     - sphinx-multiversion docs public --dump-metadata > docs/scripts/smv_versions.json
@@ -200,7 +215,7 @@ pages:
 
 no-changes:
   before_script:
-    - echo "skippping before script"
+    - echo "No environment required for no-changes"
   rules:
     - if: $RUN_TESTS == "0"
       when: never
@@ -223,35 +238,36 @@ no-changes:
   script:
     - date
 
-build-notebooks:
-  stage: release
-  needs:
-    - job: setup-release
-  script:
-    - jupytext --to ipynb **/tutorial*.py
-  artifacts:
-    paths:
-    - tutorials/**/*.ipynb
-    - zip -r jupyter-notebooks.zip tutorials/**/*.ipynb
-    expire_in: 1 day
-  only:
-    - tags
-
-release-tag:
-  stage: release
-  needs:
-    - job: build-notebooks
-      artifacts: true
-  rules:
-    - if: $CI_COMMIT_TAG
-  script:
-    - echo "Running the release job."
-  release:
-    tag_name: $CI_COMMIT_TAG
-    name: 'Release $CI_COMMIT_TAG'
-    description: 'Release created using the release-cli.'
- # assets:
- #   links:
- #     - name: 'Jupyter notebooks'
- #       url: 'jupyter-notebooks.zip'
- #       filepath: 'jupyter-notebooks.zip'
+# Build juypter notebooks along release - currently the keyword assets is not supported
+#build-notebooks:
+#  stage: release
+#  needs:
+#    - job: setup-release
+#  script:
+#    - jupytext --to ipynb **/tutorial*.py
+#  artifacts:
+#    paths:
+#    - tutorials/**/*.ipynb
+#    - zip -r jupyter-notebooks.zip tutorials/**/*.ipynb
+#    expire_in: 1 day
+#  only:
+#    - tags
+#
+#release-tag:
+#  stage: release
+#  needs:
+#    - job: build-notebooks
+#      artifacts: true
+#  rules:
+#    - if: $CI_COMMIT_TAG
+#  script:
+#    - echo "Running the release job."
+#  release:
+#    tag_name: $CI_COMMIT_TAG
+#    name: 'Release $CI_COMMIT_TAG'
+#    description: 'Release created using the release-cli.'
+#  assets:
+#    links:
+#      - name: 'Jupyter notebooks'
+#        url: 'jupyter-notebooks.zip'
+#        filepath: 'jupyter-notebooks.zip'
