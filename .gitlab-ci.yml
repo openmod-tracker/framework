@@ -45,7 +45,7 @@ setup-tests:
     - echo "Setting up ci-remix-test environment"
   script:
     - rm -rf /tmp/gitlab-runner/envs/ci-remix-test
-    - python -m virtualenv --always-copy /tmp/gitlab-runner/envs/ci-remix-test
+    - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-test
     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
     - pip install -e .[dev]
   rules:
@@ -57,7 +57,7 @@ setup-docs:
     - echo "Setting up ci-remix-docs environment"
   script:
     - rm -rf /tmp/gitlab-runner/envs/ci-remix-docs
-    - python -m virtualenv --always-copy /tmp/gitlab-runner/envs/ci-remix-docs
+    - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-docs
     - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
     - pip install -e .[dev]
   rules:
