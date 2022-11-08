@@ -20,7 +20,7 @@ except ModuleNotFoundError:
 
 
 def merge_dfs(df_list: list):
-    """Function to merge list of pandas.DataFrames to one common DataFrame
+    """Merge list of pandas.DataFrames to one common DataFrame
 
     Parameters
     ----------
@@ -30,7 +30,7 @@ def merge_dfs(df_list: list):
     Returns
     -------
     pandas.DataFrame
-        single Pandas DataFrame
+        single pandas.DataFrame
     """
     if len(df_list) > 0:
         df_out = pd.concat(df_list, axis=0)
@@ -43,8 +43,7 @@ def merge_dfs(df_list: list):
 
 
 def merge_dicts(dict1, dict2, update_only=False):
-    """
-    Merge the contents of two dicts.
+    """Merge the contents of two dicts.
 
     Parameters
     ----------
@@ -104,7 +103,7 @@ def merge_dicts(dict1, dict2, update_only=False):
 
 
 def concat_ts(df_list):
-    """Function to concatenate profiles from list of pandas.DataFrames
+    """Concatenate profiles from list of pandas.DataFrames
 
     Parameters
     ----------
@@ -114,7 +113,7 @@ def concat_ts(df_list):
     Returns
     -------
     pandas.DataFrame
-        single Pandas DataFrame
+        single pandas.DataFrame
     """
     df_out = pd.DataFrame()
 
@@ -128,7 +127,7 @@ def concat_ts(df_list):
 
 
 def read_dat(file: str):
-    """Function to read :code:`.dat` files into pandas.DataFrames.
+    """Read :code:`.dat` files into pandas.DataFrames.
 
     Parameters
     ----------
@@ -137,7 +136,7 @@ def read_dat(file: str):
 
     Returns
     -------
-    Pandas DataFrame : pandas.DataFrame
+    pandas.DataFrame : pandas.DataFrame
         same content as the input code:`.dat` file
     """
     if os.stat(file).st_size == 0:
@@ -179,12 +178,12 @@ def read_dat(file: str):
 
 
 def to_dat(df: pd.DataFrame, fname: str):
-    """Function to transform pandas.DataFrames to :code:`.dat` files
+    """Transform pandas.DataFrames to :code:`.dat` files
 
     Parameters
     ----------
     df : pandas.DataFrame
-        Pandas DataFrame
+        pandas.DataFrame
     fname : str
         file name; path to file the Pandas DataFrame is supposed to be written to
     """
@@ -230,8 +229,8 @@ def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x
         Original DataFrame from raw input data.
     file : str
         Path of the input file
-    _logger : _type_
-        _description_. Defaults to None.
+    _logger : FunctionType, optional
+        A logging function that takes strings as input. Defaults to lambda x: None.
 
     Returns
     -------
@@ -278,7 +277,7 @@ def read_csv(file: str):
     Returns
     -------
     pandas.DataFrame
-        Pandas.DataFrame with the data stored from the .csv file.
+        pandas.DataFrame with the data stored from the .csv file.
     """
     if os.stat(file).st_size == 0:
         return None
@@ -317,7 +316,7 @@ def read_file(file: str):
     Returns
     -------
     pandas.DataFrame
-        Pandas.DataFrame with the data stored from the file.
+        pandas.DataFrame with the data stored from the file.
     """
     if file.endswith(".csv"):
         df = read_csv(file)
@@ -349,7 +348,7 @@ def build_timeseries_range(as_list: bool = False):
 
 
 def read_remix_gdx_all(gdx_path: str):
-    """Function to read in :code:`.gdx` file into dictionary of pandas.DataFrames with GAMS Transfer
+    """Read in :code:`.gdx` file into dictionary of pandas.DataFrames with GAMS Transfer
 
     Parameters
     ----------
@@ -373,7 +372,7 @@ def read_remix_gdx_all(gdx_path: str):
 
 
 def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str):
-    """Function to read in gdx files into pandas.DataFrames with GAMS Transfer
+    """Read in gdx files into pandas.DataFrames with GAMS Transfer
 
     Parameters
     ----------
