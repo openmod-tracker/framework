@@ -578,8 +578,8 @@ commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesMode
         and storage_sizeParam(storage_techs,vintage,commodity,"size"))
     = commodity_balance_ext(%selscen%timeModelToCalc,accNodesModel,nodesModelToCalc,accYears,yearsToCalc,storage_techs,vintage,commodity)
     + storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge"))
-    - storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity);
+        - storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    - storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity);
 
 commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,yearsToCalc),sourcesink_techs(techs),vintage,commodity)
     $(sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
