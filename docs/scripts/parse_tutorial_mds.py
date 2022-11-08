@@ -26,7 +26,7 @@ def parse_markdown_from_tutorials(base_directory):
         current_tutorial = ""
         for part in tutorial_parts:
             compiled = jt.read(part)
-            parsed = jt.writes(compiled, "myst")
+            parsed = jt.writes(compiled, "md")
             current_tutorial +=parsed
         
         if tutorial_number is not None:
