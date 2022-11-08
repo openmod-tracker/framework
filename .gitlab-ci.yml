@@ -151,48 +151,48 @@ check-metrics:
     paths:
       - metrics.txt
 
-model2tex:
-  stage: docs
-  needs:
-    - job: setup-docs
-  before_script:
-    - !reference [.doc_rules, before_script]
-  script:
-    - remix run --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
-    - model2tex.sh docs/scripts/remix -m remix
-  rules:
-    - !reference [.doc_rules, rules]
-  artifacts:
-    expire_in: 1 day
-    paths:
-    - docs/scripts/remix.tex
+# model2tex:
+#   stage: docs
+#   needs:
+#     - job: setup-docs
+#   before_script:
+#     - !reference [.doc_rules, before_script]
+#   script:
+#     - remix run --datadir=testing/instances/minimal_lp/data docfile=docs/scripts/remix --roundts=1
+#     - model2tex.sh docs/scripts/remix -m remix
+#   rules:
+#     - !reference [.doc_rules, rules]
+#   artifacts:
+#     expire_in: 1 day
+#     paths:
+#     - docs/scripts/remix.tex
 
-tech-docs:
-  stage: docs
-  needs:
-    - job: model2tex
-  before_script:
-    - !reference [.doc_rules, before_script]
-  script:
-    - python ./docs/scripts/parse_model_markdown.py
-  rules:
-    - !reference [.doc_rules, rules]
-  artifacts:
-    expire_in: 1 day
-    paths:
-    - docs/reference/remix.model/*.md
+# tech-docs:
+#   stage: docs
+#   needs:
+#     - job: model2tex
+#   before_script:
+#     - !reference [.doc_rules, before_script]
+#   script:
+#     - python ./docs/scripts/parse_model_markdown.py
+#   rules:
+#     - !reference [.doc_rules, rules]
+#   artifacts:
+#     expire_in: 1 day
+#     paths:
+#     - docs/reference/remix.model/*.md
 
 pages:
   stage: docs
-  needs:
-    - job: tech-docs
+  # needs:
+  #   - job: tech-docs
   before_script:
     - !reference [.doc_rules, before_script]
   script:
     - python ./docs/scripts/get_changelog_from_gitlab.py
     - sphinx-multiversion docs public --dump-metadata > docs/scripts/smv_versions.json
-    - python ./docs/scripts/parse_smv.py
-    - sphinx-multiversion docs public
+    - python ./docs/scripts/parse_smv.py 
+    - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py
     - | # Add index.html to public root to redirect to $CI_DEFAULT_BRANCH/index.html
       cat >public/index.html << EOF
       <!DOCTYPE html>
