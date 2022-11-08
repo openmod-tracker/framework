@@ -73,17 +73,25 @@ class Manager:
                 )
 
     def get_resources(self, version="latest"):
-        """Get the model schemas as they are written by the parser. This includes keys that are not
-        valid in the context of a tabular data schema but are necessary for a resource schema.
+        """Get the model schemas as they are written by the parser.
 
-        Args:
-            version (str, optional): Version of the model resource schemas. Defaults to "latest".
+        This includes keys that are not valid in the context of a tabular data schema but are necessary for a resource
+        schema.
 
-        Raises:
-            KeyError: If a invalid version is given.
+        Parameters
+        ----------
+        version : str, optional
+            Version of the model resource schemas. Defaults to "latest".
 
-        Returns:
-            dict: Dictionary with the resource schemas of the model.
+        Returns
+        -------
+        dict
+            Dictionary with the resource schemas of the model.
+
+        Raises
+        ------
+        KeyError
+            If a invalid version is given.
         """
         available_versions = list(Path(__remixhome__).iterdir())
         available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or (f"{__version__}" in str(s))]
@@ -110,18 +118,33 @@ class Manager:
     def get_schemas(self, version: str = "latest") -> dict:
         """Returns schemas valid in the context of a tabular data schema.
 
-        Args:
-            version (str, optional): ersion of the model schemas. Defaults to "latest".
+        Parameters
+        ----------
+        version : str, optional
+            version of the model schemas. Defaults to "latest".
 
-        Returns:
-            dict: Dictionary with the schemas of the model.
+        Returns
+        -------
+        dict
+            Dictionary with the schemas of the model.
         """
         resources = self.get_resources(version=version)
         schemas = {k: v["schema"] for k, v in resources.items() if k != "version"}
         return schemas
 
     def get_tabular_package_template(self, version: str = "latest") -> dict:
-        """Get the given schema version as a template for building tabular data packages."""
+        """Get the given schema version as a template for building tabular data packages.
+
+        Parameters
+        ----------
+        version : str, optional
+            version of the model schemas. Defaults to "latest".
+
+        Returns
+        -------
+        dict
+            Dictionary with the tabular data packages.
+        """
         resources = self.get_resources(version=version)
         resource_array = [v for k, v in resources.items() if k != "version"]
         ver = resources["version"]
@@ -136,11 +159,15 @@ class Manager:
     def find_schema_paths(path: str) -> dict:
         """Helper method to find schemas in a given directory.
 
-        Args:
-            path (str): Path of the directory containing the schemas.
+        Parameters
+        ----------
+        path : str
+            Path of the directory containing the schemas.
 
-        Returns:
-            list: List of the schemas contained in the given directory.
+        Returns
+        -------
+        list
+            List of the schemas contained in the given directory.
         """
         schema_paths = glob(os.path.join(path, "*.schema.json"))
         return schema_paths
@@ -149,11 +176,15 @@ class Manager:
     def load_schema(path) -> dict:
         """Helper method to load schemas from its path.
 
-        Args:
-            path (str): Path to the schema.
+        Parameters
+        ----------
+        path : str
+            Path to the schema.
 
-        Returns:
-            dict: Dictionary with a single schema information.
+        Returns
+        -------
+        dict
+            Dictionary with a single schema information.
         """
         with open(os.path.join(path), "rb") as f:
             schema = json.loads(f.read())
@@ -161,7 +192,18 @@ class Manager:
 
     @staticmethod
     def calculate_value(string: str) -> Union[str, int]:
-        """Calculate value of the schema semantic version."""
+        """Calculate value of the schema semantic version.
+
+        Parameters
+        ----------
+        string : str
+            _description_
+
+        Returns
+        -------
+        _type_
+            _description_
+        """
         vals = [int(st) for st in string.split(".") if st != "latest"]
         return (
             vals[0] * 100 + vals[1] * 10 + vals[2] * 1 if string != "latest" else string

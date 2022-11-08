@@ -85,9 +85,7 @@ def write_schemas(schemas, as_resource=True):
             json.dump(output_file, output, indent=4)
 
 def extract_source_data(source_file: Path):
-    """Open source_file and extract the markdown templates [markdown],
-    and the raw parameter tables [tables]
-    """
+    """Open source_file and extract the markdown templates [markdown], and the raw parameter tables [tables]"""
     with open(source_file, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
@@ -138,8 +136,7 @@ def get_fields(chunk):
 
 
 def get_tables(chunk):
-    """Find parameter domains based on a regex pattern
-    """
+    """Find parameter domains based on a regex pattern"""
     # old_pattern:  (?s)((\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))
     all_tables = re.findall(r'(?s)((\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=/;).*?)(?=\))\)', chunk, re.IGNORECASE)
     all_tables = [dom[0] for dom in all_tables]

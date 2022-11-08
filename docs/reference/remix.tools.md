@@ -29,6 +29,7 @@
 
 ## remix.framework.tools.utilities module
 
+```{eval-rst}
 .. automodule:: remix.framework.tools.utilities
    :members:
    :undoc-members:
