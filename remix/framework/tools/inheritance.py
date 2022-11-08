@@ -8,12 +8,18 @@ def main_inheritance(
 ) -> None:
     """Main Inheritance methods. To be used embedded in GAMS code.
 
-    Args:
-        scr_dir (str): Scratch directory where GAMS writes temporary files.
-        base_path (str): Base path of the data directory.
-        scen_dir (str): Path of the scenario directory. The separator should be the one used in unix systems independent of the system:  '/'
-        roundts (int, optional): If its set to 0 the time series won't be rounded if they are too wide raising an error. Defaults to 0.
-        _logger (FunctionType, optional): A logging function that takes strings as input. Defaults to lambda x: None.
+    Parameters
+    ----------
+    scr_dir : str
+        Scratch directory where GAMS writes temporary files.
+    base_path : str
+        Base path of the data directory.
+    scen_dir : str
+        Path of the scenario directory. The separator should be the one used in unix systems independent of the system:  '/'
+    roundts : int, optional
+        If its set to 0 the time series won't be rounded if they are too wide raising an error. Defaults to 0.
+    _logger : FunctionType, optional
+        A logging function that takes strings as input. Defaults to lambda x: None.
     """
     scenario = Path(scen_dir).as_posix()
     if scenario == ".":

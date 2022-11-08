@@ -6,6 +6,18 @@ idx = pd.IndexSlice
 
 
 def build_cmat(inc):
+    """_summary_
+
+    Parameters
+    ----------
+    inc : _type_
+        _description_
+
+    Returns
+    -------
+    _type_
+        _description_
+    """
     df = pd.DataFrame(inc)
     df.index = pd.MultiIndex.from_tuples(df[0]).swaplevel(i=0, j=1)
     df = df[1].reset_index().replace({-1: "start", 1: "end"})
