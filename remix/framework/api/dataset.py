@@ -293,8 +293,8 @@ class ScenarioData:
             name of the scenario, defaults to "base".
         roundts : int, optional
             Round the timeseries to match the GAMS maximum filelength restriction, defaults to 1.
-        logger : str, optional
-            _description_
+        logger : FunctionType, optional
+            A logging function that takes strings as input. Defaults to lambda x: None.
         inherit : bool, optional
             Inherit the scenario, defaults to False.
         """
