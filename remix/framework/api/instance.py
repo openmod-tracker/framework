@@ -91,7 +91,7 @@ class Instance(ScenarioData):
         self.update_dataframes()
 
         if not os.path.exists(self.datadir):
-            os.mkdir(self.datadir)
+            os.makedirs(self.datadir)
         dataframes = self.build_dataframes_to_write()
         dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat, dataframes=dataframes)
         return dataframes
@@ -463,19 +463,30 @@ def container_factory(descriptor, name="Container"):
 
             self.schemas = schemas
             self.custom_defaults = custom_defaults
-            self._set_default_values_from_schemas()
+            self._set_default_values_and_dtypes_from_schemas()
 
-        def _set_default_values_from_schemas(self):
+        def _set_default_values_and_dtypes_from_schemas(self):
             """Read schemas as set the defaults for all columns of all parameters."""
             required_schemas = {
                 schema: self.schemas[schema] for schema in self.schemas if schema in self._attrs
             }
             self.defaults = {}
+            self.datatypes = {}
 
             for schema_name in required_schemas:
                 index_names = [fk["fields"][0] for fk in required_schemas[schema_name]["foreignKeys"]]
                 self.defaults[schema_name] = {
                     f.get("name"): float(f.get("constraints", {}).get("default", np.nan))
+                    for f in required_schemas[schema_name]["fields"]
+                    if f.get("name") not in index_names
+                }
+                dtype_lookup = {
+                    "number": float,
+                    "integer": int,
+                    "boolean": int,
+                }
+                self.datatypes[schema_name] = {
+                    f.get("name"): dtype_lookup[f.get("type", "number")]
                     for f in required_schemas[schema_name]["fields"]
                     if f.get("name") not in index_names
                 }
@@ -500,8 +511,13 @@ def container_factory(descriptor, name="Container"):
                     dataframes[label] = df_out.fillna(self.defaults[label])
                 else:
                     dataframes[label] = self.__dict__[f"_{label}"].fillna(self.defaults[label])
-                dataframes[label] = dataframes[label].loc[:, ~(np.isnan(dataframes[label]).all())]
-                dataframes[label] = dataframes[label].fillna(0)
+
+                if not dataframes[label].empty:
+                    dataframes[label] = dataframes[label].loc[:, ~(np.isnan(dataframes[label]).all())]
+                    dataframes[label] = dataframes[label].fillna(0)
+                    dataframes[label] = dataframes[label].astype(
+                        {k: v for k, v in self.datatypes[label].items() if k in dataframes[label].columns}
+                    )
 
             return dataframes
 
