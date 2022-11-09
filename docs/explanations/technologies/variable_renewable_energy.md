@@ -9,7 +9,7 @@ lang: en-US
 
 This page explains renewable energy power plants based on time-varying input, represented by converters in REMix which supply electricity. Technologies comprise photovoltaic power plants, onshore and offshore wind turbines as well as run-of-river power plants.
 
-Due to the heterogeneity of modeled technologies, we only give an abstract overview. For details of VRE modeling refer to {footcite}`Scholz_2012, Pfenniger_2016, Staffell_2016`. The available renewable energy varies on seasonal and daily scales. In order to grasp this variation, (sub-)hourly timeseries are used to represent discrete historic years of this variability. Please be aware of limitations of drawing policy-relevant conclusions if not accounting for inter-annual variability {footcite}`Collins_2018`.
+Due to the heterogeneity of modeled technologies, we only give an abstract overview. For details of VRE modeling refer to {cite}`Scholz_2012, Pfenniger_2016, Staffell_2016`. The available renewable energy varies on seasonal and daily scales. In order to grasp this variation, (sub-)hourly timeseries are used to represent discrete historic years of this variability. Please be aware of limitations of drawing policy-relevant conclusions if not accounting for inter-annual variability {cite}`Collins_2018`.
 
 ## VRE modeling in REMix
 
@@ -39,7 +39,7 @@ Curtailment can be considered in REMix by including a fixed activity profile for
 The variability of wind and PV energy sources can be modeled in REMix as a
 combination of {ref}`source  <remix_model_core_sourcesink_label>`,
 {ref}`converter <remix_model_core_converter_label>` and
-{ref}`commodity <remix_model_core_sets_label>`.
+{ref}`commodity <remix_model_sets_label>`.
 
 ### Source/Sink
 
@@ -159,9 +159,3 @@ Sets:
 | perIndicator | 1 | You can link the different cost components, such as investment costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
 
 ## Data sources
-
-# References
-
-```{eval-rst}
-.. footbibliography::
-```

@@ -254,8 +254,8 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 * // {table_transport_linkStartEnd} 
 set pc_transport_linkStartEnd
     /
-    start               "Link start | Region where the link connection starts | enum:[0,1]"
-    end                 "Link end | Region where the link connection ends | enum:[0,1]"
+    start               "Link start | Region where the link connection starts | | boolean | | "
+    end                 "Link end | Region where the link connection ends | | boolean | | "
     /;
 table transport_linkStartEndLoad(linksData,nodesData,pc_transport_linkStartEnd)
 $onDelim

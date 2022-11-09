@@ -19,7 +19,7 @@ _path_tut3_data = pt.Path("../tutorial_03/data")
 if not _path_tut3_data.exists():
     raise IOError("You need to run tutorial 3a first!")
 
-m = Instance.from_path(_path_tut3_data, as_lists=True)
+m = Instance.from_path(_path_tut3_data)
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -132,7 +132,7 @@ converter_techParam = pd.DataFrame(
 converter_techParam.loc[idx["EVs_CC", :], "lifeTime"] = 15
 converter_techParam.loc[idx["EVs_CC", :], "activityUpperLimit"] = 1
 
-m.parameter.converter_techparam.append(converter_techParam)
+m.parameter.add(converter_techParam, "converter_techparam")
 converter_techParam
 # %%
 # converter coefficients
@@ -149,7 +149,7 @@ converter_coefficient.loc[
 ] = -0.99
 
 converter_coefficient.dropna(how="all", inplace=True)
-m.parameter.converter_coefficient.append(converter_coefficient)
+m.parameter.add(converter_coefficient, "converter_coefficient")
 converter_coefficient
 
 # %%
@@ -166,7 +166,7 @@ accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "interest"] = 0.06
 accounting_converterUnits.loc[idx["OMFix", :, "EVs_CC", :], "perUnitTotal"] = 16.0
 accounting_converterUnits.fillna(0, inplace=True)
 
-m.parameter.accounting_converterunits.append(accounting_converterUnits)
+m.parameter.add(accounting_converterUnits, "accounting_converterunits")
 accounting_converterUnits
 # %%
 # Adding operational costs for the activities of the converter
@@ -185,7 +185,7 @@ accounting_converterActivity.loc[
     idx["OMVar", :, "EVs_CC", :, "Discharge"], "perActivity"
 ] = 0.001
 
-m.parameter.accounting_converteractivity = [accounting_converterActivity]
+m.parameter.add(accounting_converterActivity, "accounting_converteractivity")
 accounting_converterActivity
 # %%
 # read-in profiles for converters (region, tech, year, type, profile)
@@ -256,7 +256,7 @@ converter_capacityParam.index.names = ["region", "year", "tech"]
 converter_capacityParam["unitsUpperLimit"] = max_capacity["unitsUpperLimit"]
 converter_capacityParam["unitsLowerLimit"] = max_capacity["unitsUpperLimit"]
 
-m.parameter.converter_capacityparam.append(converter_capacityParam)
+m.parameter.add(converter_capacityParam, "converter_capacityparam")
 converter_capacityParam
 
 # %%
@@ -273,7 +273,7 @@ converter_activityProfile = pd.DataFrame(
 converter_activityProfile = converter_activityProfile / 1000
 converter_activityProfile = converter_activityProfile.swaplevel(i=1, j=2, axis=0)
 
-m.profile.converter_activityprofile.append(converter_activityProfile)
+m.profile.add(converter_activityProfile, "converter_activityprofile")
 converter_activityProfile
 # %% [markdown]
 # ## Adding a storage reservoir for the battery fleet
@@ -294,7 +294,7 @@ storage_techParam.loc[
     idx["EV_Storage", :], "levelLowerLimit"
 ] = 0  # does not come into play
 
-m.parameter.storage_techparam.append(storage_techParam)
+m.parameter.add(storage_techParam, "storage_techparam")
 storage_techParam
 # %%
 # Annual capacity of EV fleet per node
@@ -326,7 +326,7 @@ storage_reservoirParam.loc[idx["IT_data", :, "EV_Storage"], "unitsUpperLimit"] =
 
 storage_reservoirParam.loc[idx[:, :, "EV_Storage"], "unitsLowerLimit"] = 0
 
-m.parameter.storage_reservoirparam.append(storage_reservoirParam)
+m.parameter.add(storage_reservoirParam, "storage_reservoirparam")
 storage_reservoirParam
 # %%
 # storage size parameter
@@ -337,7 +337,7 @@ storage_sizeParam = pd.DataFrame(
 storage_sizeParam.loc[idx["EV_Storage", :, "EV_Stored"], "size"] = 1
 storage_sizeParam = storage_sizeParam.dropna()
 
-m.parameter.storage_sizeparam.append(storage_sizeParam)
+m.parameter.add(storage_sizeParam, "storage_sizeparam")
 storage_sizeParam
 # %%
 # accounting for the storage unit
@@ -352,7 +352,7 @@ accounting_storageUnits.loc[idx["Invest", :, :, :], "interest"] = 0.06
 accounting_storageUnits.loc[idx["OMFix", :, :, :], "perUnitTotal"] = 0 * 1 * 0.015
 accounting_storageUnits = accounting_storageUnits.dropna(how="all").fillna(0)
 
-m.parameter.accounting_storageunits.append(accounting_storageUnits)
+m.parameter.add(accounting_storageUnits, "accounting_storageunits")
 accounting_storageUnits
 # %%
 # Adding EV Storage (SoC) profiles
@@ -466,8 +466,8 @@ SoCMax_minmax = pd.DataFrame(
 SoCMin_minmax = SoCMin_minmax / 1000
 SoCMax_minmax = SoCMax_minmax / 1000
 SoCMin_minmax.index.names = [None for i in range(len(SoCMin_minmax.index.names))]
-m.profile.storage_levelprofile = [SoCMin_minmax]
-m.profile.storage_levelprofile.append(SoCMax_minmax)
+m.profile.add(SoCMin_minmax, "storage_levelprofile")
+m.profile.add(SoCMax_minmax, "storage_levelprofile")
 SoCMax_minmax
 # %% [markdown]
 # Adding EV Demand for Driving (Sink)
@@ -485,7 +485,7 @@ converter_techParam = pd.DataFrame(index=pd.MultiIndex.from_product([["EVs"], m.
 converter_techParam.loc[idx[["EVs"], :], "lifeTime"] = 15
 converter_techParam.loc[idx[["EVs"], :], "activityUpperLimit"] = 1
 
-m.parameter.converter_techparam.append(converter_techParam)
+m.parameter.add(converter_techParam, "converter_techparam")
 converter_techParam
 # %%
 # converter coefficients
@@ -502,7 +502,7 @@ converter_coefficient.loc[
 ] = 1  # Actual Demand for driving
 converter_coefficient.dropna(how="all", inplace=True)
 
-m.parameter.converter_coefficient.append(converter_coefficient)
+m.parameter.add(converter_coefficient, "converter_coefficient")
 converter_coefficient
 # %%
 # read in profiles for driving demand  (region, tech, year, type, profile)
@@ -563,7 +563,7 @@ demand_driving_scaled = pd.DataFrame(
 )
 sourcesink_profile = demand_driving_scaled / 1000
 
-m.profile.sourcesink_profile.append(sourcesink_profile)
+m.profile.add(sourcesink_profile, "sourcesink_profile")
 sourcesink_profile
 # %%
 # demand configuration (sets fixed profile for demand for propulsion)
@@ -574,7 +574,7 @@ idx_array = [
 df_driving_demand_cfg = pd.DataFrame(index=pd.MultiIndex.from_product(idx_array))
 df_driving_demand_cfg.loc[idx[:, :, :, :], "usesFixedProfile"] = 1
 
-m.parameter.sourcesink_config.append(df_driving_demand_cfg)
+m.parameter.add(df_driving_demand_cfg, "sourcesink_config")
 df_driving_demand_cfg
 
 # %%
@@ -595,7 +595,7 @@ converter_capacityParam.index.names = ["region", "year", "tech"]
 converter_capacityParam["unitsUpperLimit"] = max_capacity["unitsUpperLimit"].values
 converter_capacityParam["unitsLowerLimit"] = max_capacity["unitsUpperLimit"].values
 
-m.parameter.converter_capacityparam.append(converter_capacityParam)
+m.parameter.add(converter_capacityParam, "converter_capacityparam")
 converter_capacityParam
 # %% [markdown]
 # EV Storage Converter (Charging Infrastucture - Energy System) for uncontrolled charging (UC)
@@ -614,7 +614,7 @@ converter_techParam = pd.DataFrame(
 converter_techParam.loc[idx["EVs_UC", :], "lifeTime"] = 15
 converter_techParam.loc[idx["EVs_UC", :], "activityUpperLimit"] = 1
 
-m.parameter.converter_techparam.append(converter_techParam)
+m.parameter.add(converter_techParam, "converter_techparam")
 converter_techParam
 # %%
 # "converter_coefficient.dat"
@@ -630,7 +630,7 @@ converter_coefficient.loc[
 ] = 0.95  # efficiency from grid to battery (eff charging station)
 converter_coefficient.dropna(how="all", inplace=True)
 
-m.parameter.converter_coefficient.append(converter_coefficient)
+m.parameter.add(converter_coefficient, "converter_coefficient")
 converter_coefficient
 # %%
 accounting_converterUnits = pd.DataFrame(
@@ -645,7 +645,7 @@ accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "interest"] = 0.06
 accounting_converterUnits.loc[idx["OMFix", :, "EVs_UC", :], "perUnitTotal"] = 16.0
 accounting_converterUnits.fillna(0, inplace=True)
 
-m.parameter.accounting_converterunits.append(accounting_converterUnits)
+m.parameter.add(accounting_converterUnits, "accounting_converterunits")
 accounting_converterUnits
 # %%
 # "accounting_converterActivity.dat"
@@ -666,7 +666,7 @@ accounting_converterActivity.loc[
     idx["OMVar", :, "EVs_UC", :, "Discharge"], "perActivity"
 ] = 0.001  # kEur/MWh
 
-m.parameter.accounting_converteractivity.append(accounting_converterActivity)
+m.parameter.add(accounting_converterActivity, "accounting_converteractivity")
 accounting_converterActivity
 # %%
 # read-in profiles for converters (region, tech, year, type, profile)
@@ -713,7 +713,7 @@ charging_avail_uc = charging_avail_uc.set_index(
 ).unstack(4)
 charging_avail_uc.columns = charging_avail_uc.columns.droplevel(0)
 
-m.profile.converter_activityprofile.append(charging_avail_uc)
+m.profile.add(charging_avail_uc, "converter_activityprofile")
 charging_avail_uc
 # %%
 # rescale normalized profiles by total number of vehicles
@@ -746,7 +746,7 @@ converter_capacityParam["unitsUpperLimit"] = max_capacity_uc["unitsUpperLimit"]
 converter_capacityParam["unitsLowerLimit"] = max_capacity_uc["unitsUpperLimit"]
 converter_capacityParam = converter_capacityParam / 1000
 
-m.parameter.converter_capacityparam.append(converter_capacityParam)
+m.parameter.add(converter_capacityParam, "converter_capacityparam")
 converter_capacityParam
 # %%
 # scale profiles
@@ -760,7 +760,7 @@ charging_avail_uc_minmax = pd.DataFrame(
     index=charging_avail_uc_scaled.index,
 )
 
-m.profile.converter_activityprofile.append(charging_avail_uc_minmax)
+m.profile.add(charging_avail_uc_minmax, "converter_activityprofile")
 charging_avail_uc_minmax
 # %%
 # write all *.dat files to `tutorial_04/data/` directory

@@ -4,7 +4,7 @@ cov-vscode:
 	pytest --cov-report xml:cov.xml --cov remix -k "not instances"
 
 coverage:
-	coverage run --source=remix -m pytest testing  -k "not instances" 
+	coverage run --source=remix -m pytest testing  -k "not instances"
 	coverage report
 
 lint:
@@ -15,6 +15,9 @@ lint:
 format:
 	black $(PACKAGE) testing
 	isort remix testing
+
+doctest-remix:
+	pytest remix --doctest-modules
 
 test-remix:
 	pytest testing --mode=solve -k "instances"
