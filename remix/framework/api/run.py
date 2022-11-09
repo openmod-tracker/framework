@@ -5,6 +5,7 @@ from subprocess import PIPE
 from subprocess import Popen
 
 from remix.framework import __gamscode__
+import site
 
 
 class GAMSPathError(Exception):
@@ -51,9 +52,9 @@ def _find_gams_pythonapi():
         )
         raise GAMSPathError(msg)
 
-    gams_dir = os.path.dirname(gams_exe)
+    sitepkg = site.getsitepackages()
+    pydir = sys.base_prefix
 
-    pydir = sys.prefix
     # for GAMS Python to find the environment with REMix installed
     if os.getenv("GMSPYTHONHOME") is None:
         os.environ["GMSPYTHONHOME"] = pydir
@@ -68,22 +69,24 @@ def _find_gams_pythonapi():
             pyver = f"{sys.version_info.major}{sys.version_info.minor}"
             os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")
 
-    pyver = f"{sys.version_info.major}{sys.version_info.minor}"
-    gamspy = os.path.join(gams_dir, "apifiles/Python/gams")
-    gamspy_api = os.path.join(gams_dir, f"apifiles/Python/api_{pyver}")
-    gamspy_api = f"{gams_dir}/apifiles/Python/api_{pyver}"
+    gams_pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+    gams_dir = os.path.dirname(gams_exe)
+    gamspy = os.path.join(gams_dir, "apifiles", "Python", "gams")
+    gamspy_api = os.path.join(gams_dir, "apifiles", "Python", f"api_{gams_pyver}")
+
     # for GAMS Python to find its own Python modules
     pythonpath = os.getenv("PYTHONPATH")
     if pythonpath is None:
-        os.environ["PYTHONPATH"] = os.pathsep.join([gamspy, gamspy_api])
-    elif "apifiles/Python/gams" not in pythonpath:
+        os.environ["PYTHONPATH"] = os.pathsep.join(sitepkg + [gamspy, gamspy_api])
+    elif gamspy not in pythonpath:
         os.environ["PYTHONPATH"] = os.pathsep.join(
-            [
+            sitepkg + [
                 gamspy,
                 gamspy_api,
-                os.environ["PYTHONPATH"],
+                os.environ["PYTHONPATH"]
             ]
         )
+
     # for your environment Python to find the GAMS Python modules
     syspath = sys.path
     if gamspy not in syspath:

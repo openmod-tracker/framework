@@ -57,23 +57,23 @@ setup(
     ],
     python_requires='>=3.8',
     install_requires=[
+        'jsonschema',
         'networkx',
         'numpy',
         'pandas',
         'pyyaml',
+        'requests',
         'typer',
-        'jsonschema',
-        'requests'
     ],
     extras_require={
         'dev': [
+            'black',
             'coverage',
-            'pytest',
+            'flake8',
+            'isort',
+            'pytest<=7.1.3',
             'pytest-cov',
             'pytest-parallel',
-            'black',
-            'isort',
-            'flake8'
         ],
         'docs': [
             'myst_parser',
@@ -82,7 +82,7 @@ setup(
             'sphinx-design',
             'sphinxcontrib.bibtex',
             'sphinx-autobuild',
-            'sphinx-multiversion',
+            'sphinx-multiversion @ git+https://github.com/areleu/sphinx-multiversion.git',
             'pydata-sphinx-theme<=0.10.1'
         ],
     },
