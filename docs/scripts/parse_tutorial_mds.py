@@ -48,7 +48,7 @@ def parse_markdown_from_tutorials(base_directory):
                 for imagename, binary in image_resources["outputs"].items():
                     new_name = Path(part).stem + f"_{imagename}"
                     new_path = image_folder.joinpath(new_name).as_posix()
-                    body = body.replace(imagename, "/" + new_path)
+                    body = body.replace(imagename, "images/" + new_name)
                     with open(new_path, "wb") as image_file:
                         image_file.write(binary)
             current_tutorial += body
