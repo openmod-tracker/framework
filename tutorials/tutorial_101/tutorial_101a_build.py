@@ -1,6 +1,14 @@
 # %% [markdown]
 # # Tutorial 101 - Converters, sources and sinks
 #
+# <div style="text-align: center;">
+#
+# ![Model overview for tutorial 101](../img/REMix_tutorial01.svg "Model overview for tutorial 101")
+#
+# Model overview of tutorial 101
+#
+# </div>
+#
 # ## Part a: setting up the model
 #
 # This is the first tutorial to introduce a way to set up a model in REMix. It presents a basic model with four regions
