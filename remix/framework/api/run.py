@@ -53,7 +53,7 @@ def _find_gams_pythonapi():
         )
         raise GAMSPathError(msg)
 
-    pydir, sitepkg = site.getsitepackages()
+    sitepkg = site.getsitepackages()
     pydir = sys.base_prefix
 
     # for GAMS Python to find the environment with REMix installed
@@ -73,11 +73,10 @@ def _find_gams_pythonapi():
     # for GAMS Python to find its own Python modules
     pythonpath = os.getenv("PYTHONPATH")
     if pythonpath is None:
-        os.environ["PYTHONPATH"] = os.pathsep.join([sitepkg, gamspy, gamspy_api])
+        os.environ["PYTHONPATH"] = os.pathsep.join(sitepkg + [gamspy, gamspy_api])
     elif "apifiles/Python/gams" not in pythonpath:
         os.environ["PYTHONPATH"] = os.pathsep.join(
-            [
-                sitepkg,
+            sitepkg + [
                 gamspy,
                 gamspy_api,
                 os.environ["PYTHONPATH"]
