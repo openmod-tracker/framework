@@ -57,7 +57,6 @@ setup(
     ],
     python_requires='>=3.8',
     install_requires=[
-        'find_libpython',
         'jsonschema',
         'networkx',
         'numpy',
