@@ -28,7 +28,7 @@ $onEmbeddedCode  Python:
     base_path = Path(r'%datadir% '.strip()).as_posix()
     scen_dir = Path(r'%scendir% '.strip()).as_posix()
 
-    main_inheritance(scr_dir, base_path, scen_dir, roundts=%roundts%, fileformat="%format%", _logger=gams.printLog)
+    main_inheritance(scr_dir, base_path, scen_dir, roundts=%roundts%,  _logger=gams.printLog)
 
 $offEmbeddedCode
 ;

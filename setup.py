@@ -57,23 +57,23 @@ setup(
     ],
     python_requires='>=3.8',
     install_requires=[
+        'jsonschema',
         'networkx',
         'numpy',
         'pandas',
         'pyyaml',
+        'requests',
         'typer',
-        'jsonschema',
-        'requests'
     ],
     extras_require={
         'dev': [
+            'black',
             'coverage',
-            'pytest',
+            'flake8',
+            'isort',
+            'pytest<=7.1.3',
             'pytest-cov',
             'pytest-parallel',
-            'black',
-            'isort',
-            'flake8'
         ],
         'docs': [
             'myst_parser',
