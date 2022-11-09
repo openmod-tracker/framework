@@ -6,7 +6,6 @@ from subprocess import PIPE
 from subprocess import Popen
 
 from remix.framework import __gamscode__
-from find_libpython import find_libpython
 import site
 
 
@@ -61,9 +60,14 @@ def _find_gams_pythonapi():
         os.environ["GMSPYTHONHOME"] = pydir
 
     if os.getenv("GMSPYTHONLIB") is None:
-        os.environ["GMSPYTHONLIB"] = find_libpython()
-
-    pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
+        if os.name == "posix":
+            pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
+            os.environ["GMSPYTHONLIB"] = os.path.join(
+                pydir, "lib", f"libpython{pyver}.so"
+            )
+        else:
+            pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+            os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")
 
     gams_pyver = f"{sys.version_info.major}{sys.version_info.minor}"
     gams_dir = os.path.dirname(gams_exe)
@@ -74,7 +78,7 @@ def _find_gams_pythonapi():
     pythonpath = os.getenv("PYTHONPATH")
     if pythonpath is None:
         os.environ["PYTHONPATH"] = os.pathsep.join(sitepkg + [gamspy, gamspy_api])
-    elif "apifiles/Python/gams" not in pythonpath:
+    elif gamspy not in pythonpath:
         os.environ["PYTHONPATH"] = os.pathsep.join(
             sitepkg + [
                 gamspy,
