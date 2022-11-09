@@ -36,7 +36,7 @@ def parse_markdown_from_tutorials(base_directory):
         for part in tutorial_parts:
             run_path = tutorial_directory
             resources = {"metadata": {"path": run_path}}
-            exec_proc = ExecutePreprocessor(timeout=None)
+            exec_proc = ExecutePreprocessor(timeout=None, kernel_name=Path(sys.executable).stem)
             py_file = jt.read(part)
             notebook  = jt.writes(py_file, fmt="ipynb")
             notebook = jt.reads(notebook, fmt="ipynb")
