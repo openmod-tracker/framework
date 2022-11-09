@@ -1,0 +1,11 @@
+remix_parameters:
+  crossover: 1
+  debug: 2
+  roundts: 1
+
+metrics:
+  runtime: <=23
+
+check_symbols:
+  - transport_line_caps
+  - transport_line_losses

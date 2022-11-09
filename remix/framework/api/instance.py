@@ -8,6 +8,7 @@ from pandas import DataFrame
 from pandas import MultiIndex
 
 from remix.framework.api.dataset import ScenarioData
+from remix.framework.api.run import default_run_remix_kwargs
 from remix.framework.api.run import run_remix
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import extract_sets
@@ -15,6 +16,7 @@ from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import merge_dicts
+from remix.framework.tools.utilities import read_remix_gdx_all
 
 NON_FILE_SETS = ["set_distancetypes", "set_profiletypes"]  # Sets that are in the parameters but are no input files
 
@@ -51,6 +53,7 @@ class Instance(ScenarioData):
         self.datadir = kwargs.get("datadir", "./data")
         self.config = kwargs.get("config", None)
         self.ready = True
+        self.result = {}
 
     def run(
         self,
@@ -61,6 +64,7 @@ class Instance(ScenarioData):
         postcalc=1,
         roundts=1,
         keep=0,
+        read_result=False,
         **kwargs,
     ):
         status = run_remix(
@@ -74,6 +78,10 @@ class Instance(ScenarioData):
             keep=keep,
             **kwargs,
         )
+
+        if read_result:
+            resultdir = kwargs.get("resultdir", default_run_remix_kwargs["resultdir"])
+            self.result = read_remix_gdx_all(f"{resultdir}/{resultfile}.gdx")
         return status
 
     def write(self, inspect=False, fileformat="csv", infer=True):

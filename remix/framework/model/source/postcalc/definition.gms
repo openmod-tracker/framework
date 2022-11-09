@@ -445,6 +445,21 @@ transport_line_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end
     = transport_line_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"brutto")
         / transport_line_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"total");
 
+transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity)
+    $(transport_incidenceModel(nodesModelToCalc_start,linksModel) < 0
+        and transport_incidenceModel(nodesModelToCalc_end,linksModel) > 0)
+    = -1 * abs(sum(vintage,
+        ( transport_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage)
+            - transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) )
+        * ( transport_coefPerFlow(transport_techs,vintage,commodity,"coefPerFlow")
+            + sum(distanceType,
+                transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
+                * transport_distanceParam(linksModel,distanceType,"distance")))));
+
+transport_line_losses_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"netto")
+    = sum(timeModelToCalc,
+        transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity));
+
 
 * ==== storage capacities ====
 
@@ -829,6 +844,10 @@ commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodit
 transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
     $transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
     = round(transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 6);
+
+transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
+    $transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
+    = round(transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 6);
 
 storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
     $storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
