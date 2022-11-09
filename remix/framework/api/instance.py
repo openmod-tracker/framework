@@ -20,10 +20,9 @@ NON_FILE_SETS = ["set_distancetypes", "set_profiletypes"]  # Sets that are in th
 
 
 class Instance(ScenarioData):
-    """This class sets up all lists necessary to build a full energy system model
-    in REMix as empty lists. These are used in the model-building process to collect
-    data in Pandas DataFrame format. Not all of these lists need to be filled to get
-    a functional REMix model.
+    """This class sets up all lists necessary to build a full energy system model in REMix as empty DataFrames.
+
+    These are used in the model-building process to collect data.
     """
 
     def __init__(self, **kwargs) -> None:
@@ -180,14 +179,16 @@ class Instance(ScenarioData):
         return dataframes
 
     def assign_attributes(self, descriptor=None):
-        """This method is the main updating method. If it is run without an argument, it will assign
-        its dataframes to its Container objects. If it is run with a descriptor, the descriptor can
-        be used to initialize the Containers. It is recommended that this last option is not
-        done outside of the from_dataframes method.
+        """This method is the main updating method.
 
-        Args:
-            descriptor (DataFrame, optional): Descriptor containing REMix dataframes in deep form.
-                                              Defaults to None.
+        If it is run without an argument, it will assign its dataframes to its Container objects. If it is run with a
+        descriptor, the descriptor can be used to initialize the Containers. It is recommended that this last option is
+        not done outside of the from_dataframes method.
+
+        Parameters
+        ----------
+        descriptor : dict
+            Descriptor containing REMix dataframes in deep form. Defaults to None.
         """
         if descriptor is None:
             short_sets = {
@@ -327,8 +328,7 @@ def container_factory(descriptor, name="Container"):
             self._add(current_data, new_data, label)
 
         def serialize(self):
-            """
-            Convert the container into a dictionary
+            """Convert the container into a dictionary
 
             Returns
             -------

@@ -77,10 +77,28 @@ def inverse_increasing(
     upper: float,
     atol: float = 1e-10,
 ) -> float:
-    """Returns func inverse of target between lower and upper
-    inverse is accurate to an absolute tolerance of atol, and
-    must be monotonically increasing over the interval lower
+    """Returns function inverse value for a target value between lower and upper boundaries.
+
+    Inverse is accurate to an absolute tolerance of atol, and must be monotonically increasing over the interval lower
     to upper
+
+    Parameters
+    ----------
+    func : Callable
+        Function to be inversed
+    target : float
+        Target value for the function evaluation.
+    lower : float
+        Lower boundary for the value.
+    upper : float
+        Upper boundary for the value.
+    atol : float, optional
+        Absolute value tolerance, by default 1e-10
+
+    Returns
+    -------
+    float
+        Value so that `func(value)` is equal to the `target` (within tolerance `atol`).
     """
     mid = (lower + upper) / 2
     approx = func(mid)
