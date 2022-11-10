@@ -1,6 +1,14 @@
 # %% [markdown]
 # # Tutorial 201 - Electric vehicles
 #
+# <div style="text-align: center;">
+#
+# ![Model overview for tutorial 201](../img/REMix_tutorial201.svg "Model overview for tutorial 201")
+#
+# Model overview of tutorial 201
+#
+# </div>
+#
 # ## Part a: setting up the model
 #
 # In this tutorial we have a closer look at **electric vehicles** with controlled and uncontrolled charging.

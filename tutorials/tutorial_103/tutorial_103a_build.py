@@ -1,6 +1,14 @@
 # %% [markdown]
 # # Tutorial 103 - Inter-regional energy transportation
 #
+# <div style="text-align: center;">
+#
+# ![Model overview for tutorial 103](../img/REMix_tutorial103.svg "Model overview for tutorial 103")
+#
+# Model overview of tutorial 103
+#
+# </div>
+#
 # ## Part a: setting up the model
 #
 # In this tutorial we have a closer look at **transport technologies**. In the second tutorial we had added

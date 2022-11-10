@@ -1,6 +1,14 @@
 # %% [markdown]
 # # Tutorial 102 - Storage technologies
 #
+# <div style="text-align: center;">
+#
+# ![Model overview for tutorial 102](../img/REMix_tutorial102.svg "Model overview for tutorial 102")
+#
+# Model overview of tutorial 102
+#
+# </div>
+#
 # ## Part a: setting up the model
 #
 # In this tutorial we have a closer look at **storage technologies**. In the first tutorial we had renewable energies in
