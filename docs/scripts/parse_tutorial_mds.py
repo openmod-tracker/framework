@@ -23,6 +23,7 @@ def parse_markdown_from_tutorials(base_directory):
     image_exporter = RSTExporter()
     tutorial_base = Path(base_directory).joinpath(TUTORIALS_PATH)
     tutorial_directories = glob.glob(tutorial_base.as_posix() + "/tutorial_[1-2][0-9][0-9]")
+    tutorial_directories.sort(key=lambda x: int(re.search("_(\d\d\d)", x)[1]))
     output_path = Path(base_directory).joinpath(TARGET_DIRECTORY)
     output_path.mkdir(exist_ok=True, parents=True)
     for tutorial_directory in tutorial_directories:
@@ -36,7 +37,7 @@ def parse_markdown_from_tutorials(base_directory):
         for part in tutorial_parts:
             run_path = tutorial_directory
             resources = {"metadata": {"path": run_path}}
-            exec_proc = ExecutePreprocessor(timeout=None, kernel_name=Path(sys.executable).stem)
+            exec_proc = ExecutePreprocessor(timeout=None)
             py_file = jt.read(part)
             notebook  = jt.writes(py_file, fmt="ipynb")
             notebook = jt.reads(notebook, fmt="ipynb")

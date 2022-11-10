@@ -88,6 +88,11 @@ setup(
             'nbconvert',
             'Pillow'
         ],
+        'tutorials': [
+            'ipykernel',
+            'matplotlib',
+
+        ],
     },
     entry_points={
         'console_scripts': [
