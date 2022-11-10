@@ -9,6 +9,7 @@ from types import FunctionType
 import numpy as np
 import pandas as pd
 import warnings
+
 try:
     import gamstransfer as gt
 except ModuleNotFoundError:
@@ -86,16 +87,17 @@ def merge_dicts(dict1, dict2, update_only=False):
     result = deepcopy(dict1)
 
     for key, value in dict2.items():
-        if update_only:
-            if key not in result:
-                msg = (
-                    f"The key \"{key}\" of dict2 is not in the current level keys of dict1. If you call this method "
-                    "with update_only=True you cannot add new keys to dict1. Available keys of dict1 at this level "
-                    "are \"" +  "\", \"".join(result.keys()) + "\"."
-                )
-                raise AttributeError(msg)
+        if update_only and (key not in result):
+            msg = (
+                f'The key "{key}" of dict2 is not in the current level keys of dict1. If you call this method '
+                "with update_only=True you cannot add new keys to dict1. Available keys of dict1 at this level "
+                'are "' + '", "'.join(result.keys()) + '".'
+            )
+            raise AttributeError(msg)
         if isinstance(value, Mapping):
-            result[key] = merge_dicts(result.get(key, {}), value, update_only=update_only)
+            result[key] = merge_dicts(
+                result.get(key, {}), value, update_only=update_only
+            )
         else:
             result[key] = deepcopy(dict2[key])
 
@@ -286,7 +288,7 @@ def read_csv(file: str):
         df = pd.read_csv(file, header=None)
         df[0] = df[0].astype(str)
         df = df.set_index(0)
-        if all([" . " in s for s in list(df.index)]):
+        if all(" . " in s for s in list(df.index)):
             # this seems to be a map
             df.index = pd.MultiIndex.from_tuples(
                 [tuple(s.split(" . ")) for s in df.index]
@@ -340,11 +342,11 @@ def build_timeseries_range(as_list: bool = False):
     list
         Timesteps from 1 through 8760
     """
-    if as_list:
-        steps = [["t{}".format(str(n).zfill(4))] for n in range(1, 8761)]
-    else:
-        steps = ["t{}".format(str(n).zfill(4)) for n in range(1, 8761)]
-    return steps
+    return (
+        [[f"t{str(n).zfill(4)}"] for n in range(1, 8761)]
+        if as_list
+        else [f"t{str(n).zfill(4)}" for n in range(1, 8761)]
+    )
 
 
 def read_remix_gdx_all(gdx_path: str):
@@ -361,19 +363,17 @@ def read_remix_gdx_all(gdx_path: str):
         Dictionary of pandas.DataFrames in shape to run with REMix evaluation scripts
     """
     # GAMS is using old code, keep this warning until they update their API
-    # This is the warning: 
-    # FutureWarning: In a future version, `df.iloc[:, i] = newvals` will attempt to set the values inplace instead of always setting a new array. 
-    # To retain the old behavior, use either `df[df.columns[i]] = newvals` or, if columns are non-unique, `df.isetitem(i, newvals)`
-    # self._records.iloc[:, n] = self._records.iloc[:, n].astype( ...
+    # This is the warning:
+    # FutureWarning: In a future version, `df.iloc[:, i] = newvals` will attempt to set the values inplace instead of
+    # always setting a new array. To retain the old behavior, use either `df[df.columns[i]] = newvals` or, if columns
+    # are non-unique, `df.isetitem(i, newvals)` self._records.iloc[:, n] = self._records.iloc[:, n].astype( ...
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         gt_container = gt.Container(gdx_path)
         results = {}
         for gdx_symbol in gt_container.data.keys():
             if gt_container.data[gdx_symbol].records is not None:
-
                 df = read_remix_gdx_symbol(gt_container, gdx_symbol)
-
                 results[gdx_symbol] = df
 
     return results
@@ -427,6 +427,7 @@ def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str):
 
     return df
 
+
 def is_empty(value: Union[pd.DataFrame, list]):
     """Empty list OR DataFrame
 
@@ -441,9 +442,8 @@ def is_empty(value: Union[pd.DataFrame, list]):
         True if the list or pandas.DataFrame is empty.
     """
     if isinstance(value, pd.DataFrame):
-        if value.empty:
-            if isinstance(value.index, pd.MultiIndex):
-                return all(len(i) == 0 for i in value.index.values)
+        if value.empty and isinstance(value.index, pd.MultiIndex):
+            return all(len(i) == 0 for i in value.index.values)
         return value.empty
     if isinstance(value, list):
         return len(value) == 0
