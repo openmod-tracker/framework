@@ -86,11 +86,14 @@ setup(
             'pydata-sphinx-theme<=0.10.1',
             'jupytext',
             'nbconvert',
-            'Pillow'
+            'Pillow',
+            'pandoc'
+
         ],
         'tutorials': [
             'ipykernel',
             'matplotlib',
+            'basemap'
 
         ],
     },
