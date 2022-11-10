@@ -179,9 +179,6 @@ class DirectoryDataset(Dataset):
         dataframes: Dataframes contained in the object.
         roundts : If 1, the output functions will round time series values.
     """
-
-    def __init__(self, **kwargs) -> None:
-
     def __init__(self, **kwargs) -> None:
         self.dataframes = kwargs.get("dataframes", None)
         self.files = kwargs.get("files", [])
