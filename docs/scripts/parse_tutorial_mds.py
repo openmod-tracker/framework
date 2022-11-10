@@ -3,13 +3,13 @@ import sys
 import glob
 from pathlib import Path
 import re
-from nbconvert.preprocessors import ExecutePreprocessor, ExtractOutputPreprocessor
+from nbconvert.preprocessors import ExecutePreprocessor
 from nbconvert.exporters import MarkdownExporter, RSTExporter
-from PIL import Image
+import warnings
 TUTORIALS_PATH = "tutorials"
 TARGET_DIRECTORY = "docs/tutorials"
 
-
+warnings.filterwarnings("ignore")
 def main():
     if len(sys.argv) > 1:
         base_dir = sys.argv[1]
