@@ -59,7 +59,7 @@ setup-docs:
     - rm -rf /tmp/gitlab-runner/envs/ci-remix-docs
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-docs
     - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
-    - pip install -e .[docs]
+    - pip install -e .[docs,tutorials]
   rules:
     - !reference [.doc_rules, rules]
 
