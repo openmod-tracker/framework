@@ -237,7 +237,7 @@ for data_node in ["CH_data", "FR_data", "IT_data"]:
     m.profile.add(converter_activityProfile, "converter_activityprofile")
 
 m.profile.converter_activityprofile
-converter_activityProfile
+converter_activityProfile.iloc[:, 0:8]
 # %% [markdown]
 # Add demand data nodes of FR, CH and IT.
 # %%
@@ -262,7 +262,7 @@ demand_IT_FR_CH = demand_IT_FR_CH.set_index(
 )
 
 m.profile.add(demand_IT_FR_CH, "sourcesink_profile")
-demand_IT_FR_CH
+demand_IT_FR_CH.iloc[:, 0:8]
 # %%
 # "sourcesink_config.dat" (demand configuration)
 demand_cfg = pd.DataFrame(
