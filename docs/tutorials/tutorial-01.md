@@ -60,3 +60,8 @@ The bonus tasks of tutorial 1 in the first two parts give an introduction into
 error handling in REMix/GAMS. In the latter two tasks a new technology is
 supposed to be added to the model and results to be compared for different
 model setups.
+
+```{figure} /img/REMix_tutorial01.svg
+:align: center
+Figure: Modeling overview for tutorial 1.
+```

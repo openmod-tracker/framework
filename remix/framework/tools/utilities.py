@@ -4,7 +4,8 @@ from collections.abc import Mapping
 from copy import deepcopy
 from io import StringIO
 from pathlib import Path
-
+from typing import Union
+from types import FunctionType
 import numpy as np
 import pandas as pd
 
@@ -18,15 +19,18 @@ except ModuleNotFoundError:
     import gamstransfer as gt
 
 
-def merge_dfs(df_list):
-    """Function to merge list of Pandas DataFrames to one common DataFrame
+def merge_dfs(df_list: list):
+    """Merge list of pandas.DataFrames to one common DataFrame
 
-    Args:
-        df_list (list of pandas.DataFrames):
-            list of Pandas DataFrames
+    Parameters
+    ----------
+    df_list : list of pandas.DataFrames
+        list of pandas.DataFrames
 
-    Returns:
-        pandas.DataFrame: single Pandas DataFrame
+    Returns
+    -------
+    pandas.DataFrame
+        single pandas.DataFrame
     """
     if len(df_list) > 0:
         df_out = pd.concat(df_list, axis=0)
@@ -40,12 +44,28 @@ def merge_dfs(df_list):
 
 
 def merge_dicts(dict1, dict2, update_only=False):
-    """
-    Return a new dictionary by merging two dictionaries recursively.
+    """Merge the contents of two dicts.
+
+    Parameters
+    ----------
+    dict1 : dict
+        Dictionary to be updated with dict2.
+
+    dict2 : dict
+        Dictionary to merge into dict1.
+
+    update_only : bool
+        Only update values of key existing in dict1.
+
+    Returns
+    -------
+    dict
+        Merged dictionary.
 
     Example
     -------
     Run the function with updating and appending:
+
     >>> from remix.framework.tools.utilities import merge_dicts
     >>> dict1 = {"a": {"b": 2}, "c": 1}
     >>> dict2 = {"a": {"b": 3, "c": 5}, "d": {"e": 0}}
@@ -58,6 +78,7 @@ def merge_dicts(dict1, dict2, update_only=False):
     {'e': 0}
 
     Allowing updating only will throw an error:
+
     >>> result = merge_dicts(dict1, dict2, update_only=True)
     Traceback (most recent call last):
       ...
@@ -83,14 +104,17 @@ def merge_dicts(dict1, dict2, update_only=False):
 
 
 def concat_ts(df_list):
-    """Function to concatenate profiles from list of Pandas DataFrames
+    """Concatenate profiles from list of pandas.DataFrames
 
-    Args:
-        df_list (list):
-            list of Pandas DataFrames
+    Parameters
+    ----------
+    df_list : list
+        list of pandas.DataFrames
 
-    Returns:
-        pandas.DataFrame: single Pandas DataFrame
+    Returns
+    -------
+    pandas.DataFrame
+        single pandas.DataFrame
     """
     df_out = pd.DataFrame()
 
@@ -103,15 +127,18 @@ def concat_ts(df_list):
     return df_out
 
 
-def read_dat(file):
-    """Function to read :code:`.dat` files into Pandas DataFrames.
+def read_dat(file: str):
+    """Read :code:`.dat` files into pandas.DataFrames.
 
-    Args:
-        file (dat): :code:`.dat` file
+    Parameters
+    ----------
+    file : str
+        Name of the :code:`.dat` file
 
-    Returns:
-        Pandas DataFrame (pandas.DataFrame): same content as the input
-        :code:`.dat` file
+    Returns
+    -------
+    pandas.DataFrame : pandas.DataFrame
+        same content as the input code:`.dat` file
     """
     if os.stat(file).st_size == 0:
         return None
@@ -152,15 +179,15 @@ def read_dat(file):
     return df
 
 
-def to_dat(df, fname):
-    """Function to transform Pandas DataFrames to :code:`.dat` files
+def to_dat(df: pd.DataFrame, fname: str):
+    """Transform pandas.DataFrames to :code:`.dat` files
 
-    Args:
-        df (pandas.DataFrame):
-            Pandas DataFrame
-
-        fname (str):
-            file name; path to file the Pandas DataFrame is supposed to be written to
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        pandas.DataFrame
+    fname : str
+        file name; path to file the Pandas DataFrame is supposed to be written to
     """
     Path(fname).parent.mkdir(parents=True, exist_ok=True)
     df_out = df.copy()
@@ -195,18 +222,22 @@ def to_dat(df, fname):
 pd.DataFrame.to_dat = to_dat
 
 
-def get_limited_df(df, file, _logger=None):
-    """
-    Limit a DataFrame to 80,000 lines.
+def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x: None):
+    """Limit a DataFrame to 80,000 lines.
 
-    Args:
-        df (pandas.DataFrame): Original DataFrame from raw input data.
-        file (str): Path of the input file
-        _logger (_type_, optional): _description_. Defaults to None.
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Original DataFrame from raw input data.
+    file : str
+        Path of the input file
+    _logger : FunctionType, optional
+        A logging function that takes strings as input. Defaults to lambda x: None.
 
-    Returns:
-        pandas.DataFrame: Rounded data conform with the 80,000 lines limit of
-        GAMS
+    Returns
+    -------
+    pandas.DataFrame
+        Rounded data conform with the 80,000 lines limit of GAMS
     """
     for digits in [None, 4, 3, 2, 1, 0]:
         textbuf = StringIO()
@@ -234,18 +265,19 @@ def get_limited_df(df, file, _logger=None):
 
 
 def read_unnamed_csv(file):
-    """
-    Read input data with no column names in the csv inputs.
+    """Read input data with no column names in the csv inputs.
 
-    Note:
         This function expects that the index columns are empty.
 
-    Args:
-        file (str): Path to the file
+    Parameters
+    ----------
+    file : str
+        Path to the file
 
-    Returns:
-        pandas.DataFrame: Pandas.DataFrame with the data stored from the .csv
-        file.
+    Returns
+    -------
+    pandas.DataFrame
+        pandas.DataFrame with the data stored from the .csv file.
     """
     if os.stat(file).st_size == 0:
         return None
@@ -273,14 +305,17 @@ def read_unnamed_csv(file):
     return df
 
 def read_file(file):
-    """
-    Read input data for a DataFrame from a .csv or .dat file.
+    """Read input data for a DataFrame from a .csv or .dat file.
 
-    Args:
-        file (str): Path to the file
+    Parameters
+    ----------
+    file : str
+        Path to the file
 
-    Returns:
-        pandas.DataFrame: Pandas.DataFrame with the data stored from the file.
+    Returns
+    -------
+    pandas.DataFrame
+        pandas.DataFrame with the data stored from the file.
     """
     if file.endswith(".csv"):
         df = read_unnamed_csv(file)
@@ -291,15 +326,18 @@ def read_file(file):
     return df
 
 
-def build_timeseries_range(as_list=False):
-    """
-    Build a list for the timesteps of the REMix model.
+def build_timeseries_range(as_list: bool = False):
+    """Build a list for the timesteps of the REMix model.
 
-    Args:
-        as_list (bool, optional): Get the timeseries as list. Defaults to False.
+    Parameters
+    ----------
+    as_list : bool
+        Get the timeseries as list. Defaults to False.
 
-    Returns:
-        list: Timesteps from 1 through 8760
+    Returns
+    -------
+    list
+        Timesteps from 1 through 8760
     """
     if as_list:
         steps = [["t{}".format(str(n).zfill(4))] for n in range(1, 8761)]
@@ -308,15 +346,18 @@ def build_timeseries_range(as_list=False):
     return steps
 
 
-def read_remix_gdx_all(gdx_path):
-    """Function to read in :code:`.gdx` file into dictionary of Pandas DataFrames with GAMS Transfer
+def read_remix_gdx_all(gdx_path: str):
+    """Read in :code:`.gdx` file into dictionary of pandas.DataFrames with GAMS Transfer
 
-    Args:
-        gdx_path (str):
-            path to :code:`.gdx` file
+    Parameters
+    ----------
+    gdx_path : str
+        path to :code:`.gdx` file
 
-    Returns:
-        dictionary of Pandas DataFrames: in shape to run with REMix evaluation scripts
+    Returns
+    -------
+    dict
+        Dictionary of pandas.DataFrames in shape to run with REMix evaluation scripts
     """
     gt_container = gt.Container(gdx_path)
     results = {}
@@ -329,18 +370,20 @@ def read_remix_gdx_all(gdx_path):
     return results
 
 
-def read_remix_gdx_symbol(gt_container, gdx_symbol):
-    """Function to read in gdx files into Pandas DataFrames with GAMS Transfer
+def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str):
+    """Read in gdx files into pandas.DataFrames with GAMS Transfer
 
-    Args:
-        gt_container (GamsTransfer container):
-            example: gt_container = gamstransfer.Container("results.gdx")
+    Parameters
+    ----------
+    gt_container : GamsTransfer.Container
+        The GamsTransfer.Container object holding the result data.
+    gdx_symbol : str
+        string of gdx_symbol in REMix model output, e.g. "converter_caps", "commodity_balance", ...
 
-        gdx_symbol (str):
-            string of gdx_symbol in REMix model output, e.g. "converter_caps", "commodity_balance", ...
-
-    Returns:
-        Pandas DataFrame: in shape to run with REMix evaluation scripts
+    Returns
+    -------
+    pandas.DataFrame
+        DataFrame with the result data from the gdx_symbol
     """
 
     df = gt_container.data[gdx_symbol].records.copy()
@@ -376,8 +419,19 @@ def read_remix_gdx_symbol(gt_container, gdx_symbol):
 
     return df
 
-def is_empty(value):
-    """Empty list OR DataFrame"""
+def is_empty(value: Union[pd.DataFrame, list]):
+    """Empty list OR DataFrame
+
+    Parameters
+    ----------
+    value: pandas.DataFrame, list
+        List or pandas.DataFrame.
+
+    Returns
+    -------
+    bool
+        True if the list or pandas.DataFrame is empty.
+    """
     if isinstance(value, pd.DataFrame):
         if value.empty:
             if isinstance(value.index, pd.MultiIndex):

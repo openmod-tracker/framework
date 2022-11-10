@@ -7,9 +7,12 @@ input data.
 Todo:
     * Implement caching to harmonize with inheritance.
 """
+from __future__ import annotations
 from os.path import exists
 from os.path import join
 from pathlib import Path
+from typing import Union
+from types import FunctionType
 
 from pandas import DataFrame
 
@@ -179,6 +182,7 @@ class DirectoryDataset(Dataset):
 
     def __init__(self, **kwargs) -> None:
 
+    def __init__(self, **kwargs) -> None:
         self.dataframes = kwargs.get("dataframes", None)
         self.files = kwargs.get("files", [])
         self.logger = lambda x: None
@@ -191,7 +195,9 @@ class DirectoryDataset(Dataset):
         self.ready = False
         self._schemas = None
 
-    def _find_files(self):
+    def _find_files(self) -> None:
+        """Find all the files with the extension .dat if this finds nothing, it will look for the csv extension
+        instead."""
         files = list(Path(self.path).glob("*.dat"))
         if len(files) == 0:
             files = list(Path(self.path).glob("*.csv"))
@@ -199,11 +205,9 @@ class DirectoryDataset(Dataset):
         self.files.extend(files)
         self.files = list(set(self.files))
 
-    def _arrange_files(self):
-        """
-        If multiple subscenarios are present, it ensures all file names are
-        lowercase and creates a dictionary with file names, which are the same
-        but belong to different subscenarios.
+    def _arrange_files(self) -> None:
+        """If multiple subscenarios are present, it ensures all file names are lowercase and creates a dictionary with
+        file names, which are the same but belong to different subscenarios.
         """
         self.arranged_files = {}
         for ifile in self.files:
@@ -212,7 +216,11 @@ class DirectoryDataset(Dataset):
                 self.arranged_files[file_name] = []
             self.arranged_files[file_name].append(ifile)
 
-    def _split_parameters_sets(self):
+    def _split_parameters_sets(self) -> None:
+        """Separate the different types of input files. Sets, Parameters, Profiles and Maps.
+
+        This only cheks for file names.
+        """
         self.sets = {
             k: v for k, v in self.arranged_files.items() if k.lower().startswith("set_")
         }
@@ -228,7 +236,16 @@ class DirectoryDataset(Dataset):
         self.timeseries = {k: v for k, v in parameters.items() if is_timeseries(k)}
         self.maps = {k: v for k, v in parameters.items() if is_map(k)}
 
-    def _search_duplicates(self):
+    def _search_duplicates(self) -> None:
+        """Checks for the possibility of an input file to be twice in the dataset.
+
+        Mostly related to capitalized titles being considered different files in most systems.
+
+        Raises
+        ------
+        RuntimeError
+            If some file was found to exist twice it will stop the program.
+        """
         duplicates = [
             str(ifile).lower()
             for ifile in self.files
@@ -250,6 +267,10 @@ class DirectoryDataset(Dataset):
         }
 
     def _inherit_sets(self):
+        """Extract the data from the set input files.
+
+        These are mostly csv with one entry and no header.
+        """
         files = {}
         for name, path_list in self.sets.items():
             if len(path_list) > 1:
@@ -265,6 +286,10 @@ class DirectoryDataset(Dataset):
         return files
 
     def _inherit_parameters(self):
+        """Extract the data from the parameter input files.
+
+        Parameters are tabular data in .dat or .csv format
+        """
         files = {}
         for name, path_list in self.parameters.items():
             path_list.sort(key=lambda x: len(Path(x).parents))
@@ -279,6 +304,10 @@ class DirectoryDataset(Dataset):
         return files
 
     def _inherit_maps(self):
+        """Extract the data from the map input files.
+
+        Maps are usually point delimited files with two columns.
+        """
         files = {}
         for name, path_list in self.maps.items():
             path_list.sort(key=lambda x: len(Path(x).parents))
@@ -292,6 +321,10 @@ class DirectoryDataset(Dataset):
         return files
 
     def _inherit_timeseries(self):
+        """Extract the data from the profile input files.
+
+        Profiles have a special format very similar to parameters but with a time index.
+        """
         files = {}
         for name, path_list in self.timeseries.items():
             path_list.sort(key=lambda x: len(Path(x).parents))
@@ -316,7 +349,7 @@ class DirectoryDataset(Dataset):
         return get_limited_df(df, file, _logger=_logger)
 
     def inherit(self):
-        """Build dataframes based on the given input files"""
+        """Build dataframes based on the given input files."""
         if isinstance(self.path, str):
             self.path = Path(self.path)
         self._arrange_files()
@@ -341,23 +374,34 @@ class DirectoryDataset(Dataset):
     @classmethod
     def from_path(
         cls,
-        path,
-        parent_files=None,
-        version="latest",
-        name="base",
-        roundts=1,
-        logger=lambda x: None,
-        inherit=False,
+        path: Union[str, Path],
+        parent_files: list = None,
+        version: str = "latest",
+        name: str = "base",
+        roundts: int = 1,
+        logger: FunctionType = lambda x: None,
+        inherit: bool = False,
         **kwargs
     ):
         """Factory method to create an instance of DirectoryDataset from a
         filepath.
 
-        Arguments:
-            path : String or path of the input files to be parsed.
-            parent_files : Files of a parent scenario.
-            version : REMix model version, defaults to "latest".
-            name : name of the scenario, defaults to "base".
+        Parameters
+        ----------
+        path : str, Path
+            String or path of the input files to be parsed.
+        parent_files : list, optional
+            Files of a parent scenario.
+        version : str, optional
+            REMix model version, defaults to "latest".
+        name : str, optional
+            name of the scenario, defaults to "base".
+        roundts : int, optional
+            Round the timeseries to match the GAMS maximum filelength restriction, defaults to 1.
+        logger : FunctionType, optional
+            A logging function that takes strings as input. Defaults to lambda x: None.
+        inherit : bool, optional
+            Inherit the scenario, defaults to False.
         """
         if parent_files is None:
             parent_files = []
@@ -379,9 +423,12 @@ class DirectoryDataset(Dataset):
 class DataPackage:
     """REMix data package. Container of one or more scenarios.
 
-    Attributes:
-        path : Main directory of the package.
-        version : List of files contained in the object.
+    Parameters
+    ----------
+    path : str, optional
+        Main directory of the package. Defaults to None.
+    version : str, optional
+        REMix version. Defaults to "latest".
     """
 
     def __init__(self, path=None, version="latest", **kwargs):
@@ -441,9 +488,19 @@ class DataPackage:
     def inherit_scenario(self, scenario, output_path=None, fileformat="dat"):
         """Inherit one scenario of the input files.
 
-        Arguments:
-            scenario : Name of inherited scenario.
-            output_path : If given, will write files to this path.
+        Parameters
+        ----------
+        scenario : str
+            Main target directory.
+        output_path : str, optional
+            Path for the files. Defaults to None.
+        fileformat : str, optional
+            Fileformat for the data.
+
+        Returns
+        -------
+        dict
+            Dictionary containing the scenario's data in pandas.DataFrames.
         """
         if not self.scenarios[scenario].ready:
             self.scenarios[scenario].inherit()
@@ -458,8 +515,12 @@ class DataPackage:
     def inherit_all(self, output_path, fileformat="dat"):
         """Inherit all scenarios in the package to individual directories.
 
-        Arguments:
-            output_path : Main target directory.
+        Parameters
+        ----------
+        output_path : str
+            Main target directory.
+        fileformat : str, optional
+            Fileformat for the data.
         """
         for scenario in self.scenarios:
             output_name = scenario.replace("/", "_")

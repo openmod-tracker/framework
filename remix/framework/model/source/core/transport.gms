@@ -60,7 +60,7 @@ set pc_transport_linesParam
     linesUpperLimit     "Lines upper limit | Upper limit on total number of lines of all vintage classes | minimum:0;default:'inf'"
     linesDelta          "Lines delta | Maximum allowed delta of lines per year | minimum:0"
     noExpansion         "Prevent expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | |"
-    circuits            "Circuits | Number of electrical circuits used for DC-opf reactance calculation | minimum:0"
+    circuits            "Circuits | Number of electrical circuits used for DC-opf reactance calculation | minimum:0 | integer | |"
     /;
 table transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam)
 $onDelim

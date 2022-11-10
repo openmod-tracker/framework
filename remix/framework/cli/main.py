@@ -29,11 +29,16 @@ for name, entry_point in CLI_PLUGINS.items():
 def version_callback(value: bool):
     """Function to print the REMix version on :code:`remix --version` command.
 
-    Args:
-        value (bool): True, if flag --version is passed with remix command.
+    Parameters
+    ----------
+    value : bool
+        True, if flag --version is passed with remix command.
 
-    Raises:
-        typer.Exit: Quit the program after version output.
+    Raises
+    ------
+    typer.Exit
+        Quit the program after version output.
+
     """
     if value:
         print(f"REMix version: {__version__}")

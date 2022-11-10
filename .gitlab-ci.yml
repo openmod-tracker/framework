@@ -10,7 +10,7 @@ stages:
 
 .test_rules:
   before_script:
-    - mamba activate ci-remix-test
+    - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
   rules:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
@@ -26,7 +26,7 @@ stages:
 
 .doc_rules:
   before_script:
-    - mamba activate ci-remix-docs
+    - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
   rules:
     - if: $DOCS_ON_DEMAND == "1"
       when: always
@@ -44,9 +44,9 @@ setup-tests:
   before_script:
     - echo "Setting up ci-remix-test environment"
   script:
-    - mamba env remove -y -n ci-remix-test
-    - mamba create -y -n ci-remix-test python=3.9
-    - mamba activate ci-remix-test
+    - rm -rf /tmp/gitlab-runner/envs/ci-remix-test
+    - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-test
+    - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
     - pip install -e .[dev,polars,excel]
   rules:
     - !reference [.test_rules, rules]
@@ -56,9 +56,9 @@ setup-docs:
   before_script:
     - echo "Setting up ci-remix-docs environment"
   script:
-    - mamba env remove -y -n ci-remix-docs
-    - mamba create -y -n ci-remix-docs python=3.9
-    - mamba activate ci-remix-docs
+    - rm -rf /tmp/gitlab-runner/envs/ci-remix-docs
+    - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-docs
+    - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
     - pip install -e .[docs]
   rules:
     - !reference [.doc_rules, rules]

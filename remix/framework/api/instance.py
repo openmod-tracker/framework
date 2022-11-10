@@ -15,6 +15,7 @@ from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import merge_dicts
+from remix.framework.tools.utilities import read_remix_gdx_all
 
 
 NON_FILE_SETS = [
@@ -61,6 +62,7 @@ class Instance(DirectoryDataset):
         self.datadir = kwargs.get("datadir", "./data")
         self.config = kwargs.get("config", None)
         self.ready = True
+        self.result = {}
 
     def run(
         self,
@@ -71,6 +73,7 @@ class Instance(DirectoryDataset):
         postcalc=1,
         roundts=1,
         keep=0,
+        read_result=False,
         **kwargs,
     ):
         status = run_remix(
@@ -84,6 +87,10 @@ class Instance(DirectoryDataset):
             keep=keep,
             **kwargs,
         )
+
+        if read_result:
+            resultdir = kwargs.get("resultdir", default_run_remix_kwargs["resultdir"])
+            self.result = read_remix_gdx_all(f"{resultdir}/{resultfile}.gdx")
         return status
 
     def write(self, inspect=False, fileformat="csv", infer=True):
@@ -201,14 +208,16 @@ class Instance(DirectoryDataset):
         return dataframes
 
     def assign_attributes(self, descriptor=None):
-        """This method is the main updating method. If it is run without an argument, it will assign
-        its dataframes to its Container objects. If it is run with a descriptor, the descriptor can
-        be used to initialize the Containers. It is recommended that this last option is not
-        done outside of the from_dataframes method.
+        """This method is the main updating method.
 
-        Args:
-            descriptor (DataFrame, optional): Descriptor containing REMix dataframes in deep form.
-                                              Defaults to None.
+        If it is run without an argument, it will assign its dataframes to its Container objects. If it is run with a
+        descriptor, the descriptor can be used to initialize the Containers. It is recommended that this last option is
+        not done outside of the from_dataframes method.
+
+        Parameters
+        ----------
+        descriptor : dict
+            Descriptor containing REMix dataframes in deep form. Defaults to None.
         """
         if descriptor is None:
             short_sets = {
@@ -354,8 +363,7 @@ def container_factory(descriptor, name="Container"):
             self._add(current_data, new_data, label)
 
         def serialize(self):
-            """
-            Convert the container into a dictionary
+            """Convert the container into a dictionary
 
             Returns
             -------
