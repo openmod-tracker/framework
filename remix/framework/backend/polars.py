@@ -119,8 +119,6 @@ class PolarsDataset(DirectoryDataset):
 
     def write_parameter_file(self, data, parent, name, extension):
         filename = name + extension
-        if isinstance(data, list):
-            data = self._merge_dfs(data)
         self.logger(f"Inheriting data for file {name}")
         data.write_csv(join(parent, filename))
 
