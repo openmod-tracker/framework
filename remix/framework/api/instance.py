@@ -16,6 +16,7 @@ from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import merge_dicts
 
+
 NON_FILE_SETS = [
     "set_distancetypes",
     "set_profiletypes",
@@ -116,7 +117,7 @@ class Instance(DirectoryDataset):
                         p for p in parameter_sets if p not in ["set_timemodel"]
                     ]
                     if isinstance(element[parameter], list):
-                        element[parameter] = merge_dfs(element[parameter])
+                        element[parameter] = self._merge_dfs(element[parameter])
                     else:
                         element[parameter] = element[parameter]
                     if isinstance(element[parameter].index, MultiIndex):
@@ -273,7 +274,7 @@ class Instance(DirectoryDataset):
                 if k == "sets":
                     complete_descriptor[k][sk] = descriptor[k][sk]
                 else:
-                    complete_descriptor[k][sk] = merge_dfs([complete_descriptor[k][sk], descriptor[k][sk]])
+                    complete_descriptor[k][sk] = instance._merge_dfs([complete_descriptor[k][sk], descriptor[k][sk]])
         instance.assign_attributes(descriptor=complete_descriptor)
         instance.update_dataframes()
         return instance
@@ -539,7 +540,7 @@ def container_factory(descriptor, name="Container"):
                 if isinstance(self.__dict__[f"_{label}"], list):
                     df_out = self.__dict__[f"_{label}"][0]
                     for df in self.__dict__[f"_{label}"][1:]:
-                        df_out = merge_dfs([df_out, df])
+                        df_out = self._merge_dfs([df_out, df])
 
                     dataframes[label] = df_out.fillna(self.defaults[label])
                 else:

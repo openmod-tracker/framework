@@ -8,7 +8,6 @@ from pandas import read_excel
 
 from remix.framework.api.instance import Instance
 from remix.framework.schema.templates import default_dataframes
-from remix.framework.tools.utilities import merge_dfs
 
 try:
     from openpyxl import load_workbook
@@ -40,7 +39,7 @@ class ExcelInstance(Instance):
                     index_names = list(dataframes[element][param].index.names)
                     index_names = [idx for idx in index_names if idx.lower() != "timemodel"]
                     file_dataframe = file_dataframe.set_index(index_names)
-                    dataframes[element][param] = merge_dfs([dataframes[element][param], file_dataframe])
+                    dataframes[element][param] = self._merge_dfs([dataframes[element][param], file_dataframe])
         self.assign_attributes(descriptor=dataframes)
         self.update_dataframes()
         self.ready = True
@@ -48,7 +47,7 @@ class ExcelInstance(Instance):
     def write_map_file(self, data, parent, name, extension):
         if extension == ".xlsx":
             if isinstance(data, list):
-                data = merge_dfs(data)
+                data = self._merge_dfs(data)
             data = data.reset_index()
             data.to_excel(self.workbook, sheet_name=name, index=False)
         else:
@@ -57,7 +56,7 @@ class ExcelInstance(Instance):
     def write_parameter_file(self, data, parent, name, extension):
         if extension == ".xlsx":
             if isinstance(data, list):
-                data = merge_dfs(data)
+                data = self._merge_dfs(data)
             data = data.reset_index()
             data.to_excel(self.workbook, sheet_name=name, index=False)
         else:
@@ -72,7 +71,7 @@ class ExcelInstance(Instance):
     def write_profile_file(self, data, parent, name, extension):
         if extension == ".xlsx":
             if isinstance(data, list):
-                data = merge_dfs(data)
+                data = self._merge_dfs(data)
             data = data.reset_index()
             data.to_excel(self.workbook, sheet_name=name, index=False)
         else:
