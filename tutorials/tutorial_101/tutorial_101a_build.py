@@ -522,8 +522,8 @@ sourcesink_config
 # the `data/` directory by default. Writing to `*.csv` files will work similarly.
 
 # %%
-# write all *.dat files to `tutorial_01/data/`
+# write all *.dat files to `data/` folder
 m.write(fileformat="dat")
 # %% [markdown]
-# We have finished building our REMix data model now. In part b of this tutorial_01,
+# We have finished building our REMix data model now. In part b of this tutorial,
 # we are looking into how we can execute it.

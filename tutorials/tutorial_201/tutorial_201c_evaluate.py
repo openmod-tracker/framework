@@ -84,5 +84,5 @@ fig.subplots_adjust(bottom=0.1 * EV_demand.index.nlevels)
 plt.show()
 # %% [markdown]
 #
-# This concludes the fourth tutorial. You should now be familiar with implementing in a REMix
-# model electric vehicles, both for a controlled (including V2G) and an uncontrolled charging scenario.
+# This concludes the tutorial. You should now be familiar with implementing electric vehicles in a REMix model, both
+# for a controlled (including V2G) and an uncontrolled charging scenario.

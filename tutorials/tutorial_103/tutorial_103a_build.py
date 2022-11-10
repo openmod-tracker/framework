@@ -371,7 +371,7 @@ sourcesink_config.dropna(inplace=True)
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
 # %%
-# writing `*.dat` files to `tutorial_03/data/` directory
+# writing `*.dat` files to `data/` directory
 m.write(fileformat="dat")
 # %% [markdown]
 # That's it. We have successfully added transport links to our model. We can now start a GAMS optimization run (part b).

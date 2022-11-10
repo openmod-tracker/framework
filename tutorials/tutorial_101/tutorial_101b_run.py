@@ -18,7 +18,7 @@ if not _path_tut101_data.exists():
 m = Instance.from_path(_path_tut101_data)
 
 # setting the directory the model data should be written to
-# a folder "./data" in the project directory is the default in REMix
+# a folder "data/" in the project directory is the default in REMix
 m.datadir = _path_tut101_data
 # %% [markdown]
 # ### Executing optimization model in GAMS
@@ -29,7 +29,7 @@ m.datadir = _path_tut101_data
 # with part a of the tutorial.
 #
 # ```
-# cd /path/to/tutorial_01/
+# cd /path/to/tutorial_101/
 # run_remix
 # ```
 #

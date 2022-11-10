@@ -131,5 +131,5 @@ plt.ylabel("Storage level in GWh_el")
 fig.subplots_adjust(bottom=0.1 * storlvl.index.nlevels)
 plt.show()
 # %% [markdown]
-# This concludes tutorial_02. To get some more insights into REMix, you might want to have a look at the bonus tasks.
+# This concludes this tutorial. To get some more insights into REMix, you might want to have a look at the bonus tasks.
 # Some examples are given on how to extend the model.

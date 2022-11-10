@@ -1,9 +1,9 @@
 # %% [markdown]
 # ## Part c: evaluation of results
 #
-# As in tutorial_101, we want to have a quick look at the optimization results. The first part will be an overview of
-# installed capacities again, in the second part we will have a look at the influence that the battery has on the
-# generation profiles.
+# As in the first basic tutorial, we want to have a quick look at the optimization results. The first part will be an
+# overview of installed capacities again, in the second part we will have a look at the influence that the battery has
+# on the generation profiles.
 
 # %%
 # importing dependencies
@@ -240,7 +240,7 @@ plot_network(
 plt.show()
 # %% [markdown]
 #
-# This concludes the third tutorial! You should now have a fundamental understanding on how to use sources, sinks,
+# This concludes the tutorial. You should now have a fundamental understanding on how to use sources, sinks,
 # converters, storages and transport networks in REMix. These build the basics for working with energy system models.
 #
 # In the following tutorials, specific functions will be introduced such as demand response modeling and the integration

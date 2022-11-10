@@ -224,7 +224,7 @@ accounting_storageUnits.fillna(0, inplace=True)
 m.parameter.add(accounting_storageUnits, "accounting_storageunits")
 accounting_storageUnits
 # %%
-# write all `*.dat` files to `tutorial_02/data/` directory
+# write all `*.dat` files to `data/` directory
 m.write(fileformat="dat")
 # %% [markdown]
 # That's it. We have successfully added a lithium-ion battery as storage technology to our model. We can now start a

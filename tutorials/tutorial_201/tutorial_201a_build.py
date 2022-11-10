@@ -775,7 +775,7 @@ charging_avail_uc_minmax = pd.DataFrame(
 m.profile.add(charging_avail_uc_minmax, "converter_activityprofile")
 charging_avail_uc_minmax
 # %%
-# write all *.dat files to `tutorial_04/data/` directory
+# write all *.dat files to `data/` directory
 m.write(fileformat="dat")
 # %% [markdown]
 #

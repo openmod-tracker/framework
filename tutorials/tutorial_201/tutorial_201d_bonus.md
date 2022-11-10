@@ -1,8 +1,8 @@
-# Part d: bonus tasks
+## Part d: bonus tasks
 
 The bonus tasks are about analyzing the effects of the integration of electric vehicles (EVs) on the optimal energy system. We will also run a sensitivity analysis to find out how costs for stationary and mobile storage units influences the optimal system setup.
 
-## (1) Changed scenario for the stationary storage technology
+### (1) Changed scenario for the stationary storage technology
 
 To see how the contribution of electric vehicles might change, we can also see what the optimal system looks like in a scenario in which the stationary battery storage system becomes way more expensive.
 For this purpose try modifying the storage technology in the model. You can assume the following data:
@@ -34,10 +34,6 @@ For a sample solution to the bonus tasks, you can refer to the dedicated part in
 | CO2 emissions      |               |              |              |                 |
 | Total system costs |               |              |              |                 |
 
-## (3) Analyze the effects of controlled charging for electric vehicles
+### (3) Analyze the effects of controlled charging for electric vehicles
 
 To see how the positive contribution of controlled charging for EVs, try to change the share of the fleet that can be controlled and reasses how the resulting system operation changes.
-
-## Closing remarks
-
-This concludes the fourth tutorial. You should now be familiar with implementing in a REMix model electric vehicles, both for a controlled (including V2G) and an uncontrolled charging scenario.

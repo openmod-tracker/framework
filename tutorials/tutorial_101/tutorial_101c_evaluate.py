@@ -127,6 +127,6 @@ ax2.set_ylim(ax1.get_ylim())
 fig.subplots_adjust(bottom=0.1 * demand.index.nlevels)
 plt.show()
 # %% [markdown]
-# This concludes tutorial_01. To get some more insights into REMix, you might want to have a look at the bonus tasks.
-# In there, an introduction on how to understand and handle error messages of GAMS is given. Also some examples are
-# given on how to extend the model.
+# This concludes the first basic REMix tutorial. To get some more insights into REMix, you might want to have a look at
+# the bonus tasks. In there, an introduction on how to understand and handle error messages of GAMS is given. Also some
+# examples are given on how to extend the model.
