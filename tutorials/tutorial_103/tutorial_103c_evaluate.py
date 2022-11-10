@@ -88,10 +88,18 @@ last_hour_max = positive_CH[["HVDC"]].sum(axis=1).rolling(168).mean().argmax()
 last_hour_min = positive_CH[["HVDC"]].sum(axis=1).rolling(168).mean().argmin()
 # %%
 # visualization of generation in week with highest transmission to model region CH
+technology_colors = {"CCGT":"#ff5f2d", 
+                     "PV":"#ffc000", 
+                     "Wind_onshore":"#9dc3e6",
+                     "HVDC": "#70ad47"}
+background_color = "#fffaebff"
 timeslice = range(last_hour_max - 168, last_hour_max)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
-positive_CH.iloc[timeslice].plot.area(stacked=True, ax=ax1)
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+positive_CH.iloc[timeslice].plot.area(stacked=True, ax=ax1,color=technology_colors)
+
 plt.legend(loc="upper left")
 plt.ylabel("Generation in GWh_el")
 plt.title("Generation in week with highest transmission to model region CH")
@@ -147,8 +155,9 @@ map_wind = (
 )
 
 fig = plt.figure(figsize=figsize_dual)
+fig.patch.set_facecolor(background_color)
 ax1 = fig.add_subplot(121)
-
+ax1.set_facecolor("#F0F8FF")
 plot_choropleth(
     map_pv,
     shp_file,
@@ -161,6 +170,7 @@ plot_choropleth(
     ax=ax1,
 )
 ax2 = fig.add_subplot(122)
+ax2.set_facecolor("#F0F8FF")
 plot_choropleth(
     map_wind,
     shp_file,
@@ -206,7 +216,9 @@ flow_flh = (
 flow_flh = flow_flh[flow_flh > 10]
 
 fig = plt.figure(figsize=figsize_dual)
+fig.patch.set_facecolor(background_color)
 ax1 = fig.add_subplot(121)
+ax1.set_facecolor("#F0F8FF")
 plot_network(
     flow_elec,
     shp_file,
@@ -222,6 +234,7 @@ plot_network(
 )
 
 ax2 = fig.add_subplot(122)
+ax2.set_facecolor("#F0F8FF")
 plot_network(
     flow_flh,
     shp_file,

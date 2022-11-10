@@ -37,6 +37,11 @@ print(ev_uc_caps)
 
 # %%
 # convert commodity balances to a Pandas DataFrame
+technology_colors = {"EVs":"#FC9A99", 
+                     "EVs_CC":"#FC9A99", 
+                     "EVs_UC":"#9dc3e6"}
+background_color = "#fffaebff"
+# 	#FC9A99
 commodities = results["commodity_balance"]
 timeslice = range(8692 - 168, 8692)
 
@@ -54,8 +59,10 @@ EV_storage = EV_storage.loc[:, (EV_storage != 0).any()]  # drop columns with onl
 
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
 ax1.set_title("EVs profiles for CC and UC")
-EV_storage.iloc[timeslice].plot.line(ax=ax1)
+EV_storage.iloc[timeslice].plot.line(ax=ax1, color=technology_colors)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Demand in GWh_el")
 
@@ -75,8 +82,10 @@ EV_demand.columns = EV_demand.columns.get_level_values(1)
 EV_demand = EV_demand.loc[:, (EV_demand != 0).any()]  # drop columns with only zeros
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
 ax1.set_title("EV Demand")
-EV_demand.iloc[timeslice].plot.line(stacked=True, ax=ax1)
+EV_demand.iloc[timeslice].plot.line(stacked=True, ax=ax1, color=technology_colors)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Total driving demand EVs")
 
