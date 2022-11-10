@@ -100,13 +100,13 @@ class Dataset:
         filename = name + extension
         self.logger(f"Inheriting data for file {name}")
         if isinstance(data, list):
-            data = merge_dfs(data)
+            data = self._merge_dfs(data)
         to_dat(data, join(parent, filename))
 
     def write_parameter_file(self, data, parent, name, extension):
         filename = name + extension
         if isinstance(data, list):
-            data = merge_dfs(data)
+            data = self._merge_dfs(data)
         if not data.empty:
             self.logger(f"Inheriting data for file {name}")
             if extension == ".dat":
@@ -273,7 +273,7 @@ class DirectoryDataset(Dataset):
             ]
             df_list = [frame for frame in df_list if frame is not None]
             file_schema = self._get_file_schema(path_list[0])
-            dataframe = merge_dfs(df_list, file_schema)
+            dataframe = self._merge_dfs(df_list, file_schema)
             _name = name.replace(".dat", "").replace(".csv", "").lower()
             files[_name] = dataframe
         return files
@@ -287,7 +287,7 @@ class DirectoryDataset(Dataset):
             ]
             df_list = [frame for frame in df_list if frame is not None]
             file_schema = self._get_file_schema(path_list[0])
-            dataframe = merge_dfs(df_list, file_schema)
+            dataframe = self._merge_dfs(df_list, file_schema)
             files[name.replace(".dat", "").replace(".csv", "").lower()] = dataframe
         return files
 
@@ -300,14 +300,20 @@ class DirectoryDataset(Dataset):
             ]
             df_list = [frame for frame in df_list if frame is not None]
             file_schema = self._get_file_schema(path_list[0])
-            dataframe = merge_dfs(df_list, file_schema)
+            dataframe = self._merge_dfs(df_list, file_schema)
             if self.roundts:
-                dataframe = get_limited_df(dataframe, name, _logger=self.logger, file_schema=file_schema)
+                dataframe = self._get_limited_df(dataframe, name, _logger=self.logger, file_schema=file_schema)
             files[name.replace(".dat", "").replace(".csv", "").lower()] = dataframe
         return files
 
     def _get_file_schema(self, path=None):
         return None
+
+    def _merge_dfs(self, df_list, file_schema=None):
+        return merge_dfs(df_list)
+
+    def _get_limited_df(self, df, file, _logger=None, file_schema=None):
+        return get_limited_df(df, file, _logger=self.logger, file_schema=file_schema)
 
     def inherit(self):
         """Build dataframes based on the given input files"""

@@ -14,76 +14,6 @@ except ImportError as e:
     pl = None
 
 
-def get_limited_df(df, file, _logger=None, file_schema=None):
-    """
-    Limit a DataFrame to 80,000 lines.
-
-    Args:
-        df (pandas.DataFrame): Original DataFrame from raw input data.
-        file (str): Path of the input file
-        _logger (_type_, optional): _description_. Defaults to None.
-
-    Returns:
-        pandas.DataFrame: Rounded data conform with the 80,000 lines limit of
-        GAMS
-    """
-    all_columns = [col["name"] for col in file_schema["fields"]]
-    index_columns = [fk["fields"][0] for fk in file_schema["foreignKeys"] if fk["fields"][0] .lower() not in ["timemodel"]]
-    for digits in [None, 4, 3, 2, 1, 0]:
-        if digits is None:
-            df_new = df
-            textbuf = StringIO(df_new.write_csv())
-        else:
-            value_columns =[pl.col(vc).round(decimals=digits).last() for vc in build_timeseries_range()]
-            df_new = df.groupby(index_columns).agg(value_columns)
-            textbuf = StringIO(df_new.write_csv())
-        lmax = max([len(l) for l in textbuf.getvalue().splitlines()])
-        if lmax < 80e3:
-            if _logger is not None:
-                _logger(
-                    "Maximum line length {} for file {} - continuing".format(lmax, file)
-                )
-            return df_new
-        else:
-            if _logger is not None:
-                _logger(
-                    "Maximum line length {} for file {} - automatic rounding to fewer digits".format(
-                        lmax, file
-                    )
-                )
-    return df_new
-
-
-def merge_dfs(df_list, schema):
-    """Function to merge list of Pandas DataFrames to one common DataFrame
-
-    Args:
-        df_list (list of pandas.DataFrames):
-            list of Pandas DataFrames
-
-    Returns:
-        pandas.DataFrame: single Pandas DataFrame
-    """
-    all_columns = [col["name"] for col in schema["fields"]]
-    index_columns = [fk["fields"][0] for fk in schema["foreignKeys"]]
-    value_columns = [col for col in all_columns if col not in index_columns]
-    if len(df_list) > 0:
-        df_out = pl.concat(df_list)
-        value_columns = [pl.col(vc).last()  for vc in value_columns if vc in df_out.columns]
-        if len(value_columns) != 0:
-            try:
-                df_out.groupby(by=index_columns).agg(value_columns)
-            except IndexError:
-                index_columns = [ix for ix in index_columns if ix.lower() not in ["timemodel"]]
-                value_columns =[pl.col(vc).last() for vc in  build_timeseries_range()]
-                df_out.groupby(by=index_columns).agg(value_columns)
-            df_out = df_out.fill_nan(0)
-    else:
-        df_out = pl.DataFrame()
-
-    return df_out
-
-
 class PolarsDataset(DirectoryDataset):
 
     def __init__(self, **kwargs):
@@ -108,12 +38,84 @@ class PolarsDataset(DirectoryDataset):
     def _get_file_schema(self, path=None):
         return self._schemas[Path(path).stem.lower()]
 
+    def _merge_dfs(self, df_list, file_schema=None):
+        """Function to merge list of polars DataFrames to one common DataFrame
+
+        Parameters
+        ----------
+        df_list : list
+            list of polars DataFrames
+        file_schema : dict
+            Schema
+
+        Returns
+        -------
+        polars.DataFrame
+            single polars DataFrame
+        """
+        all_columns = [col["name"] for col in file_schema["fields"]]
+        index_columns = [fk["fields"][0] for fk in file_schema["foreignKeys"]]
+        value_columns = [col for col in all_columns if col not in index_columns]
+        if len(df_list) > 0:
+            df_out = pl.concat(df_list)
+            value_columns = [pl.col(vc).last()  for vc in value_columns if vc in df_out.columns]
+            if len(value_columns) != 0:
+                try:
+                    df_out.groupby(by=index_columns).agg(value_columns)
+                except IndexError:
+                    index_columns = [ix for ix in index_columns if ix.lower() not in ["timemodel"]]
+                    value_columns =[pl.col(vc).last() for vc in  build_timeseries_range()]
+                    df_out.groupby(by=index_columns).agg(value_columns)
+                df_out = df_out.fill_nan(0)
+        else:
+            df_out = pl.DataFrame()
+
+        return df_out
+
+    def _get_limited_df(self, df, file, _logger=None, file_schema=None):
+        """
+        Limit a DataFrame to 80,000 lines.
+
+        Args:
+            df (pandas.DataFrame): Original DataFrame from raw input data.
+            file (str): Path of the input file
+            _logger (_type_, optional): _description_. Defaults to None.
+
+        Returns:
+            pandas.DataFrame: Rounded data conform with the 80,000 lines limit of
+            GAMS
+        """
+        all_columns = [col["name"] for col in file_schema["fields"]]
+        index_columns = [fk["fields"][0] for fk in file_schema["foreignKeys"] if fk["fields"][0] .lower() not in ["timemodel"]]
+        for digits in [None, 4, 3, 2, 1, 0]:
+            if digits is None:
+                df_new = df
+                textbuf = StringIO(df_new.write_csv())
+            else:
+                value_columns =[pl.col(vc).round(decimals=digits).last() for vc in build_timeseries_range()]
+                df_new = df.groupby(index_columns).agg(value_columns)
+                textbuf = StringIO(df_new.write_csv())
+            lmax = max([len(l) for l in textbuf.getvalue().splitlines()])
+            if lmax < 80e3:
+                if _logger is not None:
+                    _logger(
+                        "Maximum line length {} for file {} - continuing".format(lmax, file)
+                    )
+                return df_new
+            else:
+                if _logger is not None:
+                    _logger(
+                        "Maximum line length {} for file {} - automatic rounding to fewer digits".format(
+                            lmax, file
+                        )
+                    )
+        return df_new
+
     def write_map_file(self, data, parent, name, extension):
         filename = name + extension
         data = data.with_column(pl.lit(" . ").alias("middle"))
         data = data.select(pl.concat_str([data.columns[0], data.columns[2], data.columns[1]]))
         data.write_csv(join(parent, filename),has_header=False)
-
 
     def write_parameter_file(self, data, parent, name, extension):
         filename = name + extension
