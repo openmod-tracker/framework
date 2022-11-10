@@ -14,6 +14,9 @@ The tutorials are separated into a basic and an advanced category. The
 numbering of the basic tutorials starts with a 1, the advanced tutorials
 with a 2.
 
+Every tutorial starts with a figure that visualizes the energy system that
+is being modeled in that respective tutorial.
+
 ## Building the model (part a)
 
 The model scope describes the fundamental dimensions (spatial and temporal) of
