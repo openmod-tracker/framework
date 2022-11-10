@@ -7,7 +7,7 @@ from remix.framework.api.instance import Instance
 from pathlib import Path
 
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
-NAMED_MODEL_INSTANCE = Path(r"testing/input/named_csv_input")
+NAMED_MODEL_INSTANCE = Path(r"testing/input/named_csv_input/data")
 
 HAS_POLARS = True if pl is not None else False
 HAS_OPENPYXL = True if load_workbook is not None else False
