@@ -1,15 +1,22 @@
+import logging
 from pathlib import Path
+
+from pandas import DataFrame
+from pandas import ExcelFile
+from pandas import ExcelWriter
+from pandas import read_excel
+
 from remix.framework.api.instance import Instance
 from remix.framework.schema.templates import default_dataframes
-from pandas import DataFrame, read_excel, ExcelWriter, ExcelFile
 from remix.framework.tools.utilities import merge_dfs
 
-import logging
 try:
     from openpyxl import load_workbook
 except ImportError as e:
     logging.warning("To use the Excel backend install openpyxl. Tip: use pip install remix[excel]")
     load_workbook = None
+
+
 class ExcelInstance(Instance):
     def __init__(self, **kwargs) -> None:
         if load_workbook is None:
@@ -79,17 +86,17 @@ class ExcelInstance(Instance):
             if self.workbook_path is not None:
                 if Path(self.workbook_path).exists():
                     workbook = load_workbook(self.workbook_path)
-                    self.workbook = ExcelWriter(self.workbook_path, engine='openpyxl') 
+                    self.workbook = ExcelWriter(self.workbook_path, engine='openpyxl')
                     self.workbook.book = workbook
                 else:
-                    self.workbook = ExcelWriter(self.workbook_path, engine='openpyxl') 
+                    self.workbook = ExcelWriter(self.workbook_path, engine='openpyxl')
             else:
-                self.workbook = ExcelWriter(Path(self.datadir).joinpath("remix.xlsx"), engine='openpyxl') 
+                self.workbook = ExcelWriter(Path(self.datadir).joinpath("remix.xlsx"), engine='openpyxl')
         dataframes = super().write(inspect=inspect, fileformat=fileformat,infer=infer)
         if fileformat == "xlsx":
             self.workbook.close()
         return dataframes
-    
+
     @classmethod
     def from_dataframes(
         cls, dataframes: dict, version="latest", name="default", **kwargs

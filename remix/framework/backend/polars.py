@@ -1,16 +1,18 @@
+import logging
+from io import StringIO
+from os.path import join
+from pathlib import Path
+
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import build_timeseries_range
-from pathlib import Path
-from io import StringIO
-from os.path import join
-import logging
 
 try:
     import polars as pl
 except ImportError as e:
     logging.warning("To use the pola.rs backend install the polars library. Tip: use pip install remix[polars]")
     pl = None
+
 
 def get_limited_df(df, file, _logger=None, file_schema=None):
     """
@@ -32,7 +34,7 @@ def get_limited_df(df, file, _logger=None, file_schema=None):
             df_new = df
             textbuf = StringIO(df_new.write_csv())
         else:
-            value_columns =[pl.col(vc).round(decimals=digits).last() for vc in  build_timeseries_range()]
+            value_columns =[pl.col(vc).round(decimals=digits).last() for vc in build_timeseries_range()]
             df_new = df.groupby(index_columns).agg(value_columns)
             textbuf = StringIO(df_new.write_csv())
         lmax = max([len(l) for l in textbuf.getvalue().splitlines()])
@@ -50,7 +52,8 @@ def get_limited_df(df, file, _logger=None, file_schema=None):
                     )
                 )
     return df_new
-    
+
+
 def merge_dfs(df_list, schema):
     """Function to merge list of Pandas DataFrames to one common DataFrame
 
@@ -79,6 +82,7 @@ def merge_dfs(df_list, schema):
         df_out = pl.DataFrame()
 
     return df_out
+
 
 class PolarsDataset(DirectoryDataset):
 
@@ -143,5 +147,5 @@ class PolarsDataset(DirectoryDataset):
             else:
                 has_header=True
                 columns=None
-            dataframe = pl.read_csv(_input,has_header=has_header, new_columns=columns)           
+            dataframe = pl.read_csv(_input,has_header=has_header, new_columns=columns)
         return dataframe
