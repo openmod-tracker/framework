@@ -313,7 +313,7 @@ class DirectoryDataset(Dataset):
         return merge_dfs(df_list)
 
     def _get_limited_df(self, df, file, _logger=None, file_schema=None):
-        return get_limited_df(df, file, _logger=self.logger, file_schema=file_schema)
+        return get_limited_df(df, file, _logger=_logger)
 
     def inherit(self):
         """Build dataframes based on the given input files"""
