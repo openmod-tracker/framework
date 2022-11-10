@@ -8,7 +8,7 @@ from typing import Union
 from types import FunctionType
 import numpy as np
 import pandas as pd
-
+import warnings
 try:
     import gamstransfer as gt
 except ModuleNotFoundError:
@@ -360,13 +360,21 @@ def read_remix_gdx_all(gdx_path: str):
     dict
         Dictionary of pandas.DataFrames in shape to run with REMix evaluation scripts
     """
-    gt_container = gt.Container(gdx_path)
-    results = {}
-    for gdx_symbol in gt_container.data.keys():
-        if gt_container.data[gdx_symbol].records is not None:
-            df = read_remix_gdx_symbol(gt_container, gdx_symbol)
+    # GAMS is using old code, keep this warning until they update their API
+    # This is the warning: 
+    # FutureWarning: In a future version, `df.iloc[:, i] = newvals` will attempt to set the values inplace instead of always setting a new array. 
+    # To retain the old behavior, use either `df[df.columns[i]] = newvals` or, if columns are non-unique, `df.isetitem(i, newvals)`
+    # self._records.iloc[:, n] = self._records.iloc[:, n].astype( ...
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        gt_container = gt.Container(gdx_path)
+        results = {}
+        for gdx_symbol in gt_container.data.keys():
+            if gt_container.data[gdx_symbol].records is not None:
 
-            results[gdx_symbol] = df
+                df = read_remix_gdx_symbol(gt_container, gdx_symbol)
+
+                results[gdx_symbol] = df
 
     return results
 
@@ -386,7 +394,6 @@ def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str):
     pandas.DataFrame
         DataFrame with the result data from the gdx_symbol
     """
-
     df = gt_container.data[gdx_symbol].records.copy()
     df = df.rename(
         columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col}
