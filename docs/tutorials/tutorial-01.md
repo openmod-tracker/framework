@@ -1,9 +1,9 @@
 ---
-title: "01: A simple REMix model"
+title: "101: A simple REMix model"
 lang: en-US
 ---
 
-# 01: A simple REMix model
+# 101: A simple REMix model
 
 In this first tutorial we will learn the very basics on how to set up a model
 in REMix. We will also get introduced to the general structure of the tutorials.
@@ -18,7 +18,7 @@ The model scope describes the fundamental dimensions (spatial and temporal) of
 the model, e.g. which distinct regions and years are modeled. In our basic
 tutorials, we will work with a four-region model.
 
-In tutorial 1, we will include renewable energy sources (PV and wind onshore),
+In tutorial 101, we will include renewable energy sources (PV and wind onshore),
 a conventional CCGT plant, an electrical demand and carbon accounting.
 
 It might be good to know that although REMix provides a lot of features to
@@ -56,12 +56,12 @@ at how to read that into Pandas DataFrames and plot some exemplary results.
 
 ## Bonus tasks (part d)
 
-The bonus tasks of tutorial 1 in the first two parts give an introduction into
+The bonus tasks of tutorial 101 in the first two parts give an introduction into
 error handling in REMix/GAMS. In the latter two tasks a new technology is
 supposed to be added to the model and results to be compared for different
 model setups.
 
-```{figure} /img/REMix_tutorial01.svg
+```{figure} /img/REMix_tutorial101.svg
 :align: center
-Figure: Modeling overview for tutorial 1.
+Figure: Modeling overview for tutorial 101.
 ```
