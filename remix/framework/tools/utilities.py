@@ -18,7 +18,7 @@ except ModuleNotFoundError:
     import gamstransfer as gt
 
 
-def merge_dfs(df_list):
+def merge_dfs(df_list, file_schema=None):
     """Function to merge list of Pandas DataFrames to one common DataFrame
 
     Args:
@@ -195,7 +195,7 @@ def to_dat(df, fname):
 pd.DataFrame.to_dat = to_dat
 
 
-def get_limited_df(df, file, _logger=None):
+def get_limited_df(df, file, _logger=None, file_schema=None):
     """
     Limit a DataFrame to 80,000 lines.
 

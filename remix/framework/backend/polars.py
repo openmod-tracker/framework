@@ -101,47 +101,8 @@ class PolarsDataset(DirectoryDataset):
             files[_name] = setlist
         return files
 
-    def _inherit_parameters(self):
-        files = {}
-        for name, path_list in self.parameters.items():
-            path_list.sort(key=lambda x: len(Path(x).parents))
-            df_list = [
-                self.read_file(path) for path in path_list
-            ]
-            df_list = [frame for frame in df_list if frame is not None]
-            file_schema = self._schemas[Path(path_list[0]).stem.lower()]
-            dataframe = merge_dfs(df_list, file_schema)
-            _name = name.replace(".dat", "").replace(".csv", "").lower()
-            files[_name] = dataframe
-        return files
-
-    def _inherit_maps(self):
-        files = {}
-        for name, path_list in self.maps.items():
-            path_list.sort(key=lambda x: len(Path(x).parents))
-            df_list = [
-                self.read_file(path) for path in path_list
-            ]
-            df_list = [frame for frame in df_list if frame is not None]
-            file_schema = self._schemas[Path(path_list[0]).stem.lower()]
-            dataframe = merge_dfs(df_list, file_schema)
-            files[name.replace(".dat", "").replace(".csv", "").lower()] = dataframe
-        return files
-
-    def _inherit_timeseries(self):
-        files = {}
-        for name, path_list in self.timeseries.items():
-            path_list.sort(key=lambda x: len(Path(x).parents))
-            df_list = [
-                self.read_file(path) for path in path_list
-            ] 
-            df_list = [frame for frame in df_list if frame is not None]
-            file_schema = self._schemas[Path(path_list[0]).stem.lower()]
-            dataframe = merge_dfs(df_list, file_schema)
-            if self.roundts:
-                dataframe = get_limited_df(dataframe, name, _logger=self.logger, file_schema=file_schema)
-            files[name.replace(".dat", "").replace(".csv", "").lower()] = dataframe
-        return files
+    def _get_file_schema(self, path=None):
+        return self._schemas[Path(path).stem.lower()]
 
     def write_map_file(self, data, parent, name, extension):
         filename = name + extension

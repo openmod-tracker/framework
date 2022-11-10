@@ -272,7 +272,8 @@ class DirectoryDataset(Dataset):
                 self.read_file(path) for path in path_list
             ]
             df_list = [frame for frame in df_list if frame is not None]
-            dataframe = merge_dfs(df_list)
+            file_schema = self._get_file_schema(path_list[0])
+            dataframe = merge_dfs(df_list, file_schema)
             _name = name.replace(".dat", "").replace(".csv", "").lower()
             files[_name] = dataframe
         return files
@@ -285,7 +286,8 @@ class DirectoryDataset(Dataset):
                 self.read_file(path) for path in path_list
             ]
             df_list = [frame for frame in df_list if frame is not None]
-            dataframe = merge_dfs(df_list)
+            file_schema = self._get_file_schema(path_list[0])
+            dataframe = merge_dfs(df_list, file_schema)
             files[name.replace(".dat", "").replace(".csv", "").lower()] = dataframe
         return files
 
@@ -295,13 +297,17 @@ class DirectoryDataset(Dataset):
             path_list.sort(key=lambda x: len(Path(x).parents))
             df_list = [
                 self.read_file(path) for path in path_list
-            ]  # <- FIXME: Compatibility with named csvs
+            ]
             df_list = [frame for frame in df_list if frame is not None]
-            dataframe = merge_dfs(df_list)
+            file_schema = self._get_file_schema(path_list[0])
+            dataframe = merge_dfs(df_list, file_schema)
             if self.roundts:
-                dataframe = get_limited_df(dataframe, name, _logger=self.logger)
+                dataframe = get_limited_df(dataframe, name, _logger=self.logger, file_schema=file_schema)
             files[name.replace(".dat", "").replace(".csv", "").lower()] = dataframe
         return files
+
+    def _get_file_schema(self, path=None):
+        return None
 
     def inherit(self):
         """Build dataframes based on the given input files"""
@@ -312,7 +318,7 @@ class DirectoryDataset(Dataset):
         self._search_duplicates()
         self._inherit_dataframes()
         self.ready = True
-        
+
     def read_file(self, input: str) -> DataFrame:
         """This interface was added to have flexible input file reading."""
         try:
