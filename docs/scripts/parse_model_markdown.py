@@ -8,10 +8,10 @@ import sys
 SOURCE_PATH = "remix/framework/model/source"
 DOCUMENTATION_PATH = "docs/reference/remix.model"
 TEX_FILE_PATH = "docs/scripts/remix.tex"
-HEADER = "| Name | Title |  Description | Constraints | Requirement |\n"
-SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | \n"
-GENERIC = "| {0} | {1} | {2} | {3} |  {4} |\n"
-TABLE_LENGTH = 5
+HEADER = "| Name | Title |  Description | Constraints | Type | Unit |\n"
+SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | ------ |\n"
+GENERIC = "| {0} | {1} | {2} | {3} | {4} | {5} |\n"
+TABLE_LENGTH = 6
 
 schemas = sm.get_schemas("latest")
 # %%
