@@ -79,9 +79,9 @@ positive variables
 * // {table_converter_capacityParam}
 set pc_converter_capacityParam
     /
-    unitsBuild          "Units Build | Exogenously given units to be built in a given year. Can be used for path optimization | minimum:0;lessThan:['unitsUpperLimit'] | number | {capacity} | "
-    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'];required:True | number | {capacity} "
-    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. | minimum:0;required:True;default:'inf' | number | {capacity} "
+    unitsBuild          "Units Build | Exogenously given units to be built in a given year. | minimum:0;lessThan:['unitsUpperLimit'] | number | {base_capacity} | "
+    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'];required:True | number | {base_capacity} "
+    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. | minimum:0;required:True;default:'inf' | number | {base_capacity} "
     noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} |"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
@@ -93,6 +93,7 @@ $if not exist %gams.scrDir%/converter_capacityparam.csv $log "No bounds for conv
 * // ```{note}
 * // unitsLowerLimit are the minimum number of units that need to be expanded by the optimizer. 
 * // The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized.
+* // unitsBuild can be used for path optimization.
 * // ```
 parameter converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam);
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam) converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam) sum
@@ -104,27 +105,33 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 * // {table_converter_techParam}
 set pc_converter_techParam
     /
-    lifeTime                "Technology Lifetime | Technical life time of the unit for calculating decommissioning. A life time of zero means that the technology is not available | minimum:0;required:True | integer | {period} |"
+    lifeTime                "Technology Lifetime | Technical life time of the unit for calculating decommissioning.| minimum:0;required:True | integer | {span} |"
     freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} |"
     mipUnits                "MIP Units | Model the units of the technology as integer values | | boolean | {none} |"
-    mipDispatch             "MIP Dispatch | Track online state of units as integer values | | boolean | |"
-    activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors | minimum:0;lessThan:['activityUpperLimit']"
-    activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors | minimum:0;default:1"
-    activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step | minimum:0;lessThan:['activityUpperLimit']"
-    startupLimit            "Startup Limit | Number of startups allowed per unit | minimum:0"
-    minUptime               "Minimum Uptime | Minimum number of simulation intervals a unit is required to remain online after startup | minimum:0"
-    minDowntime             "Minimum Downtime | Minimum number of simulation intervals a unit is required to remain offline after shutdown | minimum:0"
-    mipPartialLoadMin       "MIP Partial Load Minimum | This parameter indicates if at least one of the units' activities has a minimum load requirement | minimum:0;lessThan:['mipPartialLoadMax']"
-    mipPartialLoadMax       "MIP Partial Load Maximum | This parameter indicates if at least one of the units' activities has a maximum load requirement | minimum:0"
-    mipDetailedPartialLoad  "MIP Detailed Partial Load | Units in a certain mode can access all activities which do not require a stricter mode. Furthermore, one unit can use several activities. This increases computational complexity | | boolean | |"
+    mipDispatch             "MIP Dispatch | Track online state of units as integer values | | boolean | {none} |"
+    activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors | minimum:0;lessThan:['activityUpperLimit'] | boolean | {none} |"
+    activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors | minimum:0;default:1 | boolean | {none} |" 
+    activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step | minimum:0;lessThan:['activityUpperLimit'] | boolean | {none} |"
+    startupLimit            "Startup Limit | Number of startups allowed per unit | minimum:0 | integer | {startups} |"
+    minUptime               "Minimum Uptime | Minimum number of simulation intervals a unit is required to remain online after startup | minimum:0 | integer | {interval} |"
+    minDowntime             "Minimum Downtime | Minimum number of simulation intervals a unit is required to remain offline after shutdown | minimum:0 | integer | {interval} |"
+    mipPartialLoadMin       "MIP Partial Load Minimum | This parameter indicates if at least one of the units' activities has a minimum load requirement | minimum:0;lessThan:['mipPartialLoadMax'] | number | {none} |"
+    mipPartialLoadMax       "MIP Partial Load Maximum | This parameter indicates if at least one of the units' activities has a maximum load requirement | minimum:0 | number | {none} |"
+    mipDetailedPartialLoad  "MIP Detailed Partial Load | Units in a certain mode can access all activities which do not require a stricter mode.| | boolean | {none} |"
     /;
+* // ```{warning}
+* //  mipDetailedPartialLoad: One unit can use several activities. This increases computational complexity.
+* // ```
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
 $onDelim
 $if exist %gams.scrDir%/converter_techparam.csv $include %gams.scrDir%/converter_techparam.csv
 $offDelim
 $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology parameters for converter units included"
 ;
-
+* // ```{note}
+* //  A life time of zero means that the technology is not available.
+* // ```
+* // 
 * // ### converter_activityProfile
 * // Title: Converter Activity Profiles  
 * // Description: Activity profiles set the limits of converter activities per time step.  
@@ -153,10 +160,10 @@ option clear = converter_activityProfileLoad;
 * // {table_converter_coefficient}
 set pc_converter_coefficient
     /
-    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. Negative values indicate inputs, positive values outputs.| required:True"
-    constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load |"
-    minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity |"
-    maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity |"
+    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. | required:True | number | {flow}\\{flow} |"
+    constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load | | boolean | {none} |"
+    minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity | | number | {flow}\\{flow} |"
+    maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity | | number | {flow}\\{flow} |"
     /;
 table converter_coefficient(converter_techs,vintage,activity,commodity,pc_converter_coefficient)
 $ondelim
@@ -166,7 +173,10 @@ $if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/co
 $offdelim
 $if not exist %gams.scrDir%/converter_coefficient.csv $if not exist %gams.scrDir%/converter_activityparam.csv $log "No coefficients for converter activities included"
 ;
-
+* // ```{note}
+* //  In converter coeffiecients, negative values indicate inputs, positive values outputs.
+* // ```
+* // 
 * // ### converter_coefficientprofile
 * // Title: Converter Coefficients Profiles  
 * // Description: Converter coefficient profiles are used to assign coefficient values to individual time steps.  
