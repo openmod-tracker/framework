@@ -559,6 +559,17 @@ storage_flows_annual(%selscen%accNodesModel,accYears,storage_techs(techs),commod
         and storage_caps(%selscen%accNodesModel,accYears,storage_techs,commodity,"total") > 0)
     = storage_flows_annual(%selscen%accNodesModel,accYears,storage_techs,commodity,"brutto")
         / storage_caps(%selscen%accNodesModel,accYears,storage_techs,commodity,"total");
+       
+storage_losses_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs(techs),commodity)
+    = sum((nodesModelToCalc,yearsToCalc,vintage)
+            $(storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+                and map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
+                and map_accYearsPostCalc(accYears,yearsToCalc)),
+        storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity));
+
+storage_losses_annual(%selscen%accNodesModel,accYears,storage_techs(techs),commodity,"netto")
+    = sum(timeModelToCalc,
+        storage_losses_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity));
 
 
 * == commodity balance ==

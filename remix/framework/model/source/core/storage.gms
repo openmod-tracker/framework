@@ -93,8 +93,8 @@ set pc_storage_techParam
     sequentialSoC                "Sequential SoC | The unit states of charge have to be used in sequential order and can only involve two neighboring SoCs at any time |"
     maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour | minimum:0"
     maxERate                     "Max Discharging Rate | Maximum discharging rate in unit capacities per hour | minimum:0"
-    chargingLoss                 "Relative charging loss"
-    dischargingLoss              "Relative discharging loss"
+    chargingLoss                 "Relative charging loss | Charging loss per unit provided to the storage | minimum:0"
+    dischargingLoss              "Relative discharging loss | Discharging loss per unit taken from the storage | minimum:0"
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
 $onDelim
@@ -663,9 +663,9 @@ Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
     + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs")
     + (storage_techParam(storage_techs,vintage,"chargingLoss")/(1 - storage_techParam(storage_techs,vintage,"chargingLoss")))
-    * storage_charge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    * storage_charge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)$(storage_techParam(storage_techs,vintage,"chargingLoss") > 0)
     + storage_techParam(storage_techs,vintage,"dischargingLoss")
-    * storage_discharge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    * storage_discharge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)$(storage_techParam(storage_techs,vintage,"dischargingLoss") > 0)
     - storage_sizeParam(storage_techs,vintage,commodity,"size")
     * sum(soc_states$(storage_usedTechSoCState(storage_techs,vintage,soc_states)
                         and storage_validSoCRange(storage_techs,vintage)), 
