@@ -27,16 +27,6 @@ INSTALL_REQUIRES = [
     "requests",
 ]
 
-DEV = [
-    "coverage",
-    "pytest",
-    "pytest-cov",
-    "pytest-parallel",
-    "black",
-    "isort",
-    "flake8",
-]
-
 DOCS = [
     "myst_parser",
     "sphinx",
