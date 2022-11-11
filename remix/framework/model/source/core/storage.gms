@@ -95,6 +95,7 @@ set pc_storage_techParam
     maxERate                     "Max Discharging Rate | Maximum discharging rate in unit capacities per hour | minimum:0"
     chargingLoss                 "Relative charging loss | Charging loss per unit provided to the storage | minimum:0"
     dischargingLoss              "Relative discharging loss | Discharging loss per unit taken from the storage | minimum:0"
+
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
 $onDelim
