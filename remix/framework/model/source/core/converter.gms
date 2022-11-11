@@ -20,7 +20,7 @@
 * // the converter_coefficient_parameters "minLoad" and/or "maxLoad" for the according technologies, vintages, activities and commodities. You can then for example set different "coefficient" values for each activity in converter_coefficient.dat |
 ** // | Outages | You have to include the converter_outageProfile.dat-file and while executing the model you have to set --method=resilience |
 
-* // ## {ref}`Sets <remix_model_sets_label>`
+* // ## %curly_open%ref%curly_close%`Sets <remix_model_sets_label>`
 * //
 * // ### set_converter_techs.dat
 * // In this file all converter technologies are listed that can be used within your model.
@@ -90,7 +90,7 @@ $if exist %gams.scrDir%/converter_capacityparam.csv $include %gams.scrDir%/conve
 $offDelim
 $if not exist %gams.scrDir%/converter_capacityparam.csv $log "No bounds for converter units included"
 ;
-* // ```{note}
+* // ```%curly_open%note%curly_close%
 * // unitsLowerLimit are the minimum number of units that need to be expanded by the optimizer. 
 * // The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized.
 * // unitsBuild can be used for path optimization.
@@ -119,17 +119,17 @@ set pc_converter_techParam
     mipPartialLoadMax       "MIP Partial Load Maximum | This parameter indicates if at least one of the units' activities has a maximum load requirement | minimum:0 | number | {none} |"
     mipDetailedPartialLoad  "MIP Detailed Partial Load | Units in a certain mode can access all activities which do not require a stricter mode.| | boolean | {none} |"
     /;
-* // ```{warning}
-* //  mipDetailedPartialLoad: One unit can use several activities. This increases computational complexity.
-* // ```
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
 $onDelim
 $if exist %gams.scrDir%/converter_techparam.csv $include %gams.scrDir%/converter_techparam.csv
 $offDelim
 $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology parameters for converter units included"
 ;
-* // ```{note}
+* // ```%curly_open%note%curly_close%
 * //  A life time of zero means that the technology is not available.
+* // ```
+* // ```%curly_open%warning%curly_close%
+* //  mipDetailedPartialLoad: One unit can use several activities. This increases computational complexity.
 * // ```
 * // 
 * // ### converter_activityProfile
@@ -173,7 +173,7 @@ $if not exist %gams.scrDir%/converter_coefficient.csv $if exist %gams.scrDir%/co
 $offdelim
 $if not exist %gams.scrDir%/converter_coefficient.csv $if not exist %gams.scrDir%/converter_activityparam.csv $log "No coefficients for converter activities included"
 ;
-* // ```{note}
+* // ```%curly_open%note%curly_close%
 * //  In converter coeffiecients, negative values indicate inputs, positive values outputs.
 * // ```
 * // 

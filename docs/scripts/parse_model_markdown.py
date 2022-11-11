@@ -78,6 +78,8 @@ def compile_markdown_from_model(base_directory):
         title = " ".join(Path(out_path).stem.split("_")).capitalize()
         out_md = add_header(out_md, title)
         # Write the output file
+        out_md = out_md.replace("%curly_open%", "{")
+        out_md = out_md.replace("%curly_close%", "}")
         status = write_out(out_md,out_path)
         if status == 0:
             print("Parsed: {}".format(gams_file))
