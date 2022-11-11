@@ -79,10 +79,10 @@ positive variables
 * // {table_converter_capacityParam}
 set pc_converter_capacityParam
     /
-    unitsBuild          "Units Build | Exogenously given units to be built in a given year. Can be used for path optimization | minimum:0;lessThan:['unitsUpperLimit']"
-    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. Mminimum number of units that need to be expanded by the optimizer | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'];required:True"
-    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized | minimum:0;required:True;default:'inf'"
-    noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | |"
+    unitsBuild          "Units Build | Exogenously given units to be built in a given year. Can be used for path optimization | minimum:0;lessThan:['unitsUpperLimit'] | number | {capacity} | "
+    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'];required:True | number | {capacity} "
+    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. | minimum:0;required:True;default:'inf' | number | {capacity} "
+    noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} |"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
 $onDelim
@@ -90,7 +90,10 @@ $if exist %gams.scrDir%/converter_capacityparam.csv $include %gams.scrDir%/conve
 $offDelim
 $if not exist %gams.scrDir%/converter_capacityparam.csv $log "No bounds for converter units included"
 ;
-
+* // ```{note}
+* // unitsLowerLimit are the minimum number of units that need to be expanded by the optimizer. 
+* // The difference between the unitsUpperLimit and the unitsLowerLimit indicates the number of units that can be optimized.
+* // ```
 parameter converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam);
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,pc_converter_capacityParam) converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam) sum
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,"noExpansion")              converter_capacityParamIn(nodesData,years,converter_techs,"noExpansion")              smin
@@ -101,9 +104,9 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 * // {table_converter_techParam}
 set pc_converter_techParam
     /
-    lifeTime                "Technology Lifetime | Technical life time of the unit for calculating decommissioning. A life time of zero means that the technology is not available | minimum:0;required:True | integer | |"
-    freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | |"
-    mipUnits                "MIP Units | Model the units of the technology as integer values | | boolean | |"
+    lifeTime                "Technology Lifetime | Technical life time of the unit for calculating decommissioning. A life time of zero means that the technology is not available | minimum:0;required:True | integer | {period} |"
+    freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} |"
+    mipUnits                "MIP Units | Model the units of the technology as integer values | | boolean | {none} |"
     mipDispatch             "MIP Dispatch | Track online state of units as integer values | | boolean | |"
     activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors | minimum:0;lessThan:['activityUpperLimit']"
     activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors | minimum:0;default:1"
