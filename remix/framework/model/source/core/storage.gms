@@ -93,8 +93,8 @@ set pc_storage_techParam
     sequentialSoC                "Sequential SoC | The unit states of charge have to be used in sequential order and can only involve two neighboring SoCs at any time |"
     maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour | minimum:0"
     maxERate                     "Max Discharging Rate | Maximum discharging rate in unit capacities per hour | minimum:0"
-    chargingLoss                 "Charging loss | Fraction of losses per charging event | |  | |"
-    dischargingLoss              "Discharging loss | Fraction of losses per discharging event  | | | |"
+    chargingLoss                 "Charging loss | Fraction of losses per charging event | minimum:0 | | |"
+    dischargingLoss              "Discharging loss | Fraction of losses per discharging event | minimum:0 | | |"
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
 $onDelim
