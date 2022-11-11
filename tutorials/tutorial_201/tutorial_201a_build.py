@@ -239,7 +239,7 @@ charging_avail = charging_avail.set_index(
 ).unstack(4)
 charging_avail.columns = charging_avail.columns.droplevel(0)
 
-charging_avail
+charging_avail.iloc[:,0:8]
 # %%
 # scaling the charging availability based on the number of vehicles
 charging_numpy = charging_avail.to_numpy()
@@ -284,7 +284,7 @@ converter_activityProfile = converter_activityProfile / 1000
 converter_activityProfile = converter_activityProfile.swaplevel(i=1, j=2, axis=0)
 
 m.profile.add(converter_activityProfile, "converter_activityprofile")
-converter_activityProfile
+converter_activityProfile.iloc[:,0:8]
 # %% [markdown]
 # ### Adding a storage reservoir for the battery fleet
 #
@@ -480,7 +480,7 @@ SoCMax_minmax = SoCMax_minmax / 1000
 SoCMin_minmax.index.names = [None for i in range(len(SoCMin_minmax.index.names))]
 m.profile.add(SoCMin_minmax, "storage_levelprofile")
 m.profile.add(SoCMax_minmax, "storage_levelprofile")
-SoCMax_minmax
+SoCMax_minmax.iloc[:, 0:8]
 # %% [markdown]
 # ### Adding EV Demand for Driving (Sink)
 
@@ -576,7 +576,7 @@ demand_driving_scaled = pd.DataFrame(
 sourcesink_profile = demand_driving_scaled / 1000
 
 m.profile.add(sourcesink_profile, "sourcesink_profile")
-sourcesink_profile
+sourcesink_profile.iloc[:,0:5]
 # %%
 # demand configuration (sets fixed profile for demand for propulsion)
 idx_array = [
@@ -726,7 +726,7 @@ charging_avail_uc = charging_avail_uc.set_index(
 charging_avail_uc.columns = charging_avail_uc.columns.droplevel(0)
 
 m.profile.add(charging_avail_uc, "converter_activityprofile")
-charging_avail_uc
+charging_avail_uc.iloc[:, 0:8]
 # %%
 # rescale normalized profiles by total number of vehicles
 charging_uc_numpy = charging_avail_uc.to_numpy()
@@ -773,7 +773,7 @@ charging_avail_uc_minmax = pd.DataFrame(
 )
 
 m.profile.add(charging_avail_uc_minmax, "converter_activityprofile")
-charging_avail_uc_minmax
+charging_avail_uc_minmax.iloc[:, 0:9]
 # %%
 # write all *.dat files to `data/` directory
 m.write(fileformat="dat")

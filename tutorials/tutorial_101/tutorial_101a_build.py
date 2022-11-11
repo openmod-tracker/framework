@@ -325,7 +325,7 @@ converter_activityProfile = converter_activityProfile.reset_index().set_index(
 )
 
 m.profile.add(converter_activityProfile, "converter_activityprofile")
-converter_activityProfile
+converter_activityProfile.iloc[:, 0:8]
 # %%
 # "accounting_converterUnits.dat"
 # setting the costs of technologies
@@ -417,7 +417,7 @@ sourcesink_profile = sourcesink_profile.set_index(
 )
 
 m.profile.add(sourcesink_profile, "sourcesink_profile")
-sourcesink_profile
+sourcesink_profile.iloc[:, 0:8]
 # %% [markdown]
 # Now that we have created the profile, we need to create a config with the information that the created profile
 # is going to be integrated into the model as fixed profile.

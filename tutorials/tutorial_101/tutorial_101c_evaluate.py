@@ -93,11 +93,17 @@ print(
 )  # hour with the lowest electricity feed-in
 # %%
 # plotting week with highest electricity feed-in
+technology_colors = {"CCGT":"#ff5f2d", 
+          "PV":"#ffc000", 
+          "Wind_onshore":"#9dc3e6"}
+background_color = "#fffaebff"
 timeslice = range(4435 - 168, 4435)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
 ax1.set_title("Week with the highest renewable feed-in")
-generation.iloc[timeslice].plot.area(stacked=True, ax=ax1)
+ax1.set_facecolor(background_color)
+generation.iloc[timeslice].plot.area(stacked=True, ax=ax1, color = technology_colors)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
@@ -113,8 +119,10 @@ fig.subplots_adjust(bottom=0.1 * demand.index.nlevels)
 timeslice = range(616 - 168, 616)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
 ax1.set_title("Week with the lowest renewable feed-in")
-generation.iloc[timeslice].plot.area(stacked=True, ax=ax1)
+ax1.set_facecolor(background_color)
+generation.iloc[timeslice].plot.area(stacked=True, ax=ax1, color = technology_colors)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
