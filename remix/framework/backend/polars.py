@@ -77,12 +77,12 @@ class PolarsDataset(DirectoryDataset):
         Limit a DataFrame to 80,000 lines.
 
         Args:
-            df (pandas.DataFrame): Original DataFrame from raw input data.
+            df (polars.DataFrame): Original DataFrame from raw input data.
             file (str): Path of the input file
             _logger (_type_, optional): _description_. Defaults to None.
 
         Returns:
-            pandas.DataFrame: Rounded data conform with the 80,000 lines limit of
+            polars.DataFrame: Rounded data conform with the 80,000 lines limit of
             GAMS
         """
         all_columns = [col["name"] for col in file_schema["fields"]]
