@@ -47,6 +47,9 @@ parameter storage_level_out_ext(%scenidx%timeModel,accNodesModel,nodesModel,accY
 parameter storage_flows(%scenidx%timeModel,accNodesModel,accYears,techs,commodity);
 parameter storage_flows_ext(%scenidx%timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity);
 parameter storage_flows_annual(%scenidx%accNodesModel,accYears,techs,commodity,balanceType);
+parameter storage_losses_out(%scenidx%timeModel,accNodesModel,accYears,techs,commodity);
+parameter storage_losses_annual(%scenidx%accNodesModel,accYears,techs,commodity,balanceType);
+
 
 parameter commodity_balance(%scenidx%timeModel,accNodesModel,accYears,techs,commodity);
 parameter commodity_balance_ext(%scenidx%timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity);
