@@ -79,9 +79,9 @@ positive variables
 * // {table_converter_capacityParam}
 set pc_converter_capacityParam
     /
-    unitsBuild          "Units Build | Exogenously given units to be built in a given year. | minimum:0;lessThan:['unitsUpperLimit'] | number | {base_capacity} | "
-    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'];required:True | number | {base_capacity} "
-    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. | minimum:0;required:True;default:'inf' | number | {base_capacity} "
+    unitsBuild          "Units Build | Exogenously given units to be built in a given year. | minimum:0;lessThan:['unitsUpperLimit'] | number | {capacity} | "
+    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'];required:True | number | {capacity} "
+    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. | minimum:0;required:True;default:'inf' | number | {capacity} "
     noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} |"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
@@ -160,10 +160,10 @@ option clear = converter_activityProfileLoad;
 * // {table_converter_coefficient}
 set pc_converter_coefficient
     /
-    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. | required:True | number | {flow}\\{flow} |"
+    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. | required:True | number | {rate} |"
     constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load | | boolean | {none} |"
-    minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity | | number | {flow}\\{flow} |"
-    maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity | | number | {flow}\\{flow} |"
+    minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity | | number | {rate} |"
+    maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity | | number | {rate} |"
     /;
 table converter_coefficient(converter_techs,vintage,activity,commodity,pc_converter_coefficient)
 $ondelim
