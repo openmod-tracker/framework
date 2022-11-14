@@ -118,8 +118,8 @@ storage_hasDegradation(storage_techs,vintage)
 set pc_storage_sizeParam 
     / 
     size                "Size coefficient | Coefficient for reservoir size per unit | minimum:0 | integer | {capacity_per_unit} | OEO_00230000"
-    selfdischarge       "Self discharge rate | Rate of self discharge per time step relative to the current state of charge | | number | {rate} | MISSING_TERM"
-    selfdischargeAbs    "Absolute self discharge | Absolute rate of self discharge per time step | | number | {rate} | MISSING_TERM"
+    selfdischarge       "Self discharge rate | Rate of self discharge per time step relative to the current state of charge | | number | {rate} | MISSING_TERM:self-discharge"
+    selfdischargeAbs    "Absolute self discharge | Absolute rate of self discharge per time step | | number | {rate} | MISSING_TERM:self-discharge"
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
 $onDelim
@@ -134,10 +134,10 @@ $onempty
 * // {table_storage_SoCParam} 
 set pc_storage_SoCParam 
     / 
-    SoC             "State of charge | Nominal SoC of this state | | number | {none} | MISSING_TERM"
+    SoC             "State of charge | Nominal SoC of this state | | number | {none} | MISSING_TERM:State of charge"
     cRate           "Maximum charge rate | Maximum charge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019"
     eRate           "Maximum discharge rate | Maximum discharge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019"
-    selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC | | number | {none} | MISSING_TERM"
+    selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC | | number | {none} | MISSING_TERM:self-discharge"
     /;
 table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
 $ondelim
