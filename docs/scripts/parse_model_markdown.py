@@ -7,11 +7,12 @@ import sys
 
 SOURCE_PATH = "remix/framework/model/source"
 DOCUMENTATION_PATH = "docs/reference/remix.model"
+OEO_BASE_IRI = "http://openenergy-platform.org/ontology/oeo/"
 TEX_FILE_PATH = "docs/scripts/remix.tex"
-HEADER = "| Name | Title |  Description | Constraints | Type | Unit |\n"
-SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | ------ |\n"
-GENERIC = "| {0} | {1} | {2} | {3} | {4} | {5} |\n"
-TABLE_LENGTH = 6
+HEADER = "| Name | Title |  Description | Constraints | Type | Unit | Concept |\n"
+SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | ------ | ------ |\n"
+GENERIC = "| {0} | {1} | {2} | {3} | {4} | {5} | {6} |\n"
+TABLE_LENGTH = 7
 
 schemas = sm.get_schemas("latest")
 # %%
@@ -130,6 +131,8 @@ def parse_markdown_table(raw):
 
     for element in elements:
         padded = [element[i] if i < len(element) else "---" for i in range(TABLE_LENGTH) ]
+        if "OEO_" in padded[-1]:
+            padded[-1] = f"[{padded[-1]}]({OEO_BASE_IRI}{padded[-1]})"
         table += GENERIC.format(*padded)
     return name, table
 
