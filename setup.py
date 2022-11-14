@@ -50,7 +50,7 @@ DOCS = [
     "sphinx-design",
     "sphinxcontrib.bibtex",
     "sphinx-autobuild",
-    "sphinx-multiversion",
+    "sphinx-multiversion @ git+https://github.com/areleu/sphinx-multiversion.git",
     "pydata-sphinx-theme<=0.10.1",
     "jupytext",
     "nbconvert",
