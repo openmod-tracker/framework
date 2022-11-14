@@ -9,6 +9,7 @@ SOURCE_PATH = "remix/framework/model/source"
 DOCUMENTATION_PATH = "docs/reference/remix.model"
 OEO_BASE_IRI = "http://openenergy-platform.org/ontology/oeo/"
 MISSING_TERM_TRACKING = "https://github.com/OpenEnergyPlatform/ontology/issues"
+BFO_BASE_IRI = "http://purl.obolibrary.org/obo/"
 TEX_FILE_PATH = "docs/scripts/remix.tex"
 HEADER = "| Name | Title |  Description | Constraints | Type | Unit | Concept |\n"
 SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | ------ | ------ |\n"
@@ -134,9 +135,15 @@ def parse_markdown_table(raw):
         padded = [element[i] if i < len(element) else "---" for i in range(TABLE_LENGTH) ]
         if "OEO_" in padded[-1]:
             padded[-1] = f"[{padded[-1]}]({OEO_BASE_IRI}{padded[-1]})"
+        if "BFO_" in padded[-1]:
+            padded[-1] = f"[{padded[-1]}]({BFO_BASE_IRI}{padded[-1]})"     
         if "MISSING_TERM" in padded[-1]:
             #padded[-1] = f'<span style="color:red">[{padded[-1]}]({MISSING_TERM_TRACKING})</span>'
-            padded[-1] = f'<a href="{MISSING_TERM_TRACKING}" style="color: red; text-decoration: underline;">{padded[-1]}</a>'
+            if ":" in padded[-1]:
+                concept = padded[-1].split(":")[-1]
+            else:
+                concept = "create issue"
+            padded[-1] = f'<a href="{MISSING_TERM_TRACKING}" style="color: red; text-decoration: underline;">Missing: {concept}</a>'
         table += GENERIC.format(*padded)
     return name, table
 
