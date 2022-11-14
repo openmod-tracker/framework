@@ -24,6 +24,9 @@ class Manager:
     """REMix data schema manager. This class has methods to get the schemas from their input files."""
 
     def __init__(self):
+        # create .remix user folder structure
+        if not os.path.exists(__remixhome__):
+            os.makedirs(__remixhome__)
         # Check schema consistency by init
         self.check_latest()
 
