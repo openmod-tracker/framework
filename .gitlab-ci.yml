@@ -56,10 +56,12 @@ stages:
       changes:
         - docs/**/*
         - remix/framework/**/*
+        - tutorials/**/*
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME =~ /^pages/
       changes:
         - docs/**/*
         - remix/framework/**/*
+        - tutorials/**/*
 
 setup-tests:
   stage: test
@@ -82,7 +84,7 @@ setup-docs:
     - rm -rf /tmp/gitlab-runner/envs/ci-remix-docs
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-docs
     - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
-    - pip install -e .[docs]
+    - pip install -e .[docs,tutorials]
   rules:
     - !reference [.doc_rules, rules]
 
@@ -213,10 +215,10 @@ pages:
   before_script:
     - !reference [.doc_rules, before_script]
   script:
-    - python ./docs/scripts/get_changelog_from_gitlab.py
-    - sphinx-multiversion docs public --dump-metadata > docs/scripts/smv_versions.json
-    - python ./docs/scripts/parse_smv.py 
-    - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py
+    - git fetch --all
+    - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
+    - python ./docs/scripts/parse_smv.py
+    - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py --script ./docs/scripts/parse_tutorial_mds.py
     - | # Add index.html to public root to redirect to $CI_DEFAULT_BRANCH/index.html
       cat >public/index.html << EOF
       <!DOCTYPE html>
@@ -235,7 +237,8 @@ pages:
     expire_in: 1 hour
     paths:
     - public
-    - docs/releases.md
+    - docs/scripts/smv_versions.json
+    - public/_static/versions.json
 
 no-changes:
   before_script:

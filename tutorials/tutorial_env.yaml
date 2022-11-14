@@ -11,4 +11,4 @@ dependencies:
   - scipy
   - tabulate
   - xarray
-  - basemap  # to hopefully be removed at some stage, currently still needed for tutorial_03
+  - basemap  # to hopefully be removed at some stage, currently still needed for tutorial_103
