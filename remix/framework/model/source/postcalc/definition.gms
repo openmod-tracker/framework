@@ -574,6 +574,17 @@ storage_flows_annual(%selscen%accNodesModel,accYears,storage_techs(techs),commod
         and storage_caps(%selscen%accNodesModel,accYears,storage_techs,commodity,"total") > 0)
     = storage_flows_annual(%selscen%accNodesModel,accYears,storage_techs,commodity,"brutto")
         / storage_caps(%selscen%accNodesModel,accYears,storage_techs,commodity,"total");
+       
+storage_losses_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs(techs),commodity)
+    = sum((nodesModelToCalc,yearsToCalc,vintage)
+            $(storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+                and map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
+                and map_accYearsPostCalc(accYears,yearsToCalc)),
+        storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity));
+
+storage_losses_annual(%selscen%accNodesModel,accYears,storage_techs(techs),commodity,"netto")
+    = sum(timeModelToCalc,
+        storage_losses_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity));
 
 
 * == commodity balance ==
@@ -593,8 +604,8 @@ commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesMode
         and storage_sizeParam(storage_techs,vintage,commodity,"size"))
     = commodity_balance_ext(%selscen%timeModelToCalc,accNodesModel,nodesModelToCalc,accYears,yearsToCalc,storage_techs,vintage,commodity)
     + storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge"))
-    - storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity);
+        - storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    - storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity);
 
 commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,yearsToCalc),sourcesink_techs(techs),vintage,commodity)
     $(sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
