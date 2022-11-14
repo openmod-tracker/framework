@@ -42,6 +42,8 @@ $endif.gdx_mipconverter
     storage_flows
     storage_level_out
     storage_flows_annual
+    storage_losses_out
+    storage_losses_annual
 $iftheni.gdx_mipstorage %gdx_mipstorage%==1
     storage_unitsStateTracker
     storage_unitsStateTrackerDecom
