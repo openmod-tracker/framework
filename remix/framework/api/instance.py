@@ -333,7 +333,7 @@ def container_factory(descriptor, name="Container"):
             """
             if label not in self._attrs:
                 msg = (
-                    f'The Instance {self.name} do not have any data with the label "{label}". Please check, if you'
+                    f"The Instance {self.name} do not have any data with the label '{label}'. Please check, if you"
                     "specified the correct label."
                 )
                 raise AttributeError(msg)

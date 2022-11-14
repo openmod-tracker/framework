@@ -10,7 +10,7 @@ from remix.framework.tools.utilities import build_timeseries_range
 try:
     import polars as pl
 except ImportError as e:
-    logging.warning("To use the pola.rs backend install the polars library. Tip: use pip install remix[polars]")
+    logging.warning("To use the polars backend install the polars library. Tip: use pip install remix.framework[polars]")
     pl = None
 
 
@@ -18,7 +18,7 @@ class PolarsDataset(DirectoryDataset):
 
     def __init__(self, **kwargs):
         if pl is None:
-            raise ImportError("Please install the polars library to use this feature. Tip: use pip install remix[polars]")
+            raise ImportError("Please install the polars library to use this feature. Tip: use pip install remix.framework[polars]")
         super().__init__(**kwargs)
 
     def _inherit_sets(self):
