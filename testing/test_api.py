@@ -10,13 +10,19 @@ from pandas import MultiIndex
 from pandas.testing import assert_frame_equal
 
 from remix.framework.api.dataset import DataPackage
-from remix.framework.api.dataset import ScenarioData
+from remix.framework.api.dataset import DirectoryDataset
+from remix.framework.api.instance import container_factory
+from pathlib import Path
+from remix.framework.tools.utilities import build_timeseries_range, read_dat
+from remix.framework.tools.utilities import read_unnamed_csv
+from copy import deepcopy
+from remix.framework.api.run import run_remix
 from remix.framework.api.instance import Instance
 from remix.framework.api.instance import container_factory
 from remix.framework.api.run import run_remix
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.tools.utilities import build_timeseries_range
-from remix.framework.tools.utilities import read_csv
+from remix.framework.tools.utilities import read_unnamed_csv
 from remix.framework.tools.utilities import read_dat
 
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
@@ -74,7 +80,7 @@ def example_dataframes_distancetypes(example_dataframes):
 def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
 
     dfs = deepcopy(example_dataframes)
-    scen = ScenarioData.from_dataframes(dfs)
+    scen = DirectoryDataset.from_dataframes(dfs)
     temporary_sub_dat_files = tmp_path_factory.mktemp("tmp")
     scen.write(temporary_sub_dat_files, fileformat="dat")
 
@@ -94,7 +100,7 @@ def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
         "maps": {},
         "timeseries": {},
     }
-    scen_sub = ScenarioData.from_dataframes(subscenario)
+    scen_sub = DirectoryDataset.from_dataframes(subscenario)
     sub = temporary_sub_dat_files / "sub"
     sub.mkdir()
     scen_sub.write(sub, fileformat="dat")
@@ -105,7 +111,7 @@ def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
 def example_three_level_multiscenario(tmp_path_factory, example_dataframes):
 
     dfs = deepcopy(example_dataframes)
-    scen = ScenarioData.from_dataframes(dfs)
+    scen = DirectoryDataset.from_dataframes(dfs)
     temporary_sub_dat_files = tmp_path_factory.mktemp("tmp")
     scen.write(temporary_sub_dat_files, fileformat="dat")
 
@@ -120,7 +126,7 @@ def example_three_level_multiscenario(tmp_path_factory, example_dataframes):
         "maps": {},
         "timeseries": {},
     }
-    scen_sub = ScenarioData.from_dataframes(subscenario)
+    scen_sub = DirectoryDataset.from_dataframes(subscenario)
     sub = temporary_sub_dat_files / "sub"
     sub.mkdir()
     scen_sub.write(sub, fileformat="dat")
@@ -134,7 +140,7 @@ def example_three_level_multiscenario(tmp_path_factory, example_dataframes):
         "maps": {},
         "timeseries": {},
     }
-    scen_sub_sub = ScenarioData.from_dataframes(subscenario)
+    scen_sub_sub = DirectoryDataset.from_dataframes(subscenario)
     sub_sub = temporary_sub_dat_files / "sub" / "sub"
     sub_sub.mkdir()
     scen_sub_sub.write(sub_sub, fileformat="dat")
@@ -145,7 +151,7 @@ def example_three_level_multiscenario(tmp_path_factory, example_dataframes):
 def example_multiscenario_csvfiles(tmp_path_factory, example_dataframes):
 
     dfs = deepcopy(example_dataframes)
-    scen = ScenarioData.from_dataframes(dfs)
+    scen = DirectoryDataset.from_dataframes(dfs)
     temporary_sub_dat_files = tmp_path_factory.mktemp("tmp")
     scen.write(temporary_sub_dat_files, fileformat="csv")
 
@@ -160,7 +166,7 @@ def example_multiscenario_csvfiles(tmp_path_factory, example_dataframes):
         "maps": {},
         "timeseries": {},
     }
-    scen_sub = ScenarioData.from_dataframes(subscenario)
+    scen_sub = DirectoryDataset.from_dataframes(subscenario)
     sub = temporary_sub_dat_files / "sub"
     sub.mkdir()
     scen_sub.write(sub, fileformat="csv")
@@ -171,7 +177,7 @@ def example_multiscenario_csvfiles(tmp_path_factory, example_dataframes):
 def temporary_dat_files(tmp_path_factory, example_dataframes):
     temporary_dat_files = tmp_path_factory.mktemp("tmp")
     dfs = deepcopy(example_dataframes)
-    scen = ScenarioData.from_dataframes(dfs)
+    scen = DirectoryDataset.from_dataframes(dfs)
     scen.write(temporary_dat_files, fileformat="dat")
     return temporary_dat_files
 
@@ -179,19 +185,19 @@ def temporary_dat_files(tmp_path_factory, example_dataframes):
 def temporary_csv_files(tmp_path_factory, example_dataframes):
     temporary_csv_files = tmp_path_factory.mktemp("tmp")
     dfs = deepcopy(example_dataframes)
-    scen = ScenarioData.from_dataframes(dfs)
+    scen = DirectoryDataset.from_dataframes(dfs)
     scen.write(temporary_csv_files, fileformat="csv")
     return temporary_csv_files
 
 class TestDataset:
     def test_dataframe_constructor(self, example_dataframes):
-        scenario = ScenarioData.from_dataframes(example_dataframes)
+        scenario = DirectoryDataset.from_dataframes(example_dataframes)
 
         assert (
             scenario.ready
         ), "Something went wrong during the from dataframes construction"
         assert isinstance(
-            scenario, ScenarioData
+            scenario, DirectoryDataset
         ), "Something went wrong during the from dataframes construction"
 
         assert scenario.dataframes["sets"]["set_converter_techs"] == ["tech_a", "tech_b"]
@@ -213,20 +219,20 @@ class TestDataset:
         wrong_dataframes = defaults_shallow.copy()
         wrong_dataframes["wrong_name"] = DataFrame()
         with pytest.raises(KeyError) as e_info:
-            scenario = ScenarioData.from_dataframes(wrong_dataframes)
+            scenario = DirectoryDataset.from_dataframes(wrong_dataframes)
 
     def test_flat_dataframes(self, example_dataframes):
         only_values = [v for v in example_dataframes.values()]
         flat_input = {}
         for vals in only_values:
             flat_input.update(vals)
-        scenario = ScenarioData.from_dataframes(flat_input)
+        scenario = DirectoryDataset.from_dataframes(flat_input)
         assert (
             scenario.ready
         ), "Something went wrong during the from dataframes construction"
 
     def test_path_constructor(self):
-        scenario = ScenarioData.from_path(
+        scenario = DirectoryDataset.from_path(
             EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
         )
         scenario.inherit()
@@ -236,7 +242,7 @@ class TestDataset:
         assert scenario.dataframes["sets"]["set_years"] == ["2020"]
 
     def test_write(self, tmp_path):
-        scenario = ScenarioData.from_path(
+        scenario = DirectoryDataset.from_path(
             EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
         )
         scenario.inherit()
@@ -246,7 +252,7 @@ class TestDataset:
         assert len(list(tp.iterdir())) == 38
 
     def test_scenario_find_files(self, temporary_dat_files):
-        scen = ScenarioData.from_path(temporary_dat_files)
+        scen = DirectoryDataset.from_path(temporary_dat_files)
         scen._find_files()
         file_names = [Path(f).name for f in scen.files]
         assert set(file_names) == {
@@ -263,7 +269,7 @@ class TestDataset:
         }, "The files found in the scenario do not match."
 
     def test_scenario_arrange_files(self, temporary_dat_files):
-        scen = ScenarioData.from_path(temporary_dat_files)
+        scen = DirectoryDataset.from_path(temporary_dat_files)
         scen._arrange_files()
         scen.arranged_files
         assert all(
@@ -271,7 +277,7 @@ class TestDataset:
         ), "There was unexpected duplicates in arranged files."
 
     def test_split_parameters_sets(self, temporary_dat_files):
-        scen = ScenarioData.from_path(temporary_dat_files)
+        scen = DirectoryDataset.from_path(temporary_dat_files)
         scen._arrange_files()
         scen._split_parameters_sets()
         assert all(
@@ -288,7 +294,7 @@ class TestDataset:
         ), "There was unexpected duplicates in maps files."
 
     def test_search_duplicates_raise(self, temporary_dat_files):
-        scen = ScenarioData.from_path(temporary_dat_files)
+        scen = DirectoryDataset.from_path(temporary_dat_files)
         scen._arrange_files()
         scen._split_parameters_sets()
         # Adding some duplicate
@@ -304,12 +310,12 @@ class TestDataset:
         ), "The duplicate file error was not raised properly"
 
     def test_search_duplicates_pass(self, temporary_dat_files):
-        scen = ScenarioData.from_path(temporary_dat_files)
+        scen = DirectoryDataset.from_path(temporary_dat_files)
         scen._arrange_files()
         scen._split_parameters_sets()
 
     def test_inherit_dataframes(self, temporary_dat_files, example_dataframes):
-        scen = ScenarioData.from_path(temporary_dat_files)
+        scen = DirectoryDataset.from_path(temporary_dat_files)
         scen._arrange_files()
         scen._split_parameters_sets()
         scen._inherit_dataframes()
@@ -327,7 +333,7 @@ class TestDataset:
                     assert set(subv.columns) == set(example_dataframes[k][subk].columns)
 
     def test_inherit_dataframes_csv(self, temporary_csv_files, example_dataframes):
-        scen = ScenarioData.from_path(temporary_csv_files)
+        scen = DirectoryDataset.from_path(temporary_csv_files)
         scen._arrange_files()
         scen._split_parameters_sets()
         scen._inherit_dataframes()
@@ -345,7 +351,7 @@ class TestDataset:
                     assert set(subv.columns) == set(example_dataframes[k][subk].columns)
 
     def test_write_csv_roundtrip(self, tmp_path):
-        scenario = ScenarioData.from_path(
+        scenario = DirectoryDataset.from_path(
             EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
         )
         scenario.inherit()
@@ -354,7 +360,7 @@ class TestDataset:
         scenario.write(tp, inspect=False, fileformat="csv")
         assert len(list(tp.iterdir())) == 38
 
-        scenario_csv = ScenarioData.from_path(
+        scenario_csv = DirectoryDataset.from_path(
             tp, parent_files=None, version="latest", name="base"
         )
         scenario_csv.inherit()
@@ -369,8 +375,17 @@ class TestDataset:
                     if len(value.columns) > 0:
                         assert set(value.columns) == set(scenario_csv.dataframes[attribute][key].columns)
 
+
+    def test_named_csvs_input(self):
+        scenario = DirectoryDataset.from_path(
+            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="base"
+        )
+        scenario.inherit()
+        pass
+
+
     def test_write_csv_from_list(self, tmp_path, temporary_dat_files):
-        scenario = ScenarioData.from_path(
+        scenario = DirectoryDataset.from_path(
             temporary_dat_files, parent_files=None, version="latest", name="base"
         )
         scenario.inherit()
@@ -390,8 +405,8 @@ class TestDataset:
 
         scenario.write(tp, inspect=False, fileformat="csv")
         assert len(list(tp.iterdir())) == 10
-        converter_capacityparam = read_csv(f"{tp}/converter_capacityparam.csv")
-        map_aggregatenodesmodel = read_csv(f"{tp}/map_aggregatenodesmodel.csv")
+        converter_capacityparam = read_unnamed_csv(f"{tp}/converter_capacityparam.csv")
+        map_aggregatenodesmodel = read_unnamed_csv(f"{tp}/map_aggregatenodesmodel.csv")
 
         assert tuple(converter_capacityparam.index) == (
             ("DE_BW", "2050", "tech_a"),
@@ -485,7 +500,7 @@ class TestDataset:
         assert set(dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
     def test_inherit_scenario_at_init(self, temporary_dat_files):
-        scenario = ScenarioData.from_path(
+        scenario = DirectoryDataset.from_path(
             temporary_dat_files,
             parent_files=None,
             version="latest",
@@ -496,7 +511,7 @@ class TestDataset:
         assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
     def test_inherit_scenario_from_str(self, temporary_dat_files):
-        scenario = ScenarioData.from_path(
+        scenario = DirectoryDataset.from_path(
             str(temporary_dat_files),
             parent_files=None,
             version="latest",
@@ -510,7 +525,7 @@ class TestDataset:
         wrong_dataframes = deepcopy(example_dataframes)
         wrong_dataframes["sets"]["set_wrong"] = ["WRONG"]
         with pytest.raises(KeyError) as e_info:
-            scenario = ScenarioData.from_dataframes(wrong_dataframes)
+            scenario = DirectoryDataset.from_dataframes(wrong_dataframes)
 
 
 class TestRunner:

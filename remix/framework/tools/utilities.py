@@ -34,6 +34,7 @@ def merge_dfs(df_list: list):
     """
     if len(df_list) > 0:
         df_out = pd.concat(df_list, axis=0)
+        df_out.index.names = df_list[0].index.names
         df_out = df_out.groupby(level=list(range(df_out.index.nlevels))).agg("last")
         df_out = df_out.sort_index()
     else:
@@ -156,6 +157,7 @@ def read_dat(file: str):
     if isinstance(df.index, pd.MultiIndex):
         drop_index_levels = list(range(1, len(df.index.levels), 2))
         df.index = df.index.droplevel(drop_index_levels)
+        df.index.names = [None] * len(df.index.levels)
 
         for i in range(len(df.index.levels)):
             idx = df.index.levels[i].astype(str)
@@ -262,10 +264,8 @@ def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x
     return df_new
 
 
-def read_csv(file: str):
-    """Read input data for a DataFrame from a .csv file.
-
-    .. note::
+def read_unnamed_csv(file):
+    """Read input data with no column names in the csv inputs.
 
         This function expects that the index columns are empty.
 
@@ -304,8 +304,7 @@ def read_csv(file: str):
             df.index = df.index.set_levels(idx, level=i)
     return df
 
-
-def read_file(file: str):
+def read_file(file):
     """Read input data for a DataFrame from a .csv or .dat file.
 
     Parameters
@@ -319,7 +318,7 @@ def read_file(file: str):
         pandas.DataFrame with the data stored from the file.
     """
     if file.endswith(".csv"):
-        df = read_csv(file)
+        df = read_unnamed_csv(file)
     elif file.endswith(".dat"):
         df = read_dat(file)
     else:
