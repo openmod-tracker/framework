@@ -71,7 +71,7 @@ setup-tests:
     - rm -rf /tmp/gitlab-runner/envs/ci-remix-test
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-test
     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
-    - pip install -e .[dev]
+    - pip install -e .[dev,polars,excel]
   rules:
     - !reference [.test_gams_rules, rules]
     - !reference [.test_python_rules, rules]
@@ -96,7 +96,7 @@ setup-release:
     - mamba remove -y -n remix-ci --all
     - mamba create -y -n remix-ci python=3.9
     - mamba activate remix-ci
-    - pip install -e .[dev,docs]
+    - pip install -e .[all,docs]
   rules:
     - if: $CI_COMMIT_TAG
 
