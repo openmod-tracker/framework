@@ -12,14 +12,14 @@ from remix.framework.schema.templates import default_dataframes
 try:
     from openpyxl import load_workbook
 except ImportError as e:
-    logging.warning("To use the Excel backend install openpyxl. Tip: use pip install remix[excel]")
+    logging.warning("To use the Excel backend install openpyxl. Tip: use pip install remix.framework[excel]")
     load_workbook = None
 
 
 class ExcelInstance(Instance):
     def __init__(self, **kwargs) -> None:
         if load_workbook is None:
-            raise ImportError("Please install the openpyxl library to use this feature. Tip: use pip install remix[excel]")
+            raise ImportError("Please install the openpyxl library to use this feature. Tip: use pip install remix.framework[excel]")
         super().__init__(**kwargs)
         super().__init__(**kwargs)
         self.workbook_path = kwargs.get("workbook", None)
