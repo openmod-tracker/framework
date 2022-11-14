@@ -42,6 +42,9 @@ $if not exist %gams.scrDir%/sourcesink_config.csv $log "No config for sources an
 parameter sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config);
 $batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config) sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config) smax
 
+* The table headers in the parameter input sets represent the following:
+* "Title | Description| Constraints | Type |  Units | Ontology"
+
 * // ### sourcesink_profile
 * // Title: Sources and Sinks Profiles  
 * // Description: Parameter for the source and sink profiles given as either upper, fixed or lower profile.  

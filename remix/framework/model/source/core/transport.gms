@@ -47,6 +47,8 @@ variables
     ) "Net import / export to the grid segment modelled as DC optimal power flow"
 ;
 
+* The table headers in the parameter input sets represent the following:
+* "Title | Description| Constraints | Type |  Units | Ontology"
 
 * // ## Input Files
 * // ### transport_linesParam

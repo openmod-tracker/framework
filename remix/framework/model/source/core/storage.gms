@@ -52,6 +52,8 @@ SOS1 variables
     ) "Allow only one range of degradation states per age group and year to enforce sequential degradation state usage."
 ;
 
+* The table headers in the parameter input sets represent the following:
+* "Title | Description| Constraints | Type |  Units | Ontology"
 
 * // ## Input Files
 * // ### storage_reservoirParam

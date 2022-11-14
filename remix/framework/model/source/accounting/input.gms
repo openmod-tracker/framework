@@ -9,6 +9,9 @@
 $offListing
 $onEmpty
 
+* The table headers in the parameter input sets represent the following:
+* "Title | Description| Constraints | Type |  Units | Ontology"
+
 * // ## Input Files
 * // ### accounting_converterUnits
 * // Title: Accounting Converter Units
