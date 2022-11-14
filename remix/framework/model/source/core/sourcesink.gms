@@ -74,9 +74,9 @@ option clear = sourcesink_profileLoad;
 * // {table_sourcesink_annualSum}
 set pc_sourcesink_annualSum
     /
-    fixed          "Fixed annual sum | Fixed annual sum for flows from source / to sink | excludes:['upper','lower'] | number | {rate} | OEO_00030019"
-    lower          "Lower annual sum | Lower bound annual sum for flows from source / to sink | lessThan:['upper']" | number | {rate} | OEO_00000339
-    upper          "Upper annual sum | Upper bound annual sum for flows from source / to sink | default:'inf' | number | {rate} | OEO_00000339"
+    fixed          "Fixed annual sum | Fixed annual sum for flows from source / to sink | excludes:['upper','lower'] | number | {rate} | OEO_00140056"
+    lower          "Lower annual sum | Lower bound annual sum for flows from source / to sink | lessThan:['upper']" | number | {rate} | OEO_00140056
+    upper          "Upper annual sum | Upper bound annual sum for flows from source / to sink | default:'inf' | number | {rate} | OEO_00140056"
     /;
 table sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
 $onDelim
