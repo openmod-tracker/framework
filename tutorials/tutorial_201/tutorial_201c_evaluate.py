@@ -19,7 +19,7 @@ idx = pd.IndexSlice
 # read in the output `*.gdx` file from the optimization in GAMS
 results = read_remix_gdx_all(f"{result_dir}/tutorial_201.gdx")
 # %% [markdown]
-# ## Evaluating converter capacities
+# ### Evaluating converter capacities
 #
 # In a first step, we have a look at the installed capacities of the converter technologies in the model.
 
