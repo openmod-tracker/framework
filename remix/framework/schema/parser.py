@@ -268,7 +268,8 @@ def get_profile_set(filename):
         lines = f.readlines()
     chunk = "".join(lines)
     sets = re.findall(r"(?s)(\*\*\s+\/\/\s+PROFILE.*?)(?=.csv)", chunk, re.IGNORECASE)
-    profile_set = [s.split(r"PROFILE:")[-1].strip().split("|") for s in sets]
+    profile_set = [[z.strip() for z in s.split(r"PROFILE:")[-1].strip().split("|")] for s in sets]
+    profile_set
     profile_set[0].append("Labels for profile levels")
     return profile_set
 
