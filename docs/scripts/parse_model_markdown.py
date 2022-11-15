@@ -121,7 +121,7 @@ def parse_markdown_table(raw):
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+",e)]
     elements = [re.sub("\s+\"", "|",e).strip(",").split("|") for e in elements]
     elements = [[sub.replace("\"", "").strip(" ") for sub in e if len(sub)>0] for e in elements]
-    [element.extend(["required"]) if "required:true" in element[-1] else element.extend(["optional"])  for element in elements]
+    # [element.extend(["required"]) if "required:true" in element[-1] else element.extend(["optional"])  for element in elements]
     # Get table domain from schemas
     domain_sets = [f["fields"] for f in schemas.get(name.replace("table_", ""), {"foreignKeys": []}).get("foreignKeys")]
     domain = []

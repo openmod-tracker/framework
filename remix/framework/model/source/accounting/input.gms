@@ -20,8 +20,8 @@ $onEmpty
 set pc_accounting_converterUnits 
     /
     perUnitBuild        "Indicator per new unit | Indicator coefficient per new unit | | number | {indicator} | OEO_00000350"
-    perUnitDecom        "Indicator per decommissioned unit | Indicator coefficient per decommissioned unit | | number | {indicator} OEO_00000350"
-    perUnitTotal        "Indicator per existing unit | Indicator coefficient per existing unit | | number | {indicator} OEO_00000350"
+    perUnitDecom        "Indicator per decommissioned unit | Indicator coefficient per decommissioned unit | | number | {indicator} | OEO_00000350"
+    perUnitTotal        "Indicator per existing unit | Indicator coefficient per existing unit | | number | {indicator} | OEO_00000350"
     useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339"
     amorTime            "Amortization Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021"
