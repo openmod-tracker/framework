@@ -116,7 +116,7 @@ $if not exist %gams.scrDir%/transport_coefficient.csv $log "No coefficients for 
 * // {table_transport_coefPerFlow}
 set pc_transport_coefPerFlow
     /
-    coefPerFlow         "Coefficient per flow | Coefficients for losses and gains per flow |"
+    coefPerFlow         "Coefficient per flow | Coefficients for losses and gains per flow | | number | {rate} | MISSING_TERM:transmission coefficient"
     /;
 table transport_coefPerFlow(transport_techs,vintage,commodity,pc_transport_coefPerFlow)
 $ondelim
