@@ -284,7 +284,7 @@ def build_set_schema(set_data):
                 "title": title,
                 "type": type,
                 "constraints": {"unique": True},
-                "isAbout": expand_ontology_link(concept)
+                "isAbout": concept
             }
         ],
         "primaryKey": [name],
