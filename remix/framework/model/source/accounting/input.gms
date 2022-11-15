@@ -19,12 +19,12 @@ $onEmpty
 * // {table_accounting_converterUnits} 
 set pc_accounting_converterUnits 
     /
-    perUnitBuild        "Indicator per new unit | Indicator coefficient per new unit | | number | {indicator} | OEO_00000350"
-    perUnitDecom        "Indicator per decommissioned unit | Indicator coefficient per decommissioned unit | | number | {indicator} | OEO_00000350"
-    perUnitTotal        "Indicator per existing unit | Indicator coefficient per existing unit | | number | {indicator} | OEO_00000350"
-    useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339"
+    perUnitBuild        "Indicator per new unit | Indicator coefficient per new unit | | number | {indicator} | OEO_00000350:quantity value"
+    perUnitDecom        "Indicator per decommissioned unit | Indicator coefficient per decommissioned unit | | number | {indicator} | OEO_00000350:quantity value"
+    perUnitTotal        "Indicator per existing unit | Indicator coefficient per existing unit | | number | {indicator} | OEO_00000350:quantity value"
+    useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339:program parameter"
     amorTime            "Amortization Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
-    interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021"
+    interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
 table accounting_converterUnitsIn(indicator,accNodesData,converter_techs,vintage,pc_accounting_converterUnits)
 $onDelim
@@ -39,7 +39,7 @@ $if not exist %gams.scrDir%/accounting_converterunits.csv $log "No accounting fo
 * // {table_accounting_converterActivity} 
 set pc_accounting_converterActivity
     /
-    perActivity         "Indicator per Activity | Indicator coefficient per unit activity | | number | {indicator} | OEO_00000350"
+    perActivity         "Indicator per Activity | Indicator coefficient per unit activity | | number | {indicator} | OEO_00000350:quantity value"
     /;
 table accounting_converterActivityIn(indicator,accNodesData,converter_techs,vintage,activity,pc_accounting_converterActivity)
 $onDelim
@@ -54,10 +54,10 @@ $if not exist %gams.scrDir%/accounting_converteractivity.csv $log "No accounting
 * // {table_accounting_converterStartup} 
 set pc_accounting_converterStartup 
     /
-    perStartup          "Indicator per Startup | Indicator coefficient per unit startup | | number | {indicator} | OEO_00000350"
-    perRamp             "Indicator per ramping | Indicator coefficient per unit ramping | | number | {indicator} | OEO_00000350"
-    perRampPos          "Indicator per positive ramping | Indicator coefficient per unit positive ramping | | number | {indicator} | OEO_00000350"
-    perRampNeg          "Indicator per negative ramping | Indicator coefficient per unit negative ramping | | number | {indicator} | OEO_00000350"
+    perStartup          "Indicator per Startup | Indicator coefficient per unit startup | | number | {indicator} | OEO_00000350:quantity value"
+    perRamp             "Indicator per ramping | Indicator coefficient per unit ramping | | number | {indicator} | OEO_00000350:quantity value"
+    perRampPos          "Indicator per positive ramping | Indicator coefficient per unit positive ramping | | number | {indicator} | OEO_00000350:quantity value"
+    perRampNeg          "Indicator per negative ramping | Indicator coefficient per unit negative ramping | | number | {indicator} | OEO_00000350:quantity value"
     /;
 table accounting_converterStartupIn(indicator,accNodesData,converter_techs,vintage,pc_accounting_converterStartup)
 $onDelim
@@ -72,12 +72,12 @@ $if not exist %gams.scrDir%/accounting_converterstartup.csv $log "No accounting 
 * // {table_accounting_storageUnits}
 set pc_accounting_storageUnits
     /
-    perUnitBuild        "Indicator per new unit | Indicator coefficient per new unit. | | number | {indicator} | OEO_00000350"
-    perUnitDecom        "Indicator per decommissioned unit | Indicator coefficient per decommissioned unit. | | number | {indicator} | OEO_00000350"
-    perUnitTotal        "Indicator per existing unit | Indicator coefficient per existing unit. | | number | {indicator} | OEO_00000350"
-    useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339"
+    perUnitBuild        "Indicator per new unit | Indicator coefficient per new unit. | | number | {indicator} | OEO_00000350:quantity value"
+    perUnitDecom        "Indicator per decommissioned unit | Indicator coefficient per decommissioned unit. | | number | {indicator} | OEO_00000350:quantity value"
+    perUnitTotal        "Indicator per existing unit | Indicator coefficient per existing unit. | | number | {indicator} | OEO_00000350:quantity value"
+    useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339:program parameter"
     amorTime            "Amortisation Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
-    interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021"
+    interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
 table accounting_storageUnitsIn(indicator,accNodesData,storage_techs,vintage,pc_accounting_storageUnits)
 $onDelim
@@ -92,15 +92,15 @@ $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for 
 * // {table_accounting_transportLines} 
 set pc_accounting_transportLines 
     /
-    perLineBuild        "Indicator per new line | Indicator coefficient per new line | | number | {indicator} | OEO_00000350"
-    perLineDecom        "Indicator per decommissioned line | Indicator coefficient per decommissioned line | | number | {indicator} | OEO_00000350"
-    perLineTotal        "Indicator per existing line | Indicator coefficient per existing line | | number | {indicator} | OEO_00000350"
-    perFlow             "Indicator per flow on a line | Indicator coefficient per flow on a line independent of direction | | number | {indicator} | OEO_00000350"
-    perFlowAlong        "Indicator per flow along the line | Indicator coefficient per flow along the direction of the line | | number | {indicator} | OEO_00000350"
-    perFlowAgainst      "Indicator per flow against the line | Indicator coefficient per flow against the direction of the line | | number | {indicator} | OEO_00000350"
-    useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339"
+    perLineBuild        "Indicator per new line | Indicator coefficient per new line | | number | {indicator} | OEO_00000350:quantity value"
+    perLineDecom        "Indicator per decommissioned line | Indicator coefficient per decommissioned line | | number | {indicator} | OEO_00000350:quantity value"
+    perLineTotal        "Indicator per existing line | Indicator coefficient per existing line | | number | {indicator} | OEO_00000350:quantity value"
+    perFlow             "Indicator per flow on a line | Indicator coefficient per flow on a line independent of direction | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAlong        "Indicator per flow along the line | Indicator coefficient per flow along the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAgainst      "Indicator per flow against the line | Indicator coefficient per flow against the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
+    useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339:program parameter"
     amorTime            "Amortisation Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
-    interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021"
+    interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
 table accounting_transportLinesIn(indicator,accLinksData,transport_techs,vintage,pc_accounting_transportLines)
 $onDelim
@@ -115,15 +115,15 @@ $if not exist %gams.scrDir%/accounting_transportlines.csv $log "No accounting fo
 * // {table_accounting_transportDistance} 
 set pc_accounting_transportDistance 
     /
-    perDistanceBuild    "Indicator per new line and distance | Indicator coefficient per new line times distance | | number | {indicator} | OEO_00000350"
-    perDistanceDecom    "Indicator per decommissioned line and distance | Indicator coefficient per decommissioned line times distance | | number | {indicator} | OEO_00000350"
-    perDistanceTotal    "Indicator per existing line and distance | Indicator coefficient per existing line times distance | | number | {indicator} | OEO_00000350"
-    perFlow             "Indicator per flow and distance on a line | Indicator coefficient per flow times distance on a line independent of direction | | number | {indicator} | OEO_00000350"
-    perFlowAlong        "Indicator per flow and distance along the line | Indicator coefficient per flow times distance along the direction of the line | | number | {indicator} | OEO_00000350"
-    perFlowAgainst      "Indicator per flow and distance against the line | Indicator coefficient per flow times distance against the direction of the line | | number | {indicator} | OEO_00000350"
-    useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339"
+    perDistanceBuild    "Indicator per new line and distance | Indicator coefficient per new line times distance | | number | {indicator} | OEO_00000350:quantity value"
+    perDistanceDecom    "Indicator per decommissioned line and distance | Indicator coefficient per decommissioned line times distance | | number | {indicator} | OEO_00000350:quantity value"
+    perDistanceTotal    "Indicator per existing line and distance | Indicator coefficient per existing line times distance | | number | {indicator} | OEO_00000350:quantity value"
+    perFlow             "Indicator per flow and distance on a line | Indicator coefficient per flow times distance on a line independent of direction | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAlong        "Indicator per flow and distance along the line | Indicator coefficient per flow times distance along the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAgainst      "Indicator per flow and distance against the line | Indicator coefficient per flow times distance against the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
+    useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339:program parameter"
     amorTime            "Amortization Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
-    interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021"
+    interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
 table accounting_transportDistanceIn(indicator,accLinksData,transport_techs,vintage,distanceType,pc_accounting_transportDistance)
 $onDelim
@@ -138,8 +138,8 @@ $if not exist %gams.scrDir%/accounting_transportdistance.csv $log "No accounting
 * // {table_accounting_sourcesinkFlow} 
 set pc_accounting_sourcesinkFlow 
     /
-    perFlow             "Indicator per commodity flow | Indicator coefficient per commodity flow across system boundaries | | number | {indicator} | OEO_00000350"
-    perPeak             "Indicator per commodity peak | Indicator coefficient per peak (only applied to rescalable profiles) | | number | {indicator} | OEO_00000350"
+    perFlow             "Indicator per commodity flow | Indicator coefficient per commodity flow across system boundaries | | number | {indicator} | OEO_00000350:quantity value"
+    perPeak             "Indicator per commodity peak | Indicator coefficient per peak (only applied to rescalable profiles) | | number | {indicator} | OEO_00000350:quantity value"
     /;
 table accounting_sourcesinkFlowIn(indicator,accNodesData,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
 $onDelim
@@ -154,7 +154,7 @@ $if not exist %gams.scrDir%/accounting_sourcesinkflow.csv $log "No accounting fo
 * // {table_accounting_perIndicator} 
 set pc_accounting_perIndicator
     /
-    perIndicator        "Indicator per indicator | Indicator coefficient per indicator used for endpoint indicators | | number | {indicator} | OEO_00000350"
+    perIndicator        "Indicator per indicator | Indicator coefficient per indicator used for endpoint indicators | | number | {indicator} | OEO_00000350:quantity value"
     /;
 table accounting_perIndicatorIn(indicator,indicator,accNodesData,accYears,pc_accounting_perIndicator)
 $onDelim
@@ -169,19 +169,19 @@ $if not exist %gams.scrDir%/accounting_perindicator.csv $log "No accounting for 
 * // {table_accounting_indicatorBounds} 
 set pc_accounting_indicatorBounds
     /
-    obj                 "Indicator Objective | Set the indicator to be the objective value, -1 for minimization, 1 for maximization | enum:[1,0,-1] | integer | {none} | OEO_00240004"
-    isVariable          "Indicator as variable | Allows to declare an indicator as a free variable instead of an indirect variable | | boolean | | OEO_00000435"
-    useFixed            "Use Fixed Value | Use a fixed value for the indicator | | boolean | {none} | OEO_00000339"
-    fixedValue          "Fixed Value | Value to be fixed for the indicator | | number | {indicator} | OEO_00000104"
-    useLower            "Use Lower Value | Use a lower bound for the indicator | | boolean | {none} | OEO_00000339"
-    lowerValue          "Lower Value | Value of the lower bound for the indicator | | number | {indicator} | OEO_00000104"
-    useUpper            "Use Upper | Use an upper bound for the indicatorr | | boolean | {none} | OEO_00000339"
-    upperValue          "Upper Value | Value of the upper bound for the indicator | | number | {indicator} | OEO_00000104"
+    obj                 "Indicator Objective | Set the indicator to be the objective value, -1 for minimization, 1 for maximization | enum:[1,0,-1] | integer | {none} | OEO_00240004:objective variable"
+    isVariable          "Indicator as variable | Allows to declare an indicator as a free variable instead of an indirect variable | | boolean | | OEO_00000435:variable"
+    useFixed            "Use Fixed Value | Use a fixed value for the indicator | | boolean | {none} | OEO_00000339:program parameter"
+    fixedValue          "Fixed Value | Value to be fixed for the indicator | | number | {indicator} | OEO_00000104:constraint"
+    useLower            "Use Lower Value | Use a lower bound for the indicator | | boolean | {none} | OEO_00000339:program parameter"
+    lowerValue          "Lower Value | Value of the lower bound for the indicator | | number | {indicator} | OEO_00000104:constraint"
+    useUpper            "Use Upper | Use an upper bound for the indicatorr | | boolean | {none} | OEO_00000339:program parameter"
+    upperValue          "Upper Value | Value of the upper bound for the indicator | | number | {indicator} | OEO_00000104:constraint"
     discount            "Discount | The social discount rate for the indicator | | number | {indicator} | MISSING_TERM:social discount rate"
-    integral            "Integral Indicator | If enabled, the indicator will also be accounted for the years between the year slices | | boolean | {none} | OEO_00000339"
-    endyear             "End Year for Integral| (Only required for integral indicators) The number of years used for the last year slice or perpetuity | | integer | {none} | OEO_00000339"
-    mga                 "Modeling to Generate Alternatives (MGA)|Set the indicator to a MGA distance to be maximized | | boolean | {none} | OEO_00000339"
-    pareto              "Pareto-front indicator | Set the secondary indicator for the Pareto-front indicator, -1 for minimization, 1 for maximization | enum:[1,0,-1] | integer | {none} | OEO_00000339"
+    integral            "Integral Indicator | If enabled, the indicator will also be accounted for the years between the year slices | | boolean | {none} | OEO_00000339:program parameter"
+    endyear             "End Year for Integral| (Only required for integral indicators) The number of years used for the last year slice or perpetuity | | integer | {none} | OEO_00000339:program parameter"
+    mga                 "Modeling to Generate Alternatives (MGA)|Set the indicator to a MGA distance to be maximized | | boolean | {none} | OEO_00000339:program parameter"
+    pareto              "Pareto-front indicator | Set the secondary indicator for the Pareto-front indicator, -1 for minimization, 1 for maximization | enum:[1,0,-1] | integer | {none} | OEO_00000339:program parameter"
     /;
 table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
 $onDelim
@@ -196,12 +196,12 @@ $if not exist %gams.scrDir%/accounting_indicatorbounds.csv $log "No bounds for i
 * // {table_accounting_indicatorBounds_links}
 set pc_accounting_indicatorBounds_links
     /
-    useFixed            "Use fixed value | Use a fixed value for the indicator | | boolean | {none} | OEO_00000339"
-    fixedValue          "Fixed value | Value to be fixed for the indicator | | number | {indicator} | OEO_00000104"
-    useLower            "Use lower value | Use a lower bound for the indicator | | boolean | {none} | OEO_00000339"
-    lowerValue          "Lower value | Value of the lower bound for the indicator | | number | {indicator} | OEO_00000104"
-    useUpper            "Use upper value | Use an upper bound for the indicator | | boolean | {none} | OEO_00000339"
-    upperValue          "Upper value | Value of the upper bound for the indicator | | number | {indicator} | OEO_00000104"
+    useFixed            "Use fixed value | Use a fixed value for the indicator | | boolean | {none} | OEO_00000339:program parameter"
+    fixedValue          "Fixed value | Value to be fixed for the indicator | | number | {indicator} | OEO_00000104:constraint"
+    useLower            "Use lower value | Use a lower bound for the indicator | | boolean | {none} | OEO_00000339:program parameter"
+    lowerValue          "Lower value | Value of the lower bound for the indicator | | number | {indicator} | OEO_00000104:constraint"
+    useUpper            "Use upper value | Use an upper bound for the indicator | | boolean | {none} | OEO_00000339:program parameter"
+    upperValue          "Upper value | Value of the upper bound for the indicator | | number | {indicator} | OEO_00000104:constraint"
     /;
 table accounting_indicatorBounds_linksIn(linksData,years,indicator,pc_accounting_indicatorBounds_links)
 $onDelim

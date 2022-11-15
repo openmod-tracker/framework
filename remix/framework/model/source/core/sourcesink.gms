@@ -21,15 +21,15 @@ variables
 * // {table_sourcesink_config}
 set pc_sourcesink_config
     /
-    usesFixedProfile            "Uses fixed profile timeseries | Fixed profile for flows from source / to sink | | boolean | {none}| OEO_00000339"
-    usesLowerProfile            "Uses lower profile timeseries | Lower bound profile for flows from source  / to sink | | boolean | {none} | OEO_00000339"
-    usesUpperProfile            "Uses upper profile timeseries | Upper bound profile for flows from source / to sink | | boolean | {none} | OEO_00000339"
-    usesFixedSum                "Uses fixed sum | Fixed annual sum for flows from source / to sink | | boolean | {none} | OEO_00000339"
-    usesLowerSum                "Uses lower sum | Lower bound annual sum for flows from source / to sink | | boolean | {none} | OEO_00000339"
-    usesUpperSum                "Uses upper sum | Upper bound annual sum for flows from source / to sink | | boolean | {none} | OEO_00000339"
-    scaleFixProfileWithFixSum   "Scale fixed profile with sum | Given fixed profile will be preprocessed to fit with given fixed annual sum | | boolean | {none} | OEO_00000339"
-    scaleLowProfileWithLowSum   "Scale lower profile with sum | Given lower profile will be preprocessed to fit with given lower annual sum | | boolean | {none} | OEO_00000339"
-    scaleUpProfileWithUpSum     "Scale upper profile with sum | Given upper profile will be preprocessed to fit with given upper annual sum | | boolean | {none} | OEO_00000339"
+    usesFixedProfile            "Uses fixed profile timeseries | Fixed profile for flows from source / to sink | | boolean | {none}| OEO_00000339:program parameter"
+    usesLowerProfile            "Uses lower profile timeseries | Lower bound profile for flows from source  / to sink | | boolean | {none} | OEO_00000339:program parameter"
+    usesUpperProfile            "Uses upper profile timeseries | Upper bound profile for flows from source / to sink | | boolean | {none} | OEO_00000339:program parameter"
+    usesFixedSum                "Uses fixed sum | Fixed annual sum for flows from source / to sink | | boolean | {none} | OEO_00000339:program parameter"
+    usesLowerSum                "Uses lower sum | Lower bound annual sum for flows from source / to sink | | boolean | {none} | OEO_00000339:program parameter"
+    usesUpperSum                "Uses upper sum | Upper bound annual sum for flows from source / to sink | | boolean | {none} | OEO_00000339:program parameter"
+    scaleFixProfileWithFixSum   "Scale fixed profile with sum | Given fixed profile will be preprocessed to fit with given fixed annual sum | | boolean | {none} | OEO_00000339:program parameter"
+    scaleLowProfileWithLowSum   "Scale lower profile with sum | Given lower profile will be preprocessed to fit with given lower annual sum | | boolean | {none} | OEO_00000339:program parameter"
+    scaleUpProfileWithUpSum     "Scale upper profile with sum | Given upper profile will be preprocessed to fit with given upper annual sum | | boolean | {none} | OEO_00000339:program parameter"
 
     /;
 table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config)
@@ -74,9 +74,9 @@ option clear = sourcesink_profileLoad;
 * // {table_sourcesink_annualSum}
 set pc_sourcesink_annualSum
     /
-    fixed          "Fixed annual sum | Fixed annual sum for flows from source / to sink | excludes:['upper','lower'] | number | {rate} | OEO_00140056"
-    lower          "Lower annual sum | Lower bound annual sum for flows from source / to sink | lessThan:['upper'] | number | {rate} | OEO_00140056"
-    upper          "Upper annual sum | Upper bound annual sum for flows from source / to sink | default:'inf' | number | {rate} | OEO_00140056"
+    fixed          "Fixed annual sum | Fixed annual sum for flows from source / to sink | excludes:['upper','lower'] | number | {rate} | OEO_00140056:flow potential"
+    lower          "Lower annual sum | Lower bound annual sum for flows from source / to sink | lessThan:['upper'] | number | {rate} | OEO_00140056:flow potential"
+    upper          "Upper annual sum | Upper bound annual sum for flows from source / to sink | default:'inf' | number | {rate} | OEO_00140056:flow potential"
     /;
 table sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
 $onDelim

@@ -57,11 +57,11 @@ variables
 * // {table_transport_linesParam}
 set pc_transport_linesParam
     /
-    linesBuild          "Lines build | Exogenously given lines to be built in a given year | minimum:0;lessThan:['linesUpperLimit'] | number | {capacity} | OEO_00010257"
-    linesLowerLimit     "Lines lower limit | Lower limit on total lines for all vintage classes | minimum:0;lessThan:['linesBuild','linesUpperLimit'] | number | {capacity} | OEO_00000104"
-    linesUpperLimit     "Lines upper limit | Upper limit on total number of lines of all vintage classes | minimum:0;default:'inf' | number | {capacity} | OEO_00000104"
-    linesDelta          "Lines delta | Maximum allowed delta of lines per year | minimum:0 | number | {capacity} | OEO_00000104"
-    noExpansion         "Prevent expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} | OEO_00000339"
+    linesBuild          "Lines build | Exogenously given lines to be built in a given year | minimum:0;lessThan:['linesUpperLimit'] | number | {capacity} | OEO_00010257:power capacity"
+    linesLowerLimit     "Lines lower limit | Lower limit on total lines for all vintage classes | minimum:0;lessThan:['linesBuild','linesUpperLimit'] | number | {capacity} | OEO_00000104:constraint"
+    linesUpperLimit     "Lines upper limit | Upper limit on total number of lines of all vintage classes | minimum:0;default:'inf' | number | {capacity} | OEO_00000104:constraint"
+    linesDelta          "Lines delta | Maximum allowed delta of lines per year | minimum:0 | number | {capacity} | OEO_00000104:constraint"
+    noExpansion         "Prevent expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} | OEO_00000339:program parameter"
     circuits            "Circuits | Number of electrical circuits used for DC-opf reactance calculation | minimum:0 | integer | {circuits} | MISSING_TERM:circuits"
     /;
 table transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam)
@@ -77,12 +77,12 @@ $if not exist %gams.scrDir%/transport_linesparam.csv $log "No bounds for transpo
 * // {table_transport_techParam}
 set pc_transport_techParam
     /
-    lifeTime            "Technical lifetime | Technical life time of the unit for calculating decommissioning | minimum:0 | integer | {span} | OEO_00020178"
-    freeDecom           "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} | OEO_00000339"
-    mipLines            "MIP lines | Model the lines of the technology as integer values | | boolean | {none} | OEO_00000339"
-    flowUnidirectional  "Flow unidirectional | Allow lines to be used in only one direction (start to end) | | boolean | {none} | OEO_00000339"
-    flowLowerLimit      "Flow lower limit | Lower limit for the flow factor per line | minimum:0;lessThan:['flowUpperLimit'] | number | {none} | OEO_00000104"
-    flowUpperLimit      "Flow upper limit | Upper limit for the flow factor per line | minimum:0;default:'inf' | number | {none} | OEO_00000104"
+    lifeTime            "Technical lifetime | Technical life time of the unit for calculating decommissioning | minimum:0 | integer | {span} | OEO_00000339:operational life time"
+    freeDecom           "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} | OEO_00000339:program parameter"
+    mipLines            "MIP lines | Model the lines of the technology as integer values | | boolean | {none} | OEO_00000339:program parameter"
+    flowUnidirectional  "Flow unidirectional | Allow lines to be used in only one direction (start to end) | | boolean | {none} | OEO_00000339:program parameter"
+    flowLowerLimit      "Flow lower limit | Lower limit for the flow factor per line | minimum:0;lessThan:['flowUpperLimit'] | number | {none} | OEO_00000104:constraint"
+    flowUpperLimit      "Flow upper limit | Upper limit for the flow factor per line | minimum:0;default:'inf' | number | {none} | OEO_00000104:constraint"
     /;
 table transport_techParam(transport_techs,vintage,pc_transport_techParam)
 $onDelim
@@ -131,7 +131,7 @@ $if not exist %gams.scrDir%/transport_coefperflow.csv $log "No coefficients for 
 * // {table_transport_coefPerDistance}
 set pc_transport_coefPerDistance
     /
-    coefPerDistance     "Coefficient per distance | Coefficients for losses and gains per flow times distance | minimum:0 | number | {rate} | OEO_00030019"
+    coefPerDistance     "Coefficient per distance | Coefficients for losses and gains per flow times distance | minimum:0 | number | {rate} | OEO_00030019:process atribute"
     /;
 table transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,pc_transport_coefPerDistance)
 $ondelim
@@ -146,7 +146,7 @@ $if not exist %gams.scrDir%/transport_coefperdistance.csv $log "No coefficients 
 * // {table_transport_reactPerDistance}
 set pc_transport_reactPerDistance
     /
-    reactPerDistance    "Reactance per distance | Electrical reactance per distance | | number | {rate} | OEO_00030019"
+    reactPerDistance    "Reactance per distance | Electrical reactance per distance | | number | {rate} | OEO_00030019:process atribute"
     /;
 table transport_reactPerDistance(transport_techs,vintage,distanceType,pc_transport_reactPerDistance)
 $ondelim
@@ -192,7 +192,7 @@ $if not exist %gams.scrDir%/transport_distanceparam.csv $log "No distances for t
 * // {table_transport_gridSegments}
 set pc_transport_gridSegments
     /
-    useDCopf            "Use DC optimal power flow | Use DC optimal power flow for the grid segment with all contained link and transport technology combinations | | boolean | {none}| OEO_00000339"
+    useDCopf            "Use DC optimal power flow | Use DC optimal power flow for the grid segment with all contained link and transport technology combinations | | boolean | {none}| OEO_00000339:program parameter"
     /;
 table transport_gridSegmentsLoad(gridSegments,linksData,transport_techs,pc_transport_gridSegments)
 $onDelim

@@ -82,10 +82,10 @@ positive variables
 * // {table_converter_capacityParam}
 set pc_converter_capacityParam
     /
-    unitsBuild          "Units Build | Exogenously given units to be built in a given year. | minimum:0;lessThan:['unitsUpperLimit'] | number | {capacity} | OEO_00010257"
-    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'];required:True | number | {capacity} | OEO_00000104"
-    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. | minimum:0;required:True;default:'inf' | number | {capacity} | OEO_00000104"
-    noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} | OEO_00000339"
+    unitsBuild          "Units Build | Exogenously given units to be built in a given year. | minimum:0;lessThan:['unitsUpperLimit'] | number | {capacity} | OEO_00010257:power capacity"
+    unitsLowerLimit     "Units Lower Limit | Lower limit on total units for all vintage classes. | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'];required:True | number | {capacity} | OEO_00000104:constraint"
+    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units of all vintage classes. | minimum:0;required:True;default:'inf' | number | {capacity} | OEO_00000104:constraint"
+    noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} | OEO_00000339:program parameter"
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
 $onDelim
@@ -108,19 +108,19 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 * // {table_converter_techParam}
 set pc_converter_techParam
     /
-    lifeTime                "Technology Lifetime | Technical life time of the unit for calculating decommissioning.| minimum:0;required:True | integer | {span} | OEO_00020178"
-    freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} | OEO_00000339"
-    mipUnits                "MIP Units | Model the units of the technology as integer values | | boolean | {none} | OEO_00000339"
-    mipDispatch             "MIP Dispatch | Track online state of units as integer values | | boolean | {none} | OEO_00000339"
-    activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors | minimum:0;lessThan:['activityUpperLimit'] | number | {none} | OEO_00000104"
-    activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors | minimum:0;default:1 | number | {none} | OEO_00000104" 
-    activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step | minimum:0;lessThan:['activityUpperLimit'] | number | {none} | OEO_00000104"
-    startupLimit            "Startup Limit | Number of startups allowed per unit | minimum:0 | integer | {startups} | OEO_00000104"
-    minUptime               "Minimum Uptime | Minimum number of simulation intervals a unit is required to remain online after startup | minimum:0 | integer | {interval} | OEO_00000339"
-    minDowntime             "Minimum Downtime | Minimum number of simulation intervals a unit is required to remain offline after shutdown | minimum:0 | integer | {interval} | OEO_00000339"
-    mipPartialLoadMin       "MIP Partial Load Minimum | This parameter indicates if at least one of the units' activities has a minimum load requirement | minimum:0;lessThan:['mipPartialLoadMax'] | number | {none} | OEO_00000339"
-    mipPartialLoadMax       "MIP Partial Load Maximum | This parameter indicates if at least one of the units' activities has a maximum load requirement | minimum:0 | number | {none} | OEO_00000339"
-    mipDetailedPartialLoad  "MIP Detailed Partial Load | Units in a certain mode can access all activities which do not require a stricter mode.| | boolean | {none} | OEO_00000339"
+    lifeTime                "Technology Lifetime | Technical life time of the unit for calculating decommissioning.| minimum:0;required:True | integer | {span} | OEO_00000339:operational life time"
+    freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} | OEO_00000339:program parameter"
+    mipUnits                "MIP Units | Model the units of the technology as integer values | | boolean | {none} | OEO_00000339:program parameter"
+    mipDispatch             "MIP Dispatch | Track online state of units as integer values | | boolean | {none} | OEO_00000339:program parameter"
+    activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors | minimum:0;lessThan:['activityUpperLimit'] | number | {none} | OEO_00000104:constraint"
+    activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors | minimum:0;default:1 | number | {none} | OEO_00000104:constraint" 
+    activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step | minimum:0;lessThan:['activityUpperLimit'] | number | {none} | OEO_00000104:constraint"
+    startupLimit            "Startup Limit | Number of startups allowed per unit | minimum:0 | integer | {startups} | OEO_00000104:constraint"
+    minUptime               "Minimum Uptime | Minimum number of simulation intervals a unit is required to remain online after startup | minimum:0 | integer | {interval} | OEO_00000339:program parameter"
+    minDowntime             "Minimum Downtime | Minimum number of simulation intervals a unit is required to remain offline after shutdown | minimum:0 | integer | {interval} | OEO_00000339:program parameter"
+    mipPartialLoadMin       "MIP Partial Load Minimum | This parameter indicates if at least one of the units' activities has a minimum load requirement | minimum:0;lessThan:['mipPartialLoadMax'] | number | {none} | OEO_00000339:program parameter"
+    mipPartialLoadMax       "MIP Partial Load Maximum | This parameter indicates if at least one of the units' activities has a maximum load requirement | minimum:0 | number | {none} | OEO_00000339:program parameter"
+    mipDetailedPartialLoad  "MIP Detailed Partial Load | Units in a certain mode can access all activities which do not require a stricter mode.| | boolean | {none} | OEO_00000339:program parameter"
     /;
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
 $onDelim
@@ -163,10 +163,10 @@ option clear = converter_activityProfileLoad;
 * // {table_converter_coefficient}
 set pc_converter_coefficient
     /
-    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. | required:True | number | {rate} | OEO_00030019"
-    constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load | | boolean | {none} | OEO_00030019"
-    minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity | | number | {rate} | OEO_00000339"
-    maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity | | number | {rate} | OEO_00000339"
+    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. | required:True | number | {rate} | OEO_00030019:process atribute"
+    constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load | | boolean | {none} | OEO_00030019:process atribute"
+    minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity | | number | {rate} | OEO_00000339:program parameter"
+    maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity | | number | {rate} | OEO_00000339:program parameter"
     /;
 table converter_coefficient(converter_techs,vintage,activity,commodity,pc_converter_coefficient)
 $ondelim
