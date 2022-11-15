@@ -144,6 +144,8 @@ def parse_markdown_table(raw):
             else:
                 concept = "create issue"
             padded[-1] = f'<a href="{MISSING_TERM_TRACKING}" style="color: red; text-decoration: underline;">Missing: {concept}</a>'
+        padded[3] = padded[3].replace(";", "<br />").strip("<br />")
+        padded[3] = padded[3].replace(":", ": ")
         table += GENERIC.format(*padded)
     return name, table
 
