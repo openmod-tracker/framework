@@ -7,7 +7,6 @@ import os
 import shutil
 
 LATEST = Path(__versionhome__) / "schema/json"
-LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("table-schema.json")
 
 def pytest_addoption(parser):
     parser.addoption("--specific", action="store", default="")
