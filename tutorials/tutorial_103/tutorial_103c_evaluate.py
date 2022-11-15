@@ -20,7 +20,7 @@ idx = pd.IndexSlice
 # read in the output `*.gdx` file from the optimization in GAMS
 results = read_remix_gdx_all(f"{result_dir}/tutorial_103.gdx")
 # %% [markdown]
-# ## Evaluating converter capacities
+# ### Evaluating converter capacities
 
 # %%
 # convert converter capacities to a Pandas DataFrame
