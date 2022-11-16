@@ -17,8 +17,6 @@ is not common among energy system modeling frameworks nowadays.
 .. toctree::
     :glob:
     :maxdepth: 1
-
-    tutorial-201
-
+    
     tutorial-2[0-9][0-9]
 ```
