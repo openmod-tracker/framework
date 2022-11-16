@@ -155,7 +155,7 @@ class Dataset:
                 raise KeyError(f"the keys: {mssn} are not valid")
             dataframes = distribute_dictionary(dataframes)
 
-        instance = cls(path=None, version=version, name=name, dataframes=dataframes, **kwargs)
+        instance = cls(version=version, name=name, dataframes=dataframes, **kwargs)
         instance.ready = True
         return instance
 
