@@ -76,13 +76,15 @@ def expand_links(set_data):
     return set_data_new
 
 def expand_ontology_link(concept):
-    if "OEO_" in concept:
-        concept = f"{OEO_BASE_IRI}{concept}"
-    if "BFO_" in concept:
-       concept = f"{BFO_BASE_IRI}{concept}"
-    if "MISSING_TERM" in concept:
-        concept = MISSING_TERM_TRACKING
-    return concept
+    path, name = concept.split(":")
+    if "OEO_" in path:
+        path = f"{OEO_BASE_IRI}{path}"
+    if "BFO_" in path:
+       path = f"{BFO_BASE_IRI}{path}"
+    if "MISSING_TERM" in path:
+        path = MISSING_TERM_TRACKING 
+        name = f"missing:{name}"
+    return {"name": name, "path":path}
 
 def write_schemas(schemas, as_resource=True):
     """Write schemas to .yaml and .json
