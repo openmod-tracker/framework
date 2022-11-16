@@ -14,7 +14,7 @@ MODEL_VERSION = "latest"
 TARGET_DIRECTORY_YAML = Path(__versionhome__).joinpath("schema").joinpath("yaml")
 TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("json")
 TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
-YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
+YEARTYPES= ["years", "vintage", "yearsToCalc"]
 KEYS = ["name", "title", "description", "constraints", "type", "units", "isAbout"]
 REPEAT_SUFFIXES = ["_left", "_right"]
 PROFILE_FIELDS = ["fixed", "lower", "upper"]
@@ -227,13 +227,13 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     if "profile" in name.lower():
         fields.extend([PROFILE_VALUE])
 
-    typer = lambda x: "number" if x in YEARTYPES else "string"
     foreign_key_fields = [
-        {"name": fk, "title": set_maps[fk][1], "type": typer(fk), "isAbout": set_maps[fk][2]} for fk in fks
+        {
+            "name": fk, "title": set_maps[fk][1],
+            "type": "integer" if fk in YEARTYPES else "string",
+            "isAbout": set_maps[fk][2]
+        } for fk in fks
     ]
-    for fkf in foreign_key_fields:
-        if fkf["name"] in YEARTYPES:
-            fkf["type"] = "number"
 
     schema_fks = [
         {
@@ -244,7 +244,7 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     ]
 
     foreign_key_fields.extend(fields)
-    schema = { "fields": foreign_key_fields, "foreignKeys": schema_fks}
+    schema = {"fields": foreign_key_fields, "foreignKeys": schema_fks}
     return name, title, description, schema
 
 
