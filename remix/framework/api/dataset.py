@@ -74,6 +74,7 @@ class Dataset:
         maps = dataframes["maps"]
         extension = f".{fileformat}"
         map_format = kwargs.get("map_format", "dat")
+        profile_format = kwargs.get("profile_format", "wide")
         for ifile, setlist in sets.items():
             self.write_set_file(
                 data=setlist, parent=output_path, name=ifile, extension=extension
@@ -84,7 +85,7 @@ class Dataset:
             )
         for ifile, dataframe in timeseries.items():
             self.write_profile_file(
-                data=dataframe, parent=output_path, name=ifile, extension=extension
+                data=dataframe, parent=output_path, name=ifile, extension=extension, profile_format=profile_format
             )
 
         for ifile, dataframe in maps.items():
@@ -130,8 +131,23 @@ class Dataset:
                 for element in data:
                     out_data.write(str(element) + "\n")
 
-    def write_profile_file(self, data, parent, name, extension, **kwargs):
-        self.write_parameter_file(data, parent, name, extension, **kwargs)
+    def write_profile_file(self, data, parent, name, extension, **kwargs): 
+        filename = name + extension
+        if isinstance(data, list):
+            data = self._merge_dfs(data)
+        if not data.empty:
+            self.logger(f"Inheriting data for file {name}")
+            if extension == ".dat":
+                to_dat(data, join(parent, filename))
+            else:
+                profile_format = kwargs.get("profile_format", "wide")
+                if profile_format == "tall":
+                    old_index = list(data.index.names)
+                    data = DataFrame({"Value": data.stack()})
+                    if any(old_index):
+                        old_index.append("timeModel")
+                        data.index.names = old_index
+                data.to_csv(join(parent, filename))
 
     @classmethod
     def from_dataframes(cls, dataframes: dict, version="latest", name="default", **kwargs):
@@ -324,7 +340,6 @@ class DirectoryDataset(Dataset):
 
     def _inherit_timeseries(self):
         """Extract the data from the profile input files.
-
         Profiles have a special format very similar to parameters but with a time index.
         """
         files = {}
@@ -345,7 +360,11 @@ class DirectoryDataset(Dataset):
         return None
 
     def _merge_dfs(self, df_list, file_schema=None):
-        return merge_dfs(df_list)
+        dataframe = merge_dfs(df_list)
+        if set(dataframe.columns) == {"Value"}:
+            dataframe = dataframe.unstack()
+            dataframe.columns = dataframe.columns.get_level_values(1)
+        return dataframe
 
     def _get_limited_df(self, df, file, _logger=None, file_schema=None):
         return get_limited_df(df, file, _logger=_logger)

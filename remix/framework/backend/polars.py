@@ -59,10 +59,12 @@ class PolarsDataset(DirectoryDataset):
         if len(df_list) > 0:
             df_out = pl.concat(df_list)
             value_columns = [pl.col(vc).last()  for vc in value_columns if vc in df_out.columns]
+            if "Value" in df_out.columns:
+                df_out = df_out.pivot(values="Value", index=index_columns[:-1], columns=index_columns[-1])
             if len(value_columns) != 0:
-                try:
+                if "t0001" not in df_out.columns:
                     df_out.groupby(by=index_columns).agg(value_columns)
-                except IndexError:
+                else:
                     index_columns = [ix for ix in index_columns if ix.lower() not in ["timemodel"]]
                     value_columns =[pl.col(vc).last() for vc in  build_timeseries_range()]
                     df_out.groupby(by=index_columns).agg(value_columns)
