@@ -133,17 +133,15 @@ def parse_markdown_table(raw):
 
     for element in elements:
         padded = [element[i] if i < len(element) else "---" for i in range(TABLE_LENGTH) ]
-        if "OEO_" in padded[-1]:
-            padded[-1] = f"[{padded[-1]}]({OEO_BASE_IRI}{padded[-1]})"
-        if "BFO_" in padded[-1]:
-            padded[-1] = f"[{padded[-1]}]({BFO_BASE_IRI}{padded[-1]})"     
-        if "MISSING_TERM" in padded[-1]:
-            #padded[-1] = f'<span style="color:red">[{padded[-1]}]({MISSING_TERM_TRACKING})</span>'
-            if ":" in padded[-1]:
-                concept = padded[-1].split(":")[-1]
-            else:
-                concept = "create issue"
-            padded[-1] = f'<a href="{MISSING_TERM_TRACKING}" style="color: red; text-decoration: underline;">Missing: {concept}</a>'
+        if ":" in padded[-1]:
+            code, label = padded[-1].split(":")
+            if "OEO_" in code:
+                padded[-1] = f"[{label}]({OEO_BASE_IRI}{code})"
+            if "BFO_" in code:
+                padded[-1] = f"[{label}]({BFO_BASE_IRI}{code})"     
+            if "MISSING_TERM" in code:
+                #padded[-1] = f'<span style="color:red">[{padded[-1]}]({MISSING_TERM_TRACKING})</span>'
+                padded[-1] = f'<a href="{MISSING_TERM_TRACKING}" style="color: red; text-decoration: underline;">Missing: {label}</a>'
         padded[3] = padded[3].replace(";", "<br />").strip("<br />")
         padded[3] = padded[3].replace(":", ": ")
         table += GENERIC.format(*padded)
