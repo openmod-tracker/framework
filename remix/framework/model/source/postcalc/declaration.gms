@@ -64,7 +64,7 @@ parameter r2a_spec_cost_converter(indicator,accNodesModel,accYears,techs,vintage
 parameter r2a_spec_cost_fuel(indicator,accNodesModel,accYears,techs,commodity);
 parameter r2a_spec_cost_indicator(indicator,indicator_a,accNodesModel,accYears);
 parameter r2a_converter_efficiencies(techs,vintage,activity,commodity,commodity_a);
-parameter r2a_converter_avail_factor(nodesModel,years,techs,vintage);
+parameter r2a_converter_avail_factor(accNodesModel,accYears,techs,vintage);
 parameter r2a_converter_avail_profile(timeModel,accNodesModel,accYears,techs,commodity,pc_converter_activityProfile);
 parameter r2a_converter_avail_profile_ext(timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity,pc_converter_activityProfile);
 parameter r2a_storage_e2p(%scenidx%accNodesModel,accYears,techs,vintage,commodity,capType);
