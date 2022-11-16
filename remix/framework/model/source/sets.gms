@@ -130,7 +130,7 @@ yearsLen(yearsToCalc)
 
 * ==== activities ====
 * Activities are processes, both are very wide concepts. 
-** // SET: activity | Activities | BFO_0000015 | set_activities.csv
+** // SET: activity | Activities | BFO_0000015:process | set_activities.csv
 set activity(*) "Activity describes the storage and converter activities." /
 $onDelim
 $if exist %gams.scrDir%/set_activities.csv $include %gams.scrDir%/set_activities.csv
@@ -140,7 +140,7 @@ $if not exist %gams.scrDir%/set_activities.csv $log "No set elements for activit
 
 * ==== grid segments ====
 * Developer notes: AC network segments which are frequency coupled. These are groups of links not single links. Not final, very tricky!!
-** // SET: gridSegments | Grid segments | BFO_0000026 | set_gridsegments.csv
+** // SET: gridSegments | Grid segments | BFO_0000026:one-dimensional spatial region | set_gridsegments.csv
 set gridSegments(*) "Grid segments" /
 $onDelim
 $if exist %gams.scrDir%/set_gridsegments.csv $include %gams.scrDir%/set_gridsegments.csv
@@ -150,7 +150,7 @@ $if not exist %gams.scrDir%/set_gridsegments.csv $log "No set elements for grid 
 
 
 * ==== transport links ====
-** // SET: linksData | Links data | BFO_0000026 | set_linksdata.csv
+** // SET: linksData | Links data | BFO_0000026:one-dimensional spatial region | set_linksdata.csv
 set linksData(*) "Links data describes the transport links." /
 $onDelim
 $if exist %gams.scrDir%/set_linksdata.csv $include %gams.scrDir%/set_linksdata.csv
