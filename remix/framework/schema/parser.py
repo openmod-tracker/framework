@@ -6,27 +6,31 @@ import yaml
 import json
 
 from remix.framework import __gamscode__
-from remix.framework import __version__
+from remix.framework import __versionhome__
 
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
 SOURCE_DIRECTORY = __gamscode__
 MODEL_VERSION = "latest"
-TARGET_DIRECTORY_YAML = Path(__file__).parent.joinpath("yaml/{}".format(MODEL_VERSION))
-TARGET_DIRECTORY_JSON = Path(__file__).parent.joinpath("json/{}".format(MODEL_VERSION))
+TARGET_DIRECTORY_YAML = Path(__versionhome__).joinpath("schema").joinpath("yaml")
+TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("json")
 TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
 YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
-KEYS = ["name", "title", "description", "constraints"]
-VALID_CONSTRAINTS = ["minimum", "maximum", "enum", "required", "unique"]
+KEYS = ["name", "title", "description", "constraints", "type"]
 REPEAT_SUFFIXES = ["_left", "_right"]
 PROFILE_FIELDS = ["fixed", "lower", "upper"]
 PROFILE_VALUE = {"name": "Value", "title": "Profile values", "type": "number"}
 
 
 def main(as_resource=True):
-    file_list = [os.path.join(root, cur_file)
-                 for root, _, files in os.walk(SOURCE_DIRECTORY)
-                 for cur_file in files
-                 if (".gms" in cur_file)]
+    # create version specific folder structure
+    if not os.path.exists(__versionhome__):
+        os.makedirs(__versionhome__)
+    file_list = [
+        os.path.join(root, cur_file)
+        for root, _, files in os.walk(SOURCE_DIRECTORY)
+        for cur_file in files
+        if (".gms" in cur_file)
+    ]
     [os.makedirs(t, exist_ok=True)for t in TARGETS]
     sets_file = next(f for f in file_list if Path(f).stem == "sets")
     set_data = get_all_sets(sets_file)
@@ -52,7 +56,7 @@ def main(as_resource=True):
             ffk_coeffprofile= list(ffk_coeffprofile)
             ffk_coeffprofile[-1][-1] = ffk_coeffprofile[-1][-1].split(")")[0]
             ffk_coeffprofile[-2] = []
-            fields_fks[idx] = tuple(ffk_coeffprofile)  
+            fields_fks[idx] = tuple(ffk_coeffprofile)
         # END OF UGLYINESS
         schemas = [
             build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks
@@ -86,9 +90,7 @@ def write_schemas(schemas, as_resource=True):
             json.dump(output_file, output, indent=4)
 
 def extract_source_data(source_file: Path):
-    """Open source_file and extract the markdown templates [markdown],
-    and the raw parameter tables [tables]
-    """
+    """Open source_file and extract the markdown templates [markdown], and the raw parameter tables [tables]"""
     with open(source_file, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
@@ -121,12 +123,13 @@ def get_fields(chunk):
 
     fields = [dict(zip(KEYS, element)) for element in elements]
     for field in fields:
-        field["type"] = "number"
+        if "type" not in field:
+            field["type"] = "number"
         if ("constraints" in field) and (field["constraints"] != ""):
             constraints = field["constraints"].split(";")
             constraints = [c.split(":") for c in constraints]
             field["constraints"] = {
-                c[0]: eval(c[1]) for c in constraints if c[0] in VALID_CONSTRAINTS
+                c[0]: eval(c[1]) for c in constraints
             }
         else:
             field.pop("constraints", None)
@@ -138,8 +141,7 @@ def get_fields(chunk):
 
 
 def get_tables(chunk):
-    """Find parameter domains based on a regex pattern
-    """
+    """Find parameter domains based on a regex pattern"""
     # old_pattern:  (?s)((\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))
     all_tables = re.findall(r'(?s)((\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=/;).*?)(?=\))\)', chunk, re.IGNORECASE)
     all_tables = [dom[0] for dom in all_tables]
@@ -265,7 +267,7 @@ def build_set_schema(set_data):
                 "constraints": {"unique": True},
             }
         ],
-        "primaryKey": name,
+        "primaryKey": [name],
     }
     return extension, title, description, schema
 

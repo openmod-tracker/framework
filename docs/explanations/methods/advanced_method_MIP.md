@@ -24,7 +24,7 @@ The feature can be activated for a converter technology by setting mipUnits to 1
 | :exclamation:  Currently the size of a unit is always 1 GW. |
 |------------------------------------------------------------|
 
-```{figure} /img/MIP_Invest.png
+```{figure} /img/REMix_MIP_invest.svg
 :align: center
 Figure: Investment blocks using Mixed-Integer-Programming.
 ```
@@ -47,7 +47,7 @@ The activityLowerLimit and activityUpperLimit can also be defined in convert_tec
 
 Remember to also set the OMVar for each activity in accounting_converterActivity.dat if it should be higher than 0.
 
-```{figure} /img/MIP_PartLoad.png
+```{figure} /img/REMix_MIP_partload.svg
 :align: center
 Figure: Partload operation using Mixed-Integer-Programming.
 ```
@@ -62,7 +62,7 @@ If the detailed partial load setup is activated (set mipDetailedPartialLoad to 1
 
 By setting a minimum uptime or a minimum downtime a unit that is switched on or off has to stay in this state for a minimum time. The minimum uptime and downtime in hours can be set in converter_techParam.dat as minUptime and minDowntime for each technology.
 
-```{figure} /img/MIP_MinTime.png
+```{figure} /img/REMix_MIP_mintime.svg
 :align: center
 Figure: Minimum up- and downtimes using Mixed-Integer-Programming.
 ```

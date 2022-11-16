@@ -1,4 +1,3 @@
-"""Interface for running REMix from Python."""
 import os
 import shutil
 import sys
@@ -6,6 +5,7 @@ from subprocess import PIPE
 from subprocess import Popen
 
 from remix.framework import __gamscode__
+import site
 
 
 class GAMSPathError(Exception):
@@ -42,6 +42,7 @@ default_run_remix_help = {
 
 
 def _find_gams_pythonapi():
+    """Find the GAMS python API on the user's machine."""
     # find out if gams is installed
     gams_exe = shutil.which("gams")
     if gams_exe is None:
@@ -51,9 +52,9 @@ def _find_gams_pythonapi():
         )
         raise GAMSPathError(msg)
 
-    gams_dir = os.path.dirname(gams_exe)
+    sitepkg = site.getsitepackages()
+    pydir = sys.base_prefix
 
-    pydir = sys.prefix
     # for GAMS Python to find the environment with REMix installed
     if os.getenv("GMSPYTHONHOME") is None:
         os.environ["GMSPYTHONHOME"] = pydir
@@ -68,22 +69,24 @@ def _find_gams_pythonapi():
             pyver = f"{sys.version_info.major}{sys.version_info.minor}"
             os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")
 
-    pyver = f"{sys.version_info.major}{sys.version_info.minor}"
-    gamspy = os.path.join(gams_dir, "apifiles/Python/gams")
-    gamspy_api = os.path.join(gams_dir, f"apifiles/Python/api_{pyver}")
-    gamspy_api = f"{gams_dir}/apifiles/Python/api_{pyver}"
+    gams_pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+    gams_dir = os.path.dirname(gams_exe)
+    gamspy = os.path.join(gams_dir, "apifiles", "Python", "gams")
+    gamspy_api = os.path.join(gams_dir, "apifiles", "Python", f"api_{gams_pyver}")
+
     # for GAMS Python to find its own Python modules
     pythonpath = os.getenv("PYTHONPATH")
     if pythonpath is None:
-        os.environ["PYTHONPATH"] = os.pathsep.join([gamspy, gamspy_api])
-    elif "apifiles/Python/gams" not in pythonpath:
+        os.environ["PYTHONPATH"] = os.pathsep.join(sitepkg + [gamspy, gamspy_api])
+    elif gamspy not in pythonpath:
         os.environ["PYTHONPATH"] = os.pathsep.join(
-            [
+            sitepkg + [
                 gamspy,
                 gamspy_api,
-                os.environ["PYTHONPATH"],
+                os.environ["PYTHONPATH"]
             ]
         )
+
     # for your environment Python to find the GAMS Python modules
     syspath = sys.path
     if gamspy not in syspath:
@@ -96,27 +99,16 @@ def _find_gams_pythonapi():
 def run_remix(**kwargs):
     """Run a REMix model.
 
-    Args:
-        datadir (str, optional): Path to the data directory. Defaults to "./".
-        scendir (str, optional): Path to the scenario directory. Defaults to "./".
-        resultdir (str, optional): Directory to write results to. Defaults to "./results".
-        resultfile (str, optional): Name of results file. Defaults to "remix".
-        lo (int, optional): GAMS log options, use :code:`lo=4` for terminal log file. Defaults to 3.
-        names (int, optional): Write actual variable names in case of errors. Defaults to 0.
-        postcalc (int, optional): Run post calculation. Defaults to 1.
-        roundts (int, optional): Automatically round decimals in large files. Defaults to 1.
-        keep (int, optional): Instruct GAMS to keep the scratch directory after the run is finished. Defaults to 0.
-        **kwargs: Arbitrary keyword arguments.
+    Returns
+    -------
+    int
+        Result of the command line :code:`run_remix.gms` call (:code:`subprocess.Popen.returncode`)
 
-    Returns:
-        int: Get the result of the command line run_remix.gms call (subprocess.Popen.returncode)
+    Example
+    -------
+    You can import the :code:`run_remix` method on the :code:`remix.framework` level:
 
-    Examples:
-        You can import the :code:`run_remix` method on the remix.framework level:
-
-        >>> from remix.framework import run_remix
-        run_remix(datadir="./data")
-
+    >>> from remix.framework import run_remix
     """
     _find_gams_pythonapi()
 

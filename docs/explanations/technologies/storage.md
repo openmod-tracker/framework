@@ -12,11 +12,16 @@ REMix-MISO are explained for a linear programming problem. Additional features
 like {ref}`Mixed Integer Programming (MIP) <explanations_mip_label>` that allow
 advanced modelling of energy storage technologies, are not discussed here.
 
+```{figure} /img/REMix_storage.svg
+:align: center
+Figure: Modeling concept for lithium-ion battery storage.
+```
+
 ## Modelling in REMix
 
 According to the overall structure of REMix, a storage technology can be divided into a converter part and a storage part as illustrated in the following schema:
 
-```{figure} ../../img/LIB_graphic.png
+```{figure} /img/old_files/LIB_graphic.png
 :align: center
 Figure: Schema of storage implementation in REMix.
 ```

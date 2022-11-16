@@ -1,20 +1,22 @@
 ---
-title: Tutorials overview
+title: Tutorials on advanced concepts
 lang: en-US
 ---
 (tutorials_advanced_label)=
 
-# Tutorials on advanced concepts
+# Advanced tutorials
 
-In the part "Tutorials on more advanced concepts" the focus is less on
-introducing the modeling logic but more on how to integrate the respective
-concepts into a REMix model. Especially path optimization is not common in energy
-system models nowadays.
+The advanced tutorials focus on how to integrate certain concepts into a
+REMix model. Right now, this is done for electric vehicles. Future advanced
+tutorials will introduce the concept of path optimization in REMix, which
+is not common among energy system modeling frameworks nowadays.
+
+- electric vehicles (controlled and uncontrolled charging)  [-> Tutorial 204]
 
 ```{eval-rst}
 .. toctree::
+    :glob:
     :maxdepth: 1
-
-    tutorial-05
-    tutorial-06
+    
+    tutorial-2[0-9][0-9]
 ```

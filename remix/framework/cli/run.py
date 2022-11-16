@@ -8,15 +8,12 @@ from remix.framework import run_remix  # If we don't import it here is hard to t
 from remix.framework.api.run import default_run_remix_help
 from remix.framework.api.run import default_run_remix_kwargs
 
-warnings.filterwarnings('ignore')
+warnings.filterwarnings("ignore")
 
-typer_args = {}
-for key in default_run_remix_kwargs:
-    typer_args[key] = Option(
-        default_run_remix_kwargs[key],
-        help=default_run_remix_help[key]
-    )
-
+typer_args = {
+    key: Option(default_run_remix_kwargs[key], help=default_run_remix_help[key])
+    for key in default_run_remix_kwargs
+}
 
 def program_run(
     gamskwargs: Context,
@@ -32,7 +29,6 @@ def program_run(
 ):
     """Run a remix model."""
     kwargs = locals()
-
 
     for arg in gamskwargs.args:
         key, value = arg.strip("--").split("=")

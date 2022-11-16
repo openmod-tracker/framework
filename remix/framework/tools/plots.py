@@ -1,15 +1,22 @@
 import os
-
-import matplotlib
-import matplotlib.pyplot as plt
 import pandas as pd
-from matplotlib.collections import PatchCollection
-from matplotlib.patches import Polygon
 
-os.environ[
-    "PROJ_LIB"
-] = "C:/mambaforge-data/pkgs/proj-8.2.1-h5ed7ab8_0/Library/share"  # is needed for basemap package
-from mpl_toolkits.basemap import Basemap
+try:
+    import matplotlib
+    import matplotlib.pyplot as plt
+    from matplotlib.collections import PatchCollection
+    from matplotlib.patches import Polygon
+except ModuleNotFoundError:
+    matplotlib = None
+    plt = None
+    PatchCollection = None
+    Polygon = None
+
+try:
+    from mpl_toolkits.basemap import Basemap
+except ModuleNotFoundError:
+    Basemap = None
+
 
 idx = pd.IndexSlice
 
@@ -28,12 +35,20 @@ def plot_choropleth(
     fig=None,
     cbar=True,
 ):
+    if plt is None:
+        msg = "To use the plot module, you need to install matplotlib."
+        raise ModuleNotFoundError(msg)
+
     if ax is None:
         fig = plt.figure(figsize=[15, 10])
         ax = fig.add_axes([0.1, 0.1, 0.8, 0.8])
 
     if title is not None:
         ax.set_title(title)
+
+    if Basemap is None:
+        msg = "To use the plot module, you need to install basemap."
+        raise ModuleNotFoundError(msg)
 
     m = Basemap(
         llcrnrlon=lon[0],
@@ -114,12 +129,17 @@ def plot_network(
     fig=None,
     cbar=True,
 ):
-
-    print(id(limits))
+    if plt is None:
+        msg = "To use the plot module, you need to install matplotlib."
+        raise ModuleNotFoundError(msg)
 
     if ax is None:
         fig = plt.figure(figsize=[15, 10])
         ax = fig.add_axes([0.1, 0.1, 0.8, 0.8])
+
+    if Basemap is None:
+        msg = "To use the plot module, you need to install basemap."
+        raise ModuleNotFoundError(msg)
 
     m = Basemap(
         llcrnrlon=lon[0],

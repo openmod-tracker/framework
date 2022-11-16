@@ -35,6 +35,8 @@ parameter min_transport_coefficient(techs,commodity);
 parameter transport_line_caps(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,capType);
 parameter transport_line_flows(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity);
 parameter transport_line_flows_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType);
+parameter transport_line_losses(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity);
+parameter transport_line_losses_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType);
 
 parameter storage_size_max(nodesModel,years,techs,commodity);
 parameter storage_size_min(nodesModel,years,techs,commodity);
@@ -45,6 +47,9 @@ parameter storage_level_out_ext(%scenidx%timeModel,accNodesModel,nodesModel,accY
 parameter storage_flows(%scenidx%timeModel,accNodesModel,accYears,techs,commodity);
 parameter storage_flows_ext(%scenidx%timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity);
 parameter storage_flows_annual(%scenidx%accNodesModel,accYears,techs,commodity,balanceType);
+parameter storage_losses_out(%scenidx%timeModel,accNodesModel,accYears,techs,commodity);
+parameter storage_losses_annual(%scenidx%accNodesModel,accYears,techs,commodity,balanceType);
+
 
 parameter commodity_balance(%scenidx%timeModel,accNodesModel,accYears,techs,commodity);
 parameter commodity_balance_ext(%scenidx%timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity);

@@ -35,11 +35,15 @@ $endif.gdx_mipconverter
     transport_line_caps
     transport_line_flows
     transport_line_flows_annual
+    transport_line_losses
+    transport_line_losses_annual
 
     storage_caps
     storage_flows
     storage_level_out
     storage_flows_annual
+    storage_losses_out
+    storage_losses_annual
 $iftheni.gdx_mipstorage %gdx_mipstorage%==1
     storage_unitsStateTracker
     storage_unitsStateTrackerDecom

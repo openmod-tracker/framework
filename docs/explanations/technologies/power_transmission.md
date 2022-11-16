@@ -8,6 +8,11 @@ lang: en-UK
 In REMix, modeling power transmission networks refers to conducting a linear, steady-state power-flow analysis. In the simplest case, modeling of power transmission is realized with an economic transshipment approach. Such models are originally applied to economic transport problems. They are characterized by flow variables that represent the exchange of a particular commodity between at least two discrete locations. Applying the transshipment approach for power-flow modeling is sufficient as long as the spatial resolution is low. This means, the topology of a transmission network is spatially aggregated, e.g. from substation level to country level. Such spatially aggregated models are typically used to investigate the interactions between electricity markets or national states.
 From a technological perspective, two typically considered transmission technologies can be distinguished: 1) Meshed High Voltage Alternating Current (HVAC) networks and (mostly) point-to-point High Voltage Direct Current (HVDC) power transmission lines.
 
+```{figure} /img/REMix_power_flow.svg
+:align: center
+Figure: Modeling concept for power flow.
+```
+
 ## Modeling power transmission in REMix
 
 Actual real-world power transmission systems often consist of both HVAC and
@@ -104,9 +109,8 @@ For performing a LOPF with DC-power flow contraints, we have to provide the reac
 Furthermore, it is necessary to specify **transport_gridSegments.dat**, where we indicate for which gridSegment we want to perform consider the LOPF by setting **useDCopf** to 1. In **transport_linesParam.dat** the **circuits** indicate the number of electrical circuits used for the LOPF.
 
 The follwing flow-chart might help you to decide which modeling approach to use and which parameters to provide:
-<div style="text-align: center;">
 
-![Overview on transport concept in REMix](../../img/explanations_power-flow.svg)
-
-</div>
-
+```{figure} /img/old_files/explanation_power-flow.jpg
+:align: center
+Figure: Overview on transport concept in REMix.
+```
