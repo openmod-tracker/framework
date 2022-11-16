@@ -73,6 +73,7 @@ class Dataset:
         timeseries = dataframes["timeseries"]
         maps = dataframes["maps"]
         extension = f".{fileformat}"
+        map_format = kwargs.get("map_format", "dat")
         for ifile, setlist in sets.items():
             self.write_set_file(
                 data=setlist, parent=output_path, name=ifile, extension=extension
@@ -88,7 +89,7 @@ class Dataset:
 
         for ifile, dataframe in maps.items():
             self.write_map_file(
-                data=dataframe, parent=output_path, name=ifile, extension=extension
+                data=dataframe, parent=output_path, name=ifile, extension=extension,map_format=map_format
             )
 
         dataframes = {
@@ -104,7 +105,11 @@ class Dataset:
         self.logger(f"Inheriting data for file {name}")
         if isinstance(data, list):
             data = self._merge_dfs(data)
-        to_dat(data, join(parent, filename))
+        map_format = kwargs.get("map_format", "dat")
+        if (map_format == "dat") | (extension == ".dat"):
+            to_dat(data, join(parent, filename))
+        else:
+            data.to_csv(join(parent, filename))
 
     def write_parameter_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
