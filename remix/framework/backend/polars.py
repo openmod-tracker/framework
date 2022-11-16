@@ -111,19 +111,19 @@ class PolarsDataset(DirectoryDataset):
                     )
         return df_new
 
-    def write_map_file(self, data, parent, name, extension):
+    def write_map_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
         data = data.with_column(pl.lit(" . ").alias("middle"))
         data = data.select(pl.concat_str([data.columns[0], data.columns[2], data.columns[1]]))
         data.write_csv(join(parent, filename),has_header=False)
 
-    def write_parameter_file(self, data, parent, name, extension):
+    def write_parameter_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
         self.logger(f"Inheriting data for file {name}")
         data.write_csv(join(parent, filename))
 
-    def write_profile_file(self, data, parent, name, extension):
-        self.write_parameter_file(data, parent, name, extension)
+    def write_profile_file(self, data, parent, name, extension, **kwargs):
+        self.write_parameter_file(data, parent, name, extension, **kwargs)
 
     def read_file(self, _input: str):
         """This interface was added to have flexible input file reading."""

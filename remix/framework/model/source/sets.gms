@@ -12,7 +12,7 @@
 $onEmpty
 $offListing
 * ==== model time steps ====
-** // SET: timeModel | Time model | set_timemodel.csv
+** // SET: timeModel | Time model | OEO_00140043:time stamp | set_timemodel.csv
 * timeData is aggregated to timeModel via BATINCLUDE
 
 set timeModel "Time model describes the model time steps." / t0001*t8760 /;
@@ -29,7 +29,8 @@ set timeModelSel(timeModel) "Selected timesteps"
 
 
 * ==== model regions ====
-** // SET: nodesModel | Nodes model | set_nodesmodel.csv
+* Developer note: Nodes model comprises of OEO_00020035 (considered region i.e. Europe) OEO_00020032 (study region i.e. Germany)  OEO_00020036 (interacting region i.e. France) and OEO_00020034:study subregion (study subregion i.e. Baden-Württemberg)
+** // SET: nodesModel | Nodes model | BFO_0000006:spatial region | set_nodesmodel.csv
 set nodesModel(*) "Nodes model describes the model regions." / 
 $onDelim
 $if exist %gams.scrDir%/set_nodesmodel.csv $include %gams.scrDir%/set_nodesmodel.csv
@@ -37,8 +38,8 @@ $offDelim
 $if not exist %gams.scrDir%/set_nodesmodel.csv $log "No set elements for nodesModel included - you need to specify regions in order to run the model!"
 /;
 alias (nodesModel,nodesModel_a,nodesModel_start,nodesModel_end)
-
-** // SET: nodesData | Nodes data | set_nodesdata.csv
+* Developer note: Nodes data can consist of OEO_00020036 and OEO_00020034:study subregion  almost never from OEO_00020032 and OEO_00020035 unless they are the same, so one model region models.
+** // SET: nodesData | Nodes data | BFO_0000006:spatial region | set_nodesdata.csv
 set nodesData(*) "Nodes data describes the model data nodes." / 
 $onDelim
 $if exist %gams.scrDir%/set_nodesdata.csv $include %gams.scrDir%/set_nodesdata.csv
@@ -46,7 +47,7 @@ $offDelim
 $if not exist %gams.scrDir%/set_nodesdata.csv $log "No set elements for nodesData included - you need to specify regions in order to run the model!"
 /;
 
-** // SET: nodesModelToCalc | Nodes Model Selected | set_nodesmodelsel.csv
+** // SET: nodesModelToCalc | Nodes Model Selected | OEO_00020034:study subregion | set_nodesmodelsel.csv
 set nodesModelToCalc(nodesModel) "Nodes model to calculate describes the model data nodes to be accounted for." / 
 $onDelim
 $if exist %gams.scrDir%/set_nodesmodelsel.csv $include %gams.scrDir%/set_nodesmodelsel.csv
@@ -99,16 +100,18 @@ $offDelim
 $if not exist %gams.scrDir%/set_years.csv $log "No set elements for vintage included - you need to specify years in order to run the model!"
 /;
 alias (vintage,vintage_a);
-
+* Developer note: years contains both OEO_00020097:scenario year (Scenario Year) and OEO_00020098 (Scenario Horizon) but the data input comprises only of OEO_00020097:scenario year
+* Developer note: There is currently no concept for vintage years in the ontology, how do we represent the year of operation start?
 * Year dimension for the optimization
-** // SET: years | Years | set_years.csv
+** // SET: years | Years | OEO_00020097:scenario year | set_years.csv
 set years(*) "Years describes the modelling years." /
 $onDelim
 $if exist %gams.scrDir%/set_years.csv $include %gams.scrDir%/set_years.csv
 $offDelim
 $if not exist %gams.scrDir%/set_years.csv $log "No set elements for years included - you need to specify years in order to run the model!"
 /;
-** // SET: yearsToCalc | Years to calculate | set_yearssel.csv
+* Developer note: Missing concept for study year.
+** // SET: yearsToCalc | Years to calculate | OEO_00020097:scenario year | set_yearssel.csv
 set yearsToCalc(years) "Years to calculate describes the subset of years the model calculates." /
 $onDelim
 $if exist %gams.scrDir%/set_yearssel.csv $include %gams.scrDir%/set_yearssel.csv
@@ -126,7 +129,8 @@ yearsLen(yearsToCalc)
     = smin(yearsToCalc_a$(yearsToCalc_a.val > yearsToCalc.val), yearsToCalc_a.val - yearsToCalc.val);
 
 * ==== activities ====
-** // SET: activity | Activities | set_activities.csv
+* Activities are processes, both are very wide concepts. 
+** // SET: activity | Activities | BFO_0000015:process | set_activities.csv
 set activity(*) "Activity describes the storage and converter activities." /
 $onDelim
 $if exist %gams.scrDir%/set_activities.csv $include %gams.scrDir%/set_activities.csv
@@ -135,7 +139,8 @@ $if not exist %gams.scrDir%/set_activities.csv $log "No set elements for activit
 /;
 
 * ==== grid segments ====
-** // SET: gridSegments | Grid segments | set_gridsegments.csv
+* Developer notes: AC network segments which are frequency coupled. These are groups of links not single links. Not final, very tricky!!
+** // SET: gridSegments | Grid segments | BFO_0000026:one-dimensional spatial region | set_gridsegments.csv
 set gridSegments(*) "Grid segments" /
 $onDelim
 $if exist %gams.scrDir%/set_gridsegments.csv $include %gams.scrDir%/set_gridsegments.csv
@@ -145,7 +150,7 @@ $if not exist %gams.scrDir%/set_gridsegments.csv $log "No set elements for grid 
 
 
 * ==== transport links ====
-** // SET: linksData | Links data | set_linksdata.csv
+** // SET: linksData | Links data | BFO_0000026:one-dimensional spatial region | set_linksdata.csv
 set linksData(*) "Links data describes the transport links." /
 $onDelim
 $if exist %gams.scrDir%/set_linksdata.csv $include %gams.scrDir%/set_linksdata.csv
@@ -163,12 +168,14 @@ set cycles / c1*c%maxcycle% /;
 
 
 * ==== distance types ====
-** // SET: distanceType | Distance types | set_distancetypes.csv
+* Developer note: Distance types as portions of matter is very rough. There is no concept for "terrain" in the ontology. Proably we will need to add something in that sense
+** // SET: distanceType | Distance types | OEO_00000331:portion of matter | set_distancetypes.csv
 set distanceType " Distance type describes the transport type, whether land or sea." / land, sea /;
 
 
 * ==== commodities ====
-** // SET: commodity | Commodities | set_commodities.csv
+* Developer note: Commodities in REMix also include Energy, which is not the case for the OEO. We probably need to assign them independently at set declaration.
+** // SET: commodity | Commodities | OEO_00020067:commodity | set_commodities.csv
 set commodity(*) "Commodity describes the energy carriers (e.g. electricity, heat, fuel)." /
 $onDelim
 $if exist %gams.scrDir%/set_commodities.csv $include %gams.scrDir%/set_commodities.csv
@@ -178,7 +185,8 @@ $if not exist %gams.scrDir%/set_commodities.csv $log "No set elements for commod
 alias (commodity,commodity_a)
 
 * ==== indicators ====
-** // SET: indicator | Indicators | set_indicators.csv
+* Developer note: Indicators are rather wildcards, the OEO does not work well with abstract objects. The most general assignment is quantity value.
+** // SET: indicator | Indicators | OEO_00000350:quantity value |set_indicators.csv
 set indicator(*) "Indicator describes techno-economic parameters for units, lines and activities, which are balanced across temporal and spatial scales." /
 $onDelim
 $if exist %gams.scrDir%/set_indicators.csv $include %gams.scrDir%/set_indicators.csv
@@ -203,30 +211,31 @@ set techs(*) /
 $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
 /;
 $offMulti
-** // SET: converter_techs | Converter technologies | set_converter_techs.csv
+** // SET: converter_techs | Converter technologies | OEO_00020102:energy transformation unit | set_converter_techs.csv
 set converter_techs(techs) "Converter techs describes the converter technologies in the model." /
 $if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
 $if not exist %gams.scrDir%/set_converter_techs.csv $log "No set elements for converter technologies included."
 /;
-** // SET: storage_techs | Storage technologies | set_storage_techs.csv
+** // SET: storage_techs | Storage technologies | OEO_00000159:energy storage object | set_storage_techs.csv
 set storage_techs(techs) "Storage techs describes the storage technologies in the model." /
 $if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
 $if not exist %gams.scrDir%/set_storage_techs.csv $log "No set elements for storage technologies included."
 /;
-** // SET: transport_techs | Transport technologies | set_transport_techs.csv
+* Developer Note: Transport techs are grid components, there is no class that contains both lines and gas pipelines.
+** // SET: transport_techs | Transport technologies | OEO_00020006:grid component | set_transport_techs.csv
 set transport_techs(techs) "Transport techs describes the transport technologies in the model." /
 $if exist %gams.scrDir%/set_transport_techs.csv $include %gams.scrDir%/set_transport_techs.csv
 $if not exist %gams.scrDir%/set_transport_techs.csv $log "No set elements for transport technologies included."
 /;
-** // SET: sourcesink_techs | Source and Sink technologies | set_sourcesink_techs.csv
+** // SET: sourcesink_techs | Source and Sink technologies | OEO_00020102:energy transformation unit | set_sourcesink_techs.csv
 set sourcesink_techs(techs) "Sources and sinks describes the source and sink technologies in the model." /
 $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
 $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for source and sink technologies included."
 /;
 
-
+* Developer note: Degradation states and vintaging. We are missing concepts to represent age of technologies in the system.
 * ==== degradation states (storage) ====
-** // SET: degradation_states | Degradation states | set_degradation_states.csv
+** // SET: degradation_states | Degradation states | MISSING_TERM:Degradation state| set_degradation_states.csv
 set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
 $onmulti
 Set degradation_states "user definded unit states" / 
@@ -238,7 +247,7 @@ $if not exist %gams.scrDir%/set_degradation_states.csv $log "No set elements for
 $offmulti
 
 * ==== states of charge (storage) ====
-** // SET: soc_statesIn | States of charge | set_soc.csv
+** // SET: soc_statesIn | States of charge | MISSING_TERM:state of charge | set_soc.csv
 set soc_statesIn(*) "States of charge."
 /
 $onDelim
@@ -254,8 +263,8 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 * // {table_transport_linkStartEnd} 
 set pc_transport_linkStartEnd
     /
-    start               "Link start | Region where the link connection starts | | boolean | | "
-    end                 "Link end | Region where the link connection ends | | boolean | | "
+    start               "Link start | Region where the link connection starts | | boolean | {none} | OEO_00000339:program parameter"
+    end                 "Link end | Region where the link connection ends | | boolean | {none} | OEO_00000339:program parameter"
     /;
 table transport_linkStartEndLoad(linksData,nodesData,pc_transport_linkStartEnd)
 $onDelim
@@ -376,7 +385,7 @@ option linksModelToCalc < transport_incidenceModel;
 
 
 * ==== sets and mappings for aggregations ====
-** // SET: accNodes | Accounting nodes | set_accnodes.csv
+** // SET: accNodes | Accounting nodes | OEO_00020034:study subregion | set_accnodes.csv
 set accNodesLoad(*) "Accounting nodes are the model accounting regions."
 /
   global
@@ -385,7 +394,7 @@ $if exist %gams.scrDir%/set_accnodes.csv $include %gams.scrDir%/set_accnodes.csv
 $offDelim
 $if not exist %gams.scrDir%/set_accnodes.csv $log "No set elements for accounting nodes included."
 /;
-** // UNION: accNodesData | Accounting and data nodes | set_accnodesdata.csv
+** // UNION: accNodesData | Accounting and data nodes | BFO_0000006:spatial region | set_accnodesdata.csv
 set accNodesData "Accounting nodes data describes the nodes to be accounted for in the data."
 /
   #accNodesLoad
@@ -492,4 +501,4 @@ option map_nodesAccounting < map_accNodes;
 * These set names are repeated across different profile parameters.
 * they are not strictly related to each other  and are not input data but
 * are needed for validation.
-** // PROFILE: profileTypes|Profile Types|set_profileTypes.csv
+** // PROFILE: profileTypes|Profile Types| OEO_00140056:flow potential | set_profileTypes.csv

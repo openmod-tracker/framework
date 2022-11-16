@@ -11,7 +11,7 @@ REMix model. Right now, this is done for electric vehicles. Future advanced
 tutorials will introduce the concept of path optimization in REMix, which
 is not common among energy system modeling frameworks nowadays.
 
-- electric vehicles (controlled and uncontrolled charging)  [-> Tutorial 204]
+- electric vehicles (controlled and uncontrolled charging)  [-> Tutorial 201]
 
 ```{eval-rst}
 .. toctree::
