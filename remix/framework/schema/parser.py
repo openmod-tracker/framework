@@ -84,7 +84,7 @@ def expand_ontology_link(concept):
     if "MISSING_TERM" in path:
         path = MISSING_TERM_TRACKING 
         name = f"missing:{name}"
-    return {"name": name, "path":path}
+    return [{"name": name, "path":path}]
 
 def write_schemas(schemas, as_resource=True):
     """Write schemas to .yaml and .json
