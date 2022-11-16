@@ -45,6 +45,11 @@ metrics.txt
 docs/reference/remix.model/*.md
 docs/changelog.md
 docs/scripts/
+docs/tutorials/*
+!docs/tutorials/tutorials-intro.md
+!docs/tutorials/basic.md
+!docs/tutorials/advanced.md
+!docs/tutorials/old
 !docs/scripts/*.py
 !docs/scripts/remix.json
 !MakeFile
