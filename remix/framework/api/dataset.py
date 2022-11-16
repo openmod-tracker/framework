@@ -99,14 +99,14 @@ class Dataset:
         }
         return dataframes if inspect else None
 
-    def write_map_file(self, data, parent, name, extension):
+    def write_map_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
         self.logger(f"Inheriting data for file {name}")
         if isinstance(data, list):
             data = self._merge_dfs(data)
         to_dat(data, join(parent, filename))
 
-    def write_parameter_file(self, data, parent, name, extension):
+    def write_parameter_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
         if isinstance(data, list):
             data = self._merge_dfs(data)
@@ -117,7 +117,7 @@ class Dataset:
             else:
                 data.to_csv(join(parent, filename))
 
-    def write_set_file(self, data, parent, name, extension):
+    def write_set_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
         if len(data) > 0:
             with open(join(parent, filename), "w", encoding="UTF-8") as out_data:
@@ -125,8 +125,8 @@ class Dataset:
                 for element in data:
                     out_data.write(str(element) + "\n")
 
-    def write_profile_file(self, data, parent, name, extension):
-        self.write_parameter_file(data, parent, name, extension)
+    def write_profile_file(self, data, parent, name, extension, **kwargs):
+        self.write_parameter_file(data, parent, name, extension, **kwargs)
 
     @classmethod
     def from_dataframes(cls, dataframes: dict, version="latest", name="default", **kwargs):
