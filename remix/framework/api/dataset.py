@@ -57,13 +57,15 @@ class Dataset:
         self.version = kwargs.get("version", "latest")
         self.ready = False
 
-    def write(self, output_path=None, inspect=False, fileformat="csv", **kwargs):
+    def write(self, output_path=None, inspect=False, fileformat="csv", map_format="dat", profile_format="wide", **kwargs):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
             output_path : Directory where the scenario will be written to.
             inspect : If true, this function will return the dataframes.
             fileformat : Format of the inherited files.
+            map_format: The shape of the map file, using dat will produce a GAMS compatible map.
+            profile_format: If wide, the time indexes will be used as columns, if tall, there will be only one value column.
         """
         dataframes = kwargs.get("dataframes", None)
         if dataframes is None:
@@ -73,8 +75,6 @@ class Dataset:
         timeseries = dataframes["timeseries"]
         maps = dataframes["maps"]
         extension = f".{fileformat}"
-        map_format = kwargs.get("map_format", "dat")
-        profile_format = kwargs.get("profile_format", "wide")
         for ifile, setlist in sets.items():
             self.write_set_file(
                 data=setlist, parent=output_path, name=ifile, extension=extension
