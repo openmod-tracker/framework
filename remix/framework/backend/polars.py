@@ -119,7 +119,8 @@ class PolarsDataset(DirectoryDataset):
         if map_format == "dat":
             data = data.with_column(pl.lit(" . ").alias("middle"))
             data = data.select(pl.concat_str([data.columns[0], data.columns[2], data.columns[1]]))
-        data.write_csv(join(parent, filename),has_header=False)
+            data.columns = [""]
+        data.write_csv(join(parent, filename),has_header=True)
 
     def write_parameter_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
@@ -142,7 +143,7 @@ class PolarsDataset(DirectoryDataset):
             dataframe = pl.read_csv(_input,has_header=True)
             file_schema = self._schemas[Path(_input).stem.lower()]
             index_columns = [fk["fields"][0] for fk in file_schema["foreignKeys"] if fk["fields"][0]]
-            if not (set([id.lower() for id in index_columns]) == set(dataframe.columns)):
+            if not (set([id.lower() for id in index_columns]) == set([id.lower() for id in dataframe.columns])):
                 dataframe.columns = ["map"]
                 dataframe = dataframe.with_columns([
                             pl.col('map'),
