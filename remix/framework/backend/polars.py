@@ -2,7 +2,7 @@ import logging
 from io import StringIO
 from os.path import join
 from pathlib import Path
-
+import re
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import build_timeseries_range
@@ -115,8 +115,10 @@ class PolarsDataset(DirectoryDataset):
 
     def write_map_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
-        data = data.with_column(pl.lit(" . ").alias("middle"))
-        data = data.select(pl.concat_str([data.columns[0], data.columns[2], data.columns[1]]))
+        map_format = kwargs.get("map_format", "dat")
+        if map_format == "dat":
+            data = data.with_column(pl.lit(" . ").alias("middle"))
+            data = data.select(pl.concat_str([data.columns[0], data.columns[2], data.columns[1]]))
         data.write_csv(join(parent, filename),has_header=False)
 
     def write_parameter_file(self, data, parent, name, extension, **kwargs):
@@ -125,6 +127,11 @@ class PolarsDataset(DirectoryDataset):
         data.write_csv(join(parent, filename))
 
     def write_profile_file(self, data, parent, name, extension, **kwargs):
+        profile_format = kwargs.get("profile_format", "wide")
+        if profile_format == "tall":
+            index_columns = [c for c in data.columns if not re.match("t\d\d\d\d", c)]
+            value_cols = [c for c in data.columns if re.match("t\d\d\d\d", c)]
+            data = data.melt(id_vars=index_columns, value_vars=value_cols, value_name="Value", variable_name="timeModel")
         self.write_parameter_file(data, parent, name, extension, **kwargs)
 
     def read_file(self, _input: str):

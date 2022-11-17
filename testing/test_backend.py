@@ -26,12 +26,25 @@ def temporal_excel_file(tmp_path, example_dataframes):
     return f"{tmp_path}/example.xlsx"
 @pytest.mark.skipif(not HAS_POLARS, reason="Requieres polars extra")
 class TestPolarsBackend:
-    def test_polars_csv_input(self, tmp_path):
+    def test_polars_csv_input_output(self, tmp_path):
         scenario = PolarsDataset.from_path(
             NAMED_MODEL_INSTANCE, parent_files=None, version="latest", name="base"
         )
         scenario.inherit()
         scenario.write(output_path=tmp_path)
+        assert len(list(tmp_path.iterdir())) == 21
+
+    def test_polars_csv_output_tall(self, tmp_path):
+        import polars as pl
+        scenario = PolarsDataset.from_path(
+            NAMED_MODEL_INSTANCE, parent_files=None, version="latest", name="base"
+        )
+        scenario.inherit()
+        scenario.write(output_path=tmp_path, profile_format="tall")
+        assert len(list(tmp_path.iterdir())) == 21
+        converter_activity_profile = pl.read_csv(tmp_path.joinpath("converter_activityprofile.csv"))
+        assert converter_activity_profile.columns == ['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeModel', 'Value']
+
 @pytest.mark.skipif(not HAS_OPENPYXL, reason="Requieres excel extra")
 class TestExcelBackend:
     def test_excel_input_output(self, temporal_excel_file, tmp_path):
