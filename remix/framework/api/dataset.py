@@ -464,8 +464,9 @@ class DataPackage:
         self.scenarios = kwargs.get("scenarios", {})
         if isinstance(self.path, str):
             self.path = Path(self.path)
-        self.find_scenarios()
         self.dataset_class = kwargs.get("dataset_class", DirectoryDataset)
+        self.find_scenarios()
+        
 
     def find_scenarios(self):
         """Find all the scenarios and its subscenarios in the data folder."""
