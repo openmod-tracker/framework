@@ -142,13 +142,14 @@ class PolarsDataset(DirectoryDataset):
             dataframe = pl.read_csv(_input,has_header=True)
             file_schema = self._schemas[Path(_input).stem.lower()]
             index_columns = [fk["fields"][0] for fk in file_schema["foreignKeys"] if fk["fields"][0]]
-            dataframe.columns = ["map"]
-            dataframe = dataframe.with_columns([
-                        pl.col('map'),
-                        *[pl.col('map').apply(lambda s, i=i: s.split(' . ')[i]).alias(col_name)
-                        for i, col_name in enumerate(index_columns)]
-                    ])
-            dataframe = dataframe.select(index_columns)
+            if not (set([id.lower() for id in index_columns]) == set(dataframe.columns)):
+                dataframe.columns = ["map"]
+                dataframe = dataframe.with_columns([
+                            pl.col('map'),
+                            *[pl.col('map').apply(lambda s, i=i: s.split(' . ')[i]).alias(col_name)
+                            for i, col_name in enumerate(index_columns)]
+                        ])
+                dataframe = dataframe.select(index_columns)
         else:
             if "set_" in _input:
                 has_header=False
