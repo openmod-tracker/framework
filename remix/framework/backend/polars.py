@@ -2,7 +2,7 @@ import logging
 from io import StringIO
 from os.path import join
 from pathlib import Path
-
+import re
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import build_timeseries_range
@@ -10,7 +10,7 @@ from remix.framework.tools.utilities import build_timeseries_range
 try:
     import polars as pl
 except ImportError as e:
-    logging.warning("To use the pola.rs backend install the polars library. Tip: use pip install remix[polars]")
+    logging.warning("To use the polars backend install the polars library. Tip: use pip install remix.framework[polars]")
     pl = None
 
 
@@ -18,7 +18,7 @@ class PolarsDataset(DirectoryDataset):
 
     def __init__(self, **kwargs):
         if pl is None:
-            raise ImportError("Please install the polars library to use this feature. Tip: use pip install remix[polars]")
+            raise ImportError("Please install the polars library to use this feature. Tip: use pip install remix.framework[polars]")
         super().__init__(**kwargs)
 
     def _inherit_sets(self):
@@ -59,10 +59,12 @@ class PolarsDataset(DirectoryDataset):
         if len(df_list) > 0:
             df_out = pl.concat(df_list)
             value_columns = [pl.col(vc).last()  for vc in value_columns if vc in df_out.columns]
+            if "Value" in df_out.columns:
+                df_out = df_out.pivot(values="Value", index=index_columns[:-1], columns=index_columns[-1])
             if len(value_columns) != 0:
-                try:
+                if "t0001" not in df_out.columns:
                     df_out.groupby(by=index_columns).agg(value_columns)
-                except IndexError:
+                else:
                     index_columns = [ix for ix in index_columns if ix.lower() not in ["timemodel"]]
                     value_columns =[pl.col(vc).last() for vc in  build_timeseries_range()]
                     df_out.groupby(by=index_columns).agg(value_columns)
@@ -111,19 +113,27 @@ class PolarsDataset(DirectoryDataset):
                     )
         return df_new
 
-    def write_map_file(self, data, parent, name, extension):
+    def write_map_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
-        data = data.with_column(pl.lit(" . ").alias("middle"))
-        data = data.select(pl.concat_str([data.columns[0], data.columns[2], data.columns[1]]))
-        data.write_csv(join(parent, filename),has_header=False)
+        map_format = kwargs.get("map_format", "dat")
+        if map_format == "dat":
+            data = data.with_column(pl.lit(" . ").alias("middle"))
+            data = data.select(pl.concat_str([data.columns[0], data.columns[2], data.columns[1]]))
+            data.columns = [""]
+        data.write_csv(join(parent, filename),has_header=True)
 
-    def write_parameter_file(self, data, parent, name, extension):
+    def write_parameter_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
         self.logger(f"Inheriting data for file {name}")
         data.write_csv(join(parent, filename))
 
-    def write_profile_file(self, data, parent, name, extension):
-        self.write_parameter_file(data, parent, name, extension)
+    def write_profile_file(self, data, parent, name, extension, **kwargs):
+        profile_format = kwargs.get("profile_format", "wide")
+        if profile_format == "tall":
+            index_columns = [c for c in data.columns if not re.match("t\d\d\d\d", c)]
+            value_cols = [c for c in data.columns if re.match("t\d\d\d\d", c)]
+            data = data.melt(id_vars=index_columns, value_vars=value_cols, value_name="Value", variable_name="timeModel")
+        self.write_parameter_file(data, parent, name, extension, **kwargs)
 
     def read_file(self, _input: str):
         """This interface was added to have flexible input file reading."""
@@ -133,13 +143,14 @@ class PolarsDataset(DirectoryDataset):
             dataframe = pl.read_csv(_input,has_header=True)
             file_schema = self._schemas[Path(_input).stem.lower()]
             index_columns = [fk["fields"][0] for fk in file_schema["foreignKeys"] if fk["fields"][0]]
-            dataframe.columns = ["map"]
-            dataframe = dataframe.with_columns([
-                        pl.col('map'),
-                        *[pl.col('map').apply(lambda s, i=i: s.split(' . ')[i]).alias(col_name)
-                        for i, col_name in enumerate(index_columns)]
-                    ])
-            dataframe = dataframe.select(index_columns)
+            if not (set([id.lower() for id in index_columns]) == set([id.lower() for id in dataframe.columns])):
+                dataframe.columns = ["map"]
+                dataframe = dataframe.with_columns([
+                            pl.col('map'),
+                            *[pl.col('map').apply(lambda s, i=i: s.split(' . ')[i]).alias(col_name)
+                            for i, col_name in enumerate(index_columns)]
+                        ])
+                dataframe = dataframe.select(index_columns)
         else:
             if "set_" in _input:
                 has_header=False

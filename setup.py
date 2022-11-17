@@ -27,21 +27,6 @@ INSTALL_REQUIRES = [
     "requests",
 ]
 
-DOCS = [
-    "myst_parser",
-    "sphinx",
-    "sphinx-copybutton",
-    "sphinx-design",
-    "sphinxcontrib.bibtex",
-    "sphinx-autobuild",
-    "sphinx-multiversion",
-    "pydata-sphinx-theme<=0.10.1",
-]
-
-POLARS = ["polars"]
-
-EXCEL = ["openpyxl"]
-
 DEV = [
     "coverage",
     "pytest",
@@ -51,14 +36,40 @@ DEV = [
     "isort",
     "flake8",
 ]
+
+TUTORIALS = [
+    "ipykernel",
+    "matplotlib",
+    "basemap"
+        ]
+
+DOCS = [
+    "myst_parser",
+    "sphinx",
+    "sphinx-copybutton",
+    "sphinx-design",
+    "sphinxcontrib.bibtex",
+    "sphinx-autobuild",
+    "sphinx-multiversion @ git+https://github.com/areleu/sphinx-multiversion.git",
+    "pydata-sphinx-theme<=0.10.1",
+    "jupytext",
+    "nbconvert",
+    "pandoc"
+]
+
+POLARS = ["polars"]
+
+EXCEL = ["openpyxl"]
+
 EXTRAS_REQUIRE = {
     "dev": DEV,
     "polars": POLARS,
     "excel": EXCEL,
+    "tutorials": TUTORIALS
 }
 
 EXTRAS_REQUIRE["all"] = list(itertools.chain.from_iterable(EXTRAS_REQUIRE.values()))
-EXTRAS_REQUIRE["docs"] = DOCS
+EXTRAS_REQUIRE["docs"] = DOCS + TUTORIALS
 
 setup(
     name="remix.framework",

@@ -16,7 +16,7 @@ from remix.framework.schema.parser import main as parse
 LATEST = Path(__versionhome__).joinpath("schema").joinpath("json")
 METADATA_EXISTS =  LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
-LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("table-schema.json")
+LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("frictionless").joinpath("table-schema.json")
 PROFILE = "https://specs.frictionlessdata.io/schemas/table-schema.json"
 
 
@@ -24,6 +24,9 @@ class Manager:
     """REMix data schema manager. This class has methods to get the schemas from their input files."""
 
     def __init__(self):
+        # create .remix user folder structure
+        if not os.path.exists(__remixhome__):
+            os.makedirs(__remixhome__)
         # Check schema consistency by init
         self.check_latest()
 

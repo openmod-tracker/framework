@@ -94,7 +94,7 @@ class Instance(DirectoryDataset):
             self.result = read_remix_gdx_all(f"{resultdir}/{resultfile}.gdx")
         return status
 
-    def write(self, inspect=False, fileformat="csv", infer=True):
+    def write(self, inspect=False, fileformat="csv", infer=True, **kwargs):
         if infer:
             self.infer_set_data()
         self.update_dataframes()
@@ -102,7 +102,7 @@ class Instance(DirectoryDataset):
         if not os.path.exists(self.datadir):
             os.makedirs(self.datadir)
         dataframes = self.build_dataframes_to_write()
-        dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat, dataframes=dataframes)
+        dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat, dataframes=dataframes, **kwargs)
         return dataframes
 
     def infer_set_data(self):
@@ -333,7 +333,7 @@ def container_factory(descriptor, name="Container"):
             """
             if label not in self._attrs:
                 msg = (
-                    f'The Instance {self.name} do not have any data with the label "{label}". Please check, if you'
+                    f"The Instance {self.name} do not have any data with the label '{label}'. Please check, if you"
                     "specified the correct label."
                 )
                 raise AttributeError(msg)

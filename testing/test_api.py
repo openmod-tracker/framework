@@ -381,6 +381,18 @@ class TestDataset:
             "testing/input/named_csv_input/data", parent_files=None, version="latest", name="base"
         )
         scenario.inherit()
+
+    def test_write_tall_timeseries_with_name(self, tmp_path):
+        scenario = DirectoryDataset.from_path(
+            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="base"
+        )
+        scenario.inherit()
+        tp = tmp_path / "data"
+        tp.mkdir()
+        scenario.write(tp, inspect=False, fileformat="csv", profile_format="tall")
+        scenario_tall = DirectoryDataset.from_path(
+                    tp, parent_files=None, version="latest", name="base", inherit=True
+                )
         pass
 
 

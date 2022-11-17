@@ -12,14 +12,14 @@ from remix.framework.schema.templates import default_dataframes
 try:
     from openpyxl import load_workbook
 except ImportError as e:
-    logging.warning("To use the Excel backend install openpyxl. Tip: use pip install remix[excel]")
+    logging.warning("To use the Excel backend install openpyxl. Tip: use pip install remix.framework[excel]")
     load_workbook = None
 
 
 class ExcelInstance(Instance):
     def __init__(self, **kwargs) -> None:
         if load_workbook is None:
-            raise ImportError("Please install the openpyxl library to use this feature. Tip: use pip install remix[excel]")
+            raise ImportError("Please install the openpyxl library to use this feature. Tip: use pip install remix.framework[excel]")
         super().__init__(**kwargs)
         super().__init__(**kwargs)
         self.workbook_path = kwargs.get("workbook", None)
@@ -44,38 +44,38 @@ class ExcelInstance(Instance):
         self.update_dataframes()
         self.ready = True
 
-    def write_map_file(self, data, parent, name, extension):
+    def write_map_file(self, data, parent, name, extension, **kwargs):
         if extension == ".xlsx":
             if isinstance(data, list):
                 data = self._merge_dfs(data)
             data = data.reset_index()
             data.to_excel(self.workbook, sheet_name=name, index=False)
         else:
-            super().write_map_file(data, parent, name, extension)
+            super().write_map_file(data, parent, name, extension, **kwargs)
 
-    def write_parameter_file(self, data, parent, name, extension):
+    def write_parameter_file(self, data, parent, name, extension, **kwargs):
         if extension == ".xlsx":
             if isinstance(data, list):
                 data = self._merge_dfs(data)
             data = data.reset_index()
             data.to_excel(self.workbook, sheet_name=name, index=False)
         else:
-            super().write_parameter_file(data, parent, name, extension)
+            super().write_parameter_file(data, parent, name, extension, **kwargs)
 
-    def write_set_file(self, data, parent, name, extension):
+    def write_set_file(self, data, parent, name, extension, **kwargs):
         if extension == ".xlsx":
             pass
         else:
-            super().write_set_file(data, parent, name, extension)
+            super().write_set_file(data, parent, name, extension, **kwargs)
 
-    def write_profile_file(self, data, parent, name, extension):
+    def write_profile_file(self, data, parent, name, extension, **kwargs):
         if extension == ".xlsx":
             if isinstance(data, list):
                 data = self._merge_dfs(data)
             data = data.reset_index()
             data.to_excel(self.workbook, sheet_name=name, index=False)
         else:
-            super().write_profile_file(data, parent, name, extension)
+            super().write_profile_file(data, parent, name, extension, **kwargs)
 
 
     def write(self, inspect=False, fileformat="csv", infer=True):
