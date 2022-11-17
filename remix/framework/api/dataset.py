@@ -371,7 +371,7 @@ class DirectoryDataset(Dataset):
     def _get_limited_df(self, df, file, _logger=None, file_schema=None):
         return get_limited_df(df, file, _logger=_logger)
 
-    def inherit(self):
+    def inherit(self, **kwargs):
         """Build dataframes based on the given input files."""
         if isinstance(self.path, str):
             self.path = Path(self.path)
@@ -465,6 +465,7 @@ class DataPackage:
         if isinstance(self.path, str):
             self.path = Path(self.path)
         self.dataset_class = kwargs.get("dataset_class", DirectoryDataset)
+        self.index_names = kwargs.get("index_names", False)
         self.find_scenarios()
         
 
@@ -558,7 +559,31 @@ class DataPackage:
                 scenario=scenario, output_path=scenario_output, fileformat=fileformat
             )
 
-    def export(self, output_dir):
+    def export(self, output_path,  fileformat="csv", map_format="dat", profile_format="wide", **kwargs):
         """This function writes the stored scenarios as a folder structure in the output_directory.
         """
-        pass
+        # export base scenario first
+        if not self.scenarios["base"].ready:
+            index_names=kwargs.get("index_names", False)
+            self.scenarios["base"].inherit(as_lists=False, index_names=index_names)
+        self.scenarios["base"].write(
+                output_path=output_path, inspect=False, fileformat=fileformat, map_format=map_format, profile_format=profile_format, **kwargs
+            )
+        for k in self.scenarios:
+            if k != "base":
+                scenario_folder = Path(output_path).joinpath(k)
+                scenario_folder.mkdir(exist_ok=True, parents=True)
+                tmp_subscenario = self.dataset_class.from_path(
+                                    Path(self.path).joinpath(k),
+                                    parent_files=[],
+                                    version=self.version,
+                                    name=k,
+                                    roundts=self.roundts,
+                                    logger=self.logger,
+                                    inherit=True,
+                                    **kwargs
+                                )
+                tmp_subscenario.write(output_path=scenario_folder, inspect=False, 
+                                      fileformat=fileformat, map_format=map_format,
+                                      profile_format=profile_format, **kwargs)
+
