@@ -7,6 +7,7 @@ import pytest
 from pandas import DataFrame
 from pandas import IndexSlice as idx
 from pandas import MultiIndex
+from pandas import read_csv
 from pandas.testing import assert_frame_equal
 
 from remix.framework.api.dataset import DataPackage
@@ -393,7 +394,10 @@ class TestDataset:
         scenario_tall = DirectoryDataset.from_path(
                     tp, parent_files=None, version="latest", name="base", inherit=True
                 )
-        pass
+        scenario_tall.write(output_path=tmp_path, profile_format="tall", fileformat="csv")
+        converter_activity_profile = read_csv(tmp_path.joinpath("converter_activityprofile.csv"))
+        assert set(converter_activity_profile.columns) == set(['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeModel', 'Value'])
+
 
 
     def test_write_csv_from_list(self, tmp_path, temporary_dat_files):
