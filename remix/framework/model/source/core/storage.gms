@@ -52,6 +52,8 @@ SOS1 variables
     ) "Allow only one range of degradation states per age group and year to enforce sequential degradation state usage."
 ;
 
+* The table headers in the parameter input sets represent the following:
+* "Title | Description| Constraints | Type |  Units | Ontology"
 
 * // ## Input Files
 * // ### storage_reservoirParam
@@ -60,10 +62,10 @@ SOS1 variables
 * // {table_storage_reservoirParam}
 set pc_storage_reservoirParam
     /
-    unitsBuild          "Units Build | Exogenously given units to be built in a given year | minimum:0",
-    unitsLowerLimit     "Units Lower Limit | Lower limit on total number of units for all vintage classes | minimum:0;lessThan:['unitsBuild','unitsUpperLimit']",
-    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units for all vintage classes | minimum:0;moreThan:['unitsBuild'];default:'inf'",
-    noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | |"
+    unitsBuild          "Units Build | Exogenously given units to be built in a given year | minimum:0 | number | {units} | OEO_00010257:power capacity",
+    unitsLowerLimit     "Units Lower Limit | Lower limit on total number of units for all vintage classes | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'] | number | {units} | OEO_00000104:constraint",
+    unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units for all vintage classes | minimum:0;moreThan:['unitsBuild'];default:'inf' | number | {units} | OEO_00000104:constraint",
+    noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} | OEO_00000339:program parameter"
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $onDelim
@@ -82,19 +84,19 @@ $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_tec
 * // {table_storage_techParam}
 set pc_storage_techParam
     /
-    lifeTime                     "Technical lifetime | Technical lifetime of the unit for calculating decommissioning | minimum:0 | integer | |"
-    freeDecom                    "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | |"
-    mipUnits                     "MIP units | Model the units of the technology as integer values | | boolean | |"
-    levelLowerLimit              "Storage level lower limit | Factor per unit for the lower limit of the storage level |"
-    levelUpperLimit              "Storage level upper limit | Factor per unit for the upper limit of the storage level |"
-    annualDegradation            "Annual Degradation | Yearly reduction of upper limit due to storage unit degradation |"
-    usageDegradation             "Usage Degradation | Indicate whether the storage unit has charge-based degradation states | | boolean | |"
-    sequentialDegradationStates  "Sequential Degradation States | The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time |"
-    sequentialSoC                "Sequential SoC | The unit states of charge have to be used in sequential order and can only involve two neighboring SoCs at any time |"
-    maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour | minimum:0"
-    maxERate                     "Max Discharging Rate | Maximum discharging rate in unit capacities per hour | minimum:0"
-    chargingLoss                 "Relative charging loss | Charging loss per unit provided to the storage | minimum:0"
-    dischargingLoss              "Relative discharging loss | Discharging loss per unit taken from the storage | minimum:0"
+    lifeTime                     "Technical lifetime | Technical lifetime of the unit for calculating decommissioning | minimum:0 | integer | {span} | OEO_00000339:operational life time"
+    freeDecom                    "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} | OEO_00000339:program parameter"
+    mipUnits                     "MIP units | Model the units of the technology as integer values | | boolean | {none} | OEO_00000339:program parameter"
+    levelLowerLimit              "Storage level lower limit | Factor per unit for the lower limit of the storage level | minimum:0;maximum:1;lessThan:['levelUpperLimit'] | number | {none} | OEO_00000104:constraint"
+    levelUpperLimit              "Storage level upper limit | Factor per unit for the upper limit of the storage level | minimum:0;maximum:1 | number | {none} | OEO_00000104:constraint"
+    annualDegradation            "Annual Degradation | Yearly reduction of upper limit due to storage unit degradation | minimum:0;maximum:1;lessThan:['levelUpperLimit'] | number | {none} | OEO_00000339:program parameter"
+    usageDegradation             "Usage Degradation | Indicate whether the storage unit has charge-based degradation states | | boolean | {none} | OEO_00000339:program parameter"
+    sequentialDegradationStates  "Sequential Degradation States | The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time | | boolean | {none} | OEO_00000339:program parameter"
+    sequentialSoC                "Sequential SoC | The unit states of charge have to be used in sequential order and can only involve two neighboring SoCs at any time | | boolean | {none} | OEO_00000339:program parameter"
+    maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour | minimum:0 | number | {rate} | OEO_00030019:process atribute"
+    maxERate                     "Max Discharging Rate | Maximum discharging rate in unit capacities per hour | minimum:0 | number | {rate} | OEO_00030019:process atribute"
+    chargingLoss                 "Relative charging loss | Charging loss per unit provided to the storage | minimum:0 | number | {rate} | OEO_00030019:process atribute"
+    dischargingLoss              "Relative discharging loss | Discharging loss per unit taken from the storage | minimum:0 | number | {rate} | OEO_00030019:process atribute"
 
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
@@ -115,9 +117,9 @@ storage_hasDegradation(storage_techs,vintage)
 * // {table_storage_sizeParam} 
 set pc_storage_sizeParam 
     / 
-    size                "Size coefficient | Coefficient for reservoir size per unit | minimum:0"
-    selfdischarge       "Self discharge rate | Rate of self discharge per time step relative to the current state of charge |"
-    selfdischargeAbs    "Absolute self discharge | Absolute rate of self discharge per time step |"
+    size                "Size coefficient | Coefficient for reservoir size per unit | minimum:0 | integer | {capacity_per_unit} | OEO_00230000:storage capacity"
+    selfdischarge       "Self discharge rate | Rate of self discharge per time step relative to the current state of charge | | number | {rate} | MISSING_TERM:self-discharge"
+    selfdischargeAbs    "Absolute self discharge | Absolute rate of self discharge per time step | | number | {rate} | MISSING_TERM:self-discharge"
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
 $onDelim
@@ -132,10 +134,10 @@ $onempty
 * // {table_storage_SoCParam} 
 set pc_storage_SoCParam 
     / 
-    SoC             "State of charge | Nominal SoC of this state |"
-    cRate           "Maximum charge rate | Maximum charge rate at current SoC | minimum:0"
-    eRate           "Maximum discharge rate | Maximum discharge rate at current SoC | minimum:0"
-    selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC |"
+    SoC             "State of charge | Nominal SoC of this state | | number | {none} | MISSING_TERM:State of charge"
+    cRate           "Maximum charge rate | Maximum charge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
+    eRate           "Maximum discharge rate | Maximum discharge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
+    selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC | | number | {none} | MISSING_TERM:self-discharge"
     /;
 table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
 $ondelim
@@ -154,8 +156,8 @@ soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage
 * // {table_storage_degradationParam} 
 set pc_storage_degradationParam
     / 
-    remainingCapacity   "Remaining capacity coefficient | Coefficient of remaining reservoir capacity per unit in given degradation state |"
-    maxFullCycles       "Maximum full charge cycles | Maximum number of full charge cycles a unit can remain in the given state |"
+    remainingCapacity   "Remaining capacity coefficient | Coefficient of remaining reservoir capacity per unit in given degradation state | | number | {capacity_per_unit} | OEO_00000339:program parameter"
+    maxFullCycles       "Maximum full charge cycles | Maximum number of full charge cycles a unit can remain in the given state | | number | {none} | OEO_00000339:program parameter"
     /;
 table storage_degradationParam(storage_techs,vintage,degradation_states,pc_storage_degradationParam)
 $ondelim

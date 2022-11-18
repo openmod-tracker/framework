@@ -14,12 +14,14 @@ MODEL_VERSION = "latest"
 TARGET_DIRECTORY_YAML = Path(__versionhome__).joinpath("schema").joinpath("yaml")
 TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("json")
 TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
-YEARTYPES= [] # ["years", "vintage", "yearsToCalc",]
-KEYS = ["name", "title", "description", "constraints", "type"]
+YEARTYPES = ["years", "vintage", "yearsToCalc"]
+KEYS = ["name", "title", "description", "constraints", "type", "units", "isAbout"]
 REPEAT_SUFFIXES = ["_left", "_right"]
 PROFILE_FIELDS = ["fixed", "lower", "upper"]
 PROFILE_VALUE = {"name": "Value", "title": "Profile values", "type": "number"}
-
+OEO_BASE_IRI = "http://openenergy-platform.org/ontology/oeo/"
+MISSING_TERM_TRACKING = "https://github.com/OpenEnergyPlatform/ontology/issues"
+BFO_BASE_IRI = "http://purl.obolibrary.org/obo/"
 
 def main(as_resource=True):
     # create version specific folder structure
@@ -39,6 +41,7 @@ def main(as_resource=True):
     set_unions = get_all_unions(sets_file)
     set_data.extend(set_unions)
     set_data.extend(set_profile)
+    set_data = [expand_links(s) for s in set_data]
     set_schemas = [build_set_schema(s) for s in set_data]
     set_equalities = get_all_eqs(sets_file)
     map_schemas = [build_map_schemas(m, set_data, set_equalities) for m in set_maps]
@@ -67,6 +70,21 @@ def main(as_resource=True):
     write_schemas(map_schemas, as_resource)
     write_schemas(set_schemas, as_resource)
 
+def expand_links(set_data):
+    set_data_new = set_data
+    set_data_new[2] = expand_ontology_link(set_data_new[2])
+    return set_data_new
+
+def expand_ontology_link(concept):
+    path, name = concept.split(":")
+    if "OEO_" in path:
+        path = f"{OEO_BASE_IRI}{path}"
+    if "BFO_" in path:
+       path = f"{BFO_BASE_IRI}{path}"
+    if "MISSING_TERM" in path:
+        path = MISSING_TERM_TRACKING 
+        name = f"missing:{name}"
+    return [{"name": name, "path":path}]
 
 def write_schemas(schemas, as_resource=True):
     """Write schemas to .yaml and .json
@@ -123,6 +141,8 @@ def get_fields(chunk):
 
     fields = [dict(zip(KEYS, element)) for element in elements]
     for field in fields:
+        if "isAbout" in field:
+            field["isAbout"] = expand_ontology_link(field["isAbout"])
         if "type" not in field:
             field["type"] = "number"
         if ("constraints" in field) and (field["constraints"] != ""):
@@ -209,24 +229,24 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     if "profile" in name.lower():
         fields.extend([PROFILE_VALUE])
 
-    typer = lambda x: "number" if x in YEARTYPES else "string"
     foreign_key_fields = [
-        {"name": fk, "title": set_maps[fk][1], "type": typer(fk)} for fk in fks
+        {
+            "name": fk, "title": set_maps[fk][1],
+            "type": "integer" if fk in YEARTYPES else "string",
+            "isAbout": set_maps[fk][2]
+        } for fk in fks
     ]
-    for fkf in foreign_key_fields:
-        if fkf["name"] in YEARTYPES:
-            fkf["type"] = "number"
 
     schema_fks = [
         {
             "fields": [fk],
-            "reference": {"fields": [set_maps[fk][0]], "resource": set_maps[fk][2]},
+            "reference": {"fields": [set_maps[fk][0]], "resource": set_maps[fk][3]},
         }
         for fk in fks
     ]
 
     foreign_key_fields.extend(fields)
-    schema = { "fields": foreign_key_fields, "foreignKeys": schema_fks}
+    schema = {"fields": foreign_key_fields, "foreignKeys": schema_fks}
     return name, title, description, schema
 
 
@@ -250,13 +270,14 @@ def get_profile_set(filename):
         lines = f.readlines()
     chunk = "".join(lines)
     sets = re.findall(r"(?s)(\*\*\s+\/\/\s+PROFILE.*?)(?=.csv)", chunk, re.IGNORECASE)
-    profile_set = [s.split(r"PROFILE:")[-1].strip().split("|") for s in sets]
+    profile_set = [[z.strip() for z in s.split(r"PROFILE:")[-1].strip().split("|")] for s in sets]
+    profile_set
     profile_set[0].append("Labels for profile levels")
     return profile_set
 
 
 def build_set_schema(set_data):
-    name, title, extension, description = set_data
+    name, title, concept, extension, description = set_data
     type = "string" if name not in YEARTYPES else "number"
     schema = {
         "fields": [
@@ -265,6 +286,7 @@ def build_set_schema(set_data):
                 "title": title,
                 "type": type,
                 "constraints": {"unique": True},
+                "isAbout": concept
             }
         ],
         "primaryKey": [name],
@@ -325,7 +347,7 @@ def build_map_schemas(map_, sets, equalities):
         {"name": m, "title": set_maps[m][0], "type": "string"} for m in map_[0:-1]
     ]
     foreignKeys = [
-        {"fields": [m], "reference": {"fields": [m], "resource": set_maps[m][1]}}
+        {"fields": [m], "reference": {"fields": [m], "resource": set_maps[m][2]}}
         for m in map_[0:-1]
     ]
     name = map_[-1]

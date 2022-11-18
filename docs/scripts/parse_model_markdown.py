@@ -7,11 +7,14 @@ import sys
 
 SOURCE_PATH = "remix/framework/model/source"
 DOCUMENTATION_PATH = "docs/reference/remix.model"
+OEO_BASE_IRI = "http://openenergy-platform.org/ontology/oeo/"
+MISSING_TERM_TRACKING = "https://github.com/OpenEnergyPlatform/ontology/issues"
+BFO_BASE_IRI = "http://purl.obolibrary.org/obo/"
 TEX_FILE_PATH = "docs/scripts/remix.tex"
-HEADER = "| Name | Title |  Description | Constraints | Requirement |\n"
-SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | \n"
-GENERIC = "| {0} | {1} | {2} | {3} |  {4} |\n"
-TABLE_LENGTH = 5
+HEADER = "| Name | Title |  Description | Constraints | Type | Unit | Concept |\n"
+SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | ------ | ------ |\n"
+GENERIC = "| {0} | {1} | {2} | {3} | {4} | {5} | {6} |\n"
+TABLE_LENGTH = 7
 
 schemas = sm.get_schemas("latest")
 # %%
@@ -78,6 +81,8 @@ def compile_markdown_from_model(base_directory):
         title = " ".join(Path(out_path).stem.split("_")).capitalize()
         out_md = add_header(out_md, title)
         # Write the output file
+        out_md = out_md.replace("%curly_open%", "{")
+        out_md = out_md.replace("%curly_close%", "}")
         status = write_out(out_md,out_path)
         if status == 0:
             print("Parsed: {}".format(gams_file))
@@ -116,7 +121,7 @@ def parse_markdown_table(raw):
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+",e)]
     elements = [re.sub("\s+\"", "|",e).strip(",").split("|") for e in elements]
     elements = [[sub.replace("\"", "").strip(" ") for sub in e if len(sub)>0] for e in elements]
-    [element.extend(["required"]) if "required:true" in element[-1] else element.extend(["optional"])  for element in elements]
+    # [element.extend(["required"]) if "required:true" in element[-1] else element.extend(["optional"])  for element in elements]
     # Get table domain from schemas
     domain_sets = [f["fields"] for f in schemas.get(name.replace("table_", ""), {"foreignKeys": []}).get("foreignKeys")]
     domain = []
@@ -128,6 +133,17 @@ def parse_markdown_table(raw):
 
     for element in elements:
         padded = [element[i] if i < len(element) else "---" for i in range(TABLE_LENGTH) ]
+        if ":" in padded[-1]:
+            code, label = padded[-1].split(":")
+            if "OEO_" in code:
+                padded[-1] = f"[{label}]({OEO_BASE_IRI}{code})"
+            if "BFO_" in code:
+                padded[-1] = f"[{label}]({BFO_BASE_IRI}{code})"     
+            if "MISSING_TERM" in code:
+                #padded[-1] = f'<span style="color:red">[{padded[-1]}]({MISSING_TERM_TRACKING})</span>'
+                padded[-1] = f'<a href="{MISSING_TERM_TRACKING}" style="color: red; text-decoration: underline;">Missing: {label}</a>'
+        padded[3] = padded[3].replace(";", "<br />").strip("<br />")
+        padded[3] = padded[3].replace(":", ": ")
         table += GENERIC.format(*padded)
     return name, table
 
