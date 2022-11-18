@@ -5,7 +5,18 @@ from pathlib import Path
 import re
 
 def transform_dataset(input_path, output, out_format="dat", map_format="dat", profile_format="wide", index_names=False):
-    # check input format
+    """Transform the input project data into other formats.
+
+    Args:
+        input_path (string, Path): Directory of the input dataset.
+        output (_type_): Directory of the output dataset.
+        out_format (str, optional): Format of the output dataset. Defaults to "dat".
+        map_format (str, optional): Format of the map, if dat will produce a GAMS comaptible input. Defaults to "dat".
+        profile_format (str, optional): Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep. Defaults to "wide".
+        index_names (bool, optional): If false the indexes will have no names, only works for csv. Defaults to False.
+    Raises:
+        ValueError: input_path must contain a valid remix input with only csv or dat files.
+    """
     in_format = set([fil.suffix for fil in Path(input_path).iterdir()])
     if len(in_format) != 1:
         raise ValueError("The input dataset has mixed data. You need to either have only .csv or .dat files")
