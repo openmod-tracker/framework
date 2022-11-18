@@ -110,7 +110,8 @@ class Dataset:
         if (map_format == "dat") | (extension == ".dat"):
             to_dat(data, join(parent, filename))
         else:
-            data.to_csv(join(parent, filename))
+            if len(data.index) != 0:
+                data.to_csv(join(parent, filename))
 
     def write_parameter_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
@@ -563,8 +564,8 @@ class DataPackage:
         """This function writes the stored scenarios as a folder structure in the output_directory.
         """
         # export base scenario first
+        index_names=kwargs.get("index_names", False)
         if not self.scenarios["base"].ready:
-            index_names=kwargs.get("index_names", False)
             self.scenarios["base"].inherit(as_lists=False, index_names=index_names)
         self.scenarios["base"].write(
                 output_path=output_path, inspect=False, fileformat=fileformat, map_format=map_format, profile_format=profile_format, **kwargs
@@ -585,5 +586,5 @@ class DataPackage:
                                 )
                 tmp_subscenario.write(output_path=scenario_folder, inspect=False, 
                                       fileformat=fileformat, map_format=map_format,
-                                      profile_format=profile_format, **kwargs)
+                                      profile_format=profile_format, infer=False, **kwargs)
 
