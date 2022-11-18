@@ -4,54 +4,74 @@ from remix.framework.api.instance import Instance
 from pathlib import Path
 import re
 
-def transform_dataset(input_path, output, out_format="dat", map_format="dat", profile_format="wide", index_names=False):
+default_transform_remix_kwargs = {
+    "datadir": "./",
+    "outputdir": "transform",
+    "outformat": "dat",
+    "mapformat": "dat",
+    "profileformat": "wide",
+    "indexnames": "0",
+}
+
+default_transform_remix_help = {
+    "datadir": "Root directory of the dataset you want to transform.",
+    "outputdir": "Output directory of the transformed datset",
+    "outformat": "Format of the output dataset",
+    "mapformat": "Format of the map, if dat will produce a GAMS comaptible input. Defaults to dat",
+    "profileformat": "Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep. Defaults to wide.",
+    "indexnames": "If 0 the indexes will have no names, only works for csv. Defaults to 0."
+}
+
+def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", profileformat="wide", indexnames=False):
     """Transform the input project data into other formats.
 
     Parameters
     ----------
-    input_path : str
+    datadir : str
         Directory of the input dataset.
-    output : str
+    outputdir : str
         Directory of the output dataset.
-    out_format : str
+    outformat : str
         Format of the output dataset. Defaults to "dat".
-    map_format : str
+    mapformat : str
         Format of the map, if dat will produce a GAMS comaptible input. Defaults to "dat".
     profile_format : str 
         Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep. Defaults to "wide".
-    index_names : bool 
+    indexnames : bool 
         If false the indexes will have no names, only works for csv. Defaults to False.
     """
-    in_format = set([fil.suffix for fil in Path(input_path).iterdir()])
+    in_format = set([fil.suffix for fil in Path(datadir).iterdir()])
+    in_format = [f for f in in_format if f != ""]
     if len(in_format) != 1:
         raise ValueError("The input dataset has mixed data. You need to either have only .csv or .dat files")
     in_format = list(in_format)[0]
     # check if we are dealing with non-named csvs
     if in_format == ".csv":
-        non_set_map = [fil for fil in Path(input_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        non_set_map = [fil for fil in Path(datadir).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
         with open(non_set_map[0], "r") as check_file:
             first_line = check_file.readline()
             no_names = bool(re.search("\,\,+", first_line)) or bool(re.search("\,\s+\,\s+", first_line))
     else:
         no_names=False
-    if (in_format == ".csv") and (not no_names) and ((out_format=="csv") and (index_names==True)):
+    if (in_format == ".csv") and (not no_names) and ((outformat=="csv") and (indexnames==True)):
         try:
             import polars as pl
             DataClass = PolarsDataset
         except ImportError:
             DataClass = DirectoryDataset
-    elif (in_format == ".csv")  and no_names and ((out_format=="csv") and (index_names==True)):
+    elif (in_format == ".csv")  and no_names and ((outformat=="csv") and (indexnames==True)):
         DataClass = Instance
-    elif (in_format == ".dat") and ((out_format=="csv") and (index_names==True)):
+    elif (in_format == ".dat") and ((outformat=="csv") and (indexnames==True)):
         DataClass = Instance
-    elif (in_format == ".csv")  and (not no_names) and ((out_format=="csv") and (index_names==False)):
+    elif (in_format == ".csv")  and (not no_names) and ((outformat=="csv") and (indexnames==False)):
         DataClass = Instance
-    elif (in_format == ".dat") and ((out_format=="csv") and (map_format!="dat")):
+    elif (in_format == ".dat") and ((outformat=="csv") and (mapformat!="dat")):
         DataClass = Instance
     else:
         DataClass = DirectoryDataset
 
-    data_package = DataPackage(input_path, dataset_class=DataClass, index_names=index_names)
-    data_package.export(output, fileformat=out_format, map_format=map_format, profile_format=profile_format, index_names=index_names)
+    data_package = DataPackage(datadir, dataset_class=DataClass, index_names=indexnames)
+    Path(outputdir).mkdir(exist_ok=True, parents=True)
+    data_package.export(outputdir, fileformat=outformat, map_format=mapformat, profile_format=profileformat, index_names=indexnames)
 
 
