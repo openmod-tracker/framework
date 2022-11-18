@@ -1,7 +1,8 @@
+from operator import index
 import os
 from copy import deepcopy
 from pathlib import Path
-
+import re
 import numpy as np
 import pytest
 from pandas import DataFrame
@@ -26,8 +27,11 @@ from remix.framework.tools.utilities import build_timeseries_range
 from remix.framework.tools.utilities import read_unnamed_csv
 from remix.framework.tools.utilities import read_dat
 from remix.framework.api.transform import transform_dataset
-EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 
+MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
+MINIMAL_LP_SUBSCENARIOS_PATH = Path(r"testing/instances/minimal_lp_with_scenarios/data")
+MINIMAL_LP_CSV_PATH = Path(r"testing/input/minimal_lp_csv/data")
+MININAL_LP_NAMED_CSV_PATH = Path(r"testing/input/named_csv_input/data")
 
 @pytest.fixture
 def example_dataframes():
@@ -190,6 +194,17 @@ def temporary_csv_files(tmp_path_factory, example_dataframes):
     scen.write(temporary_csv_files, fileformat="csv")
     return temporary_csv_files
 
+@pytest.fixture
+def csv_tall_normal_maps_path(tmp_path_factory):
+    this_path = tmp_path_factory.mktemp("data")
+    transform_dataset(MINIMAL_LP_PATH, this_path, out_format="csv", map_format="csv", profile_format="tall", index_names=True)
+    with open(this_path.joinpath("map_aggregatenodesmodel.csv"), "r") as check_file:
+        first_line = check_file.readline()
+        assert set(first_line.strip().split(",") )== {'nodesData', 'nodesModel'}
+    with open(this_path.joinpath("converter_activityprofile.csv"), "r") as check_file:
+        first_line = check_file.readline()
+        assert set(first_line.strip().split(",") ) == {'nodesData', 'timeModel', 'profileTypes', 'converter_techs', 'Value', 'years'}
+    return this_path
 class TestDataset:
     def test_dataframe_constructor(self, example_dataframes):
         scenario = DirectoryDataset.from_dataframes(example_dataframes)
@@ -234,7 +249,7 @@ class TestDataset:
 
     def test_path_constructor(self):
         scenario = DirectoryDataset.from_path(
-            EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
         )
         scenario.inherit()
         assert scenario.ready, "Something went wrong during the from path construction"
@@ -244,7 +259,7 @@ class TestDataset:
 
     def test_write(self, tmp_path):
         scenario = DirectoryDataset.from_path(
-            EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
         )
         scenario.inherit()
         tp = tmp_path / "data"
@@ -353,7 +368,7 @@ class TestDataset:
 
     def test_write_csv_roundtrip(self, tmp_path):
         scenario = DirectoryDataset.from_path(
-            EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
         )
         scenario.inherit()
         tp = tmp_path / "data"
@@ -549,7 +564,7 @@ class TestRunner:
     def test_normal_run(self, tmp_path):
         results = tmp_path/"results"
         results.mkdir()
-        code = run_remix(datadir=EXAMPLE_DATA_PATH, resultdir=results, resultfile="remix")
+        code = run_remix(datadir=MINIMAL_LP_PATH, resultdir=results, resultfile="remix")
 
         assert code == 0
         assert (tmp_path / "results" / "remix.gdx").exists
@@ -592,7 +607,7 @@ class TestInstance:
 
     def test_dataframes(self):
         instance = Instance.from_path(
-            EXAMPLE_DATA_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
         )
         dataframes = instance.dataframes
 
@@ -803,19 +818,92 @@ class TestInstance:
 
 
 class TestTransform:
-    def test_transform_dat_to_no_index_csv(self):
-        pass
-    def test_transform_dat_to_index_csv(self):
-        pass
-    def transform_index_csv_to_dat(self):
-        pass
-    def transform_no_index_csv_to_dat(self):
-        pass
-    def add_index_csv(self):
-        pass
-    def remove_index_csv(self):
-        pass
-    def transform_from_dat_to_csv_tall_normal_maps(self):
-        pass
-    def transform_from_tall_normal_maps_to_dat(self):
-        pass
+    def test_transform_dat_to_no_index_csv(self, tmp_path):
+        transform_dataset(MINIMAL_LP_PATH, tmp_path, out_format="csv")
+        assert len(list(tmp_path.iterdir())) == 38
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        for _file in non_set_map:
+            csv_in_name = ".csv" in _file.as_posix()
+            assert csv_in_name,  f"Error at {_file}"
+            with open(_file, "r") as check_file:
+                first_line = check_file.readline()
+                no_names = bool(re.search("\,\,+", first_line))
+                assert no_names, f"Error at {_file}"
+
+    def test_transform_dat_to_index_csv(self, tmp_path):
+        transform_dataset(MINIMAL_LP_PATH, tmp_path, out_format="csv", index_names=True)
+        assert len(list(tmp_path.iterdir())) == 38
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        for _file in non_set_map:
+            csv_in_name = ".csv" in _file.as_posix()
+            assert csv_in_name,  f"Error at {_file}"
+            with open(_file, "r") as check_file:
+                first_line = check_file.readline()
+                names = not bool(re.search("\,\,+", first_line))
+                assert names, f"Error at {_file}"
+
+    def test_transform_index_csv_to_dat(self, tmp_path):
+        transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, out_format="dat")
+        assert len(list(tmp_path.iterdir())) == 21
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        for _file in non_set_map:
+            dat_in_name = ".dat" in _file.as_posix()
+            assert dat_in_name,  f"Error at {_file}"
+            with open(_file, "r") as check_file:
+                first_line = check_file.readline()
+                names = not bool(re.search("\s\s+\d+", first_line))
+                assert names, f"Error at {_file}"
+
+    def test_transform_no_index_csv_to_dat(self, tmp_path):
+        transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, out_format="dat")
+        assert len(list(tmp_path.iterdir())) == 38
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        for _file in non_set_map:
+            dat_in_name = ".dat" in _file.as_posix()
+            assert dat_in_name,  f"Error at {_file}"
+            with open(_file, "r") as check_file:
+                first_line = check_file.readline()
+                names = not bool(re.search("\s\s+\d+", first_line))
+                assert names, f"Error at {_file}"   
+
+    def test_add_index_csv(self, tmp_path):
+        transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, out_format="csv", index_names=True)
+        assert len(list(tmp_path.iterdir())) == 38
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        for _file in non_set_map:
+            csv_in_name = ".csv" in _file.as_posix()
+            assert csv_in_name,  f"Error at {_file}"
+            with open(_file, "r") as check_file:
+                first_line = check_file.readline()
+                names = not bool(re.search("\,\,+", first_line))
+                assert names, f"Error at {_file}"
+
+    def test_remove_index_csv(self, tmp_path):
+        transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, out_format="csv", index_names=False)
+        assert len(list(tmp_path.iterdir())) == 21
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        for _file in non_set_map:
+            csv_in_name = ".csv" in _file.as_posix()
+            assert csv_in_name,  f"Error at {_file}"
+            with open(_file, "r") as check_file:
+                first_line = check_file.readline()
+                no_names = bool(re.search("\,\,+", first_line))
+                assert no_names, f"Error at {_file}"
+
+    def test_transform_from_tall_normal_maps_to_dat(self, csv_tall_normal_maps_path, tmp_path):
+        transform_dataset(csv_tall_normal_maps_path, tmp_path, out_format="dat")
+        assert len(list(tmp_path.iterdir())) == 38
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        for _file in non_set_map:
+            dat_in_name = ".dat" in _file.as_posix()
+            assert dat_in_name,  f"Error at {_file}"
+            with open(_file, "r") as check_file:
+                first_line = check_file.readline()
+                names = not bool(re.search("\s\s+\d+", first_line))
+                assert names, f"Error at {_file}"  
+
+        """MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
+MINIMAL_LP_SUBSCENARIOS_PATH = Path(r"testing/instances/minimal_lp_with_scenarios/data")
+MINIMAL_LP_CSV_PATH = Path(r"testing/input/minimal_lp_csv/data")
+MININAL_LP_NAMED_CSV_PATH = Path(r"testing/input/named_csv_input/data")
+        """
