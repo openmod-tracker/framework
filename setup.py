@@ -121,6 +121,7 @@ setup(
         ],
         "remix.plugins": [
             "run = remix.framework.cli.run:program_run",
+            "transform = remix.framework.cli.transform:program_transform",
             "test = remix.framework.cli.test:program_test",
         ],
     },

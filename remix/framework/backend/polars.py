@@ -160,3 +160,8 @@ class PolarsDataset(DirectoryDataset):
                 columns=None
             dataframe = pl.read_csv(_input,has_header=has_header, new_columns=columns)
         return dataframe
+        
+    def write(self, output_path=None, inspect=False, map_format="dat", profile_format="wide", **kwargs):
+        """The polars dataset can only write with fileformat 'csv'."""
+        dataframes = super().write(output_path=output_path, inspect=inspect, fileformat="csv",map_format=map_format,profile_format=profile_format, **kwargs)
+        return dataframes

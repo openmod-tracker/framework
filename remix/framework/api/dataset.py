@@ -110,7 +110,8 @@ class Dataset:
         if (map_format == "dat") | (extension == ".dat"):
             to_dat(data, join(parent, filename))
         else:
-            data.to_csv(join(parent, filename))
+            if len(data.index) != 0:
+                data.to_csv(join(parent, filename))
 
     def write_parameter_file(self, data, parent, name, extension, **kwargs):
         filename = name + extension
@@ -212,6 +213,7 @@ class DirectoryDataset(Dataset):
         self.errors = kwargs.get("errors", [])
         self.ready = False
         self._schemas = None
+        self.own_files = []
 
     def _find_files(self) -> None:
         """Find all the files with the extension .dat if this finds nothing, it will look for the csv extension
@@ -220,6 +222,7 @@ class DirectoryDataset(Dataset):
         if len(files) == 0:
             files = list(Path(self.path).glob("*.csv"))
         files = [str(p) for p in files]
+        self.own_files.extend(files)
         self.files.extend(files)
         self.files = list(set(self.files))
 
@@ -369,7 +372,7 @@ class DirectoryDataset(Dataset):
     def _get_limited_df(self, df, file, _logger=None, file_schema=None):
         return get_limited_df(df, file, _logger=_logger)
 
-    def inherit(self):
+    def inherit(self, **kwargs):
         """Build dataframes based on the given input files."""
         if isinstance(self.path, str):
             self.path = Path(self.path)
@@ -450,6 +453,8 @@ class DataPackage:
         Main directory of the package. Defaults to None.
     version : str, optional
         REMix version. Defaults to "latest".
+    dataset_calss : Class, optional
+        Dataset managing class, defaults to DiectoryDataset 
     """
 
     def __init__(self, path=None, version="latest", **kwargs):
@@ -460,11 +465,14 @@ class DataPackage:
         self.scenarios = kwargs.get("scenarios", {})
         if isinstance(self.path, str):
             self.path = Path(self.path)
+        self.dataset_class = kwargs.get("dataset_class", DirectoryDataset)
+        self.index_names = kwargs.get("index_names", False)
         self.find_scenarios()
+        
 
     def find_scenarios(self):
         """Find all the scenarios and its subscenarios in the data folder."""
-        current = DirectoryDataset.from_path(
+        current = self.dataset_class.from_path(
             self.path,
             version=self.version,
             roundts=self.roundts,
@@ -484,7 +492,7 @@ class DataPackage:
 
     def exhaust_subscenarios(self, current_path, parent, name):
         """Recursive scenario finding task."""
-        this = DirectoryDataset.from_path(
+        this = self.dataset_class.from_path(
             current_path,
             parent_files=parent.files,
             version=self.version,
@@ -551,3 +559,32 @@ class DataPackage:
             self.inherit_scenario(
                 scenario=scenario, output_path=scenario_output, fileformat=fileformat
             )
+
+    def export(self, output_path,  fileformat="csv", map_format="dat", profile_format="wide", **kwargs):
+        """This function writes the stored scenarios as a folder structure in the output_directory.
+        """
+        # export base scenario first
+        index_names=kwargs.get("index_names", False)
+        if not self.scenarios["base"].ready:
+            self.scenarios["base"].inherit(as_lists=False, index_names=index_names)
+        self.scenarios["base"].write(
+                output_path=output_path, inspect=False, fileformat=fileformat, map_format=map_format, profile_format=profile_format, **kwargs
+            )
+        for k in self.scenarios:
+            if k != "base":
+                scenario_folder = Path(output_path).joinpath(k)
+                scenario_folder.mkdir(exist_ok=True, parents=True)
+                tmp_subscenario = self.dataset_class.from_path(
+                                    Path(self.path).joinpath(k),
+                                    parent_files=[],
+                                    version=self.version,
+                                    name=k,
+                                    roundts=self.roundts,
+                                    logger=self.logger,
+                                    inherit=True,
+                                    **kwargs
+                                )
+                tmp_subscenario.write(output_path=scenario_folder, inspect=False, 
+                                      fileformat=fileformat, map_format=map_format,
+                                      profile_format=profile_format, infer=False, **kwargs)
+

@@ -65,6 +65,21 @@ class Instance(DirectoryDataset):
         self.ready = True
         self.result = {}
 
+    def inherit(self,as_lists=False, index_names=False):
+        super().inherit()
+        complete_descriptor = default_dataframes(
+            as_lists=as_lists, column_names=True, index_names=index_names
+        )
+        descriptor = self.dataframes
+        for k, v in descriptor.items():
+            for sk in v.keys():
+                if k == "sets":
+                    complete_descriptor[k][sk] = descriptor[k][sk]
+                else:
+                    complete_descriptor[k][sk] = self._merge_dfs([complete_descriptor[k][sk], descriptor[k][sk]])
+        self.assign_attributes(descriptor=complete_descriptor)
+        self.update_dataframes()
+
     def run(
         self,
         scendir=".",
@@ -94,15 +109,17 @@ class Instance(DirectoryDataset):
             self.result = read_remix_gdx_all(f"{resultdir}/{resultfile}.gdx")
         return status
 
-    def write(self, inspect=False, fileformat="csv", infer=True, **kwargs):
+    def write(self, output_path=None, inspect=False, fileformat="csv", infer=True, **kwargs):
         if infer:
             self.infer_set_data()
         self.update_dataframes()
-
-        if not os.path.exists(self.datadir):
-            os.makedirs(self.datadir)
+        if output_path is None:
+            if not os.path.exists(self.datadir):
+                os.makedirs(self.datadir)
+            output_path = self.datadir
         dataframes = self.build_dataframes_to_write()
-        dataframes = super().write(self.datadir, inspect=inspect, fileformat=fileformat, dataframes=dataframes, **kwargs)
+        dataframes = super().write(output_path, inspect=inspect, fileformat=fileformat, dataframes=dataframes, **kwargs)
+
         return dataframes
 
     def infer_set_data(self):
@@ -261,6 +278,7 @@ class Instance(DirectoryDataset):
         inherit=True,
         as_lists=False,
         custom_defaults=None,
+        index_names=False,
         **kwargs,
     ):
         instance = super().from_path(
@@ -274,7 +292,6 @@ class Instance(DirectoryDataset):
             custom_defaults=custom_defaults,
             **kwargs,
         )
-        index_names = kwargs.get("index_names", False)
         complete_descriptor = default_dataframes(
             as_lists=as_lists, column_names=True, index_names=index_names
         )
@@ -287,6 +304,8 @@ class Instance(DirectoryDataset):
                     complete_descriptor[k][sk] = instance._merge_dfs([complete_descriptor[k][sk], descriptor[k][sk]])
         instance.assign_attributes(descriptor=complete_descriptor)
         instance.update_dataframes()
+        if not inherit:
+            instance.ready = False
         return instance
 
 
