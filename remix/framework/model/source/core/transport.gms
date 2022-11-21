@@ -131,7 +131,7 @@ $if not exist %gams.scrDir%/transport_coefperflow.csv $log "No coefficients for 
 * // {table_transport_coefPerDistance}
 set pc_transport_coefPerDistance
     /
-    coefPerDistance     "Coefficient per distance | Coefficients for losses and gains per flow times distance | minimum:0 | number | {rate} | OEO_00030019:process atribute"
+    coefPerDistance     "Coefficient per distance | Coefficients for losses and gains per flow times distance | | number | {rate} | OEO_00030019:process atribute"
     /;
 table transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,pc_transport_coefPerDistance)
 $ondelim
