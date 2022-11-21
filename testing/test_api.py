@@ -940,3 +940,19 @@ class TestTransform:
                 first_line = check_file.readline()
                 no_names = bool(re.search("\,\,+", first_line))
                 assert no_names, f"Error at {_file}"
+
+    def test_transform_frictionless(self, tmp_path):
+        transform_dataset(MINIMAL_LP_PATH, tmp_path, frictionless=True)
+        assert len(list(tmp_path.iterdir())) == 42
+        non_set = [fil for fil in Path(tmp_path).iterdir() if (not "set_" in fil.name)]
+        for _file in non_set:
+            csv_in_name = ".csv" in _file.as_posix()
+            assert csv_in_name,  f"Error at {_file}"
+            with open(_file, "r") as check_file:
+                first_line = check_file.readline()
+                names = not bool(re.search("\,\,+", first_line))
+                assert names, f"Error at {_file}"
+
+        with open(tmp_path.joinpath("converter_activityprofile.csv"), "r") as check_file:
+            first_line = check_file.readline()
+            assert set(first_line.strip().split(",") ) == {'nodesData', 'timeModel', 'profileTypes', 'converter_techs', 'Value', 'years'}
