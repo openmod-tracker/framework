@@ -23,6 +23,8 @@ def program_transform(
     mapformat: Optional[str] = typer_args["mapformat"],
     profileformat: Optional[str] = typer_args["profileformat"],
     indexnames: Optional[int] = typer_args["indexnames"],
+    supportsets: Optional[int] = typer_args["supportsets"],
+    frictionless: Optional[int] = typer_args["frictionless"],
 ):
     """Transform a remix datasetformat."""
     kwargs = locals()
@@ -34,5 +36,9 @@ def program_transform(
     del kwargs["gamskwargs"]
     indexnames = kwargs.pop("indexnames")
     indexnames = True if indexnames == "1" else False
+    supportsets = kwargs.pop("supportsets")
+    supportsets = True if supportsets == "1" else False
+    frictionless = kwargs.pop("frictionless")
+    frictionless = True if frictionless == "1" else False
 
-    transform_dataset(**kwargs)
+    transform_dataset(indexnames=indexnames, supportsets=supportsets, frictionless=frictionless, **kwargs)

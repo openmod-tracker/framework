@@ -11,6 +11,8 @@ default_transform_remix_kwargs = {
     "mapformat": "dat",
     "profileformat": "wide",
     "indexnames": "0",
+    "supportsets": "0",
+    "frictionless": "0"
 }
 
 default_transform_remix_help = {
@@ -19,10 +21,12 @@ default_transform_remix_help = {
     "outformat": "Format of the output dataset",
     "mapformat": "Format of the map, if dat will produce a GAMS comaptible input. Defaults to dat",
     "profileformat": "Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep. Defaults to wide.",
-    "indexnames": "If 0 the indexes will have no names, only works for csv. Defaults to 0."
+    "indexnames": "If 0 the indexes will have no names, only works for csv. Defaults to 0.",
+    "supportsets": "If 1, data necessary for validation will be written.",
+    "frictionless": "If 1 most of the options will be overrided to generate a frictionless comform dataset."
 }
 
-def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", profileformat="wide", indexnames=False):
+def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", profileformat="wide", indexnames=False, supportsets=False, frictionless=False):
     """Transform the input project data into other formats.
 
     Parameters
@@ -40,6 +44,13 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
     indexnames : bool 
         If false the indexes will have no names, only works for csv. Defaults to False.
     """
+    if frictionless:
+        outformat = "csv"
+        mapformat = "csv"
+        profileformat ="tall"
+        indexnames = True
+        supportsets = True
+
     in_format = set([fil.suffix for fil in Path(datadir).iterdir()])
     in_format = [f for f in in_format if f != ""]
     if len(in_format) != 1:
@@ -72,6 +83,6 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
 
     data_package = DataPackage(datadir, dataset_class=DataClass, index_names=indexnames)
     Path(outputdir).mkdir(exist_ok=True, parents=True)
-    data_package.export(outputdir, fileformat=outformat, map_format=mapformat, profile_format=profileformat, index_names=indexnames)
+    data_package.export(outputdir, fileformat=outformat, map_format=mapformat, profile_format=profileformat, index_names=indexnames, support_sets=supportsets)
 
 
