@@ -37,7 +37,7 @@ class Manager:
         internal_check = LATEST.exists()
         if internal_check:
             if not LOCAL_PROFILE.parent.is_dir():
-                LOCAL_PROFILE.parent.mkdir(exist_ok=True)
+                LOCAL_PROFILE.parent.mkdir(exist_ok=True, parents=True)
             if not LOCAL_PROFILE.exists():
                 response = requests.get(PROFILE)
                 if response.status_code == 200:
