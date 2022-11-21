@@ -53,8 +53,10 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
 
     in_format = set([fil.suffix for fil in Path(datadir).iterdir()])
     in_format = [f for f in in_format if f != ""]
-    if len(in_format) != 1:
+    if len(in_format) > 1:
         raise ValueError("The input dataset has mixed data. You need to either have only .csv or .dat files")
+    elif len(in_format) == 0:
+        raise ValueError("The input folder contains neither .csv nor .dat files")
     in_format = list(in_format)[0]
     # check if we are dealing with non-named csvs
     if in_format == ".csv":
