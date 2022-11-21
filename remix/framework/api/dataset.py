@@ -66,7 +66,7 @@ class Dataset:
             fileformat : Format of the inherited files.
             map_format: The shape of the map file, using dat will produce a GAMS compatible map.
             profile_format: If wide, the time indexes will be used as columns, if tall, there will be only one value column.
-            support_sets: If true, the profileTypes and timeModel sets will be part of the output. Defaults to false
+            support_sets: If true, structural validation sets will be part of the output. Defaults to false
         """
         dataframes = kwargs.get("dataframes", None)
         if dataframes is None:
@@ -81,6 +81,9 @@ class Dataset:
             sets["set_timemodel"] = build_timeseries_range()
             sets["set_profiletypes"] = ["lower", "fixed", "upper"]
             sets["set_distancetypes"] = ["land", "sea"]
+            sets["set_accnodesdata"] = list(set(dataframes["sets"].get("set_nodesdata", []) + dataframes["sets"].get("set_accnodes", []) + ["global"]))
+            sets["set_linksdata"]  = list(set(dataframes["sets"].get("set_linksdata", [])  + ["global"] ))
+            sets["set_years"]  = list(set(dataframes["sets"].get("set_years", [])  + ["horizon"] ))
         for ifile, setlist in sets.items():
             self.write_set_file(
                 data=setlist, parent=output_path, name=ifile, extension=extension
@@ -306,11 +309,17 @@ class DirectoryDataset(Dataset):
             dataframe = self.read_file(
                 path_list[-1]
             )
-            dataframe = DataFrame() if dataframe is None else dataframe
-            setlist = dataframe.index.tolist()
+            setlist = self._set_dataframe_to_list(dataframe)
             _name = name.replace(".dat", "").replace(".csv", "").lower()
+            # FIXME: Remove global and horizon from "working" dataframe?
+            if _name in ["set_accnodesdata", "set_linksdata", "set_years"]:
+                setlist = [set_element for set_element in setlist if set_element not in ["global", "horizon"]]
             files[_name] = setlist
+            
         return files
+    def _set_dataframe_to_list(self, dataframe):
+        dataframe = DataFrame() if dataframe is None else dataframe
+        return dataframe.index.tolist()
 
     def _inherit_parameters(self):
         """Extract the data from the parameter input files.
