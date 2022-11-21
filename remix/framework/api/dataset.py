@@ -601,5 +601,5 @@ class DataPackage:
                                 )
                 tmp_subscenario.write(output_path=scenario_folder, inspect=False, 
                                       fileformat=fileformat, map_format=map_format,
-                                      profile_format=profile_format, infer=False, support_sets=support_sets, **kwargs)
+                                      profile_format=profile_format, infer=False, support_sets=False, **kwargs)
 
