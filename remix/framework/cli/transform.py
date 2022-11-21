@@ -7,7 +7,7 @@ from typer import Option
 from remix.framework.api.transform import transform_dataset  # If we don't import it here is hard to test
 from remix.framework.api.transform import default_transform_remix_kwargs
 from remix.framework.api.transform import default_transform_remix_help
-
+import copy
 warnings.filterwarnings("ignore")
 
 typer_args = {
@@ -27,18 +27,20 @@ def program_transform(
     frictionless: Optional[int] = typer_args["frictionless"],
 ):
     """Transform a remix datasetformat."""
-    kwargs = locals()
+    kwargs = copy.deepcopy(locals())
 
     for arg in gamskwargs.args:
         key, value = arg.strip("--").split("=")
         kwargs[key] = value
+    
+    _indexnames = kwargs.pop("indexnames", 0)
+    _indexnames = True if _indexnames == 1 else False
+    _supportsets = kwargs.pop("supportsets", 0)
+    _supportsets = True if _supportsets == 1 else False
+    _frictionless = kwargs.pop("frictionless", 0)
+    _frictionless = True if _frictionless == 1 else False
 
     del kwargs["gamskwargs"]
-    indexnames = kwargs.pop("indexnames")
-    indexnames = True if indexnames == "1" else False
-    supportsets = kwargs.pop("supportsets")
-    supportsets = True if supportsets == "1" else False
-    frictionless = kwargs.pop("frictionless")
-    frictionless = True if frictionless == "1" else False
 
-    transform_dataset(indexnames=indexnames, supportsets=supportsets, frictionless=frictionless, **kwargs)
+
+    transform_dataset(indexnames=_indexnames, supportsets=_supportsets, frictionless=_frictionless, **kwargs)
