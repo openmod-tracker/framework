@@ -575,7 +575,7 @@ class DataPackage:
                 scenario=scenario, output_path=scenario_output, fileformat=fileformat
             )
 
-    def export(self, output_path,  fileformat="csv", map_format="dat", profile_format="wide", **kwargs):
+    def export(self, output_path,  fileformat="csv", map_format="dat", profile_format="wide", support_sets=False, **kwargs):
         """This function writes the stored scenarios as a folder structure in the output_directory.
         """
         # export base scenario first
@@ -583,7 +583,7 @@ class DataPackage:
         if not self.scenarios["base"].ready:
             self.scenarios["base"].inherit(as_lists=False, index_names=index_names)
         self.scenarios["base"].write(
-                output_path=output_path, inspect=False, fileformat=fileformat, map_format=map_format, profile_format=profile_format, **kwargs
+                output_path=output_path, inspect=False, fileformat=fileformat, map_format=map_format, profile_format=profile_format, support_sets=support_sets, **kwargs
             )
         for k in self.scenarios:
             if k != "base":
@@ -601,5 +601,5 @@ class DataPackage:
                                 )
                 tmp_subscenario.write(output_path=scenario_folder, inspect=False, 
                                       fileformat=fileformat, map_format=map_format,
-                                      profile_format=profile_format, infer=False, **kwargs)
+                                      profile_format=profile_format, infer=False, support_sets=support_sets, **kwargs)
 
