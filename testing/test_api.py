@@ -267,6 +267,19 @@ class TestDataset:
         scenario.write(tp, inspect=False, fileformat="dat")
         assert len(list(tp.iterdir())) == 38
 
+    def test_write_with_support_sets(self, tmp_path):
+        scenario = DirectoryDataset.from_path(
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
+        )
+        scenario.inherit()
+        tp = tmp_path / "data"
+        tp.mkdir()
+        scenario.write(tp, inspect=False, fileformat="dat", support_sets=True)
+        files =[Path(f).name for f in tp.iterdir()]
+        assert len(files) == 40
+        assert "set_profiletypes.dat" in files, "set_profiletypes is missing"
+        assert "set_timemodel.dat" in files, "set_timemodel is missing"
+
     def test_scenario_find_files(self, temporary_dat_files):
         scen = DirectoryDataset.from_path(temporary_dat_files)
         scen._find_files()
