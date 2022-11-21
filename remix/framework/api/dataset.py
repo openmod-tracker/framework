@@ -25,7 +25,7 @@ from remix.framework.tools.utilities import get_limited_df
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_file
 from remix.framework.tools.utilities import to_dat
-
+from remix.framework.tools.utilities import build_timeseries_range
 
 class Dataset:
     """Dataset interface of the REMix scenario dataset.
@@ -57,7 +57,7 @@ class Dataset:
         self.version = kwargs.get("version", "latest")
         self.ready = False
 
-    def write(self, output_path=None, inspect=False, fileformat="csv", map_format="dat", profile_format="wide", **kwargs):
+    def write(self, output_path=None, inspect=False, fileformat="csv", map_format="dat", profile_format="wide", support_sets=False, **kwargs):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
@@ -66,6 +66,7 @@ class Dataset:
             fileformat : Format of the inherited files.
             map_format: The shape of the map file, using dat will produce a GAMS compatible map.
             profile_format: If wide, the time indexes will be used as columns, if tall, there will be only one value column.
+            support_sets: If true, the profileTypes and timeModel sets will be part of the output. Defaults to false
         """
         dataframes = kwargs.get("dataframes", None)
         if dataframes is None:
@@ -75,6 +76,10 @@ class Dataset:
         timeseries = dataframes["timeseries"]
         maps = dataframes["maps"]
         extension = f".{fileformat}"
+        if support_sets:
+            # FIXME: We could use the schemas not to hard code this 
+            sets["set_timemodel"] = build_timeseries_range()
+            sets["set_profiletypes"] = ["lower", "fixed", "upper"]
         for ifile, setlist in sets.items():
             self.write_set_file(
                 data=setlist, parent=output_path, name=ifile, extension=extension
