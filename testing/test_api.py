@@ -276,7 +276,7 @@ class TestDataset:
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="dat", support_sets=True)
         files =[Path(f).name for f in tp.iterdir()]
-        assert len(files) == 40
+        assert len(files) == 42
         assert "set_profiletypes.dat" in files, "set_profiletypes is missing"
         assert "set_timemodel.dat" in files, "set_timemodel is missing"
 
