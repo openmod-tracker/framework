@@ -4,60 +4,70 @@
 
 ```
 
-# LICENSE
+## License
 
 ```{eval-rst}
 .. include:: /../LICENSE
 ```
 
-# Table of Contents
+
+# Table of contents
+
+## About REMix
+
+Information about the use cases, the concept and the features of REMix.
 
 ```{toctree}
-:maxdepth: 2
-:caption: Introduction
+:maxdepth: 3
 
-about/introduction
-about/general_concept
-about/feature-overview
-zliterature
+about/index
 ```
 
-```{toctree}
-:maxdepth: 2
-:caption: Tutorials
+## Getting started
 
-install-remix
-tutorials/tutorials-intro
+Information on how you can get started using REMix as well as the REMix tutorials.
+
+```{toctree}
+:maxdepth: 3
+
+getting-started/index
 ```
 
+## Explanations
+
+More in-depth information on modelling of technologies and methods contained in REMix.
+
 ```{toctree}
-:maxdepth: 2
-:caption: Technical Documentation
+:maxdepth: 3
 
 explanations/index
-reference/index
 ```
+
+
+## Technical documentation
+
+Information on the variables and equations used in REMix and documentation of the Python API.
 
 ```{toctree}
-:maxdepth: 2
-:caption: Guides
+:maxdepth: 3
 
-guides/run-on-linux
+tech-docs/index
 ```
+
+## Contributing
+
+Information on how to contribute to developing REMix.
 
 ```{toctree}
-:maxdepth: 1
-:caption: Developing REMix
+:maxdepth: 3
 
-contributing
-authors
-changelog
+contributing/index
 ```
 
-# Indices and tables
+## Site index
 
 ```{eval-rst}
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
+- :ref:`genindex`
+- :ref:`modindex`
+- :ref:`search`
 ```

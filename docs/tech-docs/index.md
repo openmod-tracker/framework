@@ -1,4 +1,4 @@
-# Reference
+# Technical documentation
 
 ```{eval-rst}
 .. toctree::

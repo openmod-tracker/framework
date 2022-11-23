@@ -56,15 +56,11 @@ given. Others compare the influence of implementing different technologies on th
 overall optimization results.
 
 
-# Content
+```{toctree}
+:glob:
+:maxdepth: 3
+:caption: Tutorials
 
-```{eval-rst}
-
-.. toctree::
-    :glob:
-    :maxdepth: 3
-
-    basic
-    advanced
-
+basic
+advanced
 ```
