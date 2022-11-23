@@ -13,53 +13,63 @@ Some key features include:
 
 In this documentation, you find:
 
-```{toctree}
-:maxdepth: 1
-:caption: Introduction
+## About REMix
 
-about/introduction
-about/general_concept
-about/feature-overview
-install-remix
-zliterature
+Information about the use cases, the concept and the features of REMix.
+
+```{toctree}
+:maxdepth: 3
+
+about/index
 ```
 
-```{toctree}
-:maxdepth: 1
-:caption: Tutorials
+## Getting started
 
-tutorials/tutorials-intro
+Information on how you can get started using REMix as well as the REMix tutorials.
+
+```{toctree}
+:maxdepth: 3
+
+getting-started/index
 ```
 
+## Explanations
+
+More in-depth information on modeling of technologies and methods contained in REMix.
+
 ```{toctree}
-:maxdepth: 1
-:caption: Technical Documentation
+:maxdepth: 3
 
 explanations/index
-reference/index
 ```
+
+
+## Technical documentation
+
+Information on the variables and equations used in REMix and documentation of the Python API.
 
 ```{toctree}
-:maxdepth: 1
-:caption: Developing REMix
+:maxdepth: 3
 
-contributing
-authors
-changelog
+tech-docs/index
 ```
 
-## Latest publications
+## Contributing
 
-- Sasanpour et al. (2021): "Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system" {cite}`Sasanpour_2021`
-- Gils et al. (2021): "Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany" {cite}`Gils_2021`
+Information on how to contribute to developing REMix.
 
+```{toctree}
+:maxdepth: 3
 
-## Indices and tables
+contributing/index
+```
+
+## Site index
 
 ```{eval-rst}
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
+- :ref:`genindex`
+- :ref:`modindex`
+- :ref:`search`
 ```
 
 ## LICENSE

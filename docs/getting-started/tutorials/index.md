@@ -22,7 +22,6 @@ with a `2`.
 
     basic
     advanced
-
 ```
 
 There is a figure for each tutorial that visualizes the energy system that
