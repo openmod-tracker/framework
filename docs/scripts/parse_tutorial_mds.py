@@ -7,7 +7,7 @@ from nbconvert.preprocessors import ExecutePreprocessor
 from nbconvert.exporters import MarkdownExporter, RSTExporter
 
 TUTORIALS_PATH = "tutorials"
-TARGET_DIRECTORY = "docs/tutorials"
+TARGET_DIRECTORY = "docs/getting-started/tutorials"
 
 def main():
     if len(sys.argv) > 1:

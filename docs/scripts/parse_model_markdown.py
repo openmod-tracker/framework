@@ -6,7 +6,7 @@ from remix.framework.schema.templates import sm
 import sys
 
 SOURCE_PATH = "remix/framework/model/source"
-DOCUMENTATION_PATH = "docs/reference/remix.model"
+DOCUMENTATION_PATH = "docs/tech-docs/remix.model"
 OEO_BASE_IRI = "http://openenergy-platform.org/ontology/oeo/"
 MISSING_TERM_TRACKING = "https://github.com/OpenEnergyPlatform/ontology/issues"
 BFO_BASE_IRI = "http://purl.obolibrary.org/obo/"
