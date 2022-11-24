@@ -63,9 +63,10 @@ negative = negative[negative < 0].fillna(0)
 # Finding out the week with the highest / lowest usage of lithium-ion batteries can be done by applying a rolling mean
 # with an interval of 168 hours (the result of the calculation outputs the last hour of the interval).
 hours_per_interval = 168  # 168 hours per week
-weekly_rolling_mean = positive[["Battery"]].sum(axis=1).rolling(hours_per_interval).mean()
-mean_max = weekly_rolling_mean.argmax()
-mean_min = weekly_rolling_mean.argmin()
+rolling_mean = positive[["Battery"]].sum(axis=1).rolling(hours_per_interval).mean()
+mean_max = rolling_mean.argmax()
+mean_min = rolling_mean.argmin()
+
 print(f"The week with the highest usage of lithium-ion batteries ends in hour {mean_max}.")
 
 print(f"The lowest usage is in the week before hour {mean_min}.")
