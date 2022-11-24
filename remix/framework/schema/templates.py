@@ -7,7 +7,7 @@ from remix.framework.schema.manager import Manager
 from remix.framework.tools.utilities import build_timeseries_range
 
 PROFILEIDS = ["profile", "timeseries"]
-IGNORED_SETS = ["set_profileTypes", "set_soc", "set_distanceTypes"]
+IGNORED_SETS = ["set_profiletypes", "set_soc", "set_distancetypes"]
 INCLUDED_SETS = ["set_yearssel"]
 
 sm = Manager()
