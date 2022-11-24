@@ -84,21 +84,23 @@ negative_CH.columns = negative_CH.columns.get_level_values(1)
 # (The result of the calculation outputs the last hour of the interval)
 
 # %%
-last_hour_max = positive_CH[["HVDC"]].sum(axis=1).rolling(168).mean().argmax()
-last_hour_min = positive_CH[["HVDC"]].sum(axis=1).rolling(168).mean().argmin()
+hours_per_interval = 168  # 168 hours per week
+rolling_mean = positive_CH[["HVDC"]].sum(axis=1).rolling(hours_per_interval).mean()
+last_hour_max = rolling_mean.argmax()
+last_hour_min = rolling_mean.argmin()
 # %%
 # visualization of generation in week with highest transmission to model region CH
-technology_colors = {"CCGT":"#ff5f2d", 
-                     "PV":"#ffc000", 
-                     "Wind_onshore":"#9dc3e6",
+technology_colors = {"CCGT": "#ff5f2d",
+                     "PV": "#ffc000",
+                     "Wind_onshore": "#9dc3e6",
                      "HVDC": "#70ad47"}
 background_color = "#fffaebff"
-timeslice = range(last_hour_max - 168, last_hour_max)
+timeslice = range(last_hour_max - hours_per_interval, last_hour_max)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-positive_CH.iloc[timeslice].plot.area(stacked=True, ax=ax1,color=technology_colors)
+positive_CH.iloc[timeslice].plot.area(stacked=True, ax=ax1, color=technology_colors)
 
 plt.legend(loc="upper left")
 plt.ylabel("Generation in GWh_el")

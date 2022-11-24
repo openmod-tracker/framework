@@ -85,19 +85,20 @@ print(generation.describe())
 # %%
 # Finding out the week with the highest / lowest feed-in can be done by applying a rolling mean with an interval of
 # 168 hours (the result of the calculation outputs the last hour of the interval)
-print(
-    generation["PV"].rolling(168).mean().argmax()
-)  # hour with the highest electricity feed-in
-print(
-    generation["PV"].rolling(168).mean().argmin()
-)  # hour with the lowest electricity feed-in
+hours_per_interval = 168  # 168 hours per week
+rolling_mean = generation["PV"].rolling(hours_per_interval).mean()
+mean_max = rolling_mean.argmax()
+mean_min = rolling_mean.argmin()
+
+print(f"The week with the highest electricity feed-in ends in hour {mean_max}.")
+print(f"The week with the lowest electricity feed-in ends in hour {mean_max}.")
 # %%
 # plotting week with highest electricity feed-in
-technology_colors = {"CCGT":"#ff5f2d", 
-          "PV":"#ffc000", 
-          "Wind_onshore":"#9dc3e6"}
+technology_colors = {"CCGT": "#ff5f2d",
+          "PV": "#ffc000",
+          "Wind_onshore": "#9dc3e6"}
 background_color = "#fffaebff"
-timeslice = range(4435 - 168, 4435)
+timeslice = range(mean_max - hours_per_interval, mean_max)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
@@ -116,7 +117,7 @@ ax2.set_ylim(ax1.get_ylim())
 fig.subplots_adjust(bottom=0.1 * demand.index.nlevels)
 # %%
 # plotting week with highest electricity feed-in
-timeslice = range(616 - 168, 616)
+timeslice = range(mean_min - hours_per_interval, mean_min)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
