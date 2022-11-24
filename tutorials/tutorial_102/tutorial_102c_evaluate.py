@@ -73,9 +73,9 @@ print(
     )
 )
 # %%
-# reading in data for plotting storage levels
+# reading in data for plotting storage levels in model region
 storlvl = results["storage_level_out"]
-storlvl = storlvl[storlvl.index.isin(['global'], level=1)].unstack(3).droplevel([1, 2, 3])
+storlvl = storlvl[storlvl.index.isin(['DE_model'], level=1)].unstack(3).droplevel([1, 2, 3])
 storlvl.columns = storlvl.columns.get_level_values(1)
 # %%
 # week with the highest usage of batteries
