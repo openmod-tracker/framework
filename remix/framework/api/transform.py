@@ -23,7 +23,7 @@ default_transform_remix_help = {
     "profileformat": "Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep. Defaults to wide.",
     "indexnames": "If 0 the indexes will have no names, only works for csv. Defaults to 0.",
     "supportsets": "If 1, data necessary for validation will be written.",
-    "frictionless": "If 1 most of the options will be overrided to generate a frictionless comform dataset."
+    "frictionless": "If 1 most of the options will be overridden to generate a frictionless comform dataset."
 }
 
 def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", profileformat="wide", indexnames=False, supportsets=False, frictionless=False):
