@@ -37,12 +37,12 @@ print(ev_uc_caps)
 
 # %%
 # convert commodity balances to a Pandas DataFrame
-technology_colors = {"EVs":"#FC9A99", 
-                     "EVs_CC":"#FC9A99", 
-                     "EVs_UC":"#9dc3e6"}
-background_color = "#fffaebff"
-# 	#FC9A99
+technology_colors = {"EVs": "#FC9A99",
+                     "EVs_CC": "#FC9A99",
+                     "EVs_UC": "#9dc3e6"}
+background_color = "#fffaebff"  # #FC9A99
 commodities = results["commodity_balance"]
+# random weekly timeslice
 timeslice = range(8692 - 168, 8692)
 
 # filter for EV storage
@@ -67,7 +67,6 @@ plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Demand in GWh_el")
 
 fig.subplots_adjust(bottom=0.1 * EV_storage.index.nlevels)
-plt.show()
 # %%
 # EV demand
 EV_demand = (
