@@ -79,9 +79,9 @@ storlvl = storlvl[storlvl.index.isin(['global'], level=1)].unstack(3).droplevel(
 storlvl.columns = storlvl.columns.get_level_values(1)
 # %%
 # week with the highest usage of batteries
-technology_colors = {"CCGT":"#ff5f2d", 
-                     "PV":"#ffc000", 
-                     "Wind_onshore":"#9dc3e6",
+technology_colors = {"CCGT": "#ff5f2d",
+                     "PV": "#ffc000",
+                     "Wind_onshore": "#9dc3e6",
                      "Battery": "#cc99ff"}
 background_color = "#fffaebff"
 timeslice = range(8692 - 168, 8692)
@@ -90,7 +90,7 @@ fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_title("Week with the highest usage of batteries")
 ax1.set_facecolor(background_color)
-positive.iloc[timeslice].plot.area(stacked=True, ax=ax1, color = technology_colors)
+positive.iloc[timeslice].plot.area(stacked=True, ax=ax1, color=technology_colors)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
@@ -107,7 +107,7 @@ fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_title("Storage level during week with the highest usage of batteries")
 ax1.set_facecolor(background_color)
-storlvl.iloc[timeslice].plot.line(stacked=True, ax=ax1, color = technology_colors)
+storlvl.iloc[timeslice].plot.line(stacked=True, ax=ax1, color=technology_colors)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Storage level in GWh_el")
 
@@ -120,7 +120,7 @@ fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_title("Week with the lowest usage of batteries")
 ax1.set_facecolor(background_color)
-positive.iloc[timeslice].plot.area(stacked=True, ax=ax1, color = technology_colors)
+positive.iloc[timeslice].plot.area(stacked=True, ax=ax1, color=technology_colors)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
@@ -137,7 +137,7 @@ fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_title("Storage level during week with the lowest usage of batteries")
 ax1.set_facecolor(background_color)
-storlvl.iloc[timeslice].plot.line(stacked=True, ax=ax1, color = technology_colors)
+storlvl.iloc[timeslice].plot.line(stacked=True, ax=ax1, color=technology_colors)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Storage level in GWh_el")
 
