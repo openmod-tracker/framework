@@ -62,16 +62,14 @@ negative = negative[negative < 0].fillna(0)
 # %%
 # Finding out the week with the highest / lowest usage of lithium-ion batteries can be done by applying a rolling mean
 # with an interval of 168 hours (the result of the calculation outputs the last hour of the interval).
-print(
-    "The week with the highest usage of lithium-ion batteries ends in hour {}.".format(
-        positive[["Battery"]].sum(axis=1).rolling(168).mean().argmax()
-    )
-)
-print(
-    "The lowest usage is in the week before hour {}.".format(
-        positive[["Battery"]].sum(axis=1).rolling(168).mean().argmin()
-    )
-)
+hours_per_interval = 168  # 168 hours per week
+weekly_rolling_mean = positive[["Battery"]].sum(axis=1).rolling(hours_per_interval).mean()
+mean_max = weekly_rolling_mean.argmax()
+mean_min = weekly_rolling_mean.argmin()
+print(f"The week with the highest usage of lithium-ion batteries ends in hour {mean_max}.")
+
+print(f"The lowest usage is in the week before hour {mean_min}.")
+
 # %%
 # reading in data for plotting storage levels in model region
 storlvl = results["storage_level_out"]
@@ -84,7 +82,7 @@ technology_colors = {"CCGT": "#ff5f2d",
                      "Wind_onshore": "#9dc3e6",
                      "Battery": "#cc99ff"}
 background_color = "#fffaebff"
-timeslice = range(8692 - 168, 8692)
+timeslice = range(mean_max - hours_per_interval, mean_max)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
@@ -114,7 +112,7 @@ plt.ylabel("Storage level in GWh_el")
 fig.subplots_adjust(bottom=0.1 * storlvl.index.nlevels)
 # %%
 # week with the lowest usage of batteries
-timeslice = range(714 - 168, 714)
+timeslice = range(mean_min - hours_per_interval, mean_min)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
