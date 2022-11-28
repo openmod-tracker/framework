@@ -38,7 +38,7 @@ set up project folders for every model. We provide some tutorials in the
 {ref}`tutorial's section <tutorials_basic_label>`, which can be used to gain
 first experience working with the REMix optimization framework. Furthermore,
 there are some larger example projects available on the
-[projects gitlab repository](https://gitlab.com/dlr-ve/remix/tutorials/). You
+[project's GitLab repository](https://gitlab.com/dlr-ve/remix/tutorials/). You
 can manually download them or clone the repository:
 
 ```bash
