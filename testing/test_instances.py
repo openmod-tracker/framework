@@ -75,7 +75,7 @@ def gdx_to_json(gdxfile, check_symbols, round=1):
         if isinstance(obj, gt.Variable):
             df = df.set_index(df.columns.to_list()[:-5]).stack()
             df.index.names = df.index.names[:-1] + ["lmlus"]
-            df = pd.DataFrame(df).rename(columns={0:"value"})
+            df = pd.DataFrame(df).rename(columns={0: "value"})
 
         has_timeseries = False
         idx_time = [c for c in df.index.names if "timeModel" in c]
@@ -117,11 +117,11 @@ def gdx_to_json(gdxfile, check_symbols, round=1):
         dct = df_new.to_dict()["value"]
 
         if has_timeseries:
-            valid_dict[sym] = {".".join(k):list(v) for k,v in dct.items()}
+            valid_dict[sym] = {".".join(k): list(v) for k, v in dct.items()}
         elif not isinstance(obj, gt.Set):
-            valid_dict[sym] = {".".join(k):float(v) for k,v in dct.items()}
+            valid_dict[sym] = {".".join(k): float(v) for k, v in dct.items()}
         else:
-            valid_dict[sym] = {k:float(v) for k,v in dct.items()}
+            valid_dict[sym] = {k: float(v) for k, v in dct.items()}
 
     with open(gdxfile.replace(".gdx", ".json"), "w") as outfile:
         json.dump(valid_dict, outfile, indent=2)
