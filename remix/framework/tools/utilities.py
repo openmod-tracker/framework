@@ -370,15 +370,25 @@ def read_remix_gdx_all(gdx_path: str):
         warnings.simplefilter("ignore")
         gt_container = gt.Container(gdx_path)
         results = {}
+
+        if "timeModelToCalc" in gt_container.data:
+            timeidx = pd.Index(gt_container.data["timeModelToCalc"].records.values[:, 0])
+        # to preserve compati
+        elif "timeModel" in gt_container.data:
+            timeidx = pd.Index(gt_container.data["timeModel"].records.values[:, 0])
+        else:
+            # something might be fishy here
+            pass
+
         for gdx_symbol in gt_container.data.keys():
             if gt_container.data[gdx_symbol].records is not None:
-                df = read_remix_gdx_symbol(gt_container, gdx_symbol)
+                df = read_remix_gdx_symbol(gt_container, gdx_symbol, timeidx)
                 results[gdx_symbol] = df
 
     return results
 
 
-def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str):
+def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str, timeidx: pd.Index):
     """Read in gdx files into pandas.DataFrames with GAMS Transfer
 
     Parameters
@@ -399,21 +409,19 @@ def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str):
     )
     df = df.set_index(df.columns.to_list()[:-1])
 
-    if "timeModel" in df.index.names and "timeModel" in gt_container.data:
-        lvl_pre = list(range(len(df.index.names))[: df.index.names.index("timeModel")])
+    if gdx_symbol in ["timeModel", "timeModelToCalc"]:
+        return df
+
+    if "timeModel" in df.index.names:
+
+        lvl_pre = list(range(len(df.index.names))[:df.index.names.index("timeModel")])
         lvl_time = [df.index.names.index("timeModel")]
-        lvl_post = list(
-            range(len(df.index.names))[df.index.names.index("timeModel") :][1:]
-        )
+        lvl_post = list(range(len(df.index.names))[df.index.names.index("timeModel"):][1:])
         lvl_reorder = lvl_time + lvl_pre + lvl_post
 
-        timeidx = pd.Index(
-            gt_container.data["timeModel"].records["uni_0"].cat.categories.values
-        )
         mi = pd.MultiIndex.from_product(
             [timeidx, df.index.droplevel(lvl_time).unique().to_list()]
         )
-
         mi_time = mi.get_level_values(0)
         mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
 
