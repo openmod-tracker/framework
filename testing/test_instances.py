@@ -193,7 +193,7 @@ class ModelRun:
         self.gdx_json_parameters = {}
         self.diff_parameters = {}
         self.check_symbols = []
-        self.run_error = ''
+        self.error_messages = ''
         self.symbol_error = ''
         self.data_error = ''
         self.metrics = {}
@@ -248,46 +248,24 @@ class ModelRun:
         for cfg_file in cfg_files:
             with open(cfg_file) as cur_file:
                 config = yaml.safe_load(cur_file)
+
+                for param in [k for k in config.keys() if k not in ["check_symbols", "skip_symbols"]]:
+                    data = getattr(self, param)
+                    setattr(self, param, merge_dicts(data, config.get(param, {})))
+                    if param in ["diff_parameters", "gdx_json_parameters"]:
+                        data = getattr(self, param)
+                        for k, v in data.items():
+                            try:
+                                data[k] = float(v)
+                            except ValueError:
+                                pass
+
                 # read runtime parameters
-                global_keys = list(config.keys())
-                if 'remix_parameters' in global_keys:
-                    if config['remix_parameters'] is not None:
-                        for key, val in config['remix_parameters'].items():
-                            self.remix_parameters[key] = val
-                if 'diff_parameters' in global_keys:
-                    if config['diff_parameters'] is not None:
-                        for key, val in config['diff_parameters'].items():
-                            try:
-                                val = float(val)
-                            except ValueError:
-                                pass
-                            self.diff_parameters[key] = val
-                if 'gdx_json_parameters' in global_keys:
-                    if config['gdx_json_parameters'] is not None:
-                        for key, val in config['gdx_json_parameters'].items():
-                            try:
-                                val = float(val)
-                            except ValueError:
-                                pass
-                            self.gdx_json_parameters[key] = val
-                if 'error_messages' in global_keys:
-                    if config['error_messages'] is not None:
-                        error_keys = list(config['error_messages'].keys())
-                        if 'run' in error_keys:
-                            self.run_error = config['error_messages']['run']
-                        if 'symbol' in error_keys:
-                            self.run_error = config['error_messages']['symbol']
-                        if 'data' in error_keys:
-                            self.run_error = config['error_messages']['data']
-                if 'check_symbols' in global_keys:
+                if 'check_symbols' in config:
                     self.check_symbols += config['check_symbols']
                     self.check_symbols = list(set(self.check_symbols))
-                if 'skip_symbols' in global_keys:
+                if 'skip_symbols' in config:
                     self.check_symbols = list(set(self.check_symbols) - set(config['skip_symbols']))
-                if 'metrics' in global_keys:
-                    if config['metrics'] is not None:
-                        for key, val in config['metrics'].items():
-                            self.metrics[key] = val
 
     def run_model(self):
         start_time = time.time()
@@ -296,7 +274,7 @@ class ModelRun:
         f = open('./metrics.txt', 'a')
         f.write('runtime{{tc="{}"}} {:1.3f}\n'.format(self.data_path, run_time))
         f.close()
-        assert run_gams == 0, "\n## Failed to run model\n{}".format(self.run_error)
+        assert run_gams == 0, "\n## Failed to run model\n{}".format(self.error_messages)
 
     def compare_results(self):
         if self.trusted_result_file is not None:
