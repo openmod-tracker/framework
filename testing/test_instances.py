@@ -53,10 +53,6 @@ def pytest_generate_tests(metafunc):
 def gdx_to_json(gdxfile, check_symbols, round=1):
     m = gt.Container(gdxfile)
 
-    gfunc = np.vectorize(lambda x: x)
-    if round == 1:
-        gfunc = np.vectorize(lambda x: float('%.6g' % x))
-
     valid_dict = {}
 
     for sym, obj in m.data.items():
@@ -70,7 +66,9 @@ def gdx_to_json(gdxfile, check_symbols, round=1):
 
         if isinstance(obj, gt.Set):
             df = df.set_index(df.columns.to_list()[:-1])
-            df = pd.DataFrame(df).rename(columns={"element_text":"value"})
+            if isinstance(df, pd.Series):
+                df = df.to_frame()
+            df.rename(columns={"element_text": "value"}, inplace=True)
             df["value"] = 1
         if isinstance(obj, gt.Parameter):
             df = df.set_index(df.columns.to_list()[:-1])
@@ -81,7 +79,7 @@ def gdx_to_json(gdxfile, check_symbols, round=1):
 
         has_timeseries = False
         idx_time = [c for c in df.index.names if "timeModel" in c]
-        if len(idx_time) == 1:
+        if len(idx_time) == 1 and len(df.index.names) > 1:
             has_timeseries = True
         if len(idx_time) > 1:
             raise("Cannot handle timeseries with multiple time dimensions")
@@ -110,7 +108,12 @@ def gdx_to_json(gdxfile, check_symbols, round=1):
                 df = df.drop(match_idx[(df.loc[pd.MultiIndex.from_tuples(match_idx)] == 1).all(axis=1)])
 
         df_new = pd.DataFrame(index=df.index)
-        df_new["value"] = list(map(gfunc, df.values))
+        if round == 1:
+            gfunc = np.vectorize(lambda x: float('%.6g' % x))
+            df_new["value"] = list(map(gfunc, df.values))
+        else:
+            df_new["value"] = df["value"]
+
         dct = df_new.to_dict()["value"]
 
         if has_timeseries:

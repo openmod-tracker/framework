@@ -10,3 +10,4 @@ metrics:
 
 check_symbols:
   - indicator_accounting_detailed
+  - timeModelToCalc

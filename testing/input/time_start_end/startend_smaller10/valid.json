@@ -1,5 +1,14 @@
 {
   "indicator_accounting_detailed": {
     "FuelCost.R1_model.2030.FuelImport": -7.0
+  },
+  "timeModelToCalc": {
+    "t0002": 1.0,
+    "t0003": 1.0,
+    "t0004": 1.0,
+    "t0005": 1.0,
+    "t0006": 1.0,
+    "t0007": 1.0,
+    "t0008": 1.0
   }
 }
