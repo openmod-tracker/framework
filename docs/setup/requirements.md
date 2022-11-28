@@ -7,7 +7,7 @@ lang: en-US
 
 For the installation of REMix the following software installations are required:
 - GAMS (version 37 or above)
-- Python 3.9 (or Anaconda/Miniconda/Miniforge (mamba) to manage multiple Python environments)
+- Python >=3.7 (or Anaconda/Miniconda/Miniforge (mamba) to manage multiple Python environments)
 
 
 ## Activating the GAMS license
@@ -52,6 +52,6 @@ To check if GAMS is working correctly you can open a Git Bash and enter `gams`. 
 
 ## Adding GAMS as environment variable
 
-To use the python package gdxpandas you need to additionally set environment variables. Search in the Windows menu for `Edit environment variables for your account` or `Umgebungsvariablen für dieses Konto bearbeiten` depending on your language settings. In the upper part, create a new user variable called `GAMS_DIR` and give it the value `C:\GAMS\VERSION#;C:\GAMS\VERSION#\gbin` replacing `VERSION#` with your installed version of GAMS.
+You need to additionally set environment variables. Search in the Windows menu for `Edit environment variables for your account` or `Umgebungsvariablen für dieses Konto bearbeiten` depending on your language settings. In the upper part, create a new user variable called `GAMS_DIR` and give it the value `C:\GAMS\VERSION#;C:\GAMS\VERSION#\gbin` replacing `VERSION#` with your installed version of GAMS.
 
-Make sure that `C:\GAMS\VERSION#` is also added to the envirement variable `PATH`. Usually it is added during installation of GAMS, but sometimes it is not.
+Make sure that `C:\GAMS\VERSION#` is also added to the environment variable `PATH`. Usually it is added during installation of GAMS, but sometimes it is not. You can do that, but just adding the `GAMS_DIR` variable created before. In Windows, you can do that by adding a line to `Path containing` `%GAMS_DIR%` (which is referring to the variable between the percent signs).
