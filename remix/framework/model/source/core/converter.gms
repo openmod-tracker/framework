@@ -951,7 +951,8 @@ Eq_converter_activityLowerLimitDetailedPartLoadMinReq(timeModelSel,nodesModelSel
 Eq_converter_activityUpperLimitPartLoad(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
   $( converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity)
         and (converter_hasMinLoad(converter_techs, vintage)
-              or converter_hasMaxLoad(converter_techs, vintage))
+              or converter_hasMaxLoad(converter_techs, vintage)
+              or converter_hasConstantFluxInActivity(converter_techs, vintage))
         and not converter_techParam(converter_techs,vintage,"mipDetailedPartialLoad"))
     ..
     converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
