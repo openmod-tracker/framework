@@ -1,11 +1,11 @@
 # REMix tutorials
 
 This repository contains tutorials on building basic models in the energy system modeling framework REMix. This is done with Python (although the framework itself is written in GAMS).
-To get an overview and quick introduction of the tutorial content, head over to https://remix.pages.gitlab.dlr.de/docs/tutorials/tutorials-overview.html for the complete guides.
+To get an overview and quick introduction of the tutorial content, head over to https://remix.pages.gitlab.dlr.de/framework/dev/tutorials/tutorials-intro.html for the complete guides.
 
 ## Setup
 
-To be able to do the tutorials, you need to have a working REMix installation ready to run on your machine. Make sure you follow the installation instructions on https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html first.
+To be able to do the tutorials, you need to have a working REMix installation ready to run on your machine. Make sure you follow the installation instructions on https://remix.pages.gitlab.dlr.de/framework/dev/install-remix.html first.
 
 For all tutorials to run correctly, you need to additionally install the two Python packages "matplotlib" and "basemap". E.g. with Miniforge (mamba) do
 
@@ -14,15 +14,15 @@ mamba activate <your_REMix_env>
 mamba install -c conda-forge matplotlib basemap
 ```
 
-## Tutorials
-
-After completing the Setup section, you are ready to start with the REMix tutorials in this directory.
-
 ### Configuration
 
-Before being able to run the tutorials on your local machine, you might have to adopt the config_tutorials.md once to your individual setup. Usually—i.e. (1) if you cloned the REMix repository and did not change file paths afterwards; and (2) if you set you system environment variables for GAMS according to the instructions (https://remix.pages.gitlab.dlr.de/docs/setup/requirements.html)—, you can keep it as it is.
+Before being able to run the tutorials on your local machine, you might have to adopt the config_tutorials.md once to your individual setup. Usually—i.e. (1) if you cloned the REMix repository and did not change file paths afterwards; and (2) if you set you system environment variables for GAMS according to the instructions on https://remix.pages.gitlab.dlr.de/framework/dev/setup/requirements.html, you can keep it as it is.
 
 Additionally, for the REMix tutorials to run successfully you need to make sure you configure the IDE of your choice (if you use one) that it runs from the directory of the file you are executing. Otherwise, the relative paths set will not work for you and you will have to adjust them.
+
+## Tutorials
+
+After completing the Setup and Configuration section, you are ready to start with the REMix tutorials in this directory.
 
 ### Tutorial files
 
