@@ -9,6 +9,7 @@ import time
 import numpy as np
 import pandas as pd
 from remix.framework.api.run import run_remix
+from remix.framework.tools.utilities import merge_dicts
 from remix.framework import __testingpath__
 
 
@@ -26,7 +27,10 @@ def pytest_generate_tests(metafunc):
         tc_list = [os.path.join(root, cur_dir)
              for root, dirs, files in os.walk(__testingpath__)
              for cur_dir in dirs
-             if not (cur_dir.startswith('_') or cur_dir == 'data') and os.path.isdir(os.path.join(root, cur_dir, 'data'))]
+             if (
+                 os.path.isfile(os.path.join(root, cur_dir, 'valid.json'))
+                 and os.path.isfile(os.path.join(root, cur_dir, 'config.yaml'))
+                )]
         tc_filter = metafunc.config.getoption("--specific")
         timelimit = metafunc.config.getoption("--timelimit")
         mode = metafunc.config.getoption("--mode")
@@ -181,28 +185,31 @@ class ModelRun:
         self.keep = keep
         self.tc_filter = tc_filter
         self.timelimit = timelimit
-        self.remix_parameters = {
-            "datadir" : os.path.join(data_path, "data"),
-            "scendir" : ".",
+        self.config_file = None
+        self.trusted_result_file = None
+        self.gdx_json_parameters = {}
+        self.diff_parameters = {}
+        self.check_symbols = []
+        self.run_error = ''
+        self.symbol_error = ''
+        self.data_error = ''
+        self.metrics = {}
+        self.remix_parameters = {}
+        self.search_cfg()
+        self.read_cfg()
+        self.remix_parameters.update({
+            "datadir" : os.path.join(data_path, self.remix_parameters.get("datadir", "data")),
+            "scendir" : self.remix_parameters.get("scendir", "."),
             "resultdir": data_path,
             "logfile": os.path.join(data_path, "run_remix.log"),
             "output": os.path.join(data_path, "run_remix.lst"),
             "optdir": data_path,
             "resultfile": "check"
-        }
-        self.gdx_json_parameters = {}
-        self.diff_parameters = {}
-        self.check_symbols = []
-        self.config_file = None
-        self.trusted_result_file = None
-        self.run_error = ''
-        self.symbol_error = ''
-        self.data_error = ''
-        self.metrics = {}
+        })
+
 
     def exec(self):
         self.check_files()
-        self.read_cfg()
         if self.tc_filter not in self.data_path:
             pytest.skip("TC filtered by name.")
         if 'runtime' in self.metrics:
@@ -216,14 +223,16 @@ class ModelRun:
         if self.mode == 'metrics':
             self.compare_metrics()
 
-    def check_files(self):
-        dat_ctr = 0
+    def search_cfg(self):
         for file in os.listdir(self.data_path):
             if file == 'config.yaml':
                 self.config_file = 'config.yaml'
             if file == 'valid.json':
                 self.trusted_result_file = 'valid.json'
-        for dat_file in os.listdir(self.data_path + '/data'):
+
+    def check_files(self):
+        dat_ctr = 0
+        for dat_file in os.listdir(self.remix_parameters["datadir"]):
             if dat_file.endswith('.dat') or dat_file.endswith('.csv') :
                 dat_ctr += 1
         if dat_ctr < 5:
