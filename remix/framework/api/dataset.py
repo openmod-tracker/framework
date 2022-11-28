@@ -25,7 +25,7 @@ from remix.framework.tools.utilities import get_limited_df
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_file
 from remix.framework.tools.utilities import to_dat
-
+from remix.framework.tools.utilities import build_timeseries_range
 
 class Dataset:
     """Dataset interface of the REMix scenario dataset.
@@ -57,7 +57,7 @@ class Dataset:
         self.version = kwargs.get("version", "latest")
         self.ready = False
 
-    def write(self, output_path=None, inspect=False, fileformat="csv", map_format="dat", profile_format="wide", **kwargs):
+    def write(self, output_path=None, inspect=False, fileformat="csv", map_format="dat", profile_format="wide", support_sets=False, **kwargs):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Arguments:
@@ -66,6 +66,7 @@ class Dataset:
             fileformat : Format of the inherited files.
             map_format: The shape of the map file, using dat will produce a GAMS compatible map.
             profile_format: If wide, the time indexes will be used as columns, if tall, there will be only one value column.
+            support_sets: If true, structural validation sets will be part of the output. Defaults to false
         """
         dataframes = kwargs.get("dataframes", None)
         if dataframes is None:
@@ -75,6 +76,14 @@ class Dataset:
         timeseries = dataframes["timeseries"]
         maps = dataframes["maps"]
         extension = f".{fileformat}"
+        if support_sets:
+            # FIXME: We could use the schemas not to hard code this 
+            sets["set_timemodel"] = build_timeseries_range()
+            sets["set_profiletypes"] = ["lower", "fixed", "upper"]
+            sets["set_distancetypes"] = ["land", "sea"]
+            sets["set_accnodesdata"] = list(set(dataframes["sets"].get("set_nodesdata", []) + dataframes["sets"].get("set_accnodes", []) + ["global"]))
+            sets["set_linksdata"]  = list(set(dataframes["sets"].get("set_linksdata", [])  + ["global"] ))
+            sets["set_years"]  = list(set(dataframes["sets"].get("set_years", [])  + ["horizon"] ))
         for ifile, setlist in sets.items():
             self.write_set_file(
                 data=setlist, parent=output_path, name=ifile, extension=extension
@@ -300,11 +309,17 @@ class DirectoryDataset(Dataset):
             dataframe = self.read_file(
                 path_list[-1]
             )
-            dataframe = DataFrame() if dataframe is None else dataframe
-            setlist = dataframe.index.tolist()
+            setlist = self._set_dataframe_to_list(dataframe)
             _name = name.replace(".dat", "").replace(".csv", "").lower()
+            # FIXME: Remove global and horizon from "working" dataframe?
+            if _name in ["set_accnodesdata", "set_linksdata", "set_years"]:
+                setlist = [set_element for set_element in setlist if set_element not in ["global", "horizon"]]
             files[_name] = setlist
+            
         return files
+    def _set_dataframe_to_list(self, dataframe):
+        dataframe = DataFrame() if dataframe is None else dataframe
+        return dataframe.index.tolist()
 
     def _inherit_parameters(self):
         """Extract the data from the parameter input files.
@@ -560,7 +575,7 @@ class DataPackage:
                 scenario=scenario, output_path=scenario_output, fileformat=fileformat
             )
 
-    def export(self, output_path,  fileformat="csv", map_format="dat", profile_format="wide", **kwargs):
+    def export(self, output_path,  fileformat="csv", map_format="dat", profile_format="wide", support_sets=False, **kwargs):
         """This function writes the stored scenarios as a folder structure in the output_directory.
         """
         # export base scenario first
@@ -568,7 +583,7 @@ class DataPackage:
         if not self.scenarios["base"].ready:
             self.scenarios["base"].inherit(as_lists=False, index_names=index_names)
         self.scenarios["base"].write(
-                output_path=output_path, inspect=False, fileformat=fileformat, map_format=map_format, profile_format=profile_format, **kwargs
+                output_path=output_path, inspect=False, fileformat=fileformat, map_format=map_format, profile_format=profile_format, support_sets=support_sets, **kwargs
             )
         for k in self.scenarios:
             if k != "base":
@@ -586,5 +601,5 @@ class DataPackage:
                                 )
                 tmp_subscenario.write(output_path=scenario_folder, inspect=False, 
                                       fileformat=fileformat, map_format=map_format,
-                                      profile_format=profile_format, infer=False, **kwargs)
+                                      profile_format=profile_format, infer=False, support_sets=False, **kwargs)
 
