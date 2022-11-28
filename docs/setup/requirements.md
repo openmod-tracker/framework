@@ -8,7 +8,7 @@ lang: en-US
 For the installation of REMix the following software installations are required:
 - GAMS (version 37 or above)
 - Python >=3.7 (or Anaconda/Miniconda/Miniforge (mamba) to manage multiple Python environments)
-- Make sure your GAMS license file `gamslice.txt` is placed in the GAMS installation directory at `C:\GAMS\VERSION#\`.
+- Make sure your GAMS license file `gamslice.txt` is placed in the GAMS installation directory at `C:\GAMS\VERSION#\` or in `~/Documents/GAMS` for newer installations.
 
 ## Adding GAMS as environment variable
 
