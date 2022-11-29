@@ -23,7 +23,7 @@ git clone https://gitlab.dlr.de/remix/framework.git
 
 ```bash
 cd framework
-conda create -n remix-env python=3.9
+conda create -n remix-env python
 conda activate remix-env
 pip install -e .
 ```
@@ -95,7 +95,7 @@ Branches available are:
 These branches are typically under active development and are not ensured (see
 below to get the list of branches available).
 
-- specific version: You can check out a specific version of REMix, e.g. `0.7.0`.
+- specific version: You can check out a specific version of REMix, e.g. `0.8.0`.
 
 Check out any branch by using
 
