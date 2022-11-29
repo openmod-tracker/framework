@@ -4,8 +4,9 @@ In this section you will learn how to set up your local machine to
 create and run REMix models. The workflow provided here assumes that
 you have
 
-- a recent [GAMS](https://www.gams.com/) installation (version 37 or above), which is in your PATH in the environment variables,
-- a Python installation, for example managed with conda or mamba.
+- a recent [GAMS](https://www.gams.com/) installation (version 37 or above), which is in your PATH in the environment variables (more detailed explanation below),
+- a Python installation (>=3.7), for example managed with conda or mamba.
+- Make sure your GAMS license file `gamslice.txt` is placed in the GAMS installation directory at `C:\GAMS\VERSION#\` or in `~/Documents/GAMS` for newer installations.
 
 The following steps are shown
 with conda as example, but should work analogously with other Python
@@ -104,3 +105,46 @@ git checkout name-of-the-branch-or-version
 git pull -r
 ```
 and replacing `name-of-the-branch-or-version` with, for example, `dev`.
+
+## Adding GAMS as environment variable
+
+When running the steps above, you might be running into problems. One could be that your GAMS installation did not execute correctly. For that to work, you might have to set system environment variables yourself. Search in the Windows menu for `Edit environment variables for your account` or `Umgebungsvariablen für dieses Konto bearbeiten` depending on your language settings. In the upper part, create a new user variable called `GAMS_DIR` and give it the value `C:\GAMS\VERSION#;C:\GAMS\VERSION#\gbin` replacing `VERSION#` with your installed version of GAMS.
+
+Make sure that `C:\GAMS\VERSION#` is also added to the environment variable `PATH`. Usually it is added during installation of GAMS, but sometimes it is not. You can do that, but just adding the `GAMS_DIR` variable created before. In Windows, you can do that by adding a line to `Path containing` `%GAMS_DIR%` (which is referring to the variable between the percent signs).
+
+## Check if GAMS installation is working
+
+ To check if GAMS is correctly installed on your machine, you can open a Git Bash and enter `gams`. This should prompt something similar to the following lines of code:
+
+``` bash
+--- Job ? Start 05/31/22 16:54:45 38.2.1 96226ea8 WEX-WEI x86 64bit/MS Windows
+***
+*** GAMS Base Module 38.2.1 96226ea8 Feb 19, 2022          WEI x86 64bit/MS Window
+***
+*** GAMS Development Corporation
+*** 2751 Prosperity Ave, Suite 210
+*** Fairfax, VA 22031, USA
+*** +1 202-342-0180, 1 202-342-0181 fax
+*** support@gams.com, www.gams.com
+***
+*** GAMS Release     : 38.2.1 96226ea8 WEX-WEI x86 64bit/MS Windows
+*** Release Date     : Feb 19, 2022
+*** To use this release, you must have a valid license file for
+*** this platform with maintenance expiration date later than
+*** Jan 31, 2022
+*** System Directory : C:\GAMS\38\
+***
+*** License          : C:\GAMS\38\gamslice.txt
+*** INFORMATION ON YOU LICENCE FILE 
+*** INSTITUTE
+*** LICENSE NUMBER
+*** License Admin: NAME
+***
+*** Licensed platform                             : Generic popular platforms
+*** The installed license is valid.
+*** Maintenance expiration date (GAMS base module): Nov 24, 2022
+*** Note: For solvers, other expiration dates may apply.
+*** Run gamslib model licememo for more details.
+*** Status: Normal completion
+--- Job ? Stop 05/31/22 16:54:45 elapsed 0:00:00.005
+```
