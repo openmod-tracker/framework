@@ -11,6 +11,8 @@ Some key features include:
 - Energy system sectors and beyond such as modeling of energy-water nexus
 - Multi-criteria optimization for ecological and resilience indicators
 
+The documentation of REMix ist hosted online on https://remix.pages.gitlab.dlr.de/framework/.
+
 ## How to use
 
 To run a REMix model, users need a recent [GAMS](https://www.gams.com/)
@@ -24,7 +26,7 @@ git clone https://gitlab.dlr.de/remix/framework.git
 
 ```bash
 cd framework
-conda create -n remix-env python=3.9
+conda create -n remix-env python
 conda activate remix-env
 pip install -e .[dev]
 ```
@@ -44,13 +46,13 @@ conda activate remix-env
 remix run --datadir=/path/to/data/folder/of/your/model/data
 ```
 
-All configration options available with the command line tool are documented
+All configuration options available with the command line tool are documented
 in the online documentation.
 
 ## Latest publications using REMix
 
-* [Gils et al., 2021, Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany](https://www.sciencedirect.com/science/article/pii/S0960148121011769)
-* [Sasanpour et al., 2021, Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system](https://www.sciencedirect.com/science/article/pii/S2352484721004704)
+* [Gils et al. (2021): "Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany"](https://www.sciencedirect.com/science/article/pii/S0960148121011769)
+* [Sasanpour et al. (2021): "Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system"](https://www.sciencedirect.com/science/article/pii/S2352484721004704)
 
 ## Contribute to REMix
 
@@ -61,6 +63,12 @@ have included a respective section in our
 
 ## Authors and contributors
 
+Authors: https://remix.pages.gitlab.dlr.de/framework/dev/authors.html
+
+Contributors: https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html
 
 ## Acknowledgments
 
+The development of REMix has been financed through a lot of projects over the years. These are:
+
+...
