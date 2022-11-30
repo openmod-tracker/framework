@@ -31,8 +31,7 @@ conda activate remix-env
 pip install -e .[dev]
 ```
 
-Please find the extensive installation instructions in the online documentation:
-[https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html](https://remix.pages.gitlab.dlr.de/docs/install-remix.html)
+Please find the extensive installation instructions in the [online documentation](https://remix.pages.gitlab.dlr.de/docs/install-remix.html).
 
 Additionally, a data project is required which contains the parametrization of
 the model scope and technologies. We provide
@@ -47,7 +46,7 @@ remix run --datadir=/path/to/data/folder/of/your/model/data
 ```
 
 All configuration options available with the command line tool are documented
-in the online documentation.
+in the online documentation (https://remix.pages.gitlab.dlr.de/framework/dev/reference/index.html).
 
 ## Latest publications using REMix
 
@@ -61,11 +60,13 @@ helps, and credit will always be given. To learn how to contribute to REMix we
 have included a respective section in our
 [online documentation](https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html).
 
-## Authors and contributors
+## Authors
 
-Authors: https://remix.pages.gitlab.dlr.de/framework/dev/authors.html
+https://remix.pages.gitlab.dlr.de/framework/dev/authors.html
 
-Contributors: https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html
+## Contributors
+
+https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html
 
 ## Acknowledgments
 
