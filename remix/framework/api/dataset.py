@@ -134,17 +134,7 @@ class Dataset:
         extension : str
             Datatype extension, e.g. .csv, .dat.
         """
-        filename = name + extension
-        self.logger(f"Inheriting data for file {name}")
-        if isinstance(data, list):
-            data = self._merge_dfs(data)
-
-        if len(data.index) != 0:
-            map_format = kwargs.get("map_format", "dat")
-            if (map_format == "dat") | (extension == ".dat"):
-                to_dat(data, join(parent, filename))
-            else:
-                data.to_csv(join(parent, filename))
+        self.write_parameter_file(data, parent, name, extension, **kwargs)
 
     def write_parameter_file(self, data, parent, name, extension, **kwargs):
         """Write a parameter file.
@@ -161,12 +151,13 @@ class Dataset:
             Datatype extension, e.g. .csv, .dat.
         """
         filename = name + extension
+        self.logger(f"Inheriting data for file {name}")
         if isinstance(data, list):
             data = self._merge_dfs(data)
 
         if len(data.index) != 0:
-            self.logger(f"Inheriting data for file {name}")
-            if extension == ".dat":
+            map_format = kwargs.get("map_format", None)
+            if (map_format == "dat") | (extension == ".dat"):
                 to_dat(data, join(parent, filename))
             else:
                 data.to_csv(join(parent, filename))
