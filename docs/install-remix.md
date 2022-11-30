@@ -6,7 +6,8 @@ you have
 
 - a recent [GAMS](https://www.gams.com/) installation (version 37 or above), which is in your PATH in the environment variables (more detailed explanation below),
 - a Python installation (>=3.7), for example managed with conda or mamba.
-- Make sure your GAMS license file `gamslice.txt` is placed in the GAMS installation directory at `C:\GAMS\VERSION#\` or in `~/Documents/GAMS` for newer installations.
+- Make sure your GAMS license file `gamslice.txt` is placed in the GAMS installation directory 
+at `C:\GAMS\VERSION#\` or in `~/Documents/GAMS` for newer installations.
 
 The following steps are shown
 with conda as example, but should work analogously with other Python
@@ -32,9 +33,12 @@ pip install -e .
 In case something went wrong, please have a look at the list of frequent
 issues below or open an issue on [our REMix GitLab](https://gitlab.com/remix/framework/issues).
 
-For the tutorials to run, you might need to install some extra packages into the `remix-env` you just installed. These are listed
-in the `tutorial_env.yaml` in the `tutorials/` directory. You can
-also create a dedicated environment from there.
+In order to successfully run the tutorials some additional packages are needed. They can be
+installed as follows.
+
+```bash
+pip install -e .[tutorials]
+```
 
 ## Create and run a REMix model
 
