@@ -32,6 +32,10 @@ pip install -e .
 In case something went wrong, please have a look at the list of frequent
 issues below or open an issue on [our REMix GitLab](https://gitlab.com/remix/framework/issues).
 
+For the tutorials to run, you might need to install some extra packages into the `remix-env` you just installed. These are listed
+in the `tutorial_env.yaml` in the `tutorials/` directory. You can
+also create a dedicated environment from there.
+
 ## Create and run a REMix model
 
 To create and run REMix models after the installation, you will need to
