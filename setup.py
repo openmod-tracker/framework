@@ -41,7 +41,7 @@ TUTORIALS = [
     "ipykernel",
     "matplotlib",
     "basemap"
-        ]
+]
 
 DOCS = [
     "myst_parser",
