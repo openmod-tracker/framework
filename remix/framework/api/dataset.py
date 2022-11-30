@@ -350,9 +350,9 @@ class DirectoryDataset(Dataset):
 
     def _inherit_dataframes(self):
         sets = self._inherit_sets()
-        parameters = self._inherit_parameters()
+        parameters = self._inherit_tables(self.parameters)
         timeseries = self._inherit_timeseries()
-        maps = self._inherit_maps()
+        maps = self._inherit_tables(self.maps)
         self.dataframes = {
             "sets": sets,
             "parameters": parameters,
@@ -401,31 +401,19 @@ class DirectoryDataset(Dataset):
         else:
             return dataframe.index.tolist()
 
-    def _inherit_parameters(self):
-        """Extract the data from the parameter input files.
+    def _inherit_tables(self, data):
+        """Extract the data from the input files.
 
-        Parameters are tabular data in .dat or .csv format
+        The input files can be maps, which usually are point delimited files with two columns or they can be
+        parameters, which are tabular data in .dat or .csv format.
+
+        Parameters
+        ----------
+        data : dict
+            Dictonary of names and paths to the data.
         """
         files = {}
-        for name, path_list in self.parameters.items():
-            path_list.sort(key=lambda x: len(Path(x).parents))
-            df_list = [
-                self.read_file(path) for path in path_list
-            ]
-            df_list = [frame for frame in df_list if frame is not None]
-            file_schema = self._get_file_schema(path_list[0])
-            dataframe = self._merge_dfs(df_list, file_schema)
-            _name = name.replace(".dat", "").replace(".csv", "").lower()
-            files[_name] = dataframe
-        return files
-
-    def _inherit_maps(self):
-        """Extract the data from the map input files.
-
-        Maps are usually point delimited files with two columns.
-        """
-        files = {}
-        for name, path_list in self.maps.items():
+        for name, path_list in data.items():
             path_list.sort(key=lambda x: len(Path(x).parents))
             df_list = [
                 self.read_file(path) for path in path_list
