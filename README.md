@@ -11,14 +11,6 @@ Some key features include:
 - Energy system sectors and beyond such as modeling of energy-water nexus
 - Multi-criteria optimization for ecological and resilience indicators
 
-For the documentation of REMix see https://remix.pages.gitlab.dlr.de/framework/.
-
-1. [How to use](#how-to-use)
-2. [Latest publications using REMix](#latest-publications-using-remix)
-3. [Contributing to REMix](#contributing-to-remix)
-2. [Authors and contributors](#authors-and-contributors)
-3. [Acknowledgements](#acknowledgements)
-
 ## How to use
 
 To run a REMix model, users need a recent [GAMS](https://www.gams.com/)
