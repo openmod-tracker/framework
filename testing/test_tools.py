@@ -4,13 +4,14 @@ from remix.framework.tools.inheritance import main_inheritance
 
 MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
 class TestInheritance:
-    def test_main_inheritance(tmp_dir):
+    def test_main_inheritance(self, tmpdir):
 
-        scr_dir = Path(f'{tmp_dir}'.strip()).as_posix()
+        scr_dir = Path(f'{tmpdir}'.strip()).as_posix()
         base_path = Path(f'{MINIMAL_LP_PATH} '.strip()).as_posix()
         scen_dir = "."
 
         main_inheritance(scr_dir, base_path, scen_dir, roundts=1,  _logger=print)
+        assert len(list(Path(scr_dir).iterdir())) == 38
 
 
 
