@@ -130,9 +130,9 @@ m.set.add(list(sorted(set(m.map.aggregatenodesmodel.index.get_level_values(1))))
 
 # Set the years to be considered in the model and the years to be optimized
 # "set_years"
-m.set.add(["1980", "1990", "2000", "2010", "2020", "2030", "2040", "2050"], "years")
+m.set.add(["2030"], "years")  # must include all years that data is provided for in the model
 # "set_yearsSel"
-m.set.add(["2030"], "yearssel")
+m.set.add(["2030"], "yearssel")  # years to be optimised
 # %% [markdown]
 # ### Setting the objective function and indicator bounds
 #
