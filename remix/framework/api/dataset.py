@@ -93,6 +93,7 @@ class Dataset:
             sets["set_accnodesdata"] = list(set(dataframes["sets"].get("set_nodesdata", []) + dataframes["sets"].get("set_accnodes", []) + ["global"]))
             sets["set_linksdata"]  = list(set(dataframes["sets"].get("set_linksdata", [])  + ["global"] ))
             sets["set_years"]  = list(set(dataframes["sets"].get("set_years", [])  + ["horizon"] ))
+
         for ifile, setlist in sets.items():
             self.write_set_file(
                 data=setlist, parent=output_path, name=ifile, extension=extension
@@ -137,11 +138,12 @@ class Dataset:
         self.logger(f"Inheriting data for file {name}")
         if isinstance(data, list):
             data = self._merge_dfs(data)
-        map_format = kwargs.get("map_format", "dat")
-        if (map_format == "dat") | (extension == ".dat"):
-            to_dat(data, join(parent, filename))
-        else:
-            if len(data.index) != 0:
+
+        if len(data.index) != 0:
+            map_format = kwargs.get("map_format", "dat")
+            if (map_format == "dat") | (extension == ".dat"):
+                to_dat(data, join(parent, filename))
+            else:
                 data.to_csv(join(parent, filename))
 
     def write_parameter_file(self, data, parent, name, extension, **kwargs):
@@ -161,7 +163,8 @@ class Dataset:
         filename = name + extension
         if isinstance(data, list):
             data = self._merge_dfs(data)
-        if not data.empty:
+
+        if len(data.index) != 0:
             self.logger(f"Inheriting data for file {name}")
             if extension == ".dat":
                 to_dat(data, join(parent, filename))
