@@ -1,13 +1,17 @@
 import pytest
+from pathlib import Path
+from remix.framework.tools.inheritance import main_inheritance
 
-
-@pytest.mark.skip(reason="Not implemented")
+MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
 class TestInheritance:
-    def test_get_paths_per_file():
-        raise NotImplementedError
+    def test_main_inheritance(tmp_dir):
 
-    def test_main_inheritance():
-        raise NotImplementedError
+        scr_dir = Path(f'{tmp_dir}'.strip()).as_posix()
+        base_path = Path(f'{MINIMAL_LP_PATH} '.strip()).as_posix()
+        scen_dir = "."
+
+        main_inheritance(scr_dir, base_path, scen_dir, roundts=1,  _logger=print)
+
 
 
 @pytest.mark.skip(reason="Not implemented")

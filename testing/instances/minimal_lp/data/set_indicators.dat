@@ -1,5 +1,5 @@
-EmissionTax
-FuelCost
-Invest
-OMFix
-SystemCost
+EmissionTax "emission tax k€"
+FuelCost "fuel cost k€"
+Invest "investment cost k€"
+OMFix "operation and management cost k€" 
+SystemCost "system cost k€"
