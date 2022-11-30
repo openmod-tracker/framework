@@ -97,7 +97,8 @@ def _find_gams_pythonapi():
 
 
 def run_remix(**kwargs):
-    """Run a REMix model.
+    """
+    Python API to run a REMix model.
 
     Returns
     -------

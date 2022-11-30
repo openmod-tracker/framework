@@ -27,7 +27,28 @@ def program_run(
     roundts: Optional[int] = typer_args["roundts"],
     keep: Optional[int] = typer_args["keep"],
 ):
-    """Run a remix model."""
+    """
+    Run a remix model from the command line.
+
+    Example
+    -------
+    In your favorite terminal, type e.g.:
+
+    .. code::
+
+        remix run --datadir=path/to/datadir
+
+    For more information on the parameters available you can use
+
+    .. code::
+
+        remix run --helo
+
+    .. note::
+
+        The arguments `names`, `postcalc`, `roundts`, `keep` are binary selection between 0 (False)
+        and 1 (True).
+    """
     kwargs = locals()
 
     for arg in gamskwargs.args:

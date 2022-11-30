@@ -39,9 +39,9 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
         Format of the output dataset. Defaults to "dat".
     mapformat : str
         Format of the map, if dat will produce a GAMS comaptible input. Defaults to "dat".
-    profile_format : str 
+    profile_format : str
         Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep. Defaults to "wide".
-    indexnames : bool 
+    indexnames : bool
         If false the indexes will have no names, only works for csv. Defaults to False.
     """
     if frictionless:
@@ -86,5 +86,3 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
     data_package = DataPackage(datadir, dataset_class=DataClass, index_names=indexnames)
     Path(outputdir).mkdir(exist_ok=True, parents=True)
     data_package.export(outputdir, fileformat=outformat, map_format=mapformat, profile_format=profileformat, index_names=indexnames, support_sets=supportsets)
-
-
