@@ -101,18 +101,19 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # optimized.
 #
 # Our model will comprise four regions, also referred to as "nodes", whose names can be arbitrarily chosen. Here, they
-# are called `CH_model`, `DE_model`, `FR_model` and `IT_model`. However, they have nothing to do with the actual energy
-# systems of the countries these abbreviations hint at.
+# are called `CH_model`, `DE_model`, `FR_model` and `IT_model` (although having nothing to do with the actual energy
+# systems of the countries these abbreviations hint at). In the first two tutorials, we will only use one node, which is
+# `DE_data`/`DE_model`, so the other nodes are not needed until tutorial 103.
 
 # %%
 # "map_aggregateNodesModel.dat"
 # DataFrame for aggregation from data to model regions
 df = pd.DataFrame(
     [
-        ["CH_data", "CH_model", 1],
+        ["CH_data", "CH_model", 1],  # not strictly necessary for tutorial 1 and 2
         ["DE_data", "DE_model", 1],
-        ["FR_data", "FR_model", 1],
-        ["IT_data", "IT_model", 1],
+        ["FR_data", "FR_model", 1],  # not strictly necessary for tutorial 1 and 2
+        ["IT_data", "IT_model", 1],  # not strictly necessary for tutorial 1 and 2
     ]
 )
 df.columns = ["nodesData", "nodesModel", "aggregate"]
