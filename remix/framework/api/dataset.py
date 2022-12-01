@@ -216,13 +216,21 @@ class Dataset:
 
     @classmethod
     def from_dataframes(cls, dataframes: dict, version="latest", name="default", **kwargs):
-        """Factory method to create an instance of AbstractDataset from a
-        dictionary of dataframes.
+        """Factory method to create an instance of AbstractDataset from a dictionary of dataframes.
 
-        Arguments:
-            dataframes : Dictionary of input dataframes.
-            version : REMix model version, defaults to "latest".
-            name : name of the scenario, defaults to "default".
+        Parameters
+        ----------
+        dataframes : dict
+             Dictionary of input dataframes
+        version : str, optional
+            REMix model version, defaults to "latest", by default "latest"
+        name : str, optional
+            name of the scenario, defaults to "default", by default "default"
+
+        Returns
+        -------
+        classinstance
+            Instance of Dataset or any childclass
         """
         defaults_deep = default_dataframes(version=version, flat=False)
         if dataframes.keys() == defaults_deep.keys():
@@ -249,21 +257,28 @@ class Dataset:
 class DirectoryDataset(Dataset):
     """REMix scenario directory dataset.
 
-    This class's main function is to contain a REMix scenario dataset
-    stored in a file directory.
-    It is mainly designed to be used with its .from_path() method which
-    parses a file path containing .dat or .csv files into a dictionary
-    of dataframes. CSV files read by this class have the legacy form
-    without index names.
+    This class's main function is to contain a REMix scenario dataset stored in a file directory.
 
-    Attributes:
-        path : Path where the items input files are located.
-        files : List of files contained in the object.
-        name : Name of the scenario.
-        parent_files : Files of parent scenario.
-        version : REMix model version.
-        dataframes: Dataframes contained in the object.
-        roundts : If 1, the output functions will round time series values.
+    It is mainly designed to be used with its :py:meth:`remix.framework.api.dataset.DirectoryDataset.from_path` method
+    which parses a file path containing .dat or .csv files into a dictionary of dataframes. csv files read by this
+    class have the legacy form without index names.
+
+    Parameters
+    ----------
+    dataframes: dict, optional
+        Dataframes contained in the object, defaults to None.
+    files : list, optional
+        List of files contained in the object, defaults to empty list.
+    name : str, optional
+        Name of the scenario, defaults to "base".
+    parent_files : list, optional
+        Files of parent scenario, defaults to empty list.
+    path : str, optional
+        Path where the items input files are located, defaults to None.
+    roundts : int, optional
+        If 1, the output functions will round time series values, defaults to 0.
+    version : str, optional
+        REMix model version, defaults to "latest".
     """
     def __init__(self, **kwargs) -> None:
         self.dataframes = kwargs.get("dataframes", None)
@@ -280,8 +295,7 @@ class DirectoryDataset(Dataset):
         self.own_files = []
 
     def _find_files(self) -> None:
-        """Find all the files with the extension .dat if this finds nothing, it will look for the csv extension
-        instead."""
+        """Find all the files with the extension .dat. If none are found it will look for the csv extension instead."""
         files = list(Path(self.path).glob("*.dat"))
         if len(files) == 0:
             files = list(Path(self.path).glob("*.csv"))
@@ -340,6 +354,7 @@ class DirectoryDataset(Dataset):
             raise RuntimeError("Duplicate files found in the input")
 
     def _inherit_dataframes(self):
+        """Run the inheritance on all dataframes"""
         sets = self._inherit_sets()
         parameters = self._inherit_tables(self.parameters)
         timeseries = self._inherit_timeseries()
@@ -486,14 +501,14 @@ class DirectoryDataset(Dataset):
 
         Parameters
         ----------
-        df : _type_
-            _description_
-        file : _type_
-            _description_
-        _logger : _type_, optional
-            _description_, by default None
-        file_schema : _type_, optional
-            _description_, by default None
+        df : pandas.DataFrame
+            Original DataFrame from raw input data.
+        file : str
+            Path of the input file
+        _logger : FunctionType, optional
+            A logging function that takes strings as input. Defaults to lambda x: None.
+        file_schema : dict, optional
+            Schema for the current file, only a placeholder in this method, by default None
 
         Returns
         -------
@@ -537,8 +552,7 @@ class DirectoryDataset(Dataset):
         inherit: bool = False,
         **kwargs
     ):
-        """Factory method to create an instance of DirectoryDataset from a
-        filepath.
+        """Factory method to create an instance of DirectoryDataset from a filepath.
 
         Parameters
         ----------
@@ -556,6 +570,11 @@ class DirectoryDataset(Dataset):
             A logging function that takes strings as input. Defaults to lambda x: None.
         inherit : bool, optional
             Inherit the scenario, defaults to False.
+
+        Returns
+        -------
+        classinstance
+            Instance of the desired class.
         """
         if parent_files is None:
             parent_files = []
@@ -692,6 +711,19 @@ class DataPackage:
 
     def export(self, output_path,  fileformat="csv", map_format="dat", profile_format="wide", support_sets=False, **kwargs):
         """This function writes the stored scenarios as a folder structure in the output_directory.
+
+        Parameters
+        ----------
+        output_path : str
+            Path to
+        fileformat : str, optional
+            Format for the files, by default "csv"
+        map_format : str, optional
+            Formal for the map files, by default "dat"
+        profile_format : str, optional
+            Tall or wide time series format, by default "wide"
+        support_sets : bool, optional
+            _description_, by default False
         """
         # export base scenario first
         index_names=kwargs.get("index_names", False)
