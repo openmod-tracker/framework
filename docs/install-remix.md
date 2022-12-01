@@ -9,19 +9,27 @@ you have
 - Make sure your GAMS license file `gamslice.txt` is placed in the GAMS installation directory 
 at `C:\GAMS\VERSION#\` or in `~/Documents/GAMS` for newer installations.
 
-The following steps are shown
+We are hosting REMix open source on GitLab. You can clone it from there using your local Git installation
+
+```bash
+git clone https://gitlab.com/dlr-ve/esy/remix/framework.git
+```
+
+or by downloading the repository manually from the following link and unzipping the content to a system folder of your choice: https://gitlab.com/dlr-ve/esy/remix/framework
+
+Additionally, you need a Python environment to run REMix. The following steps are shown
 with conda as example, but should work analogously with other Python
 environment managers like ``virtualenv`` or ``mamba``.
 
-<!---. ```bash
-conda create -n remix-env python=3.9
-conda activate remix-env
-pip install remix.framework
-```--->
+When wanting to install the remix.framework package from PyPi, you can do as follows:
 
 ```bash
-git clone https://gitlab.dlr.de/remix/framework.git
+conda create -n remix-env python
+conda activate remix-env
+pip install remix.framework
 ```
+
+You can also create a REMix environment after have cloned or downloaded the repository to a system directory of your choice.
 
 ```bash
 cd framework
@@ -34,11 +42,19 @@ In case something went wrong, please have a look at the list of frequent
 issues below or open an issue on [our REMix GitLab](https://gitlab.com/remix/framework/issues).
 
 In order to successfully run the tutorials some additional packages are needed. They can be
-installed as follows.
+installed as follows 
+
+```bash
+pip install remix[tutorials]
+```
+
+from PyPi or, after cloning the repository, you can also do
 
 ```bash
 pip install -e .[tutorials]
 ```
+
+in your environment and framework directory similar to above.
 
 ## Create and run a REMix model
 
