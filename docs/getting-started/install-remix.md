@@ -15,7 +15,7 @@ We are hosting REMix open source on GitLab. You can clone it from there using yo
 git clone https://gitlab.com/dlr-ve/esy/remix/framework.git
 ```
 
-or by downloading the repository manually from the following link and unzipping the content to a system folder of your choice: https://gitlab.com/dlr-ve/esy/remix/framework
+or by downloading [the repository](https://gitlab.com/dlr-ve/esy/remix/framework) manually and unzipping the content to a system folder of your choice.
 
 Additionally, you need a Python environment to run REMix. The following steps are shown
 with conda as example, but should work analogously with other Python
