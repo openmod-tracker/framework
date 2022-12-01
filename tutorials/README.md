@@ -4,7 +4,7 @@ This repository contains tutorials on building basic models in the energy system
 
 To get an overview and quick introduction of the tutorial content, head over to https://remix.pages.gitlab.dlr.de/framework/dev/tutorials/tutorials-intro.html for the complete guides.
 
-## Additonal notes on setup of tutorials
+## Additional notes on setup of tutorials
 
 To be able to do the tutorials, you need to have a working REMix installation ready to run on your machine. Make sure you follow the installation instructions on https://remix.pages.gitlab.dlr.de/framework/dev/install-remix.html first.
 
