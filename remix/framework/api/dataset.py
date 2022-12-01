@@ -281,17 +281,10 @@ class DirectoryDataset(Dataset):
         REMix model version, defaults to "latest".
     """
     def __init__(self, **kwargs) -> None:
-        self.dataframes = kwargs.get("dataframes", None)
-        self.files = kwargs.get("files", [])
-        self.logger = lambda x: None
-        self.name = kwargs.get("name", "base")
-        self.parent_files = kwargs.get("parent_files", [])
-        self.path = kwargs.get("path", None)
-        self.roundts = kwargs.get("roundts", 0)
-        self.version = kwargs.get("version", "latest")
-        self.errors = kwargs.get("errors", [])
-        self.ready = False
+        super().__init__(**kwargs)
+
         self._schemas = None
+        self.errors = kwargs.get("errors", [])
         self.own_files = []
 
     def _find_files(self) -> None:
