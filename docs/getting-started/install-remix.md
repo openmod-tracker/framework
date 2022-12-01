@@ -29,7 +29,7 @@ conda activate remix-env
 pip install remix.framework
 ```
 
-You can also create a REMix environment after have cloned or downloaded the repository to a system directory of your choice.
+You can also create a REMix environment after having cloned or downloaded the repository to a system directory of your choice.
 
 ```bash
 cd framework

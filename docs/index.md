@@ -72,7 +72,7 @@ contributing/index
 - :ref:`search`
 ```
 
-## LICENSE
+## License
 
 ```{eval-rst}
 .. include:: /../LICENSE
