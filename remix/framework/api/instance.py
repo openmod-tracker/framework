@@ -13,6 +13,7 @@ from remix.framework.api.run import default_run_remix_kwargs
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import extract_sets
 from remix.framework.schema.templates import sm
+from remix.framework.tools.utilities import fill_missing_values_in_timeseries
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import merge_dicts
@@ -107,6 +108,9 @@ class Instance(DirectoryDataset):
         if read_result:
             resultdir = kwargs.get("resultdir", default_run_remix_kwargs["resultdir"])
             self.result = read_remix_gdx_all(f"{resultdir}/{resultfile}.gdx")
+            for key, data in self.result.items():
+                if "timeModel" in data.index.names and key not in ["timeModel", "timeModelToCalc"]:
+                    self.result[key] = fill_missing_values_in_timeseries(data, self.result["timeModelToCalc"])
         return status
 
     def write(self, output_path=None, inspect=False, fileformat="csv", infer=True, **kwargs):
