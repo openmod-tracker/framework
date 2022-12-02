@@ -31,7 +31,7 @@ def main(as_resource=True):
     Parameters
     ----------
     as_resource : bool, optional
-        _description_, by default True
+        If false the output schemas will contain only OEP compatible inforamtion, by default True.
     """
     # create version specific folder structure
     if not os.path.exists(__versionhome__):
