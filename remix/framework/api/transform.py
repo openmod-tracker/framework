@@ -19,9 +19,9 @@ default_transform_remix_help = {
     "datadir": "Root directory of the dataset you want to transform.",
     "outputdir": "Output directory of the transformed datset",
     "outformat": "Format of the output dataset",
-    "mapformat": "Format of the map, if dat will produce a GAMS comaptible input. Defaults to dat",
-    "profileformat": "Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep. Defaults to wide.",
-    "indexnames": "If 0 the indexes will have no names, only works for csv. Defaults to 0.",
+    "mapformat": "Format of the map, if dat will produce a GAMS comaptible input, by default dat",
+    "profileformat": "Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep, by default wide.",
+    "indexnames": "If 0 the indexes will have no names, only works for csv, by default 0.",
     "supportsets": "If 1, data necessary for validation will be written.",
     "frictionless": "If 1 most of the options will be overridden to generate a frictionless comform dataset."
 }
@@ -36,13 +36,14 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
     outputdir : str
         Directory of the output dataset.
     outformat : str
-        Format of the output dataset. Defaults to "dat".
+        Format of the output dataset, by default "dat".
     mapformat : str
-        Format of the map, if dat will produce a GAMS comaptible input. Defaults to "dat".
+        Format of the map, if dat will produce a GAMS comaptible input, by default "dat".
     profile_format : str
-        Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep. Defaults to "wide".
+        Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep, by
+        default "wide".
     indexnames : bool
-        If false the indexes will have no names, only works for csv. Defaults to False.
+        If false the indexes will have no names, only works for csv, by default False.
     """
     if frictionless:
         outformat = "csv"
@@ -85,4 +86,11 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
 
     data_package = DataPackage(datadir, dataset_class=DataClass, index_names=indexnames)
     Path(outputdir).mkdir(exist_ok=True, parents=True)
-    data_package.export(outputdir, fileformat=outformat, map_format=mapformat, profile_format=profileformat, index_names=indexnames, support_sets=supportsets)
+    data_package.export(
+        outputdir,
+        fileformat=outformat,
+        map_format=mapformat,
+        profile_format=profileformat,
+        index_names=indexnames,
+        support_sets=supportsets
+    )
