@@ -17,13 +17,13 @@ default_transform_remix_kwargs = {
 
 default_transform_remix_help = {
     "datadir": "Root directory of the dataset you want to transform.",
-    "outputdir": "Output directory of the transformed datset",
-    "outformat": "Format of the output dataset",
-    "mapformat": "Format of the map, if dat will produce a GAMS comaptible input, by default dat",
-    "profileformat": "Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep, by default wide.",
-    "indexnames": "If 0 the indexes will have no names, only works for csv, by default 0.",
+    "outputdir": "Output directory of the transformed dataset.",
+    "outformat": "Format of the output dataset.",
+    "mapformat": "Format of the map, if 'dat', will produce a GAMS-comaptible input, by default 'dat'",
+    "profileformat": "Profile format, 'tall' profiles have a single Value column, wide profiles have a column for each timestep, by default 'wide'.",
+    "indexnames": "If 0, the indeces will have no names, only works for csv, by default 0.",
     "supportsets": "If 1, data necessary for validation will be written.",
-    "frictionless": "If 1 most of the options will be overridden to generate a frictionless comform dataset."
+    "frictionless": "If 1, most of the options will be overridden to generate a frictionless-conform dataset."
 }
 
 def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", profileformat="wide", indexnames=False, supportsets=False, frictionless=False):
@@ -38,17 +38,17 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
     outformat : str
         Format of the output dataset, by default "dat".
     mapformat : str
-        Format of the map, if dat will produce a GAMS comaptible input, by default "dat".
+        Format of the map. If "dat", will produce a GAMS comaptible input, by default "dat".
     profile_format : str
-        Profile format, tall profiles have a single Value column, wide profiles have a column for each timestep, by
+        Profile format, "tall" profiles have a single Value column, "wide" profiles have a column for each timestep, by
         default "wide".
     indexnames : bool
-        If false the indexes will have no names, only works for csv, by default False.
+        If False, the indeces will have no names, only works for csv, by default False.
     """
     if frictionless:
         outformat = "csv"
         mapformat = "csv"
-        profileformat ="tall"
+        profileformat = "tall"
         indexnames = True
         supportsets = True
 
@@ -67,19 +67,19 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
             no_names = bool(re.search("\,\,+", first_line)) or bool(re.search("\,\s+\,\s+", first_line))
     else:
         no_names=False
-    if (in_format == ".csv") and (not no_names) and ((outformat=="csv") and (indexnames==True)):
+    if (in_format == ".csv") and (not no_names) and ((outformat == "csv") and (indexnames == True)):
         try:
             import polars as pl
             DataClass = PolarsDataset
         except ImportError:
             DataClass = DirectoryDataset
-    elif (in_format == ".csv")  and no_names and ((outformat=="csv") and (indexnames==True)):
+    elif (in_format == ".csv") and no_names and ((outformat == "csv") and (indexnames == True)):
         DataClass = Instance
-    elif (in_format == ".dat") and ((outformat=="csv") and (indexnames==True)):
+    elif (in_format == ".dat") and ((outformat == "csv") and (indexnames == True)):
         DataClass = Instance
-    elif (in_format == ".csv")  and (not no_names) and ((outformat=="csv") and (indexnames==False)):
+    elif (in_format == ".csv") and (not no_names) and ((outformat == "csv") and (indexnames == False)):
         DataClass = Instance
-    elif (in_format == ".dat") and ((outformat=="csv") and (mapformat!="dat")):
+    elif (in_format == ".dat") and ((outformat == "csv") and (mapformat != "dat")):
         DataClass = Instance
     else:
         DataClass = DirectoryDataset
