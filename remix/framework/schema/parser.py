@@ -9,7 +9,6 @@ from remix.framework import __gamscode__
 from remix.framework import __versionhome__
 
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
-SOURCE_DIRECTORY = __gamscode__
 MODEL_VERSION = "latest"
 TARGET_DIRECTORY_YAML = Path(__versionhome__).joinpath("schema").joinpath("yaml")
 TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("json")
@@ -34,25 +33,31 @@ def main(as_resource=True):
         If false the output schemas will contain only OEP compatible inforamtion, by default True.
     """
     # create version specific folder structure
-    if not os.path.exists(__versionhome__):
-        os.makedirs(__versionhome__)
+    os.makedirs(__versionhome__, exist_ok=True)
     file_list = [
         os.path.join(root, cur_file)
-        for root, _, files in os.walk(SOURCE_DIRECTORY)
+        for root, _, files in os.walk(__gamscode__)
         for cur_file in files
         if (".gms" in cur_file)
     ]
-    [os.makedirs(t, exist_ok=True)for t in TARGETS]
-    sets_file = next(f for f in file_list if Path(f).stem == "sets")
-    set_data = get_all_sets(sets_file)
-    set_profile = get_profile_set(sets_file)
-    set_maps = get_all_maps(sets_file)
-    set_unions = get_all_unions(sets_file)
+    [os.makedirs(t, exist_ok=True) for t in TARGETS]
+
+    sets_file = next(f for f in file_list if "sets.gms" in f)
+    with open(sets_file, "r") as f:
+        lines = f.readlines()
+    chunk = "".join(lines)
+
+    set_data = get_all_sets(chunk)
+    set_profile = get_profile_set(chunk)
+    set_maps = get_all_maps(chunk)
+    set_unions = get_all_unions(chunk)
+
     set_data.extend(set_unions)
     set_data.extend(set_profile)
     set_data = [expand_links(s) for s in set_data]
     set_schemas = [build_set_schema(s) for s in set_data]
-    set_equalities = get_all_eqs(sets_file)
+
+    set_equalities = get_all_eqs(chunk)
     map_schemas = [build_map_schemas(m, set_data, set_equalities) for m in set_maps]
 
     for gams_file in file_list:
@@ -106,7 +111,7 @@ def write_schemas(schemas, as_resource=True):
     schemas : list
         List containing the schema name and respective data
     as_resource : bool, optional
-        _description_, by default True
+        If false the output schemas will contain only OEP compatible inforamtion, by default True.
     """
     for n, t, d, s in schemas:
         resource = {
@@ -125,19 +130,25 @@ def write_schemas(schemas, as_resource=True):
 
 
 def extract_source_data(source_file: Path):
-    """Open source_file and extract the markdown templates [markdown], and the raw parameter tables [tables]"""
+    """Open source_file and extract the markdown templates [markdown], and the raw parameter tables [tables]
+
+    Parameters
+    ----------
+    source_file : Path
+        Path to the .gms source file to be read.
+
+    Returns
+    -------
+    all_tables
+        List of raw data of the tables.
+    """
     with open(source_file, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
-    tables = get_tables(chunk)
-    return tables
-
-
-def get_table(chunk):
-    """Find parameter tables based on a regex pattern"""
-    ## old_pattern: (?s)(\*\s\/\/\s\{table_.*?)(?=/;)
-    table = re.findall(r"(?s)(\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=\/;)", chunk, re.IGNORECASE)
-    return table[0]
+    # old_pattern:  (?s)((\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))
+    all_tables = re.findall(r'(?s)((\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=/;).*?)(?=\))\)', chunk, re.IGNORECASE)
+    all_tables = [dom[0] for dom in all_tables]
+    return all_tables
 
 
 def get_fks(chunk):
@@ -177,17 +188,21 @@ def get_fields(chunk):
     return fields
 
 
-def get_tables(chunk):
-    """Find parameter domains based on a regex pattern"""
-    # old_pattern:  (?s)((\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))
-    all_tables = re.findall(r'(?s)((\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=/;).*?)(?=\))\)', chunk, re.IGNORECASE)
-    all_tables = [dom[0] for dom in all_tables]
-    return all_tables
+def parse_data(chunk):
+    """Transform the list of parameter strings into fields of the schema.
 
+    Parameters
+    ----------
+    chunk : str
+        Single table raw data
 
-def parse_data(raw):
-    """Transform the list of parameter strings into fields of the schema."""
-    table = get_table(raw)
+    Returns
+    -------
+    tuple
+        name, title, description, fields and foreign_keys of this table
+    """
+    ## old_pattern: (?s)(\*\s\/\/\s\{table_.*?)(?=/;)
+    table = re.findall(r"(?s)(\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=\/;)", chunk, re.IGNORECASE)[0]
     fields = get_fields(table)
     raw_list = table.split("\n")
     name = (
@@ -210,7 +225,7 @@ def parse_data(raw):
         .strip()
         .replace("Description: ", "")
     )
-    foreign_keys = get_fks(raw)
+    foreign_keys = get_fks(chunk)
     return name, title, description, fields, foreign_keys
 
 
@@ -247,31 +262,42 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     if "profile" in name.lower():
         fields.extend([PROFILE_VALUE])
 
-    foreign_key_fields = [
-        {
-            "name": fk, "title": set_maps[fk][1],
+    foreign_key_fields = []
+    schema_fks = []
+
+    for fk in fks:
+        foreign_key_fields += [{
+            "name": fk,
+            "title": set_maps[fk][1],
             "type": "integer" if fk in YEARTYPES else "string",
             "isAbout": set_maps[fk][2]
-        } for fk in fks
-    ]
-
-    schema_fks = [
-        {
+        }]
+        schema_fks += [{
             "fields": [fk],
-            "reference": {"fields": [set_maps[fk][0]], "resource": set_maps[fk][3]},
-        }
-        for fk in fks
-    ]
+            "reference": {
+                "fields": [set_maps[fk][0]],
+                "resource": set_maps[fk][3]
+            },
+        }]
 
     foreign_key_fields.extend(fields)
     schema = {"fields": foreign_key_fields, "foreignKeys": schema_fks}
     return name, title, description, schema
 
 
-def get_all_sets(filename):
-    with open(filename, "r") as f:
-        lines = f.readlines()
-    chunk = "".join(lines)
+def get_all_sets(chunk):
+    """Extract all sets from the sets.gms source file.
+
+    Parameters
+    ----------
+    chunk : str
+        Contents of the sets.gms file.
+
+    Returns
+    -------
+    list
+        Raw set data.
+    """
     # old pattern: (?s)(\*\*\s+\/\/\s+SET.*?)(?=.csv)
     sets = re.findall(r"(?s)(\*\*\s+\/\/\s+SET.*?)(?=\/)", chunk, re.IGNORECASE)
     sets_data = [s.split(r"SET:")[-1].strip().split("|") for s in sets]
@@ -283,10 +309,19 @@ def get_all_sets(filename):
     return sets_data
 
 
-def get_profile_set(filename):
-    with open(filename, "r") as f:
-        lines = f.readlines()
-    chunk = "".join(lines)
+def get_profile_set(chunk):
+    """Extract all profile sets from the sets.gms source file.
+
+    Parameters
+    ----------
+    chunk : str
+        Contents of the sets.gms file.
+
+    Returns
+    -------
+    list
+        Raw set data.
+    """
     sets = re.findall(r"(?s)(\*\*\s+\/\/\s+PROFILE.*?)(?=.csv)", chunk, re.IGNORECASE)
     profile_set = [[z.strip() for z in s.split(r"PROFILE:")[-1].strip().split("|")] for s in sets]
     profile_set
@@ -312,10 +347,19 @@ def build_set_schema(set_data):
     return extension, title, description, schema
 
 
-def get_all_maps(filename):
-    with open(filename, "r") as f:
-        lines = f.readlines()
-    chunk = "".join(lines)
+def get_all_maps(chunk):
+    """Extract all maps from the sets.gms source file.
+
+    Parameters
+    ----------
+    chunk : str
+        Contents of the sets.gms file.
+
+    Returns
+    -------
+    list
+        Raw set data.
+    """
     maps = re.findall(r"(?s)(\*\*\s+\/\/\s+MAP.*?)(?=\nset)", chunk, re.IGNORECASE)
     map_data = [s.split(r"MAP:")[-1].strip().split("|") for s in maps]
     for mapd_d in map_data:
@@ -329,10 +373,19 @@ def get_all_maps(filename):
     return map_data
 
 
-def get_all_eqs(filename):
-    with open(filename, "r") as f:
-        lines = f.readlines()
-    chunk = "".join(lines)
+def get_all_eqs(chunk):
+    """Extract all equalities from the sets.gms source file.
+
+    Parameters
+    ----------
+    chunk : str
+        Contents of the sets.gms file.
+
+    Returns
+    -------
+    list
+        Raw set data.
+    """
     sames = re.findall(r"(?s)(\*\*\s+\/\/\s+SAME.*?)(?=\n)", chunk, re.IGNORECASE)
     sames_data = [s.split(r"SAME:")[-1].strip().split("|") for s in sames]
     sames_data = [[sub.strip() for sub in s] for s in sames_data]
@@ -340,10 +393,19 @@ def get_all_eqs(filename):
     return sames_data
 
 
-def get_all_unions(filename):
-    with open(filename, "r") as f:
-        lines = f.readlines()
-    chunk = "".join(lines)
+def get_all_unions(chunk):
+    """Extract all unions from the sets.gms source file.
+
+    Parameters
+    ----------
+    chunk : str
+        Contents of the sets.gms file.
+
+    Returns
+    -------
+    list
+        Raw set data.
+    """
     # old pattern: (?s)(\*\*\s+\/\/\s+UNION.*?)(?=.csv)
     unions = re.findall(r"(?s)(\*\*\s+\/\/\s+UNION.*?)(?=\/)", chunk, re.IGNORECASE)
     union_data = [s.split(r"UNION:")[-1].strip().split("|") for s in unions]
