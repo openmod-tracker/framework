@@ -38,19 +38,19 @@ class Dataset:
     Parameters
     ----------
     dataframes: dict, optional
-        Dataframes contained in the object, defaults to None.
+        Dataframes contained in the object, by default None.
     files : list, optional
-        List of files contained in the object, defaults to empty list.
+        List of files contained in the object, by default empty list.
     name : str, optional
-        Name of the scenario, defaults to "base".
+        Name of the scenario, by default "base".
     parent_files : list, optional
-        Files of parent scenario, defaults to empty list.
+        Files of parent scenario, by default empty list.
     path : str, optional
-        Path where the items input files are located, defaults to None.
+        Path where the items input files are located, by default None.
     roundts : int, optional
-        If 1, the output functions will round time series values, defaults to 0.
+        If 1, the output functions will round time series values, by default 0.
     version : str, optional
-        REMix model version, defaults to "latest".
+        REMix model version, by default "latest".
     """
 
     def __init__(self, **kwargs) -> None:
@@ -69,13 +69,26 @@ class Dataset:
     def write(self, output_path=None, inspect=False, fileformat="csv", map_format="dat", profile_format="wide", support_sets=False, **kwargs):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
-        Arguments:
-            output_path : Directory where the scenario will be written to.
-            inspect : If true, this function will return the dataframes.
-            fileformat : Format of the inherited files.
-            map_format: The shape of the map file, using dat will produce a GAMS compatible map.
-            profile_format: If wide, the time indexes will be used as columns, if tall, there will be only one value column.
-            support_sets: If true, structural validation sets will be part of the output. Defaults to false
+        Parameters
+        ----------
+        output_path : str, optional
+            Directory where the scenario will be written to, by default None
+        inspect : bool, optional
+            If true, this function will return the dataframes, by default False
+        fileformat : str, optional
+            Format of the inherited files, by default "csv"
+        map_format : str, optional
+            The shape of the map file, using dat will produce a GAMS compatible map, by default "dat"
+        profile_format : str, optional
+            If wide, the time indexes will be used as columns, if tall, there will be only one value column, by default
+            "wide"
+        support_sets : bool, optional
+            If true, structural validation sets will be part of the output, by default False
+
+        Returns
+        -------
+        pandas.dataframe
+            In case inspect is True, else returns NoneType.
         """
         dataframes = kwargs.get("dataframes", None)
         if dataframes is None:
@@ -223,9 +236,9 @@ class Dataset:
         dataframes : dict
              Dictionary of input dataframes
         version : str, optional
-            REMix model version, defaults to "latest", by default "latest"
+            REMix model version, by default "latest"
         name : str, optional
-            name of the scenario, defaults to "default", by default "default"
+            name of the scenario, by default "default"
 
         Returns
         -------
@@ -266,19 +279,19 @@ class DirectoryDataset(Dataset):
     Parameters
     ----------
     dataframes: dict, optional
-        Dataframes contained in the object, defaults to None.
+        Dataframes contained in the object, by default None.
     files : list, optional
-        List of files contained in the object, defaults to empty list.
+        List of files contained in the object, by default empty list.
     name : str, optional
-        Name of the scenario, defaults to "base".
+        Name of the scenario, by default "base".
     parent_files : list, optional
-        Files of parent scenario, defaults to empty list.
+        Files of parent scenario, by default empty list.
     path : str, optional
-        Path where the items input files are located, defaults to None.
+        Path where the items input files are located, by default None.
     roundts : int, optional
-        If 1, the output functions will round time series values, defaults to 0.
+        If 1, the output functions will round time series values, by default 0.
     version : str, optional
-        REMix model version, defaults to "latest".
+        REMix model version, by default "latest".
     """
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
@@ -425,6 +438,7 @@ class DirectoryDataset(Dataset):
 
     def _inherit_timeseries(self):
         """Extract the data from the profile input files.
+
         Profiles have a special format very similar to parameters but with a time index.
         """
         files = {}
@@ -471,7 +485,7 @@ class DirectoryDataset(Dataset):
         df_list : list
             List of dataframes to be merged.
         file_schema : str, optional
-           Name of the fileschema, defaults to None.
+           Name of the fileschema, by default None.
 
         Returns
         -------
@@ -499,7 +513,7 @@ class DirectoryDataset(Dataset):
         file : str
             Path of the input file
         _logger : FunctionType, optional
-            A logging function that takes strings as input. Defaults to lambda x: None.
+            A logging function that takes strings as input, by default lambda x: None.
         file_schema : dict, optional
             Schema for the current file, only a placeholder in this method, by default None
 
@@ -554,15 +568,15 @@ class DirectoryDataset(Dataset):
         parent_files : list, optional
             Files of a parent scenario.
         version : str, optional
-            REMix model version, defaults to "latest".
+            REMix model version, by default "latest".
         name : str, optional
-            name of the scenario, defaults to "base".
+            name of the scenario, by default "base".
         roundts : int, optional
-            Round the timeseries to match the GAMS maximum filelength restriction, defaults to 1.
+            Round the timeseries to match the GAMS maximum filelength restriction, by default 1.
         logger : FunctionType, optional
-            A logging function that takes strings as input. Defaults to lambda x: None.
+            A logging function that takes strings as input, by default lambda x: None.
         inherit : bool, optional
-            Inherit the scenario, defaults to False.
+            Inherit the scenario, by default False.
 
         Returns
         -------
@@ -592,11 +606,11 @@ class DataPackage:
     Parameters
     ----------
     path : str, optional
-        Main directory of the package. Defaults to None.
+        Main directory of the package, by default None.
     version : str, optional
-        REMix version. Defaults to "latest".
+        REMix version, by default "latest".
     dataset_calss : Class, optional
-        Dataset managing class, defaults to DiectoryDataset
+        Dataset managing class, by default DiectoryDataset
     """
 
     def __init__(self, path=None, version="latest", **kwargs):
@@ -633,7 +647,18 @@ class DataPackage:
             self.exhaust_subscenarios(sub, parent, name)
 
     def exhaust_subscenarios(self, current_path, parent, name):
-        """Recursive scenario finding task."""
+        """
+        Recursive scenario finding task.
+
+        Parameters
+        ----------
+        current_path : str
+            Name of the current path.
+        parent : str
+            Name of the parent path.
+        name : str
+            Name of the current scenario.
+        """
         this = self.dataset_class.from_path(
             current_path,
             parent_files=parent.files,
@@ -664,7 +689,7 @@ class DataPackage:
         scenario : str
             Main target directory.
         output_path : str, optional
-            Path for the files. Defaults to None.
+            Path for the files, by default None.
         fileformat : str, optional
             Fileformat for the data.
 
@@ -691,7 +716,7 @@ class DataPackage:
         output_path : str
             Main target directory.
         fileformat : str, optional
-            Fileformat for the data.
+            Fileformat for the data, by default "dat".
         """
         for scenario in self.scenarios:
             output_name = scenario.replace("/", "_")
