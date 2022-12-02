@@ -17,6 +17,14 @@ except ImportError as e:
 
 
 class ExcelInstance(Instance):
+    """Excel workbook based  REMix instance (experimental).
+
+    .. note::
+    
+        This feature is experimental and probably unstable. 
+        Try exporting your excel workbook to csv files first.
+
+    """
     def __init__(self, **kwargs) -> None:
         if load_workbook is None:
             raise ImportError("Please install the openpyxl library to use this feature. Tip: use pip install remix.framework[excel]")
@@ -79,6 +87,23 @@ class ExcelInstance(Instance):
 
 
     def write(self, inspect=False, fileformat="csv", infer=True):
+        """This write method exports your input excel file as csv like a normal instance.
+        if excel is given as fileformat it will export a workbook instead.
+
+        Parameters
+        ----------
+        inspect : bool
+            If true it will return a dictionary with the output files. Defaults to False.
+        fileformat : str 
+            xlsx will create an excel workbook. Defaults to "csv".
+        infer : bool
+            If true it will infer set information from the input dataframes. Defaults to True.
+
+        Returns
+        -------
+        pandas.dataframe
+            In case inspect is True, else returns NoneType.
+        """
         if fileformat.lower() == "excel":
             fileformat == "xlsx"
         if fileformat == "xlsx":
