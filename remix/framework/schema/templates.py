@@ -51,7 +51,7 @@ def extract_sets(schema: dict) -> list:
     Parameters
     ----------
     schema : dict
-        _description_
+        Schema of the profile.
 
     Returns
     -------
@@ -250,7 +250,7 @@ def infer_sets(template: dict, schemas: dict) -> set:
 
     Returns
     -------
-    set
+    set : set
         set containing the sets.
     """
     sets = set()
@@ -275,16 +275,21 @@ def infer_sets(template: dict, schemas: dict) -> set:
 def read_named_csv(input: str, schema: dict) -> DataFrame:
     """
     Read input data for a DataFrame from a .csv file.
-
-    Note:
+    
+    .. note::
+    
         This function expects that the index columns are empty.
 
-    Args:
-        file (str): Path to the file
-
-    Returns:
-        pandas.DataFrame: Pandas.DataFrame with the data stored from the .csv
-        file.
+    Parameters
+    ----------
+    file : str
+        Path to the file
+    schema : dict
+        Schema of the tabular data.
+    Returns
+    -------
+    df : pandas.DataFrame
+        Pandas.DataFrame with the data stored from the .csv file.
     """
     if os.stat(input).st_size == 0:
         return None
