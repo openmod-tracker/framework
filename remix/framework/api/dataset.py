@@ -72,18 +72,18 @@ class Dataset:
         Parameters
         ----------
         output_path : str, optional
-            Directory where the scenario will be written to, by default None
+            Directory where the scenario will be written to, by default None.
         inspect : bool, optional
-            If true, this function will return the dataframes, by default False
+            If true, this function will return the dataframes, by default False.
         fileformat : str, optional
-            Format of the inherited files, by default "csv"
+            Format of the inherited files, by default "csv".
         map_format : str, optional
-            The shape of the map file, using dat will produce a GAMS compatible map, by default "dat"
+            The shape of the map file, using "dat" will produce a GAMS-compatible map, by default "dat".
         profile_format : str, optional
-            If wide, the time indexes will be used as columns, if tall, there will be only one value column, by default
-            "wide"
+            If "wide", the time indeces will be used as columns, if "tall", there will be only one value column,
+            by default "wide".
         support_sets : bool, optional
-            If true, structural validation sets will be part of the output, by default False
+            If true, structural validation sets will be part of the output, by default False.
 
         Returns
         -------
@@ -104,8 +104,8 @@ class Dataset:
             sets["set_profiletypes"] = ["lower", "fixed", "upper"]
             sets["set_distancetypes"] = ["land", "sea"]
             sets["set_accnodesdata"] = list(set(dataframes["sets"].get("set_nodesdata", []) + dataframes["sets"].get("set_accnodes", []) + ["global"]))
-            sets["set_linksdata"]  = list(set(dataframes["sets"].get("set_linksdata", [])  + ["global"] ))
-            sets["set_years"]  = list(set(dataframes["sets"].get("set_years", [])  + ["horizon"] ))
+            sets["set_linksdata"] = list(set(dataframes["sets"].get("set_linksdata", []) + ["global"]))
+            sets["set_years"] = list(set(dataframes["sets"].get("set_years", []) + ["horizon"]))
 
         for ifile, setlist in sets.items():
             self.write_set_file(
@@ -122,7 +122,7 @@ class Dataset:
 
         for ifile, dataframe in maps.items():
             self.write_map_file(
-                data=dataframe, parent=output_path, name=ifile, extension=extension,map_format=map_format
+                data=dataframe, parent=output_path, name=ifile, extension=extension, map_format=map_format
             )
 
         dataframes = {
@@ -141,7 +141,7 @@ class Dataset:
         data : pandas.Dataframe, list
             Data to write.
         parent : str
-            Path to the parent diretory.
+            Path to the parent directory.
         name : str
             Name of the map file
         extension : str
@@ -157,9 +157,9 @@ class Dataset:
         data : pandas.Dataframe, list
             Data to write.
         parent : str
-            Path to the parent diretory.
+            Path to the parent directory.
         name : str
-            Name of the parameter file
+            Name of the parameter file.
         extension : str
             Datatype extension, e.g. .csv, .dat.
         """
@@ -183,7 +183,7 @@ class Dataset:
         data : pandas.Dataframe, list
             Data to write.
         parent : str
-            Path to the parent diretory.
+            Path to the parent directory.
         name : str
             Name of the set file
         extension : str
@@ -204,7 +204,7 @@ class Dataset:
         data : pandas.Dataframe, list
             Data to write.
         parent : str
-            Path to the parent diretory.
+            Path to the parent directory.
         name : str
             Name of the profile file
         extension : str
@@ -229,16 +229,16 @@ class Dataset:
 
     @classmethod
     def from_dataframes(cls, dataframes: dict, version="latest", name="default", **kwargs):
-        """Factory method to create an instance of AbstractDataset from a dictionary of dataframes.
+        """Factory method to create an instance of AbstractDataset from a dictionary of DataFrames.
 
         Parameters
         ----------
         dataframes : dict
-             Dictionary of input dataframes
+             Dictionary of input DataFrames.
         version : str, optional
-            REMix model version, by default "latest"
+            REMix model version, by default "latest".
         name : str, optional
-            name of the scenario, by default "default"
+            name of the scenario, by default "default".
 
         Returns
         -------
@@ -273,13 +273,13 @@ class DirectoryDataset(Dataset):
     This class's main function is to contain a REMix scenario dataset stored in a file directory.
 
     It is mainly designed to be used with its :py:meth:`remix.framework.api.dataset.DirectoryDataset.from_path` method
-    which parses a file path containing .dat or .csv files into a dictionary of dataframes. csv files read by this
+    which parses a file path containing .dat or .csv files into a dictionary of DataFrames. csv files read by this
     class have the legacy form without index names.
 
     Parameters
     ----------
     dataframes: dict, optional
-        Dataframes contained in the object, by default None.
+        DataFrames contained in the object, by default None.
     files : list, optional
         List of files contained in the object, by default empty list.
     name : str, optional
@@ -322,9 +322,9 @@ class DirectoryDataset(Dataset):
             self.arranged_files[file_name].append(ifile)
 
     def _split_parameters_sets(self) -> None:
-        """Separate the different types of input files. Sets, Parameters, Profiles and Maps.
+        """Separate the different types of input files: sets, parameters, profiles and maps.
 
-        This only cheks for file names.
+        This only checks for file names.
         """
         self.sets = {
             k: v for k, v in self.arranged_files.items() if k.lower().startswith("set_")
@@ -342,14 +342,14 @@ class DirectoryDataset(Dataset):
         self.maps = {k: v for k, v in parameters.items() if is_map(k)}
 
     def _search_duplicates(self) -> None:
-        """Checks for the possibility of an input file to be twice in the dataset.
+        """Checks for the possibility of an input file to be in the dataset twice.
 
         Mostly related to capitalized titles being considered different files in most systems.
 
         Raises
         ------
         RuntimeError
-            If some file was found to exist twice it will stop the program.
+            If some file was found to exist twice, it will stop the program.
         """
         duplicates = [
             str(ifile).lower()
@@ -396,7 +396,7 @@ class DirectoryDataset(Dataset):
 
     def _set_dataframe_to_list(self, dataframe):
         """
-        Get the index of a dataframe as list
+        Get the index of a dataframe as list.
 
         Parameters
         ----------
@@ -406,7 +406,7 @@ class DirectoryDataset(Dataset):
         Returns
         -------
         list
-            DataFrame index converted to a list
+            DataFrame index converted to a list.
         """
         if dataframe is None:
             return []
@@ -464,7 +464,7 @@ class DirectoryDataset(Dataset):
         Parameters
         ----------
         path : Nonetype, optional
-            Path to the file schema, by default None
+            Path to the file schema, by default None.
 
         Returns
         -------
@@ -485,12 +485,12 @@ class DirectoryDataset(Dataset):
         df_list : list
             List of dataframes to be merged.
         file_schema : str, optional
-           Name of the fileschema, by default None.
+           Name of the file schema, by default None.
 
         Returns
         -------
         pandas.DataFrame
-            Merged dataframe.
+            Merged DataFrame.
         """
         dataframe = merge_dfs(df_list)
         if set(dataframe.columns) == {"Value"}:
@@ -499,8 +499,7 @@ class DirectoryDataset(Dataset):
         return dataframe
 
     def _get_limited_df(self, df, file, _logger=None, file_schema=None):
-        """
-        Placeholder method to get a limited dataframe.
+        """Placeholder method to get a limited DataFrame.
 
         This method pipes the default :code:`get_limited_df` functionality from
         :py:func:`remix.framework.tools.utilities.get_limited_df`. It does not need the name of the file schema but the
@@ -511,21 +510,21 @@ class DirectoryDataset(Dataset):
         df : pandas.DataFrame
             Original DataFrame from raw input data.
         file : str
-            Path of the input file
+            Path of the input file.
         _logger : FunctionType, optional
             A logging function that takes strings as input, by default lambda x: None.
         file_schema : dict, optional
-            Schema for the current file, only a placeholder in this method, by default None
+            Schema for the current file, only a placeholder in this method, by default None.
 
         Returns
         -------
         pandas.DataFrame
-            Limited DataFrame
+            Limited DataFrame.
         """
         return get_limited_df(df, file, _logger=_logger)
 
     def inherit(self, **kwargs):
-        """Build dataframes based on the given input files."""
+        """Build DataFrames based on the given input files."""
         if isinstance(self.path, str):
             self.path = Path(self.path)
         self._arrange_files()
@@ -559,7 +558,7 @@ class DirectoryDataset(Dataset):
         inherit: bool = False,
         **kwargs
     ):
-        """Factory method to create an instance of DirectoryDataset from a filepath.
+        """Factory method to create an instance of DirectoryDataset from a file path.
 
         Parameters
         ----------
@@ -572,7 +571,7 @@ class DirectoryDataset(Dataset):
         name : str, optional
             name of the scenario, by default "base".
         roundts : int, optional
-            Round the timeseries to match the GAMS maximum filelength restriction, by default 1.
+            Round the timeseries to match the GAMS maximum file-length restriction, by default 1.
         logger : FunctionType, optional
             A logging function that takes strings as input, by default lambda x: None.
         inherit : bool, optional
@@ -610,7 +609,7 @@ class DataPackage:
     version : str, optional
         REMix version, by default "latest".
     dataset_calss : Class, optional
-        Dataset managing class, by default DiectoryDataset
+        Dataset managing class, by default DirectoryDataset.
     """
 
     def __init__(self, path=None, version="latest", **kwargs):
@@ -624,7 +623,6 @@ class DataPackage:
         self.dataset_class = kwargs.get("dataset_class", DirectoryDataset)
         self.index_names = kwargs.get("index_names", False)
         self.find_scenarios()
-
 
     def find_scenarios(self):
         """Find all the scenarios and its subscenarios in the data folder."""
@@ -647,8 +645,7 @@ class DataPackage:
             self.exhaust_subscenarios(sub, parent, name)
 
     def exhaust_subscenarios(self, current_path, parent, name):
-        """
-        Recursive scenario finding task.
+        """Recursive scenario finding task.
 
         Parameters
         ----------
@@ -689,9 +686,9 @@ class DataPackage:
         scenario : str
             Main target directory.
         output_path : str, optional
-            Path for the files, by default None.
+            Path to the base scenario, by default None.
         fileformat : str, optional
-            Fileformat for the data.
+            File format for the data.
 
         Returns
         -------
@@ -714,9 +711,9 @@ class DataPackage:
         Parameters
         ----------
         output_path : str
-            Main target directory.
+            Path to the base scenario.
         fileformat : str, optional
-            Fileformat for the data, by default "dat".
+            File format for the data, by default "dat".
         """
         for scenario in self.scenarios:
             output_name = scenario.replace("/", "_")
@@ -727,29 +724,29 @@ class DataPackage:
                 scenario=scenario, output_path=scenario_output, fileformat=fileformat
             )
 
-    def export(self, output_path,  fileformat="csv", map_format="dat", profile_format="wide", support_sets=False, **kwargs):
+    def export(self, output_path, fileformat="csv", map_format="dat", profile_format="wide", support_sets=False, **kwargs):
         """This function writes the stored scenarios as a folder structure in the output_directory.
 
         Parameters
         ----------
         output_path : str
-            Path to
+            Path to the base scenario.
         fileformat : str, optional
-            Format for the files, by default "csv"
+            Format for the files, by default "csv".
         map_format : str, optional
-            Formal for the map files, by default "dat"
+            Formal for the map files, by default "dat".
         profile_format : str, optional
-            Tall or wide time series format, by default "wide"
+            "tall" or "wide" time series format, by default "wide".
         support_sets : bool, optional
-            _description_, by default False
+            If true, timemodel and profile types will be part of the model, by default False.
         """
         # export base scenario first
-        index_names=kwargs.get("index_names", False)
+        index_names = kwargs.get("index_names", False)
         if not self.scenarios["base"].ready:
             self.scenarios["base"].inherit(as_lists=False, index_names=index_names)
         self.scenarios["base"].write(
-                output_path=output_path, inspect=False, fileformat=fileformat, map_format=map_format, profile_format=profile_format, support_sets=support_sets, **kwargs
-            )
+            output_path=output_path, inspect=False, fileformat=fileformat, map_format=map_format, profile_format=profile_format, support_sets=support_sets, **kwargs
+        )
         for k in self.scenarios:
             if k != "base":
                 scenario_folder = Path(output_path).joinpath(k)
