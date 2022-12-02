@@ -113,9 +113,22 @@ def inverse_increasing(
 
 
 def uniform_hypersphere(d: int, n: int) -> List[List[float]]:
-    """Generate n points over the d dimensional hypersphere"""
-    assert d > 1
-    assert n > 0
+    """Generate n points over the d dimensional hypersphere
+
+    Parameters
+    ----------
+    d : int
+        Dimension of the hypershpere
+    n : int
+        Number of points
+
+    Returns
+    -------
+    List[List[float]]
+        Generated points
+    """
+    assert d > 1, f"d must be larger than 1, but is {d}"
+    assert n > 0, f"n must be larger than 0, but is {n}"
     points = [[1 for _ in range(d)] for _ in range(n)]
     for i in range(n):
         t = 2 * pi * i / n
