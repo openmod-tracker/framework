@@ -27,8 +27,7 @@ def program_run(
     roundts: Optional[int] = typer_args["roundts"],
     keep: Optional[int] = typer_args["keep"],
 ):
-    """
-    Run a remix model from the command line.
+    """Run a REMix model from the command line.
 
     Example
     -------

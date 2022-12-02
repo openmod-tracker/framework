@@ -32,13 +32,12 @@ def version_callback(value: bool):
     Parameters
     ----------
     value : bool
-        True, if flag --version is passed with remix command.
+        True if flag --version is passed with remix command.
 
     Raises
     ------
     typer.Exit
         Quit the program after version output.
-
     """
     if value:
         print(f"REMix version: {__version__}")
@@ -48,6 +47,3 @@ def version_callback(value: bool):
 @program.callback()
 def program_main(version: Optional[bool] = Option(None, "--version", callback=version_callback)):
     pass
-
-
-
