@@ -33,6 +33,7 @@ class Manager:
         self.check_latest()
 
     def check_latest(self):
+        """This method checks for consistency of the generated schema files."""
         if (not METADATA_EXISTS) or METADATA_ISEMPTY:
             parse()
         # validate
