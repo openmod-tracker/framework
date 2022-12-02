@@ -152,6 +152,18 @@ def extract_source_data(source_file: Path):
 
 
 def get_fks(chunk):
+    """Get foreign keys from the table data.
+
+    Parameters
+    ----------
+    chunk : str
+        Raw table data.
+
+    Returns
+    -------
+    list
+        foreign keys
+    """
     fks = chunk.split("\ntable")[1]
     fks = fks.split("(")[1].split(",")
     fks = [fk for fk in fks if "pc_" not in fk]
@@ -159,6 +171,18 @@ def get_fks(chunk):
 
 
 def get_fields(chunk):
+    """Get the fields from raw table data.
+
+    Parameters
+    ----------
+    chunk : str
+        Raw table data.
+
+    Returns
+    -------
+    list
+        List with field information of the table.
+    """
     raw_list = chunk.split("\n")
     elements = [l.strip() for l in raw_list if len(l.strip()) != 0]
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+", e)]
