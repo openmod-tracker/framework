@@ -77,15 +77,15 @@ def default_dataframes(
     Parameters
     ----------
     version : str, optional
-        Model version to be fetched from the schemas. Defaults to "latest".
+        Model version to be fetched from the schemas, by default "latest".
     index_names : bool, optional
-        If True, the index names will appear in the dataframes. Defaults to False.
+        If True, the index names will appear in the dataframes, by default False.
     column_names : bool, optional
-        If True, the empty dataframes will be given default columns. Defaults to False.
+        If True, the empty dataframes will be given default columns, by default False.
     flat : bool, optional
-        If True, the dictionary won't have its upper level. Defaults to False.
+        If True, the dictionary won't have its upper level, by default False.
     schemas : dict, optional
-        If given, the schema will be used as a reference to build the dataframe. Defaults to None.
+        If given, the schema will be used as a reference to build the dataframe, by default None.
 
     Returns
     -------
@@ -169,9 +169,9 @@ def empty_dataframe(
     schema : dict
         Schema of the tabular data.
     index_names : bool, optional
-        If True, the index names will be added. Defaults to False.
+        If True, the index names will be added, by default False.
     column_names : bool, optional
-        If True, the column names will be added. Defaults to False.
+        If True, the column names will be added, by default False.
 
     Returns
     -------
@@ -205,9 +205,9 @@ def empty_profile(schema: dict, index_names: bool = False, column_names: bool = 
     schema : dict
         Schema of the profile.
     index_names : bool, optional
-        If True, index will have names. Defaults to False.
+        If True, index will have names, by default False.
     column_names : bool, optional
-        If True, default time columns will be added. Defaults to False.
+        If True, default time columns will be added, by default False.
 
     Returns
     -------
@@ -306,7 +306,7 @@ def read_named_csv(input: str, schema: dict) -> DataFrame:
         except KeyError:
             index_columns = [ix for ix in index_columns if ix.lower() not in ["timemodel"]]
             df = df.set_index(index_columns)
-        
+
         for i in range(len(df.index.levels)):
             idx = df.index.levels[i].astype(str)
             df.index = df.index.set_levels(idx, level=i)

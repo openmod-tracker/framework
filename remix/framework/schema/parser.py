@@ -23,7 +23,16 @@ OEO_BASE_IRI = "http://openenergy-platform.org/ontology/oeo/"
 MISSING_TERM_TRACKING = "https://github.com/OpenEnergyPlatform/ontology/issues"
 BFO_BASE_IRI = "http://purl.obolibrary.org/obo/"
 
+
 def main(as_resource=True):
+    """
+    Main schema parsing method
+
+    Parameters
+    ----------
+    as_resource : bool, optional
+        _description_, by default True
+    """
     # create version specific folder structure
     if not os.path.exists(__versionhome__):
         os.makedirs(__versionhome__)
@@ -70,10 +79,12 @@ def main(as_resource=True):
     write_schemas(map_schemas, as_resource)
     write_schemas(set_schemas, as_resource)
 
+
 def expand_links(set_data):
     set_data_new = set_data
     set_data_new[2] = expand_ontology_link(set_data_new[2])
     return set_data_new
+
 
 def expand_ontology_link(concept):
     path, name = concept.split(":")
@@ -82,15 +93,20 @@ def expand_ontology_link(concept):
     if "BFO_" in path:
        path = f"{BFO_BASE_IRI}{path}"
     if "MISSING_TERM" in path:
-        path = MISSING_TERM_TRACKING 
+        path = MISSING_TERM_TRACKING
         name = f"missing:{name}"
     return [{"name": name, "path":path}]
+
 
 def write_schemas(schemas, as_resource=True):
     """Write schemas to .yaml and .json
 
-    Args:
-        schemas (list): List containing the schema name and respective data
+    Parameters
+    ----------
+    schemas : list
+        List containing the schema name and respective data
+    as_resource : bool, optional
+        _description_, by default True
     """
     for n, t, d, s in schemas:
         resource = {
@@ -106,6 +122,7 @@ def write_schemas(schemas, as_resource=True):
         filepath = TARGET_DIRECTORY_JSON / "{}.schema.json".format(n)
         with open(filepath, 'w') as output:
             json.dump(output_file, output, indent=4)
+
 
 def extract_source_data(source_file: Path):
     """Open source_file and extract the markdown templates [markdown], and the raw parameter tables [tables]"""
@@ -166,6 +183,7 @@ def get_tables(chunk):
     all_tables = re.findall(r'(?s)((\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=/;).*?)(?=\))\)', chunk, re.IGNORECASE)
     all_tables = [dom[0] for dom in all_tables]
     return all_tables
+
 
 def parse_data(raw):
     """Transform the list of parameter strings into fields of the schema."""

@@ -234,7 +234,7 @@ def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x
     file : str
         Path of the input file
     _logger : FunctionType, optional
-        A logging function that takes strings as input. Defaults to lambda x: None.
+        A logging function that takes strings as input, by default lambda x: None.
 
     Returns
     -------
@@ -334,7 +334,7 @@ def build_timeseries_range(as_list: bool = False):
     Parameters
     ----------
     as_list : bool
-        Get the timeseries as list. Defaults to False.
+        Get the timeseries as list, by default False.
 
     Returns
     -------

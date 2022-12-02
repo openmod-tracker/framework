@@ -4,7 +4,7 @@ from typing import Optional
 from typer import Context
 from typer import Option
 
-from remix.framework import run_remix  # If we don't import it here is hard to test
+from remix.framework import run_remix
 from remix.framework.api.run import default_run_remix_help
 from remix.framework.api.run import default_run_remix_kwargs
 
@@ -42,7 +42,7 @@ def program_run(
 
     .. code::
 
-        remix run --helo
+        remix run --help
 
     .. note::
 

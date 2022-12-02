@@ -300,7 +300,7 @@ class Instance(DirectoryDataset):
         Parameters
         ----------
         descriptor : dict
-            Descriptor containing REMix dataframes in deep form. Defaults to None.
+            Descriptor containing REMix dataframes in deep form, by default None.
         """
         if descriptor is None:
             short_sets = {
