@@ -22,7 +22,7 @@ def main_inheritance(
         Path of the scenario directory. The separator should be the one used in unix systems independent of the
         system: '/'
     roundts : int, optional
-        If its set to 0 the time series won't be rounded if they are too wide raising an error, by default 0.
+        If its set to 0, the time series won't be rounded if they are too wide raising an error, by default 0.
     _logger : FunctionType, optional
         A logging function that takes strings as input, by default lambda x: None.
     """

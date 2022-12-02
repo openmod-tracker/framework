@@ -12,7 +12,7 @@ from typing import List
 
 
 def int_sin_m(x: float, m: int) -> float:
-    """Computes the integral of sin^m(t) dt from 0 to x recursively
+    """Computes the integral of sin^m(t) dt from 0 to x recursively,
 
     Parameters
     ----------
@@ -24,7 +24,7 @@ def int_sin_m(x: float, m: int) -> float:
     Returns
     -------
     float
-        Integral value
+        Integral value,
 
     Example
     -------
@@ -80,12 +80,12 @@ def inverse_increasing(
     """Returns function inverse value for a target value between lower and upper boundaries.
 
     Inverse is accurate to an absolute tolerance of atol, and must be monotonically increasing over the interval lower
-    to upper
+    to upper,
 
     Parameters
     ----------
     func : Callable
-        Function to be inversed
+        Function to be inversed,
     target : float
         Target value for the function evaluation.
     lower : float
@@ -93,7 +93,7 @@ def inverse_increasing(
     upper : float
         Upper boundary for the value.
     atol : float, optional
-        Absolute value tolerance, by default 1e-10
+        Absolute value tolerance, by default 1e-10,
 
     Returns
     -------
@@ -113,19 +113,19 @@ def inverse_increasing(
 
 
 def uniform_hypersphere(d: int, n: int) -> List[List[float]]:
-    """Generate n points over the d dimensional hypersphere
+    """Generate n points over the d dimensional hypersphere,
 
     Parameters
     ----------
     d : int
-        Dimension of the hypershpere
+        Dimension of the hypershpere,
     n : int
-        Number of points
+        Number of points,
 
     Returns
     -------
     List[List[float]]
-        Generated points
+        Generated points,
     """
     assert d > 1, f"d must be larger than 1, but is {d}"
     assert n > 0, f"n must be larger than 0, but is {n}"
