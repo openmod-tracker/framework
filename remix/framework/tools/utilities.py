@@ -399,7 +399,6 @@ def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str):
         columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col}
     )
     df = df.set_index(df.columns.to_list()[:-1])
-
     return df
 
 
@@ -447,7 +446,7 @@ def fill_missing_values_in_timeseries(df, timemodel):
     )
     idx_new = idx_new.reorder_levels(lvl_reorder)
     idx_new.names = df.index.names
-    df = df.reindex(idx_new).fillna(0)
+    df = df.reindex(idx_new).fillna(0).sort_index()
 
     return df
 
