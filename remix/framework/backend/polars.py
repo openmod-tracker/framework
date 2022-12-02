@@ -15,6 +15,25 @@ except ImportError as e:
 
 
 class PolarsDataset(DirectoryDataset):
+    """Polars based REMix directory dataset.
+
+    Parameters
+    ----------
+    dataframes: dict, optional
+        Dataframes contained in the object, by default None.
+    files : list, optional
+        List of files contained in the object, by default empty list.
+    name : str, optional
+        Name of the scenario, by default "base".
+    parent_files : list, optional
+        Files of parent scenario, by default empty list.
+    path : str, optional
+        Path where the items input files are located, by default None.
+    roundts : int, optional
+        If 1, the output functions will round time series values, by default 0.
+    version : str, optional
+        REMix model version, by default "latest".
+    """
 
     def __init__(self, **kwargs):
         if pl is None:
@@ -67,10 +86,16 @@ class PolarsDataset(DirectoryDataset):
         """
         Limit a DataFrame to 80,000 lines.
 
-        Args:
-            df (polars.DataFrame): Original DataFrame from raw input data.
-            file (str): Path of the input file
-            _logger (_type_, optional): _description_. Defaults to None.
+        Parameters
+        ----------
+        df : polars.DataFrame 
+            Original DataFrame from raw input data.
+        file : str
+            Path of the input file
+        _logger : function 
+            Logging function. Defaults to None.
+        _logger : dict 
+            Dictionary with the shema associated with the input file. Defaults to None.
 
         Returns:
             polars.DataFrame: Rounded data conform with the 80,000 lines limit of
@@ -103,6 +128,21 @@ class PolarsDataset(DirectoryDataset):
         return df_new
 
     def write_map_file(self, data, parent, name, extension, **kwargs):
+        """Write a map file.
+
+        Parameters
+        ----------
+        data : polars.Dataframe, list
+            Data to write.
+        parent : str
+            Path to the parent diretory.
+        name : str
+            Name of the map file
+        extension : str
+            Datatype extension, e.g. .csv, .dat.
+        map_format : str
+            Format of the map files to be used, use csv for a better shareable file. Defaults to dat.
+        """
         filename = name + extension
         map_format = kwargs.get("map_format", "dat")
         if map_format == "dat":
@@ -112,11 +152,37 @@ class PolarsDataset(DirectoryDataset):
         data.write_csv(join(parent, filename),has_header=True)
 
     def write_parameter_file(self, data, parent, name, extension, **kwargs):
+        """Write a parameter file.
+
+        Parameters
+        ----------
+        data : polars.Dataframe, list
+            Data to write.
+        parent : str
+            Path to the parent diretory.
+        name : str
+            Name of the parameter file
+        extension : str
+            Datatype extension, e.g. .csv, .dat.
+        """
         filename = name + extension
         self.logger(f"Inheriting data for file {name}")
         data.write_csv(join(parent, filename))
 
     def write_profile_file(self, data, parent, name, extension, **kwargs):
+        """Write a profile file.
+
+        Parameters
+        ----------
+        data : polars.Dataframe, list
+            Data to write.
+        parent : str
+            Path to the parent diretory.
+        name : str
+            Name of the profile file
+        extension : str
+            Datatype extension, e.g. .csv, .dat.
+        """
         profile_format = kwargs.get("profile_format", "wide")
         if profile_format == "tall":
             index_columns = [c for c in data.columns if not re.match("t\d\d\d\d", c)]
@@ -151,6 +217,28 @@ class PolarsDataset(DirectoryDataset):
         return dataframe
 
     def write(self, output_path=None, inspect=False, map_format="dat", profile_format="wide", **kwargs):
-        """The polars dataset can only write with fileformat 'csv'."""
+        """Main inheritance method. Converts dataframes into .csv files.
+
+        Parameters
+        ----------
+        output_path : str, optional
+            Directory where the scenario will be written to, by default None
+        inspect : bool, optional
+            If true, this function will return the dataframes, by default False
+        fileformat : str, optional
+            Format of the inherited files, by default "csv"
+        map_format : str, optional
+            The shape of the map file, using dat will produce a GAMS compatible map, by default "dat"
+        profile_format : str, optional
+            If wide, the time indexes will be used as columns, if tall, there will be only one value column, by default
+            "wide"
+        support_sets : bool, optional
+            If true, structural validation sets will be part of the output, by default False
+
+        Returns
+        -------
+        polars.dataframe
+            In case inspect is True, else returns NoneType.
+        """
         dataframes = super().write(output_path=output_path, inspect=inspect, fileformat="csv",map_format=map_format,profile_format=profile_format, **kwargs)
         return dataframes
