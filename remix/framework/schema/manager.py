@@ -16,7 +16,7 @@ from remix.framework import __versionhome__
 from remix.framework.schema.parser import main as parse
 
 LATEST = Path(__versionhome__).joinpath("schema").joinpath("json")
-METADATA_EXISTS =  LATEST.exists()
+METADATA_EXISTS = LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
 LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("frictionless").joinpath("table-schema.json")
 PROFILE = "https://specs.frictionlessdata.io/schemas/table-schema.json"
@@ -97,11 +97,11 @@ class Manager:
         Raises
         ------
         KeyError
-            If a invalid version is given.
+            If an invalid version is given.
         """
         available_versions = list(Path(__remixhome__).iterdir())
         available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or (f"{__version__}" in str(s))]
-        schema_dict = {PurePath(s).parts[-1]:s for s in available_versions}
+        schema_dict = {PurePath(s).parts[-1]: s for s in available_versions}
         latest_version = LATEST.as_posix()
 
         if version == "latest":
@@ -127,7 +127,7 @@ class Manager:
         Parameters
         ----------
         version : str, optional
-            version of the model schemas, by default "latest".
+            Version of the model schemas, by default "latest".
 
         Returns
         -------
@@ -203,12 +203,12 @@ class Manager:
         Parameters
         ----------
         string : str
-            Version name
+            Version name.
 
         Returns
         -------
         str, int
-            Version number as integer or "latest" if version is "latest"
+            Version number as integer or "latest" if version is "latest".
         """
         vals = [int(st) for st in string.split(".") if st != "latest"]
         return (

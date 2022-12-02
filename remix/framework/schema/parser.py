@@ -13,7 +13,7 @@ MODEL_VERSION = "latest"
 TARGET_DIRECTORY_YAML = Path(__versionhome__).joinpath("schema").joinpath("yaml")
 TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("json")
 TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
-YEARTYPES = [] # ["years", "vintage", "yearsToCalc"]
+YEARTYPES = []  # ["years", "vintage", "yearsToCalc"]
 KEYS = ["name", "title", "description", "constraints", "type", "units", "isAbout"]
 REPEAT_SUFFIXES = ["_left", "_right"]
 PROFILE_FIELDS = ["fixed", "lower", "upper"]
@@ -24,15 +24,14 @@ BFO_BASE_IRI = "http://purl.obolibrary.org/obo/"
 
 
 def main(as_resource=True):
-    """
-    Main schema parsing method
+    """Main schema parsing method.
 
     Parameters
     ----------
     as_resource : bool, optional
-        If false the output schemas will contain only OEP compatible inforamtion, by default True.
+        If False, the output schemas will contain only OEP-compatible information, by default True.
     """
-    # create version specific folder structure
+    # create version-specific folder structure
     os.makedirs(__versionhome__, exist_ok=True)
     file_list = [
         os.path.join(root, cur_file)
@@ -104,14 +103,14 @@ def expand_ontology_link(concept):
 
 
 def write_schemas(schemas, as_resource=True):
-    """Write schemas to .yaml and .json
+    """Write schemas to .yaml and .json.
 
     Parameters
     ----------
     schemas : list
-        List containing the schema name and respective data
+        List containing the schema name and respective data.
     as_resource : bool, optional
-        If false the output schemas will contain only OEP compatible inforamtion, by default True.
+        If False, the output schemas will contain only OEP-compatible information, by default True.
     """
     for n, t, d, s in schemas:
         resource = {
@@ -130,7 +129,7 @@ def write_schemas(schemas, as_resource=True):
 
 
 def extract_source_data(source_file: Path):
-    """Open source_file and extract the markdown templates [markdown], and the raw parameter tables [tables]
+    """Open source_file and extract the markdown templates [markdown], and the raw parameter tables [tables].
 
     Parameters
     ----------
@@ -162,7 +161,7 @@ def get_fks(chunk):
     Returns
     -------
     list
-        foreign keys
+        foreign keys.
     """
     fks = chunk.split("\ntable")[1]
     fks = fks.split("(")[1].split(",")
@@ -223,9 +222,9 @@ def parse_data(chunk):
     Returns
     -------
     tuple
-        name, title, description, fields and foreign_keys of this table
+        name, title, description, fields and foreign_keys of this table.
     """
-    ## old_pattern: (?s)(\*\s\/\/\s\{table_.*?)(?=/;)
+    # old_pattern: (?s)(\*\s\/\/\s\{table_.*?)(?=/;)
     table = re.findall(r"(?s)(\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=\/;)", chunk, re.IGNORECASE)[0]
     fields = get_fields(table)
     raw_list = table.split("\n")
@@ -456,7 +455,7 @@ def build_map_schemas(map_, sets, equalities):
     ]
     name = map_[-1]
     schema = {"fields": fields, "foreignKeys": foreignKeys}
-    return name , title,  description, schema
+    return name , title, description, schema
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ sm = Manager()
 
 
 def is_timeseries(name: str) -> bool:
-    """Check if the name corresponds to a timeseries
+    """Check if the name corresponds to a time series.
 
     Parameters
     ----------
@@ -24,13 +24,13 @@ def is_timeseries(name: str) -> bool:
     Returns
     -------
     bool
-        True if the name corresponds to a timeseries.
+        True if the name corresponds to a time series.
     """
     return any(identifier in name.lower() for identifier in PROFILEIDS)
 
 
 def is_map(name: str) -> bool:
-    """Check if the name corresponds to a map
+    """Check if the name corresponds to a map.
 
     Parameters
     ----------
@@ -70,7 +70,7 @@ def default_dataframes(
     flat: bool = False,
     schemas: dict = None
 ) -> dict:
-    """Build a dictionary with default dataframe values.
+    """Build a dictionary with default DataFrame values.
 
     This can be used as a reference to build model instances.
 
@@ -79,9 +79,9 @@ def default_dataframes(
     version : str, optional
         Model version to be fetched from the schemas, by default "latest".
     index_names : bool, optional
-        If True, the index names will appear in the dataframes, by default False.
+        If True, the index names will appear in the DataFrames, by default False.
     column_names : bool, optional
-        If True, the empty dataframes will be given default columns, by default False.
+        If True, the empty DataFrames will be given default columns, by default False.
     flat : bool, optional
         If True, the dictionary won't have its upper level, by default False.
     schemas : dict, optional
@@ -128,7 +128,7 @@ def default_dataframes(
 
 
 def distribute_dictionary(dictionary: dict) -> dict:
-    """Helper function to transform from a flat format dictioanry to a deep one.
+    """Helper function to transform from a flat format dictionary to a deep one.
 
     Parameters
     ----------
@@ -162,7 +162,7 @@ def distribute_dictionary(dictionary: dict) -> dict:
 def empty_dataframe(
     schema: dict, index_names: bool = False, column_names: bool = False
 ):
-    """Helper function to generate an empty dataframe based on schema.
+    """Helper function to generate an empty DataFrame based on schema.
 
     Parameters
     ----------
@@ -176,7 +176,7 @@ def empty_dataframe(
     Returns
     -------
     pandas.DataFrame
-        Empty dataframe.
+        Empty DataFrame.
     """
 
     if column_names:
@@ -212,7 +212,7 @@ def empty_profile(schema: dict, index_names: bool = False, column_names: bool = 
     Returns
     -------
     pandas.DataFrame
-        Empty dataframe.
+        Empty DataFrame.
     """
     if column_names:
         dataframe = DataFrame({col["name"]: [] for col in schema["fields"]})
@@ -273,17 +273,16 @@ def infer_sets(template: dict, schemas: dict) -> set:
     return sets
 
 def read_named_csv(input: str, schema: dict) -> DataFrame:
-    """
-    Read input data for a DataFrame from a .csv file.
-    
+    """Read input data for a DataFrame from a .csv file.
+
     .. note::
-    
+
         This function expects that the index columns are empty.
 
     Parameters
     ----------
     file : str
-        Path to the file
+        Path to the file.
     schema : dict
         Schema of the tabular data.
     Returns
