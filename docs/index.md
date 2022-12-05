@@ -1,63 +1,79 @@
-```{eval-rst}
-.. include:: /../README.md
-   :parser: myst_parser.sphinx_
+# REMix
 
+REMix is addressing research questions in the field of energy system analysis.
+The main focus is on the broad techno-economical assessment of possible future
+energy system designs and analysis of interactions between technologies. This
+will allow system analysts to inform policy makers and technology researchers
+to gain a better understanding of both the system and individual components.
+Some key features include:
+
+- Long-term energy system planning with perfect foresight
+- Energy system sectors and beyond such as modeling of energy-water nexus
+- Multi-criteria optimization for ecological and resilience indicators
+
+In this documentation, you find:
+
+## About REMix
+
+Information about the use cases, the concept and the features of REMix.
+
+```{toctree}
+:maxdepth: 3
+
+about/index
 ```
 
-# LICENSE
+## Getting started
+
+Information on how you can get started using REMix as well as the REMix tutorials.
+
+```{toctree}
+:maxdepth: 3
+
+getting-started/index
+```
+
+## Explanations
+
+More in-depth information on modeling of technologies and methods contained in REMix.
+
+```{toctree}
+:maxdepth: 3
+
+explanations/index
+```
+
+
+## Technical documentation
+
+Information on the variables and equations used in REMix and documentation of the Python API.
+
+```{toctree}
+:maxdepth: 3
+
+tech-docs/index
+```
+
+## Contributing
+
+Information on how to contribute to developing REMix.
+
+```{toctree}
+:maxdepth: 3
+
+contributing/index
+```
+
+## Site index
+
+```{eval-rst}
+- :ref:`genindex`
+- :ref:`modindex`
+- :ref:`search`
+```
+
+## License
 
 ```{eval-rst}
 .. include:: /../LICENSE
-```
-
-# Table of Contents
-
-```{toctree}
-:maxdepth: 2
-:caption: Introduction
-
-about/introduction
-about/general_concept
-about/feature-overview
-zliterature
-```
-
-```{toctree}
-:maxdepth: 2
-:caption: Tutorials
-
-install-remix
-tutorials/tutorials-intro
-```
-
-```{toctree}
-:maxdepth: 2
-:caption: Technical Documentation
-
-explanations/index
-reference/index
-```
-
-```{toctree}
-:maxdepth: 2
-:caption: Guides
-
-guides/run-on-linux
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: Developing REMix
-
-contributing
-authors
-changelog
-```
-
-# Indices and tables
-
-```{eval-rst}
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
 ```

@@ -8,12 +8,12 @@ The bonus tasks are about analyzing the effects of the integration of electric t
 -   Carbon emission (in kt of CO2)
 -   Total system cost (in Mio EUR)
 
-| | PV and Wind | PV and Wind | PV and Wind + no storage | PV and Wind + storage |
-| | + no storage | + storage | + transmission grid | + transmission grid |
+|                    | PV and Wind   | PV and Wind | PV and Wind + no storage | PV and Wind + storage |
+|                    | + no storage  | + storage   | + transmission grid      | + transmission grid   |
 |--------------------|---------------|-------------|--------------------------|-----------------------|
-| Renewable share | | | | |
-| CO2 emissions | | | | |
-| Total system costs | | | | |
+| Renewable share    |               |             |                          |                       |
+| CO2 emissions      |               |             |                          |                       |
+| Total system costs |               |             |                          |                       |
 
 -   you have to adjust the storage and transmission upper limits for this task
 

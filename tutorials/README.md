@@ -1,51 +1,19 @@
 # REMix tutorials
 
 This repository contains tutorials on building basic models in the energy system modeling framework REMix. This is done with Python (although the framework itself is written in GAMS).
-To get an overview and quick introduction of the tutorial content, head over to https://remix.pages.gitlab.dlr.de/docs/tutorials/tutorials-overview.html for the complete guides.
 
-## Setup
+To get an overview and quick introduction of the tutorial content, head over to https://remix.pages.gitlab.dlr.de/framework/dev/tutorials/tutorials-intro.html for the complete guides.
 
-To be able to do the tutorials, you need to have a working REMix installation ready to run on your machine. Make sure you follow the installation instructions on https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html first.
+## Additional notes on setup of tutorials
 
-For all tutorials to run correctly, you need to additionally install the two Python packages "matplotlib" and "basemap". E.g. with Miniforge (mamba) do
+To be able to do the tutorials, you need to have a working REMix installation ready to run on your machine. Make sure you follow the installation instructions on https://remix.pages.gitlab.dlr.de/framework/dev/install-remix.html first.
+
+For all tutorials to run correctly, the environment you use needs to fulfill the requirements listed in `tutorial_env.yaml`. If for any reason you do not want to extend the environment created when following the installation instruction (`remix-env`), you can create a dedicated environment from that file e.g. using the mamba package manager as follows (that will be called `remixtutorials`):
 
 ```
-mamba activate <your_REMix_env>
-mamba install -c conda-forge matplotlib basemap
+mamba env create -f tutorial_env.yaml
 ```
 
-## Tutorials
+Usually—i.e. (1) if you cloned the REMix repository and did not change file paths afterwards; and (2) if you set your system environment variables for GAMS according to the instructions on https://remix.pages.gitlab.dlr.de/framework/dev/setup/requirements.html, the REMix tutorials should run as they are shipped on your machine.
 
-After completing the Setup section, you are ready to start with the REMix tutorials in this directory.
-
-### Configuration
-
-Before being able to run the tutorials on your local machine, you might have to adopt the config_tutorials.md once to your individual setup. Usually—i.e. (1) if you cloned the REMix repository and did not change file paths afterwards; and (2) if you set you system environment variables for GAMS according to the instructions (https://remix.pages.gitlab.dlr.de/docs/setup/requirements.html)—, you can keep it as it is.
-
-Additionally, for the REMix tutorials to run successfully you need to make sure you configure the IDE of your choice (if you use one) that it runs from the directory of the file you are executing. Otherwise, the relative paths set will not work for you and you will have to adjust them.
-
-### Tutorial files
-
-Each REMix tutorial is split up in four different parts to simplify the learning experience. Each of these parts is a logical unit that stands and works for itself. The structure is as follows:
-
-- part a: script to **build** the actual REMix data model
-- part b: script to **run** the REMix data model
-- part c: script with an example on how to **evaluate** REMix model results
-- part d: **bonus** tasks for deeper model understanding
-
-As a matter of fact, part a of the tutorials never needs to be executed itself. It is rather imported in the scripts of the other parts and sometimes also reused as a base model in following tutorials.
-
-### Basic tutorials
-
-#### Tutorial 1: Basic model in REMix with electrical demand, conventional and renewable energy sources
-
-#### Tutorial 2: Introducing storage technologies
-
-#### Tutorial 3: Introducing a simple transmission grid for electricity
-
-#### Tutorial 4: Electric vehicles
-
-
-### Tutorials on more advanced concepts (still to come)
-
-...
+Depending on the IDE of your choice, you might have to change the settings so that scripts are executed in the directory they are in. Otherwise, the relative paths set will not work for you and you will have to adjust them.
