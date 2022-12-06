@@ -523,8 +523,8 @@ class DirectoryDataset(Dataset):
         """
         return get_limited_df(df, file, _logger=_logger)
 
-    def inherit(self, **kwargs):
-        """Build DataFrames based on the given input files."""
+    def inherit(self):
+        """Build dataframes based on the given input files."""
         if isinstance(self.path, str):
             self.path = Path(self.path)
         self._arrange_files()
@@ -584,6 +584,7 @@ class DirectoryDataset(Dataset):
         """
         if parent_files is None:
             parent_files = []
+
         instance = cls(
             path=path,
             parent_files=parent_files,
@@ -621,7 +622,6 @@ class DataPackage:
         if isinstance(self.path, str):
             self.path = Path(self.path)
         self.dataset_class = kwargs.get("dataset_class", DirectoryDataset)
-        self.index_names = kwargs.get("index_names", False)
         self.find_scenarios()
 
     def find_scenarios(self):
@@ -741,12 +741,17 @@ class DataPackage:
             If true, timemodel and profile types will be part of the model, by default False.
         """
         # export base scenario first
-        index_names = kwargs.get("index_names", False)
         if not self.scenarios["base"].ready:
-            self.scenarios["base"].inherit(as_lists=False, index_names=index_names)
+            self.scenarios["base"].inherit()
         self.scenarios["base"].write(
-            output_path=output_path, inspect=False, fileformat=fileformat, map_format=map_format, profile_format=profile_format, support_sets=support_sets, **kwargs
-        )
+                output_path=output_path,
+                inspect=False,
+                fileformat=fileformat,
+                map_format=map_format,
+                profile_format=profile_format,
+                support_sets=support_sets,
+                **kwargs
+            )
         for k in self.scenarios:
             if k != "base":
                 scenario_folder = Path(output_path).joinpath(k)

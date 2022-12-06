@@ -85,12 +85,36 @@ def main(as_resource=True):
 
 
 def expand_links(set_data):
+    """_summary_
+
+    Parameters
+    ----------
+    set_data : _type_
+        _description_
+
+    Returns
+    -------
+    _type_
+        _description_
+    """
     set_data_new = set_data
     set_data_new[2] = expand_ontology_link(set_data_new[2])
     return set_data_new
 
 
 def expand_ontology_link(concept):
+    """_summary_
+
+    Parameters
+    ----------
+    concept : _type_
+        _description_
+
+    Returns
+    -------
+    _type_
+        _description_
+    """
     path, name = concept.split(":")
     if "OEO_" in path:
         path = f"{OEO_BASE_IRI}{path}"

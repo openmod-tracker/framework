@@ -26,7 +26,7 @@ default_transform_remix_help = {
     "frictionless": "If 1, most of the options will be overridden to generate a frictionless-conform dataset."
 }
 
-def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", profileformat="wide", indexnames=False, supportsets=False, frictionless=False):
+def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", profileformat="wide", supportsets=False, frictionless=False):
     """Transform the input project data into other formats.
 
     Parameters
@@ -42,14 +42,11 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
     profile_format : str
         Profile format, "tall" profiles have a single Value column, "wide" profiles have a column for each timestep, by
         default "wide".
-    indexnames : bool
-        If False, the indeces will have no names, only works for csv, by default False.
     """
     if frictionless:
         outformat = "csv"
         mapformat = "csv"
-        profileformat = "tall"
-        indexnames = True
+        profileformat ="tall"
         supportsets = True
 
     in_format = set([fil.suffix for fil in Path(datadir).iterdir()])
@@ -67,30 +64,22 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
             no_names = bool(re.search("\,\,+", first_line)) or bool(re.search("\,\s+\,\s+", first_line))
     else:
         no_names=False
-    if (in_format == ".csv") and (not no_names) and ((outformat == "csv") and (indexnames == True)):
+
+    if (in_format == ".csv") and (not no_names) and (outformat == "csv"):
         try:
             import polars as pl
             DataClass = PolarsDataset
         except ImportError:
             DataClass = DirectoryDataset
-    elif (in_format == ".csv") and no_names and ((outformat == "csv") and (indexnames == True)):
-        DataClass = Instance
-    elif (in_format == ".dat") and ((outformat == "csv") and (indexnames == True)):
-        DataClass = Instance
-    elif (in_format == ".csv") and (not no_names) and ((outformat == "csv") and (indexnames == False)):
-        DataClass = Instance
-    elif (in_format == ".dat") and ((outformat == "csv") and (mapformat != "dat")):
-        DataClass = Instance
     else:
-        DataClass = DirectoryDataset
+        DataClass = Instance
 
-    data_package = DataPackage(datadir, dataset_class=DataClass, index_names=indexnames)
+    data_package = DataPackage(datadir, dataset_class=DataClass)
     Path(outputdir).mkdir(exist_ok=True, parents=True)
     data_package.export(
         outputdir,
         fileformat=outformat,
         map_format=mapformat,
         profile_format=profileformat,
-        index_names=indexnames,
         support_sets=supportsets
     )
