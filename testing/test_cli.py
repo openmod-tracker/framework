@@ -72,7 +72,7 @@ class TestTransform:
         result = runner.invoke(program, ["transform", "--help"])
         assert result.exit_code == 0
 
-        for option in ["--datadir", "--outputdir", "--outformat", "--mapformat", "--profileformat", "--indexnames", "--supportsets", "--frictionless"]:
+        for option in ["--datadir", "--outputdir", "--outformat", "--mapformat", "--profileformat", "--supportsets", "--frictionless"]:
             assert option in result.stdout
 
     def test_transform_frictionless(self):
