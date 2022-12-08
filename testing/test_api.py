@@ -197,7 +197,7 @@ def temporary_csv_files(tmp_path_factory, example_dataframes):
 @pytest.fixture
 def csv_tall_normal_maps_path(tmp_path_factory):
     this_path = tmp_path_factory.mktemp("data")
-    transform_dataset(MINIMAL_LP_PATH, this_path, outformat="csv", mapformat="csv", profileformat="tall", indexnames=True)
+    transform_dataset(MINIMAL_LP_PATH, this_path, outformat="csv", mapformat="csv", profileformat="tall")
     with open(this_path.joinpath("map_aggregatenodesmodel.csv"), "r") as check_file:
         first_line = check_file.readline()
         assert set(first_line.strip().split(",") )== {'nodesData', 'nodesModel'}
@@ -831,6 +831,7 @@ class TestInstance:
 
 
 class TestTransform:
+    @pytest.mark.skip(reason="depricated")
     def test_transform_dat_to_no_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 38
@@ -844,7 +845,7 @@ class TestTransform:
                 assert no_names, f"Error at {_file}"
 
     def test_transform_dat_to_index_csv(self, tmp_path):
-        transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv", indexnames=True)
+        transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 38
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
         for _file in non_set_map:
@@ -877,10 +878,10 @@ class TestTransform:
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search("\s\s+\d+", first_line))
-                assert names, f"Error at {_file}"   
+                assert names, f"Error at {_file}"
 
     def test_add_index_csv(self, tmp_path):
-        transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="csv", indexnames=True)
+        transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 38
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
         for _file in non_set_map:
@@ -891,8 +892,9 @@ class TestTransform:
                 names = not bool(re.search("\,\,+", first_line))
                 assert names, f"Error at {_file}"
 
+    @pytest.mark.skip(reason="depricated")
     def test_remove_index_csv(self, tmp_path):
-        transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv", indexnames=False)
+        transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 21
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
         for _file in non_set_map:
@@ -913,9 +915,9 @@ class TestTransform:
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search("\s\s+\d+", first_line))
-                assert names, f"Error at {_file}"  
+                assert names, f"Error at {_file}"
 
-    def test_transform_dat_to_no_index_csv_scenarios(self, tmp_path):
+    def test_transform_dat_to_csv_scenarios(self, tmp_path):
         transform_dataset(MINIMAL_LP_SUBSCENARIOS_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 39
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
@@ -927,7 +929,7 @@ class TestTransform:
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search("\,\,+", first_line))
-                assert no_names, f"Error at {_file}"
+                assert not no_names, f"Error at {_file}"
 
         scen = scenario_dirs[0]
         assert len(list(scen.iterdir())) == 6
@@ -939,7 +941,7 @@ class TestTransform:
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search("\,\,+", first_line))
-                assert no_names, f"Error at {_file}"
+                assert not no_names, f"Error at {_file}"
 
     def test_transform_frictionless(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, frictionless=True)
