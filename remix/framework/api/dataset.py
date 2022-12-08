@@ -624,6 +624,36 @@ class DataPackage:
         self.dataset_class = kwargs.get("dataset_class", DirectoryDataset)
         self.find_scenarios()
 
+    def get_scenario(self, scn_name, inherit=True):
+        """Get a scenario of the DataPackage instance.
+
+        Parameters
+        ----------
+        scn_name : str
+            Name of the scenario.
+        inherit : bool, optional
+            inherit data if True, by default True
+
+        Returns
+        -------
+        DirectoryDataset
+            The scenario with its data.
+
+        Raises
+        ------
+        KeyError
+            If scn_name not in the available scenarios.
+        """
+        if scn_name not in self.scenarios:
+            msg = (
+                "Could not find specified scenario. Available scenario names are: \"" +
+                "\", \"".join(self.scenarios.keys()) + "\"."
+            )
+            raise KeyError(msg)
+        if inherit:
+            self.scenarios[scn_name].inherit()
+        return self.scenarios[scn_name]
+
     def find_scenarios(self):
         """Find all the scenarios and its subscenarios in the data folder."""
         current = self.dataset_class.from_path(
