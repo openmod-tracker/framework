@@ -27,9 +27,9 @@
 # importing dependencies
 import numpy as np
 import pandas as pd
-
 from remix.framework.api.instance import Instance
-
+from remix.framework.tools.utilities import read_dat
+import pathlib as pt
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]
@@ -258,9 +258,9 @@ accounting_perIndicator
 # %%
 # "converter_techParam.dat"
 # setting technology parameters
-set_converter_techs = ["CCGT_CH4", "GT_CH4","LiIon", "PV", "Wind_onshore", "GreenImport"]
+m.set.add(["CCGT_CH4", "GT_CH4","LiIon", "PV", "Wind_onshore", "GreenImport"], "converter_techs")
 converter_techParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product([set_converter_techs, m.set.yearssel])
+    index=pd.MultiIndex.from_product([m.set.converter_techs, m.set.yearssel])
 )
 converter_techParam.loc[idx[["CCGT_CH4", "GT_CH4", "GreenImport"],:], "lifeTime"] = 30  # years
 converter_techParam.loc[
@@ -282,22 +282,7 @@ converter_techParam
 # %%
 # "converter_capacityParam.dat"
 # defining upper and/or lower limits for converter technologies
-converter_capacityParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product(
-        [m.set.nodesdata, m.set.yearssel, ["CCGT", "PV", "Wind_onshore"]]
-    )
-)
-converter_capacityParam.loc[idx["DE_data", :, "CCGT"], "unitsUpperLimit"] = 100  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "CCGT"], "unitsLowerLimit"] = 0  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsUpperLimit"] = 40  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsLowerLimit"] = 0  # GW_el
-converter_capacityParam.loc[
-    idx["DE_data", :, "Wind_onshore"], "unitsUpperLimit"
-] = 60  # GW_el
-converter_capacityParam.loc[
-    idx["DE_data", :, "Wind_onshore"], "unitsLowerLimit"
-] = 0  # GW_el
-converter_capacityParam.dropna(how="all", inplace=True)
+converter_capacityParam = read_dat("input/converter_capacityparam.dat")
 
 m.parameter.add(converter_capacityParam, "converter_capacityparam")
 converter_capacityParam
@@ -318,22 +303,29 @@ converter_capacityParam
 converter_coefficient = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [
-            ["CCGT", "PV", "Wind_onshore"],
+            m.set.converter_techs,
             m.set.yearssel,
-            ["Powergen"],
-            ["CH4", "Elec", "CO2"],
+            ["Powergen", "Charge", "Discharge"],
+            ["CH4", "Elec", "CO2", "Elec_LiIon"],
         ]
     )
 )
-converter_coefficient.loc[idx["CCGT", :, :, "Elec"], "coefficient"] = 1  # GWh_el
-converter_coefficient.loc[idx["CCGT", :, :, "CH4"], "coefficient"] = -1.587  # GWh_ch
-converter_coefficient.loc[idx["CCGT", :, :, "CO2"], "coefficient"] = 0.320  # kt CO2
+converter_coefficient.loc[idx["CCGT_CH4", :, :, "Elec"], "coefficient"] = 1  # GWh_el
+converter_coefficient.loc[idx["CCGT_CH4", :, :, "CH4"], "coefficient"] = -1.59  # GWh_ch
+
+converter_coefficient.loc[idx["GT_CH4", :, :, "Elec"], "coefficient"] = 1  # GWh_el
+converter_coefficient.loc[idx["GT_CH4", :, :, "CH4"], "coefficient"] = -2.13  # GWh_ch
 
 converter_coefficient.loc[idx["PV", :, :, "Elec"], "coefficient"] = 1  # GWh_el
+converter_coefficient.loc[idx["Wind_onshore", :, :, "Elec"], "coefficient"] = 1  # GWh_el
+converter_coefficient.loc[idx["GreenImport", :, :, "CH4"], "coefficient"] = 1  # GWh_ch
 
-converter_coefficient.loc[
-    idx["Wind_onshore", :, :, "Elec"], "coefficient"
-] = 1  # GWh_el
+converter_coefficient.loc[idx["LiIon", :, "Charge", "Elec"], "coefficient"] = -1  # GWh_el
+converter_coefficient.loc[idx["LiIon", :, "Charge", "Elec_LiIon"], "coefficient"] = 0.95  # GWh_el
+
+converter_coefficient.loc[idx["LiIon", :, "Discharge", "Elec"], "coefficient"] = 0.95  # GWh_el
+converter_coefficient.loc[idx["LiIon", :, "Discharge", "Elec_LiIon"], "coefficient"] = -1  # GWh_el
+
 converter_coefficient.dropna(how="all", inplace=True)
 
 m.parameter.add(converter_coefficient, "converter_coefficient")
@@ -351,79 +343,109 @@ converter_coefficient
 # %%
 # "converter_activityProfile.dat"
 # load the profiles DataFrame, select its PV and Wind_onshore columns
-converter_activityProfile = profiles[["PV", "Wind_onshore"]]
+for data_node in ["DE_data", "FR_data", "IT_CH_data"]:
 
-# convert from MW to GW
-converter_activityProfile = converter_activityProfile.div(1e3).T
+    converter_activityProfile = profiles[["PV", "Wind_onshore"]]
 
-converter_activityProfile = converter_activityProfile.div(
-    converter_activityProfile.max(axis=1), axis=0
-)
-converter_activityProfile.index.names = ["techs"]
+    # convert from MW to GW
+    converter_activityProfile = converter_activityProfile.div(1e3).T
 
-# add columns and set them as index
-converter_activityProfile["region"] = "DE_data"
-converter_activityProfile["years"] = "2030"
-converter_activityProfile["type"] = "upper"
-converter_activityProfile = converter_activityProfile.reset_index().set_index(
-    ["region", "years", "techs", "type"]
-)
+    converter_activityProfile = converter_activityProfile.div(
+        converter_activityProfile.max(axis=1), axis=0
+    )
+    converter_activityProfile.index.names = ["techs"]
 
-m.profile.add(converter_activityProfile, "converter_activityprofile")
-converter_activityProfile.iloc[:, 0:8]
+    converter_activityProfile["region"] = data_node
+    converter_activityProfile["years"] = "2030"
+    converter_activityProfile["type"] = "upper"
+    converter_activityProfile = converter_activityProfile.reset_index().set_index(
+        ["region", "years", "techs", "type"]
+    )
+
+    m.profile.add(converter_activityProfile, "converter_activityprofile")
+
+m.profile.converter_activityprofile.iloc[:, 0:8]
 # %%
 # "accounting_converterUnits.dat"
 # setting the costs of technologies
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [
-            ["Invest", "OMFix"],
+            ["Invest", "OMFix", "Delta_PV", "Delta_Wind"],
             ["global"],
-            ["CCGT", "PV", "Wind_onshore"],
+            m.set.converter_techs,
             m.set.yearssel,
         ]
     )
 ).sort_index()
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2030"], "perUnitBuild"
+    idx["Invest", "global", "CCGT_CH4", "2020"], "perUnitBuild"
 ] = 700.0  # Mio EUR per unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2030"], "useAnnuity"
+    idx["Invest", "global", "CCGT_CH4", "2020"], "useAnnuity"
 ] = 1  # binary yes/no
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2030"], "amorTime"
+    idx["Invest", "global", "CCGT_CH4", "2020"], "amorTime"
 ] = 30  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2030"], "interest"
+    idx["Invest", "global", "CCGT_CH4", "2020"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "CCGT", "2030"], "perUnitTotal"
+    idx["OMFix", "global", "CCGT_CH4", "2020"], "perUnitTotal"
 ] = 28.0  # Mio EUR per unit
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "PV", "2030"], "perUnitBuild"
-] = 518.0
-accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "amorTime"] = 20
-accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "interest"] = 0.06
-accounting_converterUnits.loc[idx["OMFix", "global", "PV", "2030"], "perUnitTotal"] = 7.7
+    idx["Invest", "global", "GT_CH4", "2020"], "perUnitBuild"
+] = 700.0  # Mio EUR per unit
+accounting_converterUnits.loc[
+    idx["Invest", "global", "GT_CH4", "2020"], "useAnnuity"
+] = 1  # binary yes/no
+accounting_converterUnits.loc[
+    idx["Invest", "global", "GT_CH4", "2020"], "amorTime"
+] = 30  # years
+accounting_converterUnits.loc[
+    idx["Invest", "global", "GT_CH4", "2020"], "interest"
+] = 0.06  # percent/100
+accounting_converterUnits.loc[
+    idx["OMFix", "global", "GT_CH4", "2020"], "perUnitTotal"
+] = 28.0  # Mio EUR per unit
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", "2030"], "perUnitBuild"
+    idx["Invest", "global", "PV", "2020"], "perUnitBuild"
+] = 518.0
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2020"], "useAnnuity"] = 1
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2020"], "amorTime"] = 20
+accounting_converterUnits.loc[idx["Invest", "global", "PV", "2020"], "interest"] = 0.06
+accounting_converterUnits.loc[idx["OMFix", "global", "PV", "2020"], "perUnitTotal"] = 7.7
+accounting_converterUnits.loc[idx["Delta_PV", "global", "PV", "2020"], "perUnitBuild"] = 1
+
+accounting_converterUnits.loc[
+    idx["Invest", "global", "GreenImport", "2040"], "perUnitBuild"
+] = 500.0
+accounting_converterUnits.loc[idx["Invest", "global", "GreenImport", "2040"], "useAnnuity"] = 1
+accounting_converterUnits.loc[idx["Invest", "global", "GreenImport", "2040"], "amorTime"] = 30
+accounting_converterUnits.loc[idx["Invest", "global", "GreenImport", "2040"], "interest"] = 0.06
+accounting_converterUnits.loc[idx["OMFix", "global", "GreenImport", "2040"], "perUnitTotal"] = 25
+
+accounting_converterUnits.loc[
+    idx["Invest", "global", "Wind_onshore", "2020"], "perUnitBuild"
 ] = 1368.0
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", "2030"], "useAnnuity"
+    idx["Invest", "global", "Wind_onshore", "2020"], "useAnnuity"
 ] = 1
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", "2030"], "amorTime"
+    idx["Invest", "global", "Wind_onshore", "2020"], "amorTime"
 ] = 25
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", "2030"], "interest"
+    idx["Invest", "global", "Wind_onshore", "2020"], "interest"
 ] = 0.025
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "Wind_onshore", "2030"], "perUnitTotal"
+    idx["OMFix", "global", "Wind_onshore", "2020"], "perUnitTotal"
 ] = 25.8
+accounting_converterUnits.loc[
+    idx["Delta_Wind", "global", "Wind_onshore", "2020"], "perUnitBuild"
+] = 1
 accounting_converterUnits.fillna(0, inplace=True)
 
 m.parameter.add(accounting_converterUnits, "accounting_converterunits")
