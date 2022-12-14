@@ -42,7 +42,7 @@ default_run_remix_help = {
 
 
 def _find_gams_pythonapi():
-    """Find the GAMS python API on the user's machine."""
+    """Find the GAMS Python API on the user's machine."""
     # find out if gams is installed
     gams_exe = shutil.which("gams")
     if gams_exe is None:
@@ -97,12 +97,12 @@ def _find_gams_pythonapi():
 
 
 def run_remix(**kwargs):
-    """Run a REMix model.
+    """Python API to run a REMix model.
 
     Returns
     -------
     int
-        Result of the command line :code:`run_remix.gms` call (:code:`subprocess.Popen.returncode`)
+        Result of the command line :code:`run_remix.gms` call (:code:`subprocess.Popen.returncode`).
 
     Example
     -------

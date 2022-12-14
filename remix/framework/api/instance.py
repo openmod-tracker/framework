@@ -26,10 +26,12 @@ NON_FILE_SETS = [
 
 
 class Instance(DirectoryDataset):
-    """This class sets up all lists necessary to build a full energy system model
-    in REMix as empty lists. These are used in the model-building process to collect
-    data in Pandas DataFrame format. Not all of these lists need to be filled to get
-    a functional REMix model.
+    """
+    This class sets up the data structure necessary to build a full energy system model in REMix.
+
+    The data is set up in pandas.DataFrames and can be written to different file formats (dat or csv). Sets are
+    auto-generated based on the input in the parameters, profiles and maps. It is possible to provide default values to
+    missing values in the data.
     """
 
     def __init__(self, **kwargs) -> None:
@@ -65,7 +67,16 @@ class Instance(DirectoryDataset):
         self.ready = True
         self.result = {}
 
-    def inherit(self,as_lists=False, index_names=False):
+    def inherit(self, as_lists=False, index_names=False):
+        """Build and update the data of an instance.
+
+        Parameters
+        ----------
+        as_lists : bool, optional
+            Provide the pandas.dataframes nested in lists, by default False.
+        index_names : bool, optional
+            Include named multiindex, by default False.
+        """
         super().inherit()
         complete_descriptor = default_dataframes(
             as_lists=as_lists, column_names=True, index_names=index_names
@@ -80,27 +91,31 @@ class Instance(DirectoryDataset):
         self.assign_attributes(descriptor=complete_descriptor)
         self.update_dataframes()
 
-    def run(
-        self,
-        scendir=".",
-        resultfile="remix",
-        lo=3,
-        names=0,
-        postcalc=1,
-        roundts=1,
-        keep=0,
-        read_result=False,
-        **kwargs,
-    ):
+    def run(self, resultfile="remix", read_result=False, **kwargs):
+        """Method to run a REMix.Instance.
+
+        This method pipes all necessary data of the Instance to the :py:func:`remix.framework.api.run.run_remix`
+        function. If :code:`read_results` is True, the result file is read after the optimization and results are
+        available in the :code:`.result` attribute of the Instance object.
+
+        The full list of parameters for the :code:`run` method, can be obtained from the
+        :py:func:`remix.framework.api.run.run_remix` documentation.
+
+        Parameters
+        ----------
+        resultfile : str, optional
+            Name of the result file, by default "remix".
+        read_result : bool, optional
+            Read the results after the optimization, by default False.
+
+        Returns
+        -------
+        int
+            Return value of the subprocess running the GAMS code.
+        """
         status = run_remix(
             datadir=self.datadir,
-            scendir=scendir,
             resultfile=resultfile,
-            lo=lo,
-            names=names,
-            postcalc=postcalc,
-            roundts=roundts,
-            keep=keep,
             **kwargs,
         )
 
@@ -110,6 +125,27 @@ class Instance(DirectoryDataset):
         return status
 
     def write(self, output_path=None, inspect=False, fileformat="csv", infer=True, **kwargs):
+        """Main inheritance method. Converts dataframes into .csv or .dat files.
+
+        Other parameters available are documented in the method of the parent class:
+        :py:meth:`remix.framework.api.dataset.Dataset.write`
+
+        Parameters
+        ----------
+        output_path : str, optional
+            Directory the scenario will be written to, by default None.
+        inspect : bool, optional
+            If True, this function will return the DataFrames, by default False.
+        fileformat : str, optional
+            Format of the inherited files, by default "csv".
+        infer : bool, optional
+            Autogenerate sets, by default True.
+
+        Returns
+        -------
+        pandas.dataframe
+            In case inspect is True, else returns NoneType.
+        """
         if infer:
             self.infer_set_data()
         self.update_dataframes()
@@ -123,7 +159,7 @@ class Instance(DirectoryDataset):
         return dataframes
 
     def infer_set_data(self):
-        """Value-inference functionality for sets"""
+        """Value-inference functionality for sets."""
         serialized_params = self.parameter.serialize()
         serialized_profiles = self.profile.serialize()
         serialized_maps = self.map.serialize()
@@ -186,6 +222,22 @@ class Instance(DirectoryDataset):
                 self.set.add(data, _set[4:])
 
     def _infer_sets_from_maps_dfs(self, infer_sets, df, map_sets):
+        """Generate sets from map data.
+
+        Parameters
+        ----------
+        infer_sets : dict
+            Dictionary with set names and set data to be extended from the map information.
+        df : pandas.DataFrame
+            pandas DataFrame to infer from.
+        map_sets : list
+            List of sets of a specific map.
+
+        Returns
+        -------
+        dict
+            Updated infer_sets.
+        """
         if isinstance(df.index, MultiIndex):
             for i, level in enumerate(df.index.levels):
                 if map_sets[i] not in infer_sets:
@@ -195,7 +247,7 @@ class Instance(DirectoryDataset):
         return infer_sets
 
     def update_dataframes(self):
-        """Update dataframes using the current state of containers"""
+        """Update dataframes using the current state of containers."""
         sets = self.set.serialize()
         sets = {f"set_{k}": v for k, v in sets.items()}
         parameters = self.parameter.serialize()
@@ -211,6 +263,15 @@ class Instance(DirectoryDataset):
         self.dataframes = dataframes
 
     def build_dataframes_to_write(self):
+        """Build the DataFrames before writing.
+
+        This method allows to fill missing values with default values and checking for datatypes.
+
+        Returns
+        -------
+        dict
+            Dictionary of the sets, maps, parameters and time series DataFrames.
+        """
         sets = self.set.serialize()
         sets = {f"set_{k}": v for k, v in sets.items()}
         parameters = self.parameter.get_dataframes_with_defaults()
@@ -228,14 +289,14 @@ class Instance(DirectoryDataset):
     def assign_attributes(self, descriptor=None):
         """This method is the main updating method.
 
-        If it is run without an argument, it will assign its dataframes to its Container objects. If it is run with a
+        If it is run without an argument, it will assign its DataFrames to its Container objects. If it is run with a
         descriptor, the descriptor can be used to initialize the Containers. It is recommended that this last option is
         not done outside of the from_dataframes method.
 
         Parameters
         ----------
         descriptor : dict
-            Descriptor containing REMix dataframes in deep form. Defaults to None.
+            Descriptor containing REMix dataframes in deep form, by default None.
         """
         if descriptor is None:
             short_sets = {
@@ -281,6 +342,36 @@ class Instance(DirectoryDataset):
         index_names=False,
         **kwargs,
     ):
+        """Factory method to create an instance of DirectoryDataset from a file path.
+
+        Parameters
+        ----------
+        path : str, Path
+            String or path of the input files to be parsed.
+        parent_files : list, optional
+            Files of a parent scenario.
+        version : str, optional
+            REMix model version, by default "latest".
+        name : str, optional
+            name of the scenario, by default "base".
+        roundts : int, optional
+            Round the timeseries to match the GAMS maximum filelength restriction, by default 1.
+        logger : FunctionType, optional
+            A logging function that takes strings as input, by default lambda x: None.
+        inherit : bool, optional
+            Inherit the scenario, by default False.
+        as_lists : bool, optional
+            Read the dataframes nested in lists if True, by default False.
+        custom_defaults : dict, optional
+            Dictionary with custom default values for some datafields, by default None.
+        index_names : bool, optional
+            Read with index names if True, by default False.
+
+        Returns
+        -------
+        classinstance
+            Instance of the desired class.
+        """
         instance = super().from_path(
             path=path,
             parent_files=parent_files,
@@ -317,17 +408,18 @@ def container_factory(descriptor, name="Container"):
     descriptor : Mapping
         A mapping describing the properties of the instantiated class.
     name : str, optional
-         Name of the container class, by default "Container"
+        Name of the container class, by default "Container".
     custom_defaults : dict, optional
-        Dictionary with default values for some datafields, by default None
+        Dictionary with default values for some datafields, by default None.
 
     Returns
     -------
     object
-        container_factory Class or Sets instance
+        container_factory Class or Sets instance.
     """
 
     class GenericDC:
+        """Generic DataContainer class."""
         def __init__(self):
             self.name = name
 
@@ -338,12 +430,12 @@ def container_factory(descriptor, name="Container"):
             return f"{self.name} with the following items: {self._attrs}"
 
         def _check_label_on_add(self, label):
-            """Check if the label of the datafield specified is valid.
+            """Check if the label of the data field specified is valid.
 
             Parameters
             ----------
             label : str
-                Label for the datafield
+                Label for the data field.
 
             Raises
             ------
@@ -372,7 +464,7 @@ def container_factory(descriptor, name="Container"):
             Parameters
             ----------
             new_data : pd.Dataframe, list
-                New data to be added to the datacontainer.
+                New data to be added to the data container.
             label : str
                 Name of the data to be added.
             """
@@ -383,16 +475,17 @@ def container_factory(descriptor, name="Container"):
             self._add(current_data, new_data, label)
 
         def serialize(self):
-            """Convert the container into a dictionary
+            """Convert the container into a dictionary.
 
             Returns
             -------
             dict
-                Dictionary containing datafields only.
+                Dictionary containing data fields only.
             """
             return {s: self.__dict__[f"_{s}"] for s in self._attrs}
 
     class ListDC(GenericDC):
+        """Generic DataContainer class saving data in lists."""
         def __init__(self):
             super().__init__()
 
@@ -417,13 +510,13 @@ def container_factory(descriptor, name="Container"):
             new_data : list
                 New data to be added to the model.
             label : str
-                Name of the datafield
+                Name of the data field.
             """
             current_data.extend(new_data)
             setattr(self, f"_{label}", sorted(list(set(current_data))))
 
         def _check_datatype_on_add(self, data):
-            """Check if datatypes of new data are correct.
+            """Check if data types of new data are correct.
 
             Parameters
             ----------
@@ -442,7 +535,7 @@ def container_factory(descriptor, name="Container"):
                 )
 
     class DataFrameDC(GenericDC):
-        """Generic container class"""
+        """Generic container class storing data in pandas.DataFrames"""
 
         def __init__(self):
             super().__init__()
@@ -468,7 +561,7 @@ def container_factory(descriptor, name="Container"):
             new_data : pd.DataFrame
                 New data to be added to the model.
             label : str
-                Name of the datafield
+                Name of the data field.
 
             Raises
             ------
@@ -494,7 +587,7 @@ def container_factory(descriptor, name="Container"):
                 current_data.append(new_data)
 
         def _check_datatype_on_add(self, data):
-            """Check if datatypes of new data are correct.
+            """Check if data types of new data are correct.
 
             Parameters
             ----------
@@ -513,6 +606,7 @@ def container_factory(descriptor, name="Container"):
                 )
 
     class DataFrameDCWithDefaults(DataFrameDC):
+        """Generic DataContainer class storing data in pandas.DataFrames with default values."""
         def __init__(self, schemas, custom_defaults=None):
             super().__init__()
 
@@ -556,12 +650,12 @@ def container_factory(descriptor, name="Container"):
                 )
 
         def get_dataframes_with_defaults(self):
-            """Get dictionary of dataframes with missing values replaced by the default values.
+            """Get dictionary of DataFrames with missing values replaced by the default values.
 
             Returns
             -------
             dict
-                Dictionary with the dataframes and missing values filled with defaults.
+                Dictionary with the DataFrames and missing values filled with defaults.
             """
             dataframes = {}
             for label in self._attrs:

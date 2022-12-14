@@ -29,6 +29,7 @@ INSTALL_REQUIRES = [
 
 DEV = [
     "coverage",
+    "py",
     "pytest",
     "pytest-cov",
     "pytest-parallel",
