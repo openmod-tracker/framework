@@ -4,32 +4,57 @@ In this section you will learn how to set up your local machine to
 create and run REMix models. The workflow provided here assumes that
 you have
 
-- a recent [GAMS](https://www.gams.com/) installation (version 37 or above), which is in your PATH in the environment variables,
-- a Python installation, for example managed with conda or mamba.
+- a recent [GAMS](https://www.gams.com/) installation (version 37 or above), which is in your PATH in the environment variables (more detailed explanation below),
+- a Python installation (>=3.7), for example managed with conda or mamba.
+- Make sure your GAMS license file `gamslice.txt` is placed in the GAMS installation directory 
+at `C:\GAMS\VERSION#\` or in `~/Documents/GAMS` for newer installations.
 
-The following steps are shown
+We are hosting REMix open source on GitLab. You can clone it from there using your local Git installation
+
+```bash
+git clone https://gitlab.com/dlr-ve/esy/remix/framework.git
+```
+
+or by downloading the repository manually from the following link and unzipping the content to a system folder of your choice: https://gitlab.com/dlr-ve/esy/remix/framework
+
+Additionally, you need a Python environment to run REMix. The following steps are shown
 with conda as example, but should work analogously with other Python
 environment managers like ``virtualenv`` or ``mamba``.
 
-<!---. ```bash
-conda create -n remix-env python=3.9
-conda activate remix-env
-pip install remix.framework
-```--->
+When wanting to install the remix.framework package from PyPi, you can do as follows:
 
 ```bash
-git clone https://gitlab.dlr.de/remix/framework.git
+conda create -n remix-env python
+conda activate remix-env
+pip install remix.framework
 ```
+
+You can also create a REMix environment after have cloned or downloaded the repository to a system directory of your choice.
 
 ```bash
 cd framework
-conda create -n remix-env python=3.9
+conda create -n remix-env python
 conda activate remix-env
 pip install -e .
 ```
 
 In case something went wrong, please have a look at the list of frequent
 issues below or open an issue on [our REMix GitLab](https://gitlab.com/remix/framework/issues).
+
+In order to successfully run the tutorials some additional packages are needed. They can be
+installed as follows 
+
+```bash
+pip install remix[tutorials]
+```
+
+from PyPi or, after cloning the repository, you can also do
+
+```bash
+pip install -e .[tutorials]
+```
+
+in your environment and framework directory similar to above.
 
 ## Create and run a REMix model
 
@@ -38,7 +63,7 @@ set up project folders for every model. We provide some tutorials in the
 {ref}`tutorial's section <tutorials_basic_label>`, which can be used to gain
 first experience working with the REMix optimization framework. Furthermore,
 there are some larger example projects available on the
-[projects gitlab repository](https://gitlab.com/dlr-ve/remix/tutorials/). You
+[project's GitLab repository](https://gitlab.com/dlr-ve/remix/tutorials/). You
 can manually download them or clone the repository:
 
 ```bash
@@ -95,7 +120,7 @@ Branches available are:
 These branches are typically under active development and are not ensured (see
 below to get the list of branches available).
 
-- specific version: You can check out a specific version of REMix, e.g. `0.7.0`.
+- specific version: You can check out a specific version of REMix, e.g. `0.8.0`.
 
 Check out any branch by using
 
@@ -104,3 +129,46 @@ git checkout name-of-the-branch-or-version
 git pull -r
 ```
 and replacing `name-of-the-branch-or-version` with, for example, `dev`.
+
+## Adding GAMS as environment variable
+
+When running the steps above, you might be running into problems. One could be that your GAMS installation did not execute correctly. For that to work, you might have to set system environment variables yourself. Search in the Windows menu for `Edit environment variables for your account` or `Umgebungsvariablen für dieses Konto bearbeiten` depending on your language settings. In the upper part, create a new user variable called `GAMS_DIR` and give it the value `C:\GAMS\VERSION#;C:\GAMS\VERSION#\gbin` replacing `VERSION#` with your installed version of GAMS.
+
+Make sure that `C:\GAMS\VERSION#` is also added to the environment variable `PATH`. Usually it is added during installation of GAMS, but sometimes it is not. You can do that, but just adding the `GAMS_DIR` variable created before. In Windows, you can do that by adding a line to `Path containing` `%GAMS_DIR%` (which is referring to the variable between the percent signs).
+
+## Check if GAMS installation is working
+
+ To check if GAMS is correctly installed on your machine, you can open a Git Bash and enter `gams`. This should prompt something similar to the following lines of code:
+
+``` bash
+--- Job ? Start 05/31/22 16:54:45 38.2.1 96226ea8 WEX-WEI x86 64bit/MS Windows
+***
+*** GAMS Base Module 38.2.1 96226ea8 Feb 19, 2022          WEI x86 64bit/MS Window
+***
+*** GAMS Development Corporation
+*** 2751 Prosperity Ave, Suite 210
+*** Fairfax, VA 22031, USA
+*** +1 202-342-0180, 1 202-342-0181 fax
+*** support@gams.com, www.gams.com
+***
+*** GAMS Release     : 38.2.1 96226ea8 WEX-WEI x86 64bit/MS Windows
+*** Release Date     : Feb 19, 2022
+*** To use this release, you must have a valid license file for
+*** this platform with maintenance expiration date later than
+*** Jan 31, 2022
+*** System Directory : C:\GAMS\38\
+***
+*** License          : C:\GAMS\38\gamslice.txt
+*** INFORMATION ON YOU LICENCE FILE 
+*** INSTITUTE
+*** LICENSE NUMBER
+*** License Admin: NAME
+***
+*** Licensed platform                             : Generic popular platforms
+*** The installed license is valid.
+*** Maintenance expiration date (GAMS base module): Nov 24, 2022
+*** Note: For solvers, other expiration dates may apply.
+*** Run gamslib model licememo for more details.
+*** Status: Normal completion
+--- Job ? Stop 05/31/22 16:54:45 elapsed 0:00:00.005
+```
