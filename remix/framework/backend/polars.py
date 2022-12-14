@@ -21,22 +21,11 @@ class PolarsDataset(DirectoryDataset):
             raise ImportError("Please install the polars library to use this feature. Tip: use pip install remix.framework[polars]")
         super().__init__(**kwargs)
 
-    def _inherit_sets(self):
-        files = {}
-        for name, path_list in self.sets.items():
-            if len(path_list) > 1:
-                path_list.sort(key=lambda x: len(Path(x).parents))
-                self.logger(f"{name} was inherited from {path_list[-1]}")
-            dataframe = self.read_file(
-                path_list[-1]
-            )
-            setlist = dataframe["set"].to_list()
-            _name = name.replace(".dat", "").replace(".csv", "").lower()
-            files[_name] = setlist
-        return files
-
     def _get_file_schema(self, path=None):
         return self._schemas[Path(path).stem.lower()]
+    
+    def _set_dataframe_to_list(self, dataframe):
+        return dataframe["set"].to_list()
 
     def _merge_dfs(self, df_list, file_schema=None):
         """Function to merge list of polars DataFrames to one common DataFrame

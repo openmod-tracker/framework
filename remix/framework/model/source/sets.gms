@@ -402,7 +402,7 @@ transport_incidenceModel(nodesModelToCalc,linksModel)
 set linksModelToCalc(linksModel) "Links in which the model will calculate indicators." ;
 option linksModelToCalc < transport_incidenceModel;
 
-
+$onMulti
 * ==== sets and mappings for aggregations ====
 ** // SET: accNodes | Accounting nodes | OEO_00020034:study subregion | set_accnodes.csv
 set accNodesLoad(*) "Accounting nodes are the model accounting regions."
@@ -468,6 +468,7 @@ set map_accYears(accYears,accYears);
 set map_accYearsToCalc(accYears,years);
 set map_accYearsPostCalc(accYears,years);
 
+$offMulti
 ** // MAP: nodesData | accNodes | map_accnodes.csv
 * // ### map_accNodes
 * // Title: Map Accounting Nodes  
@@ -520,4 +521,4 @@ option map_nodesAccounting < map_accNodes;
 * These set names are repeated across different profile parameters.
 * they are not strictly related to each other  and are not input data but
 * are needed for validation.
-** // PROFILE: profileTypes|Profile Types| OEO_00140056:flow potential | set_profileTypes.csv
+** // PROFILE: profileTypes|Profile Types| OEO_00140056:flow potential | set_profiletypes.csv

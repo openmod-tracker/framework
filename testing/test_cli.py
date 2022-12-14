@@ -66,3 +66,21 @@ class TestTest:
         # remix_test_mock =  mocker.patch("remix.framework.cli.test.pytest")
         result = runner.invoke(program, ["test", "--specific=exact_data_and_inheritance"])
         assert result.exit_code == 0
+
+class TestTransform:
+    def test_transform_help(self):
+        result = runner.invoke(program, ["transform", "--help"])
+        assert result.exit_code == 0
+
+        for option in ["--datadir", "--outputdir", "--outformat", "--mapformat", "--profileformat", "--indexnames", "--supportsets", "--frictionless"]:
+            assert option in result.stdout
+
+    def test_transform_frictionless(self):
+        tmp_path = "result_directory_mock"
+        with patch("remix.framework.cli.transform.transform_dataset") as transform_dataset_mock:
+            result = runner.invoke(program, ["transform", "--datadir=testing/instances/minimal_lp/data",
+                                            f"--outputdir={tmp_path}", "--frictionless=1"])
+            assert result.exit_code == 0
+            assert transform_dataset_mock.call_args[1]["datadir"] ==  "testing/instances/minimal_lp/data"
+            assert transform_dataset_mock.call_args[1]["outputdir"] ==  f"{tmp_path}"
+            assert transform_dataset_mock.call_args[1]["frictionless"] == True

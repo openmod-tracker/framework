@@ -41,7 +41,7 @@ TUTORIALS = [
     "ipykernel",
     "matplotlib",
     "basemap"
-        ]
+]
 
 DOCS = [
     "myst_parser",
@@ -73,7 +73,7 @@ EXTRAS_REQUIRE["docs"] = DOCS + TUTORIALS
 
 setup(
     name="remix.framework",
-    version="0.7.0.dev0",
+    version="0.8.0.dev0",
     license="BSD-3-Clause",
     license_files=("LICENSE",),
     description="REMix framework",

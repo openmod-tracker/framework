@@ -2,8 +2,7 @@ name: remixtutorials
 channels:
   - conda-forge
 dependencies:
-  - python=3.9
-  - matplotlib
+  - python
   - networkx
   - numpy
   - pandas
@@ -11,4 +10,5 @@ dependencies:
   - scipy
   - tabulate
   - xarray
-  - basemap  # to hopefully be removed at some stage, currently still needed for tutorial_103
+  - matplotlib  # only needed for tutorials
+  - basemap  # only needed for tutorial 103, to hopefully be removed at some stage

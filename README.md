@@ -11,13 +11,7 @@ Some key features include:
 - Energy system sectors and beyond such as modeling of energy-water nexus
 - Multi-criteria optimization for ecological and resilience indicators
 
-For the documentation of REMix see https://remix.pages.gitlab.dlr.de/framework/.
-
-1. [How to use](#how-to-use)
-2. [Latest publications using REMix](#latest-publications-using-remix)
-3. [Contributing to REMix](#contributing-to-remix)
-2. [Authors and contributors](#authors-and-contributors)
-3. [Acknowledgements](#acknowledgements)
+The documentation of REMix ist hosted online on https://remix.pages.gitlab.dlr.de/framework/.
 
 ## How to use
 
@@ -32,13 +26,12 @@ git clone https://gitlab.dlr.de/remix/framework.git
 
 ```bash
 cd framework
-conda create -n remix-env python=3.9
+conda create -n remix-env python
 conda activate remix-env
 pip install -e .[dev]
 ```
 
-Please find the extensive installation instructions in the online documentation:
-[https://remix.pages.gitlab.dlr.de/docs/setup/install-remix.html](https://remix.pages.gitlab.dlr.de/docs/install-remix.html)
+Please find the extensive installation instructions in the [online documentation](https://remix.pages.gitlab.dlr.de/docs/install-remix.html).
 
 Additionally, a data project is required which contains the parametrization of
 the model scope and technologies. We provide
@@ -52,13 +45,13 @@ conda activate remix-env
 remix run --datadir=/path/to/data/folder/of/your/model/data
 ```
 
-All configration options available with the command line tool are documented
-in the online documentation.
+All configuration options available with the command line tool are documented
+in the online documentation (https://remix.pages.gitlab.dlr.de/framework/dev/reference/index.html).
 
 ## Latest publications using REMix
 
-* [Gils et al., 2021, Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany](https://www.sciencedirect.com/science/article/pii/S0960148121011769)
-* [Sasanpour et al., 2021, Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system](https://www.sciencedirect.com/science/article/pii/S2352484721004704)
+* [Gils et al. (2021): "Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany"](https://www.sciencedirect.com/science/article/pii/S0960148121011769)
+* [Sasanpour et al. (2021): "Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system"](https://www.sciencedirect.com/science/article/pii/S2352484721004704)
 
 ## Contribute to REMix
 
@@ -67,8 +60,16 @@ helps, and credit will always be given. To learn how to contribute to REMix we
 have included a respective section in our
 [online documentation](https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html).
 
-## Authors and contributors
+## Authors
 
+https://remix.pages.gitlab.dlr.de/framework/dev/authors.html
+
+## Contributors
+
+https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html
 
 ## Acknowledgments
 
+The development of REMix has been financed through a lot of projects over the years. These are:
+
+...
