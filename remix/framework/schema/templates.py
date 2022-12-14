@@ -2,7 +2,7 @@ from pandas import DataFrame
 from pandas import MultiIndex
 from pandas import read_csv
 import os
-
+from typing import Union
 from remix.framework.schema.manager import Manager
 from remix.framework.tools.utilities import build_timeseries_range
 
@@ -272,24 +272,31 @@ def infer_sets(template: dict, schemas: dict) -> set:
     sets.update(INCLUDED_SETS)
     return sets
 
-def read_named_csv(input: str, schema: dict) -> DataFrame:
-    """Read input data for a DataFrame from a .csv file.
+def read_named_csv(input: str, schema: Union[dict, str]) -> DataFrame:
+    """Read input data for a DataFrame from a .csv file with named indexes.
+    The given schema will be used to assign the index columns in their correct order. 
 
     .. note::
 
-        This function expects that the index columns are empty.
+        This function expects that the index columns are named.
 
     Parameters
     ----------
     file : str
         Path to the file.
-    schema : dict
-        Schema of the tabular data.
+    schema : dict,str
+        Schema of the tabular data. If given as string it will call the schema manager.
     Returns
     -------
     df : pandas.DataFrame
         Pandas.DataFrame with the data stored from the .csv file.
     """
+    if isinstance(schema, str):
+        all_schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
+        if schema.lower() in all_schemas:
+            schema = all_schemas[schema.lower()]
+        else:
+            raise KeyError(f"The schema {schema} was not found. Check for typos")
     if os.stat(input).st_size == 0:
         return None
     df = read_csv(input)
