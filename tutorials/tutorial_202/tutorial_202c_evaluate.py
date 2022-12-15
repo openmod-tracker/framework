@@ -27,14 +27,14 @@ results = read_remix_gdx_all(f"{result_dir}/tutorial_202.gdx")
 caps = results["converter_caps"]
 caps = caps[caps > 0.01].dropna()  # Remove all capacities with less than 10 MW
 
-caps.loc[idx[:, "2030", :, "Elec", "total"], :].round(2)
+caps.loc[idx[:, "2050", :, "Elec", "total"], :].round(2)
 # %% [markdown]
 # We can now check the installed connection capacities between the different model nodes. This is done in a similar
 # fashion as with the converter capacities.
 # %%
 transport_caps = results["transport_line_caps"]
 
-transport_caps.loc[idx[:, :, :, "2030", :, "Elec", "total"], :].round(2)
+transport_caps.loc[idx[:, :, :, "2050", :, "Elec", "total"], :].round(2)
 # %% [markdown]
 # To get a feeling on where we benefit from the electrical network, we can check the annual transferred energy between
 # model nodes. Since the network contains information on the direction of flows, we need to also account for the
@@ -62,58 +62,59 @@ transport_flows
 # visualization of commodity balance for model region CH_model
 commodities = results["commodity_balance"]
 
-elec_CH = (
-    commodities.loc[idx[:, "CH_model", "2030", :, "Elec"], :]
+elec_DE = (
+    commodities.loc[idx[:, "DE_model", "2050", :, "Elec"], :]
     .groupby(["timeModel", "techs"])
     .sum()
     .unstack("techs")
 )
 
-demand_CH = elec_CH.loc[:, idx[:, "Demand"]]
-demand_CH.columns = demand_CH.columns.get_level_values(1)
+demand_DE = elec_DE.loc[:, idx[:, "Demand"]]
+demand_DE.columns = demand_DE.columns.get_level_values(1)
 
-positive_CH = elec_CH.drop(columns=("value", "Demand"))
-positive_CH = positive_CH[positive_CH > 0].fillna(0)
-positive_CH.columns = positive_CH.columns.get_level_values(1)
+positive_DE = elec_DE.drop(columns=("value", "Demand"))
+positive_DE = positive_DE[positive_DE > 0].fillna(0)
+positive_DE.columns = positive_DE.columns.get_level_values(1)
 
-negative_CH = elec_CH.drop(columns=("value", "Demand"))
-negative_CH = negative_CH[negative_CH < 0].fillna(0)
-negative_CH.columns = negative_CH.columns.get_level_values(1)
+negative_DE = elec_DE.drop(columns=("value", "Demand"))
+negative_DE = negative_DE[negative_DE < 0].fillna(0)
+negative_DE.columns = negative_DE.columns.get_level_values(1)
 # %% [markdown]
 # Finding out the week with the highest / lowest usage of HVDC
 # (The result of the calculation outputs the last hour of the interval)
 
 # %%
 hours_per_interval = 168  # 168 hours per week
-rolling_mean = positive_CH[["HVDC"]].sum(axis=1).rolling(hours_per_interval).mean()
+rolling_mean = positive_DE[["HVDC"]].sum(axis=1).rolling(hours_per_interval).mean()
 last_hour_max = rolling_mean.argmax()
 last_hour_min = rolling_mean.argmin()
 # %%
 # visualization of generation in week with highest transmission to model region CH
 technology_colors = {"CCGT_CH4": "#ff5f2d",
-                     "GT_CH4": "#ff5f2d",
+                     "GT_CH4": "#e7864b",
                      "PV": "#ffc000",
                      "Wind_onshore": "#9dc3e6",
-                     "HVDC": "#70ad47"}
+                     "HVDC": "#70ad47",
+                     "LiIon": "#cc99ff"}
 background_color = "#fffaebff"
 timeslice = range(last_hour_max - hours_per_interval, last_hour_max)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-positive_CH.iloc[timeslice].plot.area(stacked=True, ax=ax1, color=technology_colors)
+positive_DE.iloc[timeslice].plot.area(stacked=True, ax=ax1, color=technology_colors)
 
 plt.legend(loc="upper left")
 plt.ylabel("Generation in GWh_el")
-plt.title("Generation in week with highest transmission to model region CH")
+plt.title("Generation in week with highest transmission to model region DE")
 
 ax2 = ax1.twinx()
-demand_CH.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
+demand_DE.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
 plt.legend(loc="upper right")
 plt.ylabel("Demand in GWh_el")
 ax2.set_ylim(ax1.get_ylim())
 
-fig.subplots_adjust(bottom=0.1 * demand_CH.index.nlevels)
+fig.subplots_adjust(bottom=0.1 * demand_DE.index.nlevels)
 # %%
 # map defaults and options
 shp_file = "../_input/tutorial"
@@ -147,7 +148,7 @@ df_annual = (
     .replace({"CH_model": "CH", "DE_model": "DE", "FR_model": "FR", "IT_model": "IT"})
     .set_index(df_annual.index.names)
 )
-df_annual = df_annual.loc[idx[["DE", "CH", "FR", "IT"], "2030", :, "Elec", "netto"]]
+df_annual = df_annual.loc[idx[["DE", "CH", "FR", "IT"], "2050", :, "Elec", "netto"]]
 
 map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
 map_wind = (
@@ -254,6 +255,54 @@ plot_network(
 )
 
 plt.show()
+# %%
+# total capacity per year / annual energy per year / carbon emissions per year
+gen_capacities = results["converter_caps"]
+
+years = ["2020", "2030", "2040", "2050"]
+def plot_total_capacities(df, ax, nodesData, techs, years):
+    generation_capacities= df.loc[idx[nodesData, years, techs, :, "total"]]
+    generation_capacities = generation_capacities.reset_index().groupby(["accYears", "techs"]).agg({"value": sum}).loc[idx[years,techs],:]
+    generation_capacities = generation_capacities.unstack()
+    generation_capacities.columns = generation_capacities.columns.get_level_values(1)
+    generation_capacities.plot.bar(stacked=True, ax=ax,color=technology_colors)
+
+# generation capacities
+generation_techs = ["CCGT_CH4", "GT_CH4", "PV", "Wind_onshore"]
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_total_capacities(gen_capacities, ax1, "DE_model", generation_techs, years)
+# %%
+# storage capacities
+stor_capacities = results["storage_caps"]
+storage_techs = ["LiIon"]
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_total_capacities(stor_capacities, ax1, "DE_model", storage_techs, years)
+# %%
+gneration = results["commodity_balance_annual"]
+
+years = ["2020", "2030", "2040", "2050"]
+def plot_year_generation(df, ax, nodesData, techs, commodity, years):
+    generation_capacities= df.loc[idx[nodesData, years, techs, commodity, "netto"]]
+    generation_capacities = generation_capacities.reset_index().groupby(["accYears", "techs"]).agg({"value": sum}).loc[idx[years,techs],:]
+    generation_capacities = generation_capacities.unstack()
+    generation_capacities.columns = generation_capacities.columns.get_level_values(1)
+    generation_capacities.plot.bar(stacked=True, ax=ax,color=technology_colors)
+
+# generation capacities
+generation_techs = ["CCGT_CH4", "GT_CH4", "PV", "Wind_onshore"]
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_year_generation(gneration, ax1, "DE_model", generation_techs,"Elec", years)
+# %%
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_year_generation(gneration, ax1, "global", generation_techs,"Elec", years)
 # %% [markdown]
 #
 # This concludes the tutorial. You should now have a fundamental understanding on how to use sources, sinks,
