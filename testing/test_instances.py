@@ -200,15 +200,11 @@ class ModelRun:
         self.remix_parameters = {}
         self.search_cfg()
         self.read_cfg()
-        self.remix_parameters.update({
-            "datadir" : os.path.join(data_path, self.remix_parameters.get("datadir", "data")),
-            "scendir" : self.remix_parameters.get("scendir", "."),
-            "resultdir": data_path,
-            "logfile": os.path.join(data_path, "run_remix.log"),
-            "output": os.path.join(data_path, "run_remix.lst"),
-            "optdir": data_path,
-            "resultfile": "check"
-        })
+        self.remix_parameters["datadir"] = os.path.join(data_path, self.remix_parameters["datadir"])
+        self.remix_parameters["resultdir"] = os.path.join(data_path, self.remix_parameters["resultdir"])
+        self.remix_parameters["logfile"] = os.path.join(data_path, self.remix_parameters["logfile"])
+        self.remix_parameters["output"] = os.path.join(data_path, self.remix_parameters["output"])
+        self.remix_parameters["optdir"] = os.path.join(data_path, self.remix_parameters["optdir"])
 
 
     def exec(self):
