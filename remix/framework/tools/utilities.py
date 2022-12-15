@@ -1,14 +1,15 @@
 # collection of functions to evaluate REMix results
 import os
+import warnings
 from collections.abc import Mapping
 from copy import deepcopy
 from io import StringIO
 from pathlib import Path
-from typing import Union
 from types import FunctionType
+from typing import Union
+
 import numpy as np
 import pandas as pd
-import warnings
 
 try:
     import gamstransfer as gt

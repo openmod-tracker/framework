@@ -8,11 +8,12 @@ Todo:
     * Implement caching to harmonize with inheritance.
 """
 from __future__ import annotations
+
 from os.path import exists
 from os.path import join
 from pathlib import Path
-from typing import Union
 from types import FunctionType
+from typing import Union
 
 from pandas import DataFrame
 

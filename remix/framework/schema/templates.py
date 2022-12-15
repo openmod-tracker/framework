@@ -1,8 +1,8 @@
 from pandas import DataFrame
+
 from remix.framework.schema.manager import Manager
 from remix.framework.tools.utilities import build_timeseries_range
 from remix.framework.tools.utilities import read_remix_csv
-
 
 PROFILEIDS = ["profile", "timeseries"]
 IGNORED_SETS = ["set_profiletypes", "set_soc", "set_distancetypes"]
