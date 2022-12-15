@@ -1,10 +1,8 @@
 from pandas import DataFrame
-from pandas import MultiIndex
-from pandas import read_csv
-import os
 
 from remix.framework.schema.manager import Manager
 from remix.framework.tools.utilities import build_timeseries_range
+from remix.framework.tools.utilities import read_remix_csv
 
 PROFILEIDS = ["profile", "timeseries"]
 IGNORED_SETS = ["set_profiletypes", "set_soc", "set_distancetypes"]
@@ -14,7 +12,7 @@ sm = Manager()
 
 
 def is_timeseries(name: str) -> bool:
-    """Check if the name corresponds to a timeseries
+    """Check if the name corresponds to a time series.
 
     Parameters
     ----------
@@ -24,13 +22,13 @@ def is_timeseries(name: str) -> bool:
     Returns
     -------
     bool
-        True if the name corresponds to a timeseries.
+        True if the name corresponds to a time series.
     """
     return any(identifier in name.lower() for identifier in PROFILEIDS)
 
 
 def is_map(name: str) -> bool:
-    """Check if the name corresponds to a map
+    """Check if the name corresponds to a map.
 
     Parameters
     ----------
@@ -51,7 +49,7 @@ def extract_sets(schema: dict) -> list:
     Parameters
     ----------
     schema : dict
-        _description_
+        Schema of the profile.
 
     Returns
     -------
@@ -70,22 +68,22 @@ def default_dataframes(
     flat: bool = False,
     schemas: dict = None
 ) -> dict:
-    """Build a dictionary with default dataframe values.
+    """Build a dictionary with default DataFrame values.
 
     This can be used as a reference to build model instances.
 
     Parameters
     ----------
     version : str, optional
-        Model version to be fetched from the schemas. Defaults to "latest".
+        Model version to be fetched from the schemas, by default "latest".
     index_names : bool, optional
-        If True, the index names will appear in the dataframes. Defaults to False.
+        If True, the index names will appear in the DataFrames, by default False.
     column_names : bool, optional
-        If True, the empty dataframes will be given default columns. Defaults to False.
+        If True, the empty DataFrames will be given default columns, by default False.
     flat : bool, optional
-        If True, the dictionary won't have its upper level. Defaults to False.
+        If True, the dictionary won't have its upper level, by default False.
     schemas : dict, optional
-        If given, the schema will be used as a reference to build the dataframe. Defaults to None.
+        If given, the schema will be used as a reference to build the dataframe, by default None.
 
     Returns
     -------
@@ -128,7 +126,7 @@ def default_dataframes(
 
 
 def distribute_dictionary(dictionary: dict) -> dict:
-    """Helper function to transform from a flat format dictioanry to a deep one.
+    """Helper function to transform from a flat format dictionary to a deep one.
 
     Parameters
     ----------
@@ -162,21 +160,21 @@ def distribute_dictionary(dictionary: dict) -> dict:
 def empty_dataframe(
     schema: dict, index_names: bool = False, column_names: bool = False
 ):
-    """Helper function to generate an empty dataframe based on schema.
+    """Helper function to generate an empty DataFrame based on schema.
 
     Parameters
     ----------
     schema : dict
         Schema of the tabular data.
     index_names : bool, optional
-        If True, the index names will be added. Defaults to False.
+        If True, the index names will be added, by default False.
     column_names : bool, optional
-        If True, the column names will be added. Defaults to False.
+        If True, the column names will be added, by default False.
 
     Returns
     -------
     pandas.DataFrame
-        Empty dataframe.
+        Empty DataFrame.
     """
 
     if column_names:
@@ -205,14 +203,14 @@ def empty_profile(schema: dict, index_names: bool = False, column_names: bool = 
     schema : dict
         Schema of the profile.
     index_names : bool, optional
-        If True, index will have names. Defaults to False.
+        If True, index will have names, by default False.
     column_names : bool, optional
-        If True, default time columns will be added. Defaults to False.
+        If True, default time columns will be added, by default False.
 
     Returns
     -------
     pandas.DataFrame
-        Empty dataframe.
+        Empty DataFrame.
     """
     if column_names:
         dataframe = DataFrame({col["name"]: [] for col in schema["fields"]})
@@ -250,7 +248,7 @@ def infer_sets(template: dict, schemas: dict) -> set:
 
     Returns
     -------
-    set
+    set : set
         set containing the sets.
     """
     sets = set()
@@ -272,42 +270,25 @@ def infer_sets(template: dict, schemas: dict) -> set:
     sets.update(INCLUDED_SETS)
     return sets
 
-def read_named_csv(input: str, schema: dict) -> DataFrame:
+
+def read_named_remix_csv(filename: str, schema: str) -> DataFrame:
+    """Pipe :py:func:`remix.framework.tools.utilities.read_remix_csv` by retrieving the schema from the schema manager.
+
+    Parameters
+    ----------
+    file : str
+        Path to the file.
+    schema : str
+        Name of the schema for the tabular data.
+
+    Returns
+    -------
+    df : pandas.DataFrame
+        Pandas.DataFrame with the data stored from the .csv file.
     """
-    Read input data for a DataFrame from a .csv file.
-
-    Note:
-        This function expects that the index columns are empty.
-
-    Args:
-        file (str): Path to the file
-
-    Returns:
-        pandas.DataFrame: Pandas.DataFrame with the data stored from the .csv
-        file.
-    """
-    if os.stat(input).st_size == 0:
-        return None
-    df = read_csv(input)
-    if len(df.columns) == 1:
-        df = read_csv(input, header=None)
-        df[0] = df[0].astype(str)
-        df = df.set_index(0)
-        if all([" . " in s for s in list(df.index)]):
-            # this seems to be a map
-            df.index = MultiIndex.from_tuples(
-                [tuple(s.split(" . ")) for s in df.index]
-            )
-
-    else:
-        index_columns = [fk["fields"][0] for fk in schema["foreignKeys"]]
-        try:
-            df = df.set_index(index_columns)
-        except KeyError:
-            index_columns = [ix for ix in index_columns if ix.lower() not in ["timemodel"]]
-            df = df.set_index(index_columns)
-        
-        for i in range(len(df.index.levels)):
-            idx = df.index.levels[i].astype(str)
-            df.index = df.index.set_levels(idx, level=i)
-    return df
+    if isinstance(schema, str):
+        all_schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
+        if schema.lower() in all_schemas:
+            return read_remix_csv(filename, schema=all_schemas[schema.lower()])
+        else:
+            raise KeyError(f"The schema {schema} was not found. Check for typos")
