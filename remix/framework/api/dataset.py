@@ -8,11 +8,12 @@ Todo:
     * Implement caching to harmonize with inheritance.
 """
 from __future__ import annotations
+
 from os.path import exists
 from os.path import join
 from pathlib import Path
-from typing import Union
 from types import FunctionType
+from typing import Union
 
 from pandas import DataFrame
 
@@ -20,12 +21,13 @@ from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import distribute_dictionary
 from remix.framework.schema.templates import is_map
 from remix.framework.schema.templates import is_timeseries
-from remix.framework.schema.templates import read_named_csv
+from remix.framework.tools.utilities import build_timeseries_range
 from remix.framework.tools.utilities import get_limited_df
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_file
+from remix.framework.tools.utilities import read_remix_csv
 from remix.framework.tools.utilities import to_dat
-from remix.framework.tools.utilities import build_timeseries_range
+
 
 class Dataset:
     """Dataset interface of the REMix scenario dataset.
@@ -543,7 +545,7 @@ class DirectoryDataset(Dataset):
                 from remix.framework.schema.templates import sm
                 self._schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
             file_schema = self._schemas[Path(input).stem.lower()]
-            dataframe = read_named_csv(input, file_schema)
+            dataframe = read_remix_csv(input, schema=file_schema)
         return dataframe
 
     @classmethod

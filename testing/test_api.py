@@ -1,8 +1,9 @@
-from operator import index
 import os
-from copy import deepcopy
-from pathlib import Path
 import re
+from copy import deepcopy
+from operator import index
+from pathlib import Path
+
 import numpy as np
 import pytest
 from pandas import DataFrame
@@ -13,20 +14,14 @@ from pandas.testing import assert_frame_equal
 
 from remix.framework.api.dataset import DataPackage
 from remix.framework.api.dataset import DirectoryDataset
-from remix.framework.api.instance import container_factory
-from pathlib import Path
-from remix.framework.tools.utilities import build_timeseries_range, read_dat
-from remix.framework.tools.utilities import read_unnamed_csv
-from copy import deepcopy
-from remix.framework.api.run import run_remix
 from remix.framework.api.instance import Instance
 from remix.framework.api.instance import container_factory
 from remix.framework.api.run import run_remix
+from remix.framework.api.transform import transform_dataset
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.tools.utilities import build_timeseries_range
-from remix.framework.tools.utilities import read_unnamed_csv
 from remix.framework.tools.utilities import read_dat
-from remix.framework.api.transform import transform_dataset
+from remix.framework.tools.utilities import read_remix_csv
 
 MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
 MINIMAL_LP_SUBSCENARIOS_PATH = Path(r"testing/instances/minimal_lp_with_scenarios/data")
@@ -449,8 +444,8 @@ class TestDataset:
 
         scenario.write(tp, inspect=False, fileformat="csv")
         assert len(list(tp.iterdir())) == 10
-        converter_capacityparam = read_unnamed_csv(f"{tp}/converter_capacityparam.csv")
-        map_aggregatenodesmodel = read_unnamed_csv(f"{tp}/map_aggregatenodesmodel.csv")
+        converter_capacityparam = read_remix_csv(f"{tp}/converter_capacityparam.csv")
+        map_aggregatenodesmodel = read_remix_csv(f"{tp}/map_aggregatenodesmodel.csv")
 
         assert tuple(converter_capacityparam.index) == (
             ("DE_BW", "2050", "tech_a"),
