@@ -370,6 +370,7 @@ def read_remix_gdx_all(gdx_path: str):
         warnings.simplefilter("ignore")
         gt_container = gt.Container(gdx_path)
         results = {}
+
         for gdx_symbol in gt_container.data.keys():
             if gt_container.data[gdx_symbol].records is not None:
                 df = read_remix_gdx_symbol(gt_container, gdx_symbol)
@@ -398,31 +399,54 @@ def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str):
         columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col}
     )
     df = df.set_index(df.columns.to_list()[:-1])
+    return df
 
-    if "timeModel" in df.index.names and "timeModel" in gt_container.data:
-        lvl_pre = list(range(len(df.index.names))[: df.index.names.index("timeModel")])
-        lvl_time = [df.index.names.index("timeModel")]
-        lvl_post = list(
-            range(len(df.index.names))[df.index.names.index("timeModel") :][1:]
-        )
-        lvl_reorder = lvl_time + lvl_pre + lvl_post
 
-        timeidx = pd.Index(
-            gt_container.data["timeModel"].records["uni_0"].cat.categories.values
-        )
-        mi = pd.MultiIndex.from_product(
-            [timeidx, df.index.droplevel(lvl_time).unique().to_list()]
-        )
+def fill_missing_values_in_timeseries(df, timemodel):
+    """
+    Fill missing values (0.0) in timeseries.
 
-        mi_time = mi.get_level_values(0)
-        mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
+    GAMS truncates the result data where a value is equal to 0. In time series plotting, this is disadvantagous,
+    because depending on the commodity time series have different lenght.
 
-        idx_new = pd.MultiIndex.from_arrays(
-            [mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))]
-        )
-        idx_new = idx_new.reorder_levels(lvl_reorder)
-        idx_new.names = df.index.names
-        df = df.reindex(idx_new).fillna(0)
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Pandas DataFrame containing time series result data, e.g. commodity_balance, or transport_line_flows.
+    timemodel : pandas.DataFrame
+        Pandas DataFrame with either the timeModel or preferrably the timeModelToCalc.
+
+    Returns
+    -------
+    pandas.DataFrame
+        The timeseries with missing values added as 0.0.
+
+    Raises
+    ------
+    ValueError
+        If the provided input dataframe does not have a time dimension.
+    """
+    if "timeModel" not in df.index.names:
+        msg = "The data provided does not have a timeModel dimension."
+        raise ValueError(msg)
+
+    lvl_pre = list(range(len(df.index.names))[:df.index.names.index("timeModel")])
+    lvl_time = [df.index.names.index("timeModel")]
+    lvl_post = list(range(len(df.index.names))[df.index.names.index("timeModel"):][1:])
+    lvl_reorder = lvl_time + lvl_pre + lvl_post
+
+    mi = pd.MultiIndex.from_product(
+        [timemodel.index, df.index.droplevel(lvl_time).unique().to_list()]
+    )
+    mi_time = mi.get_level_values(0)
+    mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
+
+    idx_new = pd.MultiIndex.from_arrays(
+        [mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))]
+    )
+    idx_new = idx_new.reorder_levels(lvl_reorder)
+    idx_new.names = df.index.names
+    df = df.reindex(idx_new).fillna(0).sort_index()
 
     return df
 
