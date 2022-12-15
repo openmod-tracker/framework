@@ -182,8 +182,8 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
     return errors
 
 class ModelRun:
-    def __init__(self, data_path: str, mode: str, keep: int, tc_filter: str, timelimit: int):
-        self.data_path = data_path
+    def __init__(self, tc_path: str, mode: str, keep: int, tc_filter: str, timelimit: int):
+        self.tc_path = tc_path
         self.mode = mode
         self.keep = keep
         self.tc_filter = tc_filter
@@ -200,16 +200,16 @@ class ModelRun:
         self.remix_parameters = {}
         self.search_cfg()
         self.read_cfg()
-        self.remix_parameters["datadir"] = os.path.join(data_path, self.remix_parameters["datadir"])
-        self.remix_parameters["resultdir"] = os.path.join(data_path, self.remix_parameters["resultdir"])
-        self.remix_parameters["logfile"] = os.path.join(data_path, self.remix_parameters["logfile"])
-        self.remix_parameters["output"] = os.path.join(data_path, self.remix_parameters["output"])
-        self.remix_parameters["optdir"] = os.path.join(data_path, self.remix_parameters["optdir"])
+        self.remix_parameters["datadir"] = os.path.join(tc_path, self.remix_parameters["datadir"])
+        self.remix_parameters["resultdir"] = os.path.join(tc_path, self.remix_parameters["resultdir"])
+        self.remix_parameters["logfile"] = os.path.join(tc_path, self.remix_parameters["logfile"])
+        self.remix_parameters["output"] = os.path.join(tc_path, self.remix_parameters["output"])
+        self.remix_parameters["optdir"] = os.path.join(tc_path, self.remix_parameters["optdir"])
 
 
     def exec(self):
         self.check_files()
-        if self.tc_filter not in self.data_path:
+        if self.tc_filter not in self.tc_path:
             pytest.skip("TC filtered by name.")
         if 'runtime' in self.metrics:
             expected_runtime = ''.join([c for c in self.metrics['runtime'] if c in '1234567890.'])
@@ -223,7 +223,7 @@ class ModelRun:
             self.compare_metrics()
 
     def search_cfg(self):
-        for file in os.listdir(self.data_path):
+        for file in os.listdir(self.tc_path):
             if file == 'config.yaml':
                 self.config_file = 'config.yaml'
             if file == 'valid.json':
@@ -240,7 +240,7 @@ class ModelRun:
     def read_cfg(self):
         cfg_files = [__testingpath__ + '/testing_global.yaml']
         if self.config_file is not None:
-            cfg_files.append(self.data_path + '/' + self.config_file)
+            cfg_files.append(self.tc_path + '/' + self.config_file)
         for cfg_file in cfg_files:
             with open(cfg_file) as cur_file:
                 config = yaml.safe_load(cur_file)
@@ -268,17 +268,17 @@ class ModelRun:
         run_gams = run_remix(lo=4, keep=self.keep, **self.remix_parameters)
         run_time = time.time() - start_time
         f = open('./metrics.txt', 'a')
-        f.write('runtime{{tc="{}"}} {:1.3f}\n'.format(self.data_path, run_time))
+        f.write('runtime{{tc="{}"}} {:1.3f}\n'.format(self.tc_path, run_time))
         f.close()
         assert run_gams == 0, "\n## Failed to run model\n{}".format(self.error_messages)
 
     def compare_results(self):
         if self.trusted_result_file is not None:
             if 'round' in self.gdx_json_parameters:
-                gdx_to_json("{}/check.gdx".format(self.data_path), self.check_symbols, round=self.gdx_json_parameters['round'])
+                gdx_to_json("{}/check.gdx".format(self.tc_path), self.check_symbols, round=self.gdx_json_parameters['round'])
             else:
-                gdx_to_json("{}/check.gdx".format(self.data_path), self.check_symbols)
-            error_list = diff_json("{}/valid.json".format(self.data_path), "{}/check.json".format(self.data_path), **self.diff_parameters)
+                gdx_to_json("{}/check.gdx".format(self.tc_path), self.check_symbols)
+            error_list = diff_json("{}/valid.json".format(self.tc_path), "{}/check.json".format(self.tc_path), **self.diff_parameters)
 
             error_report = ''
             for err in error_list:
@@ -294,7 +294,7 @@ class ModelRun:
         for metric, metric_requirement in self.metrics.items():
             metric_found = False
             for cur_metric in all_metrics:
-                if cur_metric.find(metric) == 0 and cur_metric.find('{{tc="{}"}}'.format(self.data_path)) == len(metric):
+                if cur_metric.find(metric) == 0 and cur_metric.find('{{tc="{}"}}'.format(self.tc_path)) == len(metric):
                     metric_found = True
                     space_pos = cur_metric.find(' ')
                     recorded_metric_val = cur_metric[space_pos+1:-1]
@@ -332,7 +332,7 @@ class ModelRun:
                     assert expr, msg
 
             if not metric_found:
-                raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.data_path))
+                raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.tc_path))
 
 def testcase(testcase_path, mode, keep, tc_filter, timelimit):
     try:
