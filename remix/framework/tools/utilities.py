@@ -266,7 +266,7 @@ def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x
     return df_new
 
 
-def read_unnamed_csv(file):
+def read_remix_csv(file, schema=None):
     """Read input data with no column names in the csv inputs.
 
         This function expects that the index columns are empty.
@@ -295,16 +295,31 @@ def read_unnamed_csv(file):
             )
 
     else:
-        index_cols = [col for col in df.columns if "Unnamed" in col]
-        index_length = len(index_cols)
-        # Turn the indeces into strings (?) performance penalty?
+        if schema is None:
+            index_cols = [col for col in df.columns if "Unnamed" in col]
+            index_length = len(index_cols)
+            # Turn the indeces into strings (?) performance penalty?
+            df = df.set_index(index_cols)
+            df.index.names = [None] * index_length
 
-        df = df.set_index(index_cols)
-        df.index.names = [None] * index_length
+        elif isinstance(schema, dict):
+            index_columns = [fk["fields"][0] for fk in schema["foreignKeys"]]
+            try:
+                df = df.set_index(index_columns)
+            except KeyError:
+                index_columns = [ix for ix in index_columns if ix.lower() not in ["timemodel"]]
+                df = df.set_index(index_columns)
+
+        else:
+            msg = "The provided schema must be a dictionary."
+            raise TypeError(msg)
+
+
         for i in range(len(df.index.levels)):
             idx = df.index.levels[i].astype(str)
             df.index = df.index.set_levels(idx, level=i)
     return df
+
 
 def read_file(file):
     """Read input data for a DataFrame from a .csv or .dat file.
@@ -320,7 +335,7 @@ def read_file(file):
         pandas.DataFrame with the data stored from the file.
     """
     if file.endswith(".csv"):
-        df = read_unnamed_csv(file)
+        df = read_remix_csv(file)
     elif file.endswith(".dat"):
         df = read_dat(file)
     else:

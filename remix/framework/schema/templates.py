@@ -1,10 +1,8 @@
 from pandas import DataFrame
-from pandas import MultiIndex
-from pandas import read_csv
-import os
-from typing import Union
 from remix.framework.schema.manager import Manager
 from remix.framework.tools.utilities import build_timeseries_range
+from remix.framework.tools.utilities import read_remix_csv
+
 
 PROFILEIDS = ["profile", "timeseries"]
 IGNORED_SETS = ["set_profiletypes", "set_soc", "set_distancetypes"]
@@ -272,20 +270,17 @@ def infer_sets(template: dict, schemas: dict) -> set:
     sets.update(INCLUDED_SETS)
     return sets
 
-def read_named_csv(input: str, schema: Union[dict, str]) -> DataFrame:
-    """Read input data for a DataFrame from a .csv file with named indexes.
-    The given schema will be used to assign the index columns in their correct order. 
 
-    .. note::
-
-        This function expects that the index columns are named.
+def read_named_remix_csv(filename: str, schema: str) -> DataFrame:
+    """Pipe :py:func:`remix.framework.tools.utilities.read_remix_csv` by retrieving the schema from the schema manager.
 
     Parameters
     ----------
     file : str
         Path to the file.
-    schema : dict,str
-        Schema of the tabular data. If given as string it will call the schema manager.
+    schema : str
+        Name of the schema for the tabular data.
+
     Returns
     -------
     df : pandas.DataFrame
@@ -294,31 +289,6 @@ def read_named_csv(input: str, schema: Union[dict, str]) -> DataFrame:
     if isinstance(schema, str):
         all_schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
         if schema.lower() in all_schemas:
-            schema = all_schemas[schema.lower()]
+            return read_remix_csv(filename, schema=all_schemas[schema.lower()])
         else:
             raise KeyError(f"The schema {schema} was not found. Check for typos")
-    if os.stat(input).st_size == 0:
-        return None
-    df = read_csv(input)
-    if len(df.columns) == 1:
-        df = read_csv(input, header=None)
-        df[0] = df[0].astype(str)
-        df = df.set_index(0)
-        if all([" . " in s for s in list(df.index)]):
-            # this seems to be a map
-            df.index = MultiIndex.from_tuples(
-                [tuple(s.split(" . ")) for s in df.index]
-            )
-
-    else:
-        index_columns = [fk["fields"][0] for fk in schema["foreignKeys"]]
-        try:
-            df = df.set_index(index_columns)
-        except KeyError:
-            index_columns = [ix for ix in index_columns if ix.lower() not in ["timemodel"]]
-            df = df.set_index(index_columns)
-
-        for i in range(len(df.index.levels)):
-            idx = df.index.levels[i].astype(str)
-            df.index = df.index.set_levels(idx, level=i)
-    return df

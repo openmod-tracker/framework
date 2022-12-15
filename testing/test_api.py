@@ -16,7 +16,7 @@ from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.api.instance import container_factory
 from pathlib import Path
 from remix.framework.tools.utilities import build_timeseries_range, read_dat
-from remix.framework.tools.utilities import read_unnamed_csv
+from remix.framework.tools.utilities import read_remix_csv
 from copy import deepcopy
 from remix.framework.api.run import run_remix
 from remix.framework.api.instance import Instance
@@ -24,7 +24,6 @@ from remix.framework.api.instance import container_factory
 from remix.framework.api.run import run_remix
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.tools.utilities import build_timeseries_range
-from remix.framework.tools.utilities import read_unnamed_csv
 from remix.framework.tools.utilities import read_dat
 from remix.framework.api.transform import transform_dataset
 
@@ -449,8 +448,8 @@ class TestDataset:
 
         scenario.write(tp, inspect=False, fileformat="csv")
         assert len(list(tp.iterdir())) == 10
-        converter_capacityparam = read_unnamed_csv(f"{tp}/converter_capacityparam.csv")
-        map_aggregatenodesmodel = read_unnamed_csv(f"{tp}/map_aggregatenodesmodel.csv")
+        converter_capacityparam = read_remix_csv(f"{tp}/converter_capacityparam.csv")
+        map_aggregatenodesmodel = read_remix_csv(f"{tp}/map_aggregatenodesmodel.csv")
 
         assert tuple(converter_capacityparam.index) == (
             ("DE_BW", "2050", "tech_a"),
@@ -877,7 +876,7 @@ class TestTransform:
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search("\s\s+\d+", first_line))
-                assert names, f"Error at {_file}"   
+                assert names, f"Error at {_file}"
 
     def test_add_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="csv", indexnames=True)
@@ -913,7 +912,7 @@ class TestTransform:
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search("\s\s+\d+", first_line))
-                assert names, f"Error at {_file}"  
+                assert names, f"Error at {_file}"
 
     def test_transform_dat_to_no_index_csv_scenarios(self, tmp_path):
         transform_dataset(MINIMAL_LP_SUBSCENARIOS_PATH, tmp_path, outformat="csv")
