@@ -1,6 +1,7 @@
 remix_parameters:
   crossover: 1
-  debug: 2
+  timestart: 1
+  timeend: 4
   roundts: 1
 
 metrics:
@@ -9,3 +10,4 @@ metrics:
 check_symbols:
   - transport_line_caps
   - transport_line_losses
+  - transport_line_losses_annual

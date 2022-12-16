@@ -13,6 +13,7 @@ from remix.framework.api.run import default_run_remix_kwargs
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import extract_sets
 from remix.framework.schema.templates import sm
+from remix.framework.tools.utilities import fill_missing_values_in_timeseries
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import merge_dicts
@@ -42,8 +43,8 @@ class Instance(DirectoryDataset):
         self.assign_attributes(
             descriptor=default_dataframes(
                 as_lists=as_lists,
-                index_names=True,
-                column_names=True,
+                index_names=kwargs.get("index_names", True),
+                column_names=kwargs.get("column_names", True),
                 schemas=self.schemas,
             )
         )
@@ -67,28 +68,23 @@ class Instance(DirectoryDataset):
         self.ready = True
         self.result = {}
 
-    def inherit(self, as_lists=False, index_names=False):
-        """Build and update the data of an instance.
-
-        Parameters
-        ----------
-        as_lists : bool, optional
-            Provide the pandas.dataframes nested in lists, by default False.
-        index_names : bool, optional
-            Include named multiindex, by default False.
-        """
-        super().inherit()
-        complete_descriptor = default_dataframes(
-            as_lists=as_lists, column_names=True, index_names=index_names
-        )
-        descriptor = self.dataframes
+    def _inherit_dataframes(self):
+        """Build and update the data of an instance."""
+        sets = self._inherit_sets()
+        parameters = self._inherit_tables(self.parameters)
+        timeseries = self._inherit_timeseries()
+        maps = self._inherit_tables(self.maps)
+        descriptor = {
+            "set": sets,
+            "parameter": parameters,
+            "profile": timeseries,
+            "map": maps,
+        }
         for k, v in descriptor.items():
             for sk in v.keys():
-                if k == "sets":
-                    complete_descriptor[k][sk] = descriptor[k][sk]
-                else:
-                    complete_descriptor[k][sk] = self._merge_dfs([complete_descriptor[k][sk], descriptor[k][sk]])
-        self.assign_attributes(descriptor=complete_descriptor)
+                obj = getattr(self, k)
+                obj.add(descriptor[k][sk], sk.replace(f"{k}_", ""))
+
         self.update_dataframes()
 
     def run(self, resultfile="remix", read_result=False, **kwargs):
@@ -122,6 +118,9 @@ class Instance(DirectoryDataset):
         if read_result:
             resultdir = kwargs.get("resultdir", default_run_remix_kwargs["resultdir"])
             self.result = read_remix_gdx_all(f"{resultdir}/{resultfile}.gdx")
+            for key, data in self.result.items():
+                if "timeModel" in data.index.names and key not in ["timeModel", "timeModelToCalc"]:
+                    self.result[key] = fill_missing_values_in_timeseries(data, self.result["timeModelToCalc"])
         return status
 
     def write(self, output_path=None, inspect=False, fileformat="csv", infer=True, **kwargs):
@@ -337,9 +336,8 @@ class Instance(DirectoryDataset):
         roundts=1,
         logger=lambda x: None,
         inherit=True,
-        as_lists=False,
         custom_defaults=None,
-        index_names=False,
+        index_names=True,
         **kwargs,
     ):
         """Factory method to create an instance of DirectoryDataset from a file path.
@@ -372,6 +370,7 @@ class Instance(DirectoryDataset):
         classinstance
             Instance of the desired class.
         """
+        kwargs["index_names"] = index_names
         instance = super().from_path(
             path=path,
             parent_files=parent_files,
@@ -383,18 +382,6 @@ class Instance(DirectoryDataset):
             custom_defaults=custom_defaults,
             **kwargs,
         )
-        complete_descriptor = default_dataframes(
-            as_lists=as_lists, column_names=True, index_names=index_names
-        )
-        descriptor = instance.dataframes
-        for k, v in descriptor.items():
-            for sk in v.keys():
-                if k == "sets":
-                    complete_descriptor[k][sk] = descriptor[k][sk]
-                else:
-                    complete_descriptor[k][sk] = instance._merge_dfs([complete_descriptor[k][sk], descriptor[k][sk]])
-        instance.assign_attributes(descriptor=complete_descriptor)
-        instance.update_dataframes()
         if not inherit:
             instance.ready = False
         return instance
@@ -444,7 +431,7 @@ def container_factory(descriptor, name="Container"):
             """
             if label not in self._attrs:
                 msg = (
-                    f"The Instance {self.name} do not have any data with the label '{label}'. Please check, if you"
+                    f"The Instance {self.name} do not have any data with the label '{label}'. Please check, if you "
                     "specified the correct label."
                 )
                 raise AttributeError(msg)

@@ -8,11 +8,12 @@ Todo:
     * Implement caching to harmonize with inheritance.
 """
 from __future__ import annotations
+
 from os.path import exists
 from os.path import join
 from pathlib import Path
-from typing import Union
 from types import FunctionType
+from typing import Union
 
 from pandas import DataFrame
 
@@ -20,12 +21,13 @@ from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import distribute_dictionary
 from remix.framework.schema.templates import is_map
 from remix.framework.schema.templates import is_timeseries
-from remix.framework.schema.templates import read_named_csv
+from remix.framework.tools.utilities import build_timeseries_range
 from remix.framework.tools.utilities import get_limited_df
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_file
+from remix.framework.tools.utilities import read_remix_csv
 from remix.framework.tools.utilities import to_dat
-from remix.framework.tools.utilities import build_timeseries_range
+
 
 class Dataset:
     """Dataset interface of the REMix scenario dataset.
@@ -523,8 +525,8 @@ class DirectoryDataset(Dataset):
         """
         return get_limited_df(df, file, _logger=_logger)
 
-    def inherit(self, **kwargs):
-        """Build DataFrames based on the given input files."""
+    def inherit(self):
+        """Build dataframes based on the given input files."""
         if isinstance(self.path, str):
             self.path = Path(self.path)
         self._arrange_files()
@@ -543,7 +545,7 @@ class DirectoryDataset(Dataset):
                 from remix.framework.schema.templates import sm
                 self._schemas = {k.lower(): v for k, v in sm.get_schemas().items()}
             file_schema = self._schemas[Path(input).stem.lower()]
-            dataframe = read_named_csv(input, file_schema)
+            dataframe = read_remix_csv(input, schema=file_schema)
         return dataframe
 
     @classmethod
@@ -584,6 +586,7 @@ class DirectoryDataset(Dataset):
         """
         if parent_files is None:
             parent_files = []
+
         instance = cls(
             path=path,
             parent_files=parent_files,
@@ -621,8 +624,37 @@ class DataPackage:
         if isinstance(self.path, str):
             self.path = Path(self.path)
         self.dataset_class = kwargs.get("dataset_class", DirectoryDataset)
-        self.index_names = kwargs.get("index_names", False)
         self.find_scenarios()
+
+    def get_scenario(self, scn_name, inherit=True):
+        """Get a scenario of the DataPackage instance.
+
+        Parameters
+        ----------
+        scn_name : str
+            Name of the scenario.
+        inherit : bool, optional
+            inherit data if True, by default True
+
+        Returns
+        -------
+        DirectoryDataset
+            The scenario with its data.
+
+        Raises
+        ------
+        KeyError
+            If scn_name not in the available scenarios.
+        """
+        if scn_name not in self.scenarios:
+            msg = (
+                "Could not find specified scenario. Available scenario names are: \"" +
+                "\", \"".join(self.scenarios.keys()) + "\"."
+            )
+            raise KeyError(msg)
+        if inherit:
+            self.scenarios[scn_name].inherit()
+        return self.scenarios[scn_name]
 
     def find_scenarios(self):
         """Find all the scenarios and its subscenarios in the data folder."""
@@ -741,12 +773,17 @@ class DataPackage:
             If true, timemodel and profile types will be part of the model, by default False.
         """
         # export base scenario first
-        index_names = kwargs.get("index_names", False)
         if not self.scenarios["base"].ready:
-            self.scenarios["base"].inherit(as_lists=False, index_names=index_names)
+            self.scenarios["base"].inherit()
         self.scenarios["base"].write(
-            output_path=output_path, inspect=False, fileformat=fileformat, map_format=map_format, profile_format=profile_format, support_sets=support_sets, **kwargs
-        )
+                output_path=output_path,
+                inspect=False,
+                fileformat=fileformat,
+                map_format=map_format,
+                profile_format=profile_format,
+                support_sets=support_sets,
+                **kwargs
+            )
         for k in self.scenarios:
             if k != "base":
                 scenario_folder = Path(output_path).joinpath(k)
