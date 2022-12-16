@@ -99,6 +99,8 @@ file opt / "%gams.optdir%copt.opt" /;
 put opt;
 $ife %barrier%=1 put 'lpmethod 2' /;
 $ife %crossover%=0 put "crossover 0" /;
+put "absgap 1e-8" /;
+put "relgap 1e-6" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
 put "dualize %dualize%" /;
