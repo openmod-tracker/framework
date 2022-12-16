@@ -42,3 +42,4 @@ def program_test(
                 arg_list += [f"--{k}", str(v)]
 
         retcode = pytest.main([f"{__testingpath__}/test_instances.py"] + arg_list)
+        raise Exit(code=retcode)
