@@ -7,30 +7,37 @@ $iftheni.method %method%==solve
 $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
-$if not set solver      $set solver      cplex
-$if not set equlist     $set equlist     0
-$if not set solvelink   $set solvelink   0
-$if not set optfile     $set optfile     1
-$if not set holdfixed   $set holdfixed   1
-$if not set barrier     $set barrier     1
-$if not set lpmethod    $set lpmethod    5
-$if not set predual     $set predual     -1
-$if not set crossover   $set crossover   0
-$if not set threads     $set threads     4
-$if not set parallel    $set parallel    1
-$if not set accuracy    $set accuracy    1e-6
-$if not set names       $set names       0
-$if not set rerun       $set rerun       0
-$if not set iis         $set iis         0
-$if not set pathopt     $set pathopt     foresight
-$if not set epgap       $set epgap       1e-3
+$if not set solver          $set solver          cplex
+$if not set equlist         $set equlist         0
+$if not set solvelink       $set solvelink       0
+$if not set optfile         $set optfile         1
+$if not set holdfixed       $set holdfixed       1
+$if not set pathopt         $set pathopt         foresight
 
-$if not set barorder    $set barorder    -1
-$if not set presolve    $set presolve    -1
+* ==== general solver options ====
+$if not set barrier         $set barrier         1
+$if not set lpmethod        $set lpmethod        5
+$if not set crossover       $set crossover       0
+$if not set threads         $set threads         4
+$if not set accuracy        $set accuracy        1e-6
+$if not set names           $set names           0
+$if not set iis             $set iis             0
+$if not set epgap           $set epgap           1e-3
+$if not set presolve        $set presolve        -1
+$if not set barorder        $set barorder        -1
+
+* ==== cplex options ====
+$if not set predual         $set predual         -1
+$if not set parallel        $set parallel        1
+$if not set rerun           $set rerun           0
+
+* ==== copt options ====
+$if not set dualize         $set dualize         -1 
+$if not set barhomogeneous  $set barhomogeneous  -1
 
 * ==== debug options ====
-$ife %debug%<>0         $set barrier     0
-$ife %debug%<>0         $set names       1
+$ife %debug%<>0             $set barrier         0
+$ife %debug%<>0             $set names           1
 
 
 * ==== setup optimization ====
@@ -87,6 +94,18 @@ put "threads %threads%" /;
 put "barconvtol %accuracy%" /;
 putclose;
 
+$elseifi.solver %solver%==copt
+file opt / "%gams.optdir%copt.opt" /;
+put opt;
+$ife %barrier%=1 put 'lpmethod 2' /;
+$ife %crossover%=0 put "crossover 0" /;
+put "barorder %barorder%" /;
+put "presolve %presolve%" /;
+put "dualize %dualize%" /;
+put "barhomogeneous %barhomogeneous%" /;
+put "threads %threads%" /;
+putclose;
+
 $elseifi.solver %solver%==xpress
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
@@ -105,13 +124,6 @@ put 'ipm_optimality_tolerance = %accuracy%' /;
 $ife %crossover%=0 put 'run_crossover = false' /;
 put "threads = %threads%" /;
 put "parallel = on" /;
-putclose;
-
-$elseifi.solver %solver%==copt
-file opt / "%gams.optdir%copt.opt" /;
-put opt;
-$ife %barrier%=1 put 'lpmethod 2' /;
-put "threads %threads%" /;
 putclose;
 
 $elseifi.solver %solver%==convert
