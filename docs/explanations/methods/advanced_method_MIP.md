@@ -35,9 +35,89 @@ The total installed capacities P<sub>total</sub> of a power plant type in a regi
 
 The unit-wise dispatch can only be used for converter technologies.
 
-When setting the mipDispatch to 1 in converter_techParam.dat the number of online units has to be an integer number. The number of online units can be equal to or smaller then the total number of units. Therefore, power plant units can be switched on and off.
+When setting `mipDispatch` to `1` in `converter_techParam.dat` the number of online units has to be an integer number.
+The number of online units can be equal to or smaller then the total number of units. Therefore, power plant units can
+be switched on and off.
 
 #### Partial load
+
+##### Modeling part load efficiency
+
+With the `mipDispatch` approach it is possible to model minimum and maximum relative loads for converters. In general,
+there are two different approaches to model such behavior:
+
+1. Use `minLoad` and `maxload` to model part load with a constant efficiency.
+2. Use `constant` which applies an offset to production or consumption and results in nonlinear efficiency.
+
+The figure below illustrates the behavior of the converter with these part load modeling approaches applied. A
+converter is modeled, which produces electricity using natural gas. The minimum and maximum load of the converter is
+30 units and 100 units respectively for the electricity production. The required natural gas is a result of the part
+load efficiency.
+
+```{figure} /img/REMix_MIP_partload_efficiencies.svg
+:align: center
+Figure: Efficiency model for partload operation with Mixed-Integer-Programming.
+```
+
+The very left subplots have a minimum and maximum operation range with a defined minimum load. The efficiency is
+defined using the `coefficient` parameter. The efficiency is constant through the full operation range.
+
+```{math}
+\eta = \frac{\text{coefficient}_\text{input}}{|\text{coefficient}_\text{output}|}
+```
+
+The setup of `converter_coefficient` then looks as follows:
+
+```
+                                             coefficient  constant  minLoad
+CCGT . 2030 . PowerGeneration . CH4               -150.0       0.0      0.0
+CCGT . 2030 . PowerGeneration . Electricity        100.0       0.0      0.3
+```
+
+The subplots in the middle and to the right show the second approach: Here the minimum load point is defined with the
+`constant` parameter, which applies the desired efficiency at the minimum load point. The `coefficient` parameter
+then determines the slope of the line in the upper plot to match the maximum load restriction. The loadoffset is the
+change of load relative to the constant load point.
+
+```{math}
+\eta = \frac{\text{constant}_\text{input} + \text{coefficient}_\text{input} \cdot \text{loadoffset}}
+{|\text{constant}_\text{output} + \text{coefficient}_\text{output} \cdot \text{loadoffset}|}
+```
+
+In the setup above the lowest efficiency for the non-linear efficiency should be `50 %` and the highest efficiency is
+`66.7 %`. To model this, you define the minimum part load efficiency first with the constant parameter. The you
+calculate the value for the coefficient in a way the sum of the electricity production is equal to the desired total
+electricity production at full load and the consumption of CH4 for that point to match the desired full load efficiency
+as shown in the equation above. For the middle setup (full load efficiency = `66.7 %` and part load efficiency =
+`50 %`):
+
+```
+                                             coefficient  constant  minLoad
+CCGT . 2030 . PowerGeneration . CH4                -90.0     -60.0      0.0
+CCGT . 2030 . PowerGeneration . Electricity         70.0      30.0      0.0
+```
+
+For the right setup (full load efficiency = `50 %` and part load efficiency = `66.7 %`):
+
+```
+                                             coefficient  constant  minLoad
+CCGT . 2030 . PowerGeneration . CH4               -155.0     -45.0      0.0
+CCGT . 2030 . PowerGeneration . Electricity         70.0      30.0      0.0
+```
+
+```{note}
+Due to the different efficiencies given a constant operational range with respect to the production, the consumption
+value range changes in the three different setups. The first and the second setup do have identical full load
+efficiency (lower image), thus their respective full load operation points are identical. Due to the non-linear
+efficiency introduced from the offset the consumption at minimum load is higher in the second setup than in the first.
+
+For the first and the last setup the minimum load efficiency is identical. The full load operation in third setup
+requires higher energy input due to the lower efficiency at full load.
+```
+
+##### Modeling part load with sections
+
+Furthermore, it is possible to subdivide a converter into smaller units, each corresponding to a part-load range:
 
 | :exclamation:  The load level of a power plant is a variable called "converter_activity". The set element that represents the activity modes of each power plant is called "activity" as well. |
 |------------------------------------------------------------|
