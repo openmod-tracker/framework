@@ -655,7 +655,7 @@ Eq_storage_unitsStatesNoRecovery(nodesModelSel,yearsSel(yearsToCalc),yearsCom,st
             + sum(years$(years.val < yearsToCalc.val), storage_unitsStateTrackerDecom(nodesModelSel,years,yearsCom,storage_techs,vintage,dc_states)));
 
 * // ### Storage Losses
-* // Accumulation of various storage losses.
+* // Accumulation of storage losses.
 * // {Eq_storage_losses}
 Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
