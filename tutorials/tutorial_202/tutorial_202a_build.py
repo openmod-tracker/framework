@@ -12,11 +12,6 @@
 # ## Part a: setting up the model
 #
 # Data
-# Emissions from Germany, Italy, Switzerland and France in 2019 : 1388270.0 kton/a 
-# Calculated from: https://edgar.jrc.ec.europa.eu/report_2020
-# From which 80% of these emissions across 2020, 2030, 2040 and 2050: 4442464.0 kton
-# Emission factor of Natural Gas: 0.2016 kton/GWh
-# Calculated from:  https://www.umweltbundesamt.de/sites/default/files/medien/479/publikationen/cc_28-2022_emissionsfaktoren-brennstoffe_bf.pdf
 # %% [markdown]
 # ### Setting up Python
 #
@@ -148,11 +143,11 @@ m.set.add(["2020", "2030", "2040","2050"], "yearssel")  # years to be optimised
 # In the first DataFrame we define a value for the indicator `SystemCost` and column `obj` to -1 to communicate that we
 # want to minimize this indicator. Similarly, a value of 1 would indicate a maximization. The first field is used for
 # the regional and year dimensions. The value `global` uses all the regions in the system (in this example CH_model,
-# DE_model, FR_model, IT_model), whereas the value `horizon` takes into account all years in the set `set.yearssel`
-# (here only 2030).
+# DE_model, FR_model, IT_model), whereas the value `horizon` takes into account all years in the set `set.yearssel`.
 #
-# We set a social discount rate in the same DataFrame, which will be the default value throughout the model, but can be
-# overwritten for certain technologies or model regions if wanted.
+# The `discount` column in this dataframe represents the `social discount rate` which is specific for social projects.
+# It is a fundamental component of path optimization, as it sets the framework to make decisions between present and
+# future value. This discount will be compounded with the technology specific discount rates. 
 
 # %%
 # "accounting_indicatorBounds.dat"
@@ -611,6 +606,8 @@ accounting_sourcesinkFlow = pd.DataFrame(
 )
 accounting_sourcesinkFlow["perFlow"] = 0
 accounting_sourcesinkFlow.loc[idx["FuelCost", :], "perFlow" ]= 0.03060  # Mio EUR per GWh_ch CH4
+# Emission factor of Natural Gas: 0.2016 kton/GWh
+# Calculated from:  https://www.umweltbundesamt.de/sites/default/files/medien/479/publikationen/cc_28-2022_emissionsfaktoren-brennstoffe_bf.pdf
 accounting_sourcesinkFlow.loc[idx["Carbon", :], "perFlow" ]= 0.2016  # kton/GWh
 
 m.parameter.add(accounting_sourcesinkFlow, "accounting_sourcesinkflow")
