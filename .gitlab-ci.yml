@@ -242,7 +242,7 @@ pages:
   cache:
     - key: pages-cache
       paths:
-        - pages/*
+        - public
 
 no-changes:
   before_script:
