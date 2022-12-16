@@ -287,7 +287,10 @@ gneration = results["commodity_balance_annual"]
 years = ["2020", "2030", "2040", "2050"]
 def plot_year_generation(df, ax, nodesData, techs, commodity, years):
     generation_capacities= df.loc[idx[nodesData, years, techs, commodity, "netto"]]
-    generation_capacities = generation_capacities.reset_index().groupby(["accYears", "techs"]).agg({"value": sum}).loc[idx[years,techs],:]
+    generation_capacities = generation_capacities.reset_index() \
+                            .astype({col: object for col in generation_capacities.index.names} ) \
+                            .groupby(["accYears", "techs"]) \
+                            .agg({"value": sum}) 
     generation_capacities = generation_capacities.unstack()
     generation_capacities.columns = generation_capacities.columns.get_level_values(1)
     generation_capacities.plot.bar(stacked=True, ax=ax,color=technology_colors)
