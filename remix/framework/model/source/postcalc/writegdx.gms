@@ -6,6 +6,7 @@ $ifthene.run_postcalc %run_postcalc%
 
 execute_unload "%resultdir%%system.dirsep%%resultfile%.gdx"
     timeModel
+    timeModelToCalc
     nodesModel
     linksModel
     indicator

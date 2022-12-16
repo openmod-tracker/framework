@@ -10,5 +10,8 @@
       -35.2941,
       -35.2941
     ]
+  },
+  "transport_line_losses_annual": {
+    "R2_model.R1_model.link1.2030.HVDC.Elec.netto": -130.588
   }
 }

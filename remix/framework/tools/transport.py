@@ -6,17 +6,17 @@ idx = pd.IndexSlice
 
 
 def build_cmat(inc):
-    """Apply Kirchhoff's loop rule to alternating-current networks
+    """Apply Kirchhoff's loop rule to alternating-current networks.
 
     Parameters
     ----------
     inc : array
-        incidence matrix
+        incidence matrix.
 
     Returns
     -------
     pandas.Dataframe
-        Kirchhoff's loop matrix (cycle matrix), shows which links belong to which loops
+        Kirchhoff's loop matrix (cycle matrix), shows which links belong to which loops.
     """
     df = pd.DataFrame(inc)
     df.index = pd.MultiIndex.from_tuples(df[0]).swaplevel(i=0, j=1)

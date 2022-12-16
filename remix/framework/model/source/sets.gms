@@ -15,9 +15,28 @@ $offListing
 ** // SET: timeModel | Time model | OEO_00140043:time stamp | set_timemodel.csv
 * timeData is aggregated to timeModel via BATINCLUDE
 
+$if not set timestart           $setglobal timestart            1
+$if not set timeend             $setglobal timeend           8760
+
 set timeModel "Time model describes the model time steps." / t0001*t8760 /;
+abort$(%timeend% > card(timeModel) or %timeend% < 1)
+      "Specified end time must be within the time range 1 - 8760."
+abort$(%timestart% > card(timeModel) or %timestart% < 1)
+      "Specified start time must be within the time range 1 - 8760."
+
+$setglobal prefix_start  t
+$ife %timestart%<1000 $setglobal prefix_start  t0
+$ife %timestart%<100  $setglobal prefix_start  t00
+$ife %timestart%<10   $setglobal prefix_start  t000
+
+$setglobal prefix_stop   t
+$ife %timeend%<1000 $setglobal prefix_stop   t0
+$ife %timeend%<100  $setglobal prefix_stop   t00
+$ife %timeend%<10   $setglobal prefix_stop   t000
+
+
 $onVerbatim
-$ife %DEBUG%=0  set timeModelToCalc(timeModel) "Time steps to be calculated"  / t0001*t8760 /;
+$ife %DEBUG%=0  set timeModelToCalc(timeModel) "Time steps to be calculated"  / %prefix_start%%timestart%*%prefix_stop%%timeend% /;
 $ife %DEBUG%=1  set timeModelToCalc(timeModel)   / t0008*t0016 /;
 $ife %DEBUG%=2  set timeModelToCalc(timeModel)   / t0001*t0048 /;
 
