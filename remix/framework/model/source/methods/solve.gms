@@ -23,17 +23,20 @@ $if not set accuracy        $set accuracy        1e-6
 $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
-$if not set presolve        $set presolve        -1
-$if not set barorder        $set barorder        -1
+$if not set barorder        $set barorder        0
 
 * ==== cplex options ====
+$if not set preind          $set preind          1
 $if not set predual         $set predual         -1
 $if not set parallel        $set parallel        1
+$if not set baralg          $set baralg          0
+$if not set barstartalg     $set barstartalg     1
 $if not set rerun           $set rerun           0
 
 * ==== copt options ====
 $if not set dualize         $set dualize         -1 
 $if not set barhomogeneous  $set barhomogeneous  -1
+$if not set presolve        $set presolve        -1
 
 * ==== debug options ====
 $ife %debug%<>0             $set barrier         0
@@ -67,14 +70,18 @@ $ife %names%=0 put "names no" /;
 $ife %rerun%=0 put "rerun no" /;
 $ife %barrier%=1 put "lpmethod 4" /;
 $ife %barrier%=0 put "lpmethod %lpmethod%" /;
+put "barorder %barorder%" /;
+put "preind %preind%" /;
 put "predual %predual%" /;
-put "startalg 4" /;
-put "quality 1" /;
-put "epgap %epgap%" /;
+put "baralg %baralg%" /;
+put "barstartalg %barstartalg%" /;
+put "barepcomp %accuracy%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
+put "startalg 4" /;
+put "epgap %epgap%" /;
+put "quality 1" /;
 put "threads %threads%" /;
 put "parallelmode %parallel%" /;
-put "barepcomp %accuracy%" /;
 $if set randomseed put "randomseed %randomseed%" /;
 $if set cpumask put "cpumask %cpumask%" /;
 putclose;
