@@ -423,10 +423,7 @@ class Instance(DirectoryDataset):
                 raise KeyError(f"the keys: {mssn} are not valid")
             dataframes = distribute_dictionary(dataframes)
 
-        instance = cls(version=version, name=name, dataframes=dataframes, **kwargs)
-        instance.ready = True
-        return instance
-
+        return super().from_dataframes(dataframes, version, name,**kwargs)
 
 def container_factory(descriptor, name="Container"):
     """Dynamic instantiation of classes is very tricky. This factory function takes care of this.
