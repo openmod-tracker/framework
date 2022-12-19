@@ -3,44 +3,16 @@ from pandas import DataFrame
 from remix.framework.schema.manager import Manager
 from remix.framework.tools.utilities import build_timeseries_range
 from remix.framework.tools.utilities import read_remix_csv
+from remix.framework.tools.utilities import is_map
+from remix.framework.tools.utilities import is_timeseries
 
-PROFILEIDS = ["profile", "timeseries"]
 IGNORED_SETS = ["set_profiletypes", "set_soc", "set_distancetypes"]
 INCLUDED_SETS = ["set_yearssel"]
 
 sm = Manager()
 
 
-def is_timeseries(name: str) -> bool:
-    """Check if the name corresponds to a time series.
 
-    Parameters
-    ----------
-    name : str
-        Name of the parameter to be checked.
-
-    Returns
-    -------
-    bool
-        True if the name corresponds to a time series.
-    """
-    return any(identifier in name.lower() for identifier in PROFILEIDS)
-
-
-def is_map(name: str) -> bool:
-    """Check if the name corresponds to a map.
-
-    Parameters
-    ----------
-    name : str
-        Name of the parameter to be checked.
-
-    Returns
-    -------
-    bool
-        True if the name corresponds to a map.
-    """
-    return "map_" in name.lower()
 
 
 def extract_sets(schema: dict) -> list:
