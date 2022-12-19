@@ -1,7 +1,6 @@
 import os
 import re
 from copy import deepcopy
-from operator import index
 from pathlib import Path
 
 import numpy as np
@@ -224,13 +223,6 @@ class TestDataset:
             scenario.dataframes["parameters"]["converter_capacityparam"],
             example_dataframes["parameters"]["converter_capacityparam"],
         )
-
-    def test_wrong_dataframes(self):
-        defaults_shallow = default_dataframes(flat=True)
-        wrong_dataframes = defaults_shallow.copy()
-        wrong_dataframes["wrong_name"] = DataFrame()
-        with pytest.raises(KeyError) as e_info:
-            scenario = DirectoryDataset.from_dataframes(wrong_dataframes)
 
     def test_flat_dataframes(self, example_dataframes):
         only_values = [v for v in example_dataframes.values()]
@@ -560,12 +552,6 @@ class TestDataset:
 
         assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
-    def test_scenario_wrong_keys(self, example_dataframes):
-        wrong_dataframes = deepcopy(example_dataframes)
-        wrong_dataframes["sets"]["set_wrong"] = ["WRONG"]
-        with pytest.raises(KeyError) as e_info:
-            scenario = DirectoryDataset.from_dataframes(wrong_dataframes)
-
 
 class TestRunner:
 
@@ -823,6 +809,19 @@ class TestInstance:
 
         with pytest.raises(AttributeError):
             inst.parameter.add(placeholder, "converter_techparm")
+
+    def test_wrong_dataframes(self):
+        defaults_shallow = default_dataframes(flat=True)
+        wrong_dataframes = defaults_shallow.copy()
+        wrong_dataframes["wrong_name"] = DataFrame()
+        with pytest.raises(KeyError) as e_info:
+            scenario = Instance.from_dataframes(wrong_dataframes)
+
+    def test_scenario_wrong_keys(self, example_dataframes):
+        wrong_dataframes = deepcopy(example_dataframes)
+        wrong_dataframes["sets"]["set_wrong"] = ["WRONG"]
+        with pytest.raises(KeyError) as e_info:
+            scenario = Instance.from_dataframes(wrong_dataframes)
 
 
 class TestTransform:
