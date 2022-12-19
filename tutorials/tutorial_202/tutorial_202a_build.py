@@ -23,7 +23,7 @@
 import numpy as np
 import pandas as pd
 from remix.framework.api.instance import Instance
-from remix.framework.schema.templates import read_named_csv
+from remix.framework.schema.templates import read_named_remix_csv
 import pathlib as pt
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -88,13 +88,12 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # #### Temporal scope
 #
 # - `set.years` : the individual years which can be modeled for historical and new power plants
-# - `set.yearssel` : the years which should be optimized during the run. For now we only use a single year to be
-# optimized.
+# - `set.yearssel` : the years which should be optimized during the run. 
+# Since we are doing path optimization we will optimize multiple years
 #
 # Our model will comprise four regions, also referred to as "nodes", whose names can be arbitrarily chosen. Here, they
 # are called `CH_model`, `DE_model`, `FR_model` and `IT_model` (although having nothing to do with the actual energy
-# systems of the countries these abbreviations hint at). In the first two tutorials, we will only use one node, which is
-# `DE_data`/`DE_model`, so the other nodes are not needed until tutorial 103.
+# systems of the countries these abbreviations hint at).
 
 # %%
 # "map_aggregateNodesModel.dat"
