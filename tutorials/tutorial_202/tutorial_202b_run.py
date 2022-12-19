@@ -3,7 +3,7 @@
 #
 # For further explanations on what happens in this part of the model execution, refer to `tutorial_101b_run`.
 # %%
-# loading model built in `tutorial_103a_build`
+# loading model built in `tutorial_202a_build`
 from remix.framework.api.instance import Instance
 import pathlib as pt
 
