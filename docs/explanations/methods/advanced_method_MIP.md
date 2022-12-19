@@ -8,7 +8,7 @@ lang: en-US
 
 ## MIP in general
 
-Energy system optimization models often use a linear programming (LP) approach in order to optimize the expansion and operation of the system components. For energy systems with a low spatial resolution it presents a valid simplification since through the spatial aggration of transmission lines and power plants a continous expansion and dispatch can be approached.
+Energy system optimization models often use a linear programming (LP) approach in order to optimize the expansion and operation of the system components. For energy systems with a low spatial resolution it presents a valid simplification since through the spatial aggregation of transmission lines and power plants a continuous expansion and dispatch can be approached.
 However, as the spatial resolution of a model increases a discrete expansion and operation of transmission lines and (especially conventional) power plants becomes more realistic.
 
 ## MIP implementation in REMix
@@ -35,7 +35,7 @@ The total installed capacities P<sub>total</sub> of a power plant type in a regi
 
 The unit-wise dispatch can only be used for converter technologies.
 
-When setting the mipDispatch to 1 in converter_techParam.dat the number of online units has to be an integer number. The number of online units can be equal to or smaller then the total number of units. Therefore, power plant units can be switched on and off.
+When setting the mipDispatch to 1 in converter_techParam.dat the number of online units has to be an integer number. The number of online units can be equal to or smaller than the total number of units. Therefore, power plant units can be switched on and off.
 
 #### Partial load
 
