@@ -273,6 +273,9 @@ fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
 plot_total_capacities(gen_capacities, ax1, "DE_model", generation_techs, years)
+plt.legend(loc="upper left")
+plt.ylabel("Total capacity in GW")
+plt.title("Installed generator capacities of DE_model")
 # %%
 # storage capacities
 stor_capacities = results["storage_caps"]
@@ -281,6 +284,9 @@ fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
 plot_total_capacities(stor_capacities, ax1, "DE_model", storage_techs, years)
+plt.legend(loc="upper left")
+plt.ylabel("Total storage capacity in GWh")
+plt.title("Installed storage capacities of DE_model")
 # %%
 gneration = results["commodity_balance_annual"]
 
@@ -291,7 +297,7 @@ def plot_year_generation(df, ax, nodesData, techs, commodity, years):
                             .astype({col: object for col in generation_capacities.index.names} ) \
                             .groupby(["accYears", "techs"]) \
                             .agg({"value": sum}) 
-    generation_capacities = generation_capacities.unstack()
+    generation_capacities = generation_capacities.unstack() / 1000
     generation_capacities.columns = generation_capacities.columns.get_level_values(1)
     generation_capacities.plot.bar(stacked=True, ax=ax,color=technology_colors)
 
@@ -301,11 +307,19 @@ fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
 plot_year_generation(gneration, ax1, "DE_model", generation_techs,"Elec", years)
+plt.legend(bbox_to_anchor=(1.0, 0.70))
+plt.ylabel("Total annual generation in TWh_el")
+plt.title("Annual generation of DE_model")
 # %%
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
 plot_year_generation(gneration, ax1, "global", generation_techs,"Elec", years)
+plt.legend(bbox_to_anchor=(1.0, 0.70))
+plt.ylabel("Total annual generation in TWh_el")
+plt.title("Annual generation of the whole model")
+# %%
+indicator_accounting = results["indicator_accounting"]
 # %% [markdown]
 #
 # This concludes the tutorial. You should now have a fundamental understanding on how to use sources, sinks,
