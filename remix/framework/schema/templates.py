@@ -11,10 +11,6 @@ INCLUDED_SETS = ["set_yearssel"]
 
 sm = Manager()
 
-
-
-
-
 def extract_sets(schema: dict) -> list:
     """Extract the set(Foreign Keys) elements from the schema.
 
