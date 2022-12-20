@@ -266,6 +266,7 @@ def plot_total_capacities(df, ax, nodesData, techs, years):
     generation_capacities = generation_capacities.unstack()
     generation_capacities.columns = generation_capacities.columns.get_level_values(1)
     generation_capacities.plot.bar(stacked=True, ax=ax,color=technology_colors)
+    plt.xticks(rotation=0)
 
 # generation capacities
 generation_techs = ["CCGT_CH4", "GT_CH4", "PV", "Wind_onshore"]
@@ -300,6 +301,7 @@ def plot_year_generation(df, ax, nodesData, techs, commodity, years):
     generation_capacities = generation_capacities.unstack() / 1000
     generation_capacities.columns = generation_capacities.columns.get_level_values(1)
     generation_capacities.plot.bar(stacked=True, ax=ax,color=technology_colors)
+    plt.xticks(rotation=0)
 
 # generation capacities
 generation_techs = ["CCGT_CH4", "GT_CH4", "PV", "Wind_onshore"]
@@ -319,7 +321,41 @@ plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
 plt.title("Annual generation of the whole model")
 # %%
-indicator_accounting = results["indicator_accounting"]
+indicator_accounting = results["indicator_accounting_comp"]
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+def plot_emuissions_by_node(df, ax, nodesModel, years, indicator):
+    emissions= df.loc[idx["global", "horizon", indicator, nodesModel, years, indicator], "value"]
+    emissions = emissions.reset_index() \
+                .astype({col: object for col in emissions.index.names} ) \
+                .groupby("accYears_a") \
+                .agg({"value": sum}) / 1000
+    emissions.index.name = "Accounting year"
+    emissions.plot.bar(stacked=True, ax=ax, color="#b7410e")
+    ax.get_legend().remove()
+    plt.xticks(rotation=0)
+    plt.ylabel("CO2 equivalent in Mton")
+    plt.title(f"Annual emissions per year in node {nodesModel} ")
+plot_emuissions_by_node(indicator_accounting, ax1, "DE_model", ["2020","2030", "2040", "2050"], "Carbon")
+# %%
+indicator_accounting = results["indicator_accounting_comp"]
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_emuissions_by_node(indicator_accounting, ax1, "IT_model", ["2020","2030", "2040", "2050"], "Carbon")
+# %%
+indicator_accounting = results["indicator_accounting_comp"]
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_emuissions_by_node(indicator_accounting, ax1, "FR_model", ["2020","2030", "2040", "2050"], "Carbon")
+# %%
+indicator_accounting = results["indicator_accounting_comp"]
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_emuissions_by_node(indicator_accounting, ax1, "CH_model", ["2020","2030", "2040", "2050"], "Carbon")
 # %% [markdown]
 #
 # This concludes the tutorial. You should now have a fundamental understanding on how to use sources, sinks,
