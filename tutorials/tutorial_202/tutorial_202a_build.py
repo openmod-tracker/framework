@@ -1,4 +1,6 @@
 # %% [markdown]
+# (tutorial_202_label)=
+#
 # # Tutorial 202 - Carbon budget path optimization
 #
 # <div style="text-align: center;">
