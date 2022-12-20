@@ -1,6 +1,8 @@
 (contributing_active_dev_label)=
 
-# Workflow for active development
+# How to contribute?
+
+## Workflow for active development
 
 We use `git` as software versioning tool to maintain and develop
 REMix. You can make changes to the source code on your local copy of the
@@ -9,7 +11,7 @@ official software. Information on
 [merge requests](https://docs.gitlab.com/ee/user/project/merge_requests)
 are provided in the offical GitLab documentation.
 
-## Get the developer version
+### Get the developer version
 
 Before creating a merge request on REMix you have to
 
@@ -58,7 +60,7 @@ git checkout dev
 git pull upstream dev --rebase
 ```
 
-## Create a new branch
+### Create a new branch
 
 We use the `--rebase` command to avoid merge commits for every
 upstream pull. If you want to make changes to REMix, you can now follow
@@ -87,7 +89,7 @@ request is addressing, e.g. `#647`.
    [merge request](https://docs.gitlab.com/ee/user/project/merge_requests).
 -  Check back for answers of the maintainers.
 
-## Open a merge request
+### Open a merge request
 
 When you start a new merge request, you will be prompted for several
 information:
@@ -168,7 +170,7 @@ framework/
 ```
 ````
 
-## Create software tests
+### Create software tests
 
 Lastly, to ensure changes made in the code do not break with existing
 code and to verify the implemented features provide results as expected,
@@ -193,7 +195,7 @@ If you want to add your own tests, you can add them in the testing subdirectory.
 In case you have any questions on setting up specific tests, do not hesitate to
 reach out to the developers.
 
-# Tips on contribution for the documentation
+## Tips on contribution for the documentation
 
 If you want to contribute to the documentation, you need to install the docs
 dependencies first. You can do so by running
@@ -207,7 +209,7 @@ in the `remix/framework` directory and in your local REMix environment.
 Most of the documentation is written as Markdown code.
 For a good guide on the basic syntax of Markdown see [https://www.markdownguide.org/basic-syntax](https://www.markdownguide.org/basic-syntax).
 
-## General overview
+### General overview
 
 To get a rough idea on which type of documentation to place where, the following table might be helpful:
 
@@ -219,14 +221,14 @@ To get a rough idea on which type of documentation to place where, the following
 | Developing REMix                    | Contributing to REMix development                | Experienced users                                     | <ul><li>Contribution guidelines</li><li>list of contributors</li><li>changelog</li><li>releases</li><ul>                                                         |
 | Guides                              | Learning how to do sth.                          | Experienced users                                     | <ul><li>Step-by-step instruction which could be the answer on a user's question</li><li>The user decides what s/he wants to know</li></ul>                     |
 
-## Fixing typos and other smaller mistakes
+### Fixing typos and other smaller mistakes
 
 If you find mistakes are typos in the documentation, you are invited to fix them if you like. To do so, you can
 simply click the "Edit this page" button and follow along. After the changes are committed to the repository and
 approved, the documentation will be rebuilt automatically.
 
 
-## Generating new content
+### Generating new content
 
 When wanting to generate new content for the documentation and not just fix existing one, it might be easier to
 create a merge request from a GitLab issue. If you are creating a new branch, make sure to prefix its name with
@@ -235,7 +237,7 @@ documentation page. For a general introduction on how to contribute to REMix, he
 {ref}`this section <contributing_active_dev_label>`.
 
 
-## Adding a new page
+### Adding a new page
 
 To add a new page, add the .md file in the appropriate section (tutorials,
 guides, etc.) in the `/docs/` directory and include it in the table of contents.
@@ -256,7 +258,7 @@ lang: en-US
 [...]
 ```
 
-## Building the documentation locally
+### Building the documentation locally
 
 Instead of having to upload the documentation every time you want to see how your changes would look like in the final page, it is handy to test them
 locally before to save you time and avoid breaking something in the public docu.
@@ -277,7 +279,7 @@ N.B.: The changelog is built automatically in the CI pipeline in GitLab, so will
 
 [//]: # (On https://gitlab.dlr.de/remix/framework/-/merge_requests/166, there is a description on how to build it locally anyway.)
 
-## Checking if links work
+### Checking if links work
 
 Sphinx offers the option to check for broken links. You can build the docs and
 check for links using the following command:
@@ -286,7 +288,7 @@ check for links using the following command:
 sphinx-build -b linkcheck docs public
 ```
 
-## Creating figures in the REMix design
+### Creating figures in the REMix design
 
 If you happen to need a figure to better explain whatever concept you want to
 describe in the documentation, there is a figure template you can build on:
@@ -297,7 +299,7 @@ describe in the documentation, there is a figure template you can build on:
 The documentation is built with [Sphinx](https://www.sphinx-doc.org/) and
 the [PyData Sphinx theme](https://github.com/pydata/pydata-sphinx-theme).
 
-## Referencing within docs
+### Referencing within docs
 
 It is possible to define link anchors with
 
@@ -332,11 +334,11 @@ written as follows, for example:
 More information about this is available in the
 [Sphinx documentation](https://www.sphinx-doc.org/en/master/usage/restructuredtext/domains.html#cross-referencing-python-objects).
 
-## Technical documentation guide
+### Technical documentation guide
 
 The inline code documentation of the model is used to parse the technical documentation section. There are various things that have to be taken into account when modifying the code in order for this to work properly.
 
-### Markdown in code
+#### Markdown in code
 
 Most of the functionality of the documentation comes from having markdown snippets in the source code. Everything written after the following pattern will be considered markdown code:
 
@@ -354,7 +356,7 @@ Inside these markdown snippets one can include {identifier} placeholders which c
 
 Here, the table_converter_capacityParam placeholder will be replaced with the table with that identifier. In the following section we explain how to assign objects to the identifiers. First we will explain the tables.
 
-### Table regex patterns
+#### Table regex patterns
 
 The way in which we find the tables from the code is using `regular expressions`, also known as `regex`. The pattern matching for the tables is rather sensitive, it will always look for the following structure:
 
@@ -375,7 +377,7 @@ The contents of the parameter_x lines will be then parsed and assigned to a tabl
 
 If you want to implement a new parameter, as long as you follow this pattern the documentation should be parsed correctly.
 
-### Equations
+#### Equations
 
 The equations are being parsed directly from the code as well, these get assigned placeholders equivalent to their definitions. Notice the previously mentioned placeholder format, example:
 
@@ -400,7 +402,7 @@ We can't use these outputs directly in markdown so they have to be further proce
 python ./docs/scripts/parse_model_markdown.py
 ```
 
-### Metadata
+#### Metadata
 
 The model has in some places some flags that may at first look confusing. For example:
 
@@ -431,8 +433,8 @@ The MAP flag will construct a mapping between the first and the second set and a
 
 The UNION flag is assigned to the union of one or more input sets. It won't actually generate a union but it is important that you declare it if you are using this kind of construction.
 
-### Notes on regex
+#### Notes on regex
 
 The parsing of these elements is rather sensitive to the current model structure. So if you are changing some generic structure of the model you better have a good reason. Please do a merge request if this is the case. If it breaks the documentation you can always try to figure out a solution in the parsing script.
 
-# Tips on contributing to the source code
+## Tips on contributing to the source code
