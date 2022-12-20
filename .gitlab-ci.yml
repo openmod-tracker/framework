@@ -216,6 +216,7 @@ pages:
     - !reference [.doc_rules, before_script]
   script:
     - git fetch --all
+    - git fetch origin dev:dev
     - git branch --merged dev | grep -v "^\* dev" | xargs -n 1 -r git branch -d
     - git fetch origin dev:dev # Last command deletes dev locally
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
