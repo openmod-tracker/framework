@@ -17,7 +17,6 @@ Each explanation page provides
 	* background knowledge on technologies needed
 	* background competency in REMix-modeling needed, if not available, please refer to tutorials.
 
-
 ## Target group of explanations
 
 We wrote this part for users who
@@ -36,8 +35,8 @@ We wrote this part for users who
   * electric vehicle modeling and respective adaptations to storage modeling
   * combined optimization of dispatch and expansion
 
-If you miss some of the above mentioned features, please head over to the
-{ref}`Tutorials <tutorials_basic_label>`.
+If you miss some of the above mentioned features we recommend you to have a look at the
+{ref}`Tutorials <tutorials_basic_label>` first.
 
 The explanations space is structured in three sections. Modules provides an
 explanatory reference of REMix modeling entities such as converters, buses,
@@ -51,5 +50,4 @@ some additional methods such as Mixed-Integer Programming in REMix.
 
 technologies/index
 methods/index
-
 ```

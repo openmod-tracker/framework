@@ -29,7 +29,6 @@ costs.
 
 The {ref}`core_balance module <remix_model_core_balance_label>` balances the commodities involved in each time step.
 
-
 ## Data
 
 In this part, the data that is required for modeling fuel boilers is listed and explained for the use-case of a large

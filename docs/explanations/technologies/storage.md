@@ -65,11 +65,11 @@ Here you can indicate the efficiencies of activities available to the converter 
 | ------ | ------ |
 | coefficient | Set the coefficient for Electricity in "charging" mode to -1 and the coefficient of LiIon_stored to 0.95 to indicate an efficiency of 95%. For the "discharging" mode you can set the Electricity coefficient to -1 and the coefficient of LiIon_stored to 0.9 to indicate a discharging effiency of 90%. |
 
-							coefficient	...
-	LiIonBattery . 2050 . Charge . Electricity    	      -1.00	...
-	LiIonBattery . 2050 . Charge . LiIon_stored   	       0.95	...
-	LiIonBattery . 2050 . Discharge . Electricity 	       0.90	...
-	LiIonBattery . 2050 . Discharge . LiIon_stored	      -1.00	...
+                                                      coefficient    ...
+    LiIonBattery . 2050 . Charge . Electricity              -1.00    ...
+    LiIonBattery . 2050 . Charge . LiIon_stored              0.95    ...
+    LiIonBattery . 2050 . Discharge . Electricity            0.90    ...
+    LiIonBattery . 2050 . Discharge . LiIon_stored          -1.00    ...
 
 The converter part of a storage technology can be limited in its activities and a lifetime can be set after which the converter is decommisioned or replaced. Those properties are assigned in *converter_techParam*.
 
@@ -82,8 +82,8 @@ The converter part of a storage technology can be limited in its activities and 
 | freeDecom | Allow decommissioning of the unit before the end of the technical life time. |
 | lifeTime | Set to 40 to indicate a technical life time of 40 years. |
 
-				activityLowerLimit	activityUpperLimit	freeDecom	lifeTime	...
-	LiIonBattery . 2050			 0		      0.98		0	      25	...
+                         activityLowerLimit    activityUpperLimit    freeDecom    lifeTime
+    LiIonBattery . 2050                   0                  0.98            0          25
 
 As for power plant technologies, storage converter capacity properties are defined in *converter_capacityParam*.
 
@@ -117,9 +117,8 @@ To mark the limits on charging and discharging, time series of storage level fac
 | t0002 | Value between 0 and 1 | Lower or upper limit to the storage state-of-charge (SOC) in the respective time step. |
 | ... | ... | ... |
 
-					 t0001	t0002	...
-	DE . 2050 . LiIonBattery . upper     1	    1	...
-	...
+                                     t0001    t0002    ...
+    DE . 2050 . LiIonBattery . upper     1        1    ...
 
 As for all technologies, the energy capacity for a storage technology and the corresponding converter capacity for every node region modelled can be predefined in the input or determined by a lower and upper bound. Additionally, it is possible to prevent expansion of capacity completely or limit expansion upto a certain extent in a year.
 
@@ -139,9 +138,9 @@ As for all technologies, the energy capacity for a storage technology and the co
 | unitsUpperLimit | Set to 5 to indicate that a maximum of five lithium-ion battery reservoir units can be available in this region. This means that five units can be optimized. |
 | unitsBuild | Set to 2 to indicate that two lithium-ion battery reservoir units are already existing. |
 
-> Electric Vehicles are also modelled like storage technologies. More information can be found [here](electric_vehicles.md)
-
-
+```{note}
+Electric Vehicles are also modelled like storage technologies. More information can be found {ref}`here <explanation_evs_label>`
+```
 
 **converter_capacityParam.dat**
 
@@ -149,9 +148,8 @@ As for all technologies, the energy capacity for a storage technology and the co
 | ------ | ------ |
 | unitsLowerLimit | Set to 2 to indicate that two coal-fueled CHP power plant units are already existing. |
 | unitsUpperLimit | Set to 5 to indicate that a maximum of five coal-fueled CHP power plants can be available in this region. This means that three units can be optimized. |
-					optimize	unitsBuild	unitsLowerLimit	unitsUpperLimit
-	Czech_Republic . 2050 . ST_Coal	       1		 0		      0		    inf
-
+                                       optimize    unitsBuild    unitsLowerLimit    unitsUpperLimit
+    Czech_Republic . 2050 . ST_Coal           1             0                  0                inf
 
 ### Accounting
 
@@ -176,10 +174,9 @@ Examples: Invest, OMFix, OMVar
 | interest | Set to 0.05 for "Invest" indicator to indicate an interest rate of 5% for the calculation of the annuity factor. |
 | perUnitTotal | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60 M€/GW. |
 
-						perUnitBuild  useAnnuity  amorTime  interest  perUnitTotal
-	Invest . global . LiIonBattery . 2050	       50000	       1	25	0.07		 0
-	OMFix . global . LiIonBattery . 2050		   0	       0	 0	0.07	       110
-
+                                            perUnitBuild  useAnnuity  amorTime  interest  perUnitTotal
+    Invest . global . LiIonBattery . 2050          50000           1        25      0.07             0
+    OMFix . global . LiIonBattery . 2050               0           0         0      0.07           110
 
 **accounting_storageUnits.dat**
 
@@ -190,9 +187,3 @@ Examples: Invest, OMFix, OMVar
 | amorTime | Set to 40 for "Invest" indicator to use an amortization time of 40 years. |
 | interest | Set to 0.05 for "Invest" indicator to indicate an interest rate of 5% for the calculation of the annuity factor. |
 | perUnitTotal | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60 M€/GWh. |
-
-
-
-
-
-

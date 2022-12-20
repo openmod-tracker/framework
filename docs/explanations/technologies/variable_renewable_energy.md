@@ -13,7 +13,6 @@ Due to the heterogeneity of modeled technologies, we only give an abstract overv
 
 ## VRE modeling in REMix
 
-
 ```{figure} /img/REMix_VRE.svg
 :align: center
 Figure: Modeling concept for VRE.
@@ -28,7 +27,6 @@ Power plant capacities comprise two types of capacities: Existing capacities (ex
 Optionally, a reduction factor can be given, reducing the converter activity to e.g. 80% of the rated capacity. This refers to the total installed capacity comprising previously available and newly installed capacities. Decommissioning of VRE power plants is accounted for by vintage years.
 
 For the cost calculation of VRE power plant expansion, additional parameters have to be given. These comprise lifetime used for vintaging, specific investment per installed capacity, economic amortization time, the technology-specific interest rate and fix operation and maintenance costs.
-
 
 ### Curtailment
 
@@ -47,7 +45,6 @@ In order for the power plants to produce electricity, this commodity needs to be
 
 **set_commodities.dat**
 Example: Electricity, Electricity_curtailed
-
 
 ### Converter
 
@@ -101,9 +98,8 @@ In order to exogenously give a fixed park of VRE capacities set unitsLowerLimit 
 | t0002 | Value between 0 and 1 | Value of the normalized profile for generating electricity from the converter technology in time step 2. |
 | ... | ... | ... |
 
-						  t0001	 t0002	...
-	Albania . HydroRunOfRiver . 2050 . fixed -1.955	-1.896	...
-	...
+                                              t0001     t0002    ...
+    Albania . HydroRunOfRiver . 2050 . fixed -1.955    -1.896    ...
 
 **converter_techParam.dat**
 

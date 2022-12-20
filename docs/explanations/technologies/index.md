@@ -1,10 +1,8 @@
 # Technologies
 
-```{eval-rst}
-.. toctree::
-    :glob:
-    :maxdepth: 1
+```{toctree}
+:glob:
+:maxdepth: 1
 
-    *
-
+*
 ```
