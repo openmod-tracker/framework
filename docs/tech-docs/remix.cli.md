@@ -1,8 +1,7 @@
 # remix.framework.cli package
 
-```{eval-rst}
-.. toctree::
-   :maxdepth: 2
+```{toctree}
+:maxdepth: 2
 ```
 
 ## remix.framework.cli.main module

@@ -19,8 +19,8 @@ with a `2`.
 There is a figure for each tutorial that visualizes the energy system that
 is being modeled within it.
 
-Each REMix tutorial is split up in four different parts to simplify the learning 
-experience. Each of these parts is a logical unit that stands and works for itself. 
+Each REMix tutorial is split up in four different parts to simplify the learning
+experience. Each of these parts is a logical unit that stands and works for itself.
 The structure is as follows:
 
 - part a: script to **build** the actual REMix data model
@@ -50,7 +50,7 @@ to GAMS-readable files (either `*.csv` or `*.dat`) into the`./data` directory.
 
 ### Running the optimization (part b)
 
-Part b describes in detail how a REMix model is run. The optimization is executed 
+Part b describes in detail how a REMix model is run. The optimization is executed
 by calling the {meth}`remix.framework.api.instance.Instance.run` method of
 `Instance`. A detailed explanation is given on which (common) command line
 arguments can be used to customize the optimization output.
@@ -70,12 +70,10 @@ overall optimization results.
 
 ## Tutorials
 
-```{eval-rst}
+```{toctree}
+:glob:
+:maxdepth: 2
 
-.. toctree::
-    :glob:
-    :maxdepth: 2
-
-    basic
-    advanced
+basic
+advanced
 ```
