@@ -1,8 +1,7 @@
 # remix.framework.schema package
 
-```{eval-rst}
-.. toctree::
-   :maxdepth: 2
+```{toctree}
+:maxdepth: 2
 ```
 
 ## remix.framework.schema.manager module

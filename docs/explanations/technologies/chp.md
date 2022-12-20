@@ -24,7 +24,7 @@ The essential part to model CHP power plants is the
 commodities can be converted into other commodities. Advanced features, such as
 the discrete expansion of power plants and unit commitment can be added to the
 CHP power plants as well. For further information see
-{ref}`MIP features <explanations_mip_label>`.
+{ref}`MIP features <explanations_mip_label>`
 
 Other than that, in the core_accounting module, the costs of the power plants (fuel, OMfix, OMvar, annuity) and the emission of CO2 are accounted for.
 

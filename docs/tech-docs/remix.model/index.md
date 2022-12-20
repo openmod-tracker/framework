@@ -2,10 +2,9 @@
 
 (remix_model_label)=
 
-```{eval-rst}
-.. toctree::
-    :glob:
-    :maxdepth: 1
+```{toctree}
+:glob:
+:maxdepth: 1
 
-    *
+*
 ```

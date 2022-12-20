@@ -11,5 +11,4 @@ lang: en-US
 
 install-remix
 tutorials/index
-
 ```

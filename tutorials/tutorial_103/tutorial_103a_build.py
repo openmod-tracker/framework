@@ -1,4 +1,6 @@
 # %% [markdown]
+# (tutorial_103_label)=
+#
 # # Tutorial 103 - Inter-regional energy transportation
 #
 # <div style="text-align: center;">
