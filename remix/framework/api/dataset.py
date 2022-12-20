@@ -16,11 +16,8 @@ from types import FunctionType
 from typing import Union
 
 from pandas import DataFrame
-
-from remix.framework.schema.templates import default_dataframes
-from remix.framework.schema.templates import distribute_dictionary
-from remix.framework.schema.templates import is_map
-from remix.framework.schema.templates import is_timeseries
+from remix.framework.tools.utilities import is_map
+from remix.framework.tools.utilities import is_timeseries
 from remix.framework.tools.utilities import build_timeseries_range
 from remix.framework.tools.utilities import get_limited_df
 from remix.framework.tools.utilities import merge_dfs
@@ -247,23 +244,6 @@ class Dataset:
         classinstance
             Instance of Dataset or any childclass
         """
-        defaults_deep = default_dataframes(version=version, flat=False)
-        if dataframes.keys() == defaults_deep.keys():
-            for element in dataframes:
-                missing = [
-                    ky for ky in dataframes[element] if ky not in defaults_deep[element]
-                ]
-                if len(missing) > 0:
-                    mssn = "[" + " ".join(missing).strip(" ") + "]"
-                    raise KeyError(f"the keys: {mssn} at {element} are not valid")
-        else:
-            defaults_shallow = default_dataframes(version=version, flat=True)
-            missing = [ky for ky in dataframes if ky not in defaults_shallow]
-            if len(missing) > 0:
-                mssn = "[" + " ".join(missing).strip(" ") + "]"
-                raise KeyError(f"the keys: {mssn} are not valid")
-            dataframes = distribute_dictionary(dataframes)
-
         instance = cls(version=version, name=name, dataframes=dataframes, **kwargs)
         instance.ready = True
         return instance
