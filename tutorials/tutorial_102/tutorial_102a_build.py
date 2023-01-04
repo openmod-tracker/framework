@@ -1,4 +1,6 @@
 # %% [markdown]
+# (tutorial_102_label)=
+#
 # # Tutorial 102 - Storage technologies
 #
 # <div style="text-align: center;">

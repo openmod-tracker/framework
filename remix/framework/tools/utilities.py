@@ -11,6 +11,8 @@ from typing import Union
 import numpy as np
 import pandas as pd
 
+PROFILEIDS = ["profile", "timeseries"]
+
 try:
     import gamstransfer as gt
 except ModuleNotFoundError:
@@ -496,3 +498,34 @@ def is_empty(value: Union[pd.DataFrame, list]):
         return value.empty
     if isinstance(value, list):
         return len(value) == 0
+
+def is_timeseries(name: str) -> bool:
+    """Check if the name corresponds to a time series.
+
+    Parameters
+    ----------
+    name : str
+        Name of the parameter to be checked.
+
+    Returns
+    -------
+    bool
+        True if the name corresponds to a time series.
+    """
+    return any(identifier in name.lower() for identifier in PROFILEIDS)
+
+
+def is_map(name: str) -> bool:
+    """Check if the name corresponds to a map.
+
+    Parameters
+    ----------
+    name : str
+        Name of the parameter to be checked.
+
+    Returns
+    -------
+    bool
+        True if the name corresponds to a map.
+    """
+    return "map_" in name.lower()

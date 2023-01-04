@@ -13,6 +13,8 @@ from remix.framework.api.run import default_run_remix_kwargs
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import extract_sets
 from remix.framework.schema.templates import sm
+from remix.framework.schema.templates import default_dataframes
+from remix.framework.schema.templates import distribute_dictionary
 from remix.framework.tools.utilities import fill_missing_values_in_timeseries
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
@@ -386,6 +388,42 @@ class Instance(DirectoryDataset):
             instance.ready = False
         return instance
 
+    @classmethod
+    def from_dataframes(cls, dataframes: dict, version="latest", name="default", **kwargs):
+        """Factory method to create an instance of AbstractDataset from a dictionary of DataFrames.
+
+        Parameters
+        ----------
+        dataframes : dict
+             Dictionary of input DataFrames.
+        version : str, optional
+            REMix model version, by default "latest".
+        name : str, optional
+            name of the scenario, by default "default".
+
+        Returns
+        -------
+        classinstance
+            Instance of Dataset or any childclass
+        """
+        defaults_deep = default_dataframes(version=version, flat=False)
+        if dataframes.keys() == defaults_deep.keys():
+            for element in dataframes:
+                missing = [
+                    ky for ky in dataframes[element] if ky not in defaults_deep[element]
+                ]
+                if len(missing) > 0:
+                    mssn = "[" + " ".join(missing).strip(" ") + "]"
+                    raise KeyError(f"the keys: {mssn} at {element} are not valid")
+        else:
+            defaults_shallow = default_dataframes(version=version, flat=True)
+            missing = [ky for ky in dataframes if ky not in defaults_shallow]
+            if len(missing) > 0:
+                mssn = "[" + " ".join(missing).strip(" ") + "]"
+                raise KeyError(f"the keys: {mssn} are not valid")
+            dataframes = distribute_dictionary(dataframes)
+
+        return super().from_dataframes(dataframes, version, name,**kwargs)
 
 def container_factory(descriptor, name="Container"):
     """Dynamic instantiation of classes is very tricky. This factory function takes care of this.

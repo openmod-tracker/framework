@@ -31,7 +31,6 @@ Advanced features, such as the discrete expansion of electrolyzer unit size
 and unit commitment can be added to the electrolyzer as well. For further
 informations see {ref}`MIP features <explanations_mip_label>`.
 
-
 ## Data
 
 In this part, the data that is required for modeling electrolyzers is listed and explained.

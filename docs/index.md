@@ -21,6 +21,7 @@ Information about the use cases, the concept and the features of REMix.
 :maxdepth: 3
 
 about/index
+zliterature
 ```
 
 ## Getting started

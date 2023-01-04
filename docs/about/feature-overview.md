@@ -9,21 +9,13 @@ lang: en-US
 
 ## Usable modeling features
 
-REMix comes with several features to address a large variety of research questions in the field of energy systems analysis. In general we distinguish most of these features between planning of operation (dispatch optimization) and investments into new system components (expansion planning). Usually, the optimization is done as a minimization of costs. However, what to minimize is rather a matter of input data you provide to REMix.
+REMix comes with several features to address a large variety of research questions in the field of energy systems analysis. In general we distinguish most of these features between planning of operation (dispatch optimization) and investments into new system components (expansion planning). Usually, the optimization is done as a minimization of costs. However, what to optimize is rather a matter of input data you provide to REMix.
 
 In addition, there are technical features which may help you to performantly solve your model or to scale and modify a model according to your specific needs. In the following, we also shortly introduce those features, which are described in more detail in {ref}`Explanations <explanations_label>`.
 
 ### Dispatch optimization
 
 This is a basic feature of the model framework which is frequently used. It refers to the optimal operation of a model component (e.g., a power plant). In REMix this is basically related to the activity of the converter and storage units which can operate between defined limits (e.g. the rated power of a power plant represents an upper activity limit). The way of how the dispatch operation is done can be modified by several additional sub-features, which are introduced in the following:
-
-### Energy transport
-
-Usually, models created with REMix are multi-regional. Thus, you define so-called nodes (or model regions) which exchange energy or other commodities with each other (load-balancing in space) over so-called links. However, defining a number of nodes (>=1) is up to your choice.
-
-#### Optimal power flow
-
-The optimal power flow in particular refers to power transmission problems in electricity grids (>100 kV), where the dispatch of grid-connected power plants is optimized, e.g., to minimize power production costs or losses for power transmission. As REMix is a linear model, this feature is only implemented with linear power flow constraints, which are usually referred to as DC-power flow constraints.
 
 #### Storage scheduling
 
@@ -33,9 +25,17 @@ The ability to shift power generation and demand in time is another model featur
 
 Especially the operation of large thermal power plants is subject to technical constraints such as ramping or minimum down-times (time duration for which a power plant must be turned off). To perform a dispatch optimization with respect to these constraints, one needs to use integer variables. The associated unit commitment problems are a very common problem class in the field of electrical power engineering and optimal scheduling of power plant portfolios of utilities. Solving such mixed-integer linear optimization problems is particularly useful when distinct power plant units should be explicitly modeled. Hence, if you have a world model where Europe is a single model region, unit commitment is just overkill.
 
+### Energy transport
+
+Usually, models created with REMix are multi-regional. Thus, you define so-called nodes (or model regions) which exchange energy or other commodities with each other (load-balancing in space) over so-called links. However, defining a number of nodes (>=1) is up to your choice.
+
+#### Optimal power flow
+
+The optimal power flow in particular refers to power transmission problems in electricity grids (>100 kV), where the dispatch of grid-connected power plants is optimized, e.g., to minimize power production costs or losses for power transmission. As REMix is a linear model, this feature is only implemented with linear power flow constraints, which are usually referred to as DC-power flow constraints.
+
 ### Expansion planning
 
-By expansion planning we usually referk to an extension of the capacities of converters, transmission lines and storage units. In other words, in addition to dispatch optimization you allow the increase of the upper limits that constrain the converter activity, flow and reservoir size, respectively. This increase is usually subject to costs, i.e. investment costs for building new or extending existing energy infrastructure. Accordingly, the result of a classical expansion planning for converters would be a least-cost power plant portfolio.
+By expansion planning we usually refer to an extension of the capacities of converters, transmission lines and storage units. In other words, in addition to dispatch optimization you allow the increase of the upper limits that constrain the converter activity, flow and reservoir size, respectively. This increase is usually subject to costs, i.e. investment costs for building new or extending existing energy infrastructure. Accordingly, the result of a classical expansion planning for converters would be a least-cost power plant portfolio.
 
 #### Integer capacity expansion
 
@@ -69,7 +69,7 @@ There is also the possibility to define accounting nodes (accNodes), e.g. if you
 
 #### Time
 
-The temporal dimension also has two levels. The first is the operational time horizon which comprises the 8760 hours of a single year. For now, the corresponding 8760 time steps are a fixed value. The second temporal level describes the investment horizon which comprises the years subject to capacity expansion (and decommissioning). Opposed to the operational time horizon the number of years considered is up to your choice.
+The temporal dimension also has two levels. The first is the operational time horizon which comprises the 8760 hours of a single year. The second temporal level describes the investment horizon which comprises the years subject to capacity expansion (and decommissioning). Opposed to the operational time horizon the number of years considered is up to your choice.
 
 ### Methods for solving
 

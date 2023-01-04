@@ -1,11 +1,13 @@
 # %% [markdown]
+# (tutorial_201_label)=
+#
 # # Tutorial 201 - Electric vehicles
 #
 # <div style="text-align: center;">
 #
 # ![Model overview for tutorial 201](../../img/REMix_tutorial201.svg "Model overview for tutorial 201")
 #
-# Model overview of tutorial 201
+# Model overview per region of tutorial 201
 #
 # </div>
 #
@@ -14,7 +16,7 @@
 # In this tutorial we have a closer look at **electric vehicles** with controlled and uncontrolled charging.
 #
 # We will use the model from tutorial_103 as a base model by reading its `*.dat` files into a Instance object `m`
-# and adding electric vehicles (EVs) to it.
+# and adding electric vehicles (EVs) to it in every model node.
 
 # %%
 # importing dependencies
@@ -40,7 +42,7 @@ idx = pd.IndexSlice
 # and discharging) and a demand profile (a fixed demand that always needs to be satisfied, which represent the actual
 # electricity needed for driving purposes).
 
-# %%
+# %% [markdown]
 # EV Storage Converter (Charging Infrastucture - Energy System) for Controlled Charging (CC)
 
 # Power:

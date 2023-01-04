@@ -33,7 +33,6 @@ values is possible and recommended. Alternatively, a constant COP can be applied
 sources featuring only minor fluctuations in temperature. The
 {ref}`core_balance module <remix_model_core_balance_label>` balances the commodities involved in each time step.
 
-
 Advanced features, such as the discrete expansion of heat pump unit size and unit commitment can be added as well. For
 further information see {ref}`MIP features <explanations_mip_label>`.
 

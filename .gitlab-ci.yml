@@ -216,6 +216,9 @@ pages:
     - !reference [.doc_rules, before_script]
   script:
     - git fetch --all
+    - git fetch origin dev:dev
+    - git branch --merged dev | grep -v "^\* dev" | xargs -n 1 -r git branch -d
+    - git fetch origin dev:dev # Last command deletes dev locally
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
     - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py --script ./docs/scripts/parse_tutorial_mds.py --forced "$CI_COMMIT_REF_NAME"

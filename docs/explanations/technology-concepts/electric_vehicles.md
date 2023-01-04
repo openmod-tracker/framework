@@ -3,6 +3,8 @@ title: "Electric Vehicles"
 lang: en-US
 ---
 
+(explanation_evs_label)=
+
 # Electric Vehicles
 
 ## General
@@ -33,13 +35,13 @@ Figure: Schema of electric vehicle fleet implementation in REMix.
 
 In REMix, electric vehicles are modeled according to the following schema using the three converters, one reservoir and one sink as well as the three commodities 'electricity', 'EV stored energy' and 'electricity for driving'. The five profiles constraining the converter activities and the storage level are shown in the schema and additionally listed in the table below.
 
-| Profile name 				| Constrainined entity			| Constraint type 	| Unit 	|
-| -------------------------	| -----------------------------	| -----------------	| ----- |
-| Plugging 					| Charging station (converter)	| Upper bound 		| GW 	|
-| Uncontrolled charging 	| Charging station (converter)  | Fixed       		| TWh   |
-| Maximum battery energy 	| EV fleet battery (reservoir)	| Upper bound 		| TWh 	|
-| Minimum battery energy 	| EV fleet battery (reservoir)	| Lower bound 		| TWh 	|
-| Electric drain 			| Fixed (sink)       			| Fixed       		| TWh   |
+| Profile name              | Constrainined entity          | Constraint type   | Unit  |
+| ------------------------- | ----------------------------- | ----------------- | ----- |
+| Plugging                  | Charging station (converter)  | Upper bound       | GW    |
+| Uncontrolled charging     | Charging station (converter)  | Fixed             | TWh   |
+| Maximum battery energy    | EV fleet battery (reservoir)  | Upper bound       | TWh   |
+| Minimum battery energy    | EV fleet battery (reservoir)  | Lower bound       | TWh   |
+| Electric drain            | Fixed (sink)                  | Fixed             | TWh   |
 
 [Profiles constraining the charging of electric vehicles. If you want to read more on how these profiles can be calculated, visit the [documentation page of VencoPy (Vehicle Energy Consumption in Python)](https://vencopy.readthedocs.io/en/latest/index.html) which we use to calculate those profiles.]
 
@@ -93,16 +95,15 @@ Here the activities available to the converter have to be defined - charging and
 
 Below, an exemplary file is shown with the sets converter, year, activity and commodity. Each converter is mapped in this file to a year, an activity and two commodities, one of which is negative to indicate the conversion. Adjusting the numbers incorporates efficiencies in the conversion.
 
-							  coefficient
-	EVs_CC . 2050 . Charge . Electricity            	-1.00
-    EVs_CC . 2050 . Charge . EV_Stored              	 0.95
-    EVs_CC . 2050 . Discharge . Electricity         	 0.95
-    EVs_CC . 2050 . Discharge . EV_Stored           	-1.00
-    EVs_UC . 2050 . Charge . Electricity            	-1.00
-    EVs_UC . 2050 . Charge . EV_Stored              	 0.95
-    EVs . 2050 . Discharge_Driving . EV_Stored      	-1.00
-    EVs . 2050 . Discharge_Driving . Driving_Energy 	 1.00
-
+                                                  coefficient
+    EVs_CC . 2050 . Charge . Electricity                -1.00
+    EVs_CC . 2050 . Charge . EV_Stored                   0.95
+    EVs_CC . 2050 . Discharge . Electricity              0.95
+    EVs_CC . 2050 . Discharge . EV_Stored               -1.00
+    EVs_UC . 2050 . Charge . Electricity                -1.00
+    EVs_UC . 2050 . Charge . EV_Stored                   0.95
+    EVs . 2050 . Discharge_Driving . EV_Stored          -1.00
+    EVs . 2050 . Discharge_Driving . Driving_Energy      1.00
 
 The converter part of a storage technology can be limited in its activities and
 a lifetime can be set after which the converter is decommisioned or replaced.
@@ -118,8 +119,8 @@ the {ref}`core_converter reference <remix_model_core_converter_label>`.
 | freeDecom | Allow decommissioning of the unit before the end of the technical life time. |
 | lifeTime | Set to 40 to indicate a technical life time of 40 years. |
 
-			activityLowerLimit	activityUpperLimit	freeDecom	lifeTime	...
-	EVs_CC . 2050			 0		      0.98		0	      25	...
+                    activityLowerLimit    activityUpperLimit    freeDecom    lifeTime
+    EVs_CC . 2050                    0                  0.98            0          25
 
 As for power plant technologies, electric vehicle storage capacity properties are defined in *converter_capacityParam*.
 
@@ -152,10 +153,9 @@ To mark the limits on charging and discharging, time series of storage level fac
 | t0002 | Value between 0 and 1 | Lower or upper limit to the storage state-of-charge (SOC) in the respective time step. |
 | ... | ... | ... |
 
-					 t0001	t0002 ...
-	DE . 2050 . EV_Battery . lower   0.213  0.215 ...
-	DE . 2050 . EV_Battery . lower   0.213  0.215 ...
-	...
+                                     t0001    t0002 ...
+    DE . 2050 . EV_Battery . lower   0.213    0.215 ...
+    DE . 2050 . EV_Battery . lower   0.213    0.215 ...
 
 As for all technologies, the energy capacity for a storage technology and the corresponding converter capacity for every node region modelled can be predefined in the input or determined by a lower and upper bound. Additionally, it is possible to prevent expansion of capacity completely or limit expansion upto a certain extent in a year. For electric vehicles, optimizations of converter capacities (representing charge points and vehicles) are rarely modeled in energy system optimization since vehicle purchase decisions are driven by more than only cost factors.
 
@@ -195,8 +195,8 @@ Example: DemandEV
 | ------ | ------ |
 | usesFixedProfile | Set to 1 to indicate to use a fix value that will get translated into both a lower and upper bound in GAMS. |
 
-						usesFixedProfile ...
-	DE . 2050 . DemandEV . Driving_Energy 		       1 ...
+                                           usesFixedProfile
+    DE . 2050 . DemandEV . Driving_Energy                 1
 
 **sourcesink_profile.dat**
 
@@ -205,9 +205,9 @@ Example: DemandEV
 | t0001 | Value between -1 and 0 | Value giving the hourly drain from the fleet battery |
 | t0002 | Value between -1 and 0 | Value giving the hourly drain from the fleet battery |
 | ... | ... | ... |
-							t0001  t0002
-	DE . 2050 . DemandEV . Driving_Energy . fixed  -1.279 -0.949
 
+                                                    t0001    t0002
+    DE . 2050 . DemandEV . Driving_Energy . fixed  -1.279   -0.949
 
 ### Accounting
 
@@ -216,19 +216,17 @@ In the accounting module the costs of the electric vehicle fleet charging and di
 **set_indicators.dat**
 Examples: Invest, OMFix, OMVar
 
-
 **accounting_converterActivity.dat**
 
 | accounting_converterActivity_parameter | Example |
 | ------ | ------ |
 | perActivity | Set OMVar per activity for the converter EVs_CC and activity Charge to 5 to indicate the cost of charging, i.e. 5 M€/GWh (€/kWh). |
 
-							  perActivity
-	OMVar . global . EVs . 2050 . Discharge_Driving 	 0.00
-	OMVar . global . EVs_CC . 2050 . Charge         	 5.00
-	OMVar . global . EVs_CC . 2050 . Discharge      	23.75
-	OMVar . global . EVs_UC . 2050 . Charge         	 5.00
-
+                                                     perActivity
+    OMVar . global . EVs . 2050 . Discharge_Driving         0.00
+    OMVar . global . EVs_CC . 2050 . Charge                 5.00
+    OMVar . global . EVs_CC . 2050 . Discharge             23.75
+    OMVar . global . EVs_UC . 2050 . Charge                 5.00
 
 **accounting_perIndicator.dat**
 
@@ -236,5 +234,5 @@ Examples: Invest, OMFix, OMVar
 | ------ | ------ |
 | perIndicator | You can link the different cost components, such as OMVar defined above to the total system costs by setting a value of 1 for each. |
 
-						perIndicator
-	SystemCost . OMVar . global . 2050		   1
+                                        perIndicator
+    SystemCost . OMVar . global . 2050             1

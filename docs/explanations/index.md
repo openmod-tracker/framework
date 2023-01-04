@@ -6,17 +6,19 @@ lang: en-US
 (explanations_label)=
 # Explanations
 
-Welcome to REMix explanations! In this space, we provide in-depth background information on specific technologies relevant to future energy systems and how they can be modeled in REMix. If you haven't worked with REMix yet, please head over to {ref}`the tutorials <tutorials_introduction_label>` to get a hands-on introduction into the model.
+Welcome to REMix explanations! In this space, we provide in-depth background information on specific technologies
+relevant to future energy systems and how they can be modeled in REMix. If you haven't worked with REMix yet, you can
+head over to {ref}`the tutorials <tutorials_introduction_label>` to get a hands-on introduction into the model.
 
-Each explanation page provides
+Each explanation page provide
 
+- a summary of the components of an energy system model and the modeling approaches implemented in REMix
 - a summary of real-world aspects of a technology
 - a summary of transtion and simplifications for modeling the respective technology in REMix
 - a summary of respective data needs and requirements
 - target group formulation on technology-page
 	* background knowledge on technologies needed
 	* background competency in REMix-modeling needed, if not available, please refer to tutorials.
-
 
 ## Target group of explanations
 
@@ -36,8 +38,8 @@ We wrote this part for users who
   * electric vehicle modeling and respective adaptations to storage modeling
   * combined optimization of dispatch and expansion
 
-If you miss some of the above mentioned features, please head over to the
-{ref}`Tutorials <tutorials_basic_label>`.
+If you miss some of the above mentioned features we recommend you to have a look at the
+{ref}`Tutorials <tutorials_basic_label>` first.
 
 The explanations space is structured in three sections. Modules provides an
 explanatory reference of REMix modeling entities such as converters, buses,
@@ -49,7 +51,7 @@ some additional methods such as Mixed-Integer Programming in REMix.
 :glob:
 :maxdepth: 2
 
-technologies/index
+components/index
+technology-concepts/index
 methods/index
-
 ```

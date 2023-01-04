@@ -1,5 +1,9 @@
 # remix.framework.tools package
 
+```{toctree}
+:maxdepth: 2
+```
+
 ## remix.framework.tools.inheritance module
 
 ```{eval-rst}
