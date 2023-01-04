@@ -42,9 +42,6 @@ If an upper or lower profile is set for a technology in a region in `converter_a
 the maximum load and the upper profile and the maximum of the minimum load and lower profile will be used by REMix. The
 `activityLowerLimit` and `activityUpperLimit` can also be defined in `converter_techParam`. However, these values will
 be overwritten by the fixed, lower and upper profiles from `converter_activityProfile`, if they are indicated there.
-
-@alex: I do not really know, where this fits best... Do you have an idea? I feel there should be some general overview
-pages on such "concepts" and information.
 ```
 
 #### Part load modeling
