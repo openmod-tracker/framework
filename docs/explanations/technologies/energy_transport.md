@@ -24,7 +24,8 @@ transport line as shown in the figure below.
 
 - The transport line has a specific transport capacity.
 - The energy is transported in either direction with the `transport_line_flows`.
-- Energy losses (`transport_line_losses`) may occur, e.g. due to leakage of a pipeline, or electrical resistance, etc..
+- Energy losses (`transport_line_losses`) may occur, e.g. due to voltage transformation, electrical resistance or
+  leakage of a pipeline.
 - Investments in new lines or decomissioning can be done.
 - Marginal cost can be accounted for.
 
@@ -33,10 +34,10 @@ transport line as shown in the figure below.
 Figure: Abstract modeling concept for transport.
 ```
 
-More specifically, each transport lines can be built from smaller segments as shown in the next figure. Each segment
-has a specific distanceType `T` and a respective distance `L`. The energy losses can be associated with the `flow` and
-with the `distance` in each segment and the line's `flow`. On top of that, the line's capacity can be taken into
-consideration for the accounting.
+Each transport line can be built from smaller segments as shown in the next figure. Each segment has a specific
+distanceType `T` and a respective distance `L`. For example, energy losses can be associated with the with the
+`distance` in each segment and the line's `flow`. Or, investment in the capacity of the line can be specific to the
+distance of the segments.
 
 ```{figure} /img/REMix_transport_segments.svg
 :align: center
@@ -47,14 +48,13 @@ Figure: Segments of a transport line.
 For very simple and generic transport modeling, which does not take distances between nodes into consideration, it is
 possible to define a transport line without segments.
 ```
-To characterize the transport model, it is possible to specify several parameters of a line. These parameters are
-mostly related to the line's
 
-- capacity,
-- segments and distances as well as the
-- actual flow.
+Appart from the segments of the line, general line parameters can be specified to characterize the model. These
+parameters are mostly related to the line's capacity and the actual flow of energy. For example, distance independent
+energy losses per flow or marginal cost per flow in the line. In the following sections, the modeling approach for the
+energy losses and the accounting are described in detail.
 
-### Consideration of energy losses
+### Energy losses
 
 The total energy loss {math}`\dot{E}_\text{loss}` of a transport line is the product of the line flow
 {math}`\dot{E}_\text{line}` with the total loss coefficient {math}`c_\text{loss}`. The loss coefficient itself consists
@@ -67,7 +67,7 @@ c_\text{loss} = \sum_{i \in \text{ls}} \left( c_{\text{pD,}i} \cdot D_i \right) 
 \dot{E}_\text{loss} = |\dot{E}_\text{line}| \cdot c_\text{loss}
 ```
 
-The figure below illustrates the mathematical formulation:
+The figure below illustrates this mathematical formulation:
 
 ```{figure} /img/REMix_transport_losses.svg
 :align: center
