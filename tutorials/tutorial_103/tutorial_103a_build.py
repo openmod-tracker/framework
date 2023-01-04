@@ -105,7 +105,7 @@ link_caps = pd.DataFrame(
 )
 link_caps.loc[
     :, ["linesUpperLimit"]
-] = 100  # Allow to build 15 GW for all links as the upper limit
+] = 100  # Allow to build 100 GW for all links as the upper limit
 
 m.parameter.add(link_caps, "transport_linesparam")
 link_caps
