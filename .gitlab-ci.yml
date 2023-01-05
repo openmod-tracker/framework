@@ -215,10 +215,7 @@ pages:
   before_script:
     - !reference [.doc_rules, before_script]
   script:
-    - git fetch --all
-    - git fetch origin dev:dev
-    - git branch --merged dev | grep -v "^\* dev" | xargs -n 1 -r git branch -d
-    - git fetch origin dev:dev # Last command deletes dev locally
+    - git fetch -p ; git branch -r | awk '{print $1}' | egrep -v -f /dev/fd/0 <(git branch -vv | grep origin) | awk '{print $1}' | xargs git branch -D
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
     - python ./docs/scripts/remove_unused_pages.py
