@@ -1,5 +1,5 @@
 import os
-import glob 
+import glob
 import json
 import shutil
 
@@ -10,8 +10,9 @@ with open(VERSIONS_JSON, "r") as vj:
     versions = json.load(vj)
 keep = [os.path.join(*(v["name"].split("/"))) for v in versions] + ["_static"]
 
-all_folders = list(glob.glob(f"{PUBLIC_DIRECTORY}/*")) + list(glob.glob(f"{PUBLIC_DIRECTORY}/*/*"))
-all_folders = [os.path.join(*(af.split(os.path.sep)[1:])) for af in all_folders if os.path.isdir(af)]
+first_level = list(glob.glob(f"{PUBLIC_DIRECTORY}/*"))
+pages_level = list(glob.glob(f"{PUBLIC_DIRECTORY}/pages/*"))
+all_folders = [os.path.join(*(f.split(os.path.sep)[1:])) for f in first_level + pages_level if os.path.isdir(f)]
 
 for f in all_folders:
     if all([f not in k for k in keep]):
