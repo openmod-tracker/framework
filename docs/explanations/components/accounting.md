@@ -1,5 +1,9 @@
+---
+title: Indicator Accounting
+lang: en-US
+---
 
-# Draftnotes
+# Indicator Accounting
 
 - What are indicators?
 - How to make overall system accounting?
