@@ -57,10 +57,10 @@ The following sections introduce the mentioned building blocks in detail.
 :glob:
 :maxdepth: 1
 
-commodity-balancing
+commodities
 indicators
 sources-sinks
-conversion
-storage
-transport
+converters
+storages
+transport-lines
 ```
