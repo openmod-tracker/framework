@@ -8,7 +8,7 @@ lang: en-US
 In this section, you will get a general overview on the converter component of REMix. Some example applications of
 converters are presented in {ref}`this section <remix_technology_examples>`. A complete overview on all model inputs
 available to characterize a converter and their description can be found in the respective section of the
-{ref}`technical documentation <remix_core_converter_label>`.
+{ref}`technical documentation <remix_model_core_converter_label>`.
 
 Converters are components, that can convert commodities into different commodities within a single node of the model.
 For example, converters are used to model power plants, photovoltaics or manufacturing processes etc.. Each converter
