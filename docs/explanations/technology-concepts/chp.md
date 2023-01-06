@@ -7,40 +7,38 @@ lang: en-US
 
 ## CHP in general
 
-CHP power plants convert a (fossil) fuel into electricity and heat (and CO2). An example is a coal-fueled CHP power plant. In this power plant coal is burned to generate electricity and heat. At the same time, the power plant emits CO2.
+CHP power plants convert a (fossil) fuel into electricity and heat (and CO2). An example is a coal-fueled CHP power
+plant. In this power plant coal is burned to generate electricity and heat. At the same time, the power plant emits CO2.
 
 ## CHP in REMix
-
 
 ```{figure} /img/REMix_CHP.svg
 :align: center
 Figure: Schema of CHP implementation in REMix.
 ```
+The core_sourcesink module can provide the fuel needed to run the CHP power plant and the electricity and heat demand
+that need to be met.
 
-The core_sourcesink module can provide the fuel needed to run the CHP power plant and the electricity and heat demand that need to be met.
-
-The essential part to model CHP power plants is the
-{ref}`core_converter module <remix_model_core_converter_label>`. In this module
-commodities can be converted into other commodities. Advanced features, such as
-the discrete expansion of power plants and unit commitment can be added to the
-CHP power plants as well. For further information see
+The essential part to model CHP power plants is the {ref}`core_converter module <remix_model_core_converter_label>`. In
+this module commodities can be converted into other commodities. Advanced features, such as the discrete expansion of
+power plants and unit commitment can be added to the CHP power plants as well. For further information see
 {ref}`MIP features <explanations_mip_label>`
 
-Other than that, in the core_accounting module, the costs of the power plants (fuel, OMfix, OMvar, annuity) and the emission of CO2 are accounted for.
+Other than that, in the core_accounting module, the costs of the power plants (fuel, OMfix, OMvar, annuity) and the
+emission of CO2 are accounted for.
 
-The {ref}`core balance <remix_model_core_balance_label>` module balances the
-commodities involved in each time step.
+The {ref}`core balance <remix_model_core_balance_label>` module balances the commodities involved in each time step.
 
 ## Data
 
-In this part, the data that is required for modeling CHP power plants is listed
-and explained for the exemplary use-case of a coal-fueled CHP plant. Further
-optional features can be found in
+In this part, the data that is required for modeling CHP power plants is listed and explained for the exemplary
+use-case of a coal-fueled CHP plant. Further optional features can be found in
 {ref}`remix model reference <remix_model_label>`.
 
 ### Source/Sink
 
-In order to be able run the CHP plant, a fuel needs to be available. In our case, coal can be imported from outside the modeling scope by implementing a fuel source.
+In order to be able run the CHP plant, a fuel needs to be available. In our case, coal can be imported from outside the
+modeling scope by implementing a fuel source.
 
 **set_commodities.dat**
 Example: Electricity, Heat, Coal
@@ -61,9 +59,9 @@ Example: FuelImport
 | ------ | ------ |
 | upper | Set to inf to indicate that an unlimited annual amount of coal is available. For other fuels such as solid biomass, an annual potential can be specified here. |
 
-						lower	upper
-	Albania . 2050 . FuelImport . Biomass 	  0.0	1.143
-	Albania . 2050 . FuelImport . Coal	  0.0	  inf
+                                           lower   upper
+    Albania . 2050 . FuelImport . Biomass    0.0   1.143
+    Albania . 2050 . FuelImport . Coal       0.0     inf
 
 
 ### Converter
@@ -87,10 +85,10 @@ activities. You can find more information on this feature
 | converter_coefficient_parameter | Example |
 | ------ | ------ |
 | coefficient | Set the coefficient for the coal in the "Powergen" mode to -2.5 and the coefficient of electricity to one to indicate an efficiency of 40%. For the "Heatgen" mode you can set the coal coefficient to -1.25 and the coefficient of heat to one to indicate an effiency of 80%. You can set the coefficient for the coal in the "Combinedgen" mode to -3, the coefficient of electricity to one and the coefficient of heat to 1.5 to indicate an electricity effiency of 33.3% and an heat efficiency of 50%. |
-						coefficient
-	ST_Coal . 2050 . Powergen . CO2_air	      0.609
-	ST_Coal . 2050 . Powergen . Coal	     -1.818
-	ST_Coal . 2050 . Powergen . Elec	      1.000
+                                            coefficient
+    ST_Coal . 2050 . Powergen . CO2_air           0.609
+    ST_Coal . 2050 . Powergen . Coal             -1.818
+    ST_Coal . 2050 . Powergen . Elec              1.000
 
 
 **converter_capacityParam.dat**
@@ -99,8 +97,8 @@ activities. You can find more information on this feature
 | ------ | ------ |
 | unitsLowerLimit | Set to 2 to indicate that two coal-fueled CHP power plant units are already existing. |
 | unitsUpperLimit | Set to 5 to indicate that a maximum of five coal-fueled CHP power plants can be available in this region. This means that three units can be optimized. |
-					optimize	unitsBuild	unitsLowerLimit	unitsUpperLimit
-	Czech_Republic . 2050 . ST_Coal	       1		 0		      0		    inf
+                                      optimize    unitsBuild    unitsLowerLimit    unitsUpperLimit
+    Czech_Republic . 2050 . ST_Coal          1             0                  0                inf
 
 **converter_techParam.dat**
 
@@ -109,8 +107,8 @@ activities. You can find more information on this feature
 | activityUpperLimit | Set to 0.9 to indicate an availability factor of 90% for the CHP power plant. |
 | lifeTime | Set to 40 to indicate a technical life time of 40 years. |
 
-			activityLowerLimit	activityUpperLimit	freeDecom	lifeTime	mipUnits
-	ST_Coal . 2050		       0.0		     0.910	      0.0	    40.0	     0.0
+                    activityLowerLimit    activityUpperLimit    freeDecom    lifeTime    mipUnits
+    ST_Coal . 2050                 0.0                 0.910          0.0        40.0         0.0
 
 ### Accounting
 
