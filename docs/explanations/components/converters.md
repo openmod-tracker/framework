@@ -34,7 +34,7 @@ of a commodity {math}`g` by a converter in each timestep is defined:
 g_{t,\text{pu}} = a_\left(t\right) \cdot c_\text{t}
 ```
 
-```{info}
+```{note}
 **The sign convetion of REMix is defined by the model's nodes.** That means, an input to a converter has a negative
 coefficient since the commodity is extracted from the nodal commodity balance. An outout of a converter has a positive
 coefficient since the commodity is added to the nodal commodity balance.
