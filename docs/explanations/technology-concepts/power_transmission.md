@@ -3,32 +3,9 @@ title: Power transmission
 lang: en-UK
 ---
 
-# Power transmission in general
+# Power transmission
 
-In REMix, modeling power transmission networks refers to conducting a linear, steady-state power-flow analysis. In the simplest case, modeling of power transmission is realized with an economic transshipment approach. Such models are originally applied to economic transport problems. They are characterized by flow variables that represent the exchange of a particular commodity between at least two discrete locations. Applying the transshipment approach for power-flow modeling is sufficient as long as the spatial resolution is low. This means, the topology of a transmission network is spatially aggregated, e.g. from substation level to country level. Such spatially aggregated models are typically used to investigate the interactions between electricity markets or national states.
-From a technological perspective, two typically considered transmission technologies can be distinguished: 1) Meshed High Voltage Alternating Current (HVAC) networks and (mostly) point-to-point High Voltage Direct Current (HVDC) power transmission lines.
-
-```{figure} /img/REMix_power_flow.svg
-:align: center
-Figure: Modeling concept for power flow.
-```
-
-## Modeling power transmission in REMix
-
-Actual real-world power transmission systems often consist of both HVAC and
-HVDC transmission lines. We model these with REMix using the
-{ref}`transport module <remix_model_core_transport_label>`. It allows us to:
-
-1) Define the network by connecting nodes with edges (aka links)
-2) Specify power transmission capacities: This could the rather abstract net
-   transfer capacities (NTCs), which are used to limit cross-border power
-   exchange between electricity markets.
-
-This is already sufficient to use the transshipment approach and thus, to model power flows in HVDC lines or in spatially strongly aggregated HVAC systems (e.g., power markets). However, modeling power flows in (roughly aggregated) electricity transmission networks with a transshipment approach is only sufficient if the magnitude and distribution of power flows can be fully controlled. This is not the case in spatially resolved HVAC grids and thus, the power transmission capacities should rather represent the grid transfer capabilities (GTCs), a physical quantity derived form the maximal current that a transmission line is able to conduct. Besides, additional constraints become necessary. Therefore, REMix is able to:
-
-3) Perform a linear optimal power-flow (LOPF), which is also usually referred to applying DC-power flow constraints. LOPF summarizes modeling approaches, where the distribution of active power flows is defined by distribution factors. These factors are not part of the optimization. They are usually pre-processed either by a linearization of pre-executed AC power-flow simulations or based on electrical properties of the transmission lines. Accordingly you may provide additional technical parameters, such as the reactance per distance for specified transmission technologies (i.e., conductor types)
-
-## Data
+## Data (ToDo)
 
 In the following, we describe the setup of a model that represents the markets of the so-called CWE-countries (Central Western Europe), which are coupled to each other. Accordingly, we are dealing with a strongly spatially aggregated network for which using the simple transhipment approach is sufficient (at first glance).
 
@@ -69,7 +46,6 @@ Having both nodesData and linksData defined, we can define the network. Therefor
 | start | Set to 1, if the direction of a dedicated transmission line is so that it starts at the dedicated node.  |
 | end | Set to 1, if the direction of a dedicated transmission line is so that it ends at the dedicated node.  |
 
-
 For modeling power transmission we also define at least one technology. (Opposed to this example, in tutorial 5 the technology is defined as "HVDC".)
 
 **set_transport_techs.dat**
@@ -104,13 +80,11 @@ After providing information on the technology, we specify the parameters of each
 
 
 ## Additional power-flow contraints
-For performing a LOPF with DC-power flow contraints, we have to provide the reactance of each line. In **transport_reactPerDistance.dat** we indicate the specific reactance per distance for which the typical unit of Ohms/km.
 
-Furthermore, it is necessary to specify **transport_gridSegments.dat**, where we indicate for which gridSegment we want to perform consider the LOPF by setting **useDCopf** to 1. In **transport_linesParam.dat** the **circuits** indicate the number of electrical circuits used for the LOPF.
+For performing a LOPF with DC-power flow contraints, we have to provide the reactance of each line. In
+**transport_reactPerDistance.dat** we indicate the specific reactance per distance for which the typical unit of
+Ohms/km.
 
-The follwing flow-chart might help you to decide which modeling approach to use and which parameters to provide:
-
-```{figure} /img/old_files/explanation_power-flow.jpg
-:align: center
-Figure: Overview on transport concept in REMix.
-```
+Furthermore, it is necessary to specify **transport_gridSegments.dat**, where we indicate for which gridSegment we want
+to perform consider the LOPF by setting **useDCopf** to 1. In **transport_linesParam.dat** the **circuits** indicate
+the number of electrical circuits used for the LOPF.
