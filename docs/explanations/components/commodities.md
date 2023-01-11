@@ -3,7 +3,7 @@ title: Commodities
 lang: en-US
 ---
 
-(remix_explanations_commodities)=
+(explanations_commodities_label)=
 
 # Commodities
 
