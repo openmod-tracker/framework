@@ -4,7 +4,7 @@ from typing import Optional
 from typer import Context
 from typer import Option
 
-from remix.framework.api.transform import transform_dataset  # If we don't import it here is hard to test
+from remix.framework.api.transform import transform_dataset
 from remix.framework.api.transform import default_transform_remix_kwargs
 from remix.framework.api.transform import default_transform_remix_help
 import copy
@@ -22,7 +22,6 @@ def program_transform(
     outformat: Optional[str] = typer_args["outformat"],
     mapformat: Optional[str] = typer_args["mapformat"],
     profileformat: Optional[str] = typer_args["profileformat"],
-    indexnames: Optional[int] = typer_args["indexnames"],
     supportsets: Optional[int] = typer_args["supportsets"],
     frictionless: Optional[int] = typer_args["frictionless"],
 ):
@@ -32,9 +31,7 @@ def program_transform(
     for arg in gamskwargs.args:
         key, value = arg.strip("--").split("=")
         kwargs[key] = value
-    
-    _indexnames = kwargs.pop("indexnames", 0)
-    _indexnames = True if _indexnames == 1 else False
+
     _supportsets = kwargs.pop("supportsets", 0)
     _supportsets = True if _supportsets == 1 else False
     _frictionless = kwargs.pop("frictionless", 0)
@@ -42,5 +39,4 @@ def program_transform(
 
     del kwargs["gamskwargs"]
 
-
-    transform_dataset(indexnames=_indexnames, supportsets=_supportsets, frictionless=_frictionless, **kwargs)
+    transform_dataset(supportsets=_supportsets, frictionless=_frictionless, **kwargs)

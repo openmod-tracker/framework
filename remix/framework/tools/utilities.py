@@ -1,14 +1,17 @@
 # collection of functions to evaluate REMix results
 import os
+import warnings
 from collections.abc import Mapping
 from copy import deepcopy
 from io import StringIO
 from pathlib import Path
-from typing import Union
 from types import FunctionType
+from typing import Union
+
 import numpy as np
 import pandas as pd
-import warnings
+
+PROFILEIDS = ["profile", "timeseries"]
 
 try:
     import gamstransfer as gt
@@ -21,17 +24,17 @@ except ModuleNotFoundError:
 
 
 def merge_dfs(df_list: list):
-    """Merge list of pandas.DataFrames to one common DataFrame
+    """Merge list of pandas.DataFrames to one common DataFrame.
 
     Parameters
     ----------
     df_list : list of pandas.DataFrames
-        list of pandas.DataFrames
+        list of pandas.DataFrames.
 
     Returns
     -------
     pandas.DataFrame
-        single pandas.DataFrame
+        single pandas.DataFrame.
     """
     if len(df_list) > 0:
         df_out = pd.concat(df_list, axis=0)
@@ -106,17 +109,17 @@ def merge_dicts(dict1, dict2, update_only=False):
 
 
 def concat_ts(df_list):
-    """Concatenate profiles from list of pandas.DataFrames
+    """Concatenate profiles from list of pandas.DataFrames.
 
     Parameters
     ----------
     df_list : list
-        list of pandas.DataFrames
+        List of pandas.DataFrames.
 
     Returns
     -------
     pandas.DataFrame
-        single pandas.DataFrame
+        Single pandas.DataFrame.
     """
     df_out = pd.DataFrame()
 
@@ -135,12 +138,12 @@ def read_dat(file: str):
     Parameters
     ----------
     file : str
-        Name of the :code:`.dat` file
+        Name of the :code:`.dat` file.
 
     Returns
     -------
     pandas.DataFrame : pandas.DataFrame
-        same content as the input code:`.dat` file
+        Same content as the input code:`.dat` file.
     """
     if os.stat(file).st_size == 0:
         return None
@@ -159,11 +162,14 @@ def read_dat(file: str):
     if isinstance(df.index, pd.MultiIndex):
         drop_index_levels = list(range(1, len(df.index.levels), 2))
         df.index = df.index.droplevel(drop_index_levels)
-        df.index.names = [None] * len(df.index.levels)
+        if isinstance(df.index, pd.MultiIndex):
+            df.index.names = [None] * len(df.index.levels)
 
-        for i in range(len(df.index.levels)):
-            idx = df.index.levels[i].astype(str)
-            df.index = df.index.set_levels(idx, level=i)
+            for i in range(len(df.index.levels)):
+                idx = df.index.levels[i].astype(str)
+                df.index = df.index.set_levels(idx, level=i)
+
+
 
     elif len(df.index) == 0 and len(df.columns) == 3:
         # special case of a map with one item
@@ -178,18 +184,25 @@ def read_dat(file: str):
         df[0] = df[0].astype(str)
         df = df.set_index(0)
 
+    if (len(df.index) == 0) and (len(df.columns) == 2):
+        # special case of a list with one item and comments
+        df = pd.read_csv(file, header=None)
+        df[0] = df[0].astype(str).str.split("\"")
+        df[0] =  df[0][0][0].strip()
+        df = df.set_index(0)
+
     return df
 
 
 def to_dat(df: pd.DataFrame, fname: str):
-    """Transform pandas.DataFrames to :code:`.dat` files
+    """Transform pandas.DataFrames to :code:`.dat` files.
 
     Parameters
     ----------
     df : pandas.DataFrame
-        pandas.DataFrame
+        pandas.DataFrame.
     fname : str
-        file name; path to file the Pandas DataFrame is supposed to be written to
+        File name; path to file the pandas.DataFrame is supposed to be written to.
     """
     Path(fname).parent.mkdir(parents=True, exist_ok=True)
     df_out = df.copy()
@@ -234,12 +247,12 @@ def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x
     file : str
         Path of the input file
     _logger : FunctionType, optional
-        A logging function that takes strings as input. Defaults to lambda x: None.
+        A logging function that takes strings as input, by default lambda x: None.
 
     Returns
     -------
     pandas.DataFrame
-        Rounded data conform with the 80,000 lines limit of GAMS
+        Rounded data conform with the 80,000 lines limit of GAMS.
     """
     for digits in [None, 4, 3, 2, 1, 0]:
         textbuf = StringIO()
@@ -266,7 +279,7 @@ def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x
     return df_new
 
 
-def read_unnamed_csv(file):
+def read_remix_csv(file, schema=None):
     """Read input data with no column names in the csv inputs.
 
         This function expects that the index columns are empty.
@@ -274,7 +287,7 @@ def read_unnamed_csv(file):
     Parameters
     ----------
     file : str
-        Path to the file
+        Path to the file.
 
     Returns
     -------
@@ -295,16 +308,31 @@ def read_unnamed_csv(file):
             )
 
     else:
-        index_cols = [col for col in df.columns if "Unnamed" in col]
-        index_length = len(index_cols)
-        # Turn the indexes into strings (?) performance penalty?
+        if schema is None:
+            index_cols = [col for col in df.columns if "Unnamed" in col]
+            index_length = len(index_cols)
+            # Turn the indeces into strings (?) performance penalty?
+            df = df.set_index(index_cols)
+            df.index.names = [None] * index_length
 
-        df = df.set_index(index_cols)
-        df.index.names = [None] * index_length
+        elif isinstance(schema, dict):
+            index_columns = [fk["fields"][0] for fk in schema["foreignKeys"]]
+            try:
+                df = df.set_index(index_columns)
+            except KeyError:
+                index_columns = [ix for ix in index_columns if ix.lower() not in ["timemodel"]]
+                df = df.set_index(index_columns)
+
+        else:
+            msg = "The provided schema must be a dictionary."
+            raise TypeError(msg)
+
+
         for i in range(len(df.index.levels)):
             idx = df.index.levels[i].astype(str)
             df.index = df.index.set_levels(idx, level=i)
     return df
+
 
 def read_file(file):
     """Read input data for a DataFrame from a .csv or .dat file.
@@ -312,7 +340,7 @@ def read_file(file):
     Parameters
     ----------
     file : str
-        Path to the file
+        Path to the file.
 
     Returns
     -------
@@ -320,7 +348,7 @@ def read_file(file):
         pandas.DataFrame with the data stored from the file.
     """
     if file.endswith(".csv"):
-        df = read_unnamed_csv(file)
+        df = read_remix_csv(file)
     elif file.endswith(".dat"):
         df = read_dat(file)
     else:
@@ -329,17 +357,17 @@ def read_file(file):
 
 
 def build_timeseries_range(as_list: bool = False):
-    """Build a list for the timesteps of the REMix model.
+    """Build a list for the time steps of the REMix model.
 
     Parameters
     ----------
     as_list : bool
-        Get the timeseries as list. Defaults to False.
+        Get the time series as list, by default False.
 
     Returns
     -------
     list
-        Timesteps from 1 through 8760
+        Timesteps from 1 through 8760.
     """
     return (
         [[f"t{str(n).zfill(4)}"] for n in range(1, 8761)]
@@ -349,17 +377,17 @@ def build_timeseries_range(as_list: bool = False):
 
 
 def read_remix_gdx_all(gdx_path: str):
-    """Read in :code:`.gdx` file into dictionary of pandas.DataFrames with GAMS Transfer
+    """Read in :code:`.gdx` file into dictionary of pandas.DataFrames with GAMS Transfer.
 
     Parameters
     ----------
     gdx_path : str
-        path to :code:`.gdx` file
+        path to :code:`.gdx` file.
 
     Returns
     -------
     dict
-        Dictionary of pandas.DataFrames in shape to run with REMix evaluation scripts
+        Dictionary of pandas.DataFrames in shape to run with REMix evaluation scripts.
     """
     # GAMS is using old code, keep this warning until they update their API
     # This is the warning:
@@ -370,6 +398,7 @@ def read_remix_gdx_all(gdx_path: str):
         warnings.simplefilter("ignore")
         gt_container = gt.Container(gdx_path)
         results = {}
+
         for gdx_symbol in gt_container.data.keys():
             if gt_container.data[gdx_symbol].records is not None:
                 df = read_remix_gdx_symbol(gt_container, gdx_symbol)
@@ -379,56 +408,79 @@ def read_remix_gdx_all(gdx_path: str):
 
 
 def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str):
-    """Read in gdx files into pandas.DataFrames with GAMS Transfer
+    """Read in gdx files into pandas.DataFrames with GAMS Transfer.
 
     Parameters
     ----------
     gt_container : GamsTransfer.Container
         The GamsTransfer.Container object holding the result data.
     gdx_symbol : str
-        string of gdx_symbol in REMix model output, e.g. "converter_caps", "commodity_balance", ...
+        String of gdx_symbol in REMix model output, e.g. "converter_caps", "commodity_balance", ...
 
     Returns
     -------
     pandas.DataFrame
-        DataFrame with the result data from the gdx_symbol
+        DataFrame with the result data from the gdx_symbol.
     """
     df = gt_container.data[gdx_symbol].records.copy()
     df = df.rename(
         columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col}
     )
     df = df.set_index(df.columns.to_list()[:-1])
+    return df
 
-    if "timeModel" in df.index.names and "timeModel" in gt_container.data:
-        lvl_pre = list(range(len(df.index.names))[: df.index.names.index("timeModel")])
-        lvl_time = [df.index.names.index("timeModel")]
-        lvl_post = list(
-            range(len(df.index.names))[df.index.names.index("timeModel") :][1:]
-        )
-        lvl_reorder = lvl_time + lvl_pre + lvl_post
 
-        timeidx = pd.Index(
-            gt_container.data["timeModel"].records["uni_0"].cat.categories.values
-        )
-        mi = pd.MultiIndex.from_product(
-            [timeidx, df.index.droplevel(lvl_time).unique().to_list()]
-        )
+def fill_missing_values_in_timeseries(df, timemodel):
+    """
+    Fill missing values (0.0) in timeseries.
 
-        mi_time = mi.get_level_values(0)
-        mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
+    GAMS truncates the result data where a value is equal to 0. In time series plotting, this is disadvantagous,
+    because depending on the commodity time series have different lenght.
 
-        idx_new = pd.MultiIndex.from_arrays(
-            [mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))]
-        )
-        idx_new = idx_new.reorder_levels(lvl_reorder)
-        idx_new.names = df.index.names
-        df = df.reindex(idx_new).fillna(0)
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Pandas DataFrame containing time series result data, e.g. commodity_balance, or transport_line_flows.
+    timemodel : pandas.DataFrame
+        Pandas DataFrame with either the timeModel or preferrably the timeModelToCalc.
+
+    Returns
+    -------
+    pandas.DataFrame
+        The timeseries with missing values added as 0.0.
+
+    Raises
+    ------
+    ValueError
+        If the provided input dataframe does not have a time dimension.
+    """
+    if "timeModel" not in df.index.names:
+        msg = "The data provided does not have a timeModel dimension."
+        raise ValueError(msg)
+
+    lvl_pre = list(range(len(df.index.names))[:df.index.names.index("timeModel")])
+    lvl_time = [df.index.names.index("timeModel")]
+    lvl_post = list(range(len(df.index.names))[df.index.names.index("timeModel"):][1:])
+    lvl_reorder = lvl_time + lvl_pre + lvl_post
+
+    mi = pd.MultiIndex.from_product(
+        [timemodel.index, df.index.droplevel(lvl_time).unique().to_list()]
+    )
+    mi_time = mi.get_level_values(0)
+    mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
+
+    idx_new = pd.MultiIndex.from_arrays(
+        [mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))]
+    )
+    idx_new = idx_new.reorder_levels(lvl_reorder)
+    idx_new.names = df.index.names
+    df = df.reindex(idx_new).fillna(0).sort_index()
 
     return df
 
 
 def is_empty(value: Union[pd.DataFrame, list]):
-    """Empty list OR DataFrame
+    """Empty list OR DataFrame.
 
     Parameters
     ----------
@@ -446,3 +498,34 @@ def is_empty(value: Union[pd.DataFrame, list]):
         return value.empty
     if isinstance(value, list):
         return len(value) == 0
+
+def is_timeseries(name: str) -> bool:
+    """Check if the name corresponds to a time series.
+
+    Parameters
+    ----------
+    name : str
+        Name of the parameter to be checked.
+
+    Returns
+    -------
+    bool
+        True if the name corresponds to a time series.
+    """
+    return any(identifier in name.lower() for identifier in PROFILEIDS)
+
+
+def is_map(name: str) -> bool:
+    """Check if the name corresponds to a map.
+
+    Parameters
+    ----------
+    name : str
+        Name of the parameter to be checked.
+
+    Returns
+    -------
+    bool
+        True if the name corresponds to a map.
+    """
+    return "map_" in name.lower()

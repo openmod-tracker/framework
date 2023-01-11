@@ -29,6 +29,7 @@ INSTALL_REQUIRES = [
 
 DEV = [
     "coverage",
+    "py",
     "pytest",
     "pytest-cov",
     "pytest-parallel",
@@ -82,9 +83,9 @@ setup(
     author="REMix Developers",
     author_email="remix@dlr.de",
     url="https://gitlab.com/remix/framework",
-    packages=find_namespace_packages(include=["remix*"]),
+    packages=find_namespace_packages(include=["remix.*"]),
     include_package_data=True,
-    package_data={"remix": ["model/*.gms"]},
+    package_data={"remix.framework.model": ["**/*.gms"]},
     zip_safe=False,
     classifiers=[
         # complete classifier list: http://pypi.python.org/pypi?%3Aaction=list_classifiers

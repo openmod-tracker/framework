@@ -2,6 +2,9 @@ variables:
   DOCS_ON_DEMAND:
     value: "0"
     description: "Set to true to build docs from GitLab"
+  PRUNE_GIT_BRANCHES:
+    value: "0"
+    description: "Set to true to run git branch pruning"
 
 stages:
   - test
@@ -218,7 +221,8 @@ pages:
     - git fetch --all
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
-    - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py --script ./docs/scripts/parse_tutorial_mds.py
+    - python ./docs/scripts/remove_unused_pages.py
+    - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py --script ./docs/scripts/parse_tutorial_mds.py --forced "$CI_COMMIT_REF_NAME" --log-level debug
     - | # Add index.html to public root to redirect to $CI_DEFAULT_BRANCH/index.html
       cat >public/index.html << EOF
       <!DOCTYPE html>
@@ -239,6 +243,10 @@ pages:
     - public
     - docs/scripts/smv_versions.json
     - public/_static/versions.json
+  cache:
+    - key: pages-cache
+      paths:
+        - public
 
 no-changes:
   before_script:
@@ -265,6 +273,12 @@ no-changes:
   script:
     - date
 
+prune-git:
+  rules:
+  - if: $PRUNE_GIT_BRANCHES == "1"
+    when: always
+  script:
+    - git fetch -p ; git branch -r | awk '{print $1}' | egrep -v -f /dev/fd/0 <(git branch -vv | grep origin) | awk '{print $1}' | xargs -n 1 -r git branch -D
 # Build juypter notebooks along release - currently the keyword assets is not supported
 #build-notebooks:
 #  stage: release

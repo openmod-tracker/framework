@@ -1,32 +1,27 @@
-from operator import index
 import os
+import re
 from copy import deepcopy
 from pathlib import Path
-import re
+
 import numpy as np
 import pytest
 from pandas import DataFrame
 from pandas import IndexSlice as idx
 from pandas import MultiIndex
 from pandas import read_csv
+from pandas.errors import IntCastingNaNError
 from pandas.testing import assert_frame_equal
 
 from remix.framework.api.dataset import DataPackage
 from remix.framework.api.dataset import DirectoryDataset
-from remix.framework.api.instance import container_factory
-from pathlib import Path
-from remix.framework.tools.utilities import build_timeseries_range, read_dat
-from remix.framework.tools.utilities import read_unnamed_csv
-from copy import deepcopy
-from remix.framework.api.run import run_remix
 from remix.framework.api.instance import Instance
 from remix.framework.api.instance import container_factory
 from remix.framework.api.run import run_remix
+from remix.framework.api.transform import transform_dataset
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.tools.utilities import build_timeseries_range
-from remix.framework.tools.utilities import read_unnamed_csv
 from remix.framework.tools.utilities import read_dat
-from remix.framework.api.transform import transform_dataset
+from remix.framework.tools.utilities import read_remix_csv
 
 MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
 MINIMAL_LP_SUBSCENARIOS_PATH = Path(r"testing/instances/minimal_lp_with_scenarios/data")
@@ -197,7 +192,7 @@ def temporary_csv_files(tmp_path_factory, example_dataframes):
 @pytest.fixture
 def csv_tall_normal_maps_path(tmp_path_factory):
     this_path = tmp_path_factory.mktemp("data")
-    transform_dataset(MINIMAL_LP_PATH, this_path, outformat="csv", mapformat="csv", profileformat="tall", indexnames=True)
+    transform_dataset(MINIMAL_LP_PATH, this_path, outformat="csv", mapformat="csv", profileformat="tall")
     with open(this_path.joinpath("map_aggregatenodesmodel.csv"), "r") as check_file:
         first_line = check_file.readline()
         assert set(first_line.strip().split(",") )== {'nodesData', 'nodesModel'}
@@ -229,13 +224,6 @@ class TestDataset:
             scenario.dataframes["parameters"]["converter_capacityparam"],
             example_dataframes["parameters"]["converter_capacityparam"],
         )
-
-    def test_wrong_dataframes(self):
-        defaults_shallow = default_dataframes(flat=True)
-        wrong_dataframes = defaults_shallow.copy()
-        wrong_dataframes["wrong_name"] = DataFrame()
-        with pytest.raises(KeyError) as e_info:
-            scenario = DirectoryDataset.from_dataframes(wrong_dataframes)
 
     def test_flat_dataframes(self, example_dataframes):
         only_values = [v for v in example_dataframes.values()]
@@ -449,8 +437,8 @@ class TestDataset:
 
         scenario.write(tp, inspect=False, fileformat="csv")
         assert len(list(tp.iterdir())) == 10
-        converter_capacityparam = read_unnamed_csv(f"{tp}/converter_capacityparam.csv")
-        map_aggregatenodesmodel = read_unnamed_csv(f"{tp}/map_aggregatenodesmodel.csv")
+        converter_capacityparam = read_remix_csv(f"{tp}/converter_capacityparam.csv")
+        map_aggregatenodesmodel = read_remix_csv(f"{tp}/map_aggregatenodesmodel.csv")
 
         assert tuple(converter_capacityparam.index) == (
             ("DE_BW", "2050", "tech_a"),
@@ -564,12 +552,6 @@ class TestDataset:
         )
 
         assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
-
-    def test_scenario_wrong_keys(self, example_dataframes):
-        wrong_dataframes = deepcopy(example_dataframes)
-        wrong_dataframes["sets"]["set_wrong"] = ["WRONG"]
-        with pytest.raises(KeyError) as e_info:
-            scenario = DirectoryDataset.from_dataframes(wrong_dataframes)
 
 
 class TestRunner:
@@ -764,6 +746,14 @@ class TestInstance:
         with pytest.raises(AttributeError):
             Instance.from_dataframes(example_dataframes, custom_defaults={"converter_capacityparam": {"unitsBuilt": 0.5}})
 
+    def test_wrong_dtypes(self, example_dataframes, tmp_path_factory):
+        model = Instance.from_dataframes(example_dataframes)
+
+        model.parameter.converter_capacityparam.loc[:, "noExpansion"] = np.inf
+        model.datadir = tmp_path_factory.mktemp("tmp")
+        with pytest.raises(IntCastingNaNError):
+            model.write(fileformat="dat")
+
     def test_sorted_sets(self):
         model = Instance()
         sets_to_add = ["C", "B", "10", "A"]
@@ -829,8 +819,22 @@ class TestInstance:
         with pytest.raises(AttributeError):
             inst.parameter.add(placeholder, "converter_techparm")
 
+    def test_wrong_dataframes(self):
+        defaults_shallow = default_dataframes(flat=True)
+        wrong_dataframes = defaults_shallow.copy()
+        wrong_dataframes["wrong_name"] = DataFrame()
+        with pytest.raises(KeyError) as e_info:
+            scenario = Instance.from_dataframes(wrong_dataframes)
+
+    def test_scenario_wrong_keys(self, example_dataframes):
+        wrong_dataframes = deepcopy(example_dataframes)
+        wrong_dataframes["sets"]["set_wrong"] = ["WRONG"]
+        with pytest.raises(KeyError) as e_info:
+            scenario = Instance.from_dataframes(wrong_dataframes)
+
 
 class TestTransform:
+    @pytest.mark.skip(reason="depricated")
     def test_transform_dat_to_no_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 38
@@ -844,7 +848,7 @@ class TestTransform:
                 assert no_names, f"Error at {_file}"
 
     def test_transform_dat_to_index_csv(self, tmp_path):
-        transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv", indexnames=True)
+        transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 38
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
         for _file in non_set_map:
@@ -877,10 +881,10 @@ class TestTransform:
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search("\s\s+\d+", first_line))
-                assert names, f"Error at {_file}"   
+                assert names, f"Error at {_file}"
 
     def test_add_index_csv(self, tmp_path):
-        transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="csv", indexnames=True)
+        transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 38
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
         for _file in non_set_map:
@@ -891,8 +895,9 @@ class TestTransform:
                 names = not bool(re.search("\,\,+", first_line))
                 assert names, f"Error at {_file}"
 
+    @pytest.mark.skip(reason="depricated")
     def test_remove_index_csv(self, tmp_path):
-        transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv", indexnames=False)
+        transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 21
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
         for _file in non_set_map:
@@ -913,9 +918,9 @@ class TestTransform:
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search("\s\s+\d+", first_line))
-                assert names, f"Error at {_file}"  
+                assert names, f"Error at {_file}"
 
-    def test_transform_dat_to_no_index_csv_scenarios(self, tmp_path):
+    def test_transform_dat_to_csv_scenarios(self, tmp_path):
         transform_dataset(MINIMAL_LP_SUBSCENARIOS_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 39
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
@@ -927,7 +932,7 @@ class TestTransform:
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search("\,\,+", first_line))
-                assert no_names, f"Error at {_file}"
+                assert not no_names, f"Error at {_file}"
 
         scen = scenario_dirs[0]
         assert len(list(scen.iterdir())) == 6
@@ -939,7 +944,7 @@ class TestTransform:
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search("\,\,+", first_line))
-                assert no_names, f"Error at {_file}"
+                assert not no_names, f"Error at {_file}"
 
     def test_transform_frictionless(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, frictionless=True)

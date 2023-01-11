@@ -22,7 +22,7 @@ possibly reduced by a constant or time-variable availability and divided by the 
 heat output in each time step.
 
 Advanced features, such as the discrete expansion of the electric boiler size and unit commitment can be added as well.
-For further informations see {ref}`MIP features <explanations_mip_label>`.
+For further information see {ref}`MIP features <explanations_mip_label>`.
 
 In the core_accounting module, the costs of the electric boilers are
 accounted for. The costs can include investment costs, fixed operational costs and variable operational costs.

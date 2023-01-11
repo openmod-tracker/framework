@@ -4,7 +4,7 @@ from typing import Optional
 from typer import Context
 from typer import Option
 
-from remix.framework import run_remix  # If we don't import it here is hard to test
+from remix.framework import run_remix
 from remix.framework.api.run import default_run_remix_help
 from remix.framework.api.run import default_run_remix_kwargs
 
@@ -27,7 +27,27 @@ def program_run(
     roundts: Optional[int] = typer_args["roundts"],
     keep: Optional[int] = typer_args["keep"],
 ):
-    """Run a remix model."""
+    """Run a REMix model from the command line.
+
+    Example
+    -------
+    In your favorite terminal, type e.g.:
+
+    .. code::
+
+        remix run --datadir=path/to/datadir
+
+    For more information on the parameters available you can use
+
+    .. code::
+
+        remix run --help
+
+    .. note::
+
+        The arguments `names`, `postcalc`, `roundts`, `keep` are binary selection between 0 (False)
+        and 1 (True).
+    """
     kwargs = locals()
 
     for arg in gamskwargs.args:

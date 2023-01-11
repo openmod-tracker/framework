@@ -4,14 +4,16 @@ from typing import Optional
 
 from typer import Exit
 from typer import Option
-from typer import Typer
 from remix.framework import __testingpath__
 from remix.framework.api.test import default_test_remix_help
 from remix.framework.api.test import default_test_remix_kwargs
 
 warnings.filterwarnings('ignore')
 
-typer_args = {key: Option(default_test_remix_kwargs[key], help=default_test_remix_help[key]) for key in default_test_remix_kwargs}
+typer_args = {
+    key: Option(default_test_remix_kwargs[key], help=default_test_remix_help[key])
+    for key in default_test_remix_kwargs
+}
 
 def program_test(
     specific: Optional[str] = typer_args["specific"],
@@ -40,3 +42,4 @@ def program_test(
                 arg_list += [f"--{k}", str(v)]
 
         retcode = pytest.main([f"{__testingpath__}/test_instances.py"] + arg_list)
+        raise Exit(code=retcode)

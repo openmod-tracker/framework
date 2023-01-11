@@ -1,20 +1,22 @@
-"""REMix data schema manager"""
 import json
+import logging
 import os
 import re
 from glob import glob
 from pathlib import Path
 from pathlib import PurePath
-import logging
+from typing import Union
+
+import jsonschema
+import requests
+
 from remix.framework import __remixhome__
 from remix.framework import __version__
 from remix.framework import __versionhome__
-import jsonschema
-import requests
-from typing import Union
 from remix.framework.schema.parser import main as parse
+
 LATEST = Path(__versionhome__).joinpath("schema").joinpath("json")
-METADATA_EXISTS =  LATEST.exists()
+METADATA_EXISTS = LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
 LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("frictionless").joinpath("table-schema.json")
 PROFILE = "https://specs.frictionlessdata.io/schemas/table-schema.json"
@@ -26,11 +28,12 @@ class Manager:
     def __init__(self):
         # create .remix user folder structure
         if not os.path.exists(__remixhome__):
-            os.makedirs(__remixhome__)
+            os.makedirs(__remixhome__, exist_ok=True)
         # Check schema consistency by init
         self.check_latest()
 
     def check_latest(self):
+        """This method checks for consistency of the generated schema files."""
         if (not METADATA_EXISTS) or METADATA_ISEMPTY:
             parse()
         # validate
@@ -84,7 +87,7 @@ class Manager:
         Parameters
         ----------
         version : str, optional
-            Version of the model resource schemas. Defaults to "latest".
+            Version of the model resource schemas, by default "latest".
 
         Returns
         -------
@@ -94,11 +97,11 @@ class Manager:
         Raises
         ------
         KeyError
-            If a invalid version is given.
+            If an invalid version is given.
         """
         available_versions = list(Path(__remixhome__).iterdir())
         available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or (f"{__version__}" in str(s))]
-        schema_dict = {PurePath(s).parts[-1]:s for s in available_versions}
+        schema_dict = {PurePath(s).parts[-1]: s for s in available_versions}
         latest_version = LATEST.as_posix()
 
         if version == "latest":
@@ -124,7 +127,7 @@ class Manager:
         Parameters
         ----------
         version : str, optional
-            version of the model schemas. Defaults to "latest".
+            Version of the model schemas, by default "latest".
 
         Returns
         -------
@@ -141,7 +144,7 @@ class Manager:
         Parameters
         ----------
         version : str, optional
-            version of the model schemas. Defaults to "latest".
+            version of the model schemas, by default "latest".
 
         Returns
         -------
@@ -200,12 +203,12 @@ class Manager:
         Parameters
         ----------
         string : str
-            _description_
+            Version name.
 
         Returns
         -------
-        _type_
-            _description_
+        str, int
+            Version number as integer or "latest" if version is "latest".
         """
         vals = [int(st) for st in string.split(".") if st != "latest"]
         return (

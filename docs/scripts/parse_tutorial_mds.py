@@ -41,7 +41,6 @@ def parse_markdown_from_tutorials(base_directory):
             notebook = jt.writes(py_file, fmt="ipynb")
             notebook = jt.reads(notebook, fmt="ipynb")
             executed_notebook = exec_proc.preprocess(notebook, resources=resources)
-#            parsed = jt.writes(executed_notebook[0], "md")
             body, resources = md_exporter.from_notebook_node(executed_notebook[0])
             _, image_resources = image_exporter.from_notebook_node(executed_notebook[0])
             if len(image_resources["outputs"].keys()) > 0:

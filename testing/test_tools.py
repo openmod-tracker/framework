@@ -1,13 +1,22 @@
+import os
+from pathlib import Path
+
 import pytest
 
+from remix.framework import __testingpath__
+from remix.framework.tools.inheritance import main_inheritance
 
-@pytest.mark.skip(reason="Not implemented")
+
 class TestInheritance:
-    def test_get_paths_per_file():
-        raise NotImplementedError
+    def test_main_inheritance(self, tmp_path_factory):
 
-    def test_main_inheritance():
-        raise NotImplementedError
+        scr_dir = tmp_path_factory.mktemp("tmp")
+        base_path = os.path.join(__testingpath__, "instances", "minimal_lp", "data")
+        scen_dir = "."
+
+        main_inheritance(scr_dir, base_path, scen_dir, roundts=1, _logger=print)
+        assert len(list(Path(scr_dir).iterdir())) == 38
+
 
 
 @pytest.mark.skip(reason="Not implemented")
