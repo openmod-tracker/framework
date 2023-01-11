@@ -28,7 +28,7 @@ class Manager:
     def __init__(self):
         # create .remix user folder structure
         if not os.path.exists(__remixhome__):
-            os.makedirs(__remixhome__)
+            os.makedirs(__remixhome__, exist_ok=True)
         # Check schema consistency by init
         self.check_latest()
 
