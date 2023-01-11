@@ -10,5 +10,7 @@ lang: en-US
 :maxdepth: 2
 
 install-remix
+technology-concepts/index
 tutorials/index
+projects
 ```

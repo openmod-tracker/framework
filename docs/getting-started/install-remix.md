@@ -1,4 +1,11 @@
-# Installing REMix
+---
+title: Installation
+lang: en-US
+---
+
+(installation_label)=
+
+# Installation
 
 In this section you will learn how to set up your local machine to
 create and run REMix models. The workflow provided here assumes that
@@ -6,7 +13,7 @@ you have
 
 - a recent [GAMS](https://www.gams.com/) installation (version 37 or above), which is in your PATH in the environment variables (more detailed explanation below),
 - a Python installation (>=3.7), for example managed with conda or mamba.
-- Make sure your GAMS license file `gamslice.txt` is placed in the GAMS installation directory 
+- Make sure your GAMS license file `gamslice.txt` is placed in the GAMS installation directory
 at `C:\GAMS\VERSION#\` or in `~/Documents/GAMS` for newer installations.
 
 We are hosting REMix open source on GitLab. You can clone it from there using your local Git installation
@@ -42,7 +49,7 @@ In case something went wrong, please have a look at the list of frequent
 issues below or open an issue on [our REMix GitLab](https://gitlab.com/remix/framework/issues).
 
 In order to successfully run the tutorials some additional packages are needed. They can be
-installed as follows 
+installed as follows
 
 ```bash
 pip install remix[tutorials]
@@ -159,7 +166,7 @@ Make sure that `C:\GAMS\VERSION#` is also added to the environment variable `PAT
 *** System Directory : C:\GAMS\38\
 ***
 *** License          : C:\GAMS\38\gamslice.txt
-*** INFORMATION ON YOU LICENCE FILE 
+*** INFORMATION ON YOU LICENCE FILE
 *** INSTITUTE
 *** LICENSE NUMBER
 *** License Admin: NAME
