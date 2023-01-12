@@ -32,8 +32,20 @@ common use case for sources and sinks in your model are usually
 - demand modeling, where the demand follows a fixed timeseries or has a constant value and
 - import and export modeling, where a commodity can be imported or exported into the system at a limited rate.
 
-For example, when modeling renewable electricity production, using a converter instead of a source might be useful:
-When modeling a photovoltaic plant and you want the component to be expandible, you cannot use a single source. Either
-you model a source for solar radiation, a solar radiation commodity and a converter to convert the solar radiation to electricity, or you directly use a converter, that has zero inputs, but follows an upper activity profile. Since the
-first approach introduces more (and unnecessary) complexity to your model and therefore using the second approach might
-be favorable.
+For example, when modeling renewable electricity production with photovoltaic plants you do not necessarily need to use
+a source component. Different approaches possible (not an exhaustive list) are shown in the figure below:
+
+- a) Direct electricity production by the source, e.g. by following a upper production limit profile. Since a single
+  source is used, the production capacity is fixed exogeniously. This is therefore the most simple approach.
+- b) Production of a solar radiation commodity by a source and using a converter to produce electricity with the solar
+  radiation input. With this, the PV plant capacity can be calculated endogeniously.
+- c) Direct production of electricity using a converter, that does not take any inputs but is restricted in its
+  activity profile. This also has the capability to calculate the PV plant capacity as a result of the optimization but
+  is simpler than variant b) looking at the mathematical complexity.
+
+That means, depending on your modeling goal, you need to choose the approach.
+
+```{figure} /img/REMix_sources-sinks-renewable-options.svg
+:align: center
+Figure: Illustration of a Source and a Sink with a single commodity in REMix.
+```
