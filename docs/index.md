@@ -21,7 +21,6 @@ Information about the use cases, the concept and the features of REMix.
 :maxdepth: 3
 
 about/index
-zliterature
 ```
 
 ## User Guide
@@ -42,8 +41,7 @@ variables and equations used in REMix and documentation of the Python API.
 ```{toctree}
 :maxdepth: 3
 
-explanations/index
-tech-docs/index
+documentation/index
 ```
 
 ## Contributing
