@@ -59,8 +59,8 @@ The following sections introduce the mentioned building blocks in detail.
 
 commodities
 indicators
-sources-sinks
 converters
+sources-sinks
 storages
 transport
 ```
