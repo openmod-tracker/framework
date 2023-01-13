@@ -24,34 +24,25 @@ about/index
 zliterature
 ```
 
-## Getting started
+## User Guide
 
 Information on how you can get started using REMix as well as the REMix tutorials.
 
 ```{toctree}
 :maxdepth: 3
 
-getting-started/index
+user-guide/index
 ```
 
-## Explanations
+## Documentation
 
-More in-depth information on modeling of technologies and methods contained in REMix.
+More in-depth information on modeling of technologies and methods contained in REMix as well as information on the
+variables and equations used in REMix and documentation of the Python API.
 
 ```{toctree}
 :maxdepth: 3
 
 explanations/index
-```
-
-
-## Technical documentation
-
-Information on the variables and equations used in REMix and documentation of the Python API.
-
-```{toctree}
-:maxdepth: 3
-
 tech-docs/index
 ```
 
