@@ -1,7 +1,7 @@
 
-(remix_technology_examples)=
+(remix_introductory_tutorial)=
 
-# Examples applications for single technologies
+# Introductory tutorials with simple components
 
 ```{toctree}
 :glob:
