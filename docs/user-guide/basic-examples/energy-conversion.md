@@ -11,12 +11,12 @@ a thermal power plant to introduce the modeling approach of REMix.
 ## Introduction
 
 Thermal power plants convert a (fossil) fuel into electricity (and CO2). An example is a coal power plant. In this
-power plant coal is burned to generate electricity. At the same time, the power plant emits CO2. A flow sheet of such
-a plant is shown below.
+exemplary plant coal is burned to generate electricity. At the same time, the power plant emits CO2. The figure below
+shows a possible model implementation of such a plant in REMix.
 
 ```{figure} /img/REMix_CoalPP.svg
 :align: center
-Figure: Schema of thermal power plant implementation in REMix.
+Figure: Schema of a thermal power plant.
 ```
 
 There are always different ways of modeling specific technologies. We will strictly follow the with the approach shown
@@ -42,11 +42,6 @@ In this part, the data that is required for modeling thermal power plants is lis
 the coal power plant. The figure below indicates example data required to set up such a power plant. Of course, the
 data here are only one way of modling, there are various other possibilities of achieving the same result.
 
-```{figure} /img/REMix_CoalPP_example.svg
-:align: center
-Figure: Schema of thermal power plant implementation in REMix.
-```
-
 Example values for the information shown in the figure are listed in the table below. The data are subdivided into
 information on the fuel source, the power plant itself as well as the emissions and the electricity demand. Since this
 example focuses on the modeling of the power plant and not on the demand modeling, that section is cut short.
@@ -70,11 +65,18 @@ economic evaluation. The cost of emissions are provided as well.
 |             | Capacity                |    5.000 | GW      | relative to electricity |
 |             | Availability factor     |   90.000 | %       |                         |
 |             | Variable cost           |   0.0001 | M€/GWh  | relative to electricity |
-| Emissions   | Cost                    |    6.000 | M€/kt   |                         |
+| Emissions   | Cost                    |    0.060 | M€/kt   |                         |
 | Electricity | Demand profile          |        - | -       |                         |
 
-To model this setup we will make use of the {class}`remix.framework.api.instance.Instance` class. We have a single
-region model on our hand and start with import and the general setup:
+To model this setup we will make use of the {class}`remix.framework.api.instance.Instance` class. The figure below
+includes the accounting for our specific case:
+
+```{figure} /img/REMix_CoalPP_accounting.svg
+:align: center
+Figure: Schema of thermal power plant implementation in REMix with accounting.
+```
+
+We start with the imports and the general setup of a single region model:
 
 ```python
 from remix.framework.api.instance import Instance
@@ -86,7 +88,7 @@ m.map.aggregatenodesmodel.loc[("R1_data", "R1_model"), ""] = ""
 ```
 
 ```{tip}
-The `aggregatenodes` model is a lookup for data regions with model regions. If you want to have a less detailed spatial
+The `aggregatenodesmodel` is a lookup for data regions with model regions. If you want to have a less detailed spatial
 representation of your mathematical model compared to the data model, the `aggregatenodesmodel` will define which
 model nodes are aggregations of which data nodes. We introduce the usage of that in a later example.
 ```
@@ -170,20 +172,21 @@ We allow for unlimited CO2 emissions but apply a variable cost to them:
 ```python
 m.parameter.sourcesink_config.loc[("R1_data", "2030", "Emissions", "CO2"), "usesLowerSum"] = 1
 m.parameter.sourcesink_annualsum.loc[("R1_data", "2030", "Emissions", "CO2"), "lower"] = -np.inf
-m.parameter.accounting_sourcesinkflow.loc[("CO2Cost", "global", "2030", "Emissions", "CO2"), "perFlow"] = 6.0
+m.parameter.accounting_sourcesinkflow.loc[("CO2Cost", "global", "2030", "Emissions", "CO2"), "perFlow"] = 0.06
 ```
 
 Finally, the indicator account defines, which indicators are part of the objective function and whether the objective
 should be minimized or maximized. We can also set the ending timestep to 6 here, since we only provided demand data for
-6 timesteps.
+6 timesteps. Beware, that the cost for CO2 are negative from the setup above, since CO2 is leaving the system
+boundaries. Therefore, the `CO2Cost` indicator is weighted with a negative factor into the indicator `SystemCost`.
 
 ```python
 m.parameter.accounting_perindicator.loc[("SystemCost", "OMVar", "global", "2030"), "perIndicator"] = 1
 m.parameter.accounting_perindicator.loc[("SystemCost", "FuelCost", "global", "2030"), "perIndicator"] = 1
-m.parameter.accounting_perindicator.loc[("SystemCost", "CO2Cost", "global", "2030"), "perIndicator"] = 1
+m.parameter.accounting_perindicator.loc[("SystemCost", "CO2Cost", "global", "2030"), "perIndicator"] = -1
 m.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
 
-m.write()
+m.write("conversion_model")
 m.run(timeend=6)
 ```
 
@@ -205,6 +208,47 @@ shown, which is helpful in case there is no need for the CO2 commodity in your m
 selecting 5 units with 1 GW each for the converter or creating a single unit with 5 GW are shown.
 
 ### Emission modeling
+
+In our first model there was no real need for a CO2 commodity, since it did not have any other purpose than in the
+accounting. Therefore with the additional commodity balance for the CO2 modeling more mathematical and modeling
+complexity than necessary was introduced. It is possible to keep track of the CO2 emissions without creating a
+commodity. The approach for that is shown in the figure below.
+
+
+```{figure} /img/REMix_CoalPP_accounting_no_CO2_commodity.svg
+:align: center
+Figure: Schema of the thermal power plant implementation in REMix without a separate CO2 commodity.
+```
+
+To model this, we have to modify our data accordingly. First, we drop all data, we do not need anymore. These are the
+emissions caused by the power plant through the converter, the CO2 emission sink and the associated CO2 cost with the
+flow of CO2 emissions to the sink:
+
+```python
+m.parameter.converter_coefficient.drop(("CoalPowerPlant", "2030", "Powergeneration", "CO2"), inplace=True)
+
+m.parameter.sourcesink_annualsum.drop(("R1_data", "2030", "Emissions", "CO2"), inplace=True)
+m.parameter.sourcesink_config.drop(("R1_data", "2030", "Emissions", "CO2"), inplace=True)
+m.parameter.accounting_sourcesinkflow.drop(("CO2Cost", "global", "2030", "Emissions", "CO2"), inplace=True)
+```
+
+Then we can modify the accounting for the `FuelImport` source by adding the associated CO2 emissions. The emissions
+indicator can then be weighted into the SystemCost with the specific cost of the emissions.
+
+```python
+m.parameter.accounting_sourcesinkflow.loc[("CO2Emissions", "global", "2030", "FuelImport", "Coal"), "perFlow"] = 0.36
+m.parameter.accounting_perindicator.loc[("SystemCost", "CO2Emissions", "global", "2030"), "perIndicator"] = 0.06
+```
+
+```{note}
+The sign of the cost is positive in this approach. This is because the flow of fuel, to which the emissions are linked
+to, is always directed into the system's boundaries in contrary to the CO2 emissions leaving them in the first example.
+```
+
+```python
+m.write("conversion_model_without_CO2_commodity")
+m.run(timeend=6)
+```
 
 ### Unit sizes
 
