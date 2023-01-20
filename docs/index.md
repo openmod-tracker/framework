@@ -30,7 +30,7 @@ Information on how you can get started using REMix as well as the REMix tutorial
 ```{toctree}
 :maxdepth: 3
 
-user-guide/index
+getting-started/index
 ```
 
 ## Documentation
