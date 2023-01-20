@@ -71,6 +71,7 @@ def compile_markdown_from_model(base_directory):
         # Update the placeholders with the equation values
         this_equations_dict = {k: v for k,v in equation_dict.items() if k in placeholders.keys()}
         placeholders.update(this_equations_dict)
+        placeholders.update({"ref": "{ref}"})
         # Use the placeholder map to apply the format into the markdown file
         out_md = out_md.format(**placeholders)
         out_md = out_md.replace("Title: ", "**Title**: ")

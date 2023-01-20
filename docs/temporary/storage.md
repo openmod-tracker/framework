@@ -14,7 +14,7 @@ advanced modelling of energy storage technologies, are not discussed here.
 
 ```{figure} /img/REMix_storage.svg
 :align: center
-Figure: Modeling concept for lithium-ion battery storage.
+Figure: Modeling concept for storage at the example of a Lithium Ion battery.
 ```
 
 ## Modelling in REMix

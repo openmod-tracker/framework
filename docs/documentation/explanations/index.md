@@ -52,6 +52,5 @@ some additional methods such as Mixed-Integer Programming in REMix.
 :maxdepth: 2
 
 components/index
-technology-concepts/index
 methods/index
 ```

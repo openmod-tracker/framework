@@ -25,8 +25,8 @@
      showgrid="true"
      inkscape:snap-bbox="true"
      inkscape:zoom="2.0460068"
-     inkscape:cx="341.39671"
-     inkscape:cy="109.72593"
+     inkscape:cx="334.30974"
+     inkscape:cy="189.39331"
      inkscape:window-width="2400"
      inkscape:window-height="1271"
      inkscape:window-x="2391"
@@ -1401,7 +1401,7 @@
        sodipodi:nodetypes="cc" />
     <path
        style="fill:none;stroke:#000000;stroke-width:0.15;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:2;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#TriangleOutL-2-7_Fnone_S-000000-8-7)"
-       d="M 76.000001,170 H 102 m 0,0"
+       d="M 71.000002,170 102,170"
        id="path8026-09-6-6-9-4-2-99"
        inkscape:export-xdpi="1000"
        inkscape:export-ydpi="1000"
@@ -1450,7 +1450,7 @@
     <path
        id="rect868-8-5-2-9"
        style="fill:none;stroke:#76583a;stroke-width:0.75;stroke-dasharray:none;stroke-opacity:1"
-       d="m 75.000001,170 h -20 z"
+       d="m 70.000002,170 -10,0 z"
        sodipodi:nodetypes="ccc" />
     <path
        id="rect868-8-6-1-9-4"

@@ -21,10 +21,9 @@ Information about the use cases, the concept and the features of REMix.
 :maxdepth: 3
 
 about/index
-zliterature
 ```
 
-## Getting started
+## User Guide
 
 Information on how you can get started using REMix as well as the REMix tutorials.
 
@@ -34,25 +33,15 @@ Information on how you can get started using REMix as well as the REMix tutorial
 getting-started/index
 ```
 
-## Explanations
+## Documentation
 
-More in-depth information on modeling of technologies and methods contained in REMix.
-
-```{toctree}
-:maxdepth: 3
-
-explanations/index
-```
-
-
-## Technical documentation
-
-Information on the variables and equations used in REMix and documentation of the Python API.
+More in-depth information on modeling of technologies and methods contained in REMix as well as information on the
+variables and equations used in REMix and documentation of the Python API.
 
 ```{toctree}
 :maxdepth: 3
 
-tech-docs/index
+documentation/index
 ```
 
 ## Contributing

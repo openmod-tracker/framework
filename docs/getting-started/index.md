@@ -1,14 +1,17 @@
 ---
-title: Getting started
+title: User Guide
 lang: en-US
 ---
 
-# Getting started
+# User Guide
 
 ```{toctree}
 :glob:
 :maxdepth: 2
 
 install-remix
+basic-examples/index
 tutorials/index
+projects
+abbreviations-symbols
 ```
