@@ -13,4 +13,5 @@ install-remix
 basic-examples/index
 tutorials/index
 projects
+abbreviations-symbols
 ```

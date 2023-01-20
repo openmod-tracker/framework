@@ -3,6 +3,8 @@ title: "Simple Energy Conversion"
 lang: en-US
 ---
 
+(simple_energy_conversion_intro)=
+
 # Simple Energy Conversion
 
 Here, we will introduce different ways to model simple energy conversion processes. We start with a trivial example of
@@ -200,14 +202,9 @@ Therefore, the next subsection presents a different approach to model the same s
 commodity but linking it to coal imports.
 ```
 
-## Other approaches
+## A different take on emission modeling
 
-In this section, we will present and investigate two different approaches to model the same outcome. The intention is
-to show how you can change your model to meet your needs. First a different approach for CO2 emission accounting is
-shown, which is helpful in case there is no need for the CO2 commodity in your model. Second, the differences in
-selecting 5 units with 1 GW each for the converter or creating a single unit with 5 GW are shown.
-
-### Emission modeling
+In this section, we will present and investigate a second approach of modeling that system with an identical outcome:
 
 In our first model there was no real need for a CO2 commodity, since it did not have any other purpose than in the
 accounting. Therefore with the additional commodity balance for the CO2 modeling more mathematical and modeling
@@ -250,9 +247,7 @@ m.write("conversion_model_without_CO2_commodity")
 m.run(timeend=6)
 ```
 
-### Unit sizes
-
-## Notes on modeldata and files
+## Notes on the model's data
 
 ### Source/Sink
 

@@ -7,5 +7,6 @@
 :glob:
 :maxdepth: 1
 
-*
+energy-conversion
+conversion-units
 ```
