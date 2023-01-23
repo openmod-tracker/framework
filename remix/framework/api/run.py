@@ -127,6 +127,7 @@ def run_remix(**kwargs):
         "action",
         "docfile",
         "dumpopt",
+        "gdx",
         "keep",
         "license",
         "lo",
