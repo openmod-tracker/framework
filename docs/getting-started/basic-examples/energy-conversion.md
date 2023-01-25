@@ -276,7 +276,8 @@ to, is always directed into the system's boundaries in contrary to the CO2 emiss
 
 ```
 
-The total CO2 emissions can be obtained from the detailed inidicator accounting:
+We can verify, that we get the same results. However, the CO2Emissions are now obtained from the indicator accounting
+instead of the commodity balance, since CO2 is not a commodity anymore.
 
 ```python
 >>> m.result["indicator_accounting"].loc[("global", "2030", "CO2Emissions")].squeeze()
