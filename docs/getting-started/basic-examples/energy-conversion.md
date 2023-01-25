@@ -81,12 +81,14 @@ Figure: Schema of thermal power plant implementation in REMix with accounting.
 We start with the imports and the general setup of a single region model:
 
 ```python
-from remix.framework.api.instance import Instance
-import numpy as np
+>>> from remix.framework.api.instance import Instance
+>>> import numpy as np
 
 
-m = Instance()
-m.map.aggregatenodesmodel.loc[("R1_data", "R1_model"), ""] = ""
+>>> m = Instance()
+>>> m.map.aggregatenodesmodel.loc[("R1_data", "R1_model"), ""] = ""
+>>> m.set.yearssel = ["2030"]
+
 ```
 
 ```{tip}
@@ -101,8 +103,9 @@ coal imports. The marginal cost are applied by defining so called `indicators` a
 commodity.
 
 ```python
-m.parameter.sourcesink_config.loc[("R1_data", "2030", "FuelImport", "Coal"), "usesLowerProfile"] = 1
-m.parameter.accounting_sourcesinkflow.loc[("FuelCost", "global", "2030", "FuelImport", "Coal"), "perFlow"] = 0.01
+>>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "FuelImport", "Coal"), "usesLowerProfile"] = 1
+>>> m.parameter.accounting_sourcesinkflow.loc[("FuelCost", "global", "2030", "FuelImport", "Coal"), "perFlow"] = 0.01
+
 ```
 
 Next, we can create the thermal power plant. A characteristical feature of REMix is, that instead of using single
@@ -121,8 +124,9 @@ combination leads to our target size. However, since variable cost or investment
 electrical production, we can choose five 1 GW units to make calculation of the parameters simple:
 
 ```python
-m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CoalPowerPlant"), "unitsBuild"] = 5
-m.parameter.converter_coefficient.loc[("CoalPowerPlant", "2030", "Powergeneration", "Electricity"), "coefficient"] = 1
+>>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CoalPowerPlant"), "unitsBuild"] = 5
+>>> m.parameter.converter_coefficient.loc[("CoalPowerPlant", "2030", "Powergeneration", "Electricity"), "coefficient"] = 1
+
 ```
 
 ```{note}
@@ -140,8 +144,9 @@ coal, 0.36 units of CO2 are emitted. Since we have to make the definition of the
 of units and the activity, {math}`0.36 \cdot 2.5 = 0.9` units of CO2 are emitted.
 
 ```python
-m.parameter.converter_coefficient.loc[("CoalPowerPlant", "2030", "Powergeneration", "Coal"), "coefficient"] = -2.5
-m.parameter.converter_coefficient.loc[("CoalPowerPlant", "2030", "Powergeneration", "CO2"), "coefficient"] = 0.9
+>>> m.parameter.converter_coefficient.loc[("CoalPowerPlant", "2030", "Powergeneration", "Coal"), "coefficient"] = -2.5
+>>> m.parameter.converter_coefficient.loc[("CoalPowerPlant", "2030", "Powergeneration", "CO2"), "coefficient"] = 0.9
+
 ```
 
 Next, we can account for the variable cost of production which are linked through the `activity` value. With our setup,
@@ -149,7 +154,8 @@ one GWh of electrical energy is generated per activity per unit of the thermal p
 variable cost of operation per activity is the same relative to the electricy production.
 
 ```python
-m.parameter.accounting_converteractivity.loc[("OMVar", "global", "CoalPowerPlant", "2030", "Powergeneration"), "perActivity"] = 0.001
+>>> m.parameter.accounting_converteractivity.loc[("OMVar", "global", "CoalPowerPlant", "2030", "Powergeneration"), "perActivity"] = 0.001
+
 ```
 
 We can add the availabilty factor, which is linked to the activity again. An availabilty of 90 % means can be specified
@@ -157,24 +163,27 @@ with the `activityUpperLimit` of the converter. Also, we have to add a `lifeTime
 converter is not available in the model.
 
 ```python
-m.parameter.converter_techparam.loc[("CoalPowerPlant", "2030"), ["activityUpperLimit", "lifeTime"]] = [0.9, 40]
+>>> m.parameter.converter_techparam.loc[("CoalPowerPlant", "2030"), ["activityUpperLimit", "lifeTime"]] = [0.9, 40]
+
 ```
 
 The electricity demand time series needs to be specified and the CO2 emission constraints have to be set. It is a very
 simple ramp here, since the demand model is not of particular interest for this introduction:
 
 ```python
-m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -1, -2, -3, -4, -5]
-m.profile.sourcesink_profile.fillna(0, inplace=True)
-m.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Electricity"), "usesFixedProfile"] = 1
+>>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -1, -2, -3, -4, -5]
+>>> m.profile.sourcesink_profile.fillna(0, inplace=True)
+>>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Electricity"), "usesFixedProfile"] = 1
+
 ```
 
 We allow for unlimited CO2 emissions but apply a variable cost to them:
 
 ```python
-m.parameter.sourcesink_config.loc[("R1_data", "2030", "Emissions", "CO2"), "usesLowerSum"] = 1
-m.parameter.sourcesink_annualsum.loc[("R1_data", "2030", "Emissions", "CO2"), "lower"] = -np.inf
-m.parameter.accounting_sourcesinkflow.loc[("CO2Cost", "global", "2030", "Emissions", "CO2"), "perFlow"] = 0.06
+>>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Emissions", "CO2"), "usesLowerSum"] = 1
+>>> m.parameter.sourcesink_annualsum.loc[("R1_data", "2030", "Emissions", "CO2"), "lower"] = -np.inf
+>>> m.parameter.accounting_sourcesinkflow.loc[("CO2Cost", "global", "2030", "Emissions", "CO2"), "perFlow"] = 0.06
+
 ```
 
 Finally, the indicator account defines, which indicators are part of the objective function and whether the objective
@@ -183,13 +192,28 @@ should be minimized or maximized. We can also set the ending timestep to 6 here,
 boundaries. Therefore, the `CO2Cost` indicator is weighted with a negative factor into the indicator `SystemCost`.
 
 ```python
-m.parameter.accounting_perindicator.loc[("SystemCost", "OMVar", "global", "2030"), "perIndicator"] = 1
-m.parameter.accounting_perindicator.loc[("SystemCost", "FuelCost", "global", "2030"), "perIndicator"] = 1
-m.parameter.accounting_perindicator.loc[("SystemCost", "CO2Cost", "global", "2030"), "perIndicator"] = -1
-m.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
+>>> m.parameter.accounting_perindicator.loc[("SystemCost", "OMVar", "global", "2030"), "perIndicator"] = 1
+>>> m.parameter.accounting_perindicator.loc[("SystemCost", "FuelCost", "global", "2030"), "perIndicator"] = 1
+>>> m.parameter.accounting_perindicator.loc[("SystemCost", "CO2Cost", "global", "2030"), "perIndicator"] = -1
+>>> m.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
 
-m.write("conversion_model")
-m.run(timeend=6)
+>>> m.datadir = "conversion_model"
+>>> m.write()
+>>> ();m.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+(...)
+
+```
+
+For example, we can obtain the CO2 emissions from the results' annual commodity balance value, or the objective value
+for the system cost:
+
+```python
+>>> m.result["commodity_balance_annual"].loc[("global", "2030", "Emissions", "CO2", "netto")].squeeze()
+-13.5
+
+>>> m.result["indicator_accounting"].loc[("global", "2030", "SystemCost")].squeeze()
+1.2
+
 ```
 
 ```{note}
@@ -222,19 +246,21 @@ emissions caused by the power plant through the converter, the CO2 emission sink
 flow of CO2 emissions to the sink:
 
 ```python
-m.parameter.converter_coefficient.drop(("CoalPowerPlant", "2030", "Powergeneration", "CO2"), inplace=True)
+>>> m.parameter.converter_coefficient.drop(("CoalPowerPlant", "2030", "Powergeneration", "CO2"), inplace=True)
 
-m.parameter.sourcesink_annualsum.drop(("R1_data", "2030", "Emissions", "CO2"), inplace=True)
-m.parameter.sourcesink_config.drop(("R1_data", "2030", "Emissions", "CO2"), inplace=True)
-m.parameter.accounting_sourcesinkflow.drop(("CO2Cost", "global", "2030", "Emissions", "CO2"), inplace=True)
+>>> m.parameter.sourcesink_annualsum.drop(("R1_data", "2030", "Emissions", "CO2"), inplace=True)
+>>> m.parameter.sourcesink_config.drop(("R1_data", "2030", "Emissions", "CO2"), inplace=True)
+>>> m.parameter.accounting_sourcesinkflow.drop(("CO2Cost", "global", "2030", "Emissions", "CO2"), inplace=True)
+
 ```
 
 Then we can modify the accounting for the `FuelImport` source by adding the associated CO2 emissions. The emissions
 indicator can then be weighted into the SystemCost with the specific cost of the emissions.
 
 ```python
-m.parameter.accounting_sourcesinkflow.loc[("CO2Emissions", "global", "2030", "FuelImport", "Coal"), "perFlow"] = 0.36
-m.parameter.accounting_perindicator.loc[("SystemCost", "CO2Emissions", "global", "2030"), "perIndicator"] = 0.06
+>>> m.parameter.accounting_sourcesinkflow.loc[("CO2Emissions", "global", "2030", "FuelImport", "Coal"), "perFlow"] = 0.36
+>>> m.parameter.accounting_perindicator.loc[("SystemCost", "CO2Emissions", "global", "2030"), "perIndicator"] = 0.06
+
 ```
 
 ```{note}
@@ -243,97 +269,20 @@ to, is always directed into the system's boundaries in contrary to the CO2 emiss
 ```
 
 ```python
-m.write("conversion_model_without_CO2_commodity")
-m.run(timeend=6)
+>>> m.datadir = "conversion_model_without_CO2_commodity"
+>>> m.write()
+>>> ();m.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+(...)
+
 ```
 
-## Notes on the model's data
+The total CO2 emissions can be obtained from the detailed inidicator accounting:
 
-### Source/Sink
+```python
+>>> m.result["indicator_accounting"].loc[("global", "2030", "CO2Emissions")].squeeze()
+13.5
 
-In order to be able run the power plant, the fuel needs to be available. In our case, the coal can be imported from
-outside the modeling scope by implementing a fuel source.
+>>> m.result["indicator_accounting"].loc[("global", "2030", "SystemCost")].squeeze()
+1.2
 
-**set_commodities.dat**
-Example: Electricity, Coal
-
-**set_sourcesink_techs.dat**
-Example: FuelImport
-
-**sourcesink_config.dat**
-
-| sourcesink_config_parameter | Example |
-| ------ | ------ |
-| usesLowerProfile | Set to 1 to make sure that a fuel can not be sold outside of the modeling scope, since the default value for the profile will then be zero (if no profile is further specified). |
-| usesUpperSum |  Set to 1 to indicate the annual amount of fuel that is availabe. The amount can be specified in sourcesink_annualSum.dat. |
-
-**sourcesink_annualSum.dat**
-
-| sourcesink_annualSum_parameter | Example |
-| ------ | ------ |
-| upper | Set to inf to indicate that an unlimited annual amount of coal is available. |
-
-### Converter
-
-The converter represents the thermal power plant, so in our case a coal power plant. It converts the imported coal to electricity.
-
-**set_converter_techs.dat**
-Example: Coal_PP
-
-**set_activities.dat**
-Example: Powergen (mode in which a converter produces electricity)
-
-**converter_coefficient.dat**
-
-| converter_coefficient_parameter | Example |
-| ------ | ------ |
-| coefficient | Set the coefficient for the coal in the "Powergen" mode to -2.5 and the coefficient of electricity to one to indicate an efficiency of 40%. |
-
-**converter_capacityParam.dat**
-
-| converter_capacity_parameter | Example |
-| ------ | ------ |
-| unitsLowerLimit | Set to 2 to indicate that two coal power plant units are already existing. |
-| unitsUpperLimit | Set to 5 to indicate that a maximum of five coal power plants can be available in this region. This means that three units can be optimized. |
-
-**converter_techParam.dat**
-
-| converter_tech_parameter | Example |
-| ------ | ------ |
-| activityUpperLimit | Set to 0.9 to indicate an availability factor of 90% for the coal power plant. |
-| lifeTime | Set to 40 to indicate a technical life time of 40 years. |
-
-### Accounting
-
-In the accounting module the costs of the power plant are calculated. In our case, we can also account for the carbon emission as indicator here. (Another option would be to include carbon as commodity to be able to use and/or store the emitted CO2.)
-
-**set_indicators.dat**
-Examples: CO2, CarbonCost, FuelCost, Invest, OMFix, OMVar
-
-**accounting_sourcesinkFlow.dat**
-
-| accounting_sourcesinkFlow_parameter | Example |
-| ------ | ------ |
-| perFlow | Set to 0.36 for the indicators "CO2" and "FuelImport" to indicate CO2 emissions of 0.36 kt_CO2/GWh for importing coal. Set to 0.01 for the indicators "FuelCost" and "FuelImport" to indicate coal import costs of 0.01M€/GWh. |
-
-**accounting_converterActivity.dat**
-
-| accounting_converterActivity_parameter | Example |
-| ------ | ------ |
-| perActivity | Set OMVar per activity for the coal power plant to 0.001 to indicate the cost of using the power plant, i.e. 0.001M€/GWh. |
-
-**accounting_converterUnits.dat**
-
-| accounting_converterUnits_parameter | Example |
-| ------ | ------ |
-| perUnitBuild | Set to 1500 for "Invest" indicator to specify investment costs 1500M€/GW. |
-| useAnnuity | Set to one for "Invest" indicator to indicate that the cost should be calculated as annuities instead of absolute cost. |
-| amorTime | Set to 40 for "Invest" indicator to use an amortization time of 40 years. |
-| interest | Set to 0.05 for "Invest" indicator to indicate an interest rate of 5% for the calculation of the annuity factor. |
-| perUnitTotal | Set to 60 for "OMFix" indicator to indicate OMFix costs of 60M€/GW. |
-
-**accounting_perIndicator.dat**
-
-| accounting_perIndicator_parameter | Example |
-| ------ | ------ |
-| perIndicator | Set CarbonCost for CO2 emission to 0.06 to indicate a cost of 0.06 M€/kt_CO2. Futhermore, you can link the different cost components, such as CO2 costs, fuel costs, OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
+```
