@@ -84,9 +84,10 @@ With "freeDecom", we can specify whether the technology with the given vintage y
 
 ### Modeling VRE without input commodity
 
-We are only running the first six time steps, because our VRE time series only has the first six time steps filled anyway.
+We are only running the first six time steps, because our VRE time series only has the first six time steps filled anyway. Two more things we need to do before the model is executable is (1) defining the years for which we want to run the optimization, and (2) setting the directory in which to write the model data.
 
 ```python
+m.set.add(["2030"], "yearssel")
 m.datadir = "vre_model"
 m.write()
 m.run(timeend=6)
