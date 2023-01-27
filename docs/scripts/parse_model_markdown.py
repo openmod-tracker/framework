@@ -189,8 +189,8 @@ def build_equation_dictionary(equations_raw):
     return {get_label(eq): get_parsed_equation(eq) for eq in individual_equations}
 
 def build_set_table(sets_raw):
-    header = "| Name | Domain | Description | \n"
-    separator =  "| ------ | ------ | ------ | \n"
+    header = "| Symbol | Name | Domain | Description | \n"
+    separator =  "| ------ | ------ | ------ | ------ |\n"
     individual_sets = re.findall(r'(?s)(\n.*?)(?=\\\\)', sets_raw[0])
     individual_sets = [st for st in individual_sets if "&" in st]
     individual_sets = [[element.strip() for element in st.split("&")] for st in individual_sets]
@@ -199,17 +199,39 @@ def build_set_table(sets_raw):
     individual_sets = [st for st in individual_sets if st[2] != ""]
     # Get rid of the header
     individual_sets = individual_sets[1:]
-    individual_sets = ["|"+ "|".join(s) + "| \n" for s in individual_sets]
+    new_sets= []
+    for v in individual_sets:
+        domain = f"${v[1]}$"
+        if "(" in v[0]:
+            symbol = v[0].split("(")[0]
+            name = v[0].split("(")[1].split(")")[0]
+        else:
+            symbol = v[0]
+            name = v[0]    
+        symbol= f"${symbol}$"
+        new_sets.append([symbol, name, domain, v[-1]])
+    new_sets = ["|"+ "|".join(s) + "| \n" for s in new_sets]
     table = header + separator
-    for element in individual_sets:
+    for element in new_sets:
         table += element
     table = table.replace("|*|", "|Universe(*)|")
     return table
 
 def convert_to_table(variables):
-    header = "| Name | Domain | Description | \n"
-    separator =  "| ------ | ------ | ------ | \n"
-    table_elements = ["|"+ "|".join(s) + "| \n" for s in variables]
+    header = "| Symbol | Name | Domain | Description | \n"
+    separator =  "| ------ | ------ | ------ |  ------ | \n"
+    new_vars = []
+    for v in variables:
+        domain = f"${v[1]}$"
+        if "(" in v[0]:
+            symbol = v[0].split("(")[0]
+            name = v[0].split("(")[1].split(")")[0]
+        else:
+            symbol = v[0]
+            name = v[0]    
+        symbol= f"${symbol}$"
+        new_vars.append([symbol, name, domain, v[-1]])
+    table_elements = ["|"+ "|".join(s) + "| \n" for s in new_vars]
     table = header + separator
     for element in table_elements:
         table += element
@@ -224,7 +246,7 @@ def build_variables_tables(variables_raw):
     # Get rid of the header
     individual_variables = individual_variables[1:]
     # converter variables
-    converter_variables = [vrs for vrs in individual_variables if vrs[0].startswith("conv\\")]
+    converter_variables = [vrs for vrs in individual_variables if (vrs[0].startswith("conv\\") | vrs[0].startswith("A") | vrs[0].startswith("V") )]
     # storage variables
     storage_variables = [vrs for vrs in individual_variables if vrs[0].startswith("stor")]
     # transport variables
