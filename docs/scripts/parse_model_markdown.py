@@ -1,4 +1,5 @@
 # %%
+import json
 from pathlib import Path
 import os
 import re
@@ -11,6 +12,7 @@ OEO_BASE_IRI = "http://openenergy-platform.org/ontology/oeo/"
 MISSING_TERM_TRACKING = "https://github.com/OpenEnergyPlatform/ontology/issues"
 BFO_BASE_IRI = "http://purl.obolibrary.org/obo/"
 TEX_FILE_PATH = "docs/scripts/remix.tex"
+CUSTOM_MAPPINGS_FILE = "docs/scripts/mappings.json"
 HEADER = "| Name | Title |  Description | Constraints | Type | Unit | Concept |\n"
 SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | ------ | ------ |\n"
 GENERIC = "| {0} | {1} | {2} | {3} | {4} | {5} | {6} |\n"
@@ -46,6 +48,7 @@ def compile_markdown_from_model(base_directory):
     set_input_files_content = build_input_files_content()
     variables_tables = build_variables_tables(variables_raw)
     equation_dict = reformat_equations(equation_dict)
+    custom_mappings = load_custom_mappings()
     os.makedirs(output_directory, exist_ok=True)
     readme_list = []
     for gams_file in file_list:
@@ -75,6 +78,8 @@ def compile_markdown_from_model(base_directory):
         out_md = out_md.format(**placeholders)
         out_md = out_md.replace("Title: ", "**Title**: ")
         out_md = out_md.replace("Description: ", "**Description**: ")
+        # Apply custom parameter mappings
+        out_md = find_and_replace_parameter_symbols(out_md, custom_mappings)
         # Find the output path using a map
         out_path = target_files[gams_file]
         # Add md header
@@ -341,5 +346,25 @@ def build_input_files_content():
         content += set_markdown
     return content
 
+def find_and_replace_parameter_symbols(markdown_file, mappings):
+    parameter_variables = re.findall(r'(?s)(Parameter\_{.*?)(?=\})', markdown_file)
+    parameter_variables = [p + "}" for p in parameter_variables]
+    all_indexes =  {p:[i.strip() for i in p.split("{")[-1].replace("}", "").split(",")] for p in parameter_variables}
+    parameter_name = { p: i[-1]  for p,i in all_indexes.items()}
+    indexes_noname = { p: i[:-1]  for p,i in all_indexes.items()}
+    replaced_names = {p: (mappings[i] if i in mappings.keys() else i) for p,i in parameter_name.items()}
+    replacer = {p: replaced_names[p] + "_{" + ", ".join(indexes_noname[p]).strip() + "}" for p in parameter_variables}
+    for k, v in replacer.items():
+        if f"{k}  =  1" in markdown_file:
+            # Harcode boolean variable replacement
+            markdown_file = markdown_file.replace(f"{k}  =  1",v)
+        else:
+            markdown_file = markdown_file.replace(k,v)
+    return markdown_file
+
+def load_custom_mappings():
+    with open(CUSTOM_MAPPINGS_FILE, "r") as file:
+        mappings = json.load(file) 
+    return mappings
 if __name__=="__main__":
     main()
