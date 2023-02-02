@@ -8,7 +8,11 @@
         "activityRampLimit": "A^{\\delta}",
         "startupLimit": "A^{Lim}",
         "minUptimeV": "\\iota^{V}",
-        "minDowntimeV": "\\kappa^{V}"
+        "minDowntimeV": "\\kappa^{V}",
+        "coefficientV": "\\alpha",
+        "constantV": "\\beta",
+        "minLoad": "\\mu",
+        "maxLoad": "\\nu"
     },
     "modules": {
         "converter": "V",
