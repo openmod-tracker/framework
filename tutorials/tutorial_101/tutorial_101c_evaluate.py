@@ -14,7 +14,7 @@
 
 # %%
 # importing dependencies
-from remix.framework.tools.utilities import read_remix_gdx_all
+from remix.framework.tools.gdx import GDXEval
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -25,7 +25,7 @@ idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
 
-results = read_remix_gdx_all(f"{result_dir}/tutorial_101.gdx")
+results = GDXEval(f"{result_dir}/tutorial_101.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 #
@@ -91,12 +91,10 @@ mean_max = rolling_mean.argmax()
 mean_min = rolling_mean.argmin()
 
 print(f"The week with the highest electricity feed-in ends in hour {mean_max}.")
-print(f"The week with the lowest electricity feed-in ends in hour {mean_max}.")
+print(f"The week with the lowest electricity feed-in ends in hour {mean_min}.")
 # %%
 # plotting week with highest electricity feed-in
-technology_colors = {"CCGT": "#ff5f2d",
-          "PV": "#ffc000",
-          "Wind_onshore": "#9dc3e6"}
+technology_colors = {"CCGT": "#ff5f2d", "PV": "#ffc000", "Wind_onshore": "#9dc3e6"}
 background_color = "#fffaebff"
 timeslice = range(mean_max - hours_per_interval, mean_max)
 
@@ -104,7 +102,7 @@ fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_title("Week with the highest renewable feed-in")
 ax1.set_facecolor(background_color)
-generation.iloc[timeslice].plot.area(stacked=True, ax=ax1, color = technology_colors)
+generation.iloc[timeslice].plot.area(stacked=True, ax=ax1, color=technology_colors)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
@@ -123,7 +121,7 @@ fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_title("Week with the lowest renewable feed-in")
 ax1.set_facecolor(background_color)
-generation.iloc[timeslice].plot.area(stacked=True, ax=ax1, color = technology_colors)
+generation.iloc[timeslice].plot.area(stacked=True, ax=ax1, color=technology_colors)
 plt.legend(loc=(0.0, 1.05))
 plt.ylabel("Generation in GWh_el")
 
