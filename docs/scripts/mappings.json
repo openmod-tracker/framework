@@ -1,0 +1,19 @@
+{   "parameters": {
+        "unitsBuildV": "V^{B0}",
+        "unitsUpperLimitV": "V^{U}",
+        "unitsLowerLimitV": "V^{L}",
+        "lifeTime": "\\lambda",
+        "activityLowerLimit": "A^{L}",
+        "activityUpperLimit": "A^{U}",
+        "activityRampLimit": "A^{\\delta}",
+        "startupLimit": "A^{Lim}",
+        "minUptimeV": "\\iota^{V}",
+        "minDowntimeV": "\\kappa^{V}"
+    },
+    "modules": {
+        "converter": "V",
+        "storage": "S",
+        "transport": "T",
+        "sourcesink": "Q"
+    }
+}
