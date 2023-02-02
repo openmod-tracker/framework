@@ -13,10 +13,10 @@ MISSING_TERM_TRACKING = "https://github.com/OpenEnergyPlatform/ontology/issues"
 BFO_BASE_IRI = "http://purl.obolibrary.org/obo/"
 TEX_FILE_PATH = "docs/scripts/remix.tex"
 CUSTOM_MAPPINGS_FILE = "docs/scripts/mappings.json"
-HEADER = "| Name | Title |  Description | Constraints | Type | Unit | Concept |\n"
-SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | ------ | ------ |\n"
-GENERIC = "| {0} | {1} | {2} | {3} | {4} | {5} | {6} |\n"
-TABLE_LENGTH = 7
+HEADER = "| Symbol | Name | Title |  Description | Constraints | Type | Unit | Concept |\n"
+SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ |\n"
+GENERIC = "| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {7} |\n"
+TABLE_LENGTH = 8
 
 schemas = sm.get_schemas("latest")
 # %%
@@ -57,7 +57,9 @@ def compile_markdown_from_model(base_directory):
         # Construct the markdown file templates
         out_md = "".join([l.strip("\s") for l in md])
         # Construct map of markdowntables
-        names_tables = [parse_markdown_table(t) for t in tables]
+        core_list = [core for core in custom_mappings["modules"].keys() if core in gams_file]
+        core = custom_mappings["modules"][core_list[0]] if len(core_list) > 0 else "ANY"
+        names_tables = [parse_markdown_table(t, custom_mappings["parameters"], core) for t in tables]
         table_dict = {n:t for n,t in names_tables}
         if "sets.gms" in gams_file:
             table_dict["special_table_sets"] = set_table
@@ -117,7 +119,7 @@ def get_tables(chunk):
     all_tables = re.findall(r'(?s)(\*\s\/\/\s\{table_.*?)(?=/;)', chunk, re.IGNORECASE)
     return all_tables
 
-def parse_markdown_table(raw):
+def parse_markdown_table(raw, mappings, core):
     """Transform the list of parameter strings into a markdown table.
     """
     raw_list = raw.split("\n")
@@ -126,6 +128,9 @@ def parse_markdown_table(raw):
     elements = [e for e in elements if re.match(r"\w+\s+\"\w+",e)]
     elements = [re.sub("\s+\"", "|",e).strip(",").split("|") for e in elements]
     elements = [[sub.replace("\"", "").strip(" ") for sub in e if len(sub)>0] for e in elements]
+    elements = [[f"${mappings[e[0]]}$"] + e if e[0] in mappings.keys() else [f"${e[0]}$"] + e for e in elements]
+    # Regex magic to replace values in the tables
+    elements = [[e[0].replace(f"{e[1]}",mappings[f"{e[1]}{core}"])] + e[1:] if f"{e[1]}{core}" in mappings.keys() else [e[0]] + e[1:]  for e in elements]
     # [element.extend(["required"]) if "required:true" in element[-1] else element.extend(["optional"])  for element in elements]
     # Get table domain from schemas
     domain_sets = [f["fields"] for f in schemas.get(name.replace("table_", ""), {"foreignKeys": []}).get("foreignKeys")]
@@ -346,13 +351,18 @@ def build_input_files_content():
         content += set_markdown
     return content
 
-def find_and_replace_parameter_symbols(markdown_file, mappings):
-    parameter_variables = re.findall(r'(?s)(Parameter\_{.*?)(?=\})', markdown_file)
+def find_and_replace_parameter_symbols(markdown_file, all_mappings):
+    # This is currently broken, only works for converter, have to implement something that considers all of  the 
+    # Modules!!
+    mappings = all_mappings["parameters"]
+    parameter_variables = re.findall(r'(?s)(Parameter\\\_[A-Z]\_{.*?)(?=\})', markdown_file)
     parameter_variables = [p + "}" for p in parameter_variables]
+    type = {p: p.split("_")[1] for p in parameter_variables}
     all_indexes =  {p:[i.strip() for i in p.split("{")[-1].replace("}", "").split(",")] for p in parameter_variables}
-    parameter_name = { p: i[-1]  for p,i in all_indexes.items()}
+    parameter_name = { p: i[-1] for p,i in all_indexes.items()}
     indexes_noname = { p: i[:-1]  for p,i in all_indexes.items()}
     replaced_names = {p: (mappings[i] if i in mappings.keys() else i) for p,i in parameter_name.items()}
+    replaced_names = {p: (mappings[i + type[p]] if i + type[p] in mappings.keys() else i) for p,i in replaced_names.items()}
     replacer = {p: replaced_names[p] + "_{" + ", ".join(indexes_noname[p]).strip() + "}" for p in parameter_variables}
     for k, v in replacer.items():
         if f"{k}  =  1" in markdown_file:
