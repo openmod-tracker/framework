@@ -12,7 +12,10 @@
         "coefficientV": "\\alpha",
         "constantV": "\\beta",
         "minLoad": "\\mu",
-        "maxLoad": "\\nu"
+        "maxLoad": "\\nu",
+        "fixedQ": "Q^{F}",
+        "lowerQ": "Q^{L}",
+        "upper": "Q^{U}"
     },
     "modules": {
         "converter": "V",
