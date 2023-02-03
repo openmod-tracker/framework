@@ -1,5 +1,5 @@
 {   "parameters": {
-        "unitsBuildV": "V^{B0}",
+        "unitsBuildV": "V^{0}",
         "unitsUpperLimitV": "V^{U}",
         "unitsLowerLimitV": "V^{L}",
         "lifeTime": "\\lambda",
@@ -15,12 +15,14 @@
         "maxLoad": "\\nu",
         "fixedQ": "Q^{F}",
         "lowerQ": "Q^{L}",
-        "upper": "Q^{U}"
+        "upperQ": "Q^{U}",
+        "constantB": "\\beta"
     },
     "modules": {
         "converter": "V",
         "storage": "S",
         "transport": "T",
-        "sourcesink": "Q"
+        "sourcesink": "Q",
+        "balance": "B"
     }
 }
