@@ -279,7 +279,7 @@ def build_variables_tables(variables_raw):
     # converter variables
     converter_variables = [vrs for vrs in individual_variables if (vrs[0].startswith("conv\\") | vrs[0].startswith("A") | vrs[0].startswith("V") )]
     # storage variables
-    storage_variables = [vrs for vrs in individual_variables if (vrs[0].startswith("stor") | vrs[0].startswith("S") | vrs[0].startswith("L") )]
+    storage_variables = [vrs for vrs in individual_variables if (vrs[0].startswith("stor") | vrs[0].startswith("S") | vrs[0].startswith("L") | vrs[0].startswith("M")| vrs[0].startswith("N")| vrs[0].startswith("K"))]
     # transport variables
     transport_variables = [vrs for vrs in individual_variables if vrs[0].startswith("tran")]
     # sourcesink variables
