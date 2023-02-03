@@ -209,8 +209,16 @@ def build_set_table(sets_raw):
     individual_sets = [st for st in individual_sets if st[2] != ""]
     # Get rid of the header
     individual_sets = individual_sets[1:]
+    multiple_sets = [i for i in individual_sets if "," in i[0]]
+    singles_sets = [i for i in individual_sets if not "," in i[0]]
     new_sets= []
-    for v in individual_sets:
+    for u in multiple_sets:
+        base = u[1:]
+        collection = u[0]
+        for c in collection.split(","):
+            current = [c.strip()] + base
+            singles_sets.append(current)
+    for v in singles_sets:
         domain = f"${v[1]}$"
         if "(" in v[0]:
             symbol = v[0].split("(")[0]
@@ -218,11 +226,24 @@ def build_set_table(sets_raw):
         else:
             symbol = v[0]
             name = v[0]    
-        symbol= f"${symbol}$"
+        symbol= f"${symbol.strip()}$"
         new_sets.append([symbol, name, domain, v[-1]])
-    new_sets = ["|"+ "|".join(s) + "| \n" for s in new_sets]
+    # Join common symbols
+    unique_sets = set([s[0] for s in new_sets])
+    out_sets = []
+    for u in unique_sets:
+        current_set = [n for n in new_sets if n[0] == u][0]
+        all_symbols = [n[1] for n in new_sets if n[0] == u]
+        if len(all_symbols) > 1:
+            symbols = ", ".join(all_symbols)
+        else:
+            symbols = all_symbols[0]
+        current_set[1] = symbols
+        out_sets.append(current_set)
+    out_sets.sort(key=lambda x: x[0].strip("$"))
+    out_sets = ["|"+ "|".join(s) + "| \n" for s in out_sets]
     table = header + separator
-    for element in new_sets:
+    for element in out_sets:
         table += element
     table = table.replace("|*|", "|Universe(*)|")
     return table
@@ -258,7 +279,7 @@ def build_variables_tables(variables_raw):
     # converter variables
     converter_variables = [vrs for vrs in individual_variables if (vrs[0].startswith("conv\\") | vrs[0].startswith("A") | vrs[0].startswith("V") )]
     # storage variables
-    storage_variables = [vrs for vrs in individual_variables if vrs[0].startswith("stor")]
+    storage_variables = [vrs for vrs in individual_variables if (vrs[0].startswith("stor") | vrs[0].startswith("S") | vrs[0].startswith("L") )]
     # transport variables
     transport_variables = [vrs for vrs in individual_variables if vrs[0].startswith("tran")]
     # sourcesink variables
