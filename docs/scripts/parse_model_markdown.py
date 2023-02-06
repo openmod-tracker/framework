@@ -83,6 +83,8 @@ def compile_markdown_from_model(base_directory):
         out_md = out_md.replace("Description: ", "**Description**: ")
         # Apply custom parameter mappings
         out_md = find_and_replace_parameter_symbols(out_md, custom_mappings)
+        # Hardcode parameter replacement of Incidence Model
+        out_md = out_md.replace("incidenceModel_{n, l}  \\neq  0", "\\neg incidence_{n, l}")
         # Find the output path using a map
         out_path = target_files[gams_file]
         # Add md header
@@ -403,11 +405,13 @@ def find_and_replace_parameter_symbols(markdown_file, all_mappings):
     replaced_names = {p: (mappings[i + type[p]] if i + type[p] in mappings.keys() else i) for p,i in replaced_names.items()}
     replacer = {p: replaced_names[p] + "_{" + ", ".join(indexes_noname[p]).strip() + "}" for p in parameter_variables}
     for k, v in replacer.items():
-        if f"{k}  =  1" in markdown_file:
-            # Harcode boolean variable replacement
+        # Harcode boolean variable replacement
+        if f"{k}  =  1" in markdown_file:  
             markdown_file = markdown_file.replace(f"{k}  =  1",v)
-        else:
-            markdown_file = markdown_file.replace(k,v)
+        if f"{k}  =  0" in markdown_file:
+            markdown_file = markdown_file.replace(f"{k}  =  0",f"\\neg {v}")
+        
+        markdown_file = markdown_file.replace(k,v)
     return markdown_file
 
 def write_accounting(accounting_buffer):

@@ -77,7 +77,8 @@
         "lowerValueJ": "J^{L}",
         "upperValueJ": "J^{U}",
         "discountI": "b",
-        "endyear": "u"
+        "endyear": "u",
+        "perStartup": "h"
     },
     "modules": {
         "converter": "V",
