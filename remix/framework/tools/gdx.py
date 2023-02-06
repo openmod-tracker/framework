@@ -191,6 +191,9 @@ class GDXEval:
             df = read_gdx_symbol(self._gdx, key)
 
         if self._fill_ts and "timeModel" in df.index.names and key not in ["timeModel", "timeModelToCalc"]:
-            df = fill_missing_values_in_timeseries(df, self["timeModelToCalc"])
+            if "timeModelToCalc" in self._symbols:
+                df = fill_missing_values_in_timeseries(df, self["timeModelToCalc"])
+            elif "timeModel" in self._symbols:
+                df = fill_missing_values_in_timeseries(df, self["timeModel"])
 
         return df
