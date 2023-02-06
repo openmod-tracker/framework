@@ -324,6 +324,12 @@ def get_parsed_equation(raw_equation):
     full_exclussion = ["\\hfill", "\\hrule"]
     equation = [section for section in equation if not section.startswith(start_exclusion)]
     equation = [section.strip() for section in equation if section.strip() not in full_exclussion]
+    # finetunning large equations
+    if any(part in raw_equation for part in ["Eq\\_balance\\_commodities", "Eq\\_accounting\\_indicatorCalc", "Eq_accounting\\_indicatorCalc\\_links"]):
+        bottom = equation[1:]
+        new = [e + ")  +" for e in equation[0].split(")  + ")]
+        equation = new
+        equation.extend(bottom)
     equation = TOP + MID.join(equation) + BOT
     return equation
 
