@@ -9,7 +9,7 @@
         "startupLimit": "A^{Lim}",
         "minUptimeV": "\\iota^{V}",
         "minDowntimeV": "\\kappa^{V}",
-        "coefficientV": "\\alpha",
+        "coefficient": "\\alpha",
         "constantV": "\\beta",
         "minLoad": "\\mu",
         "maxLoad": "\\nu",
@@ -40,14 +40,25 @@
         "fixedS": "L^{F}",
         "lowerS": "L^{L}",
         "upperS": "L^{U}",
-        "SoC": "\\xi"
+        "SoC": "\\xi",
+        "flowLowerLimit": "F^{L}",
+        "flowUpperLimit": "F^{U}",
+        "flowUnidirectional": "unidirectional",
+        "coefPerFlow": "\\mu",
+        "coefPerDistance": "\\tau",
+        "distance": "\\pi",
+        "linesBuild": "E^{0}",
+        "linesLowerLimit": "E^{L}",
+        "linesUpperLimit": "E^{U}",
+        "linesDelta": "E^{\\delta}",
+        "circuits": "E^{C\\star}"
 
 
     },
     "modules": {
         "converter": "V",
         "storage": "S",
-        "transport": "T",
+        "transport": "E",
         "sourcesink": "Q",
         "balance": "B"
     }
