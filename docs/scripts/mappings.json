@@ -51,15 +51,40 @@
         "linesLowerLimit": "E^{L}",
         "linesUpperLimit": "E^{U}",
         "linesDelta": "E^{\\delta}",
-        "circuits": "E^{C\\star}"
-
-
+        "circuits": "E^{C\\star}",
+        "perUnitBuild": "\\epsilon",
+        "perUnitDecom": "\\theta",
+        "perUnitTotal": "\\eta",
+        "perLineBuild": "\\epsilon",
+        "perLineDecom": "\\theta",
+        "perLineTotal": "\\eta",
+        "perDistanceBuild": "\\varepsilon",
+        "perDistanceDecom": "\\vartheta",
+        "perDistanceTotal": "h",
+        "amorTime": "k",
+        "interest": "i",
+        "perActivity": "\\upsilon",
+        "perFlow": "j",
+        "perFlowAlong": "k",
+        "perFlowAgainst": "m",
+        "perRamp": "\\delta",
+        "perRampPos": "\\delta^{+}",
+        "perRampNeg": "\\delta^{-}",
+        "fixedValueI": "I^{F}",
+        "lowerValueI": "I^{L}",
+        "upperValueI": "I^{U}",
+        "fixedValueJ": "J^{F}",
+        "lowerValueJ": "J^{L}",
+        "upperValueJ": "J^{U}",
+        "discountI": "b",
+        "endyear": "u"
     },
     "modules": {
         "converter": "V",
         "storage": "S",
         "transport": "E",
         "sourcesink": "Q",
-        "balance": "B"
+        "balance": "B",
+        "accounting": "I"
     }
 }

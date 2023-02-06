@@ -51,6 +51,7 @@ def compile_markdown_from_model(base_directory):
     custom_mappings = load_custom_mappings()
     os.makedirs(output_directory, exist_ok=True)
     readme_list = []
+    accounting_buffer = {}
     for gams_file in file_list:
         # Extract data from the .gms files
         md, tables = extract_source_data(gams_file)
@@ -90,10 +91,17 @@ def compile_markdown_from_model(base_directory):
         # Write the output file
         out_md = out_md.replace("%curly_open%", "{")
         out_md = out_md.replace("%curly_close%", "}")
-        status = write_out(out_md,out_path)
-        if status == 0:
-            print("Parsed: {}".format(gams_file))
-            readme_list.append(out_path.name)
+        if "accounting_input"in str(out_path):
+            accounting_buffer["accounting_input"] = (out_path, out_md)
+        elif "accounting_equations"in str(out_path):
+            accounting_buffer["accounting_equations"] = (out_path, out_md)
+        else:
+            status = write_out(out_md,out_path)
+            if status == 0:
+                print("Parsed: {}".format(gams_file))
+                readme_list.append(out_path.name)
+
+    write_accounting(accounting_buffer)
 
 def extract_source_data(source_file: Path):
     """Open source_file and extract the markdown templates [markdown],
@@ -122,6 +130,9 @@ def get_tables(chunk):
 def parse_markdown_table(raw, mappings, core):
     """Transform the list of parameter strings into a markdown table.
     """
+    # Harcoding exception for Links 
+    if "accounting_indicatorBounds_links" in raw:
+        core = "J"
     raw_list = raw.split("\n")
     name = raw_list[0].replace("* //", "").strip().replace("{","").replace("}","")
     elements = [l.strip() for l in raw_list if len(l.strip()) != 0]
@@ -285,7 +296,7 @@ def build_variables_tables(variables_raw):
     # sourcesink variables
     sourcesink_variables = [vrs for vrs in individual_variables if vrs[0].startswith("sourcesink")]
     # accounting variables
-    accounting_variables = [vrs for vrs in individual_variables if vrs[0].startswith("accounting")]
+    accounting_variables = [vrs for vrs in individual_variables if (vrs[0].startswith("accounting")| vrs[0].startswith("I") | vrs[0].startswith("J")| vrs[0].startswith("C") | vrs[0].startswith("H") | vrs[0].startswith("R") )]
 
     output_tables = {
         "special_table_converter_variables": convert_to_table(converter_variables),
@@ -392,6 +403,15 @@ def find_and_replace_parameter_symbols(markdown_file, all_mappings):
         else:
             markdown_file = markdown_file.replace(k,v)
     return markdown_file
+
+def write_accounting(accounting_buffer):
+    new_str = f"{accounting_buffer['accounting_input'][0]}"
+    new_name = Path(new_str.replace("accounting_input", "accounting"))
+    new_md = accounting_buffer["accounting_input"][1] + accounting_buffer["accounting_equations"][1]
+    new_md = new_md.replace("# accounting_input", "# accounting")
+    new_md = new_md.replace("# accounting_equations", "")
+    new_md = new_md.replace("(remix_model_accounting_equations_label)=", "")
+    write_out(new_md, new_name)
 
 def load_custom_mappings():
     with open(CUSTOM_MAPPINGS_FILE, "r") as file:
