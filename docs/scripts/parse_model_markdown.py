@@ -330,6 +330,7 @@ def get_parsed_equation(raw_equation):
     if any(part in raw_equation for part in ["Eq\\_balance\\_commodities", "Eq\\_accounting\\_indicatorCalc", "Eq_accounting\\_indicatorCalc\\_links"]):
         bottom = equation[1:]
         new = [e + ")  +" for e in equation[0].split(")  + ")]
+        new[-1] = new[-1][:-4]
         equation = new
         equation.extend(bottom)
     equation = TOP + MID.join(equation) + BOT
