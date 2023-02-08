@@ -1,11 +1,11 @@
 ---
-title: "Simple Energy Conversion"
+title: "Indicators and Converters"
 lang: en-US
 ---
 
 (simple_energy_conversion_intro)=
 
-# Simple Energy Conversion
+# Indicators and Converters
 
 There are different ways to model simple energy conversion processes.
 We start with a trivial example of a thermal power plant to introduce
@@ -96,12 +96,6 @@ We start with the imports and the general setup of a single-region model:
 >>> m.map.aggregatenodesmodel.loc[("R1_data", "R1_model"), ""] = ""
 >>> m.set.yearssel = ["2030"]
 
-```
-
-```{tip}
-The `aggregatenodesmodel` is a lookup for data regions with model regions.
-If you want to have a less detailed spatial representation of your mathematical model compared to the data model, the `aggregatenodesmodel` will define which model nodes are aggregations of which data nodes.
-We introduce the usage of that in a later example.
 ```
 
 After creating our `Instance` object and adding the data-model lookup, we can add the technology data from the table.
