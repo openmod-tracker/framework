@@ -9,6 +9,7 @@ from pandas import DataFrame
 from pandas import IndexSlice as idx
 from pandas import MultiIndex
 from pandas import read_csv
+from pandas.errors import IntCastingNaNError
 from pandas.testing import assert_frame_equal
 
 from remix.framework.api.dataset import DataPackage
@@ -744,6 +745,14 @@ class TestInstance:
         # and in second level, however it is weird that this is an error, any idea why @wetz_mn?
         with pytest.raises(AttributeError):
             Instance.from_dataframes(example_dataframes, custom_defaults={"converter_capacityparam": {"unitsBuilt": 0.5}})
+
+    def test_wrong_dtypes(self, example_dataframes, tmp_path_factory):
+        model = Instance.from_dataframes(example_dataframes)
+
+        model.parameter.converter_capacityparam.loc[:, "noExpansion"] = np.inf
+        model.datadir = tmp_path_factory.mktemp("tmp")
+        with pytest.raises(IntCastingNaNError):
+            model.write(fileformat="dat")
 
     def test_sorted_sets(self):
         model = Instance()
