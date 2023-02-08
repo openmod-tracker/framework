@@ -6,6 +6,7 @@ import os
 import numpy as np
 from pandas import DataFrame
 from pandas import MultiIndex
+from pandas.errors import IntCastingNaNError
 
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.api.run import run_remix
@@ -696,9 +697,17 @@ def container_factory(descriptor, name="Container"):
                 if not dataframes[label].empty:
                     dataframes[label] = dataframes[label].loc[:, ~(np.isnan(dataframes[label]).all())]
                     dataframes[label] = dataframes[label].fillna(0)
-                    dataframes[label] = dataframes[label].astype(
-                        {k: v for k, v in self.datatypes[label].items() if k in dataframes[label].columns}
-                    )
+
+                    try:
+                        dataframes[label] = dataframes[label].astype(
+                            {k: v for k, v in self.datatypes[label].items() if k in dataframes[label].columns}
+                        )
+                    except IntCastingNaNError:
+                        msg = (
+                            f"Could not convert the data in a column of {label} to integer. Make sure, that your data "
+                            "do not contain any non-convertable datatypes such as inf or NaN."
+                        )
+                        raise IntCastingNaNError(msg)
 
             return dataframes
 
