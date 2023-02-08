@@ -297,7 +297,7 @@ def build_variables_tables(variables_raw):
     # transport variables
     transport_variables = [vrs for vrs in individual_variables if (vrs[0].startswith("tran") | vrs[0].startswith("F") | vrs[0].startswith("E")| vrs[0].startswith("D") )]
     # sourcesink variables
-    sourcesink_variables = [vrs for vrs in individual_variables if vrs[0].startswith("sourcesink")]
+    sourcesink_variables = [vrs for vrs in individual_variables if (vrs[0].startswith("sourcesink") | vrs[0].startswith("Q"))]
     # accounting variables
     accounting_variables = [vrs for vrs in individual_variables if (vrs[0].startswith("accounting")| vrs[0].startswith("I") | vrs[0].startswith("J")| vrs[0].startswith("C") | vrs[0].startswith("H") | vrs[0].startswith("R") )]
 
