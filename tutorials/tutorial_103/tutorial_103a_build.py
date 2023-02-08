@@ -1,11 +1,24 @@
 # %% [markdown]
+# (tutorial_103_label)=
+#
 # # Tutorial 103 - Inter-regional energy transportation
+#
+# The image below shows the overview of different regions, that will be modeled in this tutorial. The individual regions
+# are modeled identically to the previous tutrial, but they are connected with transport lines.
 #
 # <div style="text-align: center;">
 #
-# ![Model overview for tutorial 103](../img/REMix_tutorial103.svg "Model overview for tutorial 103")
+# ![Model regions overview for tutorial 103](../../img/REMix_tutorial103.svg "Model regions overview for tutorial 103")
 #
-# Model overview of tutorial 103
+# Model regions overview for tutorial 103
+#
+# </div>
+#
+# <div style="text-align: center;">
+#
+# ![Per region model for tutorial 103](../../img/REMix_tutorial102.svg "Per region model for tutorial 103")
+#
+# Per region model for tutorial 103
 #
 # </div>
 #
@@ -92,7 +105,7 @@ link_caps = pd.DataFrame(
 )
 link_caps.loc[
     :, ["linesUpperLimit"]
-] = 100  # Allow to build 15 GW for all links as the upper limit
+] = 100  # Allow to build 100 GW for all links as the upper limit
 
 m.parameter.add(link_caps, "transport_linesparam")
 link_caps

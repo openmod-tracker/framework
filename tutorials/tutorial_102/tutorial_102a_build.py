@@ -1,9 +1,11 @@
 # %% [markdown]
+# (tutorial_102_label)=
+#
 # # Tutorial 102 - Storage technologies
 #
 # <div style="text-align: center;">
 #
-# ![Model overview for tutorial 102](../img/REMix_tutorial102.svg "Model overview for tutorial 102")
+# ![Model overview for tutorial 102](../../img/REMix_tutorial102.svg "Model overview for tutorial 102")
 #
 # Model overview of tutorial 102
 #
