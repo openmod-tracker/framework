@@ -210,6 +210,9 @@ def extract_tex_data(tex_file):
 
 def build_equation_dictionary(equations_raw):
     individual_equations = re.findall(r'(?s)(\\subsubsection\*\{\$.*?)(?=.\\subsubsection)', equations_raw)
+    # Find the last equation
+    last_equation = re.findall(r'(?s)(\\subsubsection\*\{\$Eq\\\_accounting\\\_objective\$\}.*?)(?=.\$\s\\vspace\{5pt\})', equations_raw)
+    individual_equations.extend(last_equation)
     return {get_label(eq): get_parsed_equation(eq) for eq in individual_equations}
 
 def build_set_table(sets_raw):
