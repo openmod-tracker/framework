@@ -332,7 +332,7 @@ converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc
 
 converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,commodity,capType)
     $(converter_ratedOutput(converter_techs,vintage,commodity))
-    = converter_units_ext(accNodesModel,nodesModelToCalc,accYears,years,techs,vintage,capType)
+    = converter_units_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,techs,vintage,capType)
         * converter_ratedOutput(converter_techs,vintage,commodity);
 
 converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,commodity,"lowerLimit")
