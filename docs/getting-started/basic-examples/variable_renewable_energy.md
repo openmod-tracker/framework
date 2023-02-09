@@ -109,26 +109,31 @@ m2.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"),
 m2.map.aggregatenodesmodel.loc[("R1_data", "R1_model"), ""] = ""
 
 cap_wind = 60  # MW
-m2.profile.sourcesink_profile = m.profile.converter_activityprofile.loc[("R1_data", "2030", "WindOnshore", "upper")] * cap_wind
+m2.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "WindOnshore", "upper"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [n * cap_wind for n in [0.1, 0.35, 0.5, 0.84, 1, 0.46]]
+m2.profile.sourcesink_profile.fillna(0, inplace=True)
 m2.parameter.sourcesink_config.loc[("R1_data", "2030", "WindOnshore", "Electricity"), ("usesUpperProfile")] = 1
+m2.profile.sourcesink_profile
 ```
 
 We do not need a `sourcesink_annualsum` in this case, because the upper limit of electricity produced by wind turbines is already set through the `sourcesink_profile`.
+What we do need, is a sink for the model to run as intended.
+We are just taking the same as for m1.
+
+```python
+m2.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [n * 200 for n in [0.23, 0.12, 1, 0.38, 0.69, 0.72]]
+m2.profile.sourcesink_profile.fillna(0, inplace=True)
+m2.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Electricity"), ("usesFixedProfile")] = 1
+```
+
+Then we can run the optimization for option 2.
 
 ```python
 m2.set.add(["2030"], "yearssel")
-m2.datadir = "vre_model"
-m2.write()
-m2.run(timeend=6)
+m2.datadir = "vre_model_option2"
+m2.write(fileformat="dat")
+m2.run(resultfile="vre_model_option2", timeend=6)
 ```
 
-### Curtailment of wind power plants (only with Option 1)
-
-Curtailment can be considered in REMix by including a fixed activity profile for the converter technologies instead of an upper limit.
-Each technology has two activities assigned to it, one that produces electricity and one that represents curtailment.
-REMix can then decide which share of the activity profile potential is used to generate electricity and which part is curtailed.
-
-TODO
 
 ## Data
 
