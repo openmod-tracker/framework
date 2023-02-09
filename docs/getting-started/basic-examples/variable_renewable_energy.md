@@ -61,7 +61,7 @@ Power plant capacities comprise two types of capacities:
 For this optimization step, lower and upper limits for capacities are set in order to represent political targets or potential limitations, respectively.
 
 ```python
-m1.parameter.converter_capacityparam.loc[("R1_data", "2030", "WindOnshore"), ("unitsLowerLimit", "unitsUpperLimit")] = (50, 155)
+m1.parameter.converter_capacityparam.loc[("R1_data", "2030", "WindOnshore"), ("unitsLowerLimit", "unitsUpperLimit")] = (0, 155)
 ```
 
 Optionally, a reduction factor can be given, reducing the converter activity to e.g. 80% of the rated capacity.
@@ -69,7 +69,7 @@ This refers to the total installed capacity (comprising previously available and
 Decommissioning of VRE power plants is accounted for by vintage years ("2030" in the example).
 
 ```python
-m1.parameter.converter_coefficient.loc[("WindOnshore", "2030", "Powergeneration", "Electricity")] = 0.8
+m1.parameter.converter_coefficient.loc[("WindOnshore", "2030", "Powergeneration", "Electricity"), ("coefficient")] = 1
 ```
 
 For the cost calculation of VRE power plant expansion, additional parameters have to be given.
@@ -91,8 +91,8 @@ Two more things we need to do before the model is executable is (1) defining the
 
 ```python
 m1.set.add(["2030"], "yearssel")
-m1.datadir = "vre_model"
-m1.write()
+m1.datadir = "vre_model_option1"
+m1.write(fileformat="dat")
 m1.run(timeend=6)
 ```
 
