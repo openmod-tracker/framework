@@ -61,7 +61,7 @@ Power plant capacities comprise two types of capacities:
 For this optimization step, lower and upper limits for capacities are set in order to represent political targets or potential limitations, respectively.
 
 ```python
-m1.parameter.converter_capacityparam.loc[("R1_data", "2030", "WindOnshore"), ("unitsLowerLimit", "unitsUpperLimit")] = (0, 155)
+m1.parameter.converter_capacityparam.loc[("R1_data", "2030", "WindOnshore"), ("unitsLowerLimit", "unitsUpperLimit")] = (0, np.inf)
 ```
 
 Optionally, a reduction factor can be given, reducing the converter activity to e.g. 80% of the rated capacity.
@@ -85,6 +85,19 @@ It is common in energy system modeling that amortization time and anticipated li
 With "freeDecom", we can specify whether the technology with the given vintage year (=year of construction) can be decommissioned before the end of its lifetime.
 "useAnnuity" is used to turn depreciation in the model for the technology on ("1") or off ("0").
 
+Because through the activity of the WindOnshore technology, the commodity "Electricity" is in the system.
+Therefore, a sink is needed. Pay attention that for sinks (as for flows outside of the system boundaries in general) a negative sign (`-`) is needed.
+
+```python
+m1.profile.sourcesink_profile.loc[
+    ("R1_data", "2030", "Demand", "Electricity", "fixed"),
+    ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"],
+] = [-n * 20 for n in [0.23, 0.12, 1, 0.38, 0.69, 0.72]]
+m1.profile.sourcesink_profile.fillna(0, inplace=True)
+m1.parameter.sourcesink_config.loc[
+    ("R1_data", "2030", "Demand", "Electricity"), ("usesFixedProfile")
+] = 1
+```
 
 We are only running the first six time steps, because our VRE time series only has the first six time steps filled anyway.
 Two more things we need to do before the model is executable is (1) defining the years for which we want to run the optimization, and (2) setting the directory in which to write the model data.
@@ -100,13 +113,29 @@ m1.run(timeend=6)
 
 Curtailment can be considered in REMix by including a fixed activity profile for the converter technologies instead of an upper limit.
 Each technology has two activities assigned to it, one that produces electricity and one that represents curtailment.
-REMix can then decide which share of the activity profile potential is used to generate electricity and which part is curtailed.
+For the "Curtailment" activity, we set that a maximum of 20 % of generation can be curtailed (="Electricity_curtailed") at any time step, the rest will "Electricity".
+We now have two activities "Powergeneration" and "Curtailment" defined for the WindOnshore technology.
+Either one of them can be used in any one time step or any linear combination of both.
+That means, e.g., for a generation of 95 % "Electricity" and 5 % "Electricity_curtailed", the activity "Powergeneration" would be used 75 %, and the activity "Curtailment" 25 %.
 
 ```python
-m1.profile.converter_activityprofile.index = m1.profile.converter_activityprofile.index.set_levels(["fixed"], level=3)
 m1.parameter.converter_coefficient.loc[("WindOnshore", "2030", "Curtailment", "Electricity"), ("coefficient")] = 0.8
 m1.parameter.converter_coefficient.loc[("WindOnshore", "2030", "Curtailment", "Electricity_curtailed"), ("coefficient")] = 0.2
+```
 
+We also need a sink for "Electricity_curtailed".
+We do not intend to limit curtailment further than the 20 % maximum set above, so we set a lower sum of minus infinity.
+
+```python
+m1.parameter.sourcesink_annualsum.loc[
+    ("R1_data", "2030", "Curtailment", "Electricity_curtailed"), "lower"
+] = -np.inf
+m1.parameter.sourcesink_config.loc[
+    ("R1_data", "2030", "Curtailment", "Electricity_curtailed"), ("usesLowerSum")
+] = 1
+```
+
+```python
 m1.datadir = "vre_model_option1_curtailment"
 m1.write(fileformat="dat")
 m1.run(resultfile="vre_model_option1_curtailment", timeend=6)
@@ -149,7 +178,6 @@ m2.datadir = "vre_model_option2"
 m2.write(fileformat="dat")
 m2.run(resultfile="vre_model_option2", timeend=6)
 ```
-
 
 ## Data
 
