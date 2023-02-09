@@ -27,14 +27,13 @@ We will assume a simple demand profile with a couple of demand values.
 
 | Component      | Parameter                  |    Value | Unit    | Comment                 |
 |:-------------- |:-------------------------- | --------:|:------- |:----------------------- |
-| Hydrogen       | Cost                       |    1.000 | €/MWh   |                         |
-| CO<sub>2</sub> | Cost                       |    0.360 | €/kg    |                         |
+| Hydrogen       | Cost                       |   50.000 | €/MWh   |                         |
 | Methanation    | Methane production         |  100.000 | MWh/h   |                         |
 |                | Hydrogen consumption       |    1.200 | -       | per energy of methane   |
 |                | CO<sub>2</sub> consumption |  198.000 | kg/MWh  | per energy of methane   |
 |                | Heat production            |    0.200 | -       | per energy of methane   |
-|                | Variable operation cost    |          | €/MWh   | per energy of methane   |
-|                | Investment cost            |          | €/MW    | per methane production  |
+|                | Variable operation cost    |    3.000 | €/MWh   | per energy of methane   |
+|                | Investment cost            |  400.000 | €/kW    | per prpduction capacity |
 | Methane        | Demand profile             |        - | -       |                         |
 
 ## Model a single unit
@@ -43,6 +42,7 @@ To model a single methanation unit with a capacity of 100 MW in REMix, we will f
 
 ```python
 >>> from remix.framework.api.instance import Instance
+>>> import numpy as np
 
 
 >>> m = Instance()
@@ -91,16 +91,83 @@ Both, production and consumption data need to be specified in absolute values an
 >>> m.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Hydrogen"), "coefficient"] = -120
 >>> m.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "CO2"), "coefficient"] = -198 * 100
 
+>>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "HydrogenImport", "Hydrogen"), "usesUpperSum"] = 1
+>>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "CO2Import", "CO2"), "usesUpperSum"] = 1
+
+>>> m.parameter.sourcesink_annualsum.loc[("R1_data", "2030", "HydrogenImport", "Hydrogen"), "upper"] = np.inf
+>>> m.parameter.sourcesink_annualsum.loc[("R1_data", "2030", "CO2Import", "CO2"), "upper"] = np.inf
+
 ```
 
 ```{caution}
-You have to make sure to provide the correct names to the tech (`"Methanation"`) and the commodities.
+You have to make sure to provide the correct names to all columns, otherwise the model cannot work.
 ```
 
+Next, we can account for the variable cost of production which is linked through the `activity` value.
+With our setup, 100 MWh of electrical energy are generated per activity per unit of the methanation.
+Since the variable cost given from the table are relative to the production of a single MWh of methane, we have transform this information to make it relative to the production of 100 MWh by multiplying the specific cost with the total production per activity.
 
+```python
+>>> m.parameter.accounting_converteractivity.loc[("OMVar", "global", "Methanation", "2030", "Methanegeneration"), "perActivity"] = 3 * 100
 
-Same things to consider as above, but then link to unit commitment/mip converters.
+```
 
+In a first setup we only want to look at the operation of the methanation and do not investigate investment.
+Therefore we only need a couple more settings to finalize our model.
+We have to add a `lifeTime` value other than zero, otherwise the converter is not available in the model:
+
+```python
+>>> m.parameter.converter_techparam.loc[("Methanation", "2030"), "lifeTime"] = 40
+
+```
+
+A methane-demand time series is specified, which the methanation can provide the energy for.
+We can make the converter follow a simple ramp like so:
+
+```python
+>>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Methane", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -20, -40, -60, -80, -100]
+>>> m.profile.sourcesink_profile.fillna(0, inplace=True)
+>>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Methane"), "usesFixedProfile"] = 1
+
+```
+
+Finally, the indicator accounting defines which indicators are part of the objective function and whether the objective should be minimized or maximized.
+We can also set the ending time step to 6 here, since we only provided demand data for 6 time steps.
+The `indicatorbounds` for the `SystemCost` indicator is `-1`, which indicates that we want to run a minimization.
+
+```python
+>>> m.parameter.accounting_perindicator.loc[("SystemCost", "OMVar", "global", "2030"), "perIndicator"] = 1
+>>> m.parameter.accounting_perindicator.loc[("SystemCost", "FuelCost", "global", "2030"), "perIndicator"] = 1
+>>> m.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
+>>> m.set.yearssel = ["2030"]
+
+>>> m.datadir = "methanation-model-single-unit"
+>>> m.write()
+>>> ();m.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+(...)
+
+```
+
+We can check in the results, whether our setup yields the expected outcome.
+For example, we can sum the total methane production and check, whether the variable cost of operation of the methanation match the specific cost multiplied by the total production:
+We can extract the total production of the methanation for the R1 region from the annual commodity balance:
+
+```python
+>>> production_total = m.result["commodity_balance_annual"].loc[("R1_model", "2030", "Methanation", "Methane", "netto"), "value"]
+>>> production_total
+300.0
+
+```
+
+Then we check, if the total variable cost of operation is equal to the expected value, i.e. `300 * 3 = 900`
+
+```python
+>>> m.result["indicator_accounting"].loc[("R1_model", "2030", "OMVar"), "value"]
+900.0
+
+```
+
+The next step is to make the same setup but use multiple units of the methanation plant with smaller capacity individually.
 
 ## Multiple units
 
@@ -125,5 +192,10 @@ For the accounting, the variable costs of operation are
 
 Second approach with expansion -> per 1 MW of expansion is easy to apply.
 
+But where is the difference between the two?
 
-Third approach: Same thing with different number of units, what changes and why?
+First of all: no difference except inconvienient way of calculating stuff
+BUT: MIP converter!!
+-> iN MIP converter show the differences between standard converter and MIP converter with single unit
+-> then show/explain same approach for multiple units
+-> what is the consequence of that?
