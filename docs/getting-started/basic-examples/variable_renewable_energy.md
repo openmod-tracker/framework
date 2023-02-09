@@ -96,6 +96,22 @@ m1.write(fileformat="dat")
 m1.run(timeend=6)
 ```
 
+### Curtailment of wind power plants (only with Option 1)
+
+Curtailment can be considered in REMix by including a fixed activity profile for the converter technologies instead of an upper limit.
+Each technology has two activities assigned to it, one that produces electricity and one that represents curtailment.
+REMix can then decide which share of the activity profile potential is used to generate electricity and which part is curtailed.
+
+```python
+m1.profile.converter_activityprofile.index = m1.profile.converter_activityprofile.index.set_levels(["fixed"], level=3)
+m1.parameter.converter_coefficient.loc[("WindOnshore", "2030", "Curtailment", "Electricity"), ("coefficient")] = 0.8
+m1.parameter.converter_coefficient.loc[("WindOnshore", "2030", "Curtailment", "Electricity_curtailed"), ("coefficient")] = 0.2
+
+m1.datadir = "vre_model_option1_curtailment"
+m1.write(fileformat="dat")
+m1.run(resultfile="vre_model_option1_curtailment", timeend=6)
+```
+
 ### Option 2: Modeling VRE as source
 
 Besides this first and usually implemented option, it is also possible to model renewables as source in REMix.
@@ -151,7 +167,8 @@ Example: Electricity, Electricity_curtailed
 ### Converter
 
 The converter represents the VRE power plant, e.g. an onshore wind power plant.
-It produces electricity with a given activity profile. First, the converter has to defined in the file *set_converter_techs.dat*.
+It produces electricity with a given activity profile.
+First, the converter has to defined in the file *set_converter_techs.dat*.
 
 #### Sets
 
@@ -169,22 +186,23 @@ Example: Powergeneration (mode in which a converter produces electricity), Curta
 
 Example: 2030
 
-The set for "yearssel" is special with regard to that it needs to be manually set even when using the Instance class of REMix, otherwise the model won't run. It includes all years for which the optimization is supposed to run.
+The set for "yearssel" is special with regard to that it needs to be manually set even when using the Instance class of REMix, otherwise the model won't run.
+It includes all years for which the optimization is supposed to run.
 
 #### Parameters
 
 The coefficient parameter has two functions.
 It maps a converter technology to an activity, a year and a commodity.
-E.g. the *converter* WindOnshore produces the *commodity* Electricity in the *year* 2050 via the *activity* Powergeneration.
+E.g. the *converter* WindOnshore produces the *commodity* Electricity in the *year* 2030 via the *activity* Powergeneration.
 
 Secondly, it defines if the specified commodity is consumed (value < 0) or produced (value > 0) and at how much of the commodity per unit of activity.
-In our example of an onshore wind turbine, the activity coefficient can be set to 1 (or anything), since the potential of the power plants is already repesented with the activity profile (there are alternative ways of modeling, e.g. using a *commodity* wind energy and a coefficient profile. That will not be discussed here.).
+In our example of an onshore wind turbine, the activity coefficient can be set to 1 (or anything), since the potential of the power plants is already repesented with the activity profile (there are alternative ways of modeling as shown above).
 
 **converter_coefficient.dat**
 
 | converter_coefficient_parameter | Example value | Explanation |
 | ------ | ------ | ------ |
-| coefficient | 1 | Set the coefficient for WindOnshore for Electricity in the "Powergeneration" mode to 1 and the coeffient for Electricity_curtailed in the "Curtailment" mode to 1. Temporal profiles will be specified elsewhere. |
+| coefficient | 1 | Set the coefficient for WindOnshore for Electricity for the activity "Powergeneration" to 1. You can define a second activity"Curtailment" and set the coefficients for Electricity to 0.8 and Electricity_curtailed to 0.2. |
 
 **converter_capacityParam.dat**
 
@@ -225,10 +243,10 @@ Technical parameters for every converter technology in the given year. The follo
 - vintage: year when *converter* capacity is built
 
 | converter_techParameter | Example value | Explanation |
-| ------ | ------ | ------ |
-| activityUpperLimit | 0 | Limits the activity of the *converter* technology in the given year to values above the given value. Can be used e.g. for must-run technologies. |
-| activityUpperLimit | 1 | Limits the activity of the *converter* technology in the given year to values below the given value. |
-| lifeTime | 25 | Technical lifetime in years of a converter unit. Used for vintaging. |
+| ----------------------- | ------------- | ----------- |
+| activityUpperLimit      |        0      | Limits the activity of the *converter* technology in the given year to values above the given value. Can be used e.g. for must-run technologies. |
+| activityUpperLimit      |        1      | Limits the activity of the *converter* technology in the given year to values below the given value. |
+| lifeTime                |       25      | Technical lifetime in years of a converter unit. Used for vintaging. |
 
 ### Accounting
 
@@ -268,8 +286,8 @@ Sets:
 **accounting_perIndicator.dat**
 
 | accounting_perIndicator_parameter | Example value | Explanation |
-| ------ | ------ | ------ |
-| perIndicator | 1 | You can link the different cost components, such as investment costs ("Invest"), OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
+| --------------------------------- | ------------- | ----------- |
+| perIndicator                      |       1       | You can link the different cost components, such as investment costs ("Invest"), OMVar, and OMFix, to the total system costs by setting a value of 1 for each. |
 
 ## Data sources
 
