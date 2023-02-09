@@ -243,8 +243,9 @@ def build_set_table(sets_raw):
         else:
             symbol = v[0]
             name = v[0]    
-        symbol= f"${symbol.strip()}$"
-        new_sets.append([symbol, name, domain, v[-1]])
+        stripped = symbol.strip()
+        formated= f"${stripped}$"
+        new_sets.append([formated, name, domain, v[-1]])
     # Join common symbols
     unique_sets = set([s[0] for s in new_sets])
     out_sets = []
