@@ -7,7 +7,7 @@
 
 # %%
 # importing dependencies
-from remix.framework.tools.utilities import read_remix_gdx_all
+from remix.framework.tools.gdx import GDXEval
 from remix.framework.tools.plots import plot_network, plot_choropleth
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -18,7 +18,7 @@ result_dir = "./results"
 idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
-results = read_remix_gdx_all(f"{result_dir}/tutorial_103.gdx")
+results = GDXEval(f"{result_dir}/tutorial_103.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 
@@ -45,13 +45,9 @@ transport_caps.loc[idx[:, :, :, "2030", :, "Elec", "total"], :].round(2)
 
 # %%
 transport_flows = results["transport_line_flows_annual"]
-transport_flows = transport_flows[
-    transport_flows.abs() > 0.1
-].dropna()  # Remove all flows with less than 0.1 GWh
+transport_flows = transport_flows[transport_flows.abs() > 0.1].dropna()  # Remove all flows with less than 0.1 GWh
 
-transport_flows = (
-    transport_flows.loc[idx[:, :, :, :, :, "Elec", "netto"], :].div(1e3).round(2)
-)  # Convert to TWh
+transport_flows = transport_flows.loc[idx[:, :, :, :, :, "Elec", "netto"], :].div(1e3).round(2)  # Convert to TWh
 
 transport_flows
 # %% [markdown]
@@ -63,10 +59,7 @@ transport_flows
 commodities = results["commodity_balance"]
 
 elec_CH = (
-    commodities.loc[idx[:, "CH_model", "2030", :, "Elec"], :]
-    .groupby(["timeModel", "techs"])
-    .sum()
-    .unstack("techs")
+    commodities.loc[idx[:, "CH_model", "2030", :, "Elec"], :].groupby(["timeModel", "techs"]).sum().unstack("techs")
 )
 
 demand_CH = elec_CH.loc[:, idx[:, "Demand"]]
@@ -90,10 +83,7 @@ last_hour_max = rolling_mean.argmax()
 last_hour_min = rolling_mean.argmin()
 # %%
 # visualization of generation in week with highest transmission to model region CH
-technology_colors = {"CCGT": "#ff5f2d",
-                     "PV": "#ffc000",
-                     "Wind_onshore": "#9dc3e6",
-                     "HVDC": "#70ad47"}
+technology_colors = {"CCGT": "#ff5f2d", "PV": "#ffc000", "Wind_onshore": "#9dc3e6", "HVDC": "#70ad47"}
 background_color = "#fffaebff"
 timeslice = range(last_hour_max - hours_per_interval, last_hour_max)
 
@@ -149,12 +139,7 @@ df_annual = (
 df_annual = df_annual.loc[idx[["DE", "CH", "FR", "IT"], "2030", :, "Elec", "netto"]]
 
 map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
-map_wind = (
-    df_annual.loc[idx[:, :, "Wind_onshore"], idx[:]]
-    .groupby("accNodesModel")
-    .sum()
-    .div(1e3)
-)
+map_wind = df_annual.loc[idx[:, :, "Wind_onshore"], idx[:]].groupby("accNodesModel").sum().div(1e3)
 
 fig = plt.figure(figsize=figsize_dual)
 fig.patch.set_facecolor(background_color)

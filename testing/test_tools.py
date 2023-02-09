@@ -66,8 +66,5 @@ class TestUtilities:
     def test_read_timeseries_range():
         raise NotImplementedError
 
-    def test_read_remix_gdx_all():
-        raise NotImplementedError
-
-    def test_read_remix_gdx_symbol():
+    def test_read_gdx_symbol():
         raise NotImplementedError
