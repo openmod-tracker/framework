@@ -7,6 +7,6 @@
 :glob:
 :maxdepth: 1
 
-energy-conversion
-conversion-units
+energy-conversion-intro
+energy-conversion-indicators
 ```
