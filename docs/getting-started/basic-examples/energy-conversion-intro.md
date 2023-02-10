@@ -3,11 +3,19 @@ title: "Simple Energy Conversion"
 lang: en-US
 ---
 
+(simple_energy_conversion_intro)=
+
 # Simple Energy Conversion
 
 In this section you learn how the converter component of REMix is working at the example of a methantion plant.
 We will show the flexibilty the modeler has when using REMix to model energy conversion units.
-There will be different approaches, that produce the same outcome but have implrications and restrictions to your model.
+There will be different approaches, that produce the same outcome but have implications and restrictions to your model.
+
+```{tip}
+This example shows the usage of a linear model for the power plant.
+REMix offers methods to create mixed integer models as well, which can be used, for example, for discrete expansion planning or part-load modeling.
+For further information see {ref}`MIP features <explanations_mip_label>`.
+```
 
 ## Introduction
 
@@ -105,6 +113,10 @@ As inputs 198 kg CO<sub>2</sub> per MW of methane and 1.2 MW of hydrogen per MW 
 Last, 20 MWh of heat are generated per 100 MWh of methane production.
 Both, production and consumption data need to be specified in absolute values and are called `coefficient`:
 
+```{note}
+The sign of the `coefficient` is negative in case of consumption and positive for production.
+```
+
 ```python
 >>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Methane"), "coefficient"] = 100
 >>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Hydrogen"), "coefficient"] = -120
@@ -113,11 +125,14 @@ Both, production and consumption data need to be specified in absolute values an
 
 ```
 
-```{caution}
-You have to make sure to provide the correct names to all columns, otherwise the model cannot work.
+```{note}
+The connection between the inputs and outputs of the converter units is established by the so called `activity`.
+The value of the activtiy is between 0 and 1, where 0 means the units are shut down and 1 means they produce at full load.
+For our Methanation we therefore create an activity called `Methanegeneration`.
+In our example, it produces 100 MW of the commodity `Methane` per unit available and per `activity`.
 ```
 
-Next, we can account for the variable cost of production which is linked through the `activity` value.
+Next, we can account for the variable cost of production which is also linked through the `activity` value.
 With our setup, 100 MWh of electrical energy are generated per activity per unit of the methanation.
 Since the variable cost given from the table are relative to the production of a single MWh of methane, we have transform this information to make it relative to the production of 100 MWh by multiplying the specific cost with the total production per activity.
 
@@ -146,6 +161,11 @@ We can make the converter follow a simple ramp like so:
 
 ```
 
+```{note}
+Similar to the converters, negative values indicate, that a commodity is consumed.
+Positive values automatically indicate an import or the production of a commodity.
+```
+
 For the heat demand we create a sink, that does not follow a time series but will make a profit per MWh of heat generated to keep it simple in this example.
 
 ```python
@@ -157,9 +177,9 @@ For the heat demand we create a sink, that does not follow a time series but wil
 
 Finally, the indicator accounting defines which indicators are part of the objective function and whether the objective should be minimized or maximized.
 We can also set the ending time step to 6 here, since we only provided demand data for 6 time steps.
-The `indicatorbounds` for the `SystemCost` indicator is `-1`, which indicates that we want to run a minimization.
-The `yearssel` value indicates which year should be optimized.
-This has to be specifiied regardless if there is a single year only or not.
+The `indicatorbounds` for the `SystemCost` indicator is `-1`, which means that we want to run a minimization.
+The `accounting_perinidcator` defines, which other indicators (variable costs, fuel cost, heating revenue, ...) are summed to calculate the total system cost and what the factor is (`perIndicator`), they are multiplied with in that sum.
+The `yearssel` value indicates which year should be optimized, this value has to be specifiied regardless if there is a single year only or not.
 For the variable cost, cost of fuel and the heat revenue, we have to provide the cost factor per indicator.
 The heat revenue is an income, therefor its factor has to be negative.
 
@@ -213,6 +233,8 @@ By this we find, if the specific consumption was setup correctly:
 ```
 
 The next step is to make the same setup but use multiple units of the methanation plant with smaller capacity individually.
+
+(simple_energy_conversion_multiple_units)=
 
 ## Multiple units
 

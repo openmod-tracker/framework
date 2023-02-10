@@ -1,22 +1,19 @@
 ---
-title: "Indicators and Converters"
+title: "Using Indicators"
 lang: en-US
 ---
 
-(simple_energy_conversion_intro)=
+(simple_indicator_intro)=
 
-# Indicators and Converters
+# Using Indicators
 
-There are different ways to model simple energy conversion processes.
-We start with a trivial example of a thermal power plant to introduce
-the modeling approach of REMix.
+In this example we will have a more detailed look on indicators: What they are how we can make use of them in REMix.
+In the first example, indicators are simply used to manage the components of the objective function.
+In this example, we will have a look at tracking CO<sub>2</sub> emissions of a thermal power plant.
 
 ## Introduction
 
-Thermal power plants convert a (fossil) fuel into electricity (and CO<sub>2</sub>).
-An example is a coal power plant.
-In this exemplary plant coal is burned to generate electricity.
-At the same time the power plant emits CO<sub>2</sub>.
+Thermal power plants, for example coal power plants, convert a (fossil) fuel into electricity (and CO<sub>2</sub>).
 The figure below shows a possible model implementation of such a plant in REMix.
 
 ```{figure} /img/REMix_CoalPP.svg
@@ -24,46 +21,13 @@ The figure below shows a possible model implementation of such a plant in REMix.
 Figure: Schema of a thermal power plant.
 ```
 
-There are always different ways of modeling specific technologies.
-We will strictly follow the approach shown in the figure.
 Therefore, the following REMix components are required:
 
-- {ref}`a Source and two Sinks <remix_model_core_sourcesink_label>` and
+- {ref}`a Source and two Sinks <remix_model_core_sourcesink_label>` for coal imports as well as electricity demand and the CO<sub>2</sub> emissions and
 - {ref}`a Converter <remix_model_core_converter_label>`.
 
 In this example, the power plant will provide electricity following a demand profile.
-The fuel to run the plant is imported.
-On top of the electricity production, CO<sub>2</sub> is emitted to the atmosphere.
-The plant is modeled using the Converter component.
-The Converter can be linked with variable operation costs or investment costs, in case a capacity optimization is carried out.
-Cost for fuel, and CO<sub>2</sub> emissions can be referenced to the Source and the Sink.
-
-```{tip}
-This example shows the usage of a linear model for the power plant.
-REMix offers methods to create mixed integer models as well, which can be used, for example, for discrete expansion planning or part-load modeling.
-For further information see {ref}`MIP features <explanations_mip_label>`.
-```
-
-## Create the REMix model
-
-In this part, the data that is required for modeling thermal power plants is listed and explained for the use case of the coal power plant.
-The figure below indicates example data required to set up such a power plant.
-Of course, the data here is only one way of modeling an energy conversion, there are various other possibilities of achieving the same result.
-
-Example values for the information shown in the figure are listed in the table below.
-The data is subdivided into information on the fuel source, the power plant itself as well as the emissions and the electricity demand.
-Since this example focuses on the modeling of the power plant and not on the demand modeling, that section is cut short.
-
-For the fuel we want to make sure it can only be imported.
-To prevent exports, a lower flow value of 0.0 GW is selected.
-For example in case you have a networked system with transport and do not want to allow selling of fuel this is an important setting.
-In this example this constraint is not strictly required, we still introduce it to show how it can be applied.
-Importing fuel is connected with marginal cost; marginal cost for the import is stated as well.
-On top of that, we know the specific CO<sub>2</sub> emission factor associated with the coal.
-
-For the power-plant model we want to impose efficiency, a maximum capacity for extension and cost related terms, i.e. investment and operational cost.
-Also there are options to take amortization and interest rate into account for the economic evaluation.
-The cost of emissions is provided as well.
+The table below shows an overview of the techno-economic data we want to provide to our REMix model:
 
 | Component   | Parameter                      |    Value | Unit    | Comment                 |
 |:----------- |:------------------------------ | --------:|:------- |:----------------------- |
@@ -77,15 +41,30 @@ The cost of emissions is provided as well.
 | Emissions   | Cost                           |    0.060 | M€/kt   |                         |
 | Electricity | Demand profile                 |        - | -       |                         |
 
-To model this setup we will make use of the {class}`remix.framework.api.instance.Instance` class.
-The figure below includes the accounting for our specific case:
+For the fuel we want to make sure it can only be imported, we therefore set a lower value to the flow of 0.0 GW.
+For example in case you have a networked system with transport and do not want to allow selling of fuel this is an important setting.
+In this example this constraint is not strictly required, we still introduce it to show how it can be applied.
+Importing fuel is connected with marginal cost; marginal cost for the import is stated as well.
+On top of that, we know the specific CO<sub>2</sub> emission factor associated with the coal.
+
+For the power-plant model we want to set efficiency, a maximum capacity for extension and cost related terms, i.e. investment and operational cost.
+Also there are options to take amortization and interest rate into account for the economic evaluation.
+The cost of emissions is provided as well.
+
+## Tracking emissions with a commodity
+
+### Build the REMix model
+
+First, we have to define, how we want to setup the REMix model.
+Here REMix also offers a lot of flexbility, similar to what we have seen in the {ref}`introductory example <simple_energy_conversion_intro>`.
+Since we want to keep track of the CO<sub>2</sub> emissions specifically in the example, we will first show, how to model the emissions as an own commodity.
 
 ```{figure} /img/REMix_CoalPP_accounting.svg
 :align: center
 Figure: Schema of thermal power plant implementation in REMix with accounting.
 ```
 
-We start with the imports and the general setup of a single-region model:
+As in the previous example, we only need a single region and we will make use of the {class}`remix.framework.api.instance.Instance` class.
 
 ```python
 >>> from remix.framework.api.instance import Instance
@@ -101,7 +80,7 @@ We start with the imports and the general setup of a single-region model:
 After creating our `Instance` object and adding the data-model lookup, we can add the technology data from the table.
 First, we add the lower profile for the fuel import, which sets a lower limit of 0.
 Then we can add the cost for the coal imports.
-The marginal costs are applied by defining so called `indicators` and the respective value per flow of the commodity.
+The marginal costs are applied with the `indicators` and the respective value per flow of the commodity.
 
 ```python
 >>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "FuelImport", "Coal"), "usesLowerProfile"] = 1
@@ -110,39 +89,14 @@ The marginal costs are applied by defining so called `indicators` and the respec
 ```
 
 Next, we can create the thermal power plant.
-A characteristic feature of REMix is that instead of using single conversion units with variable capacity, it uses multiple units with identical capacities.
-This makes fractional units possible in linear modeling.
-In mixed-integer expansion modeling, it is however possible to restrict the model to complete units.
-All parameters like efficiency, cost etc. are always relative to the production of a single unit in that latter case.
-
-```{note}
-ToDo: Reference to detailed explanation of commodity balance and how this is a mathematical model simplification.
-```
-
-We begin by specifying the number of converter units available to the model. Since we want a power plant with 5 GW electrical production capacity, we could have a single 5 GW unit, five 1 GW units, half a 10 GW unit or whatever combination leads to our target size. However, since variable cost or investment cost are often relative to the electrical production, we can choose five 1 GW units to make calculation of the parameters simple.
+We begin by specifying the number of converter units available to the model and apply the approach with multiple units of a normed size as show in {ref}`this section <simple_energy_conversion_multiple_units>`, because our data is related to the production of electricity.
+For an efficiency of 40 % the plant needs to consume 2.5 units of coal for every unit of electricity produced.
+The CO<sub>2</sub> emissions are linked with the CO<sub>2</sub> emission factor: Per unit of coal, 0.36 units of CO<sub>2</sub> are emitted.
+Since we have to make the definition of the CO<sub>2</sub> emissions relative to the number of units and the activity, {math}`0.36 \cdot 2.5 = 0.9` units of CO<sub>2</sub> are emitted per activity of the plant.
 
 ```python
 >>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CoalPowerPlant"), "unitsBuild"] = 5
 >>> m.parameter.converter_coefficient.loc[("CoalPowerPlant", "2030", "Powergeneration", "Electricity"), "coefficient"] = 1
-
-```
-
-```{note}
-The connection between the inputs and outputs of the converter units is established by the so called `activity`.
-The value of the activtiy is between 0 and 1, where 0 means the units are shut down and 1 means they produce at full load.
-For our `Coal Power Plant` we therefore create an activity called `Powergeneration`.
-It produces 1 GW of the commodity `Electricity` per unit available (`unitsBuild`) and per `activity`.
-```
-
-The efficiency value of the power plant is defined implicitly in REMix.
-After specifying the production of electricity with the `coefficient`, we do the same for the consumption of coal and for the production of CO<sub>2</sub>.
-The sign of the `coefficient` is negative in case of consumption.
-For an efficiency of 40 % the plant needs to consume 2.5 units of coal for every unit of electricity produced.
-The CO<sub>2</sub> emissions are linked with the CO<sub>2</sub> emission factor.
-Per unit of coal, 0.36 units of CO<sub>2</sub> are emitted.
-Since we have to make the definition of the CO<sub>2</sub> emissions relative to the number of units and the activity, {math}`0.36 \cdot 2.5 = 0.9` units of CO<sub>2</sub> are emitted.
-
-```python
 >>> m.parameter.converter_coefficient.loc[("CoalPowerPlant", "2030", "Powergeneration", "Coal"), "coefficient"] = -2.5
 >>> m.parameter.converter_coefficient.loc[("CoalPowerPlant", "2030", "Powergeneration", "CO2"), "coefficient"] = 0.9
 
@@ -157,12 +111,10 @@ Therefore, the value of the variable cost of operation per activity is the same 
 
 ```
 
-We can add the availability factor, which is linked to the activity again.
-An availabilty of 90 % means can be specified with the `activityUpperLimit` of the converter.
-Also, we have to add a `lifeTime` value other than zero, otherwise the converter is not available in the model.
+Finally, we have to add a `lifeTime` value other than zero, otherwise the converter is not available in the model.
 
 ```python
->>> m.parameter.converter_techparam.loc[("CoalPowerPlant", "2030"), ["activityUpperLimit", "lifeTime"]] = [0.9, 40]
+>>> m.parameter.converter_techparam.loc[("CoalPowerPlant", "2030"), "lifeTime"] = 40
 
 ```
 
@@ -185,9 +137,14 @@ We allow for unlimited CO<sub>2</sub> emissions but apply a variable cost to the
 
 ```
 
-Finally, the indicator accounting defines which indicators are part of the objective function and whether the objective should be minimized or maximized. We can also set the ending time step to 6 here, since we only provided demand data for 6 time steps.
-Note that the cost for CO<sub>2</sub> are negative from the setup above, since CO<sub>2</sub> is leaving the system boundaries.
-Therefore, the `CO2Cost` indicator is weighted with a negative factor into the indicator `SystemCost`.
+Finally, we set up the indicator accounting to build the obejctive function.
+We can also set the ending time step to 6 here, since we only provided demand data for 6 time steps.
+
+```{caution}
+The factor for the CO<sub>2</sub> emissions is negative.
+This is because from the setup with CO<sub>2</sub> as a separate commodity, it leaves the system's boundaries and therefore the flow values of the emissions to the emission sink is negative.
+To not subtract the value of the CO<sub>2</sub> emission costs from the other costs, but to add it, we have to change the sign by multiplying it with -1.
+```
 
 ```python
 >>> m.parameter.accounting_perindicator.loc[("SystemCost", "OMVar", "global", "2030"), "perIndicator"] = 1
@@ -195,6 +152,13 @@ Therefore, the `CO2Cost` indicator is weighted with a negative factor into the i
 >>> m.parameter.accounting_perindicator.loc[("SystemCost", "CO2Cost", "global", "2030"), "perIndicator"] = -1
 >>> m.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
 
+```
+
+### Run the model
+
+Now we can run the model and have a look at the results.
+
+```python
 >>> m.datadir = "conversion_model"
 >>> m.write()
 >>> ();m.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
@@ -202,8 +166,31 @@ Therefore, the `CO2Cost` indicator is weighted with a negative factor into the i
 
 ```
 
-For example, we can obtain the CO2 emissions from the results' annual commodity balance value, or the objective value
+For example, we can obtain the CO<sub>2</sub> emissions from the results' annual commodity balance value, or the objective value
 for the system cost:
+
+```python
+>>> m.result["commodity_balance_annual"].loc[("global", "2030", "Emissions", "CO2", "netto")].squeeze()
+-13.5
+
+>>> m.result["indicator_accounting"].loc[("global", "2030", "SystemCost")].squeeze()
+1.2
+
+```
+
+Now, let's change it up a little bit: We can define negative `CO2Cost` per flow of emissions (the emissions flow will always be negative to the system as explained in the previous section).
+When doing that, we have the change the perIndicator factor to positive 1 and rerun the model.
+
+```python
+>>> m.parameter.accounting_sourcesinkflow.loc[("CO2Cost", "global", "2030", "Emissions", "CO2"), "perFlow"] = -0.06
+>>> m.parameter.accounting_perindicator.loc[("SystemCost", "CO2Cost", "global", "2030"), "perIndicator"] = 1
+>>> m.write()
+>>> ();m.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+(...)
+
+```
+
+We can see, there is no difference in any of the results:
 
 ```python
 >>> m.result["commodity_balance_annual"].loc[("global", "2030", "Emissions", "CO2", "netto")].squeeze()
@@ -222,9 +209,11 @@ The decision of modeling a component with or without commodities is always a que
 Therefore, the next subsection presents a different approach to model the same system without introducing CO<sub>2</sub> as a commodity but linking it to coal imports.
 ```
 
-## A different take on emission modeling
+## Tracking emissions with an indicator
 
 In this section, a second approach of modeling the same system as above with an identical outcome is presented and investigated.
+
+### Build the REMix model
 
 In our first model there was no real need for a CO<sub>2</sub> commodity, since it did not have any other purpose than in the accounting.
 This means we introduced more mathematical and modeling complexity than necessary with the additional commodity balance for the CO<sub>2</sub>.
