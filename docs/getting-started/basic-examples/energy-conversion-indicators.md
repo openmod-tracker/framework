@@ -223,7 +223,7 @@ The approach for that is shown in the figure below.
 
 ```{figure} /img/REMix_CoalPP_accounting_no_CO2_commodity.svg
 :align: center
-Figure: Schema of the thermal power plant implementation in REMix without a separate CO2 commodity.
+Figure: Schema of the thermal power plant implementation in REMix without a separate CO<sub>2</sub> commodity.
 ```
 
 To model this, we have to modify our data accordingly.
@@ -261,8 +261,8 @@ This is because the flow of fuel to which the emissions are linked to is always 
 
 ```
 
-We can verify, that we get the same results. However, the CO2Emissions are now obtained from the indicator accounting
-instead of the commodity balance, since CO2 is not a commodity anymore.
+We can verify, that we get the same results.
+The `CO2Emissions` are now obtained from the indicator accounting instead of the commodity balance, since CO<sub>2</sub> is not a commodity anymore.
 
 ```python
 >>> m.result["indicator_accounting"].loc[("global", "2030", "CO2Emissions")].squeeze()
