@@ -5,7 +5,6 @@ lang: en-US
 
 # Feature overview
 
-[//]: # "TODO: Provide the links to the Tutorials which introduce a particular feature the first time"
 
 ## Usable modeling features
 
@@ -19,9 +18,19 @@ This is a basic feature of the model framework which is frequently used. It refe
 
 #### Storage scheduling
 
+```{figure} /img/Overview_dispatch_storage_converter.svg
+:align: center
+Figure: Dispatch of a PV and gas power plant together with storage scheduling.
+```
+
 The ability to shift power generation and demand in time is another model feature that allows load-balancing. Therefore, storage reservoirs can be used to store any type of energy carrier for a certain time period. In context of dispatch optimization this relates to finding the optimal points in time for charging and discharging energy storage.
 
 #### Unit commitment
+
+```{figure} /img/REMix_MIP_mintime.svg
+:align: center
+Figure: Dispatch optimization with minimum up- and down-times.
+```
 
 Especially the operation of large thermal power plants is subject to technical constraints such as ramping or minimum down-times (time duration for which a power plant must be turned off). To perform a dispatch optimization with respect to these constraints, one needs to use integer variables. The associated unit commitment problems are a very common problem class in the field of electrical power engineering and optimal scheduling of power plant portfolios of utilities. Solving such mixed-integer linear optimization problems is particularly useful when distinct power plant units should be explicitly modeled. Hence, if you have a world model where Europe is a single model region, unit commitment is just overkill.
 
@@ -39,6 +48,11 @@ By expansion planning we usually refer to an extension of the capacities of conv
 
 #### Integer capacity expansion
 
+```{figure} /img/REMix_MIP_invest.svg
+:align: center
+Figure: In integer capacity expansion the total capacity of a power plant consists of a discrete number of units of a technology-specific size.
+```
+
 Depending on your model's scope considering investments into plants of any size might not make sense. It does if you model large areas, where the optimized capacities represent the aggregation of many commercially available power plant units. It also holds for decentral power plants, such as photovoltaics as long as you do not model individual buildings. However, the higher the spatial resolution of your model, the more plausible it is to only allow investment in plants with a fixed unit size (e.g., 5 MW for wind turbines or 50 MW for open-cycle gas turbines) using integer decision variables.
 
 #### Target systems
@@ -49,7 +63,17 @@ A very common application of expansion planning is the identification of target 
 
 The terms brown-field and green-field refer to the model-exogenous (prescribed) capacities of the energy system. If these capacities are 0, we consider the expansion planning to start from the green-field. Opposed to that, if these values are >0 (e.g. based on the installed capacities of the current energy system), we consider it as brown-field expansion planning. However, for multi-regional models, the topology of the transport networks has to be defined in any case. In other words, with regard to networks the expansion planning is always limited to prescribed edges and edges's candidates between nodes.
 
+```{figure} /img/Overview_brown_green_field.svg
+:align: center
+Figure: In a brown-field optimization preexisting capacities are available and additional capacities can be built. In a green-field optimization no preexisting capacities are available.
+```
+
 #### System transformation (myopic or path optimization)
+
+```{figure} /img/Overview_system_transformation.svg
+:align: center
+Figure: A target optimization optimizes one year only. With a myopic optimization several years are calculated one after another without the information of the next years. A path optimization calculates several target years at ones with perfect foresight.
+```
 
 You may also want to know at which point in the future to deploy or decommission a particular plant if you are not only interested in the technology mix or the design of a least-cost power plant portfolio. Furthermore, expansion planning for target systems is only plausible if the time horizon until final implementation is comparably large (e.g. greater than the lifetime of power plants commissioned today). Thus, the path-optimization feature allows you to find optimal transformation pathways, where you usually start from a brown field and consider multiple years for making investment decisions to achieve strategic or political targets at a certain point in the future. However, if you prefer to determine consistent system transformations without a perfect foresight in terms of investment decisions, you can also use a myopic approach, where the investments of a previous year are taken as inputs to the expansion planning of a subsequent year.
 
@@ -98,5 +122,3 @@ One strong assumption of optimization models is that they implicitly have the pe
 ### Disruptive events
 
 To plan energy systems which are robust against disruptive events you may want to consider these events also in your model. However, due to the perfect foresight (see above), disruptions cannot be simply added by appropriately changing the input parameters of a model, especially if expansion planning is enabled. Therefore, the resilience approach can be used where simply two subsequent model runs are performed. The first as typical expansion planning, the second as pure dispatch optimization model which is extended with an additional input, a so-called functionality time series. This allows you to simulate a global drop of the available capacities of the energy system's components (caused by any disruptive event) at a predefined point in time and to observe the system's reaction.
-
-[//]: # "This is a markdown comment template"
