@@ -170,10 +170,10 @@ For example, we can obtain the CO<sub>2</sub> emissions from the results' annual
 for the system cost:
 
 ```python
->>> m.result["commodity_balance_annual"].loc[("global", "2030", "Emissions", "CO2", "netto")].squeeze()
+>>> m.result["commodity_balance_annual"].loc[("global", "2030", "Emissions", "CO2", "netto"), "value"]
 -13.5
 
->>> m.result["indicator_accounting"].loc[("global", "2030", "SystemCost")].squeeze()
+>>> m.result["indicator_accounting"].loc[("global", "2030", "SystemCost"), "value"]
 1.2
 
 ```
@@ -193,10 +193,10 @@ When doing that, we have the change the perIndicator factor to positive 1 and re
 We can see, there is no difference in any of the results:
 
 ```python
->>> m.result["commodity_balance_annual"].loc[("global", "2030", "Emissions", "CO2", "netto")].squeeze()
+>>> m.result["commodity_balance_annual"].loc[("global", "2030", "Emissions", "CO2", "netto"), "value"]
 -13.5
 
->>> m.result["indicator_accounting"].loc[("global", "2030", "SystemCost")].squeeze()
+>>> m.result["indicator_accounting"].loc[("global", "2030", "SystemCost"), "value"]
 1.2
 
 ```
@@ -266,10 +266,10 @@ The `CO2Emissions` are now obtained from the indicator accounting instead of the
 Note, that the emission's value is positive, since it is tied to the import of the fuel with a positive value.
 
 ```python
->>> m.result["indicator_accounting"].loc[("global", "2030", "CO2Emissions")].squeeze()
+>>> m.result["indicator_accounting"].loc[("global", "2030", "CO2Emissions"), "value"]
 13.5
 
->>> m.result["indicator_accounting"].loc[("global", "2030", "SystemCost")].squeeze()
+>>> m.result["indicator_accounting"].loc[("global", "2030", "SystemCost"), "value"]
 1.2
 
 ```
