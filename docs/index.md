@@ -1,4 +1,4 @@
-# REMix
+# Welcome to REMix
 
 REMix is addressing research questions in the field of energy system analysis.
 The main focus is on the broad techno-economical assessment of possible future
@@ -13,57 +13,75 @@ Some key features include:
 
 In this documentation, you find:
 
-## About REMix
+`````{grid} 4
+````{grid-item-card}  About REMix
+:link: about_label
+:link-type: ref
 
-Information about the use cases, the concept and the features of REMix.
+```{image}
 
-```{toctree}
-:maxdepth: 3
-
-about/index
 ```
 
-## User Guide
+````
+````{grid-item-card}  Getting Started
+:link: getting_started_label
+:link-type: ref
 
-Information on how you can get started using REMix as well as the REMix tutorials.
+```{image}
 
-```{toctree}
-:maxdepth: 3
-
-getting-started/index
 ```
 
-## Documentation
+````
+````{grid-item-card}  Documentation
+:link: documentation_label
+:link-type: ref
 
-More in-depth information on modeling of technologies and methods contained in REMix as well as information on the
-variables and equations used in REMix and documentation of the Python API.
+```{image}
 
-```{toctree}
-:maxdepth: 3
-
-documentation/index
 ```
 
-## Contributing
+````
+````{grid-item-card}  Contributing
+:link: contributing_label
+:link-type: ref
 
-Information on how to contribute to developing REMix.
+```{image}
 
-```{toctree}
-:maxdepth: 3
-
-contributing/index
 ```
 
-## Site index
-
-```{eval-rst}
-- :ref:`genindex`
-- :ref:`modindex`
-- :ref:`search`
-```
+````
+`````
 
 ## License
 
 ```{eval-rst}
 .. include:: /../LICENSE
+```
+
+```{toctree}
+:maxdepth: 3
+:hidden:
+
+about/index
+```
+
+```{toctree}
+:maxdepth: 3
+:hidden:
+
+getting-started/index
+```
+
+```{toctree}
+:maxdepth: 3
+:hidden:
+
+documentation/index
+```
+
+```{toctree}
+:maxdepth: 3
+:hidden:
+
+contributing/index
 ```
