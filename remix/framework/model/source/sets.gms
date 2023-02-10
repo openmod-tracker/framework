@@ -1,7 +1,7 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
-* // (remix_model_sets_labe)=
-* // # Sets
+
+* // # sets
 * // Sets are the indices of variables and parameters.
 
 * // ## Reference
