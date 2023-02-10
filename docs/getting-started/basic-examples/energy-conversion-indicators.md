@@ -263,6 +263,7 @@ This is because the flow of fuel to which the emissions are linked to is always 
 
 We can verify, that we get the same results.
 The `CO2Emissions` are now obtained from the indicator accounting instead of the commodity balance, since CO<sub>2</sub> is not a commodity anymore.
+Note, that the emission's value is positive, since it is tied to the import of the fuel with a positive value.
 
 ```python
 >>> m.result["indicator_accounting"].loc[("global", "2030", "CO2Emissions")].squeeze()
