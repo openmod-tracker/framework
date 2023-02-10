@@ -344,7 +344,7 @@ def get_parsed_equation(raw_equation):
 def reformat_equations(equation_dict):
     new_dict = {}
     for k in equation_dict.keys():
-        new_dict[k] = reformat_equation(equation_dict[k])
+        new_dict[k] = f"""({k})={reformat_equation(equation_dict[k])}"""
     return new_dict
 
 
