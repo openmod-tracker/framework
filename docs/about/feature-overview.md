@@ -5,7 +5,6 @@ lang: en-US
 
 # Feature overview
 
-[//]: # "TODO: Provide the links to the Tutorials which introduce a particular feature the first time"
 
 ## Usable modeling features
 
@@ -123,5 +122,3 @@ One strong assumption of optimization models is that they implicitly have the pe
 ### Disruptive events
 
 To plan energy systems which are robust against disruptive events you may want to consider these events also in your model. However, due to the perfect foresight (see above), disruptions cannot be simply added by appropriately changing the input parameters of a model, especially if expansion planning is enabled. Therefore, the resilience approach can be used where simply two subsequent model runs are performed. The first as typical expansion planning, the second as pure dispatch optimization model which is extended with an additional input, a so-called functionality time series. This allows you to simulate a global drop of the available capacities of the energy system's components (caused by any disruptive event) at a predefined point in time and to observe the system's reaction.
-
-[//]: # "This is a markdown comment template"
