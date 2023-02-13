@@ -80,6 +80,7 @@ $ife %crossover%=0 put "solutiontype 2" /;
 put "startalg 4" /;
 put "epgap %epgap%" /;
 put "quality 1" /;
+put "barcolnz 96" /;
 put "threads %threads%" /;
 put "parallelmode %parallel%" /;
 $if set randomseed put "randomseed %randomseed%" /;
