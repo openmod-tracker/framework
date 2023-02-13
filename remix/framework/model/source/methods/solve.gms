@@ -68,6 +68,7 @@ file opt / "%gams.optdir%cplex.opt" /;
 put opt;
 $ife %names%=0 put "names no" /;
 $ife %rerun%=0 put "rerun no" /;
+$ife %iis%=1 put "iis 1" /;
 $ife %barrier%=1 put "lpmethod 4" /;
 $ife %barrier%=0 put "lpmethod %lpmethod%" /;
 put "barorder %barorder%" /;

@@ -8,6 +8,7 @@ Todo:
     * Implement caching to harmonize with inheritance.
 """
 from __future__ import annotations
+import os
 
 from os.path import exists
 from os.path import join
@@ -97,6 +98,8 @@ class Dataset:
         timeseries = dataframes["timeseries"]
         maps = dataframes["maps"]
         extension = f".{fileformat}"
+        if not os.path.isdir(output_path):
+            os.makedirs(output_path)
         if support_sets:
             # FIXME: We could use the schemas not to hard code this
             sets["set_timemodel"] = build_timeseries_range()

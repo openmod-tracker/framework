@@ -7,7 +7,7 @@
 
 # %%
 # importing dependencies
-from remix.framework.tools.utilities import read_remix_gdx_all
+from remix.framework.tools.gdx import GDXEval
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -17,7 +17,7 @@ result_dir = "./results"
 idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
-results = read_remix_gdx_all(f"{result_dir}/tutorial_102.gdx")
+results = GDXEval(f"{result_dir}/tutorial_102.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 
@@ -74,14 +74,11 @@ print(f"The lowest usage is in the week before hour {mean_min}.")
 # %%
 # reading in data for plotting storage levels in model region
 storlvl = results["storage_level_out"]
-storlvl = storlvl[storlvl.index.isin(['DE_model'], level=1)].unstack(3).droplevel([1, 2, 3])
+storlvl = storlvl[storlvl.index.isin(["DE_model"], level=1)].unstack(3).droplevel([1, 2, 3])
 storlvl.columns = storlvl.columns.get_level_values(1)
 # %%
 # week with the highest usage of batteries
-technology_colors = {"CCGT": "#ff5f2d",
-                     "PV": "#ffc000",
-                     "Wind_onshore": "#9dc3e6",
-                     "Battery": "#cc99ff"}
+technology_colors = {"CCGT": "#ff5f2d", "PV": "#ffc000", "Wind_onshore": "#9dc3e6", "Battery": "#cc99ff"}
 background_color = "#fffaebff"
 timeslice = range(mean_max - hours_per_interval, mean_max)
 
