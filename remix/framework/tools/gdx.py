@@ -1,5 +1,6 @@
 import os
 import pandas as pd
+from typing import Union
 from multiprocessing import Pool
 
 try:
@@ -12,7 +13,7 @@ except ModuleNotFoundError:
     import gamstransfer as gt
 
 
-def read_gdx_symbol(gdx_path: str | dict, gdx_symbol: str):
+def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str):
     """Read in gdx files into pandas.DataFrames with GAMS Transfer.
 
     Parameters
@@ -84,7 +85,7 @@ def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: str):
 
 
 class GDXEval:
-    def __init__(self, gdx: str | dict, fill_ts=True, lazy=True, parallel=True) -> None:
+    def __init__(self, gdx: Union[str, dict], fill_ts=True, lazy=True, parallel=True) -> None:
         """_summary_
 
         Args:
@@ -127,14 +128,14 @@ class GDXEval:
             self._dfs[key] = self.get_symbol(key)
         return self._dfs[key]
 
-    def filter_scens(self, gdx: str | dict) -> str | dict:
+    def filter_scens(self, gdx: Union[str, dict]) -> Union[str, dict]:
         """Checks if the path to the gdx file exists or filters the gdx paths in the case of a dictionary.
 
         Args:
             gdx (str | dict): Path to gdx file or dictionary with gdx paths as values.
 
         Returns:
-            str|dict: Verified path or dictionary with valid gdx paths.
+            str | dict: Verified path or dictionary with valid gdx paths.
         """
         if self._gdx_dict:
             drop_scens = [scen for scen, pth in gdx.items() if not os.path.isfile(pth)]
@@ -145,7 +146,7 @@ class GDXEval:
             raise IOError(f"File {gdx} does not exist, aborting.")
         return gdx
 
-    def get_metadata(self, gdx: str | dict) -> list:
+    def get_metadata(self, gdx: Union[str, dict]) -> list:
         """Open the gdx file to extract symbol list from the metadata.
 
         Args:
