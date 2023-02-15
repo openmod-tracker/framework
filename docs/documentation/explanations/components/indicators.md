@@ -36,7 +36,3 @@ system would develop, so we can set a slack variable that will complement the
 instability so the model is still solvable. A practical example of this
 application can be seen in the basic example {ref}`slack variables
 <slack_variables_label>`.
-
-- Objective function
-- Relations between different variables
-- ...
