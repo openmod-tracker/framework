@@ -9,4 +9,5 @@
 
 energy-conversion-intro
 energy-conversion-indicators
+slack-variables
 ```
