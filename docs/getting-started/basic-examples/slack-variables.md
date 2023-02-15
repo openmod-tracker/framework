@@ -11,7 +11,7 @@ lang: en-US
 It is common to have mathematical infeasibilities when building a model. In this
 example we will show how to use indicators to identify when some constraint is
 to thigh for a system configuration. The REMix components used in this example
-are a one `sink <remix_model_core_sourcesink_label>`, one `source
+are a one {ref}`sink <remix_model_core_sourcesink_label>`, one {ref}`source
 <remix_model_core_sourcesink_label>` and a single {ref}`converter
 <remix_model_core_converter_label>`
 
