@@ -92,8 +92,8 @@ last_hour_min = rolling_mean.argmin()
 # %%
 # visualization of generation in week with highest transmission to model region R3
 technology_colors = {
-    "CCGT_CH4": "#ff5f2d",
-    "OCGT_CH4": "#e7864b",
+    "CCGT": "#ff5f2d",
+    "OCGT": "#e7864b",
     "PV": "#ffc000",
     "WindOnshore": "#9dc3e6",
     "HVDC": "#70ad47",
@@ -127,10 +127,10 @@ lat = [35.0, 57.0]
 lon = [-6.0, 20.0]
 
 centroids = {
-    "R2": (2.34, 47.15),
-    "R1": (10.18, 51.35),
-    "R4": (12.80, 42.61),
-    "R3": (8.17, 46.86),
+    "FR": (2.34, 47.15),
+    "DE": (10.18, 51.35),
+    "IT": (12.80, 42.61),
+    "CH": (8.17, 46.86),
 }
 
 plt.rcParams.update({"figure.autolayout": True})  # use tight_layout
@@ -148,10 +148,10 @@ figsize_single = (7.5, 6)
 df_annual = results["commodity_balance_annual"]
 df_annual = (
     df_annual.reset_index()
-    .replace({"R3_model": "R3", "R1_model": "R1", "R2_model": "R2", "R4_model": "R4"})
+    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
     .set_index(df_annual.index.names)
 )
-df_annual = df_annual.loc[idx[["R1", "R3", "R2", "R4"], "2050", :, "Elec", "netto"]]
+df_annual = df_annual.loc[idx[["DE", "CH", "FR", "IT"], "2050", :, "Elec", "netto"]]
 
 map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
 map_wind = (
@@ -194,7 +194,7 @@ plot_choropleth(
 n2n_flow = results["transport_line_flows_annual"]
 n2n_flow = (
     n2n_flow.reset_index()
-    .replace({"R3_model": "R3", "R1_model": "R1", "R2_model": "R2", "R4_model": "R4"})
+    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
     .set_index(n2n_flow.index.names)
 )
 
@@ -278,7 +278,7 @@ def plot_total_capacities(df, ax, nodesData, techs, years):
 
 
 # generation capacities
-generation_techs = ["CCGT_CH4", "OCGT_CH4", "PV", "WindOnshore"]
+generation_techs = ["CCGT", "OCGT", "PV", "WindOnshore"]
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
@@ -318,7 +318,7 @@ def plot_year_generation(df, ax, nodesData, techs, commodity, years):
 
 
 # generation capacities
-generation_techs = ["CCGT_CH4", "OCGT_CH4", "PV", "WindOnshore"]
+generation_techs = ["CCGT", "OCGT", "PV", "WindOnshore"]
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)

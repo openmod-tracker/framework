@@ -303,8 +303,8 @@ accounting_converteractivity
 # technologies in REMix is introduced.
 #
 # In this basic model, we introduce the possibility for the model to build
-# methane-fired combined-cycle gas turbines (CCGT_CH4), regular gas turbines
-# (OCGT_CH4), solar power plants (PV) and onshore wind turbine (WindOnshore).
+# methane-fired combined-cycle gas turbines (CCGT), regular gas turbines
+# (OCGT), solar power plants (PV) and onshore wind turbine (WindOnshore).
 # The names chosen for the technologies are completely arbitrary.
 #
 # There is two special converter technologies in this model. `GreenImport`
@@ -314,17 +314,17 @@ accounting_converteractivity
 # "converter_techParam.dat"
 # setting technology parameters
 m.set.add(
-    ["CCGT_CH4", "OCGT_CH4", "LiIon", "PV", "WindOnshore", "GreenImport"],
+    ["CCGT", "OCGT", "LiIon", "PV", "WindOnshore", "GreenImport"],
     "converter_techs",
 )
 converter_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.set.converter_techs, ["2020"]])
 )
 converter_techParam.loc[
-    idx[["CCGT_CH4", "OCGT_CH4", "GreenImport"], :], "lifeTime"
+    idx[["CCGT", "OCGT", "GreenImport"], :], "lifeTime"
 ] = 30  # years
 converter_techParam.loc[
-    idx[["CCGT_CH4", "OCGT_CH4", "GreenImport", "LiIon"], :], "activityUpperLimit"
+    idx[["CCGT", "OCGT", "GreenImport", "LiIon"], :], "activityUpperLimit"
 ] = 1  # availability of technology
 
 converter_techParam.loc[idx["PV"], "lifeTime"] = 20  # years
@@ -375,17 +375,17 @@ converter_coefficient = pd.DataFrame(
     )
 )
 converter_coefficient.loc[
-    idx["CCGT_CH4", :, "Powergen", "Elec"], "coefficient"
+    idx["CCGT", :, "Powergen", "Elec"], "coefficient"
 ] = 1  # GWh_el
 converter_coefficient.loc[
-    idx["CCGT_CH4", :, "Powergen", "CH4"], "coefficient"
+    idx["CCGT", :, "Powergen", "CH4"], "coefficient"
 ] = -1.59  # GWh_ch
 
 converter_coefficient.loc[
-    idx["OCGT_CH4", :, "Powergen", "Elec"], "coefficient"
+    idx["OCGT", :, "Powergen", "Elec"], "coefficient"
 ] = 1  # GWh_el
 converter_coefficient.loc[
-    idx["OCGT_CH4", :, "Powergen", "CH4"], "coefficient"
+    idx["OCGT", :, "Powergen", "CH4"], "coefficient"
 ] = -2.13  # GWh_ch
 
 converter_coefficient.loc[idx["PV", :, "Powergen", "Elec"], "coefficient"] = 1  # GWh_el
@@ -472,35 +472,35 @@ accounting_converterUnits = pd.DataFrame(
 ).sort_index()
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT_CH4", "2020"], "perUnitBuild"
+    idx["Invest", "global", "CCGT", "2020"], "perUnitBuild"
 ] = 700.0  # Mio EUR per unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT_CH4", "2020"], "useAnnuity"
+    idx["Invest", "global", "CCGT", "2020"], "useAnnuity"
 ] = 1  # binary yes/no
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT_CH4", "2020"], "amorTime"
+    idx["Invest", "global", "CCGT", "2020"], "amorTime"
 ] = 30  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT_CH4", "2020"], "interest"
+    idx["Invest", "global", "CCGT", "2020"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "CCGT_CH4", "2020"], "perUnitTotal"
+    idx["OMFix", "global", "CCGT", "2020"], "perUnitTotal"
 ] = 28.0  # Mio EUR per unit
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "OCGT_CH4", "2020"], "perUnitBuild"
+    idx["Invest", "global", "OCGT", "2020"], "perUnitBuild"
 ] = 400.0  # Mio EUR per unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "OCGT_CH4", "2020"], "useAnnuity"
+    idx["Invest", "global", "OCGT", "2020"], "useAnnuity"
 ] = 1  # binary yes/no
 accounting_converterUnits.loc[
-    idx["Invest", "global", "OCGT_CH4", "2020"], "amorTime"
+    idx["Invest", "global", "OCGT", "2020"], "amorTime"
 ] = 30  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "OCGT_CH4", "2020"], "interest"
+    idx["Invest", "global", "OCGT", "2020"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "OCGT_CH4", "2020"], "perUnitTotal"
+    idx["OMFix", "global", "OCGT", "2020"], "perUnitTotal"
 ] = 16.0  # Mio EUR per unit
 
 accounting_converterUnits.loc[
