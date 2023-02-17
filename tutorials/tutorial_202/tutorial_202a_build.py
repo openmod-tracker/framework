@@ -31,48 +31,14 @@ from remix.framework.schema.templates import read_named_remix_csv
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]
-# ### General introduction to building models in REMix
+# ### Initialize the model in REMix
 #
-# For the setup of a model in REMix, preprocessing of data is necessary. To do
-# that, the tutorials make use of Pandas DataFrames. These are separately set up
-# and collected in lists, before these are being written to *.dat files that are
-# used as input to the solver.
-#
-# For the creation of Pandas (pd) DataFrames, we will typically use the
-# pd.DataFrame class. In addition, we use the pd.MultiIndex.from_product()
-# method to generate a multi-index (e.g. three index layers with the first
-# describing the indicator, the second describing the indicator used to derive
-# the first indicator and third the years).
-#
-# In the following section, the lists to collect the Pandas DataFrames in are
-# initialized in the Instance `m` (as in "model"). This object is a container in
-# which we will collect all necessary model data.
-#
-# Not all of the lists initialized with the Instance `m` will be filled in this
-# first tutorial. This is especially true for storage technologies and energy
-# transportation. These two concepts (and more) will be introduced in later tutorials.
-#
-# One more note: if you do not provide a feature (i.e. fill an empty list),
-# REMix will run anyway without that feature but with the other available
-# files/features, unless that feature is strictly necessary, like a regional
-# mapping.
-#
-# If you are not yet familiar with the basic functions of Pandas, you can check
-# out the 10-minute tutorial in the Pandas documentation:
-# https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html
-
 # %%
 # initialize model structure of REMix
 m = Instance()
 # %% [markdown]
 #
-# When printing `m`, you will see all REMix features it includes. For the
-# tutorials, we have prepared a specific template "tutorials" that only includes
-# the parameters, profiles, sets and maps that are used during this first
-# tutorial to keep things neat and concise here.
-#
-# If you want to load a REMix instance with all possible features instead, just
-# call `m = Instance()` instead.
+# When printing `m`, you will see all REMix features it includes.
 #
 # For the purpose of the REMix tutorials, we have prepared some dummy data with
 # time profiles that are loaded here.
@@ -83,37 +49,11 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # ### Defining the model scope
 #
 # Here is where the model building starts.
-# First of all, we define the modelscope.
+# First of all, we define the model scope.
 #
 # The model scope describes the fundamental dimensions of the model, e.g. which
 # distinct regions and years are modeled.
 #
-# #### Spatial scope
-#
-# - `set.nodesdata` : describes the regions for which input data is provided
-# such as profiles and capacities for
-# power plants
-# - `set.nodesmodel` : describes the model regions which can be the same as the
-# data regions if the optimization should be done in full resolution. However,
-# they can also be aggregated regions such as BeNeLux for aggregating Belgium,
-# Netherlands and Luxembourg.
-# - `map.aggregatenodesmodel` : describes the aggregation mapping for data to
-# model regions. This can be a 1:1 mapping (like `CH_data` to `CH_model`) or a
-# n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to `DE_model`) if
-# multiple data regions should be summed up to a model region.
-#
-# #### Temporal scope
-#
-# - `set.years` : the individual years which can be modeled for historical and
-# new power plants
-# - `set.yearssel` : the years which should be optimized during the run.
-# Since we are doing path optimization we will optimize multiple years
-#
-# Our model will comprise four regions, also referred to as "nodes", whose names
-# can be arbitrarily chosen. Here, they are called `CH_model`, `DE_model`,
-# `FR_model` and `IT_model` (although having nothing to do with the actual
-# energy systems of the countries these abbreviations hint at).
-
 # %%
 # "map_aggregateNodesModel.dat"
 # DataFrame for aggregation from data to model regions
@@ -221,7 +161,7 @@ accounting_indicatorBounds_global.loc[
 ] = 4500000.0  # rounded value
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "endyear"
-] = 50  # The duration of the last period. (used for discounting emissions)  # TODO: why 50?
+] = 10  # The duration of the last period. (used for discounting emissions)  # TODO: why 50?
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "integral"
 ] = 1  # If enabled, indicator will also be accounted for years between yearssel
@@ -514,29 +454,6 @@ for data_node in m.set.nodesdata:
 
 m.profile.converter_activityprofile
 converter_activityProfile.iloc[:, 0:8]
-# converter_activityprofile = read_named_csv("input/converter_activityprofile.csv", "converter_activityprofile")
-# m.profile.add(converter_activityprofile, "converter_activityprofile")
-
-# for data_node in ["DE_data", "FR_data", "CH_data", "IT_data"]:
-
-#     converter_activityProfile = profiles[["PV", "WindOnshore"]]
-
-#     # convert from MW to GW
-#     converter_activityProfile = converter_activityProfile.div(1e3).T
-
-#     converter_activityProfile = converter_activityProfile.div(
-#         converter_activityProfile.max(axis=1), axis=0
-#     )
-#     converter_activityProfile.index.names = ["techs"]
-
-#     converter_activityProfile["region"] = data_node
-#     converter_activityProfile["years"] = "2030"
-#     converter_activityProfile["type"] = "upper"
-#     converter_activityProfile = converter_activityProfile.reset_index().set_index(
-#         ["region", "years", "techs", "type"]
-#     )
-
-#     m.profile.add(converter_activityProfile, "converter_activityprofile")
 
 m.profile.converter_activityprofile.iloc[:, 0:8]
 # %%
@@ -656,7 +573,6 @@ accounting_converterUnits.loc[
 ] = -1
 accounting_converterUnits.dropna(how="all", inplace=True)
 accounting_converterUnits.fillna(0, inplace=True)
-# accounting_converterUnits.fillna(0, inplace=True)
 
 m.parameter.add(accounting_converterUnits, "accounting_converterunits")
 accounting_converterUnits
@@ -665,17 +581,17 @@ accounting_converterUnits
 #
 # #### Adding a demand profile as sink
 #
-# In this part, we set a demand of each node.
+# In this part, we set a demand for each node.
 # The region names and years have to be included in the
-# `map.aggregatenodesmodel` and `set.years` defined in the beginning. The name
-# for the source-sink technology (here: `Demand`) can be freely chosen.
+# `map.aggregatenodesmodel` and `set.years` defined in the beginning.
+# The name for the source-sink technology can be freely chosen.
 #
 # We need to specify that the demand is applied to the electrical commodity and
 # that this profile needs to be matched exactly on an hour-by-hour level.
 
 # %%
 # "sourcesink_profile.dat"
-# load the profiles DataFrame, select the demand column
+# load the profiles DataFrame, select the demand columns
 demand = profiles[["demand", "demand_IT", "demand_FR", "demand_CH"]]
 
 demand = demand.div(1e3).mul(-1)
@@ -726,10 +642,11 @@ sourcesink_config
 # #### Add sources for fuels and sinks for carbon emissions
 #
 # Since the gas turbine technologies use CH4 as a fuel, we need to allow import
-# of CH4 for the model region `DE_model` (since the technology is only installed
-# there). This is very similar to the source-sink technology we used for the
-# electrical demand. However, in this case we want to be able to import an
-# unlimited amount of fuel at a fixed price of 0.0306 million EUR/GWh_ch.
+# of CH4 for the model.
+# This is very similar to the source-sink technology we used for the
+# electrical demand.
+# However, in this case we want to be able to import an unlimited amount of fuel
+# at a fixed price of 0.0306 million EUR/GWh_ch.
 # By adding a lower profile of 0, we ensure the model cannot export fuel to make
 # money.
 
@@ -781,9 +698,10 @@ accounting_sourcesinkFlow.loc[
 accounting_sourcesinkFlow.loc[
     idx["FuelCost", :, "2050", :], "perFlow"
 ] = 0.0450  # Mio EUR per GWh_ch CH4
+
 # Emission factor of Natural Gas: 0.2016 kton/GWh
 # Calculated from: https://www.umweltbundesamt.de/sites/default/files/medien/479/publikationen/cc_28-2022_emissionsfaktoren-brennstoffe_bf.pdf
-accounting_sourcesinkFlow.loc[idx["Carbon", :], "perFlow"] = 0.2016  # kton/GWh
+accounting_sourcesinkFlow.loc[idx["Carbon", :], "perFlow"] = 0.2016  # ktonnes/GWh
 
 m.parameter.add(accounting_sourcesinkFlow, "accounting_sourcesinkflow")
 accounting_sourcesinkFlow
@@ -792,8 +710,7 @@ accounting_sourcesinkFlow
 #
 # After loading the model and dependencies from our base model, we can now
 # simply add the components of the transport technology.
-# In this tutorial, this will be a high-voltage direct current ("HVDC") grid.
-
+#
 # %% [markdown]
 # First we need to set up the link connections in the data by defining the
 # starting and ending node of each link
@@ -831,10 +748,6 @@ link_lengths.loc[idx["DE__FR", "land"], ["distance"]] = 1006.3
 link_lengths.loc[idx["FR__CH", "land"], ["distance"]] = 660.1
 link_lengths.loc[idx["DE__CH", "land"], ["distance"]] = 528.8
 link_lengths.loc[idx["CH__IT", "land"], ["distance"]] = 630.0
-# link_lengths.loc[idx["DE__FR", "sea"], ["distance"]] = 0.0
-# link_lengths.loc[idx["FR__CH", "sea"], ["distance"]] = 0.0
-# link_lengths.loc[idx["DE__CH", "sea"], ["distance"]] = 0.0
-# link_lengths.loc[idx["CH__IT", "sea"], ["distance"]] = 0.0
 # link_lengths = link_lengths.dropna()
 
 m.parameter.add(link_lengths, "transport_distanceparam")
@@ -910,7 +823,8 @@ m.parameter.add(coef_per_dist, "transport_coefperdistance")
 coef_per_dist
 # %% [markdown]
 # Define indicators for each line built
-# (for HVDC this is an AC/DC converter station at the beginning and end of the line)
+# (for HVDC this is an AC/DC converter station at the beginning and end of the
+# line)
 # %%
 # "accounting_transportLines.dat"
 area = ["global"]
@@ -1031,9 +945,9 @@ accounting_storageUnits
 # ### Writing DataFrames to files
 #
 # In this section we collect the DataFrames from the previous sections and
-# convert them to `*.dat` files inside the folder which was specified in the
-# beginning or the `data/` directory by default.
-# Writing to `*.csv` files will work similarly.
+# convert them to `*.dat` files inside the folder which is specified or the
+# `data/` directory by default.
+# Writing to `fileformat="csv"` works similarly (and is the default).
 # %%
 # write all *.dat files to the default `data/` folder
 m.write(fileformat="dat")
