@@ -109,11 +109,12 @@ For simplicity, we will only consider costs for operation and maintenance.
 Our model consists of a variable renewable energy generator.
 
 ```python
->>> n.profile.converter_activityprofile.loc[("R1_data", "2030", "Variable", "upper"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0.1, 0.2, 0.9, 0.2, 0.1, 0.2]
+>>> n.profile.converter_activityprofile.loc[("R1_data", "2030", "VariableGen", "upper"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0.1, 0.2, 0.9, 0.2, 0.1, 0.2]
 >>> n.profile.converter_activityprofile.fillna(0, inplace=True)
->>> n.parameter.converter_capacityparam.loc[("R1_data", "2030", "Variable"), ("unitsLowerLimit", "unitsUpperLimit")] = (0, 10)
->>> n.parameter.converter_coefficient.loc[("Variable", "2030", "Powergeneration", "Electricity"), ("coefficient")] = 1
->>> >>> n.parameter.accounting_converterunits.loc[("OMFix", "R1_data", "Variable", "2030"), "perUnitBuild"] = 5
+>>> n.parameter.converter_capacityparam.loc[("R1_data", "2030", "VariableGen"), ("unitsLowerLimit", "unitsUpperLimit")] = (0, 10)
+>>> n.parameter.converter_coefficient.loc[("VariableGen", "2030", "Powergeneration", "Electricity"), ("coefficient")] = 1
+>>> n.parameter.accounting_converterunits.loc[("OMFix", "R1_data", "VariableGen", "2030"), "perUnitBuild"] = 5
+>>> n.parameter.converter_techparam.loc[("VariableGen", "2030"), "lifeTime"] = 40
 
 ```
 
@@ -121,10 +122,10 @@ And a generator that is always available, one that is dispatchable. Usually this
 investment larger. These are usually further constrained by carbon emissions but in this occasion we set a hard upper limit that is less than the variable generator.
 
 ```python
->>> n.profile.converter_activityprofile.fillna(0, inplace=True)
 >>> n.parameter.converter_capacityparam.loc[("R1_data", "2030", "Dispatchable"), ("unitsLowerLimit", "unitsUpperLimit")] = (0, 5)
 >>> n.parameter.converter_coefficient.loc[("Dispatchable", "2030", "Powergeneration", "Electricity"), ("coefficient")] = 1
 >>> n.parameter.accounting_converterunits.loc[("OMFix", "R1_data", "Dispatchable", "2030"), "perUnitBuild"] = 30
+>>> n.parameter.converter_techparam.loc[("Dispatchable", "2030"), "lifeTime"] = 40
 
 ```
 The load of our system should look similar like the one of the last example. The secured capacity always refers
