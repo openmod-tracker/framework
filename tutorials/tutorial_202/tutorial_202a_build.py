@@ -363,7 +363,7 @@ accounting_converteractivity
 #
 # In this basic model, we introduce the possibility for the model to build
 # methane-fired combined-cycle gas turbines (CCGT_CH4), regular gas turbines
-# (OCGT_CH4), solar power plants (PV) and onshore wind turbine (Wind_onshore).
+# (OCGT_CH4), solar power plants (PV) and onshore wind turbine (WindOnshore).
 # The names chosen for the technologies are completely arbitrary.
 #
 # There is two special converter technologies in this model. `GreenImport`
@@ -373,7 +373,7 @@ accounting_converteractivity
 # "converter_techParam.dat"
 # setting technology parameters
 m.set.add(
-    ["CCGT_CH4", "OCGT_CH4", "LiIon", "PV", "Wind_onshore", "GreenImport"],
+    ["CCGT_CH4", "OCGT_CH4", "LiIon", "PV", "WindOnshore", "GreenImport"],
     "converter_techs",
 )
 converter_techParam = pd.DataFrame(
@@ -391,9 +391,9 @@ converter_techParam.loc[
     idx["PV"], "activityUpperLimit"
 ] = 0  # this value will be replaced later on with the normalized feed-in profile
 
-converter_techParam.loc[idx[["Wind_onshore", "LiIon"], :], "lifeTime"] = 25
+converter_techParam.loc[idx[["WindOnshore", "LiIon"], :], "lifeTime"] = 25
 converter_techParam.loc[
-    idx["Wind_onshore"], "activityUpperLimit"
+    idx["WindOnshore"], "activityUpperLimit"
 ] = 0  # this value will be replaced later on with the normalized feed-in profile
 
 m.parameter.add(converter_techParam, "converter_techparam")
@@ -449,7 +449,7 @@ converter_coefficient.loc[
 
 converter_coefficient.loc[idx["PV", :, "Powergen", "Elec"], "coefficient"] = 1  # GWh_el
 converter_coefficient.loc[
-    idx["Wind_onshore", :, "Powergen", "Elec"], "coefficient"
+    idx["WindOnshore", :, "Powergen", "Elec"], "coefficient"
 ] = 1  # GWh_el
 converter_coefficient.loc[
     idx["GreenImport", :, "Import", "CH4"], "coefficient"
@@ -488,12 +488,12 @@ converter_coefficient
 
 # %%
 # "converter_activityProfile.dat"
-# load the profiles DataFrame, select its PV and Wind_onshore columns
+# load the profiles DataFrame, select its PV and WindOnshore columns
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 
 for data_node in m.set.nodesdata:
     for year in m.set.yearssel:
-        converter_activityProfile = profiles[["PV", "Wind_onshore"]]
+        converter_activityProfile = profiles[["PV", "WindOnshore"]]
 
         # convert from MW to GW
         converter_activityProfile = converter_activityProfile.div(1e3).T
@@ -519,7 +519,7 @@ converter_activityProfile.iloc[:, 0:8]
 
 # for data_node in ["DE_data", "FR_data", "CH_data", "IT_data"]:
 
-#     converter_activityProfile = profiles[["PV", "Wind_onshore"]]
+#     converter_activityProfile = profiles[["PV", "WindOnshore"]]
 
 #     # convert from MW to GW
 #     converter_activityProfile = converter_activityProfile.div(1e3).T
@@ -634,25 +634,25 @@ accounting_converterUnits.loc[
 ] = 25
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", "2020"], "perUnitBuild"
+    idx["Invest", "global", "WindOnshore", "2020"], "perUnitBuild"
 ] = 1173.0
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", "2020"], "useAnnuity"
+    idx["Invest", "global", "WindOnshore", "2020"], "useAnnuity"
 ] = 1
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", "2020"], "amorTime"
+    idx["Invest", "global", "WindOnshore", "2020"], "amorTime"
 ] = 25
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Wind_onshore", "2020"], "interest"
+    idx["Invest", "global", "WindOnshore", "2020"], "interest"
 ] = 0.06
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "Wind_onshore", "2020"], "perUnitTotal"
+    idx["OMFix", "global", "WindOnshore", "2020"], "perUnitTotal"
 ] = 25.8
 accounting_converterUnits.loc[
-    idx["Delta_Wind", "global", "Wind_onshore", "2020"], "perUnitBuild"
+    idx["Delta_Wind", "global", "WindOnshore", "2020"], "perUnitBuild"
 ] = 1
 accounting_converterUnits.loc[
-    idx["Delta_Wind", "global", "Wind_onshore", "2020"], "perUnitDecom"
+    idx["Delta_Wind", "global", "WindOnshore", "2020"], "perUnitDecom"
 ] = -1
 accounting_converterUnits.dropna(how="all", inplace=True)
 accounting_converterUnits.fillna(0, inplace=True)

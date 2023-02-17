@@ -1,13 +1,14 @@
 # %% [markdown]
 # ## Part c: evaluation of results
 #
-# As in the first basic tutorial, we want to have a quick look at the optimization results. The first part will be an
-# overview of installed capacities again, in the second part we will have a look at the influence that the battery has
-# on the generation profiles.
+# As in the first basic tutorial, we want to have a quick look at the
+# optimization results. The first part will be an overview of installed
+# capacities again, in the second part we will have a look at the influence that
+# the battery has on the generation profiles.
 
 # %%
 # importing dependencies
-from remix.framework.tools.utilities import read_remix_gdx_all
+from remix.framework.tools.gdx import GDXEval
 from remix.framework.tools.plots import plot_network, plot_choropleth
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -18,7 +19,7 @@ result_dir = "./results"
 idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
-results = read_remix_gdx_all(f"{result_dir}/tutorial_202.gdx")
+results = GDXEval(f"{result_dir}/tutorial_202.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 
@@ -93,7 +94,7 @@ last_hour_min = rolling_mean.argmin()
 technology_colors = {"CCGT_CH4": "#ff5f2d",
                      "GT_CH4": "#e7864b",
                      "PV": "#ffc000",
-                     "Wind_onshore": "#9dc3e6",
+                     "WindOnshore": "#9dc3e6",
                      "HVDC": "#70ad47",
                      "LiIon": "#cc99ff"}
 background_color = "#fffaebff"
@@ -152,7 +153,7 @@ df_annual = df_annual.loc[idx[["DE", "CH", "FR", "IT"], "2050", :, "Elec", "nett
 
 map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
 map_wind = (
-    df_annual.loc[idx[:, :, "Wind_onshore"], idx[:]]
+    df_annual.loc[idx[:, :, "WindOnshore"], idx[:]]
     .groupby("accNodesModel")
     .sum()
     .div(1e3)
@@ -269,7 +270,7 @@ def plot_total_capacities(df, ax, nodesData, techs, years):
     plt.xticks(rotation=0)
 
 # generation capacities
-generation_techs = ["CCGT_CH4", "GT_CH4", "PV", "Wind_onshore"]
+generation_techs = ["CCGT_CH4", "GT_CH4", "PV", "WindOnshore"]
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
@@ -297,14 +298,14 @@ def plot_year_generation(df, ax, nodesData, techs, commodity, years):
     generation_capacities = generation_capacities.reset_index() \
                             .astype({col: object for col in generation_capacities.index.names} ) \
                             .groupby(["accYears", "techs"]) \
-                            .agg({"value": sum}) 
+                            .agg({"value": sum})
     generation_capacities = generation_capacities.unstack() / 1000
     generation_capacities.columns = generation_capacities.columns.get_level_values(1)
     generation_capacities.plot.bar(stacked=True, ax=ax,color=technology_colors)
     plt.xticks(rotation=0)
 
 # generation capacities
-generation_techs = ["CCGT_CH4", "GT_CH4", "PV", "Wind_onshore"]
+generation_techs = ["CCGT_CH4", "GT_CH4", "PV", "WindOnshore"]
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
