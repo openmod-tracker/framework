@@ -27,6 +27,7 @@ import numpy as np
 import pandas as pd
 from remix.framework.api.instance import Instance
 from remix.framework.schema.templates import read_named_remix_csv
+
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]
@@ -823,7 +824,9 @@ link_connections
 # "transport_distanceParam.dat"
 distanceTypes = ["land", "sea"]
 
-link_lengths = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, distanceTypes]))
+link_lengths = pd.DataFrame(
+    index=pd.MultiIndex.from_product([link_names, distanceTypes])
+)
 link_lengths.loc[idx["DE__FR", "land"], ["distance"]] = 1006.3
 link_lengths.loc[idx["FR__CH", "land"], ["distance"]] = 660.1
 link_lengths.loc[idx["DE__CH", "land"], ["distance"]] = 528.8
@@ -892,7 +895,9 @@ coef_per_flow
 # %%
 # "transport_coefPerDistance.dat"
 coef_per_dist = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, ["2020"], commodity, distanceTypes])
+    index=pd.MultiIndex.from_product(
+        [transport_techs, ["2020"], commodity, distanceTypes]
+    )
 )
 coef_per_dist.loc[
     idx[:, :, :, "land"], idx["coefPerDistance"]
