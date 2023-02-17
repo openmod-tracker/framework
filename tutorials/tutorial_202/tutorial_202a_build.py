@@ -206,7 +206,7 @@ accounting_indicatorBounds_global.loc[
 ] = 10  # The duration of the last period. (used for discounting cost)
 accounting_indicatorBounds_global.loc[
     idx[:, :, "SystemCost"], "integral"
-] = 1  # Parameter to indicate the model to use Mixed-Integer Programming (MIP) for this variable
+] = 1  # If enabled, indicator will also be accounted for years between yearssel
 accounting_indicatorBounds_global.loc[
     idx[:, :, "SystemCost"], "discount"
 ] = 0.01  # Social discount rate
@@ -221,10 +221,10 @@ accounting_indicatorBounds_global.loc[
 ] = 4500000.0  # rounded value
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "endyear"
-] = 50  # The duration of the last period. (used for discounting emissions)
+] = 50  # The duration of the last period. (used for discounting emissions)  # TODO: why 50?
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "integral"
-] = 1  # Parameter to indicate the model to use MIP for this variable
+] = 1  # If enabled, indicator will also be accounted for years between yearssel
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "useUpper"
 ] = 1  # Parameter to indicate the model to use the `upperValue` field
