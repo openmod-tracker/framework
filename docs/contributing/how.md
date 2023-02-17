@@ -260,7 +260,8 @@ lang: en-US
 
 ### Building the documentation locally
 
-Instead of having to upload the documentation every time you want to see how your changes would look like in the final page, it is handy to test them
+Instead of having to upload the documentation every time you want to see how
+your changes would look like in the final page, it is handy to test them
 locally before to save you time and avoid breaking something in the public docu.
 To do so, just run
 
@@ -275,7 +276,12 @@ After the command has finished executing, you will get a link
 version of the website. Any changes you do to your local files in the cloned
 folder will immediately appear there after saving.
 
-N.B.: The changelog is built automatically in the CI pipeline in GitLab, so will not appear in your local build. This is not a bug.
+There is one exception to this rule. To see changes in the tutorials, you need
+to run the script `parse_tutorial_mds.py` in the `remix/framework/docs/scripts`
+directory. It needs to be executed from the `framework` folder.
+
+N.B.: The changelog is built automatically in the CI pipeline in GitLab, so will
+not appear in your local build. This is not a bug.
 
 [//]: # (On https://gitlab.dlr.de/remix/framework/-/merge_requests/166, there is a description on how to build it locally anyway.)
 
