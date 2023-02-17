@@ -29,6 +29,8 @@ parameter converter_ratedOutput_min(nodesModel,years,techs,commodity);
 parameter converter_ratedOutput_max(nodesModel,years,techs,commodity);
 parameter converter_caps(%scenidx%accNodesModel,accYears,techs,commodity,capType);
 parameter converter_caps_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,vintage,commodity,capType);
+parameter converter_units(%scenidx%accNodesModel,accYears,techs,vintage,capType);
+parameter converter_units_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,vintage,capType);
 
 parameter max_transport_coefficient(techs,commodity);
 parameter min_transport_coefficient(techs,commodity);
