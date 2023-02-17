@@ -59,10 +59,10 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # DataFrame for aggregation from data to model regions
 df = pd.DataFrame(
     [
-        ["DE_data", "DE_model", 1],
-        ["FR_data", "FR_model", 1],
-        ["IT_data", "IT_model", 1],
-        ["CH_data", "CH_model", 1],
+        ["R1_data", "R1_model", 1],
+        ["R2_data", "R2_model", 1],
+        ["R3_data", "R3_model", 1],
+        ["R4_data", "R4_model", 1],
     ]
 )
 df.columns = ["nodesData", "nodesModel", "aggregate"]
@@ -113,7 +113,7 @@ m.set.add(["2020", "2030", "2040", "2050"], "yearssel")  # years to be optimized
 # Similarly, a value of 1 would indicate a maximization.
 # The first field is used for the regional and year dimensions.
 # The value `global` uses all the regions in the system (in this example
-# CH_model, DE_model, FR_model, IT_model), whereas the value `horizon` takes
+# R3_model, R1_model, R2_model, R4_model), whereas the value `horizon` takes
 # into account all years in the set `set.yearssel`.
 #
 # The `discount` column in this dataframe represents the `social discount rate`
@@ -151,7 +151,7 @@ accounting_indicatorBounds_global.loc[
     idx[:, :, "SystemCost"], "discount"
 ] = 0.01  # Social discount rate
 
-# Emissions from Germany, Italy, Switzerland and France in 2019:
+# Emissions of Germany, Italy, Switzerland and France in 2019:
 # 1388270.0 kilotonnes/a
 # Calculated from: https://edgar.jrc.ec.europa.eu/report_2020
 # From which 80% of these emissions across 2020, 2030, 2040 and 2050:
@@ -187,17 +187,18 @@ accounting_indicatorBounds_deltas.loc[idx[:, :, slack_indexes], "useLower"] = 1
 # Adjust Delta variables
 accounting_indicatorBounds_deltas.loc[idx[:, :, delta_indexes], "useUpper"] = 1
 accounting_indicatorBounds_deltas.loc[
-    idx[["DE_data"], :, delta_indexes], "upperValue"
+    idx[["R1_data"], :, delta_indexes], "upperValue"
 ] = 45
 accounting_indicatorBounds_deltas.loc[
-    idx[["IT_data"], :, delta_indexes], "upperValue"
-] = 50
-accounting_indicatorBounds_deltas.loc[
-    idx[["CH_data"], :, delta_indexes], "upperValue"
-] = 50
-accounting_indicatorBounds_deltas.loc[
-    idx[["FR_data"], :, delta_indexes], "upperValue"
+    idx[["R2_data"], :, delta_indexes], "upperValue"
 ] = 60
+accounting_indicatorBounds_deltas.loc[
+    idx[["R3_data"], :, delta_indexes], "upperValue"
+] = 50
+accounting_indicatorBounds_deltas.loc[
+    idx[["R4_data"], :, delta_indexes], "upperValue"
+] = 50
+
 
 accounting_indicatorBounds = pd.concat(
     [accounting_indicatorBounds_global, accounting_indicatorBounds_deltas]
@@ -592,7 +593,7 @@ accounting_converterUnits
 # %%
 # "sourcesink_profile.dat"
 # load the profiles DataFrame, select the demand columns
-demand = profiles[["demand", "demand_IT", "demand_FR", "demand_CH"]]
+demand = profiles[["demand_R1", "demand_R2", "demand_R3", "demand_R4"]]
 
 demand = demand.div(1e3).mul(-1)
 # transpose DataFrame for needed format
@@ -600,10 +601,10 @@ demand = demand.T
 
 demand = demand.rename(
     index={
-        "demand_IT": "IT_data",
-        "demand_FR": "FR_data",
-        "demand": "DE_data",
-        "demand_CH": "CH_data",
+        "demand_R4": "R4_data",
+        "demand_R2": "R2_data",
+        "demand_R1": "R1_data",
+        "demand_R3": "R3_data",
     }
 )
 
@@ -716,20 +717,20 @@ accounting_sourcesinkFlow
 # starting and ending node of each link
 # %%
 # "transport_linkStartEnd.dat"
-link_names = ["DE__FR", "FR__CH", "DE__CH", "CH__IT"]
+link_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
 data_nodes = m.set.nodesdata
 
 link_connections = pd.DataFrame(
     index=pd.MultiIndex.from_product([link_names, data_nodes])
 )
-link_connections.loc[idx["DE__FR", "DE_data"], ["start"]] = 1
-link_connections.loc[idx["DE__FR", "FR_data"], ["end"]] = 1
-link_connections.loc[idx["FR__CH", "FR_data"], ["start"]] = 1
-link_connections.loc[idx["FR__CH", "CH_data"], ["end"]] = 1
-link_connections.loc[idx["DE__CH", "DE_data"], ["start"]] = 1
-link_connections.loc[idx["DE__CH", "CH_data"], ["end"]] = 1
-link_connections.loc[idx["CH__IT", "CH_data"], ["start"]] = 1
-link_connections.loc[idx["CH__IT", "IT_data"], ["end"]] = 1
+link_connections.loc[idx["R1__R2", "R1_data"], ["start"]] = 1
+link_connections.loc[idx["R1__R2", "R2_data"], ["end"]] = 1
+link_connections.loc[idx["R2__R3", "R2_data"], ["start"]] = 1
+link_connections.loc[idx["R2__R3", "R3_data"], ["end"]] = 1
+link_connections.loc[idx["R1__R3", "R1_data"], ["start"]] = 1
+link_connections.loc[idx["R1__R3", "R3_data"], ["end"]] = 1
+link_connections.loc[idx["R3__R4", "R3_data"], ["start"]] = 1
+link_connections.loc[idx["R3__R4", "R4_data"], ["end"]] = 1
 link_connections = link_connections.dropna(how="all").fillna(0)
 
 m.parameter.add(link_connections, "transport_linkstartend")
@@ -744,10 +745,10 @@ distanceTypes = ["land", "sea"]
 link_lengths = pd.DataFrame(
     index=pd.MultiIndex.from_product([link_names, distanceTypes])
 )
-link_lengths.loc[idx["DE__FR", "land"], ["distance"]] = 1006.3
-link_lengths.loc[idx["FR__CH", "land"], ["distance"]] = 660.1
-link_lengths.loc[idx["DE__CH", "land"], ["distance"]] = 528.8
-link_lengths.loc[idx["CH__IT", "land"], ["distance"]] = 630.0
+link_lengths.loc[idx["R1__R2", "land"], ["distance"]] = 1006.3
+link_lengths.loc[idx["R2__R3", "land"], ["distance"]] = 660.1
+link_lengths.loc[idx["R1__R3", "land"], ["distance"]] = 528.8
+link_lengths.loc[idx["R3__R4", "land"], ["distance"]] = 630.0
 # link_lengths = link_lengths.dropna()
 
 m.parameter.add(link_lengths, "transport_distanceparam")

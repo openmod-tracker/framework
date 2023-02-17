@@ -49,7 +49,7 @@ commodities = results["commodity_balance"]
 
 generation = (
     commodities[commodities > 0]
-    .loc[idx[:, "DE_model", "2030", :, "Elec"], :]
+    .loc[idx[:, "R1_model", "2030", :, "Elec"], :]
     .dropna()
     .groupby(["timeModel", "techs"])
     .sum()
@@ -60,7 +60,7 @@ generation.columns = generation.columns.get_level_values(1)
 
 demand = (
     commodities[commodities < 0]
-    .loc[idx[:, "DE_model", "2030", :, "Elec"], :]
+    .loc[idx[:, "R1_model", "2030", :, "Elec"], :]
     .dropna()
     .groupby(["timeModel", "techs"])
     .sum()

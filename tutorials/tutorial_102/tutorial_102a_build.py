@@ -77,12 +77,10 @@ converter_techParam
 # %%
 # "converter_capacityParam.dat"
 converter_capacityParam = pd.DataFrame(
-    index=pd.MultiIndex.from_product(
-        [m.set.nodesdata, m.set.yearssel, ["Battery"]]
-    )
+    index=pd.MultiIndex.from_product([m.set.nodesdata, m.set.yearssel, ["Battery"]])
 )
 converter_capacityParam.loc[
-    idx["DE_data", :, "Battery"], "unitsUpperLimit"
+    idx["R1_data", :, "Battery"], "unitsUpperLimit"
 ] = 30  # GW_el
 converter_capacityParam.dropna(inplace=True)
 
@@ -199,7 +197,7 @@ storage_reservoirParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.set.nodesdata, m.set.yearssel, ["Battery"]])
 )
 storage_reservoirParam.loc[
-    idx["DE_data", :, "Battery"], "unitsUpperLimit"
+    idx["R1_data", :, "Battery"], "unitsUpperLimit"
 ] = 30  # units
 storage_reservoirParam.dropna(inplace=True)
 

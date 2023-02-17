@@ -92,8 +92,8 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # However, they can also be aggregated regions such as BeNeLux for aggregating
 # Belgium, Netherlands and Luxembourg.
 # - `map.aggregatenodesmodel` : describes the aggregation mapping for data to
-# model regions. This can be a 1:1 mapping (like `CH_data` to `CH_model`) or a
-# n:1 mapping (like e.g. "DE_North_data" and "DE_South_data" to `DE_model`) if
+# model regions. This can be a 1:1 mapping (like `R3_data` to `R3_model`) or a
+# n:1 mapping (like e.g. "R1_North_data" and "R1_South_data" to `R1_model`) if
 # multiple data regions should be summed up to a model region.
 #
 # #### Temporal scope
@@ -104,21 +104,21 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # now, we only use a single year to be optimized.
 #
 # Our model will comprise four regions, also referred to as "nodes", whose names
-# can be arbitrarily chosen. Here, they are called `CH_model`, `DE_model`,
-# `FR_model` and `IT_model` (although having nothing to do with the actual
+# can be arbitrarily chosen. Here, they are called `R3_model`, `R1_model`,
+# `R2_model` and `R4_model` (although having nothing to do with the actual
 # energy systems of the countries these abbreviations hint at).
 # In the first two tutorials, we will only use one node, which is
-# `DE_data`/`DE_model`, so the other nodes are not needed until tutorial 103.
+# `R1_data`/`R1_model`, so the other nodes are not needed until tutorial 103.
 
 # %%
 # "map_aggregateNodesModel.dat"
 # DataFrame for aggregation from data to model regions
 df = pd.DataFrame(
     [
-        ["CH_data", "CH_model", 1],  # not strictly necessary for tutorial 1 and 2
-        ["DE_data", "DE_model", 1],
-        ["FR_data", "FR_model", 1],  # not strictly necessary for tutorial 1 and 2
-        ["IT_data", "IT_model", 1],  # not strictly necessary for tutorial 1 and 2
+        ["R1_data", "R1_model", 1],
+        ["R2_data", "R2_model", 1],  # not strictly necessary for tutorial 1 and 2
+        ["R3_data", "R3_model", 1],  # not strictly necessary for tutorial 1 and 2
+        ["R4_data", "R4_model", 1],  # not strictly necessary for tutorial 1 and 2
     ]
 )
 df.columns = ["nodesData", "nodesModel", "aggregate"]
@@ -165,7 +165,7 @@ m.set.add(["2030"], "yearssel")  # years to be optimised
 # Similarly, a value of 1 would indicate a maximization.
 # The first field is used for the regional and year dimensions.
 # The value `global` uses all the regions in the system (in this example
-# CH_model, DE_model, FR_model, IT_model), whereas the value `horizon` takes
+# R3_model, R1_model, R2_model, R4_model), whereas the value `horizon` takes
 # into account all years in the set `set.yearssel` (here only 2030).
 #
 # We set a social discount rate in the same DataFrame, which will be the default
@@ -266,15 +266,15 @@ converter_capacityParam = pd.DataFrame(
         [m.set.nodesdata, m.set.yearssel, ["CCGT", "PV", "WindOnshore"]]
     )
 )
-converter_capacityParam.loc[idx["DE_data", :, "CCGT"], "unitsUpperLimit"] = 100  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "CCGT"], "unitsLowerLimit"] = 0  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsUpperLimit"] = 40  # GW_el
-converter_capacityParam.loc[idx["DE_data", :, "PV"], "unitsLowerLimit"] = 0  # GW_el
+converter_capacityParam.loc[idx["R1_data", :, "CCGT"], "unitsUpperLimit"] = 100  # GW_el
+converter_capacityParam.loc[idx["R1_data", :, "CCGT"], "unitsLowerLimit"] = 0  # GW_el
+converter_capacityParam.loc[idx["R1_data", :, "PV"], "unitsUpperLimit"] = 40  # GW_el
+converter_capacityParam.loc[idx["R1_data", :, "PV"], "unitsLowerLimit"] = 0  # GW_el
 converter_capacityParam.loc[
-    idx["DE_data", :, "WindOnshore"], "unitsUpperLimit"
+    idx["R1_data", :, "WindOnshore"], "unitsUpperLimit"
 ] = 60  # GW_el
 converter_capacityParam.loc[
-    idx["DE_data", :, "WindOnshore"], "unitsLowerLimit"
+    idx["R1_data", :, "WindOnshore"], "unitsLowerLimit"
 ] = 0  # GW_el
 converter_capacityParam.dropna(how="all", inplace=True)
 
@@ -346,7 +346,7 @@ converter_activityProfile = converter_activityProfile.div(
 converter_activityProfile.index.names = ["techs"]
 
 # add columns and set them as index
-converter_activityProfile["region"] = "DE_data"
+converter_activityProfile["region"] = "R1_data"
 converter_activityProfile["years"] = "2030"
 converter_activityProfile["type"] = "upper"
 converter_activityProfile = converter_activityProfile.reset_index().set_index(
@@ -419,8 +419,8 @@ accounting_converterUnits
 #
 # #### Adding a demand profile as sink
 #
-# In this part, we set a demand for the data node `DE_data` (which is aggregated
-# to the model node `DE_model`) only.
+# In this part, we set a demand for the data node `R1_data` (which is aggregated
+# to the model node `R1_model`) only.
 # The region name and year have to be included in the `map.aggregatenodesmodel`
 # and `set.years` defined in the beginning.
 # The name for the source-sink technology (here: `Demand`) can be freely chosen.
@@ -431,7 +431,7 @@ accounting_converterUnits
 # %%
 # "sourcesink_profile.dat"
 # load the profiles DataFrame, select the demand column
-sourcesink_profile = profiles[["demand"]]
+sourcesink_profile = profiles[["demand_R1"]]
 
 # divide by 1000 to convert to GW, multiply with -1 because this is the
 # REMix convention for accounting for sinks/demand
@@ -440,7 +440,7 @@ sourcesink_profile = sourcesink_profile.div(1e3).mul(-1)
 sourcesink_profile = sourcesink_profile.T
 
 # add columns and set them as index
-sourcesink_profile["nodesData"] = "DE_data"
+sourcesink_profile["nodesData"] = "R1_data"
 sourcesink_profile["years"] = "2030"
 sourcesink_profile["techs"] = "Demand"
 sourcesink_profile["commodity"] = "Elec"
@@ -463,7 +463,7 @@ sourcesink_config = pd.DataFrame(
         [m.set.nodesdata, m.set.yearssel, ["Demand"], ["Elec"]]
     )
 )
-sourcesink_config.loc[idx["DE_data", :, :, :], "usesFixedProfile"] = 1
+sourcesink_config.loc[idx["R1_data", :, :, :], "usesFixedProfile"] = 1
 sourcesink_config.dropna(inplace=True)
 
 m.parameter.add(sourcesink_config, "sourcesink_config")
@@ -472,7 +472,7 @@ sourcesink_config
 # #### Add sources for fuels and sinks for carbon emissions
 #
 # Since CCGT uses CH4 as a fuel, we need to allow import of CH4 for the model
-# region `DE_model` (since the technology is only installed there).
+# region `R1_model` (since the technology is only installed there).
 # This is very similar to the source-sink technology we used for the electrical
 # demand.
 # However, in this case we want to be able to import an unlimited amount of fuel
@@ -488,8 +488,8 @@ sourcesink_annualSum = pd.DataFrame(
         [m.set.nodesdata, m.set.yearssel, ["FuelImport"], ["CH4"]]
     )
 )
-sourcesink_annualSum.loc[idx["DE_data", :, :, :], "upper"] = np.inf
-sourcesink_annualSum.loc[idx["DE_data", :, :, :], "lower"] = 0
+sourcesink_annualSum.loc[idx["R1_data", :, :, :], "upper"] = np.inf
+sourcesink_annualSum.loc[idx["R1_data", :, :, :], "lower"] = 0
 sourcesink_annualSum.dropna(inplace=True)
 
 m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")
@@ -501,8 +501,8 @@ sourcesink_config = pd.DataFrame(
         [m.set.nodesdata, m.set.yearssel, ["FuelImport"], ["CH4"]]
     )
 )
-sourcesink_config.loc[idx["DE_data", :, :, :], "usesUpperSum"] = 1
-sourcesink_config.loc[idx["DE_data", :, :, :], "usesLowerProfile"] = 1
+sourcesink_config.loc[idx["R1_data", :, :, :], "usesUpperSum"] = 1
+sourcesink_config.loc[idx["R1_data", :, :, :], "usesLowerProfile"] = 1
 sourcesink_config.dropna(inplace=True)
 
 m.parameter.add(sourcesink_config, "sourcesink_config")
@@ -538,7 +538,7 @@ sourcesink_annualSum = pd.DataFrame(
         [m.set.nodesdata, m.set.yearssel, ["Emission"], ["CO2"]]
     )
 )
-sourcesink_annualSum.loc[idx["DE_data", :, :, :], "lower"] = -np.inf
+sourcesink_annualSum.loc[idx["R1_data", :, :, :], "lower"] = -np.inf
 sourcesink_annualSum.dropna(inplace=True)
 
 m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")
@@ -550,8 +550,8 @@ sourcesink_config = pd.DataFrame(
         [m.set.nodesdata, m.set.yearssel, ["Emission"], ["CO2"]]
     )
 )
-sourcesink_config.loc[idx["DE_data", :, :, :], "usesLowerSum"] = 1
-sourcesink_config.loc[idx["DE_data", :, :, :], "usesUpperProfile"] = 1
+sourcesink_config.loc[idx["R1_data", :, :, :], "usesLowerSum"] = 1
+sourcesink_config.loc[idx["R1_data", :, :, :], "usesUpperProfile"] = 1
 sourcesink_config.dropna(inplace=True)
 
 m.parameter.add(sourcesink_config, "sourcesink_config")

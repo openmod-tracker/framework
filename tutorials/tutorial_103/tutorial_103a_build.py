@@ -58,20 +58,20 @@ idx = pd.IndexSlice
 # First we need to set up the link connections in the data by defining the starting and ending node of each link
 # %%
 # "transport_linkStartEnd.dat"
-link_names = ["DE__FR", "FR__CH", "DE__CH", "CH__IT"]
+link_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
 data_nodes = m.set.nodesdata
 
 link_connections = pd.DataFrame(
     index=pd.MultiIndex.from_product([link_names, data_nodes])
 )
-link_connections.loc[idx["DE__FR", "DE_data"], ["start"]] = 1
-link_connections.loc[idx["DE__FR", "FR_data"], ["end"]] = 1
-link_connections.loc[idx["FR__CH", "FR_data"], ["start"]] = 1
-link_connections.loc[idx["FR__CH", "CH_data"], ["end"]] = 1
-link_connections.loc[idx["DE__CH", "DE_data"], ["start"]] = 1
-link_connections.loc[idx["DE__CH", "CH_data"], ["end"]] = 1
-link_connections.loc[idx["CH__IT", "CH_data"], ["start"]] = 1
-link_connections.loc[idx["CH__IT", "IT_data"], ["end"]] = 1
+link_connections.loc[idx["R1__R2", "R1_data"], ["start"]] = 1
+link_connections.loc[idx["R1__R2", "R2_data"], ["end"]] = 1
+link_connections.loc[idx["R2__R3", "R2_data"], ["start"]] = 1
+link_connections.loc[idx["R2__R3", "R3_data"], ["end"]] = 1
+link_connections.loc[idx["R1__R3", "R1_data"], ["start"]] = 1
+link_connections.loc[idx["R1__R3", "R3_data"], ["end"]] = 1
+link_connections.loc[idx["R3__R4", "R3_data"], ["start"]] = 1
+link_connections.loc[idx["R3__R4", "R4_data"], ["end"]] = 1
 link_connections = link_connections.dropna(how="all").fillna(0)
 
 m.parameter.add(link_connections, "transport_linkstartend")
@@ -83,14 +83,14 @@ link_connections
 terrains = ["land", "sea"]
 
 link_lengths = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, terrains]))
-link_lengths.loc[idx["DE__FR", "land"], ["distance"]] = 1006.3
-link_lengths.loc[idx["FR__CH", "land"], ["distance"]] = 660.1
-link_lengths.loc[idx["DE__CH", "land"], ["distance"]] = 528.8
-link_lengths.loc[idx["CH__IT", "land"], ["distance"]] = 630.0
-link_lengths.loc[idx["DE__FR", "sea"], ["distance"]] = 0.0
-link_lengths.loc[idx["FR__CH", "sea"], ["distance"]] = 0.0
-link_lengths.loc[idx["DE__CH", "sea"], ["distance"]] = 0.0
-link_lengths.loc[idx["CH__IT", "sea"], ["distance"]] = 0.0
+link_lengths.loc[idx["R1__R2", "land"], ["distance"]] = 1006.3
+link_lengths.loc[idx["R2__R3", "land"], ["distance"]] = 660.1
+link_lengths.loc[idx["R1__R3", "land"], ["distance"]] = 528.8
+link_lengths.loc[idx["R3__R4", "land"], ["distance"]] = 630.0
+link_lengths.loc[idx["R1__R2", "sea"], ["distance"]] = 0.0
+link_lengths.loc[idx["R2__R3", "sea"], ["distance"]] = 0.0
+link_lengths.loc[idx["R1__R3", "sea"], ["distance"]] = 0.0
+link_lengths.loc[idx["R3__R4", "sea"], ["distance"]] = 0.0
 # link_lengths = link_lengths.dropna()
 
 m.parameter.add(link_lengths, "transport_distanceparam")
@@ -223,12 +223,12 @@ indicators_distance
 # %% [markdown]
 # ### Adding additional demand and converters to the model
 #
-# Add profiles for PV and Wind onshore in for data nodes of FR, CH and IT.
+# Add profiles for PV and Wind onshore in for data nodes of R2, R3 and R4.
 # %%
 # "converter_activityProfile.dat"
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 
-for data_node in ["CH_data", "FR_data", "IT_data"]:
+for data_node in ["R3_data", "R2_data", "R4_data"]:
 
     converter_activityProfile = profiles[["PV", "WindOnshore"]]
 
@@ -252,35 +252,35 @@ for data_node in ["CH_data", "FR_data", "IT_data"]:
 m.profile.converter_activityprofile
 converter_activityProfile.iloc[:, 0:8]
 # %% [markdown]
-# Add demand data nodes of FR, CH and IT.
+# Add demand data nodes of R2, R3 and R4.
 # %%
 # "sourcesink_profile.dat"
-demand_IT_FR_CH = profiles[["demand_IT", "demand_FR", "demand_CH"]]
+demand_R4_R2_CH = profiles[["demand_R4", "demand_R2", "demand_R3"]]
 
-demand_IT_FR_CH = demand_IT_FR_CH.div(1e3).mul(-1)
+demand_R4_R2_CH = demand_R4_R2_CH.div(1e3).mul(-1)
 # transpose DataFrame for needed format
-demand_IT_FR_CH = demand_IT_FR_CH.T
+demand_R4_R2_CH = demand_R4_R2_CH.T
 
-demand_IT_FR_CH = demand_IT_FR_CH.rename(
-    index={"demand_IT": "IT_data", "demand_FR": "FR_data", "demand_CH": "CH_data"}
+demand_R4_R2_CH = demand_R4_R2_CH.rename(
+    index={"demand_R4": "R4_data", "demand_R2": "R2_data", "demand_R3": "R3_data"}
 )
 
 # add columns and set them as index
-demand_IT_FR_CH["years"] = "2030"
-demand_IT_FR_CH["techs"] = "Demand"
-demand_IT_FR_CH["commodity"] = "Elec"
-demand_IT_FR_CH["type"] = "fixed"
-demand_IT_FR_CH = demand_IT_FR_CH.set_index(
+demand_R4_R2_CH["years"] = "2030"
+demand_R4_R2_CH["techs"] = "Demand"
+demand_R4_R2_CH["commodity"] = "Elec"
+demand_R4_R2_CH["type"] = "fixed"
+demand_R4_R2_CH = demand_R4_R2_CH.set_index(
     ["years", "techs", "commodity", "type"], append=True
 )
 
-m.profile.add(demand_IT_FR_CH, "sourcesink_profile")
-demand_IT_FR_CH.iloc[:, 0:8]
+m.profile.add(demand_R4_R2_CH, "sourcesink_profile")
+demand_R4_R2_CH.iloc[:, 0:8]
 # %%
 # "sourcesink_config.dat" (demand configuration)
 demand_cfg = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["IT_data", "FR_data", "CH_data"], m.set.yearssel, ["Demand"], ["Elec"]]
+        [["R4_data", "R2_data", "R3_data"], m.set.yearssel, ["Demand"], ["Elec"]]
     )
 )
 demand_cfg["usesFixedProfile"] = 1
@@ -288,7 +288,7 @@ demand_cfg["usesFixedProfile"] = 1
 m.parameter.add(demand_cfg, "sourcesink_config")
 demand_cfg
 # %% [markdown]
-# Add converter capacities to the data nodes of FR, CH and IT.
+# Add converter capacities to the data nodes of R2, R3 and R4.
 # %%
 # "converter_capacityParam.dat"
 converter_capacityParam = pd.DataFrame(
@@ -297,22 +297,22 @@ converter_capacityParam = pd.DataFrame(
     )
 )
 converter_capacityParam.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, "CCGT"], "unitsUpperLimit"
+    idx[("R2_data", "R3_data", "R4_data"), :, "CCGT"], "unitsUpperLimit"
 ] = 50  # GW_el
 converter_capacityParam.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, "CCGT"], "unitsLowerLimit"
+    idx[("R2_data", "R3_data", "R4_data"), :, "CCGT"], "unitsLowerLimit"
 ] = 0  # GW_el
 converter_capacityParam.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, "WindOnshore"], "unitsUpperLimit"
+    idx[("R2_data", "R3_data", "R4_data"), :, "WindOnshore"], "unitsUpperLimit"
 ] = 100  # GW_el
 converter_capacityParam.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, "WindOnshore"], "unitsLowerLimit"
+    idx[("R2_data", "R3_data", "R4_data"), :, "WindOnshore"], "unitsLowerLimit"
 ] = 0  # GW_el
 converter_capacityParam.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, "PV"], "unitsUpperLimit"
+    idx[("R2_data", "R3_data", "R4_data"), :, "PV"], "unitsUpperLimit"
 ] = 100  # GW_el
 converter_capacityParam.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, "PV"], "unitsLowerLimit"
+    idx[("R2_data", "R3_data", "R4_data"), :, "PV"], "unitsLowerLimit"
 ] = 0  # GW_el
 
 converter_capacityParam = converter_capacityParam.dropna(how="all")
@@ -328,7 +328,7 @@ sourcesink_annualSum = pd.DataFrame(
     )
 )
 sourcesink_annualSum.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, :, :], "upper"
+    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "upper"
 ] = np.inf
 sourcesink_annualSum.dropna(inplace=True)
 
@@ -343,7 +343,7 @@ sourcesink_annualSum = pd.DataFrame(
     )
 )
 sourcesink_annualSum.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, :, :], "lower"
+    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "lower"
 ] = -np.inf
 sourcesink_annualSum.dropna(inplace=True)
 
@@ -357,10 +357,10 @@ sourcesink_config = pd.DataFrame(
     )
 )
 sourcesink_config.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesLowerSum"
+    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "usesLowerSum"
 ] = 1
 sourcesink_config.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesUpperProfile"
+    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "usesUpperProfile"
 ] = 1
 sourcesink_config.dropna(inplace=True)
 
@@ -374,10 +374,10 @@ sourcesink_config = pd.DataFrame(
     )
 )
 sourcesink_config.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesUpperSum"
+    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "usesUpperSum"
 ] = 1
 sourcesink_config.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, :, :], "usesLowerProfile"
+    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "usesLowerProfile"
 ] = 1
 sourcesink_config.dropna(inplace=True)
 

@@ -39,7 +39,7 @@ commodities = results["commodity_balance"]
 
 # filter for all electricity balances
 elec = (
-    commodities.loc[idx[:, "DE_model", "2030", :, "Elec"], :]
+    commodities.loc[idx[:, "R1_model", "2030", :, "Elec"], :]
     .dropna()
     .groupby(["timeModel", "techs"])
     .sum()
@@ -77,7 +77,7 @@ print(f"The lowest usage is in the week before hour {mean_min}.")
 # reading in data for plotting storage levels in model region
 storlvl = results["storage_level_out"]
 storlvl = (
-    storlvl[storlvl.index.isin(["DE_model"], level=1)].unstack(3).droplevel([1, 2, 3])
+    storlvl[storlvl.index.isin(["R1_model"], level=1)].unstack(3).droplevel([1, 2, 3])
 )
 storlvl.columns = storlvl.columns.get_level_values(1)
 # %%
