@@ -67,18 +67,27 @@ rolling_mean = positive[["Battery"]].sum(axis=1).rolling(hours_per_interval).mea
 mean_max = rolling_mean.argmax()
 mean_min = rolling_mean.argmin()
 
-print(f"The week with the highest usage of lithium-ion batteries ends in hour {mean_max}.")
+print(
+    f"The week with the highest usage of lithium-ion batteries ends in hour {mean_max}."
+)
 
 print(f"The lowest usage is in the week before hour {mean_min}.")
 
 # %%
 # reading in data for plotting storage levels in model region
 storlvl = results["storage_level_out"]
-storlvl = storlvl[storlvl.index.isin(["DE_model"], level=1)].unstack(3).droplevel([1, 2, 3])
+storlvl = (
+    storlvl[storlvl.index.isin(["DE_model"], level=1)].unstack(3).droplevel([1, 2, 3])
+)
 storlvl.columns = storlvl.columns.get_level_values(1)
 # %%
 # week with the highest usage of batteries
-technology_colors = {"CCGT": "#ff5f2d", "PV": "#ffc000", "Wind_onshore": "#9dc3e6", "Battery": "#cc99ff"}
+technology_colors = {
+    "CCGT": "#ff5f2d",
+    "PV": "#ffc000",
+    "WindOnshore": "#9dc3e6",
+    "Battery": "#cc99ff",
+}
 background_color = "#fffaebff"
 timeslice = range(mean_max - hours_per_interval, mean_max)
 

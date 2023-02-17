@@ -230,7 +230,7 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 
 for data_node in ["CH_data", "FR_data", "IT_data"]:
 
-    converter_activityProfile = profiles[["PV", "Wind_onshore"]]
+    converter_activityProfile = profiles[["PV", "WindOnshore"]]
 
     # convert from MW to GW
     converter_activityProfile = converter_activityProfile.div(1e3).T
@@ -293,7 +293,7 @@ demand_cfg
 # "converter_capacityParam.dat"
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [m.set.nodesdata, m.set.yearssel, ["CCGT", "PV", "Wind_onshore"]]
+        [m.set.nodesdata, m.set.yearssel, ["CCGT", "PV", "WindOnshore"]]
     )
 )
 converter_capacityParam.loc[
@@ -303,10 +303,10 @@ converter_capacityParam.loc[
     idx[("FR_data", "CH_data", "IT_data"), :, "CCGT"], "unitsLowerLimit"
 ] = 0  # GW_el
 converter_capacityParam.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, "Wind_onshore"], "unitsUpperLimit"
+    idx[("FR_data", "CH_data", "IT_data"), :, "WindOnshore"], "unitsUpperLimit"
 ] = 100  # GW_el
 converter_capacityParam.loc[
-    idx[("FR_data", "CH_data", "IT_data"), :, "Wind_onshore"], "unitsLowerLimit"
+    idx[("FR_data", "CH_data", "IT_data"), :, "WindOnshore"], "unitsLowerLimit"
 ] = 0  # GW_el
 converter_capacityParam.loc[
     idx[("FR_data", "CH_data", "IT_data"), :, "PV"], "unitsUpperLimit"

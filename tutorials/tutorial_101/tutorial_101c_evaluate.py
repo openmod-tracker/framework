@@ -94,7 +94,7 @@ print(f"The week with the highest electricity feed-in ends in hour {mean_max}.")
 print(f"The week with the lowest electricity feed-in ends in hour {mean_min}.")
 # %%
 # plotting week with highest electricity feed-in
-technology_colors = {"CCGT": "#ff5f2d", "PV": "#ffc000", "Wind_onshore": "#9dc3e6"}
+technology_colors = {"CCGT": "#ff5f2d", "PV": "#ffc000", "WindOnshore": "#9dc3e6"}
 background_color = "#fffaebff"
 timeslice = range(mean_max - hours_per_interval, mean_max)
 

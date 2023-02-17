@@ -93,7 +93,7 @@ last_hour_min = rolling_mean.argmin()
 # visualization of generation in week with highest transmission to model region CH
 technology_colors = {
     "CCGT_CH4": "#ff5f2d",
-    "GT_CH4": "#e7864b",
+    "OCGT_CH4": "#e7864b",
     "PV": "#ffc000",
     "WindOnshore": "#9dc3e6",
     "HVDC": "#70ad47",
@@ -256,8 +256,6 @@ plot_network(
     cbar=True,
     limits=[0, 8760],
 )
-
-plt.show()
 # %%
 # total capacity per year / annual energy per year / carbon emissions per year
 gen_capacities = results["converter_caps"]
@@ -280,7 +278,7 @@ def plot_total_capacities(df, ax, nodesData, techs, years):
 
 
 # generation capacities
-generation_techs = ["CCGT_CH4", "GT_CH4", "PV", "WindOnshore"]
+generation_techs = ["CCGT_CH4", "OCGT_CH4", "PV", "WindOnshore"]
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
@@ -300,7 +298,7 @@ plt.legend(loc="upper left")
 plt.ylabel("Total storage capacity in GWh")
 plt.title("Installed storage capacities of DE_model")
 # %%
-gneration = results["commodity_balance_annual"]
+generation = results["commodity_balance_annual"]
 
 years = ["2020", "2030", "2040", "2050"]
 
@@ -320,11 +318,11 @@ def plot_year_generation(df, ax, nodesData, techs, commodity, years):
 
 
 # generation capacities
-generation_techs = ["CCGT_CH4", "GT_CH4", "PV", "WindOnshore"]
+generation_techs = ["CCGT_CH4", "OCGT_CH4", "PV", "WindOnshore"]
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_year_generation(gneration, ax1, "DE_model", generation_techs, "Elec", years)
+plot_year_generation(generation, ax1, "DE_model", generation_techs, "Elec", years)
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
 plt.title("Annual generation of DE_model")
@@ -332,7 +330,7 @@ plt.title("Annual generation of DE_model")
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_year_generation(gneration, ax1, "global", generation_techs, "Elec", years)
+plot_year_generation(generation, ax1, "global", generation_techs, "Elec", years)
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
 plt.title("Annual generation of the whole model")
@@ -358,7 +356,7 @@ def plot_emissions_by_node(df, ax, nodesModel, years, indicator):
     emissions.plot.bar(stacked=True, ax=ax, color="#b7410e")
     ax.get_legend().remove()
     plt.xticks(rotation=0)
-    plt.ylabel("CO2 equivalent in Mton")
+    plt.ylabel("CO2 equivalent in Mtonnes")
     plt.title(f"Annual emissions per year in node {nodesModel} ")
 
 
@@ -389,6 +387,8 @@ ax1.set_facecolor(background_color)
 plot_emissions_by_node(
     indicator_accounting, ax1, "CH_model", ["2020", "2030", "2040", "2050"], "Carbon"
 )
+
+plt.show()
 # %% [markdown]
 #
 # This concludes the tutorial.
