@@ -135,6 +135,7 @@ def run_remix(**kwargs):
         "o",
         "optdir",
         "output",
+        "profile",
     ]
 
     for key, val in remix_parameters.items():
