@@ -283,16 +283,21 @@ accounting_indicatorBounds
 # much of a certain technology can be built within a timespan.
 # We account for this by using:
 #
-# - `Delta_PV` : sets an upper limit of the 10-year installation of new PV capacity.
-# - `Delta_Wind` : sets an upper limit of the 10-year installation of new wind-turbine capacity.
+# - `Delta_PV` : sets an upper limit of the 10-year installation of new PV
+# capacity.
+# - `Delta_Wind` : sets an upper limit of the 10-year installation of new
+# wind-turbine capacity.
 #
 # Other use for indicators is to track if the constraints built in the system
 # are to tight. To do that, we define slack indicators which allow the model to
 # be solvable in such cases:
 #
-# - `Slack_Delta_PV` : assigns a cost to the excedents of Delta_PV.
-# - `Slack_Delta_Wind` : assigns a cost to the excedents of Delta_Wind.
-# - `Slack_Carbon` : assigns a cost to the excedents of Carbon. This can be understood as carbon tax.
+# - `Slack_Delta_PV` : assigns an additional cost if more capacity is needed
+# than allowed with `Delta_PV`.
+# - `Slack_Delta_Wind` : assigns an additional cost if more capacity is needed
+# than allowed with `Delta_Wind`.
+# - `Slack_Carbon` : assigns a cost to excess emissions of `Carbon`. This can be
+# understood as carbon tax.
 #
 # %%
 # "accounting_perIndicator.dat"
