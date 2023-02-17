@@ -120,7 +120,7 @@ ax2.set_ylim(ax1.get_ylim())
 fig.subplots_adjust(bottom=0.1 * demand_R1.index.nlevels)
 # %%
 # map defaults and options
-shp_file = "../_input/tutorial"
+shp_file = "../_input/shp_file/tutorial"
 shp_attrcol = "ISO"
 
 lat = [35.0, 57.0]
