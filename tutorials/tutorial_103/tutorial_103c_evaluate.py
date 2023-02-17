@@ -1,9 +1,11 @@
 # %% [markdown]
 # ## Part c: evaluation of results
 #
-# As in the first basic tutorial, we want to have a quick look at the optimization results. The first part will be an
-# overview of installed capacities again, in the second part we will have a look at the influence that the battery has
-# on the generation profiles.
+# As in the first basic tutorial, we want to have a quick look at the
+# optimization results.
+# The first part will be an overview of installed capacities again, in the
+# second part we will have a look at the influence that the battery has on the
+# generation profiles.
 
 # %%
 # importing dependencies
@@ -29,19 +31,25 @@ caps = caps[caps > 0.01].dropna()  # Remove all capacities with less than 10 MW
 
 caps.loc[idx[:, "2030", :, "Elec", "total"], :].round(2)
 # %% [markdown]
-# We can now check the installed connection capacities between the different model nodes. This is done in a similar
-# fashion as with the converter capacities.
+# We can now check the installed connection capacities between the different
+# model nodes.
+# This is done in a similar fashion as with the converter capacities.
 # %%
 transport_caps = results["transport_line_caps"]
 
 transport_caps.loc[idx[:, :, :, "2030", :, "Elec", "total"], :].round(2)
 # %% [markdown]
-# To get a feeling on where we benefit from the electrical network, we can check the annual transferred energy between
-# model nodes. Since the network contains information on the direction of flows, we need to also account for the
-# direction. The energy flow from model region A (nodesModel) to B (nodesModel_a) is defined as positive, whereas the
-# flow from B to A is accounted negative. With the "balanceType" entry we can check for the individual flows from A to
-# B (positive), flows from B to A (negative), annual sum of directed flows (netto = positive + negative), annual sum of
-# energy transferred (brutto = positive - negative), or line utilization (flh = brutto / line capacity).
+# To get a feeling on where we benefit from the electrical network, we can check
+# the annual transferred energy between model nodes.
+# Since the network contains information on the direction of flows, we need to
+# also account for the direction.
+# The energy flow from model region A (nodesModel) to B (nodesModel_a) is
+# defined as positive, whereas the flow from B to A is accounted negative.
+# With the "balanceType" entry we can check for the individual flows from A to
+# B (positive), flows from B to A (negative), annual sum of directed flows
+# (netto = positive + negative), annual sum of energy transferred
+# (brutto = positive - negative), or line utilization
+# (flh = brutto / line capacity).
 
 # %%
 transport_flows = results["transport_line_flows_annual"]
@@ -55,8 +63,8 @@ transport_flows = (
 
 transport_flows
 # %% [markdown]
-#  We identified `R3_model` as the main importing model region, so we can further check the behavior of the hourly
-# electricity supply.
+#  We identified `R3_model` as the main importing model region, so we can
+# further check the behavior of the hourly electricity supply.
 
 # %%
 # visualization of commodity balance for model region R3_model
@@ -124,10 +132,10 @@ lat = [35.0, 57.0]
 lon = [-6.0, 20.0]
 
 centroids = {
-    "R2": (2.34, 47.15),
-    "R1": (10.18, 51.35),
-    "R4": (12.80, 42.61),
-    "R3": (8.17, 46.86),
+    "FR": (2.34, 47.15),
+    "DE": (10.18, 51.35),
+    "IT": (12.80, 42.61),
+    "CH": (8.17, 46.86),
 }
 
 plt.rcParams.update({"figure.autolayout": True})  # use tight_layout
@@ -145,10 +153,10 @@ figsize_single = (7.5, 6)
 df_annual = results["commodity_balance_annual"]
 df_annual = (
     df_annual.reset_index()
-    .replace({"R3_model": "R3", "R1_model": "R1", "R2_model": "R2", "R4_model": "R4"})
+    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
     .set_index(df_annual.index.names)
 )
-df_annual = df_annual.loc[idx[["R1", "R3", "R2", "R4"], "2030", :, "Elec", "netto"]]
+df_annual = df_annual.loc[idx[["DE", "CH", "FR", "IT"], "2030", :, "Elec", "netto"]]
 
 map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
 map_wind = (
@@ -191,7 +199,7 @@ plot_choropleth(
 n2n_flow = results["transport_line_flows_annual"]
 n2n_flow = (
     n2n_flow.reset_index()
-    .replace({"R3_model": "R3", "R1_model": "R1", "R2_model": "R2", "R4_model": "R4"})
+    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
     .set_index(n2n_flow.index.names)
 )
 
@@ -257,8 +265,9 @@ plot_network(
 plt.show()
 # %% [markdown]
 #
-# This concludes the tutorial. You should now have a fundamental understanding on how to use sources, sinks,
-# converters, storages and transport networks in REMix. These build the basics for working with energy system models.
+# This concludes the tutorial. You should now have a fundamental understanding
+# on how to use sources, sinks, converters, storages and transport networks in
+# REMix. These build the basics for working with energy system models.
 #
-# In the following tutorials, specific functions will be introduced such as demand response modeling and the integration
-# of electric vehicles.
+# In the following tutorials, specific functions will be introduced such as
+# demand response modeling and the integration of electric vehicles.

@@ -3,8 +3,10 @@
 #
 # # Tutorial 103 - Inter-regional energy transportation
 #
-# The image below shows the overview of different regions, that will be modeled in this tutorial. The individual regions
-# are modeled identically to the previous tutrial, but they are connected with transport lines.
+# The image below shows the overview of different regions, that will be modeled
+# in this tutorial.
+# The individual regions are modeled identically to the previous tutrial, but
+# they are connected with transport lines.
 #
 # <div style="text-align: center;">
 #
@@ -24,12 +26,15 @@
 #
 # ## Part a: setting up the model
 #
-# In this tutorial we have a closer look at **transport technologies**. In the second tutorial we had added
-# technologies to store the electrical energy from the volatile renewable sources. As a next step, in this tutorial we
-# include the possibility to transport energy between the model nodes.
+# In this tutorial we have a closer look at **transport technologies**.
+# In the second tutorial we had added technologies to store the electrical
+# energy from the volatile renewable sources.
+# As a next step, in this tutorial we include the possibility to transport
+# energy between the model nodes.
 #
-# As done before, we will use the previous tutorial_102 as a base model by reading its `*.dat` files into a
-# Instance object `m` and adding a transport technology to it.
+# As done before, we will use the previous tutorial_102 as a base model by
+# reading its `*.dat` files into an Instance object `m` and adding a transport
+# technology to it.
 
 # %%
 # import dependencies
@@ -51,11 +56,13 @@ idx = pd.IndexSlice
 # %% [markdown]
 # ### Adding a transport technology
 #
-# After loading the model and dependencies from our base model, we can now simply add the components of the transport
-# technology. In this tutorial, this will be a high-voltage direct current ("HVDC") grid.
+# After loading the model and dependencies from our base model, we can now
+# simply add the components of the transport technology.
+# In this tutorial, this will be a high-voltage direct current ("HVDC") grid.
 
 # %% [markdown]
-# First we need to set up the link connections in the data by defining the starting and ending node of each link
+# First we need to set up the link connections in the data by defining the
+# starting and ending node of each link
 # %%
 # "transport_linkStartEnd.dat"
 link_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
@@ -77,7 +84,8 @@ link_connections = link_connections.dropna(how="all").fillna(0)
 m.parameter.add(link_connections, "transport_linkstartend")
 link_connections
 # %% [markdown]
-# Next we define the lengths for each corridor. Here we can use different terrain types.
+# Next we define the lengths for each corridor.
+# We can use different distance types.
 # %%
 # "transport_distanceParam.dat"
 terrains = ["land", "sea"]
@@ -95,7 +103,8 @@ link_lengths.loc[idx["R3__R4", "sea"], ["distance"]] = 0.0
 
 m.parameter.add(link_lengths, "transport_distanceparam")
 # %% [markdown]
-# With the line corridors now defined, we can start adding lines to be optimized to the model.
+# With the line corridors now defined, we can start adding lines to be optimized
+# to the model.
 # %%
 # "transport_linesParam.dat"
 transport_techs = ["HVDC"]
@@ -168,7 +177,8 @@ m.parameter.add(coef_per_dist, "transport_coefperdistance")
 coef_per_dist
 # %% [markdown]
 # Define indicators for each line built
-# (for HVDC this is an AC/DC converter station at the beginning and end of the line)
+# (for HVDC this is an AC/DC converter station at the beginning and end of the
+# line)
 # %%
 # "accounting_transportLines.dat"
 cost_indicators = ["Invest", "OMFix"]
@@ -189,7 +199,8 @@ link_indicators = link_indicators.fillna(0)
 m.parameter.add(link_indicators, "accounting_transportlines")
 link_indicators
 # %% [markdown]
-# Define indicators for each line-km built (this needs the additional set for terrain modifiers, such as land and sea)
+# Define indicators for each line-km built (this needs the additional set for
+# distance-type modifiers, such as land and sea)
 # %%
 # "accounting_transportDistance.dat"
 indicators_distance = pd.DataFrame(
@@ -387,4 +398,5 @@ sourcesink_config
 # writing `*.dat` files to `data/` directory
 m.write(fileformat="dat")
 # %% [markdown]
-# That's it. We have successfully added transport links to our model. We can now start a GAMS optimization run (part b).
+# That's it. We have successfully added transport links to our model.
+# We can now start a GAMS optimization run (part b).

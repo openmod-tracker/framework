@@ -1,8 +1,9 @@
 # %% [markdown]
 # ## Part c: evaluation of results
 #
-# As in tutorial_101, we want to have a quick look at the optimization results. The first part will be an overview of
-# installed capacities again, in the second part we will have a look at the influence that the battery has on the
+# As in tutorial_101, we want to have a quick look at the optimization results.
+# The first part will be an overview of installed capacities again, in the
+# second part we will have a look at the influence that the battery has on the
 # generation profiles.
 
 # %%
@@ -29,9 +30,11 @@ print(caps.loc[idx[:, :, :, "Elec", "total"], :])
 # %% [markdown]
 # ### Evaluating generation profiles with storage possibility
 #
-# In this tutorial, we are having a look at the generation profiles to evaluate the use of batteries in the model
-# we have set up. We are using it for the weeks with the highest and lowest usage of batteries. Additionally,
-# we are also plotting the respective storage levels during these weeks.
+# In this tutorial, we are having a look at the generation profiles to evaluate
+# the use of batteries in the model we have set up.
+# We are using it for the weeks with the highest and lowest usage of batteries.
+# Additionally, we are also plotting the respective storage levels during these
+# weeks.
 
 # %%
 # convert commodity balances to a Pandas DataFrame
@@ -60,8 +63,9 @@ positive = positive[positive > 0].fillna(0)
 negative = elec.copy().drop(columns=["Demand"])
 negative = negative[negative < 0].fillna(0)
 # %%
-# Finding out the week with the highest / lowest usage of lithium-ion batteries can be done by applying a rolling mean
-# with an interval of 168 hours (the result of the calculation outputs the last hour of the interval).
+# Finding out the week with the highest / lowest usage of lithium-ion batteries
+# can be done by applying a rolling mean with an interval of 168 hours (the
+# result of the calculation outputs the last hour of the interval).
 hours_per_interval = 168  # 168 hours per week
 rolling_mean = positive[["Battery"]].sum(axis=1).rolling(hours_per_interval).mean()
 mean_max = rolling_mean.argmax()
@@ -149,5 +153,6 @@ plt.ylabel("Storage level in GWh_el")
 fig.subplots_adjust(bottom=0.1 * storlvl.index.nlevels)
 plt.show()
 # %% [markdown]
-# This concludes this tutorial. To get some more insights into REMix, you might want to have a look at the bonus tasks.
+# This concludes this tutorial. To get some more insights into REMix, you might
+# want to have a look at the bonus tasks.
 # Some examples are given on how to extend the model.

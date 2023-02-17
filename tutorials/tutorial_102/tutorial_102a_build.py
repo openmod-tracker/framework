@@ -156,10 +156,13 @@ accounting_converterUnits
 # %% [markdown]
 # #### The storage reservoir
 #
-# The storage features are always connected to a node and commodity combination and allow storing the connected
-# commodity freely up to the rated capacity of the storage reservoir. We account for storage units in the same manner
-# as for converter units and use a rated capacity to connect the units to a commodity and size. Storage technologies
-# and converter technologies have the same name to make it easier to represent them as the same technology.
+# The storage features are always connected to a node and commodity combination
+# and allow storing the connected commodity freely up to the rated capacity of
+# the storage reservoir.
+# We account for storage units in the same manner as for converter units and use
+# a rated capacity to connect the units to a commodity and size.
+# Storage technologies and converter technologies have the same name to make it
+# easier to represent them as the same technology.
 
 # %%
 # "storage_techParam.dat"
@@ -172,8 +175,8 @@ storage_techParam.loc[idx["Battery", :], "levelUpperLimit"] = 1
 m.parameter.add(storage_techParam, "storage_techparam")
 storage_techParam
 # %% [markdown]
-# For the storage size, we need to associate a commodity (here "Elec_LiIon") and a rated capacity for every storage
-# reservoir unit.
+# For the storage size, we need to associate a commodity (here "Elec_LiIon") and
+# a rated capacity for every storage reservoir unit.
 
 # %%
 # "storage_sizeParam.dat"
@@ -181,14 +184,15 @@ storage_techParam
 storage_sizeParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["Battery"], m.set.yearssel, ["Elec_LiIon"]])
 )
-storage_sizeParam.loc[idx["Battery", :, "Elec_LiIon"], "size"] = 8  # GWh_ch / unit
+storage_sizeParam.loc[idx["Battery", :, "Elec_LiIon"], "size"] = 8  # GWh_ch/unit
 storage_sizeParam.dropna(inplace=True)
 
 m.parameter.add(storage_sizeParam, "storage_sizeparam")
 storage_sizeParam
 # %% [markdown]
-# Now we can set the storage reservoir upper limit to 30 units for a specific model region, therefore the model can
-# build up to 240 GWh_ch of storage reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
+# Now we can set the storage reservoir upper limit to 30 units for a specific
+# model region, therefore the model can build up to 240 GWh_ch of storage
+# reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
 
 # %%
 # "storage_reservoirParam.dat"
@@ -214,7 +218,7 @@ accounting_storageUnits = pd.DataFrame(
 
 accounting_storageUnits.loc[idx["Invest", :, :, :], "perUnitBuild"] = (
     105.5 * 8
-)  # Since our storage unit can store 8 GWh we need to scale the million EUR / GWh value with 8
+)  # Since our storage unit can store 8 GWh we need to scale the million EUR/GWh value with 8
 accounting_storageUnits.loc[idx["Invest", :, :, :], "useAnnuity"] = 1
 accounting_storageUnits.loc[idx["Invest", :, :, :], "amorTime"] = 25
 accounting_storageUnits.loc[idx["Invest", :, :, :], "interest"] = 0.06
@@ -227,5 +231,5 @@ accounting_storageUnits
 # write all `*.dat` files to `data/` directory
 m.write(fileformat="dat")
 # %% [markdown]
-# That's it. We have successfully added a lithium-ion battery as storage technology to our model. We can now start a
-# GAMS optimization run (part b).
+# That's it. We have successfully added a lithium-ion battery as storage
+# technology to our model. We can now start a GAMS optimization run (part b).
