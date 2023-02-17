@@ -27,7 +27,6 @@ import numpy as np
 import pandas as pd
 from remix.framework.api.instance import Instance
 from remix.framework.schema.templates import read_named_remix_csv
-
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]
@@ -406,7 +405,7 @@ converter_capacityParam
 # Activities in REMix are the conversion processes a technology can perform.
 # For this example we define an activity "Powergen" (as in power generation).
 #
-# For the CCGT and GT technologies this means burning methane in order to get
+# For the CCGT and OCGT technologies this means burning methane in order to get
 # electricity and carbon dioxide as a by-product of the combustion process.
 #
 # For the renewable energy sources wind and PV we model the activity `Powergen`
@@ -661,9 +660,9 @@ accounting_converterUnits
 # #### Adding a demand profile as sink
 #
 # In this part, we set a demand of each node.
-# The region names and years have to be included in the `map.aggregatenodesmodel`
-# and `set.years` defined in the beginning. The name for the source-sink
-# technology (here: `Demand`) can be freely chosen.
+# The region names and years have to be included in the
+# `map.aggregatenodesmodel` and `set.years` defined in the beginning. The name
+# for the source-sink technology (here: `Demand`) can be freely chosen.
 #
 # We need to specify that the demand is applied to the electrical commodity and
 # that this profile needs to be matched exactly on an hour-by-hour level.
