@@ -207,11 +207,13 @@ pip install -e .[docs]
 in the `remix/framework` directory and in your local REMix environment.
 
 Most of the documentation is written as Markdown code.
-For a good guide on the basic syntax of Markdown see [https://www.markdownguide.org/basic-syntax](https://www.markdownguide.org/basic-syntax).
+For a good guide on the basic syntax of Markdown see
+[https://www.markdownguide.org/basic-syntax](https://www.markdownguide.org/basic-syntax).
 
 ### General overview
 
-To get a rough idea on which type of documentation to place where, the following table might be helpful:
+To get a rough idea on which type of documentation to place where, the following
+table might be helpful:
 
 | Section on GitLab pages (docu type) | Purpose                                          | Target group                                          | What / How to document                                                                                                                                           |
 | ----------------------------------- | ------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -223,17 +225,21 @@ To get a rough idea on which type of documentation to place where, the following
 
 ### Fixing typos and other smaller mistakes
 
-If you find mistakes are typos in the documentation, you are invited to fix them if you like. To do so, you can
-simply click the "Edit this page" button and follow along. After the changes are committed to the repository and
-approved, the documentation will be rebuilt automatically.
+If you find mistakes oe typos in the documentation, you are invited to fix them
+ if you like.
+To do so, you can simply click the "Edit this page" button and follow along.
+After the changes are committed to the repository and approved, the
+documentation will be rebuilt automatically.
 
 
 ### Generating new content
 
-When wanting to generate new content for the documentation and not just fix existing one, it might be easier to
-create a merge request from a GitLab issue. If you are creating a new branch, make sure to prefix its name with
-`pages/`, so that it will automatically be built and appear in the drop-down menu in the top right corner of the
-documentation page. For a general introduction on how to contribute to REMix, head to
+When wanting to generate new content for the documentation and not just fix
+existing one, it might be easier to create a merge request from a GitLab issue.
+If you are creating a new branch, make sure to prefix its name with `pages/`, so
+that it will automatically be built and appear in the drop-down menu in the top
+right corner of the documentation page.
+For a general introduction on how to contribute to REMix, head to
 {ref}`this section <contributing_active_dev_label>`.
 
 
@@ -316,10 +322,11 @@ and reference to these link anchors using
 ``` {ref}`Text for link <link_anchor_label>` ```
 
 This has the advantage that independent where the document lies we want to
-reference to, we can simply insert the link anchor label. The links do not break on
-changes in the directory structure. Also, the links can be inserted in the middle
-of each document, so if you want to specifically reference a sbsection, table,
-figure or equation, you can do that.
+reference to, we can simply insert the link anchor label.
+The links do not break on changes in the directory structure.
+Also, the links can be inserted in the middle of each document, so if you want
+to specifically reference a sbsection, table, figure or equation, you can do
+that.
 
 To reference sections in the GAMS code documentation (`remix.framework.model` code)
 there are default anchors for every page following this structure:
@@ -331,9 +338,9 @@ inside the docstrings of the GAMS code.
 
 To reference sections in the Python code, a similar syntax can be used, but
 instead of `{ref}` at the beginning, you need to use `{func}`, `{class}`, `{meth}`
-for Python functions, classes or methods respectively depending on what you actually
-want to reference. A functioning cross reference to a `run_remix` function would be
-written as follows, for example:
+for Python functions, classes or methods respectively depending on what you
+actually want to reference. A functioning cross reference to a `run_remix`
+function would be written as follows, for example:
 
 ``` {func}`remix.framework.api.run.run_remix` ```
 
@@ -342,17 +349,22 @@ More information about this is available in the
 
 ### Technical documentation guide
 
-The inline code documentation of the model is used to parse the technical documentation section. There are various things that have to be taken into account when modifying the code in order for this to work properly.
+The inline code documentation of the model is used to parse the technical
+documentation section. There are various things that have to be taken into
+account when modifying the code in order for this to work properly.
 
 #### Markdown in code
 
-Most of the functionality of the documentation comes from having markdown snippets in the source code. Everything written after the following pattern will be considered markdown code:
+Most of the functionality of the documentation comes from having markdown
+snippets in the source code. Everything written after the following pattern will
+be considered markdown code:
 
 ```
 * //
 ```
 
-Inside these markdown snippets one can include {identifier} placeholders which can be used during the parsing to insert tables or equations. Example:
+Inside these markdown snippets one can include {identifier} placeholders which
+can be used during the parsing to insert tables or equations. Example:
 
 ```
 * // ### converter_capacityParam
@@ -360,11 +372,15 @@ Inside these markdown snippets one can include {identifier} placeholders which c
 * // {table_converter_capacityParam}
 ```
 
-Here, the table_converter_capacityParam placeholder will be replaced with the table with that identifier. In the following section we explain how to assign objects to the identifiers. First we will explain the tables.
+Here, the table_converter_capacityParam placeholder will be replaced with the
+table with that identifier. In the following section we explain how to assign
+objects to the identifiers. First we will explain the tables.
 
 #### Table regex patterns
 
-The way in which we find the tables from the code is using `regular expressions`, also known as `regex`. The pattern matching for the tables is rather sensitive, it will always look for the following structure:
+The way in which we find the tables from the code is using `regular expressions`,
+also known as `regex`. The pattern matching for the tables is rather sensitive,
+it will always look for the following structure:
 
 ```
 * // {table_x}
@@ -377,15 +393,23 @@ table ...
 ... ;
 ```
 
-It is rather specific, but done intentionally that way in order to have as little redundant information in the code as possible. For example: we are trying to avoid defining the table information twice, this would mean having to watch out for multiple instances of the same data.
+It is rather specific, but done intentionally that way in order to have as
+little redundant information in the code as possible.
+For example:
+we are trying to avoid defining the table information twice, this would mean
+having to watch out for multiple instances of the same data.
 
-The contents of the parameter_x lines will be then parsed and assigned to a table which is going to get the identifier table_x.
+The contents of the parameter_x lines will be then parsed and assigned to a
+table which is going to get the identifier table_x.
 
-If you want to implement a new parameter, as long as you follow this pattern the documentation should be parsed correctly.
+If you want to implement a new parameter, as long as you follow this pattern the
+documentation should be parsed correctly.
 
 #### Equations
 
-The equations are being parsed directly from the code as well, these get assigned placeholders equivalent to their definitions. Notice the previously mentioned placeholder format, example:
+The equations are being parsed directly from the code as well, these get
+assigned placeholders equivalent to their definitions.
+Notice the previously mentioned placeholder format, example:
 
 ```
 * // {Eq_converter_unitsBalance}
@@ -395,14 +419,22 @@ Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
     ...
 ```
 
-To get the equations from the code there is a tool provided directly by GAMS named "model2tex". This will turn the equations into LaTeX expressions. To use it you would first need to run the model for it to produce a documentation file.
+To get the equations from the code there is a tool provided directly by GAMS
+named "model2tex".
+This will turn the equations into LaTeX expressions.
+To use it you would first need to run the model for it to produce a
+documentation file.
 
 ```
 remix run --datadir=testing/instances/minimal_lp/data --docfile=docs/scripts/remix --roundts=1
 model2tex.sh docs/scripts/remix -m remix
 ```
 
-We can't use these outputs directly in markdown so they have to be further processed. This is done during the parsing step. The script will take care of assigning the equations to their respective placeholders in the documentation.
+We can't use these outputs directly in markdown so they have to be further
+processed.
+This is done during the parsing step.
+The script will take care of assigning the equations to their respective
+placeholders in the documentation.
 
 ```
 python ./docs/scripts/parse_model_markdown.py
@@ -410,14 +442,20 @@ python ./docs/scripts/parse_model_markdown.py
 
 #### Metadata
 
-The model has in some places some flags that may at first look confusing. For example:
+The model has in some places some flags that may at first look confusing.
+For example:
 
 ```
 ** // SET: accNodes|Source/Accounting nodes|set_accnodes.csv
 ```
 
-Notice the double asterisk. This won't be parsed as a markdown file but it is necessary to generate metadata related to the input files. If you want to add a new set input file, it is encouraged that you add a similar pattern for it to be taken into account during validation.
-The first field is the name the set would have in a table, the second is a more human-friendly title and the third is the name of the csv(dat) file you would find the set on.
+Notice the double asterisk. This won't be parsed as a markdown file but it is
+necessary to generate metadata related to the input files.
+If you want to add a new set input file, it is encouraged that you add a similar
+ pattern for it to be taken into account during validation.
+The first field is the name the set would have in a table, the second is a more
+human-friendly title and the third is the name of the csv(dat) file you would
+find the set on.
 
 There is also some other examples of metadata strings to be highlighted. i.e.
 
@@ -425,22 +463,33 @@ There is also some other examples of metadata strings to be highlighted. i.e.
 ** // SAME: accLinksData|linksData
 ```
 
-The SAME flag will assign the first element to the second one at the time of validating the input data.
+The SAME flag will assign the first element to the second one at the time of
+validating the input data.
 
 ```
 ** // MAP: nodesData|accNodes|map_accnodes.csv
 ```
 
-The MAP flag will construct a mapping between the first and the second set and assign it to the given csv(dat) file name.
+The MAP flag will construct a mapping between the first and the second set and
+assign it to the given csv(dat) file name.
 
 ```
 ** // UNION: accNodesData|Accounting and data nodes|set_accnodesdata.csv
 ```
 
-The UNION flag is assigned to the union of one or more input sets. It won't actually generate a union but it is important that you declare it if you are using this kind of construction.
+The UNION flag is assigned to the union of one or more input sets.
+It won't actually generate a union but it is important that you declare it if
+you are using this kind of construction.
 
 #### Notes on regex
 
-The parsing of these elements is rather sensitive to the current model structure. So if you are changing some generic structure of the model you better have a good reason. Please do a merge request if this is the case. If it breaks the documentation you can always try to figure out a solution in the parsing script.
+The parsing of these elements is rather sensitive to the current model structure.
+So if you are changing some generic structure of the model you better have a
+good reason.
+Please do a merge request if this is the case.
+If it breaks the documentation you can always try to figure out a solution in
+the parsing script.
 
 ## Tips on contributing to the source code
+
+...
