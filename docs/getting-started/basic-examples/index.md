@@ -9,5 +9,5 @@
 
 energy-conversion-intro
 energy-conversion-indicators
-variable_renewable_energy
+variable-renewable-energy
 ```
