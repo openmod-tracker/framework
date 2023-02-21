@@ -215,20 +215,15 @@ Therefore, we do not need to take the number of units into account.
 
 ```
 
-## Expansion Planning
-
-- with the SourceSink version (not possible)
-- with the converter version
-
-Let's change it up a little bit and see what happens, if we use less wind production capacity.
+As already discussed in the introduction, a source cannot be optimized in terms of its capacity in contrast to the first option presented.
+For instance, we can change the wind capacity in a way, that the demand cannot be satisfied with the capacity available and the model should be infeasible:
 
 ```python
 >>> cap_wind /= 1.5
 >>> m2.profile.sourcesink_profile.loc[("R1_data", "2030", "WindOnshore", "Electricity", "upper"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [n * cap_wind for n in [0.1, 0.35, 0.5, 0.84, 1, 0.46]]
 >>> m2.write(fileformat="dat")
->>> ();status = m2.run(resultfile="vre_model_option2", timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();m2.run(resultfile="vre_model_option2_infeasible", timeend=6, read_result=True);()  # +doctest: ELIPSIS
 (...)
->>> status
 
 ```
 
@@ -262,8 +257,50 @@ We also need a sink for `"Electricity_curtailed"`.
 ```python
 >>> m1.datadir = "vre_model_option1_curtailment"
 >>> m1.write(fileformat="dat")
->>> ();m1.run(resultfile="vre_model_option1_curtailment", timeend=6);()  # +doctest: ELIPSIS
+>>> ();m1.run(resultfile="vre_model_option1_curtailment", timeend=6, read_result=True);()  # +doctest: ELIPSIS
 (...)
+
+```
+
+First of all, we can compare the results between both variants and see, that the curtailed electricity is still the same value but can be directly read from the results file.
+
+```python
+>>> total_production = m1.result["commodity_balance_annual"].loc[("R1_model", "2030", "WindOnshore", "Electricity", "netto"), "value"]
+>>> round(total_production, 1)
+62.8
+>>> total_curtailment = m1.result["commodity_balance_annual"].loc[("R1_model", "2030", "WindOnshore", "Electricity_curtailed", "netto"), "value"]
+>>> round(total_curtailment, 1)
+86.7
+>>> total_costs_without_penalty = m1.result["indicator_accounting"].loc[("R1_model", "2030", "SystemCost"), "value"]
+
+```
+
+The curtailment is only used for postprocessing as well, so let us change that:
+You might want to penalize curtailment by adding marginal cost for every unit of electricity that is curtailed.
+For this, we add an indicator our objective and connect the indicator with the flow into the curtailment sink.
+The flow of the curtailed electricity into the sink will be negative from the model's perspective, therefore we use a negative sign for the per flow cost, for example -10 €/MWh.
+
+```python
+>>> m1.parameter.accounting_perindicator.loc[("SystemCost", "Curtailmentcost", "global", "2030"), "perIndicator"] = 1
+>>> m1.parameter.accounting_sourcesinkflow.loc[("Curtailmentcost", "global", "2030", "Curtailment", "Electricity_curtailed"), "perflow"] = -10
+>>> m1.datadir = "vre_model_option1_curtailment"
+>>> m1.write(fileformat="dat")
+>>> ();m1.run(resultfile="vre_model_option1_curtailment", timeend=6, read_result=True);()  # +doctest: ELIPSIS
+(...)
+
+```
+
+After rerunning the model, we see the `Curtailmentcost`  in the indicator accounting and the change in `SystemCost`.
+
+```python
+>>> round(total_costs_without_penalty)
+111633
+>>> round(m1.result["indicator_accounting"].loc[("R1_model", "2030", "SystemCost"), "value"])
+112500
+>>> round(m1.result["indicator_accounting"].loc[("R1_model", "2030", "Curtailmentcost"), "value"], 1)
+867.0
+>>> round(total_curtailment * m1.parameter.accounting_sourcesinkflow.loc[("Curtailmentcost", "global", "2030", "Curtailment", "Electricity_curtailed"), "perflow"], 1)
+867.0
 
 ```
 
