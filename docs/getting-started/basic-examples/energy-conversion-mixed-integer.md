@@ -46,19 +46,82 @@ different activities can be defined for converters, each with an individual effi
 2. Use `minLoad` with multiple activities to model part load with piecewise-constant efficiency.
 3. Use `constant` which applies an offset to production or consumption and results in nonlinear efficiency.
 
-The figure below illustrates the behavior of the converter with these part load modeling approaches applied. In the
-example a converter is modeled, which produces electricity using natural gas. The minimum and maximum load of the
-converter is 30 units and 100 units respectively for the electricity production. The required natural gas is a result
-of the part load efficiency.
+Additionally, we are going to compare the outcome of the MIP models with a full linear model.
 
-```{figure} /img/REMix_MIP_partload_efficiencies.svg
-:align: center
-Figure: Efficiency model for partload operation with Mixed-Integer-Programming.
+First, we are creating an instance according to the flowsheet shown above.
+
+```python
+>>> import numpy as np
+>>> import pandas as pd
+>>> from matplotlib import pyplot as plt
+>>> from remix.framework.api.instance import Instance
+
+
+>>> idx = pd.IndexSlice
+
+>>> m = Instance()
+>>> m.map.aggregatenodesmodel.loc[("R1_data", "R1_model"), ""] = ""
+>>> m.set.yearssel = ["2030"]
+
 ```
 
-```{note}
-The load level of a unit is a variable called `converter_activity`. The set element that represents the activity modes
-of each power plant is called `activity` as well.
+We are setting up our objective to minimize `FuelCost` only.
+A demand time series is provided ranging from 0 to 100 MW with a fixed profile.
+Additionally, a source for slack electricity is introduced, which will be used in case the plant cannot be operated due to minimum output power restrictions.
+The slack source needs to have a lower profile (defaults to 0) to prevent exporting electricity to slack.
+Finally, marginal cost for slack (very high) and import of CH4 are assigned and a single unit of the combined cycle power plant is set up in order to see how the partload can be modeled.
+
+```python
+>>> m.parameter.accounting_perindicator.loc[("SystemCost", "FuelCost", "global", "2030"), "perIndicator"] = 1
+>>> m.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
+
+>>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0100"] = -np.arange(1, 101)
+
+>>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Electricity"), "usesFixedProfile"] = 1
+
+>>> m.parameter.sourcesink_annualsum.loc[("R1_data", "2030", "FuelImport", "CH4"), "upper"] = np.inf
+>>> m.parameter.sourcesink_annualsum.loc[("R1_data", "2030", "Slack", "Electricity"), "upper"] = np.inf
+>>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "FuelImport", "CH4"), "usesUpperSum"] = 1
+>>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Slack", "Electricity"), "usesUpperSum"] = 1
+
+>>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Slack", "Electricity"), "usesLowerProfile"] = 1
+
+>>> m.parameter.accounting_sourcesinkflow.loc[("FuelCost", "global", "2030", "FuelImport", "CH4"), "perFlow"] = 1
+>>> m.parameter.accounting_sourcesinkflow.loc[("FuelCost", "global", "2030", "Slack", "Electricity"), "perFlow"] = 1000
+
+>>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "unitsBuild"] = 1
+>>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "noExpansion"] = True
+
+>>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "lifeTime"] = 1
+>>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "mipDispatch"] = True
+
+```
+
+Furthermore, we define values for the efficiency of the power plant as well as the nominal production, and minimal production.
+
+```python
+>>> nominal_production = 100
+>>> minimum_production = 30
+>>> maximum_efficiency = 2 / 3
+>>> minimum_efficiency = 1 / 2
+>>>
+
+```
+
+After this first setup, we will first create the full linear model and then proceed on modeling operation considering minimum part load and
+
+- constant effciency,
+- stepwise constant efficiency as well as
+- two approaches for variable efficiency.
+
+### Linear model
+
+For the linear model we simply specify the coefficients for the `PowerGeneration` activity and the respective commodities.
+
+```python
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_production / maximum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_production
+
 ```
 
 ### Constant efficiency with minimum load
@@ -70,13 +133,9 @@ defined using the `coefficient` parameter. The efficiency is constant through th
 \eta = \frac{\text{coefficient}_\text{input}}{|\text{coefficient}_\text{output}|}
 ```
 
-The setup of `converter_coefficient` then looks as follows:
+The setup then looks as follows:
 
-```
-                                             coefficient  constant  minLoad
-CCGT . 2030 . PowerGeneration . CH4               -150.0       0.0      0.0
-CCGT . 2030 . PowerGeneration . Electricity        100.0       0.0      0.3
-```
+
 
 ### Piecewise-constant efficiency
 
@@ -145,6 +204,16 @@ For the right setup (full load efficiency = `50 %` and part load efficiency = `6
                                              coefficient  constant  minLoad
 CCGT . 2030 . PowerGeneration . CH4               -155.0     -45.0      0.0
 CCGT . 2030 . PowerGeneration . Electricity         70.0      30.0      0.0
+```
+
+The figure below illustrates the behavior of the converter with these part load modeling approaches applied. In the
+example a converter is modeled, which produces electricity using natural gas. The minimum and maximum load of the
+converter is 30 units and 100 units respectively for the electricity production. The required natural gas is a result
+of the part load efficiency.
+
+```{figure} /img/REMix_MIP_partload_efficiencies.svg
+:align: center
+Figure: Efficiency model for partload operation with Mixed-Integer-Programming.
 ```
 
 ```{note}
