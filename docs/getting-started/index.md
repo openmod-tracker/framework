@@ -1,9 +1,9 @@
 ---
-title: User Guide
+title: Getting started
 lang: en-US
 ---
 
-# User Guide
+# Getting started
 
 ```{toctree}
 :glob:
