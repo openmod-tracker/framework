@@ -91,9 +91,7 @@ Finally, marginal cost for slack (very high) and import of CH4 are assigned and 
 
 >>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "unitsBuild"] = 1
 >>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "noExpansion"] = True
-
 >>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "lifeTime"] = 1
->>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "mipDispatch"] = True
 
 ```
 
@@ -102,9 +100,8 @@ Furthermore, we define values for the efficiency of the power plant as well as t
 ```python
 >>> nominal_production = 100
 >>> minimum_production = 30
->>> maximum_efficiency = 2 / 3
->>> minimum_efficiency = 1 / 2
->>>
+>>> maximum_efficiency = 0.6
+>>> minimum_efficiency = 0.4
 
 ```
 
@@ -114,102 +111,232 @@ After this first setup, we will first create the full linear model and then proc
 - stepwise constant efficiency as well as
 - two approaches for variable efficiency.
 
-### Linear model
+In the end we can make a plot of the different approaches.
+For that, the following code snippet provides functions to
 
-For the linear model we simply specify the coefficients for the `PowerGeneration` activity and the respective commodities.
+- run the model and extract the results,
+- make the plots with some annotations as well as
+- a section that initializes the plot.
 
 ```python
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_production / maximum_efficiency)
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_production
+>>> def plot(ax, col, x, y):
+...     x_max = x.max()
+...     x_min = x.min()
+...     x_min_nonzero = x[x > 0].min()
+...     y_max = y.max()
+...     y_min = y.min()
+...     y_min_nonzero = y[y > 0].min()
+...
+...     ax[0, col].plot([x_min, x_max], [y_max, y_max], "--", color="tab:red")
+...     ax[0, col].plot([x_min, x_max], [y_min_nonzero, y_min_nonzero], "--", color="tab:red")
+...
+...     ax[0, col].plot([x_min_nonzero, x_min_nonzero], [y_min, y_max], "--", color="tab:orange")
+...     ax[0, col].plot([x_max, x_max], [y_min, y_max], "--", color="tab:orange")
+...
+...     ax[0, col].scatter(x, y)
+...
+...     ax[0, col].annotate(
+...         f"min consumption = {round(x_min_nonzero)}", xy=(0, 0),
+...         xytext=(x_min_nonzero * 0.99, y_min_nonzero + (y_max - y_min_nonzero) / 2), textcoords='data',
+...         horizontalalignment='right', verticalalignment='center', rotation=90, fontsize=8
+...     )
+...
+...     ax[0, col].annotate(
+...         f"max consumption = {round(x_max)}", xy=(0, 0),
+...         xytext=(x_max * 1.01, y_min_nonzero + (y_max - y_min_nonzero) / 2), textcoords='data',
+...         horizontalalignment='left', verticalalignment='center', rotation=90, fontsize=8
+...     )
+...
+...     y = 100 * y / x
+...     y[np.isnan(y)] = 0
+...     y_max = y.max()
+...     y_min_nonzero = y[y > 0].min()
+...
+...     ax[1, col].plot([x_min, x_max], [y_max, y_max], "--", color="tab:red")
+...     ax[1, col].plot([x_min, x_max], [y_min_nonzero, y_min_nonzero], "--", color="tab:red")
+...
+...     ax[1, col].plot([x_min_nonzero, x_min_nonzero], [y_min, y_max], "--", color="tab:orange")
+...     ax[1, col].plot([x_max, x_max], [y_min, y_max], "--", color="tab:orange")
+...
+...     ax[1, col].scatter(x, y)
+...
+
+>>> def run_model_and_get_result(m):
+...     m.datadir = "mip"
+...     m.write(fileformat="dat")
+...     m.run(read_result=True, gdx_mipconverter=1, timeend=100, crossover=1)
+...
+...     x = m.result["commodity_balance"].loc[idx[:, "R1_model", "2030", "CCGT", "CH4"], "value"].abs().values
+...     y = m.result["commodity_balance"].loc[idx[:, "R1_model", "2030", "CCGT", "Electricity"], "value"].values
+...
+...     return x, y
+...
 
 ```
 
-### Constant efficiency with minimum load
+```python
+>>> fig, ax = plt.subplots(2, 5, sharex=True, sharey="row", figsize=(15, 7.5))
+>>> from matplotlib.patches import FancyBboxPatch
+>>> import matplotlib
 
-The very left subplots have a minimum and maximum operation range with a defined minimum load. The efficiency is
-defined using the `coefficient` parameter. The efficiency is constant through the full operation range.
+>>> ();matplotlib.artist.getp(fig.patch);()  # +doctest: ELIPSIS
+(...)
+
+>>> bb = fig.patch.get_bbox()
+>>> p_bbox = FancyBboxPatch(
+...     (bb.xmin, bb.ymin),
+...     abs(bb.width), abs(bb.height),
+...     boxstyle="round, pad=-0.0040, rounding_size=0.015",
+...     ec="none", fc='#fffaeb',
+...     mutation_aspect=4
+... )
+>>> p_bbox.set_figure(fig)
+
+>>> _ = [(ax.grid(), ax.set_axisbelow(True), ax.set_facecolor('#fffaeb')) for ax in ax.flatten()]
+>>> _ = ax[1, 0].set_ylabel("Conversion efficiency in %")
+>>> _ = ax[0, 0].set_ylabel("Production of Electricity")
+>>> _ = ax[0, 0].set_title("linear model")
+>>> _ = ax[0, 1].set_title("constant efficiency")
+>>> _ = ax[0, 2].set_title("stepwise constant efficiency")
+>>> _ = ax[0, 3].set_title("high part load efficiency")
+>>> _ = ax[0, 4].set_title("high part load efficiency")
+
+>>> _ = fig.text(0.5, 0.04, 'Consumption of CH4', ha='center')
+
+```
+
+### Linear model
+
+For the linear model we simply specify the coefficients for the `PowerGeneration` activity and the respective commodities.
+The efficiency will be constant, and can be calculated according to the following equation:
 
 ```{math}
 \eta = \frac{\text{coefficient}_\text{input}}{|\text{coefficient}_\text{output}|}
 ```
 
-The setup then looks as follows:
+```python
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_production / maximum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_production
+>>> ();x, y = run_model_and_get_result(m);()  # +doctest: ELIPSIS
+(...)
+>>> _ = ax[0, 0].scatter(x, y)
+>>> y = 100 * y / x
+>>> _ = ax[1, 0].scatter(x, y)
 
+```
 
+```{note}
+For the linear model, we do not add any annotations to the plot, since the minimum values are 0 on both axes.
+```
+
+### Constant efficiency with minimum load
+
+Next, we can introduce a minimum load (and constant efficiency) using the `mipDispatch` parameter and adding minimum load value, which is relative to the nominal load:
+
+```python
+>>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "mipDispatch"] = True
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "minLoad"] = (minimum_production / nominal_production)
+>>> ();x, y = run_model_and_get_result(m);()  # +doctest: ELIPSIS
+(...)
+>>> plot(ax, 1, x, y)
+
+```
 
 ### Piecewise-constant efficiency
 
-Furthermore, it is possible to subdivide a converter into smaller units, each corresponding to a part-load range using
-the above approach. For example, we distribute the loads on three different activities:
+Furthermore, with a MIP model it is possible to subdivide a converter into smaller units, each corresponding to a part-load range using the above approach.
+For example, we distribute the loads on three different activities:
 
 1. `PowerGeneration0` with an efficiency of 50 % ranging from 30 % to 53.3 % load (relative to electricity production)
 2. `PowerGeneration1` with an efficiency of 58.3 % ranging from 53.3 % to 76.7 % load
 3. `PowerGeneration2` with an efficiency of 66.7 % ranging from 76.7 % to 100 % load
 
-Each of the three units has a constant efficiency as defined in the previous section. Due to the differences in
-efficiency you have to either accept an overlap in the consumption curve or jumps in the production curve (not shown).
+Each of the three units has a constant efficiency as defined in the previous section
+Due to the differences in efficiency you have to either accept an overlap in the consumption curve or jumps in the production curve.
 A continouus function cannot be modeled with this concept.
 
-```
-                                              coefficient  constant   minLoad
-CCGT . 2030 . PowerGeneration0 . CH4          -106.666667       0.0  0.000000
-CCGT . 2030 . PowerGeneration0 . Electricity    53.333333       0.0  0.562500
-CCGT . 2030 . PowerGeneration1 . CH4          -131.428571       0.0  0.000000
-CCGT . 2030 . PowerGeneration1 . Electricity    76.666667       0.0  0.695652
-CCGT . 2030 . PowerGeneration2 . CH4          -150.000000       0.0  0.000000
-CCGT . 2030 . PowerGeneration2 . Electricity   100.000000       0.0  0.766667
+```python
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = np.nan
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = np.nan
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "minLoad"] = np.nan
+
+>>> num_sections = 3
+>>> load_sections = np.linspace((minimum_production / nominal_production), 1, num_sections + 1)
+>>> efficiency_by_section = np.linspace(minimum_efficiency, maximum_efficiency, num_sections)
+
+>>> for i in range(num_sections):
+...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "CH4"), "coefficient"] = -(nominal_production * load_sections[i + 1]) / efficiency_by_section[i]
+...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "Electricity"), "coefficient"] = nominal_production * load_sections[i + 1]
+...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "Electricity"), "minLoad"] = load_sections[i] / load_sections[i + 1]
+
+>>> ();x, y = run_model_and_get_result(m);()  # +doctest: ELIPSIS
+(...)
+>>> plot(ax, 2, x, y)
+
 ```
 
 ```{attention}
 Remember to also set the OMVar for each activity in `accounting_converterActivity.dat` if it should be higher than 0.
 ```
 
-In the default partial load setup the number of activities that are used by all units of a power plant type in a region
-has to be equal to the number of online units. If the detailed partial load setup is activated (set
-`mipDetailedPartialLoad` to 1 in `converter_techParam.dat`) the number of activities can exceed the number of online
-units. This is useful for modeling processes with more than one product such as combined heat and power, since a unit
-can operate in several activities here. However, beware that this might not make sense for single product processes, as
-the unit may operate in part load and full load at the same time. Also, this setup increases the calculation time
-significantly.
+In the default partial load setup the number of activities that are used by all units of a power plant type in a region has to be equal to the number of online units.
+If the detailed partial load setup is activated (set `mipDetailedPartialLoad` to 1 in  `converter_techparam`) the number of activities can exceed the number of online units.
+This is useful for modeling processes with more than one product such as combined heat and power, since a unit can operate in several activities here.
+However, beware that this might not make sense for single product processes, as the unit may operate in part load and full load at the same time.
+Also, this setup increases the calculation time significantly.
 
 ### Offset-converter with nonlinear efficiency
 
 The last two variants use single acitivies again but instead the `constant` parameter is introduced to model an offset.
-The two subplots to the right show the result in the third approach: Here the minimum load point is defined with the
-`constant` parameter, which applies the desired efficiency at the minimum load point. The `coefficient` parameter then
-determines the slope of the line in the upper plot to match the maximum load restriction. The loadoffset is the change
-of load relative to the constant load point.
+The two subplots to the right show the result in the third approach:
+Here the minimum load point is defined with the `constant` parameter, which applies the desired efficiency at the minimum load point.
+The `coefficient` parameter then determines the slope of the line in the upper plot to match the maximum load restriction.
+The loadoffset is the change of load relative to the constant load point.
 
 ```{math}
 \eta = \frac{\text{constant}_\text{input} + \text{coefficient}_\text{input} \cdot \text{loadoffset}}
 {|\text{constant}_\text{output} + \text{coefficient}_\text{output} \cdot \text{loadoffset}|}
 ```
 
-In the setup above the lowest efficiency for the non-linear efficiency should be `50 %` and the highest efficiency is
-`66.7 %`. To model this, you define the minimum part load efficiency first with the constant parameter. The you
-calculate the value for the coefficient in a way the sum of the electricity production is equal to the desired total
-electricity production at full load and the consumption of CH4 for that point to match the desired full load efficiency
-as shown in the equation above. For the middle setup (full load efficiency = `66.7 %` and part load efficiency =
-`50 %`):
+First we start with a minimum efficiency of `40 %` and efficiency at nominal production of `60 %`.
+To model this, you define the minimum part load efficiency first with the constant parameter.
+The you calculate the value for the coefficient in a way the sum of the electricity production is equal to the desired total electricity production at full load and the consumption of CH4 for that point to match the desired full load efficiency as shown in the equation above.
+First, we unset the specifications from the section before and then add the respective data:
+
+```python
+>>> for i in range(num_sections):
+...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "CH4"), "coefficient"] = np.nan
+...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "Electricity"), "coefficient"] = np.nan
+...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "Electricity"), "minLoad"] = np.nan
+
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_production / maximum_efficiency - minimum_production / minimum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_production - minimum_production
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "constant"] = -(minimum_production / minimum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "constant"] = minimum_production
+
+>>> ();x, y = run_model_and_get_result(m);()  # +doctest: ELIPSIS
+(...)
+>>> plot(ax, 3, x, y)
 
 ```
-                                             coefficient  constant  minLoad
-CCGT . 2030 . PowerGeneration . CH4                -90.0     -60.0      0.0
-CCGT . 2030 . PowerGeneration . Electricity         70.0      30.0      0.0
+
+```python
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_production / minimum_efficiency - minimum_production / maximum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "constant"] = -(minimum_production / maximum_efficiency)
+
+>>> ();x, y = run_model_and_get_result(m);()  # +doctest: ELIPSIS
+(...)
+>>> plot(ax, 4, x, y)
+
+>>> plt.tight_layout()
+>>> fig.savefig("MIP-dispatch-efficiencies.svg")
+
 ```
 
-For the right setup (full load efficiency = `50 %` and part load efficiency = `66.7 %`):
-
-```
-                                             coefficient  constant  minLoad
-CCGT . 2030 . PowerGeneration . CH4               -155.0     -45.0      0.0
-CCGT . 2030 . PowerGeneration . Electricity         70.0      30.0      0.0
-```
-
-The figure below illustrates the behavior of the converter with these part load modeling approaches applied. In the
-example a converter is modeled, which produces electricity using natural gas. The minimum and maximum load of the
-converter is 30 units and 100 units respectively for the electricity production. The required natural gas is a result
-of the part load efficiency.
+The figure below illustrates the behavior of the converter with these part load modeling approaches applied.
+In the example a converter is modeled, which produces electricity using natural gas.
+The minimum and maximum load of the converter is 30 units and 100 units respectively for the electricity production.
+The required natural gas is a result of the part load efficiency.
 
 ```{figure} /img/REMix_MIP_partload_efficiencies.svg
 :align: center
@@ -217,13 +344,11 @@ Figure: Efficiency model for partload operation with Mixed-Integer-Programming.
 ```
 
 ```{note}
-Due to the different efficiencies given a constant operational range with respect to the production, the consumption
-value range changes in the different setups. The first three setups do have identical full load efficiency (lower
-image), thus their respective full load operation points are identical. Due to the non-constant efficiency introduced
-from the piecewise and the offset converter the consumption at minimum load is higher in the second and third setup
-than in the first. For the first and the last setup the minimum load efficiency is identical. The full load operation
-in third setup requires higher energy input due to the lower efficiency at full load and therefore higher consumption
-is observed at full load.
+Due to the different efficiencies given a constant operational range with respect to the production, the consumption value range changes in the different setups.
+The first three setups do have identical full load efficiency (lower image), thus their respective full load operation points are identical.
+Due to the non-constant efficiency introduced from the piecewise and the offset converter the consumption at minimum load is higher in the second and third setup than in the first.
+For the first and the last setup the minimum load efficiency is identical.
+The full load operation in third setup requires higher energy input due to the lower efficiency at full load and therefore higher consumption is observed at full load.
 ```
 
 ## Discrete Units and Partload Modeling
