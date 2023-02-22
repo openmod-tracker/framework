@@ -376,3 +376,6 @@ Figure: Minimum up- and downtimes using Mixed-Integer-Programming.
 In this example the minimum uptime and downtime are set to 3 hours/time steps.
 
 ## Key Take Aways
+
+- REMix allows to model conversion with Mixed-Integer approaches.
+- You can optimize the investment into a number of units in discrete steps in MIP models, but you cannot optimize the size of each unit.
