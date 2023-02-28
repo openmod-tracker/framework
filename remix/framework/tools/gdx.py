@@ -13,7 +13,7 @@ except ModuleNotFoundError:
     import gamstransfer as gt
 
 
-def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str):
+def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, filter=None) -> pd.DataFrame:
     """Read in gdx files into pandas.DataFrames with GAMS Transfer.
 
     Parameters
@@ -22,6 +22,8 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str):
         The path to the gdx file holding the result data.
     gdx_symbol : str
         String of gdx_symbol in REMix model output, e.g. "converter_caps", "commodity_balance", ...
+    filter : dict
+        Optional dictionary to use for dataframe filtering.
 
     Returns
     -------
@@ -37,10 +39,34 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str):
 
     df = df.rename(columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col})
     df = df.set_index(df.columns.to_list()[:-1])
+
+    if isinstance(filter, dict):
+        df = filter_dataframe(df, filter)
+
     return df
 
 
-def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: str):
+def filter_dataframe(df: pd.DataFrame, filter: dict) -> pd.DataFrame:
+    """Filter a dataframe via dictionary for each index (key) using a string or list of allowed entries (value).
+
+    Args:
+        df (pd.DataFrame): Dataframe to filter.
+        filter (dict): Dictionary with allowed index value pairs.
+
+    Returns:
+        pd.DataFrame: Filtered dataframe
+    """
+    for idx, sel in filter.items():
+        if idx in df.index.names:
+            _indexer = [slice(None)] * len(df.index.levels)
+            idx_pos = df.index.names.index(idx)
+            _indexer[idx_pos] = sel
+            indexer = tuple(_indexer)
+            df = df.loc[indexer, slice(None)]
+    return df
+
+
+def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: str) -> pd.DataFrame:
     """Fill missing values (0.0) in timeseries.
 
     GAMS truncates the result data where a value is equal to 0. In time series plotting, this is disadvantagous,
@@ -85,7 +111,7 @@ def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: str):
 
 
 class GDXEval:
-    def __init__(self, gdx: Union[str, dict], fill_ts=True, lazy=True, parallel=True) -> None:
+    def __init__(self, gdx: Union[str, dict], fill_ts=True, lazy=True, parallel=True, processes=None) -> None:
         """_summary_
 
         Args:
@@ -93,10 +119,12 @@ class GDXEval:
             fill_ts (bool, optional): Specify if timeseries with missing intervals should be filled in with zeros during loading. Defaults to True.
             lazy (bool, optional): Specify if loading of symbols should be done lazily. Defaults to True.
             parallel (bool, optional): Specify if multiprocessing should be used when loading from multiple gdx files. Defaults to True.
+            processes (int, optional): Number of parallel processes to use for parallel reading. Defaults to CPU count.
         """
         self._fill_ts = fill_ts
         self._lazy = lazy
         self._parallel = parallel
+        self._processes = processes
         self._gdx_dict = isinstance(gdx, dict)
         self._gdx = self.filter_scens(gdx)
         self._symbols = self.get_metadata(self._gdx)
@@ -162,25 +190,26 @@ class GDXEval:
             c.read(gdx, records=False)
         return list(c.data)
 
-    def get_symbol(self, key: str) -> pd.DataFrame:
+    def get_symbol(self, key: str, filter=None) -> pd.DataFrame:
         """Provide the dataframe based on the symbol name. An additional index is prepended in case of a gdx dictionary.
 
         Args:
             key (str): Symbol name from the gdx file.
+            filter (dict): Key value pairs corresponding to index names and values to filter by.
 
         Returns:
             pd.DataFrame: Dataframe containing the results.
         """
         if self._gdx_dict:
             # Build tuple of paths and symbols to be loaded
-            arg_list = tuple((pth, key) for pth in list(self._gdx.values()))
+            arg_list = tuple((pth, key, filter) for pth in list(self._gdx.values()))
 
             # Parallel read-in of partial gdx files
             if self._parallel:
-                with Pool() as p:
+                with Pool(processes=self._processes) as p:
                     df_list = p.starmap(read_gdx_symbol, arg_list)
             else:
-                df_list = [read_gdx_symbol(pth, key) for pth, key in arg_list]
+                df_list = [read_gdx_symbol(pth, key, filter) for pth, key, filter in arg_list]
 
             # Concat dataframes with additional scenario index
             df_list = [d for d in df_list if not d.empty]
