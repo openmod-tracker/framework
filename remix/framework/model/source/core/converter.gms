@@ -6,8 +6,8 @@
 
 * // ## Advanced features
 * //
-* // You can find a more detailed explanation of the {ref}`MIP features <explanations_mip_label>`.
-** // There is also a more detailed explanation on the modeling of outages at the {ref}`resilience section <explanations_resilience_label>`.
+* // You can find a more detailed explanation of the %curly_open%ref%curly_close%`MIP features <explanations_mip_label>`.
+** // There is also a more detailed explanation on the modeling of outages at the %curly_open%ref%curly_close%`resilience section <explanations_resilience_label>`.
 * //
 * // In the following table you can see which modifications you have to make to your data to use the different features.
 * //
@@ -20,7 +20,7 @@
 * // the converter_coefficient_parameters "minLoad" and/or "maxLoad" for the according technologies, vintages, activities and commodities. You can then for example set different "coefficient" values for each activity in converter_coefficient.dat |
 ** // | Outages | You have to include the converter_outageProfile.dat-file and while executing the model you have to set --method=resilience |
 
-* // ## %curly_open%ref%curly_close%`Sets <remix_model_sets_label>`
+* // ## %curly_open%ref%curly_close%`sets <remix_model_sets_label>`
 * //
 * // ### set_converter_techs.dat
 * // In this file all converter technologies are listed that can be used within your model.
