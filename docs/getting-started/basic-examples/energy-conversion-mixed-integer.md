@@ -25,15 +25,15 @@ Figure: Investment blocks using Mixed-Integer-Programming.
 ## Partload Modeling
 
 **The unit-wise dispatch can only be used for converter technologies.**
-When setting `mipDispatch` to `1` in `converter_techparam` the number of online units has to be an integer number.
+When setting `mipDispatch` to `1` in {ref}`converter_techparam <table_converter_techparam>` the number of online units has to be an integer number.
 The number of online units can be equal to or smaller than the total number of units.
 Therefore, power plant units can be switched on and off.
 
 ```{note}
-If an upper or lower profile is set for a technology in a region in `converter_activityProfile` as well, the minimum of
+If an upper or lower profile is set for a technology in a region in {ref}`converter_activityProfile <table_converter_activityprofile>` as well, the minimum of
 the maximum load and the upper profile and the maximum of the minimum load and lower profile will be used by REMix.
 The `activityLowerLimit` and `activityUpperLimit` can also be defined in `converter_techParam`.
-However, these values will be overwritten by the fixed, lower and upper profiles from `converter_activityProfile`, if they are indicated there.
+However, these values will be overwritten by the fixed, lower and upper profiles from {ref}`converter_activityProfile <table_converter_activityprofile>`, if they are indicated there.
 ```
 
 ### General Setup
@@ -285,7 +285,7 @@ Remember to also set the OMVar for each activity in `accounting_converterActivit
 ```
 
 In the default partial load setup the number of activities that are used by all units of a power plant type in a region has to be equal to the number of online units.
-If the detailed partial load setup is activated (set `mipDetailedPartialLoad` to 1 in  `converter_techparam`) the number of activities can exceed the number of online units.
+If the detailed partial load setup is activated (set `mipDetailedPartialLoad` to 1 in {ref}`converter_techparam <table_converter_techparam>`) the number of activities can exceed the number of online units.
 This is useful for modeling processes with more than one product such as combined heat and power, since a unit can operate in several activities here.
 However, beware that this might not make sense for single product processes, as the unit may operate in part load and full load at the same time.
 Also, this setup increases the calculation time significantly.
