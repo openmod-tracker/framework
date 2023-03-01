@@ -152,8 +152,9 @@ def parse_markdown_table(raw, mappings, core):
     for ds in domain_sets:
         domain.extend(ds)
     domain = ", ".join(domain)
+    REFERENCE = f"({name.lower()})=\n"
     DOMAIN = f"**Domain**: {domain}  "
-    table = DOMAIN + "\n" + HEADER + SEPARATOR
+    table = DOMAIN + "\n" + REFERENCE + HEADER + SEPARATOR
 
     for element in elements:
         padded = [element[i] if i < len(element) else "---" for i in range(TABLE_LENGTH) ]
