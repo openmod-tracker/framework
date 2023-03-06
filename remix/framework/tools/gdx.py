@@ -13,7 +13,7 @@ except ModuleNotFoundError:
     import gamstransfer as gt
 
 
-def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, filter=None) -> pd.DataFrame:
+def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) -> pd.DataFrame:
     """Read in gdx files into pandas.DataFrames with GAMS Transfer.
 
     Parameters
@@ -22,8 +22,8 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, filter=None) ->
         The path to the gdx file holding the result data.
     gdx_symbol : str
         String of gdx_symbol in REMix model output, e.g. "converter_caps", "commodity_balance", ...
-    filter : dict
-        Optional dictionary to use for dataframe filtering.
+    sel_dict : dict
+        Optional dictionary to use for data selection.
 
     Returns
     -------
@@ -40,23 +40,23 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, filter=None) ->
     df = df.rename(columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col})
     df = df.set_index(df.columns.to_list()[:-1])
 
-    if isinstance(filter, dict):
-        df = filter_dataframe(df, filter)
+    if isinstance(sel_dict, dict):
+        df = select_from_dataframe(df, sel_dict)
 
     return df
 
 
-def filter_dataframe(df: pd.DataFrame, filter: dict) -> pd.DataFrame:
+def select_from_dataframe(df: pd.DataFrame, sel_dict: dict) -> pd.DataFrame:
     """Filter a dataframe via dictionary for each index (key) using a string or list of allowed entries (value).
 
     Args:
-        df (pd.DataFrame): Dataframe to filter.
-        filter (dict): Dictionary with allowed index value pairs.
+        df (pd.DataFrame): Dataframe to select from.
+        sel_dict (dict): Dictionary with index value pairs to select by.
 
     Returns:
         pd.DataFrame: Filtered dataframe
     """
-    for idx, sel in filter.items():
+    for idx, sel in sel_dict.items():
         if idx in df.index.names:
             _indexer = [slice(None)] * len(df.index.levels)
             idx_pos = df.index.names.index(idx)
@@ -190,26 +190,26 @@ class GDXEval:
             c.read(gdx, records=False)
         return list(c.data)
 
-    def get_symbol(self, key: str, filter=None) -> pd.DataFrame:
+    def get_symbol(self, key: str, sel_dict=None) -> pd.DataFrame:
         """Provide the dataframe based on the symbol name. An additional index is prepended in case of a gdx dictionary.
 
         Args:
             key (str): Symbol name from the gdx file.
-            filter (dict): Key value pairs corresponding to index names and values to filter by.
+            sel_dict (dict): Key value pairs corresponding to index names and values to select by.
 
         Returns:
             pd.DataFrame: Dataframe containing the results.
         """
         if self._gdx_dict:
             # Build tuple of paths and symbols to be loaded
-            arg_list = tuple((pth, key, filter) for pth in list(self._gdx.values()))
+            arg_list = tuple((pth, key, sel_dict) for pth in list(self._gdx.values()))
 
             # Parallel read-in of partial gdx files
             if self._parallel:
                 with Pool(processes=self._processes) as p:
                     df_list = p.starmap(read_gdx_symbol, arg_list)
             else:
-                df_list = [read_gdx_symbol(pth, key, filter) for pth, key, filter in arg_list]
+                df_list = [read_gdx_symbol(pth, key, sel_dict) for pth, key, sel_dict in arg_list]
 
             # Concat dataframes with additional scenario index
             df_list = [d for d in df_list if not d.empty]
