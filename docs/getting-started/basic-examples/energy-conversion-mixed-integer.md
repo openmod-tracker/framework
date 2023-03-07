@@ -8,6 +8,12 @@ lang: en-US
 
 With mixed-integer programming (MIP) it is possible to allow for discrete decisions, such as on/off on the operational state of a plant, or investment into an integer number of units.
 On this page some of the MIP features of REMix in terms of converters is shown at the example of a combined cycle gas turbine plant as shown in the figure below.
+
+```{figure} /img/REMix_CCGT.svg
+:align: center
+Figure: Combined Cycle Power Plant schema used in the examples below.
+```
+
 The power plant has a nominal production of 100 units, and - in case we model minimum part load - 30 units of electricity production respectively.
 A demand time series ranging from 0 to 100 units of electricity is employed.
 The required natural gas is a result of the efficiency specified.
