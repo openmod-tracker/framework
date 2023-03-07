@@ -134,7 +134,7 @@ We run the model again and can see that since a the maximum demand (150 units of
 >>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "mipDispatch"] = True
 >>> m.datadir = "mip-expansion"
 >>> m.write(fileformat="dat")
->>> ();m.run(read_result=True, gdx_mipconverter=1, timeend=150, crossover=1);()  # +doctest: ELIPSIS
+>>> ();m.run(read_result=True, timeend=150, crossover=1);()  # +doctest: ELIPSIS
 (...)
 >>> m.result["converter_units"].loc[("R1_model", "2030", "CCGT", "2030", "build"), "value"]
 2.0
