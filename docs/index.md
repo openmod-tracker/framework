@@ -20,11 +20,8 @@ Some key features include:
 :link: about_label
 :link-type: ref
 
-```{image}
-
-```
-
-- ...
+- What is REMix?
+- Modeling Concept
 - Feature Overview
 
 ````
@@ -32,9 +29,6 @@ Some key features include:
 :link: getting_started_label
 :link-type: ref
 
-```{image}
-
-```
 - Installation
 - Tutorials
 - Example Applications
@@ -44,22 +38,17 @@ Some key features include:
 :link: documentation_label
 :link-type: ref
 
-```{image}
-
-```
 - Meta Documentation
 - API Documentation
+- Literature References
 
 ````
 ````{grid-item-card}  Contributing
 :link: contributing_label
 :link-type: ref
 
-```{image}
-
-```
-- What to contribute?
-- How to contribute?
+- What to contribute
+- How to contribute
 
 ````
 `````
