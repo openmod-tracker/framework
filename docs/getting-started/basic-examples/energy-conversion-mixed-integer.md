@@ -228,7 +228,7 @@ For that, the following code snippet provides functions to
 ```
 
 ```python
->>> fig, ax = plt.subplots(2, 5, sharex=True, sharey="row", figsize=(15, 7.5))
+>>> fig, ax = plt.subplots(2, 5, sharex=True, sharey="row", figsize=(15, 7.5), facecolor="#fffaeb")
 >>> from matplotlib.patches import FancyBboxPatch
 >>> import matplotlib
 
@@ -251,7 +251,7 @@ For that, the following code snippet provides functions to
 >>> _ = ax[0, 0].set_title("linear model")
 >>> _ = ax[0, 1].set_title("constant efficiency")
 >>> _ = ax[0, 2].set_title("stepwise constant efficiency")
->>> _ = ax[0, 3].set_title("high part load efficiency")
+>>> _ = ax[0, 3].set_title("high full load efficiency")
 >>> _ = ax[0, 4].set_title("high part load efficiency")
 
 >>> _ = fig.text(0.5, 0.0, 'Consumption of CH4', ha='center')
