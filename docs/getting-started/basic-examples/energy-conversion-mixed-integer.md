@@ -7,21 +7,21 @@ lang: en-US
 # Mixed-Integer Energy Conversion Units
 
 With mixed-integer programming (MIP) it is possible to allow for discrete decisions, such as on/off on the operational state of a plant, or investment into an integer number of units.
-On this page some of the MIP features of REMix in terms of converters is shown at the example of a combined cycle gas turbine plant as shown in the figure below.
+On this page some of the MIP features of REMix in terms of converters is shown using a combined cycle gas turbine plant as example as shown in the figure below.
 
 ```{figure} /img/REMix_CCGT.svg
 :align: center
 Figure: Combined Cycle Power Plant schema used in the examples below.
 ```
 
-The power plant has a nominal production of 100 units, and - in case we model minimum part load - 30 units of electricity production respectively.
+The power plant has a nominal production of 100 units, and - in case we model minimum part load - 30 units of electricity generation respectively.
 A demand time series ranging from 0 to 100 units of electricity is employed.
 The required natural gas is a result of the efficiency specified.
 At nominal operation that value should be 60 % and, if modeled, the minimum efficiency in this example will be at 40 %.
 
 ```{note}
-The general setup for all applications outlined on this page will be identical.
-Based on that, each sections described the changes necessary to modify the base setup.
+The general setup for all applications outlined on this page is identical.
+Based on that, each section describes the changes necessary to modify the basic setup.
 ```
 
 ## Setting up the REMix model
@@ -42,11 +42,11 @@ Based on that, each sections described the changes necessary to modify the base 
 ```
 
 We are setting up our objective to minimize `FuelCost` and the `Investment`.
-The investment is only a dummy value in these examples, to show the differences between mixed integer investment and linear investment in REMix.
+The investment is only a dummy value in these examples, to show the differences between mixed-integer investment and linear investment in REMix.
 A demand time series is provided ranging from 0 to 100 MW with a fixed profile.
 Additionally, a source for slack electricity is introduced, which will be used in case the plant cannot be operated due to minimum output power restrictions.
 The slack source needs to have a lower profile (defaults to 0) to prevent exporting electricity to slack.
-Finally, marginal cost for slack (very high) and import of CH4 are assigned and a single unit of the combined cycle power plant is set up in order to see how the part load can be modeled.
+Finally, marginal cost for slack (very high) and import of CH<sub>4</sub> are assigned and a single unit of the combined cycle power plant is set up in order to see how the part load can be modeled.
 
 ```python
 >>> m.parameter.accounting_perindicator.loc[("SystemCost", "FuelCost", "global", "2030"), "perIndicator"] = 1
@@ -72,11 +72,11 @@ Finally, marginal cost for slack (very high) and import of CH4 are assigned and 
 
 ```
 
-Furthermore, we define values for the efficiency of the power plant as well as the nominal production, and minimal production.
+Furthermore, we define values for the efficiency of the power plant as well as the nominal generation and minimal generation.
 
 ```python
->>> nominal_production = 100
->>> minimum_production = 30
+>>> nominal_generation = 100
+>>> minimum_generation = 30
 >>> maximum_efficiency = 0.6
 >>> minimum_efficiency = 0.4
 
@@ -84,9 +84,10 @@ Furthermore, we define values for the efficiency of the power plant as well as t
 
 ## Discrete Investment Decisions
 
-The discrete expansion feature can be used for converter and transport technologies, in this example we will show how to use it for energy conversion units.
+The discrete expansion feature can be used for converter and transport technologies.
+In this example we show how to use it for energy conversion units.
 The expansion of a technology can only be realized unit-wise in each region if this feature is activated.
-The total installed capacity in a region will therefore consist of a discrete number of units, each with a predefined capacity.
+The total installed capacity in a region therefore consists of a discrete number of units, each with a predefined capacity.
 
 ```{figure} /img/REMix_MIP_invest.svg
 :align: center
@@ -95,18 +96,18 @@ Figure: Investment blocks using Mixed-Integer-Programming.
 
 ### Example
 
-In the capacity expansion part, we are going to build the linear approach first and the MIP approach second.
-The solver will calculate the number of units, to meet the electricity demand at lowest cost in both approaches.
-That means that the minimum amount of units possible will be built.
-The operation of the plant will not consider minimum part load, variable efficiency or other operational restrictions.
+In the capacity expansion part, we build the linear approach first and the MIP approach second.
+The solver calculates the number of units to meet the electricity demand at lowest cost in both approaches.
+This results in the minimum amount of units possible being built.
+The operation of the plant does not consider minimum part load, variable efficiency or other operational restrictions.
 
 #### Linear Capacity Expansion
 
 We define the plant's efficiency and unit size by providing the respective coefficients, add an upper limit for the number of units and run the model without further changes.
 
 ```python
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_production / maximum_efficiency)
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_production
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_generation / maximum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_generation
 >>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "unitsUpperLimit"] = 3
 >>> m.datadir = "linear-expansion"
 >>> m.write(fileformat="dat")
@@ -115,7 +116,7 @@ We define the plant's efficiency and unit size by providing the respective coeff
 
 ```
 
-We can see, the number of units is a floating point number, since we have linear expansion.
+We can see that the number of units is a floating point number since we have linear expansion.
 
 ```python
 >>> m.result["converter_units"].loc[("R1_model", "2030", "CCGT", "2030", "build"), "value"]
@@ -126,7 +127,7 @@ We can see, the number of units is a floating point number, since we have linear
 #### MIP Capacity Expansion
 
 To activate the MIP expansion feature, we have to set `mipUnits` to `True`.
-We run the model again and we can see, that since a the maximum demand (150 units of electricity) cannot be met by a single unit a second full unit needs to be built.
+We run the model again and can see that since a the maximum demand (150 units of electricity) cannot be met by a single unit a second full unit needs to be built.
 
 ```python
 >>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "mipUnits"] = True
@@ -142,33 +143,32 @@ We run the model again and we can see, that since a the maximum demand (150 unit
 
 ## Modeling Part Load Operation
 
-In this section, we are going to have a look at the part load efficiency modeling.
+In this section, we have a look at the part load efficiency modeling.
 
 With the `mipDispatch` approach it is possible to model minimum and maximum relative loads for converters.
 In general, different activities can be defined for converters, each with an individual efficiency, minimum and maximum load.
-The `coefficient`, `minLoad`, `maxLoad` and `constant` for each technology and activity can be set in
-`converter_coefficent`.
-In the following example, we show three different approaches using these information to model part load operation:
+The `coefficient`, `minLoad`, `maxLoad` and `constant` for each technology and activity can be set in `converter_coefficent`.
+In the following example, we show three different approaches using this information to model part load operation:
 
 1. Use `minLoad` to model part load with a constant efficiency.
 2. Use `minLoad` with multiple activities to model part load with piecewise-constant efficiency.
-3. Use `constant` which applies an offset to production or consumption and results in nonlinear efficiency.
+3. Use `constant` which applies an offset to generation or consumption and results in nonlinear efficiency.
 
-Additionally, we are going to compare the outcome of the MIP models with a full linear model.
+Additionally, we compare the outcome of the MIP models with a full linear model.
 
 ### Example
 
-After the general setup, we will first create the full linear model and then proceed on modeling operation considering minimum part load and
+After the general setup, we first create the full linear model and then proceed with modeling operation considering minimum part load and
 
-- constant effciency,
+- constant efficiency,
 - stepwise constant efficiency as well as
 - two approaches for variable efficiency.
 
-In the end we can make a plot of the different approaches.
+In the end we show a plot comparing the different approaches.
 For that, the following code snippet provides functions to
 
 - run the model and extract the results,
-- make the plots with some annotations as well as
+- sets up the plots with some annotations as well as
 - a section that initializes the plot.
 
 ```python
@@ -270,15 +270,15 @@ We also prepare the model to have a fixed amount of units, i.e. a single unit by
 ### Linear model
 
 For the linear model we simply specify the coefficients for the `PowerGeneration` activity and the respective commodities.
-The efficiency will be constant, and can be calculated according to the following equation:
+The efficiency is constant and calculated according to the following equation:
 
 ```{math}
 \eta = \frac{\text{coefficient}_\text{input}}{|\text{coefficient}_\text{output}|}
 ```
 
 ```python
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_production / maximum_efficiency)
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_production
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_generation / maximum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_generation
 >>> ();x, y = run_model_and_get_result(m);()  # +doctest: ELIPSIS
 (...)
 >>> _ = ax[0, 0].scatter(x, y)
@@ -288,16 +288,16 @@ The efficiency will be constant, and can be calculated according to the followin
 ```
 
 ```{note}
-For the linear model, we do not add any annotations to the plot, since the minimum values are 0 on both axes.
+For the linear model, we do not add any annotations to the plot since the minimum values are 0 on both axes.
 ```
 
 ### Constant efficiency with minimum load
 
-Next, we can introduce a minimum load (and constant efficiency) using the `mipDispatch` parameter and adding minimum load value, which is relative to the nominal load:
+Next, we introduce a minimum load (and constant efficiency) using the `mipDispatch` parameter and adding minimum load value, which is relative to the nominal load:
 
 ```python
 >>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "mipDispatch"] = True
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "minLoad"] = (minimum_production / nominal_production)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "minLoad"] = (minimum_generation / nominal_generation)
 >>> ();x, y = run_model_and_get_result(m);()  # +doctest: ELIPSIS
 (...)
 >>> plot(ax, 1, x, y)
@@ -309,13 +309,13 @@ Next, we can introduce a minimum load (and constant efficiency) using the `mipDi
 Furthermore, with a MIP model it is possible to subdivide a converter into smaller units, each corresponding to a part-load range using the above approach.
 For example, we distribute the loads on three different activities:
 
-1. `PowerGeneration0` with an efficiency of 50 % ranging from 30 % to 53.3 % load (relative to electricity production)
+1. `PowerGeneration0` with an efficiency of 50 % ranging from 30 % to 53.3 % load (relative to electricity conversion)
 2. `PowerGeneration1` with an efficiency of 58.3 % ranging from 53.3 % to 76.7 % load
 3. `PowerGeneration2` with an efficiency of 66.7 % ranging from 76.7 % to 100 % load
 
-Each of the three units has a constant efficiency as defined in the previous section
-Due to the differences in efficiency you have to either accept an overlap in the consumption curve or jumps in the production curve.
-A continouus function cannot be modeled with this concept.
+Each of the three units has a constant efficiency as defined in the previous section.
+Due to the differences in efficiency you have to either accept an overlap in the consumption curve or jumps in the generation curve.
+A continuous function cannot be modeled with this concept.
 
 ```python
 >>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = np.nan
@@ -323,12 +323,12 @@ A continouus function cannot be modeled with this concept.
 >>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "minLoad"] = np.nan
 
 >>> num_sections = 3
->>> load_sections = np.linspace((minimum_production / nominal_production), 1, num_sections + 1)
+>>> load_sections = np.linspace((minimum_generation / nominal_generation), 1, num_sections + 1)
 >>> efficiency_by_section = np.linspace(minimum_efficiency, maximum_efficiency, num_sections)
 
 >>> for i in range(num_sections):
-...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "CH4"), "coefficient"] = -(nominal_production * load_sections[i + 1]) / efficiency_by_section[i]
-...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "Electricity"), "coefficient"] = nominal_production * load_sections[i + 1]
+...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "CH4"), "coefficient"] = -(nominal_generation * load_sections[i + 1]) / efficiency_by_section[i]
+...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "Electricity"), "coefficient"] = nominal_generation * load_sections[i + 1]
 ...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "Electricity"), "minLoad"] = load_sections[i] / load_sections[i + 1]
 
 >>> ();x, y = run_model_and_get_result(m);()  # +doctest: ELIPSIS
@@ -360,10 +360,10 @@ The loadoffset is the change of load relative to the constant load point.
 {|\text{constant}_\text{output} + \text{coefficient}_\text{output} \cdot \text{loadoffset}|}
 ```
 
-First we start with a minimum efficiency of `40 %` and efficiency at nominal production of `60 %`.
+First we start with a minimum efficiency of `40 %` and efficiency at nominal generation of `60 %`.
 To model this, you define the minimum part load efficiency first with the constant parameter.
-The you calculate the value for the coefficient in a way the sum of the electricity production is equal to the desired total electricity production at full load and the consumption of CH4 for that point to match the desired full load efficiency as shown in the equation above.
-First, we unset the specifications from the section before and then add the respective data:
+Then you calculate the value for the coefficient in a way that the sum of the electricity generation is equal to the desired total electricity generation at full load and the consumption of CH<sub>4</sub> for that point to match the desired full load efficiency as shown in the equation above.
+We unset the specifications from the section before and add the respective data:
 
 ```python
 >>> for i in range(num_sections):
@@ -371,10 +371,10 @@ First, we unset the specifications from the section before and then add the resp
 ...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "Electricity"), "coefficient"] = np.nan
 ...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "Electricity"), "minLoad"] = np.nan
 
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_production / maximum_efficiency - minimum_production / minimum_efficiency)
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_production - minimum_production
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "constant"] = -(minimum_production / minimum_efficiency)
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "constant"] = minimum_production
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_generation / maximum_efficiency - minimum_generation / minimum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_generation - minimum_generation
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "constant"] = -(minimum_generation / minimum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "constant"] = minimum_generation
 
 >>> ();x, y = run_model_and_get_result(m);()  # +doctest: ELIPSIS
 (...)
@@ -383,11 +383,11 @@ First, we unset the specifications from the section before and then add the resp
 ```
 
 In the last approach we can reverse the efficiency curve (as observed in electrolyzers) by changing the `CH4` consumption coefficient and constant parameters.
-The electricity production will stay the same for the minimum part load and nominal production, but the efficiencies (therefore the consumption of CH4) are changed respectively.
+The electricity generation will stay the same for the minimum part load and nominal generation, but the efficiencies (therefore the consumption of CH<sub>4</sub>) are changed respectively.
 
 ```python
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_production / minimum_efficiency - minimum_production / maximum_efficiency)
->>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "constant"] = -(minimum_production / maximum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_generation / minimum_efficiency - minimum_generation / maximum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "constant"] = -(minimum_generation / maximum_efficiency)
 
 >>> ();x, y = run_model_and_get_result(m);()  # +doctest: ELIPSIS
 (...)
@@ -400,29 +400,29 @@ The electricity production will stay the same for the minimum part load and nomi
 
 ### Overview
 
-The figure below illustrates the behavior of the converter with the part load modeling approaches applied.
+The figure below illustrates the behavior of the converter with the part-load modeling approaches applied.
 
 ```{figure} /img/REMix_MIP_partload_efficiencies.svg
 :align: center
-Figure: Efficiency model for part load operation with Mixed-Integer-Programming.
+Figure: Efficiency model for part-load operation with Mixed-Integer-Programming.
 ```
 
 ```{note}
-Due to the different efficiencies given a constant operational range with respect to the production, the consumption value range changes in the different setups.
+Due to the different efficiencies given a constant operational range with respect to the generation, the consumption value range changes in the different setups.
 The first three setups do have identical full load efficiency (lower image), thus their respective full load operation points are identical.
 Due to the non-constant efficiency introduced from the piecewise and the offset converter the consumption at minimum load is higher in the second and third setup than in the first.
 For the first and the last setup the minimum load efficiency is identical.
-The full load operation in third setup requires higher energy input due to the lower efficiency at full load and therefore higher consumption is observed at full load.
+The full load operation in the third setup requires higher energy input due to the lower efficiency at full load and therefore higher consumption is observed at full load.
 ```
 
 Of course you can combine the methods mentioned above.
-Beware however, that this can have unexpected effects, especially, when modeling non-linear efficiency.
+Beware, however, that this can have unexpected effects, especially when modeling non-linear efficiency.
 
 ## Minimum and Uptime and Downtime
 
-By setting a minimum uptime or a minimum downtime a unit that is switched on or off has to stay in this state for a minimum time.
+By setting a minimum uptime or a minimum downtime, a unit that is switched on or off is forced to stay in this state for a minimum time.
 The minimum uptime and downtime in hours can be set in `converter_techParam` as minUptime and minDowntime for each technology.
-The figure below shows an example the minimum uptime and downtime are set to 3 hours/time steps.
+The figure below shows an example of the minimum uptime and downtime being set to 3 hours/time steps.
 
 ```{figure} /img/REMix_MIP_mintime.svg
 :align: center
@@ -433,7 +433,7 @@ Figure: Minimum up- and downtimes using Mixed-Integer-Programming.
 
 ## Key Take Aways
 
-- REMix allows to model conversion with Mixed-Integer approaches.
+- REMix allows to model conversion with mixed-integer (MIP) approaches.
 - You can optimize the investment into a number of units in discrete steps in MIP models, but you cannot optimize the size of each unit.
-- Different approaches to part load modeling are available for converter units.
-- In case multiple units of a technology are available, the MIP approach allows to determine how many integer units of a technology are operational per timestep and for each unit at what part load.
+- Different approaches to part-load modeling are available for converter units.
+- In case multiple units of a technology are available, the MIP approach allows to determine how many integer units of a technology are operational per time step and for each unit at which part load.
