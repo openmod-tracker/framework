@@ -181,7 +181,7 @@ The `indicatorbounds` for the `SystemCost` indicator is `-1`, which means that w
 The `accounting_perinidcator` defines, which other indicators (variable costs, fuel cost, heating revenue, ...) are summed to calculate the total system cost and what the factor is (`perIndicator`), they are multiplied with in that sum.
 The `yearssel` value indicates which year should be optimized, this value has to be specifiied regardless if there is a single year only or not.
 For the variable cost, cost of fuel and the heat revenue, we have to provide the cost factor per indicator.
-The heat revenue is an income, therefor its factor has to be negative.
+The heat revenue is an income, therefore its factor has to be negative.
 
 ```python
 >>> su.parameter.accounting_perindicator.loc[("SystemCost", "OMVar", "global", "2030"), "perIndicator"] = 1
@@ -341,7 +341,7 @@ Well, apparently there is none.
 We can check, what happens if we allow unit expansion.
 For that, we set the number of existing units to zero and set the `noExpansion` setting to false in both models.
 Additionally we add the investment cost to our accounting.
-Beware, that the investment cost have to be relative to the amount of units, therefor the individual's unit size.
+Beware, that the investment cost have to be relative to the amount of units, therefore the individual's unit size.
 For the single unit, that is 400,000 €/MW and a single unit has 100 MW capacity, therefore 400,000 * 100 €/unit.
 For the multiple units approach a single unit has 1 MW capacity, therefore 400,000 €/unit.
 Then add the new `Investment` indicator to the accounting.

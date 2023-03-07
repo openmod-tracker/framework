@@ -7,53 +7,18 @@ lang: en-US
 # Mixed-Integer Energy Conversion Units
 
 With mixed-integer programming (MIP) it is possible to allow for discrete decisions, such as on/off on the operational state of a plant, or investment into an integer number of units.
-On this page some of the MIP features of REMix in terms of converters is shown.
-
-## Discrete Investment Decisions
-
-The discrete expansion feature can be used for converter and transport technologies, in this example we will show how to use it for energy conversion units.
-The expansion of a technology can only be realized unit-wise in each region if this feature is activated.
-The total installed capacity in a region will therefore consist of a discrete number of units, each with a predefined capacity.
-
-```{figure} /img/REMix_MIP_invest.svg
-:align: center
-Figure: Investment blocks using Mixed-Integer-Programming.
-```
-
-### Example: Closed Cycle Gas Turbines
-
-## Partload Modeling
-
-**The unit-wise dispatch can only be used for converter technologies.**
-When setting `mipDispatch` to `1` in {ref}`converter_techparam <table_converter_techparam>` the number of online units has to be an integer number.
-The number of online units can be equal to or smaller than the total number of units.
-Therefore, power plant units can be switched on and off.
+On this page some of the MIP features of REMix in terms of converters is shown at the example of a combined cycle gas turbine plant as shown in the figure below.
+The power plant has a nominal production of 100 units, and - in case we model minimum part load - 30 units of electricity production respectively.
+A demand time series ranging from 0 to 100 units of electricity is employed.
+The required natural gas is a result of the efficiency specified.
+At nominal operation that value should be 60 % and, if modeled, the minimum efficiency in this example will be at 40 %.
 
 ```{note}
-If an upper or lower profile is set for a technology in a region in {ref}`converter_activityProfile <table_converter_activityprofile>` as well, the minimum of
-the maximum load and the upper profile and the maximum of the minimum load and lower profile will be used by REMix.
-The `activityLowerLimit` and `activityUpperLimit` can also be defined in `converter_techParam`.
-However, these values will be overwritten by the fixed, lower and upper profiles from {ref}`converter_activityProfile <table_converter_activityprofile>`, if they are indicated there.
+The general setup for all applications outlined on this page will be identical.
+Based on that, each sections described the changes necessary to modify the base setup.
 ```
 
-### General Setup
-
-In this section we are modeling a combined cycle power plant, with different MIP (and linear) approaches.
-The power plant has a nominal production of 100 units, and - in case we model minimum part load - 30 units of electricity production respectively.
-The required natural gas is a result of the efficiency specified.
-At nominal operation that value should be 60 %, the minimum efficiency in this example will be at 40 %.
-
-With the `mipDispatch` approach it is possible to model minimum and maximum relative loads for converters.
-In general, different activities can be defined for converters, each with an individual efficiency, minimum and maximum load.
-The `coefficient`, `minLoad`, `maxLoad` and `constant` for each technology and activity can be set in
-`converter_coefficent`.
-Below, we show three different approaches using these information to model part load operation:
-
-1. Use `minLoad` to model part load with a constant efficiency.
-2. Use `minLoad` with multiple activities to model part load with piecewise-constant efficiency.
-3. Use `constant` which applies an offset to production or consumption and results in nonlinear efficiency.
-
-Additionally, we are going to compare the outcome of the MIP models with a full linear model.
+## Setting up the REMix model
 
 ```python
 >>> import numpy as np
@@ -70,17 +35,19 @@ Additionally, we are going to compare the outcome of the MIP models with a full 
 
 ```
 
-We are setting up our objective to minimize `FuelCost` only.
+We are setting up our objective to minimize `FuelCost` and the `Investment`.
+The investment is only a dummy value in these examples, to show the differences between mixed integer investment and linear investment in REMix.
 A demand time series is provided ranging from 0 to 100 MW with a fixed profile.
 Additionally, a source for slack electricity is introduced, which will be used in case the plant cannot be operated due to minimum output power restrictions.
 The slack source needs to have a lower profile (defaults to 0) to prevent exporting electricity to slack.
-Finally, marginal cost for slack (very high) and import of CH4 are assigned and a single unit of the combined cycle power plant is set up in order to see how the partload can be modeled.
+Finally, marginal cost for slack (very high) and import of CH4 are assigned and a single unit of the combined cycle power plant is set up in order to see how the part load can be modeled.
 
 ```python
 >>> m.parameter.accounting_perindicator.loc[("SystemCost", "FuelCost", "global", "2030"), "perIndicator"] = 1
+>>> m.parameter.accounting_perindicator.loc[("SystemCost", "Investment", "global", "2030"), "perIndicator"] = 1
 >>> m.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
 
->>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0100"] = -np.arange(1, 101)
+>>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0150"] = -np.arange(1, 151)
 
 >>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Electricity"), "usesFixedProfile"] = 1
 
@@ -92,11 +59,10 @@ Finally, marginal cost for slack (very high) and import of CH4 are assigned and 
 >>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Slack", "Electricity"), "usesLowerProfile"] = 1
 
 >>> m.parameter.accounting_sourcesinkflow.loc[("FuelCost", "global", "2030", "FuelImport", "CH4"), "perFlow"] = 1
->>> m.parameter.accounting_sourcesinkflow.loc[("FuelCost", "global", "2030", "Slack", "Electricity"), "perFlow"] = 1000
+>>> m.parameter.accounting_sourcesinkflow.loc[("FuelCost", "global", "2030", "Slack", "Electricity"), "perFlow"] = 100000
 
->>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "unitsBuild"] = 1
->>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "noExpansion"] = True
 >>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "lifeTime"] = 1
+>>> m.parameter.accounting_converterunits.loc[("Investment", "R1_data", "CCGT", "2030"), "perUnitBuild"] = 10
 
 ```
 
@@ -110,7 +76,83 @@ Furthermore, we define values for the efficiency of the power plant as well as t
 
 ```
 
-After this first setup, we will first create the full linear model and then proceed on modeling operation considering minimum part load and
+## Discrete Investment Decisions
+
+The discrete expansion feature can be used for converter and transport technologies, in this example we will show how to use it for energy conversion units.
+The expansion of a technology can only be realized unit-wise in each region if this feature is activated.
+The total installed capacity in a region will therefore consist of a discrete number of units, each with a predefined capacity.
+
+```{figure} /img/REMix_MIP_invest.svg
+:align: center
+Figure: Investment blocks using Mixed-Integer-Programming.
+```
+
+### Example
+
+In the capacity expansion part, we are going to build the linear approach first and the MIP approach second.
+The solver will calculate the number of units, to meet the electricity demand at lowest cost in both approaches.
+That means that the minimum amount of units possible will be built.
+The operation of the plant will not consider minimum part load, variable efficiency or other operational restrictions.
+
+#### Linear Capacity Expansion
+
+We define the plant's efficiency and unit size by providing the respective coefficients, add an upper limit for the number of units and run the model without further changes.
+
+```python
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_production / maximum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_production
+>>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "unitsUpperLimit"] = 3
+>>> m.datadir = "linear-expansion"
+>>> m.write(fileformat="dat")
+>>> ();m.run(read_result=True, timeend=150, crossover=1);()  # +doctest: ELIPSIS
+(...)
+
+```
+
+We can see, the number of units is a floating point number, since we have linear expansion.
+
+```python
+>>> m.result["converter_units"].loc[("R1_model", "2030", "CCGT", "2030", "build"), "value"]
+1.5
+
+```
+
+#### MIP Capacity Expansion
+
+To activate the MIP expansion feature, we have to set `mipUnits` to `True`.
+We run the model again and we can see, that since a the maximum demand (150 units of electricity) cannot be met by a single unit a second full unit needs to be built.
+
+```python
+>>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "mipUnits"] = True
+>>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "mipDispatch"] = True
+>>> m.datadir = "mip-expansion"
+>>> m.write(fileformat="dat")
+>>> ();m.run(read_result=True, gdx_mipconverter=1, timeend=150, crossover=1);()  # +doctest: ELIPSIS
+(...)
+>>> m.result["converter_units"].loc[("R1_model", "2030", "CCGT", "2030", "build"), "value"]
+2.0
+
+```
+
+## Modeling Part Load Operation
+
+In this section, we are going to have a look at the part load efficiency modeling.
+
+With the `mipDispatch` approach it is possible to model minimum and maximum relative loads for converters.
+In general, different activities can be defined for converters, each with an individual efficiency, minimum and maximum load.
+The `coefficient`, `minLoad`, `maxLoad` and `constant` for each technology and activity can be set in
+`converter_coefficent`.
+In the following example, we show three different approaches using these information to model part load operation:
+
+1. Use `minLoad` to model part load with a constant efficiency.
+2. Use `minLoad` with multiple activities to model part load with piecewise-constant efficiency.
+3. Use `constant` which applies an offset to production or consumption and results in nonlinear efficiency.
+
+Additionally, we are going to compare the outcome of the MIP models with a full linear model.
+
+### Example
+
+After the general setup, we will first create the full linear model and then proceed on modeling operation considering minimum part load and
 
 - constant effciency,
 - stepwise constant efficiency as well as
@@ -169,7 +211,7 @@ For that, the following code snippet provides functions to
 >>> def run_model_and_get_result(m):
 ...     m.datadir = "mip"
 ...     m.write(fileformat="dat")
-...     m.run(read_result=True, gdx_mipconverter=1, timeend=100, crossover=1)
+...     m.run(read_result=True, timeend=100, crossover=1)
 ...
 ...     x = m.result["commodity_balance"].loc[idx[:, "R1_model", "2030", "CCGT", "CH4"], "value"].abs().values
 ...     y = m.result["commodity_balance"].loc[idx[:, "R1_model", "2030", "CCGT", "Electricity"], "value"].values
@@ -207,6 +249,15 @@ For that, the following code snippet provides functions to
 >>> _ = ax[0, 4].set_title("high part load efficiency")
 
 >>> _ = fig.text(0.5, 0.0, 'Consumption of CH4', ha='center')
+
+```
+
+We also prepare the model to have a fixed amount of units, i.e. a single unit by changing the parameters provided in the expansion section.
+
+```python
+>>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "mipUnits"] = False
+>>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "noExpansion"] = True
+>>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "unitsBuild"] = 1
 
 ```
 
@@ -281,7 +332,7 @@ A continouus function cannot be modeled with this concept.
 ```
 
 ```{attention}
-Remember to also set the OMVar for each activity in `accounting_converterActivity.dat` if it should be higher than 0.
+Remember to also set the OMVar for each activity in `accounting_converterActivity` if it should be higher than 0.
 ```
 
 In the default partial load setup the number of activities that are used by all units of a power plant type in a region has to be equal to the number of online units.
@@ -347,7 +398,7 @@ The figure below illustrates the behavior of the converter with the part load mo
 
 ```{figure} /img/REMix_MIP_partload_efficiencies.svg
 :align: center
-Figure: Efficiency model for partload operation with Mixed-Integer-Programming.
+Figure: Efficiency model for part load operation with Mixed-Integer-Programming.
 ```
 
 ```{note}
@@ -358,24 +409,25 @@ For the first and the last setup the minimum load efficiency is identical.
 The full load operation in third setup requires higher energy input due to the lower efficiency at full load and therefore higher consumption is observed at full load.
 ```
 
-## Discrete Units and Partload Modeling
-
-- Combine both approaches from above and show downsides
+Of course you can combine the methods mentioned above.
+Beware however, that this can have unexpected effects, especially, when modeling non-linear efficiency.
 
 ## Minimum and Uptime and Downtime
 
-- Make a small example for this
-
-By setting a minimum uptime or a minimum downtime a unit that is switched on or off has to stay in this state for a minimum time. The minimum uptime and downtime in hours can be set in converter_techParam.dat as minUptime and minDowntime for each technology.
+By setting a minimum uptime or a minimum downtime a unit that is switched on or off has to stay in this state for a minimum time.
+The minimum uptime and downtime in hours can be set in `converter_techParam` as minUptime and minDowntime for each technology.
+The figure below shows an example the minimum uptime and downtime are set to 3 hours/time steps.
 
 ```{figure} /img/REMix_MIP_mintime.svg
 :align: center
 Figure: Minimum up- and downtimes using Mixed-Integer-Programming.
 ```
 
-In this example the minimum uptime and downtime are set to 3 hours/time steps.
+### Example
 
 ## Key Take Aways
 
 - REMix allows to model conversion with Mixed-Integer approaches.
 - You can optimize the investment into a number of units in discrete steps in MIP models, but you cannot optimize the size of each unit.
+- Different approaches to part load modeling are available for converter units.
+- In case multiple units of a technology are available, the MIP approach allows to determine how many integer units of a technology are operational per timestep and for each unit at what part load.
