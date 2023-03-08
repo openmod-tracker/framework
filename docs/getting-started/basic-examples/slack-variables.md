@@ -5,19 +5,20 @@ lang: en-US
 
 (slack_variables_label)=
 
-
 # Slack variables
 ## Slack as a source
 
-It is common to have mathematical infeasibilities when building a model. In this
-example we will show how to use sources to identify when some constraint is
-to thigh for a system configuration. The REMix components used in this example
-are a one {ref}`sink <remix_model_core_sourcesink_label>`, one {ref}`source
-<remix_model_core_sourcesink_label>` and a single {ref}`converter
-<remix_model_core_converter_label>`
+It is common to have mathematical infeasibilities when building a model.
+In this example we will show how to use sources to identify when some constraint
+is to thigh for a system configuration.
+The REMix components used in this example are a one
+{ref}`sink <remix_model_core_sourcesink_label>`, one
+{ref}`source <remix_model_core_sourcesink_label>` and a single
+{ref}`converter <remix_model_core_converter_label>`.
 
-We set up a single node cost minimizing model.  Since we won't allow capacity
-expansion there is initially no variables contributing to the system cost.
+We set up a single node cost minimizing model.
+Since we won't allow capacity expansion there is initially no variables
+contributing to the system cost.
 
 ```python
 >>> from remix.framework.api.instance import Instance
@@ -28,7 +29,9 @@ expansion there is initially no variables contributing to the system cost.
 
 ```
 
-Our model consist of a converter with a fixed activity profile. It has also a fixed 1 MW capacity and a generation coefficient of 1 MWh per activity step.
+Our model consist of a converter with a fixed activity profile.
+It has also a fixed 1 MW capacity and a generation coefficient of 1 MWh per
+activity step.
 
 ```python
 >>> m.profile.converter_activityprofile.loc[("R1_data", "2030", "WindOnshore", "upper"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
@@ -39,9 +42,10 @@ Our model consist of a converter with a fixed activity profile. It has also a fi
 
 ```
 
-The demand load is also fixed but with a overshot at the second time step. Under
-these conditions the model is infeasible as the generation can not satisfy the
-load. This means that the solver will not try to solve the problem.
+The demand load is also fixed but with a overshot at the second time step.
+Under these conditions the model is infeasible as the generation can not satisfy
+the load.
+This means that the solver will not try to solve the problem.
 
 ```python
 >>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"],] = [-n for n in [0.1, 0.2, 0.1, 0.1, 0.1, 0.1]]
@@ -70,12 +74,13 @@ This model should be runnable now.
 >>> m.set.add(["2030"], "yearssel")
 >>> m.datadir = "slack_model"
 >>> m.write(fileformat="dat")
->>> ();m.run(timeend=6, read_result=True);() 
+>>> ();m.run(timeend=6, read_result=True);()
 (...)
 
 ```
 
-If we take a look at the electricity produced by the slack we see that the value is consistent with the input difference.
+If we take a look at the electricity produced by the slack we see that the value
+is consistent with the input difference.
 
 ```python
 >>> m.result["commodity_balance_annual"].loc[("global", "2030", "Slack", "Electricity", "positive"), "value"]
@@ -85,16 +90,19 @@ If we take a look at the electricity produced by the slack we see that the value
 
 ## Slack as variable indicator
 
-A further example of slack comes when defining constraints for variables in other modules.
-Secured capacity {cite}`Sasanpour2021` is defined in models to ensure that the built capacity
-of a system can always satisfy the peak demand. Such a constraint can easily make the model infeasible.
+A further example of slack comes when defining constraints for variables in
+other modules.
+Secured capacity {cite}`Sasanpour2021` is defined in models to ensure that the
+built capacity of a system can always satisfy the peak demand.
+Such a constraint can easily make the model infeasible.
 In such cases slack variables can be very useful.
 
-The REMix components used in this example are a two {ref}`converters
-<remix_model_core_converter_label>` and a single {ref}`sink
-<remix_model_core_sourcesink_label>`
+The REMix components used in this example are a two
+{ref}`converters <remix_model_core_converter_label>` and a single
+{ref}`sink <remix_model_core_sourcesink_label>`.
 
-Unlike the last model, we now will have expansion, so investment variables will be considered.
+Unlike the last model, we now will have expansion, so investment variables will
+be considered.
 For simplicity, we will only consider costs for operation and maintenance.
 
 ```python
@@ -118,8 +126,12 @@ Our model consists of a variable renewable energy generator.
 
 ```
 
-And a generator that is always available, one that is dispatchable. Usually this kind of generators have costs associated to their production like the ones coming from supplying fuel. We simplify any extra costs by making the 
-investment larger. These are usually further constrained by carbon emissions but in this occasion we set a hard upper limit that is less than the variable generator.
+And a generator that is always available, one that is dispatchable.
+Usually this kind of generators have costs associated to their production like
+the ones coming from supplying fuel.
+We simplify any extra costs by making the investment larger.
+These are usually further constrained by carbon emissions but in this occasion
+we set a hard upper limit that is less than the variable generator.
 
 ```python
 >>> n.parameter.converter_capacityparam.loc[("R1_data", "2030", "Dispatchable"), ("unitsLowerLimit", "unitsUpperLimit")] = (0, 3)
@@ -128,8 +140,9 @@ investment larger. These are usually further constrained by carbon emissions but
 >>> n.parameter.converter_techparam.loc[("Dispatchable", "2030"), "lifeTime"] = 40
 
 ```
-The load of our system should look similar like the one of the last example. The secured capacity always refers
-to the peak load of our model, in this case 6 units (which can be MW for example). 
+The load of our system should look similar like the one of the last example.
+The secured capacity always refers to the peak load of our model, in this case
+6 units (which can be MW for example).
 
 ```python
 >>> n.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"],] = [-n for n in [1, 2, 6, 2, 1, 1]]
@@ -138,7 +151,8 @@ to the peak load of our model, in this case 6 units (which can be MW for example
 
 ```
 
-To account for the secured capacity we include a new indicator lower bound and a mapping to the indicators associated with the limit.
+To account for the secured capacity we include a new indicator lower bound and a
+mapping to the indicators associated with the limit.
 
 ```python
 >>> n.parameter.accounting_indicatorbounds.loc[("R1_data", "2030", "SecuredCapacity"), ("useLower", "lowerValue")] = (1, 6)
@@ -147,7 +161,8 @@ To account for the secured capacity we include a new indicator lower bound and a
 
 ```
 
-We then add the contribution of each unit to the indicators. This is a capacity factor associated to the availability of the converter.
+We then add the contribution of each unit to the indicators.
+This is a capacity factor associated to the availability of the converter.
 
 ```python
 >>> n.parameter.accounting_converterunits.loc[("DispatchCapacity", "R1_data", "Dispatchable", "2030"), "perUnitBuild"] = 1
@@ -155,8 +170,9 @@ We then add the contribution of each unit to the indicators. This is a capacity 
 
 ```
 
-In its current state, the model is infeasible as there is not enough Dispatchable capacity available. To have insights of the model we will need to 
-add a slack variable. 
+In its current state, the model is infeasible as there is not enough
+dispatchable capacity available.
+To have insights of the model we will need to add a slack variable.
 
 ```python
 >>> n.parameter.accounting_indicatorbounds.loc[("R1_data", "2030", "SlackCapacity"), ("isVariable", "useLower", "lowerValue")] = (1, 1, 0)
@@ -166,14 +182,14 @@ add a slack variable.
 
 ```
 
-Now the model should be feasible
+Now the model should be feasible.
 
 
 ```python
 >>> n.set.add(["2030"], "yearssel")
 >>> n.datadir = "slack_model_2"
 >>> n.write(fileformat="dat")
->>> ();n.run(timeend=6, read_result=True);() 
+>>> ();n.run(timeend=6, read_result=True);()
 (...)
 
 ```

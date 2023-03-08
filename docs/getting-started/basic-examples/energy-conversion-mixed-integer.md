@@ -2,7 +2,8 @@
 title: "Mixed-Integer Energy Conversion Units"
 lang: en-US
 ---
-(examples-mixed-integer-converter)=
+
+(explanations_mip_label)=
 
 # Mixed-Integer Energy Conversion Units
 
@@ -22,7 +23,7 @@ Figure: Investment blocks using Mixed-Integer-Programming.
 
 ### Example: Closed Cycle Gas Turbines
 
-## Partload Modeling
+## Part-load Modeling
 
 **The unit-wise dispatch can only be used for converter technologies.**
 When setting `mipDispatch` to `1` in {ref}`converter_techparam <table_converter_techparam>` the number of online units has to be an integer number.
@@ -375,7 +376,7 @@ Figure: Minimum up- and downtimes using Mixed-Integer-Programming.
 
 In this example the minimum uptime and downtime are set to 3 hours/time steps.
 
-## Key Take Aways
+## Key Take-aways
 
 - REMix allows to model conversion with Mixed-Integer approaches.
 - You can optimize the investment into a number of units in discrete steps in MIP models, but you cannot optimize the size of each unit.
