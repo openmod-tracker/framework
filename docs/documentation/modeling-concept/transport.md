@@ -7,9 +7,13 @@ lang: en-UK
 
 # Energy transport
 
+## General concept
+
 Commodity transportation from one region to another is implemented in REMix as lines. Lines are associated with
-different parameters such as distance and capacity. In this section, the general approach is described and its
-particularities are highlighted.
+different parameters such as distance and capacity. The transport can be realized uni- or bidirectionally.
+The amount of commodity that can be transported at each point in time depends on flow limits and the size of the
+tranporting unit, which can be pre-existing or newly built. Additionally, losses during the transportation can be
+considered. In this section, the general approach is described and its particularities are highlighted.
 
 ```{tip}
 To model electricity transport networks REMix also offers linear optimal power-flow (LOPF). Under what circumstances

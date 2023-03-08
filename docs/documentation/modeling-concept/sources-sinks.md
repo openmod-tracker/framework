@@ -5,7 +5,12 @@ lang: en-US
 
 # Sources and Sinks
 
-Sources and Sinks are used to model commodity flow crossing the system's boundary. For example, exogenic demand like
+## General concept
+Sources and Sinks are used to model commodity flow crossing the system's boundary. Sources can be used to provide a
+commodity in a specific or all considered regions. Sinks consume commodities. The available and consumable amount of
+commodites by sources and sinks can be indicated or limited by a profile or annual sum.
+
+For example, exogenic demand like
 household heating or industrial gas demand or supply of energy like imports from non-modeled regions can be modeled
 with this component.
 

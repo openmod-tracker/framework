@@ -7,7 +7,14 @@ lang: en-US
 
 
 ## General concept
-In an energy system, energy demand and energy generation should always match to avoid shortages and overproduction. In order to introduce a buffer into the energy balance, energy storages are used. A storage unit in energy system models is an entity that receives a medium, holds it for a specified duration, and then releases it subsequently. During this process, several types of losses can occur: charging and discharging as well as self-discharging losses.
+In an energy system, energy demand and energy generation should always match to avoid shortages and overproduction.
+In order to introduce a temporal buffer into the energy balance, energy storages are used. A storage unit in energy system models
+is an entity that receives a medium, holds it for a specified duration, and then releases it subsequently. The storage
+can be charged in times of abundance and discharged when needed. The available amount of storage can be pre-existing or
+additionally built. The storable amount of commodity depends on the size of the storage, storage level limits and
+advanced features such as degredation. Several types of losses can occur: charging and discharging as well as
+self-discharging losses. They can give an indication if a storage is rather used as short-, medium- or longterm
+flexility option.
 
 
 ## Storages in linear ESM`s
