@@ -12,6 +12,5 @@ lang: en-US
 :maxdepth: 3
 
 introduction
-key-features
 feature-overview
 ```
