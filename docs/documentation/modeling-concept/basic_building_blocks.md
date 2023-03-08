@@ -66,15 +66,3 @@ of the model (e.g. from fuel to electricity at model node A), transport line can
 ship fuel from model node B to A, which could then be converted to electricity.
 
 The following sections introduce the mentioned building blocks in detail.
-
-```{toctree}
-:glob:
-:maxdepth: 1
-
-commodities
-indicators
-converters
-sources-sinks
-storages
-transport
-```

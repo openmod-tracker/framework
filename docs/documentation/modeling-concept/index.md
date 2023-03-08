@@ -61,6 +61,7 @@ REMix are introduced. An overview of these is given in
 :glob:
 :maxdepth: 1
 
+basic_building_blocks
 commodities
 indicators
 converters
