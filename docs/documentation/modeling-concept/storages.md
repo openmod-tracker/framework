@@ -6,7 +6,7 @@ lang: en-US
 # Storage technologies
 
 In an energy system, energy demand and energy generation should always match to
-avoid shortages and overproduction.
+avoid shortages and excess generation.
 In order to introduce a buffer into the energy balance, energy storages are
 used.
 A storage unit in energy system models is an entity that receives a medium,
@@ -24,9 +24,9 @@ generally do not differ in storage characteristics for different media (e.g.
 electricity, heat or gas).
 Thus, only the energy quantities in a storage can be accounted for, but not,
 for example, the temperature level of heat storages.
-An energy storage unit can be described by the three subcomponents: the charging
- unit, the storage reservoir and the discharging unit with individual parameters
-  and variables.
+An energy storage unit can be described by the three subcomponents:
+the charging unit, the storage reservoir and the discharging unit with
+individual parameters and variables.
 
 ```{figure} /img/Storage_concept.svg
 :align: center
