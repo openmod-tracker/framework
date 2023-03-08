@@ -54,14 +54,9 @@ Finally, marginal cost for slack (very high) and import of CH<sub>4</sub> are as
 >>> m.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
 
 >>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0150"] = -np.arange(1, 151)
-
 >>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Electricity"), "usesFixedProfile"] = 1
 
->>> m.parameter.sourcesink_annualsum.loc[("R1_data", "2030", "FuelImport", "CH4"), "upper"] = np.inf
->>> m.parameter.sourcesink_annualsum.loc[("R1_data", "2030", "Slack", "Electricity"), "upper"] = np.inf
->>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "FuelImport", "CH4"), "usesUpperSum"] = 1
->>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Slack", "Electricity"), "usesUpperSum"] = 1
-
+>>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "FuelImport", "CH4"), "usesLowerProfile"] = 1
 >>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Slack", "Electricity"), "usesLowerProfile"] = 1
 
 >>> m.parameter.accounting_sourcesinkflow.loc[("FuelCost", "global", "2030", "FuelImport", "CH4"), "perFlow"] = 1
@@ -156,7 +151,7 @@ In the following example, we show three different approaches using this informat
 
 Additionally, we compare the outcome of the MIP models with a full linear model.
 
-### Example
+### Examples
 
 After the general setup, we first create the full linear model and then proceed with modeling operation considering minimum part load and
 
@@ -267,7 +262,7 @@ We also prepare the model to have a fixed amount of units, i.e. a single unit by
 
 ```
 
-### Linear model
+#### Linear model
 
 For the linear model we simply specify the coefficients for the `PowerGeneration` activity and the respective commodities.
 The efficiency is constant and calculated according to the following equation:
@@ -291,7 +286,7 @@ The efficiency is constant and calculated according to the following equation:
 For the linear model, we do not add any annotations to the plot since the minimum values are 0 on both axes.
 ```
 
-### Constant efficiency with minimum load
+#### Constant efficiency with minimum load
 
 Next, we introduce a minimum load (and constant efficiency) using the `mipDispatch` parameter and adding minimum load value, which is relative to the nominal load:
 
@@ -304,7 +299,7 @@ Next, we introduce a minimum load (and constant efficiency) using the `mipDispat
 
 ```
 
-### Piecewise-constant efficiency
+#### Piecewise-constant efficiency
 
 Furthermore, with a MIP model it is possible to subdivide a converter into smaller units, each corresponding to a part-load range using the above approach.
 For example, we distribute the loads on three different activities:
@@ -347,7 +342,7 @@ This is useful for modeling processes with more than one product such as combine
 However, beware that this might not make sense for single product processes, as the unit may operate in part load and full load at the same time.
 Also, this setup increases the calculation time significantly.
 
-### Offset-converter with nonlinear efficiency
+#### Offset-converter with nonlinear efficiency
 
 The last two variants use single acitivies again but instead the `constant` parameter is introduced to model an offset.
 The two subplots to the right show the result in the third approach:
@@ -367,9 +362,9 @@ We unset the specifications from the section before and add the respective data:
 
 ```python
 >>> for i in range(num_sections):
-...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "CH4"), "coefficient"] = np.nan
-...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "Electricity"), "coefficient"] = np.nan
-...     m.parameter.converter_coefficient.loc[("CCGT", "2030", f"PowerGeneration{i}", "Electricity"), "minLoad"] = np.nan
+...     m.parameter.converter_coefficient.drop([("CCGT", "2030", f"PowerGeneration{i}", "CH4"), ("CCGT", "2030", f"PowerGeneration{i}", "Electricity")], inplace=True)
+>>> m.dataframes["sets"]["set_activities"] = []
+>>> m.set.activities = []
 
 >>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_generation / maximum_efficiency - minimum_generation / minimum_efficiency)
 >>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_generation - minimum_generation
@@ -418,18 +413,54 @@ The full load operation in the third setup requires higher energy input due to t
 Of course you can combine the methods mentioned above.
 Beware, however, that this can have unexpected effects, especially when modeling non-linear efficiency.
 
-## Minimum and Uptime and Downtime
+## Unit Startup, Uptime, Downtime
 
+Additionally, it is possible to track and/or constrain the number of unit startups, the minimum uptime and minimum downtime.
 By setting a minimum uptime or a minimum downtime, a unit that is switched on or off is forced to stay in this state for a minimum time.
 The minimum uptime and downtime in hours can be set in `converter_techParam` as minUptime and minDowntime for each technology.
-The figure below shows an example of the minimum uptime and downtime being set to 3 hours/time steps.
 
-```{figure} /img/REMix_MIP_mintime.svg
-:align: center
-Figure: Minimum up- and downtimes using Mixed-Integer-Programming.
+```{note}
+Minimum uptime and downtime constraints only work with a minimum part-load larger than zero.
 ```
 
-### Example
+### Examples
+
+The following examples show how to implement these features for a converter.
+To keep things simple, we will use the constant efficiency approach from the previous section together with 3 units.
+For that, we first reset the parameters, that had been used in the latest example and adjust them in the respective way.
+We also change the number of available units to three.
+
+```python
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "minLoad"] = (minimum_generation / nominal_generation)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "coefficient"] = -(nominal_generation / maximum_efficiency)
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "coefficient"] = nominal_generation
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "constant"] = np.nan
+>>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "constant"] = np.nan
+>>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "unitsBuild"] = 3
+
+```
+
+#### Minimum Uptime
+
+Next we add the minimum uptime and modify the demand timeseries to trigger a unit startup and show the effect of a minimum uptime setting at the first 10 timesteps.
+
+```python
+>>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "minUptime"] = 3
+>>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "minDowntime"] = 3
+>>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0010"] = [0, -50, -120, -210, -100, 0, -30, 0, 0, 0]
+
+```
+
+To make our example model feasible when the units are in operation due to the uptime constraint while the demand is lower than the minimum electricty generation, we change our previous `Slack` source to a sink.
+To extract the amount of units that are operational per timestep from the optimization we have to provide the keyword `gdx_mipconverter` to the solver.
+
+```python
+>>> m.datadir = "minimum-uptime"
+>>> m.write(fileformat="dat")
+>>> ();m.run(read_result=True, gdx_mipconverter=1, timeend=10, crossover=1);()  # +doctest: ELIPSIS
+(...)
+
+```
 
 ## Key Take Aways
 
