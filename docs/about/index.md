@@ -10,6 +10,6 @@ lang: en-US
 :maxdepth: 3
 
 introduction
-general_concept
+key-features
 feature-overview
 ```
