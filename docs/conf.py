@@ -33,7 +33,7 @@ master_doc = "index"
 project = "REMix"
 year = "2022"
 author = "DLR"
-copyright = "{0}, {1}".format(year, author)
+copyright = "{0} {1}".format(author, year)
 version, release = __version__.split(" - ")
 
 extlinks = {

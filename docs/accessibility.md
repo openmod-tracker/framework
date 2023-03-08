@@ -49,7 +49,7 @@ At present, the website is partially compliant with the aforementioned requireme
 
 ### Preparation of this accessibility statement
 
-This statement was prepared on 29 November 2021.
+This statement was prepared on 08.03.2023.
 
 ### Reporting barriers: feedback and contact information
 
