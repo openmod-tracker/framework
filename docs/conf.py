@@ -96,7 +96,7 @@ html_theme_options = {
     "collapse_navigation": False,
     "navbar_start": ["navbar-logo"],
     "navbar_end": ["version-switcher", "theme-switcher", "navbar-icon-links"],
-    "footer_items": ["copyright", "sphinx-version"],
+    "footer_items": ["copyright", "sphinx-version", "theme-version"],
     "switcher": {
         "version_match": switcher_version,
         "json_url": json_url,
