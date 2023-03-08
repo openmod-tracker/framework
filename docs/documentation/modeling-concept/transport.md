@@ -21,7 +21,7 @@ transshipment model (as explained in the general modeling approach), scroll down
 to {ref}`this section <remix_explanations_powerflow>`.
 ```
 
-## General modeling aproach
+## General modeling approach
 
 First, consider a two different model nodes (regions R1 and R2) which have the
 same commodity and are connected with a transport line as shown in the figure
@@ -31,7 +31,7 @@ below.
 - The energy is transported in either direction with the `transport_line_flows`.
 - Energy losses (`transport_line_losses`) may occur, e.g. due to voltage
   transformation, electrical resistance or leakage of a pipeline.
-- Investments in new lines or decomissioning can be done.
+- Investments in new lines or decommissioning can be done.
 - Marginal cost can be accounted for.
 
 ```{figure} /img/REMix_transport_general.svg
@@ -179,7 +179,7 @@ Accordingly you may provide additional technical parameters, such as the
 reactance per distance for specified transmission technologies (i.e., conductor
 types).
 
-The follwing flow-chart might help you to decide which modeling approach to use
+The following flow-chart might help you to decide which modeling approach to use
 for electrical grid modeling:
 
 ```{figure} /img/REMix_power_flow.svg
