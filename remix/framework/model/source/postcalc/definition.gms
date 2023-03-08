@@ -321,19 +321,18 @@ converter_ratedOutput_max(nodesModelToCalc,years,converter_techs(techs),commodit
             and converter_ratedOutput(converter_techs,vintage,commodity)), 
         converter_ratedOutput(converter_techs,vintage,commodity));
 
-converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,commodity,"build")
-    $(converter_ratedOutput(converter_techs,vintage,commodity))
-    = converter_unitsBuild.l(nodesModelToCalc,years,converter_techs,vintage)
-        * converter_ratedOutput(converter_techs,vintage,commodity);
+converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"build")
+    = converter_unitsBuild.l(nodesModelToCalc,years,converter_techs,vintage);
 
-converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,commodity,"decom")
-    $(converter_ratedOutput(converter_techs,vintage,commodity))
-    = converter_unitsDecom.l(nodesModelToCalc,years,converter_techs,vintage)
-        * converter_ratedOutput(converter_techs,vintage,commodity);
+converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"decom")
+    = converter_unitsDecom.l(nodesModelToCalc,years,converter_techs,vintage);
 
-converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,commodity,"total")
+converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"total")
+    = converter_unitsTotal.l(nodesModelToCalc,years,converter_techs,vintage);
+
+converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,commodity,capType)
     $(converter_ratedOutput(converter_techs,vintage,commodity))
-    = converter_unitsTotal.l(nodesModelToCalc,years,converter_techs,vintage)
+    = converter_units_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,techs,vintage,capType)
         * converter_ratedOutput(converter_techs,vintage,commodity);
 
 converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,commodity,"lowerLimit")
@@ -356,6 +355,13 @@ converter_caps(%selscen%accNodesModel,accYears,converter_techs(techs),commodity,
                 and map_accYearsPostCalc(accYears,years)),
         converter_caps_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,converter_techs,vintage,commodity,capType));
 option clear = converter_caps_ext;
+
+converter_units(%selscen%accNodesModel,accYears,converter_techs(techs),vintage,capType)
+    = sum((nodesModelToCalc,years)
+            $(map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
+                and map_accYearsPostCalc(accYears,years)),
+        converter_units_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,converter_techs,vintage,capType));
+option clear = converter_units_ext;
 
 
 * ==== transport capacities ====
