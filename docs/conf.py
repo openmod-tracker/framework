@@ -34,7 +34,8 @@ project = "REMix"
 year = "2022"
 author = "DLR"
 # Change with https://dlr-ve.gitlab.io/remix/framework/dev/imprint.html
-copyright = "{0}, {1} | <a href="https://remix.pages.gitlab.dlr.de/framework/dev/imprint.html">Imprint</a>".format(year, author)
+imprint = "https://remix.pages.gitlab.dlr.de/framework/dev/imprint.html"
+copyright = "{0}, {1} | <a href={2}>Imprint</a>".format(year, author, imprint)
 version, release = __version__.split(" - ")
 
 extlinks = {
