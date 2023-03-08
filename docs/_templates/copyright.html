@@ -1,0 +1,8 @@
+{% extends '!copyright.html' %}
+
+{% if show_copyright and copyright %}
+  <p class="copyright">
+    {% trans path=pathto('copyright'), copyright=copyright|e %}© <a href="{{ path }}">Copyright</a> {{ copyright }}.{% endtrans %} | <a href="https://remix.pages.gitlab.dlr.de/framework/dev/imprint.html">Imprint</a>
+      <br/>
+  </p>
+{% endif %}
