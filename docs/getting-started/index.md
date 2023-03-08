@@ -1,9 +1,11 @@
 ---
-title: Getting started
+title: Getting Started
 lang: en-US
 ---
 
-# Getting started
+(getting_started_label)=
+
+# Getting Started
 
 ```{toctree}
 :glob:
