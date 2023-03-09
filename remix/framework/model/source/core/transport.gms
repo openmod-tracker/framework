@@ -436,7 +436,7 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
 *     = 0;
 
 * Add parameter for fixing capacities during myopic runs
-parameter transport_linesDelta(nodesModel,years,transport_techs);
+parameter transport_linesDelta(linksModel,years,transport_techs);
 
 
 * ==== declaration of equations ====

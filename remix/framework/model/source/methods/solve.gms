@@ -208,16 +208,16 @@ loop ( optiframeToCalc,
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
 
-    transport_linesDelta(nodesModelToCalc,yearsToFix,transport_techs)
-        = transport_linesParam(nodesModelToCalc,yearsToFix,transport_techs,"linesUpperLimit")
-            - sum(vintage, transport_linesTotal.l(nodesModelToCalc,yearsToFix,transport_techs,vintage));
-    transport_linesDelta(nodesModelToCalc,yearsToFix,transport_techs)
-        $(transport_linesDelta(nodesModelToCalc,yearsToFix,transport_techs) < 0) = 0;
+    transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs)
+        = transport_linesParam(linksModelToCalc,yearsToFix,transport_techs,"linesUpperLimit")
+            - sum(vintage, transport_linesTotal.l(linksModelToCalc,yearsToFix,transport_techs,vintage));
+    transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs)
+        $(transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs) < 0) = 0;
 
-    transport_linesBuild.l(nodesModelToCalc,yearsToFix,transport_techs,vintage)
-        $transport_availTech(nodesModelToCalc,yearsToFix,transport_techs,vintage)
-        = transport_linesBuild.l(nodesModelToCalc,yearsToFix,transport_techs,vintage)
-            - transport_linesDelta(nodesModelToCalc,yearsToFix,transport_techs);
+    transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage)
+        $transport_availTech(linksModelToCalc,yearsToFix,transport_techs,vintage)
+        = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage)
+            - transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs);
 
     transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
