@@ -413,7 +413,7 @@ The full load operation in the third setup requires higher energy input due to t
 Of course you can combine the methods mentioned above.
 Beware, however, that this can have unexpected effects, especially when modeling non-linear efficiency.
 
-## Unit Startup, Uptime, Downtime
+## Unit Uptime and Downtime
 
 Additionally, it is possible to track and/or constrain the number of unit startups, the minimum uptime and minimum downtime.
 By setting a minimum uptime or a minimum downtime, a unit that is switched on or off is forced to stay in this state for a minimum time.
@@ -425,10 +425,11 @@ Minimum uptime and downtime constraints only work with a minimum part-load large
 
 ### Examples
 
-The following examples show how to implement these features for a converter.
+The following examples show how to implement the minimum uptime and minimum downtime feature for a converter.
 To keep things simple, we will use the constant efficiency approach from the previous section together with 3 units.
 For that, we first reset the parameters, that had been used in the latest example and adjust them in the respective way.
 We also change the number of available units to three.
+The minimum uptime and minimum downtime are selected as three as well.
 
 ```python
 >>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "minLoad"] = (minimum_generation / nominal_generation)
@@ -437,29 +438,126 @@ We also change the number of available units to three.
 >>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "CH4"), "constant"] = np.nan
 >>> m.parameter.converter_coefficient.loc[("CCGT", "2030", "PowerGeneration", "Electricity"), "constant"] = np.nan
 >>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "CCGT"), "unitsBuild"] = 3
-
-```
-
-#### Minimum Uptime
-
-Next we add the minimum uptime and modify the demand timeseries to trigger a unit startup and show the effect of a minimum uptime setting at the first 10 timesteps.
-
-```python
 >>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "minUptime"] = 3
 >>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "minDowntime"] = 3
->>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0010"] = [0, -50, -120, -210, -100, 0, -30, 0, 0, 0]
 
 ```
 
-To make our example model feasible when the units are in operation due to the uptime constraint while the demand is lower than the minimum electricty generation, we change our previous `Slack` source to a sink.
+#### No operational violations
+
+First, we can construct a case, where no operational violations appear by modifying the demand time series:
+
+- `t0004`: Only a single unit can be opertional
+- `t0005`: At least two must be operational
+- `t0006`: All units must be operational
+- `t0007`: At least one unit must be operational
+- `t0008` - `t0009`: All units need to shut down
+- `t0010` - `t0012`: Only a single unit can be operational
+
+```python
+>>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0015"] = [0, 0, 0, -50, -120, -300, -100, 0, 0, -30, -30, -30, 0, 0, 0]
+
+```
+
+```{attention}
+Beware that independently of how many timesteps you are running your model on, the **time dimension is always circular!**
+That means, that Uptime and Downtime extend over the end of the timeinterval selected for optimization to the beginning of the timeinterval.
+Especially when working with the minimum downtime and uptime constraints this may have unexpected effects.
+```
+
 To extract the amount of units that are operational per timestep from the optimization we have to provide the keyword `gdx_mipconverter` to the solver.
 
 ```python
 >>> m.datadir = "minimum-uptime"
 >>> m.write(fileformat="dat")
->>> ();m.run(read_result=True, gdx_mipconverter=1, timeend=10, crossover=1);()  # +doctest: ELIPSIS
+>>> ();m.run(read_result=True, gdx_mipconverter=1, timeend=15, crossover=1);()  # +doctest: ELIPSIS
 (...)
 
+```
+
+We can make a plot of the unit activity, where we plot the number of online units on the left y-axis and the demand on the right y-axis.
+
+```python
+>>> fig, ax = plt.subplots(3, sharex=True, sharey=True, facecolor="#fffaeb")
+>>> axtwins = np.array([_.twinx() for _ in ax])
+>>> _ = fig.text(0.02, 0.5, 'Online units', va='center', rotation='vertical')
+>>> _ = fig.text(0.97, 0.5, 'Electricity demand', va='center', rotation='vertical')
+
+```
+
+We can extract the number of online units from the results and plot them:
+
+```python
+>>> online_units = m.result["converter_unitsOnline"].loc[m.result["converter_unitsOnline"].values == 1].index.get_level_values("level")
+>>> demand = -m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0015"]
+
+>>> l1 = ax[0].step(np.arange(1, 16), online_units, label="Online Units")
+>>> l2 = axtwins[0].step(np.arange(1, 16), demand, "--", color="tab:orange", label="Demand")
+
+>>> lines = l1 + l2
+>>> labels = [l.get_label() for l in lines]
+>>> _ = ax[0].legend(lines, labels)
+>>> _ = ax[0].set_ylabel("no violations")
+
+```
+
+#### Downtime violation
+
+We modify the timeseries, so we can construct a case, where an downtime violation appears. We do this, by adding additional demand on timestep `t0009`:
+
+```python
+>>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0015"] = [0, 0, 0, -50, -120, -300, -100, 0, -30, -30, -30, -30, 0, 0, 0]
+
+```
+
+Then we can rerun the model and add to our plot:
+
+```python
+>>> m.datadir = "minimum-uptime"
+>>> m.write(fileformat="dat")
+>>> ();m.run(read_result=True, gdx_mipconverter=1, timeend=15, crossover=1);()  # +doctest: ELIPSIS
+(...)
+
+>>> online_units = m.result["converter_unitsOnline"].loc[m.result["converter_unitsOnline"].values == 1].index.get_level_values("level")
+>>> demand = -m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0015"]
+
+>>> _ = ax[1].step(np.arange(1, 16), online_units)
+>>> _ = axtwins[1].step(np.arange(1, 16), demand, "--", color="tab:orange")
+>>> _ = ax[1].set_ylabel("downtime violation")
+
+```
+
+#### Uptime violation
+
+Finally, we can add an uptime violation by changing the demand in a way, that in timestep `t0007` not all three units can be operational but only a single unit can be operational.
+By changing this, it is impossible to operate two or more units in `t0005` and `t0006`, because those units can only be operated for two timesteps.
+
+```python
+>>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0015"] = [0, 0, 0, -50, -120, -300, -50, 0, 0, -30, -30, -30, 0, 0, 0]
+
+>>> m.datadir = "minimum-uptime"
+>>> m.write(fileformat="dat")
+>>> ();m.run(read_result=True, gdx_mipconverter=1, timeend=15, crossover=1);()  # +doctest: ELIPSIS
+(...)
+
+>>> online_units = m.result["converter_unitsOnline"].loc[m.result["converter_unitsOnline"].values == 1].index.get_level_values("level")
+>>> demand = -m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0015"]
+
+>>> _ = ax[2].step(np.arange(1, 16), online_units)
+>>> _ = axtwins[2].step(np.arange(1, 16), demand, "--", color="tab:orange")
+>>> _ = ax[2].set_ylabel("uptime violation")
+>>> _ = ax[2].set_xlabel("timestep")
+
+>>> _ = [(_.set_facecolor('#fffaeb')) for _ in ax.flatten()]
+>>> _ = [(_.set_facecolor('#fffaeb')) for _ in axtwins.flatten()]
+
+>>> fig.savefig("MIP-uptime-downtime.svg")
+
+```
+
+```{figure} /img/REMix_MIP_uptime_downtime.svg
+:align: center
+Figure: Illustration of uptime and downtime violations.
 ```
 
 ## Key Take Aways
