@@ -174,16 +174,51 @@ loop ( optiframeToCalc,
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
     
 * Fix decision for years previously optimized in case of myopic or foresight 
+    converter_unitsDelta(nodesModelToCalc,yearsToFix,converter_techs)
+        = converter_capacityParam(nodesModelToCalc,yearsToFix,converter_techs,"unitsUpperLimit")
+            - sum(vintage, converter_unitsTotal.l(nodesModelToCalc,yearsToFix,converter_techs,vintage));
+    converter_unitsDelta(nodesModelToCalc,yearsToFix,converter_techs)
+        $(converter_unitsDelta(nodesModelToCalc,yearsToFix,converter_techs) < 0) = 0;
+
+    converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage)
+        $converter_availTech(nodesModelToCalc,yearsToFix,converter_techs,vintage)
+        = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage)
+            - converter_unitsDelta(nodesModelToCalc,yearsToFix,converter_techs);
+
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
     converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
 
+
+    storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs)
+        = storage_reservoirParam(nodesModelToCalc,yearsToFix,storage_techs,"unitsUpperLimit")
+            - sum(vintage, storage_unitsTotal.l(nodesModelToCalc,yearsToFix,storage_techs,vintage));
+    storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs)
+        $(storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs) < 0) = 0;
+
+    storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage)
+        $storage_availTech(nodesModelToCalc,yearsToFix,storage_techs,vintage)
+        = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage)
+            - storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs);
+
     storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
     storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
-        
+
+
+    transport_linesDelta(nodesModelToCalc,yearsToFix,transport_techs)
+        = transport_linesParam(nodesModelToCalc,yearsToFix,transport_techs,"linesUpperLimit")
+            - sum(vintage, transport_linesTotal.l(nodesModelToCalc,yearsToFix,transport_techs,vintage));
+    transport_linesDelta(nodesModelToCalc,yearsToFix,transport_techs)
+        $(transport_linesDelta(nodesModelToCalc,yearsToFix,transport_techs) < 0) = 0;
+
+    transport_linesBuild.l(nodesModelToCalc,yearsToFix,transport_techs,vintage)
+        $transport_availTech(nodesModelToCalc,yearsToFix,transport_techs,vintage)
+        = transport_linesBuild.l(nodesModelToCalc,yearsToFix,transport_techs,vintage)
+            - transport_linesDelta(nodesModelToCalc,yearsToFix,transport_techs);
+
     transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
     transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
