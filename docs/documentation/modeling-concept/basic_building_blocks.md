@@ -44,7 +44,7 @@ commodities.
 A converter also can have multiple different activities (e.g. generation of
 power and generation of heat).
 
-## Sources and Sinks
+## Sources and sinks
 
 Sources and sinks describe physical commodity flows across the system boundary.
 They represent, for example, fuel imports from a global market or emissions into
@@ -57,7 +57,7 @@ Additionally, it is possible to limit availability.
 Storagetechnologies can store commodities and therefore introduce a temperoal
 shift between supply or generation and demand or consumption.
 
-## Transportation lines
+## Energy transport
 
 Transport lines allow the transport of a single commodity between different
 model nodes:
@@ -65,16 +65,4 @@ while conversion of commodities can only happen within the same respective node
 of the model (e.g. from fuel to electricity at model node A), transport line can
 ship fuel from model node B to A, which could then be converted to electricity.
 
-The following sections introduce the mentioned building blocks in detail.
-
-```{toctree}
-:glob:
-:maxdepth: 1
-
-commodities
-indicators
-converters
-sources-sinks
-storages
-transport
-```
+The following sections introduce the above mentioned building blocks in detail.

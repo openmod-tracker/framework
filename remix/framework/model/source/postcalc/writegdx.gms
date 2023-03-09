@@ -26,6 +26,7 @@ execute_unload "%resultdir%%system.dirsep%%resultfile%.gdx"
     indicator_accounting_links
 
     converter_caps
+    converter_units
 $iftheni.gdx_mipconverter %gdx_mipconverter%==1
     converter_unitsOnline
     converter_unitsUsingActivity_MIP

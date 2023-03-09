@@ -6,6 +6,7 @@ lang: en-US
 # Indicator Accounting
 
 ## General concept
+
 The accounting module has a system of abstraction called indicators.
 Indicators are the accounting variables in REMix. They are used to associate relative
 values to the decision variables in a model. One or more indicators or decision variables

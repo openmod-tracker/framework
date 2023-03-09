@@ -9,4 +9,7 @@
 
 energy-conversion-intro
 energy-conversion-indicators
+variable-renewable-energy
+energy-conversion-mixed-integer
+slack-variables
 ```
