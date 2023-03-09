@@ -7,6 +7,8 @@ will allow system analysts to inform policy makers and technology researchers
 to gain a better understanding of both the system and individual components.
 Some key features include:
 
+(remix_key_features)=
+
 ## Key Features
 
 To know if REMix is apt for your project take into account these key features:
@@ -24,7 +26,6 @@ To know if REMix is apt for your project take into account these key features:
 :link-type: ref
 
 - What is REMix?
-- Modeling Concept
 - Feature Overview
 
 ````
@@ -33,6 +34,7 @@ To know if REMix is apt for your project take into account these key features:
 :link-type: ref
 
 - Installation
+- Learning REMix
 - Tutorials
 - Example Applications
 
@@ -41,7 +43,7 @@ To know if REMix is apt for your project take into account these key features:
 :link: documentation_label
 :link-type: ref
 
-- Meta Documentation
+- Modeling Concepts
 - API Documentation
 - Literature References
 
