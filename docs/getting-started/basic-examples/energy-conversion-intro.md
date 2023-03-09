@@ -410,9 +410,9 @@ We see that only half the number of units are created since our peak demand is o
 On the model and on the result side, **there is really no difference** between the approaches shown in **this example**.
 It is your choice to handle the input data in the appropriate or preferred way.
 
-## Key Take Aways
+## Key Take-aways
 
 - REMix allows you to flexibly assign conversion rates and unit sizes.
 - It is the modeler's task to size a unit and its conversion coefficients in the way best suited for his or her data available.
-- In **linear models** the specific size of a unit can be chosen arbitrarily if cost and coefficients are rescaled appropriately.
-- In **mixed integer models** this is not the case. You can learn more about this {ref}`in this basic example <examples-mixed-integer-converter>`.
+- In **linear models** the specific size of a unit can be chosen arbitrarily, if cost and coefficients are rescaled appropriately.
+- In **mixed integer models** this is not the case. You can learn more about it {ref}`in this basic example <explanations_mip_label>`.
