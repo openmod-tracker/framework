@@ -7,7 +7,8 @@ lang: en-US
 
 # Using Indicators
 
-In this example we will have a more detailed look on indicators: What they are how we can make use of them in REMix.
+In this example we will have a more detailed look on indicators:
+what they are how we can make use of them in REMix.
 In the first example, indicators are simply used to manage the components of the objective function.
 In this example, we will have a look at tracking CO<sub>2</sub> emissions of a thermal power plant.
 
@@ -57,7 +58,7 @@ The cost of emissions is provided as well.
 
 First, we have to define, how we want to setup the REMix model.
 Here REMix also offers a lot of flexbility, similar to what we have seen in the {ref}`introductory example <simple_energy_conversion_intro>`.
-Since we want to keep track of the CO<sub>2</sub> emissions specifically in the example, we will first show, how to model the emissions as an own commodity.
+Since we want to keep track of the CO<sub>2</sub> emissions specifically in the example, we will first show how to model the emissions as an own commodity.
 
 ```{figure} /img/REMix_CoalPP_accounting.svg
 :align: center
@@ -178,8 +179,9 @@ for the system cost:
 
 ```
 
-Now, let's change it up a little bit: We can define negative `CO2Cost` per flow of emissions (the emissions flow will always be negative to the system as explained in the previous section).
-When doing that, we have the change the perIndicator factor to positive 1 and rerun the model.
+Now, let's change it up a little bit:
+we can define negative `CO2Cost` per flow of emissions (the emissions flow will always be negative to the system as explained in the previous section).
+When doing that, we have to change the `perIndicator` factor to positive 1 and rerun the model.
 
 ```python
 >>> m.parameter.accounting_sourcesinkflow.loc[("CO2Cost", "global", "2030", "Emissions", "CO2"), "perFlow"] = -0.06
@@ -190,7 +192,7 @@ When doing that, we have the change the perIndicator factor to positive 1 and re
 
 ```
 
-We can see, there is no difference in any of the results:
+We can see that there is no difference in any of the results:
 
 ```python
 >>> m.result["commodity_balance_annual"].loc[("global", "2030", "Emissions", "CO2", "netto"), "value"]
@@ -205,9 +207,9 @@ We can see, there is no difference in any of the results:
 In this example, the commodity CO<sub>2</sub> is not used for other purposes than accounting for the emission cost.
 Since CO<sub>2</sub> is a model commodity here, it would however be possible to reuse the CO<sub>2</sub> in other processes, for example, for methanation of hydrogen or in carbon capture and storage.
 The decision of modeling a component with or without commodities is always a question of your individual modeling requirements.
+```
 
 Therefore, the next subsection presents a different approach to model the same system without introducing CO<sub>2</sub> as a commodity but linking it to coal imports.
-```
 
 ## Tracking emissions with an indicator
 
@@ -239,8 +241,8 @@ These are the emissions caused by the power plant through the converter, the CO<
 
 ```
 
-Then we can modify the accounting for the `FuelImport` source by adding the associated CO<sub>2</sub> emissions.
-The emissions indicator can then be weighted into the SystemCost with the specific cost of the emissions.
+We can modify the accounting for the `FuelImport` source by adding the associated CO<sub>2</sub> emissions.
+The emissions indicator can be weighted into the `SystemCost` with the specific cost of the emissions.
 
 ```python
 >>> m.parameter.accounting_sourcesinkflow.loc[("CO2Emissions", "global", "2030", "FuelImport", "Coal"), "perFlow"] = 0.36
@@ -261,9 +263,9 @@ This is because the flow of fuel to which the emissions are linked to is always 
 
 ```
 
-We can verify, that we get the same results.
+We can verify that we get the same results.
 The `CO2Emissions` are now obtained from the indicator accounting instead of the commodity balance, since CO<sub>2</sub> is not a commodity anymore.
-Note, that the emission's value is positive, since it is tied to the import of the fuel with a positive value.
+Note that the emission's value is positive since it is tied to the import of the fuel with a positive value.
 
 ```python
 >>> m.result["indicator_accounting"].loc[("global", "2030", "CO2Emissions"), "value"]
