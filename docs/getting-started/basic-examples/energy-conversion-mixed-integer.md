@@ -243,12 +243,12 @@ For that, the following code snippet provides functions to
 
 >>> _ = [(ax.grid(), ax.set_axisbelow(True), ax.set_facecolor('#fffaeb')) for ax in ax.flatten()]
 >>> _ = ax[1, 0].set_ylabel("Conversion efficiency in %")
->>> _ = ax[0, 0].set_ylabel("Production of Electricity")
+>>> _ = ax[0, 0].set_ylabel("Generation of Electricity")
 >>> _ = ax[0, 0].set_title("linear model")
 >>> _ = ax[0, 1].set_title("constant efficiency")
 >>> _ = ax[0, 2].set_title("stepwise constant efficiency")
->>> _ = ax[0, 3].set_title("high full load efficiency")
->>> _ = ax[0, 4].set_title("high part load efficiency")
+>>> _ = ax[0, 3].set_title("high full-load efficiency")
+>>> _ = ax[0, 4].set_title("high part-load efficiency")
 
 >>> _ = fig.text(0.5, 0.0, 'Consumption of CH4', ha='center')
 
@@ -337,8 +337,8 @@ A continuous function cannot be modeled with this concept.
 Remember to also set the OMVar for each activity in `accounting_converterActivity` if it should be higher than 0.
 ```
 
-In the default partial load setup the number of activities that are used by all units of a power plant type in a region has to be equal to the number of online units.
-If the detailed partial load setup is activated (set `mipDetailedPartialLoad` to 1 in {ref}`converter_techparam <table_converter_techparam>`) the number of activities can exceed the number of online units.
+In the default partial-load setup the number of activities that are used by all units of a power-plant type in a region has to be equal to the number of online units.
+If the detailed partial-load setup is activated (set `mipDetailedPartialLoad` to 1 in {ref}`converter_techparam <table_converter_techparam>`) the number of activities can exceed the number of online units.
 This is useful for modeling processes with more than one product such as combined heat and power, since a unit can operate in several activities here.
 However, beware that this might not make sense for single product processes, as the unit may operate in part load and full load at the same time.
 Also, this setup increases the calculation time significantly.
@@ -400,7 +400,7 @@ The figure below illustrates the behavior of the converter with the part-load mo
 
 ```{figure} /img/REMix_MIP_partload_efficiencies.svg
 :align: center
-Figure: Efficiency model for part-load operation with Mixed-Integer-Programming.
+Figure: Efficiency model for part-load operation with Mixed-Integer Programming.
 ```
 
 ```{note}
@@ -421,7 +421,7 @@ By setting a minimum uptime or a minimum downtime, a unit that is switched on or
 The minimum uptime and downtime in hours can be set in `converter_techParam` as minUptime and minDowntime for each technology.
 
 ```{note}
-Minimum uptime and downtime constraints only work with a minimum part-load larger than zero.
+Minimum uptime and downtime constraints only work with a minimum part load larger than zero.
 ```
 
 ### Examples
@@ -446,14 +446,14 @@ The minimum uptime and minimum downtime are selected as three as well.
 
 #### No operational violations
 
-First, we can construct a case, where no operational violations appear by modifying the demand time series:
+First, we can construct a case where no operational violations appear by modifying the demand time series:
 
-- `t0004`: Only a single unit can be opertional
-- `t0005`: At least two must be operational
-- `t0006`: All units must be operational
-- `t0007`: At least one unit must be operational
-- `t0008` - `t0009`: All units need to shut down
-- `t0010` - `t0012`: Only a single unit can be operational
+- `t0004`: only a single unit can be operational
+- `t0005`: at least two must be operational
+- `t0006`: all units must be operational
+- `t0007`: at least one unit must be operational
+- `t0008` - `t0009`: all units need to shut down
+- `t0010` - `t0012`: only a single unit can be operational
 
 ```python
 >>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0015"] = [0, 0, 0, -50, -120, -300, -100, 0, 0, -30, -30, -30, 0, 0, 0]
@@ -461,12 +461,12 @@ First, we can construct a case, where no operational violations appear by modify
 ```
 
 ```{attention}
-Beware that independently of how many timesteps you are running your model on, the **time dimension is always circular!**
-That means, that Uptime and Downtime extend over the end of the timeinterval selected for optimization to the beginning of the timeinterval.
+Beware that independently of how many time steps you are running your model on, the **time dimension is always circular!**
+That means that uptime and downtime extend over the end of the time interval selected for optimization to the beginning of the time interval.
 Especially when working with the minimum downtime and uptime constraints this may have unexpected effects.
 ```
 
-To extract the amount of units that are operational per timestep from the optimization we have to provide the keyword `gdx_mipconverter` to the solver.
+To extract the amount of units that are operational per time step from the optimization we have to provide the keyword `gdx_mipconverter` to the solver.
 
 ```python
 >>> m.datadir = "minimum-uptime"
@@ -504,7 +504,7 @@ We can extract the number of online units from the results and plot them:
 
 #### Downtime violation
 
-We modify the timeseries, so we can construct a case, where an downtime violation appears. We do this, by adding additional demand on timestep `t0009`:
+We modify the time series, so we can construct a case where an downtime violation appears. We do this by adding additional demand on time step `t0009`:
 
 ```python
 >>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0015"] = [0, 0, 0, -50, -120, -300, -100, 0, -30, -30, -30, -30, 0, 0, 0]
@@ -530,8 +530,8 @@ Then we can rerun the model and add to our plot:
 
 #### Uptime violation
 
-Finally, we can add an uptime violation by changing the demand in a way, that in timestep `t0007` not all three units can be operational but only a single unit can be operational.
-By changing this, it is impossible to operate two or more units in `t0005` and `t0006`, because those units can only be operated for two timesteps.
+Finally, we can add an uptime violation by changing the demand in a way that in time step `t0007` not all three units can be operational but only a single unit can be operational.
+By changing this, it is impossible to operate two or more units in `t0005` and `t0006`, because those units can only be operated for two time steps.
 
 ```python
 >>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0015"] = [0, 0, 0, -50, -120, -300, -50, 0, 0, -30, -30, -30, 0, 0, 0]
