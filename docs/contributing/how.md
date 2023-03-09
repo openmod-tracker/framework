@@ -1,4 +1,9 @@
-(contributing_active_dev_label)=
+---
+title: How to contribute?
+lang: en-US
+---
+
+(contributing-how)=
 
 # How to contribute?
 

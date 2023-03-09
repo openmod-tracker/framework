@@ -12,8 +12,7 @@ Please reach out to the developers if you encounter any issues.
 
 ```{toctree}
 :glob:
-:maxdepth: 2
-:caption: Contributing
+:hidden:
 
 what
 how

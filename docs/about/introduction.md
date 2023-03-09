@@ -3,6 +3,8 @@ title: What is REMix?
 lang: en-US
 ---
 
+(about-introduction)=
+
 # What is REMix?
 
 REMix stands for "Renewable energy mix for a sustainable power supply". It is a

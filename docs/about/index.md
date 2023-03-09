@@ -7,9 +7,14 @@ lang: en-US
 
 # About REMix
 
+In this chapter we provide an overview on REMix and its features.
+
+- The {ref}`introduction <about-introduction>` gives a brief description of the framework.
+- The {ref}`feature overview <about-feature-overview>` lists the most important modeling features of the software.
+
 ```{toctree}
 :glob:
-:maxdepth: 3
+:hidden:
 
 introduction
 feature-overview

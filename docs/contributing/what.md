@@ -1,3 +1,10 @@
+---
+title: What can I contribute?
+lang: en-US
+---
+
+(contributing-what)
+
 # What can I contribute?
 
 ## Feedback and bug reports
