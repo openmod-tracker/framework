@@ -3,7 +3,7 @@
 
 # Introductory tutorials with simple components
 
-These tutorials provide basic examples with the intention to learn the basic modeling ideas implemented in REMix.
+These tutorials provide basic examples with the intention to learn the basic modeling ideas implemented in REMix and how to build simple components.
 The software provides a lot of modeling flexibility to the user, therefore we outline different aspects of the used components in each of the following sections:
 
 - {ref}`Simple energy conversion plant model <simple_energy_conversion_intro>` in linear modeling,
