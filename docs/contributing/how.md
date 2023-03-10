@@ -1,13 +1,24 @@
-(contributing_active_dev_label)=
+---
+title: How to contribute?
+lang: en-US
+---
+
+(contributing_how)=
 
 # How to contribute?
+
+You want to contribute to the development of REMix?
+Welcome!
+Below you find some information on how you can do that most easily.
 
 ## Workflow for active development
 
 We use `git` as software versioning tool to maintain and develop
-REMix. You can make changes to the source code on your local copy of the
+REMix.
+You can make changes to the source code on your local copy of the
 software and create a merge request to include your changes in the
-official software. Information on
+official software.
+Information on
 [merge requests](https://docs.gitlab.com/ee/user/project/merge_requests)
 are provided in the offical GitLab documentation.
 
@@ -17,7 +28,8 @@ Before creating a merge request on REMix you have to
 
 1. create a fork of the repository in your own account and
 2. delete the `framework` folder containing the REMix installation
-   from your machine. Note, you do NOT need to reinstall REMix after
+   from your machine.
+   Note, you do NOT need to reinstall REMix after
    this process.
 
 After this, open a terminal or git bash in the `remix` folder (the
@@ -34,9 +46,8 @@ or if you are using ssh:
 git clone git@gitlab.com:YOUR_GITLAB_USERNAME/framework.git
 ```
 
-This creates a new folder `framework` and downloads the contents from
-your fork of the source code. Then install REMix develop and/or documentation
-requirements:
+This creates a new folder `framework` and downloads the contents from your fork of the source code.
+Then install REMix develop and/or documentation requirements:
 
 ```bash
 cd framework
@@ -46,10 +57,12 @@ pip install -e .[docs]
 ```
 
 In order to stay in sync with the original `remix/framework` repository, we
-add a link as remote to your local copy of REMix. We will call the link
-`upstream`. Fetch branches available and after that, you can pull changes
+add a link as remote to your local copy of REMix.
+We will call the link `upstream`.
+Fetch branches available and after that, you can pull changes
 from a specific branch of the REMix repository (branch `dev` in the example
-below). Adjust the link in case you are using `ssh` instead of `https`.
+below).
+Adjust the link in case you are using `ssh` instead of `https`.
 
 ```bash
 git remote add upstream https://gitlab.com/dlr-ve/remix/framework.git
@@ -62,21 +75,19 @@ git pull upstream dev --rebase
 
 ### Create a new branch
 
-We use the `--rebase` command to avoid merge commits for every
-upstream pull. If you want to make changes to REMix, you can now follow
-these steps:
+We use the `--rebase` command to avoid merge commits for every upstream pull.
+If you want to make changes to REMix, you can now follow these steps:
 
--  Rebase your local `dev` branch from the REMix `dev` branch as
-   described above.
+-  Rebase your local `dev` branch from the REMix `dev` branch as described above.
 -  Checkout a new branch from your local `dev` branch.
--  In the REMix development, we follow a naming convention
-   for feature branches. The name of a should start with
+-  In the REMix development, we follow a naming convention for feature branches.
+   The name of a should start with
    -  `fix/` if you want to fix something in the code.
    -  `feature/` if you want to add a new feature.
-   -  `pages/` if you want to change documentation (this will enable
-      it appearing in the public documentation automatically).
--  It is helpful to include the number of the issue the branch/merge
-request is addressing, e.g. `#647`.
+   -  `pages/` if you want to change documentation (this will enable it
+      appearing in the public documentation automatically).
+-  It is helpful to include the number of the issue the branch/merge request is
+   addressing, e.g. `#647`.
 -  An example for the creation of a feature branch following this best
    practices could look like this:
 
@@ -94,23 +105,21 @@ request is addressing, e.g. `#647`.
 When you start a new merge request, you will be prompted for several
 information:
 
-1. Define which branch of your fork should be merged into which branch
-   of the framework.
+1. Define which branch of your fork should be merged into which branch of the
+   framework.
 2. Provide the information required by GitLab:
 
-   -  Give a meaningful `Title` to the merge request, which briefly
-      summarizes the changes applied. If it is still work in progress,
-      you can mark it a draft by adding `Draft:` as prefix for the
-      title.
-   -  In the `Description` you should provide a short description on
-      what the new code does, what additional input files are needed or
-      what new symbols are added to the gdx. This will help the
-      reviewers to better understand your changes.
-   -  For `Assignee` put at least one of the REMix release managers
-      (currently @rubb_en and @wetz_mn).
-   -  For `Reviewers` put someone who also works with REMix and is
-      familiar with either your or similar topics (e.g. transportation
-      networks).
+   -  Give a meaningful `Title` to the merge request, which briefly summarizes
+      the changes applied.
+      If it is still work in progress, you can mark it a draft by adding
+      `Draft:` as prefix for the title.
+   -  In the `Description` you should provide a short description on what the
+      new code does, what additional input files are needed or whih new symbols
+      are added to the gdx output file.
+      This will help the reviewers to better understand your changes.
+   -  For `Assignee` put at least one of the REMix release managers.
+   -  For `Reviewers` put someone who also works with REMix and is familiar with
+      either your or similar topics (e.g. transportation networks).
    -  `Milestones` and `Labels` are currently not required.
 
 3. After submitting the merge request GitLab will automatically try to
@@ -198,7 +207,8 @@ reach out to the developers.
 ## Tips on contribution for the documentation
 
 If you want to contribute to the documentation, you need to install the docs
-dependencies first. You can do so by running
+dependencies first.
+You can do so by running
 
 ```bash
 pip install -e .[docs]
@@ -250,9 +260,9 @@ To include it, simply add the link to the document in one of the tocs of
 the `contents.rst` file or any of the files included in the subsections (e.g.
 `tutorials/advanced.md`).
 
-Every .md file needs to include a header section. This includes the title to be
-displayed as well as the language of the document. Each page has to start with
-a level 1 heading (#).
+Every .md file needs to include a header section.
+This includes the title to be displayed as well as the language of the document.
+Each page has to start with a level 1 heading (#).
 
 ```yaml
 ---
@@ -278,18 +288,19 @@ in the documentation root directory (typically `remix/framework`).
 
 After the command has finished executing, you will get a link
 (e.g. http://127.0.0.1:8000) which you can open in your browser to see a local
-version of the website. Any changes you do to your local files in the cloned
-folder will immediately appear there after saving.
+version of the website.
+Any changes you do to your local files in the cloned folder will immediately appear there after saving.
 
 N.B.: The changelog is built automatically in the CI pipeline in GitLab, so will
-not appear in your local build. This is not a bug.
+not appear in your local build.
+This is not a bug.
 
 [//]: # (On https://gitlab.dlr.de/remix/framework/-/merge_requests/166, there is a description on how to build it locally anyway.)
 
-### Checking if links work
+### Checking if links are working
 
-Sphinx offers the option to check for broken links. You can build the docs and
-check for links using the following command:
+Sphinx offers the option to check for broken links.
+You can build the docs and check for links using the following command:
 
 ```
 sphinx-build -b linkcheck docs public
@@ -314,11 +325,11 @@ It is possible to define link anchors with
 
 and reference to these link anchors using
 
-``` {ref}`Text for link <link_anchor_label>` ```
+``` {ref}`Text for link <link_anchor_label>` ```.
 
 This has the advantage that independent where the document lies we want to
-reference to, we can simply insert the link anchor label. The links do not break
-on changes in the directory structure.
+reference to, we can simply insert the link anchor label.
+The links do not break on changes in the directory structure.
 Also, the links can be inserted in the middle of each document, so if you want
 to specifically reference a subsection, table, figure or equation, you can do
 that.
@@ -327,9 +338,9 @@ To reference sections in the GAMS code documentation (`remix.framework.model`
 code) there are default anchors for every page following this structure:
 
 ``` {ref}`Text for link <remix_model_{FEATURE}_label>` ``` where `{FEATURE}` has
-to be replaced with `core_transport`, `core_sets`, etc. If you want to include
-new labels for subsections of the documentation, you have to create a new label
-inside the docstrings of the GAMS code.
+to be replaced with `core_transport`, `core_sets`, etc.
+If you want to include new labels for subsections of the documentation, you have
+to create a new label inside the docstrings of the GAMS code.
 
 To reference sections in the Python code, a similar syntax can be used, but
 instead of `{ref}` at the beginning, you need to use `{func}`, `{class}`,
@@ -353,15 +364,16 @@ code in order for this to work properly.
 #### Markdown in code
 
 Most of the functionality of the documentation comes from having markdown
-snippets in the source code. Everything written after the following pattern will
-be considered markdown code:
+snippets in the source code.
+Everything written after the following pattern will be considered markdown code:
 
 ```
 * //
 ```
 
 Inside these markdown snippets one can include {identifier} placeholders which
-can be used during the parsing to insert tables or equations. Example:
+can be used during the parsing to insert tables or equations.
+Example:
 
 ```
 * // ### converter_capacityParam
@@ -370,8 +382,9 @@ can be used during the parsing to insert tables or equations. Example:
 ```
 
 Here, the table_converter_capacityParam placeholder will be replaced with the
-table with that identifier. In the following section we explain how to assign
-objects to the identifiers. First we will explain the tables.
+table with that identifier.
+In the following section we explain how to assign objects to the identifiers.
+First, we explain the tables.
 
 #### Table regex patterns
 
@@ -417,7 +430,8 @@ Eq_converter_unitsBalance(nodesModelSel,years,converter_techs,vintage)
 ```
 
 To get the equations from the code there is a tool provided directly by GAMS
-named "model2tex". This will turn the equations into LaTeX expressions.
+named "model2tex".
+This will turn the equations into LaTeX expressions.
 To use it you would first need to run the model for it to produce a
 documentation file.
 
@@ -445,15 +459,16 @@ For example:
 ** // SET: accNodes|Source/Accounting nodes|set_accnodes.csv
 ```
 
-Notice the double asterisk. This won't be parsed as a markdown file but it is
-necessary to generate metadata related to the input files.
+Notice the double asterisk.
+This won't be parsed as a markdown file but it is necessary to generate metadata
+related to the input files.
 If you want to add a new set input file, it is encouraged that you add a similar
 pattern for it to be taken into account during validation.
 The first field is the name the set would have in a table, the second is a more
 human-friendly title and the third is the name of the csv(dat) file you would
 find the set on.
 
-There is also some other examples of metadata strings to be highlighted. i.e.
+There are also some other examples of metadata strings to be highlighted.
 
 ```
 ** // SAME: accLinksData|linksData
@@ -484,7 +499,7 @@ structure.
 So if you are changing some generic structure of the model you better have a
 good reason.
 Please do a merge request if this is the case.
-If it breaks the documentation you can always try to figure out a solution in
+If it breaks the documentation, you can always try to figure out a solution in
 the parsing script.
 
 ## Tips on contributing to the source code

@@ -7,6 +7,8 @@ will allow system analysts to inform policy makers and technology researchers
 to gain a better understanding of both the system and individual components.
 Some key features include:
 
+(remix_key_features)=
+
 ## Key Features
 
 To know if REMix is apt for your project take into account these key features:
@@ -36,7 +38,6 @@ Apart from running a cost minimization, also other criteria like ecological or r
 :link-type: ref
 
 - What is REMix?
-- Modeling Concept
 - Feature Overview
 
 ````
@@ -45,6 +46,7 @@ Apart from running a cost minimization, also other criteria like ecological or r
 :link-type: ref
 
 - Installation
+- Learning REMix
 - Tutorials
 - Example Applications
 
@@ -53,7 +55,7 @@ Apart from running a cost minimization, also other criteria like ecological or r
 :link: documentation_label
 :link-type: ref
 
-- Meta Documentation
+- Modeling Concepts
 - API Documentation
 - Literature References
 

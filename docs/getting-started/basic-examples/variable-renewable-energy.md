@@ -3,6 +3,8 @@ title: "Variable Renewable Energy Sources"
 lang: en-US
 ---
 
+(vre_intro)=
+
 # Variable Renewable Energy (VRE) Sources
 
 ## VRE background
