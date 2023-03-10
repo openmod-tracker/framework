@@ -10,6 +10,11 @@ lang: en-US
 Contributions are welcome, and they are greatly appreciated! Every little bit helps, and credit will always be given.
 Please reach out to the developers if you encounter any issues.
 
+This chapter provides an overview on 
+
+- {ref}`what you can contribute <contributing-what>` to REMix and
+- {ref}`how you can contribute <>`.
+
 ```{toctree}
 :glob:
 :hidden:
