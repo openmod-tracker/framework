@@ -6,6 +6,7 @@ import os
 import numpy as np
 from pandas import DataFrame
 from pandas import MultiIndex
+from pandas.errors import IntCastingNaNError
 
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.api.run import run_remix
@@ -13,13 +14,11 @@ from remix.framework.api.run import default_run_remix_kwargs
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import extract_sets
 from remix.framework.schema.templates import sm
-from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import distribute_dictionary
-from remix.framework.tools.utilities import fill_missing_values_in_timeseries
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import merge_dicts
-from remix.framework.tools.utilities import read_remix_gdx_all
+from remix.framework.tools.gdx import GDXEval
 
 
 NON_FILE_SETS = [
@@ -119,10 +118,7 @@ class Instance(DirectoryDataset):
 
         if read_result:
             resultdir = kwargs.get("resultdir", default_run_remix_kwargs["resultdir"])
-            self.result = read_remix_gdx_all(f"{resultdir}/{resultfile}.gdx")
-            for key, data in self.result.items():
-                if "timeModel" in data.index.names and key not in ["timeModel", "timeModelToCalc"]:
-                    self.result[key] = fill_missing_values_in_timeseries(data, self.result["timeModelToCalc"])
+            self.result = GDXEval(f"{resultdir}/{resultfile}.gdx")
         return status
 
     def write(self, output_path=None, inspect=False, fileformat="csv", infer=True, **kwargs):
@@ -175,28 +171,21 @@ class Instance(DirectoryDataset):
                 # ASSUMING IS ORDERED, THIS IS UGLY, MAYBE CONSIDER HAVING NAMES IN SETS
                 if parameter in self.schemas:
                     parameter_sets = extract_sets(self.schemas[parameter])
-                    parameter_sets = [
-                        p for p in parameter_sets if p not in ["set_timemodel"]
-                    ]
+                    parameter_sets = [p for p in parameter_sets if p not in ["set_timemodel"]]
                     if isinstance(element[parameter], list):
                         element[parameter] = self._merge_dfs(element[parameter])
                     else:
                         element[parameter] = element[parameter]
                     if isinstance(element[parameter].index, MultiIndex):
-                        for i, level in enumerate(element[parameter].index.levels):
-                            current_level = [
-                                l for l in level if l not in ["global", "horizon"]
-                            ]
+                        for i in range(len(element[parameter].index.levels)):
+                            level = element[parameter].index.get_level_values(i).unique()
+                            current_level = [l for l in level if l not in ["global", "horizon"]]
                             if parameter_sets[i] not in infer_sets:
                                 infer_sets[parameter_sets[i]] = set(current_level)
                             else:
                                 infer_sets[parameter_sets[i]].update(current_level)
                     else:
-                        current_level = [
-                            l
-                            for l in element[parameter].index.tolist()
-                            if l not in ["global", "horizon"]
-                        ]
+                        current_level = [l for l in element[parameter].index.tolist() if l not in ["global", "horizon"]]
                         if parameter_sets[0] not in infer_sets:
                             infer_sets[parameter_sets[0]] = set(current_level)
                         else:
@@ -212,9 +201,7 @@ class Instance(DirectoryDataset):
                     infer_sets = self._infer_sets_from_maps_dfs(infer_sets, non_empty_maps[_map], map_sets)
 
         infer_sets = {
-            k: list(v)
-            for k, v in infer_sets.items()
-            if k.lower() not in ["set_profiletypes", "set_accnodesdata"]
+            k: list(v) for k, v in infer_sets.items() if k.lower() not in ["set_profiletypes", "set_accnodesdata"]
         }
 
         # write automatically generated sets into .set attribute
@@ -300,31 +287,21 @@ class Instance(DirectoryDataset):
             Descriptor containing REMix dataframes in deep form, by default None.
         """
         if descriptor is None:
-            short_sets = {
-                k.replace("set_", ""): v for k, v in self.dataframes["sets"].items()
-            }
+            short_sets = {k.replace("set_", ""): v for k, v in self.dataframes["sets"].items()}
             self.set = container_factory(short_sets, "Sets")()
-            self.parameter = container_factory(
-                self.dataframes["parameters"], "Parameters"
-            )(self.schemas, custom_defaults=self.custom_defaults)
-            self.profile = container_factory(
-                self.dataframes["timeseries"], "Profiles"
-            )()
-            short_maps = {
-                k.replace("map_", ""): v for k, v in self.dataframes["maps"].items()
-            }
+            self.parameter = container_factory(self.dataframes["parameters"], "Parameters")(
+                self.schemas, custom_defaults=self.custom_defaults
+            )
+            self.profile = container_factory(self.dataframes["timeseries"], "Profiles")()
+            short_maps = {k.replace("map_", ""): v for k, v in self.dataframes["maps"].items()}
         else:
-            short_sets = {
-                k.replace("set_", ""): v for k, v in descriptor["sets"].items()
-            }
+            short_sets = {k.replace("set_", ""): v for k, v in descriptor["sets"].items()}
             self.set = container_factory(short_sets, "Sets")()
             self.parameter = container_factory(descriptor["parameters"], "Parameters")(
                 self.schemas, custom_defaults=self.custom_defaults
             )
             self.profile = container_factory(descriptor["timeseries"], "Profiles")()
-            short_maps = {
-                k.replace("map_", ""): v for k, v in descriptor["maps"].items()
-            }
+            short_maps = {k.replace("map_", ""): v for k, v in descriptor["maps"].items()}
 
         self.map = container_factory(short_maps, "Maps")()
 
@@ -409,9 +386,7 @@ class Instance(DirectoryDataset):
         defaults_deep = default_dataframes(version=version, flat=False)
         if dataframes.keys() == defaults_deep.keys():
             for element in dataframes:
-                missing = [
-                    ky for ky in dataframes[element] if ky not in defaults_deep[element]
-                ]
+                missing = [ky for ky in dataframes[element] if ky not in defaults_deep[element]]
                 if len(missing) > 0:
                     mssn = "[" + " ".join(missing).strip(" ") + "]"
                     raise KeyError(f"the keys: {mssn} at {element} are not valid")
@@ -423,7 +398,8 @@ class Instance(DirectoryDataset):
                 raise KeyError(f"the keys: {mssn} are not valid")
             dataframes = distribute_dictionary(dataframes)
 
-        return super().from_dataframes(dataframes, version, name,**kwargs)
+        return super().from_dataframes(dataframes, version, name, **kwargs)
+
 
 def container_factory(descriptor, name="Container"):
     """Dynamic instantiation of classes is very tricky. This factory function takes care of this.
@@ -445,6 +421,7 @@ def container_factory(descriptor, name="Container"):
 
     class GenericDC:
         """Generic DataContainer class."""
+
         def __init__(self):
             self.name = name
 
@@ -476,11 +453,7 @@ def container_factory(descriptor, name="Container"):
 
         def _make_attrs(self):
             """Extract all dataflieds of a class object."""
-            _attrs = [
-                a
-                for a in dir(self)
-                if not a.startswith("_") and not callable(getattr(self, a))
-            ]
+            _attrs = [a for a in dir(self) if not a.startswith("_") and not callable(getattr(self, a))]
             self._attrs = [a for a in _attrs if a not in ["name", "custom_defaults"]]
 
         def add(self, new_data, label):
@@ -511,6 +484,7 @@ def container_factory(descriptor, name="Container"):
 
     class ListDC(GenericDC):
         """Generic DataContainer class saving data in lists."""
+
         def __init__(self):
             super().__init__()
 
@@ -519,9 +493,7 @@ def container_factory(descriptor, name="Container"):
                     setattr(self, "_" + key.lower(), value)
                 else:
                     wrong_type = type(value)
-                    raise TypeError(
-                        f"The element {k} has type {wrong_type} which is not valid, use a lists instead."
-                    )
+                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, use a lists instead.")
 
             self._make_attrs()
 
@@ -555,9 +527,7 @@ def container_factory(descriptor, name="Container"):
             """
             if not isinstance(data, list):
                 wrong_type = type(data)
-                raise TypeError(
-                    f"Datatype {wrong_type} cannot be added, please use a list."
-                )
+                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a list.")
 
     class DataFrameDC(GenericDC):
         """Generic container class storing data in pandas.DataFrames"""
@@ -594,10 +564,7 @@ def container_factory(descriptor, name="Container"):
                 In case illegal column names are provided in the new data.
             """
             if isinstance(current_data, DataFrame) and isinstance(new_data, DataFrame):
-                if (
-                    not set(new_data.columns).issubset(current_data.columns)
-                    and len(current_data.columns) > 0
-                ):
+                if not set(new_data.columns).issubset(current_data.columns) and len(current_data.columns) > 0:
                     illegal = list(set(new_data.columns) - set(current_data.columns))
                     msg = (
                         f'You have provided the following illegal column names: "'
@@ -626,12 +593,11 @@ def container_factory(descriptor, name="Container"):
             """
             if not isinstance(data, (DataFrame, list)):
                 wrong_type = type(data)
-                raise TypeError(
-                    f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame."
-                )
+                raise TypeError(f"Datatype {wrong_type} cannot be added, please use a pandas.DataFrame.")
 
     class DataFrameDCWithDefaults(DataFrameDC):
         """Generic DataContainer class storing data in pandas.DataFrames with default values."""
+
         def __init__(self, schemas, custom_defaults=None):
             super().__init__()
 
@@ -641,19 +607,12 @@ def container_factory(descriptor, name="Container"):
 
         def _set_default_values_and_dtypes_from_schemas(self):
             """Read schemas as set the defaults for all columns of all parameters."""
-            required_schemas = {
-                schema: self.schemas[schema]
-                for schema in self.schemas
-                if schema in self._attrs
-            }
+            required_schemas = {schema: self.schemas[schema] for schema in self.schemas if schema in self._attrs}
             self.defaults = {}
             self.datatypes = {}
 
             for schema_name in required_schemas:
-                index_names = [
-                    fk["fields"][0]
-                    for fk in required_schemas[schema_name]["foreignKeys"]
-                ]
+                index_names = [fk["fields"][0] for fk in required_schemas[schema_name]["foreignKeys"]]
                 self.defaults[schema_name] = {
                     f.get("name"): float(f.get("constraints", {}).get("default", np.nan))
                     for f in required_schemas[schema_name]["fields"]
@@ -670,9 +629,7 @@ def container_factory(descriptor, name="Container"):
                     if f.get("name") not in index_names
                 }
             if self.custom_defaults is not None:
-                self.defaults = merge_dicts(
-                    self.defaults, self.custom_defaults, update_only=True
-                )
+                self.defaults = merge_dicts(self.defaults, self.custom_defaults, update_only=True)
 
         def get_dataframes_with_defaults(self):
             """Get dictionary of DataFrames with missing values replaced by the default values.
@@ -696,9 +653,17 @@ def container_factory(descriptor, name="Container"):
                 if not dataframes[label].empty:
                     dataframes[label] = dataframes[label].loc[:, ~(np.isnan(dataframes[label]).all())]
                     dataframes[label] = dataframes[label].fillna(0)
-                    dataframes[label] = dataframes[label].astype(
-                        {k: v for k, v in self.datatypes[label].items() if k in dataframes[label].columns}
-                    )
+
+                    try:
+                        dataframes[label] = dataframes[label].astype(
+                            {k: v for k, v in self.datatypes[label].items() if k in dataframes[label].columns}
+                        )
+                    except IntCastingNaNError:
+                        msg = (
+                            f"Could not convert the data in a column of {label} to integer. Make sure, that your data "
+                            "do not contain any non-convertable datatypes such as inf or NaN."
+                        )
+                        raise IntCastingNaNError(msg)
 
             return dataframes
 

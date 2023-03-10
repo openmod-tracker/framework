@@ -123,14 +123,19 @@ def run_remix(**kwargs):
 
     remix_call = ["gams", os.path.join(__gamscode__, "run_remix.gms")]
     gams_options = [
-        "lo",
-        "dumpopt",
+        "a",
         "action",
         "docfile",
-        "logfile",
-        "output",
-        "optdir",
+        "dumpopt",
+        "gdx",
         "keep",
+        "license",
+        "lo",
+        "logfile",
+        "o",
+        "optdir",
+        "output",
+        "profile",
     ]
 
     for key, val in remix_parameters.items():

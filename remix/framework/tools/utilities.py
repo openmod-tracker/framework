@@ -13,16 +13,6 @@ import pandas as pd
 
 PROFILEIDS = ["profile", "timeseries"]
 
-try:
-    import gamstransfer as gt
-except ModuleNotFoundError:
-    gt = None
-    from remix.framework.api.run import _find_gams_pythonapi
-
-    _find_gams_pythonapi()
-    import gamstransfer as gt
-
-
 def merge_dfs(df_list: list):
     """Merge list of pandas.DataFrames to one common DataFrame.
 
@@ -374,109 +364,6 @@ def build_timeseries_range(as_list: bool = False):
         if as_list
         else [f"t{str(n).zfill(4)}" for n in range(1, 8761)]
     )
-
-
-def read_remix_gdx_all(gdx_path: str):
-    """Read in :code:`.gdx` file into dictionary of pandas.DataFrames with GAMS Transfer.
-
-    Parameters
-    ----------
-    gdx_path : str
-        path to :code:`.gdx` file.
-
-    Returns
-    -------
-    dict
-        Dictionary of pandas.DataFrames in shape to run with REMix evaluation scripts.
-    """
-    # GAMS is using old code, keep this warning until they update their API
-    # This is the warning:
-    # FutureWarning: In a future version, `df.iloc[:, i] = newvals` will attempt to set the values inplace instead of
-    # always setting a new array. To retain the old behavior, use either `df[df.columns[i]] = newvals` or, if columns
-    # are non-unique, `df.isetitem(i, newvals)` self._records.iloc[:, n] = self._records.iloc[:, n].astype( ...
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        gt_container = gt.Container(gdx_path)
-        results = {}
-
-        for gdx_symbol in gt_container.data.keys():
-            if gt_container.data[gdx_symbol].records is not None:
-                df = read_remix_gdx_symbol(gt_container, gdx_symbol)
-                results[gdx_symbol] = df
-
-    return results
-
-
-def read_remix_gdx_symbol(gt_container: gt.Container, gdx_symbol: str):
-    """Read in gdx files into pandas.DataFrames with GAMS Transfer.
-
-    Parameters
-    ----------
-    gt_container : GamsTransfer.Container
-        The GamsTransfer.Container object holding the result data.
-    gdx_symbol : str
-        String of gdx_symbol in REMix model output, e.g. "converter_caps", "commodity_balance", ...
-
-    Returns
-    -------
-    pandas.DataFrame
-        DataFrame with the result data from the gdx_symbol.
-    """
-    df = gt_container.data[gdx_symbol].records.copy()
-    df = df.rename(
-        columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col}
-    )
-    df = df.set_index(df.columns.to_list()[:-1])
-    return df
-
-
-def fill_missing_values_in_timeseries(df, timemodel):
-    """
-    Fill missing values (0.0) in timeseries.
-
-    GAMS truncates the result data where a value is equal to 0. In time series plotting, this is disadvantagous,
-    because depending on the commodity time series have different lenght.
-
-    Parameters
-    ----------
-    df : pandas.DataFrame
-        Pandas DataFrame containing time series result data, e.g. commodity_balance, or transport_line_flows.
-    timemodel : pandas.DataFrame
-        Pandas DataFrame with either the timeModel or preferrably the timeModelToCalc.
-
-    Returns
-    -------
-    pandas.DataFrame
-        The timeseries with missing values added as 0.0.
-
-    Raises
-    ------
-    ValueError
-        If the provided input dataframe does not have a time dimension.
-    """
-    if "timeModel" not in df.index.names:
-        msg = "The data provided does not have a timeModel dimension."
-        raise ValueError(msg)
-
-    lvl_pre = list(range(len(df.index.names))[:df.index.names.index("timeModel")])
-    lvl_time = [df.index.names.index("timeModel")]
-    lvl_post = list(range(len(df.index.names))[df.index.names.index("timeModel"):][1:])
-    lvl_reorder = lvl_time + lvl_pre + lvl_post
-
-    mi = pd.MultiIndex.from_product(
-        [timemodel.index, df.index.droplevel(lvl_time).unique().to_list()]
-    )
-    mi_time = mi.get_level_values(0)
-    mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
-
-    idx_new = pd.MultiIndex.from_arrays(
-        [mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))]
-    )
-    idx_new = idx_new.reorder_levels(lvl_reorder)
-    idx_new.names = df.index.names
-    df = df.reindex(idx_new).fillna(0).sort_index()
-
-    return df
 
 
 def is_empty(value: Union[pd.DataFrame, list]):

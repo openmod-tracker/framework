@@ -1,10 +1,12 @@
+(documentation_label)=
+
 # Documentation
 
 ```{toctree}
 :maxdepth: 3
 
-explanations/index
-cli-arguments
+modeling-concept/index
 tech-docs/index
+cli-arguments
 ../zliterature
 ```

@@ -11,7 +11,7 @@ framework we mean a collection of mutually compatible source codes required for
 one particular model, which can be combined in a modular manner. In this way
 you can reutilize the same modeling concepts (and associated source codes) to
 address different content focuses based on a common set of available model
-{ref}`features <explanations_label>`.
+{ref}`features <modeling_concept_label>`.
 
 REMix is developed for studies in the field of energy system modeling. This
 means you would usually use it to set up energy system optimization models

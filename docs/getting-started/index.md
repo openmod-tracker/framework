@@ -1,9 +1,11 @@
 ---
-title: User Guide
+title: Getting Started
 lang: en-US
 ---
 
-# User Guide
+(getting_started_label)=
+
+# Getting Started
 
 ```{toctree}
 :glob:
