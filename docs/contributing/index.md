@@ -7,13 +7,14 @@ lang: en-US
 
 # Contributing
 
-Contributions are welcome, and they are greatly appreciated! Every little bit helps, and credit will always be given.
+Contributions are welcome, and they are greatly appreciated!
+Every little bit helps, and credit will always be given.
 Please reach out to the developers if you encounter any issues.
 
-This chapter provides an overview on 
+This chapter provides an overview on
 
-- {ref}`what you can contribute <contributing-what>` to REMix and
-- {ref}`how you can contribute <>`.
+- {ref}`what you can contribute <contributing_what>` to REMix and
+- {ref}`how you can contribute <contributing_how>`.
 
 ```{toctree}
 :glob:

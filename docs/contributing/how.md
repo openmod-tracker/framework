@@ -3,7 +3,7 @@ title: How to contribute?
 lang: en-US
 ---
 
-(contributing-how)=
+(contributing_how)=
 
 # How to contribute?
 
