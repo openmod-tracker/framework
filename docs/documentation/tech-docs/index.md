@@ -1,3 +1,5 @@
+(technical_documentation_label)=
+
 # Technical documentation
 
 ```{toctree}
