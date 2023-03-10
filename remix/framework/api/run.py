@@ -113,10 +113,10 @@ def _get_gams_version(executable):
     int
         Major version of GAMS executable.
     """
-    p = Popen([f"{executable}", "--version"], stdout=PIPE)
+    p = Popen([f"{executable}"], stdout=PIPE)
     response = p.communicate()
     message = response[0].decode("utf-8")
-    version = re.search("\d*\.\d*\.\d*", message)[0]
+    version = re.search("GAMS Release     : (\d*\.\d*\.\d*)", message)[1]
     return int(version.split(".")[0])
 
 
