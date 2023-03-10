@@ -3,7 +3,7 @@ title: What is REMix?
 lang: en-US
 ---
 
-(about-introduction)=
+(about_introduction)=
 
 # What is REMix?
 
