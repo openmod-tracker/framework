@@ -11,11 +11,23 @@ Some key features include:
 
 To know if REMix is apt for your project take into account these key features:
 
-**Large Models**: REMix is developed with large models in mind. This means high spatial and technological resolutions.
-**Path Optimization** Multiyear analyses are built into the framework.
-**Custom accounting approaches** The indicator module allows for a very flexible definition of what contributes to the objective functions.
-**Flexible modelling** There is not a single way of modelling technologies in REMix. With the core modules you can find the best way of integrating your modelling needs.
-**Multi-criteria optimization**: For ecological and resilience indicators
+**Large Models**:
+REMix is developed with large models in mind.
+This means high spatial and technological resolutions.
+
+**Path Optimization**:
+Multi-year analyses are built into the framework.
+
+**Custom accounting approaches**:
+The indicator module allows for a very flexible definition of what contributes to the objective functions.
+
+**Flexible modeling**:
+There is not a single way of modeling technologies in REMix.
+With the {ref}`core modules<modeling_concept_label>` you can find the best way of integrating your modeling needs.
+
+**Multi-criteria optimization**:
+Apart from running a cost minimization, also other criteria like ecological or resilience indicators can be taken into account in the objective function.
+
 ## Navigation
 
 `````{grid} 4
