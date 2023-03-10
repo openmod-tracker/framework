@@ -11,15 +11,25 @@ import pandas as pd
 from remix.framework.api.run import run_remix
 from remix.framework.tools.utilities import merge_dicts
 from remix.framework import __testingpath__
-
+from remix.framework.tools.gdx import GAMSVersionError
 
 try:
     import gamstransfer as gt
 except ModuleNotFoundError:
     gt = None
     from remix.framework.api.run import _find_gams_pythonapi
-    _find_gams_pythonapi()
-    import gamstransfer as gt
+
+    version = _find_gams_pythonapi()
+
+    if version < 42:
+        import gamstransfer as gt
+    else:
+        try:
+            import gams.transfer as gt
+        except ModuleNotFoundError:
+            raise GAMSVersionError("It seems that you are using a GAMS version higher than 41, \
+            please install the API as instructed in \
+                https://www.gams.com/latest/docs/API_PY_GETTING_STARTED.html#PY_PIP_INSTALL_BDIST")
 
 
 def pytest_generate_tests(metafunc):
