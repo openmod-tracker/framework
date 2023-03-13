@@ -5,8 +5,6 @@ $onVerbatim
 $ifthene.run_postcalc %run_postcalc%
 
 execute_unload "%resultdir%%system.dirsep%%resultfile%.gdx"
-    converter_unitsDelta
-
     timeModel
     timeModelToCalc
     nodesModel
