@@ -175,8 +175,8 @@ loop ( optiframeToCalc,
     
 * Fix decision for years previously optimized in case of myopic or foresight 
     converter_unitsDelta(nodesModelToCalc,yearsToFix,converter_techs)
-        = converter_capacityParam(nodesModelToCalc,yearsToFix,converter_techs,"unitsUpperLimit")
-            - sum(vintage, converter_unitsTotal.l(nodesModelToCalc,yearsToFix,converter_techs,vintage));
+        = sum(vintage, converter_unitsTotal.l(nodesModelToCalc,yearsToFix,converter_techs,vintage))
+            - converter_capacityParam(nodesModelToCalc,yearsToFix,converter_techs,"unitsUpperLimit");
     converter_unitsDelta(nodesModelToCalc,yearsToFix,converter_techs)
         $(converter_unitsDelta(nodesModelToCalc,yearsToFix,converter_techs) < 0) = 0;
 
@@ -192,8 +192,8 @@ loop ( optiframeToCalc,
 
 
     storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs)
-        = storage_reservoirParam(nodesModelToCalc,yearsToFix,storage_techs,"unitsUpperLimit")
-            - sum(vintage, storage_unitsTotal.l(nodesModelToCalc,yearsToFix,storage_techs,vintage));
+        = sum(vintage, storage_unitsTotal.l(nodesModelToCalc,yearsToFix,storage_techs,vintage))
+            - storage_reservoirParam(nodesModelToCalc,yearsToFix,storage_techs,"unitsUpperLimit");
     storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs)
         $(storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs) < 0) = 0;
 
@@ -209,8 +209,8 @@ loop ( optiframeToCalc,
 
 
     transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs)
-        = transport_linesParam(linksModelToCalc,yearsToFix,transport_techs,"linesUpperLimit")
-            - sum(vintage, transport_linesTotal.l(linksModelToCalc,yearsToFix,transport_techs,vintage));
+        = sum(vintage, transport_linesTotal.l(linksModelToCalc,yearsToFix,transport_techs,vintage))
+            - transport_linesParam(linksModelToCalc,yearsToFix,transport_techs,"linesUpperLimit");
     transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs)
         $(transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs) < 0) = 0;
 
