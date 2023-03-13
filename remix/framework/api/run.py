@@ -1,6 +1,7 @@
 import os
 import shutil
 import sys
+import re
 from subprocess import PIPE
 from subprocess import Popen
 
@@ -51,49 +52,72 @@ def _find_gams_pythonapi():
             "environment variables are configured appropriately."
         )
         raise GAMSPathError(msg)
+    version = _get_gams_version(gams_exe)
+    if int(version) < 42:
+        sitepkg = site.getsitepackages()
+        pydir = sys.base_prefix
 
-    sitepkg = site.getsitepackages()
-    pydir = sys.base_prefix
+        # for GAMS Python to find the environment with REMix installed
+        if os.getenv("GMSPYTHONHOME") is None:
+            os.environ["GMSPYTHONHOME"] = pydir
 
-    # for GAMS Python to find the environment with REMix installed
-    if os.getenv("GMSPYTHONHOME") is None:
-        os.environ["GMSPYTHONHOME"] = pydir
+        if os.getenv("GMSPYTHONLIB") is None:
+            if os.name == "posix":
+                pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
+                os.environ["GMSPYTHONLIB"] = os.path.join(
+                    pydir, "lib", f"libpython{pyver}.so"
+                )
+            else:
+                pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+                os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")
 
-    if os.getenv("GMSPYTHONLIB") is None:
-        if os.name == "posix":
-            pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
-            os.environ["GMSPYTHONLIB"] = os.path.join(
-                pydir, "lib", f"libpython{pyver}.so"
+        gams_pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+        gams_dir = os.path.dirname(gams_exe)
+        gamspy = os.path.join(gams_dir, "apifiles", "Python", "gams")
+        gamspy_api = os.path.join(gams_dir, "apifiles", "Python", f"api_{gams_pyver}")
+
+        # for GAMS Python to find its own Python modules
+        pythonpath = os.getenv("PYTHONPATH")
+        if pythonpath is None:
+            os.environ["PYTHONPATH"] = os.pathsep.join(sitepkg + [gamspy, gamspy_api])
+        elif gamspy not in pythonpath:
+            os.environ["PYTHONPATH"] = os.pathsep.join(
+                sitepkg + [
+                    gamspy,
+                    gamspy_api,
+                    os.environ["PYTHONPATH"]
+                ]
             )
-        else:
-            pyver = f"{sys.version_info.major}{sys.version_info.minor}"
-            os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")
 
-    gams_pyver = f"{sys.version_info.major}{sys.version_info.minor}"
-    gams_dir = os.path.dirname(gams_exe)
-    gamspy = os.path.join(gams_dir, "apifiles", "Python", "gams")
-    gamspy_api = os.path.join(gams_dir, "apifiles", "Python", f"api_{gams_pyver}")
+        # for your environment Python to find the GAMS Python modules
+        syspath = sys.path
+        if gamspy not in syspath:
+            sys.path.append(gamspy)
 
-    # for GAMS Python to find its own Python modules
-    pythonpath = os.getenv("PYTHONPATH")
-    if pythonpath is None:
-        os.environ["PYTHONPATH"] = os.pathsep.join(sitepkg + [gamspy, gamspy_api])
-    elif gamspy not in pythonpath:
-        os.environ["PYTHONPATH"] = os.pathsep.join(
-            sitepkg + [
-                gamspy,
-                gamspy_api,
-                os.environ["PYTHONPATH"]
-            ]
-        )
+        if gamspy_api not in syspath:
+            sys.path.append(gamspy_api)
 
-    # for your environment Python to find the GAMS Python modules
-    syspath = sys.path
-    if gamspy not in syspath:
-        sys.path.append(gamspy)
+    return version
 
-    if gamspy_api not in syspath:
-        sys.path.append(gamspy_api)
+
+def _get_gams_version(executable):
+    """Returns the version of the GAMS distribution installed.
+
+    Parameters
+    ----------
+    executable : str, optional
+        Path to the GAMS executable.
+
+    Returns
+    -------
+    int
+        Major version of GAMS executable.
+    """
+    p = Popen([f"{executable}"], stdout=PIPE)
+    response = p.communicate()
+    message = response[0].decode("utf-8")
+    version = re.search("GAMS Release\s*:\s*([0-9]+\.[0-9]+\.[0-9]+)", message)[1]
+    return int(version.split(".")[0])
 
 
 def run_remix(**kwargs):

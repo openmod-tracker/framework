@@ -3,14 +3,31 @@ import pandas as pd
 from typing import Union
 from multiprocessing import Pool
 
+class GAMSVersionError(Exception):
+    """Exeption for newer GAMS Versions."""
+    pass
+
 try:
     import gamstransfer as gt
 except ModuleNotFoundError:
     gt = None
     from remix.framework.api.run import _find_gams_pythonapi
 
-    _find_gams_pythonapi()
-    import gamstransfer as gt
+    version = _find_gams_pythonapi()
+
+    if 37 <= version < 42:
+        import gamstransfer as gt
+    elif version < 37:
+        raise GAMSVersionError("The REMix Python API is not compatible with GAMS versions below 37, \
+                                you can still run your models using \"gams path/to/remix/framework/model/run_remix.gms\" \
+                                but you might get unexpected problems.")
+    else:
+        try:
+            import gams.transfer as gt
+        except ModuleNotFoundError:
+            raise GAMSVersionError("It seems that you are using a GAMS version higher than 41, \
+            please install the API as instructed in \
+                https://www.gams.com/latest/docs/API_PY_GETTING_STARTED.html#PY_PIP_INSTALL_BDIST")
 
 
 def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) -> pd.DataFrame:
