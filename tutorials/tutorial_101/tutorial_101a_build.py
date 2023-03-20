@@ -1,9 +1,11 @@
 # %% [markdown]
+# (tutorial_101_label)=
+#
 # # Tutorial 101 - Converters, sources and sinks
 #
 # <div style="text-align: center;">
 #
-# ![Model overview for tutorial 101](../img/REMix_tutorial101.svg "Model overview for tutorial 101")
+# ![Model overview for tutorial 101](../../img/REMix_tutorial101.svg "Model overview for tutorial 101")
 #
 # Model overview of tutorial 101
 #

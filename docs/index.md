@@ -1,4 +1,4 @@
-# REMix
+# Welcome to REMix
 
 REMix is addressing research questions in the field of energy system analysis.
 The main focus is on the broad techno-economical assessment of possible future
@@ -7,63 +7,119 @@ will allow system analysts to inform policy makers and technology researchers
 to gain a better understanding of both the system and individual components.
 Some key features include:
 
-- Long-term energy system planning with perfect foresight
-- Energy system sectors and beyond such as modeling of energy-water nexus
-- Multi-criteria optimization for ecological and resilience indicators
+(remix_key_features)=
 
-In this documentation, you find:
+## Key Features
 
-```{toctree}
-:maxdepth: 1
-:caption: Introduction
+To know if REMix is apt for your project take into account these key features:
 
-about/introduction
-about/general_concept
-about/feature-overview
-install-remix
-zliterature
+**Large Models**:
+REMix is developed with large models in mind.
+This means high spatial and technological resolutions.
+
+**Path Optimization**:
+Multi-year analyses are built into the framework.
+
+**Custom accounting approaches**:
+The indicator module allows for a very flexible definition of what contributes to the objective functions.
+
+**Flexible modeling**:
+There is not a single way of modeling technologies in REMix.
+With the {ref}`core modules<modeling_concept_label>` you can find the best way of integrating your modeling needs.
+
+**Multi-criteria optimization**:
+Apart from running a cost minimization, also other criteria like ecological or resilience indicators can be taken into account in the objective function.
+
+## Navigation
+
+`````{grid} 4
+````{grid-item-card}  About REMix
+:link: about_label
+:link-type: ref
+
+- What is REMix?
+- Feature Overview
+
+````
+````{grid-item-card}  Getting Started
+:link: getting_started_label
+:link-type: ref
+
+- Installation
+- Learning REMix
+- Tutorials
+- Example Applications
+
+````
+````{grid-item-card}  Documentation
+:link: documentation_label
+:link-type: ref
+
+- Modeling Concepts
+- API Documentation
+- Literature References
+
+````
+````{grid-item-card}  Contributing
+:link: contributing_label
+:link-type: ref
+
+- What to contribute
+- How to contribute
+
+````
+`````
+
+## Installation
+
+Install with:
+
+```
+pip install remix.framework
 ```
 
-```{toctree}
-:maxdepth: 1
-:caption: Tutorials
+To get git versions:
 
-tutorials/tutorials-intro
+```
+git clone [TODO]
+pip install -e ./framework
 ```
 
-```{toctree}
-:maxdepth: 1
-:caption: Technical Documentation
+## Recent Publications
 
-explanations/index
-reference/index
-```
+* [Gils et al. (2021): "Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany"](https://www.sciencedirect.com/science/article/pii/S0960148121011769)
+* [Sasanpour et al. (2021): "Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system"](https://www.sciencedirect.com/science/article/pii/S2352484721004704)
 
-```{toctree}
-:maxdepth: 1
-:caption: Developing REMix
-
-contributing
-authors
-changelog
-```
-
-## Latest publications
-
-- Sasanpour et al. (2021): "Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system" {cite}`Sasanpour_2021`
-- Gils et al. (2021): "Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany" {cite}`Gils_2021`
-
-
-## Indices and tables
-
-```{eval-rst}
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
-```
-
-## LICENSE
+## License
 
 ```{eval-rst}
 .. include:: /../LICENSE
+```
+
+```{toctree}
+:maxdepth: 3
+:hidden:
+
+about/index
+```
+
+```{toctree}
+:maxdepth: 3
+:hidden:
+
+getting-started/index
+```
+
+```{toctree}
+:maxdepth: 3
+:hidden:
+
+documentation/index
+```
+
+```{toctree}
+:maxdepth: 3
+:hidden:
+
+contributing/index
 ```

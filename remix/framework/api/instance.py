@@ -14,7 +14,6 @@ from remix.framework.api.run import default_run_remix_kwargs
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import extract_sets
 from remix.framework.schema.templates import sm
-from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import distribute_dictionary
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
