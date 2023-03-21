@@ -219,6 +219,8 @@ pages:
     - !reference [.doc_rules, before_script]
   script:
     - git fetch --all
+    - git checkout "$CI_COMMIT_REF_NAME"
+    - git pull
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
     - python ./docs/scripts/remove_unused_pages.py
