@@ -219,6 +219,8 @@ pages:
     - !reference [.doc_rules, before_script]
   script:
     - git fetch --all
+    - git checkout "$CI_COMMIT_REF_NAME"
+    - git branch --set-upstream-to=origin/$CI_COMMIT_REF_NAME $CI_COMMIT_REF_NAME
     - git rebase
     - echo "$CI_COMMIT_REF_NAME"
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
