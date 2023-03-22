@@ -219,6 +219,7 @@ pages:
     - !reference [.doc_rules, before_script]
   script:
     - git fetch --all
+    - git checkout --track "origin/$CI_COMMIT_REF_NAME"
     - echo "$CI_COMMIT_REF_NAME"
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
