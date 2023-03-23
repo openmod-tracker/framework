@@ -11,7 +11,7 @@ Some key features include:
 - Energy system sectors and beyond such as modeling of energy-water nexus
 - Multi-criteria optimization for ecological and resilience indicators
 
-The documentation of REMix ist hosted online on https://remix.pages.gitlab.dlr.de/framework/.
+The documentation of REMix ist hosted online on https://dlr-ve.gitlab.io/esy/remix/framework/.
 
 ## How to use
 
@@ -21,7 +21,7 @@ installation (version 37 or above).
 To install REMix, clone this repository, create a new Python environment and install it through pip:
 
 ```bash
-git clone https://gitlab.dlr.de/remix/framework.git
+git clone git@gitlab.com:dlr-ve/esy/remix/framework.git
 ```
 
 ```bash
@@ -31,7 +31,7 @@ conda activate remix-env
 pip install -e .[dev]
 ```
 
-Please find the extensive installation instructions in the [online documentation](https://remix.pages.gitlab.dlr.de/docs/install-remix.html).
+Please find the extensive [installation instructions in the online documentation](https://dlr-ve.gitlab.io/esy/remix/framework/dev/getting-started/install-remix.html).
 
 Additionally, a data project is required which contains the parametrization of
 the model scope and technologies. We provide
@@ -46,7 +46,7 @@ remix run --datadir=/path/to/data/folder/of/your/model/data
 ```
 
 All configuration options available with the command line tool are documented
-in the online documentation (https://remix.pages.gitlab.dlr.de/framework/dev/reference/index.html).
+in the [technical documentation](https://dlr-ve.gitlab.io/esy/remix/framework/dev/documentation/tech-docs/index.html).
 
 ## Latest publications using REMix
 
@@ -58,7 +58,7 @@ in the online documentation (https://remix.pages.gitlab.dlr.de/framework/dev/ref
 Contributions are welcome, and they are greatly appreciated! Every little bit
 helps, and credit will always be given. To learn how to contribute to REMix we
 have included a respective section in our
-[online documentation](https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html).
+[online documentation](https://dlr-ve.gitlab.io/esy/remix/framework/dev/contributing/index.html).
 
 ## Acknowledgments
 
