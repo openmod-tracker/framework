@@ -60,14 +60,6 @@ helps, and credit will always be given. To learn how to contribute to REMix we
 have included a respective section in our
 [online documentation](https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html).
 
-## Authors
-
-https://remix.pages.gitlab.dlr.de/framework/dev/authors.html
-
-## Contributors
-
-https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html
-
 ## Acknowledgments
 
 The development of REMix has been financed through a lot of projects over the years. These are:
