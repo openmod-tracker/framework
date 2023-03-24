@@ -358,7 +358,7 @@ def plot_emissions_by_node(df, ax, nodesModel, years, indicator):
     plt.xticks(rotation=0)
     plt.legend(bbox_to_anchor=(1.0, 0.70))
     plt.ylabel("CO2 equivalent in Mtonnes")
-    plt.title(f"Annual emissions per year")
+    plt.title(f"Annual emissions")
 
 
 plot_emissions_by_node(
