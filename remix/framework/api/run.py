@@ -55,7 +55,8 @@ def _find_gams_pythonapi():
     version = _get_gams_version(gams_exe)
     sitepkg = site.getsitepackages()
     pydir = sys.base_prefix
-
+    syspath = sys.path
+    
     # for GAMS Python to find the environment with REMix installed
     if os.getenv("GMSPYTHONHOME") is None:
         os.environ["GMSPYTHONHOME"] = pydir
@@ -94,7 +95,7 @@ def _find_gams_pythonapi():
         )
 
     # for your environment Python to find the GAMS Python modules
-    syspath = sys.path
+    
     if gamspy not in syspath:
         sys.path.append(gamspy)
 
