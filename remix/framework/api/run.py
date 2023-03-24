@@ -77,6 +77,13 @@ def _find_gams_pythonapi():
     gamspy_api = os.path.join(gams_dir, "apifiles", "Python", f"api_{gams_pyver}")
 
     if int(version) < 42:
+        if not os.path.isdir(gamspy_api):
+            msg = (
+                "Could not find the GAMS python API for your Python version. "
+                f"The following folder could not be found: {gamspy_api}"
+            )
+            raise GAMSPathError(msg)
+            
         apifiles = [gamspy_api, gamspy]
 
         if gamspy_api not in syspath:
