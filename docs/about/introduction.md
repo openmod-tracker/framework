@@ -3,6 +3,8 @@ title: What is REMix?
 lang: en-US
 ---
 
+(about_introduction)=
+
 # What is REMix?
 
 REMix stands for "Renewable energy mix for a sustainable power supply". It is a
@@ -11,7 +13,7 @@ framework we mean a collection of mutually compatible source codes required for
 one particular model, which can be combined in a modular manner. In this way
 you can reutilize the same modeling concepts (and associated source codes) to
 address different content focuses based on a common set of available model
-{ref}`features <explanations_label>`.
+{ref}`features <modeling_concept_label>`.
 
 REMix is developed for studies in the field of energy system modeling. This
 means you would usually use it to set up energy system optimization models
@@ -63,23 +65,3 @@ Some other potential use cases which may be interesting include:
 -   A global energy system model to investigate the large-scale transformation of the energy sector, e.g., to better understand the role of "bridging technologies" and impacts of importing liquid hydrogen, methanol and ammonia from other world regions
 -   Energy-water nexus modeling to explore the interrelations between energy technologies and the water sector for example with respect to water electrolysis and desalination of sea water
 -   A prospective model to analyze the uptake of critical materials for the transformation of the energy system and derive strategies to balance out annual production of materials, recycling and substitutions of technologies
-
-## What is the development history of REMix?
-
-After the initial version of the model developed in the PhD thesis of Yvonne
-Scholz {cite}`Scholz_2012`, several successor models were used, e.g., in the
-PhD theses of Diego Luca de Tena {cite}`LucaDeTena_2014`, Daniel Stetter
-{cite}`Stetter_2014`, Tobias Fichter {cite}`Fichter_2017`. However, all of
-these models have been kind of stand-alone tools which only their developers
-could fully understand and develop further. Therefore, a more modular version
-of the model was developed by Dr. Dominik Heide. This version of REMix is
-called REMix-OptiMo (Optimization Module) - in order to clearly distinguish
-between the resource data processing with (REMix-)EnDAT and the tool for energy
-system optimization modeling. The novelty of REMix-OptiMo has been the use of
-source code versioning (SVN) and the availability of a GUI, called OMaT (OptiMo
-Management Tool) which was written in C++. A good thing with REMix-OptiMo was
-that it has been the first modeling framework which was developed and used in a
-team. However, until this point, REMix was quite focused on the power sector,
-despite the capability to model sector coupling, e.g. in the PhD thesis of
-Hans Christian Gils {cite}`Gils_2015`. For this reason, Manuel Wetzel started
-the development of REMix-MISO in 2020, whose result you can now see and use.

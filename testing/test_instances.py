@@ -11,16 +11,7 @@ import pandas as pd
 from remix.framework.api.run import run_remix
 from remix.framework.tools.utilities import merge_dicts
 from remix.framework import __testingpath__
-
-
-try:
-    import gamstransfer as gt
-except ModuleNotFoundError:
-    gt = None
-    from remix.framework.api.run import _find_gams_pythonapi
-    _find_gams_pythonapi()
-    import gamstransfer as gt
-
+from remix.framework.tools.gdx import gt
 
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:

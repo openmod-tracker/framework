@@ -1,6 +1,6 @@
-# remix.framework.model package
-
 (remix_model_label)=
+
+# remix.framework.model package (GAMS)
 
 ```{toctree}
 :glob:
