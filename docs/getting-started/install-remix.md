@@ -162,38 +162,38 @@ In Windows, you can do that by adding a line to `Path containing` `%GAMS_DIR%`
 ## Check if GAMS installation is working
 
  To check if GAMS is correctly installed on your machine, you can open a Git
- Bash and enter `gams`. This should prompt something similar to the following
- lines of code:
+ Bash and enter `gams`.
+ This should prompt something similar to the following lines of code:
 
 ``` bash
---- Job ? Start 05/31/22 16:54:45 38.2.1 96226ea8 WEX-WEI x86 64bit/MS Windows
+--- Job ? Start 03/24/23 12:16:07 41.1.0 1682d454 WEX-WEI x86 64bit/MS Windows
 ***
-*** GAMS Base Module 38.2.1 96226ea8 Feb 19, 2022          WEI x86 64bit/MS Window
+*** GAMS Base Module 41.1.0 1682d454 Oct 28, 2022          WEI x86 64bit/MS Window
 ***
 *** GAMS Development Corporation
 *** 2751 Prosperity Ave, Suite 210
 *** Fairfax, VA 22031, USA
-*** +1 202-342-0180, 1 202-342-0181 fax
+*** +1 202-342-0180, +1 202-342-0181 fax
 *** support@gams.com, www.gams.com
 ***
-*** GAMS Release     : 38.2.1 96226ea8 WEX-WEI x86 64bit/MS Windows
-*** Release Date     : Feb 19, 2022
+*** GAMS Release     : 41.1.0 1682d454 WEX-WEI x86 64bit/MS Windows
+*** Release Date     : Oct 28, 2022
 *** To use this release, you must have a valid license file for
 *** this platform with maintenance expiration date later than
-*** Jan 31, 2022
-*** System Directory : C:\GAMS\38\
+*** Oct 28, 2022
+*** System Directory : C:\Program Files\GAMS\41\
 ***
-*** License          : C:\GAMS\38\gamslice.txt
-*** INFORMATION ON YOU LICENCE FILE
-*** INSTITUTE
-*** LICENSE NUMBER
-*** License Admin: NAME
+*** License          : C:\ProgramData\GAMS\gamslice.txt
+*** OSMSES Course License                          S230324|0002AB-GEN
+*** DLR, Institut fuer Vernetzte Energiesysteme | Energiesystemanalyse
+*** DCE2742 01CP
+*** License Admin: Name Surname, Email
 ***
-*** Licensed platform                             : Generic popular platforms
+*** Licensed platform                             : Generic platforms
 *** The installed license is valid.
-*** Maintenance expiration date (GAMS base module): Nov 24, 2022
+*** Evaluation expiration date (GAMS base module) : Apr 23, 2023
 *** Note: For solvers, other expiration dates may apply.
 *** Run gamslib model licememo for more details.
 *** Status: Normal completion
---- Job ? Stop 05/31/22 16:54:45 elapsed 0:00:00.005
+--- Job ? Stop 03/24/23 12:16:07 elapsed 0:00:00.003
 ```
