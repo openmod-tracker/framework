@@ -348,46 +348,22 @@ def plot_emissions_by_node(df, ax, nodesModel, years, indicator):
     emissions = (
         emissions.reset_index()
         .astype({col: object for col in emissions.index.names})
-        .groupby("accYears_a")
+        .groupby(["accNodesModel_a","accYears_a"])
         .agg({"value": sum})
         / 1000
-    )
-    emissions.index.name = "Accounting year"
-    emissions.plot.bar(stacked=True, ax=ax, color="#b7410e")
-    ax.get_legend().remove()
+    )["value"].unstack()
+    emissions.index.name = "Accounting Node"
+    emissions.columns.name = "Accounting Year"
+    emissions.plot.bar(ax=ax, color=["#cd7f32", "#b7410e", "#465945", "#7ba05b"])
     plt.xticks(rotation=0)
+    plt.legend(bbox_to_anchor=(1.0, 0.70))
     plt.ylabel("CO2 equivalent in Mtonnes")
-    plt.title(f"Annual emissions per year in node {nodesModel} ")
+    plt.title(f"Annual emissions per year")
 
 
 plot_emissions_by_node(
-    indicator_accounting, ax1, "R1_model", ["2020", "2030", "2040", "2050"], "Carbon"
+    indicator_accounting, ax1, ["R1_model", "R2_model", "R3_model", "R4_model"], ["2020", "2030", "2040", "2050"], "Carbon"
 )
-# %%
-indicator_accounting = results["indicator_accounting_comp"]
-fig, ax1 = plt.subplots(figsize=(10, 6))
-fig.patch.set_facecolor(background_color)
-ax1.set_facecolor(background_color)
-plot_emissions_by_node(
-    indicator_accounting, ax1, "R4_model", ["2020", "2030", "2040", "2050"], "Carbon"
-)
-# %%
-indicator_accounting = results["indicator_accounting_comp"]
-fig, ax1 = plt.subplots(figsize=(10, 6))
-fig.patch.set_facecolor(background_color)
-ax1.set_facecolor(background_color)
-plot_emissions_by_node(
-    indicator_accounting, ax1, "R2_model", ["2020", "2030", "2040", "2050"], "Carbon"
-)
-# %%
-indicator_accounting = results["indicator_accounting_comp"]
-fig, ax1 = plt.subplots(figsize=(10, 6))
-fig.patch.set_facecolor(background_color)
-ax1.set_facecolor(background_color)
-plot_emissions_by_node(
-    indicator_accounting, ax1, "R3_model", ["2020", "2030", "2040", "2050"], "Carbon"
-)
-
 plt.show()
 # %% [markdown]
 #
