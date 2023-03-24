@@ -7,7 +7,8 @@
 # loading model built in `tutorial_202a_build`
 from remix.framework.api.instance import Instance
 import pathlib as pt
-
+from pandas import IndexSlice as idx
+from numpy import inf 
 _path_tut202_data = pt.Path("../tutorial_202/data")
 
 if not _path_tut202_data.exists():
@@ -24,6 +25,30 @@ m.run(
     roundts=1,
 )
 # %% [markdown]
+# To evaluate the effect of the carbon budget  set up two runs, one with a thight budget and one with no budget. 
+# %%
+m.parameter.accounting_indicatorbounds.loc[idx["global", "horizon", "Carbon"], "upperValue"] = 4500000.0
+m.write(fileformat="dat")
+m.run(
+    resultfile="tutorial_202_thight",
+    lo=3,
+    names=1,
+    postcalc=1,
+    roundts=1,
+)
+# %%
+m.parameter.accounting_indicatorbounds.loc[idx["global", "horizon", "Carbon"], "upperValue"] = inf
+m.write(fileformat="dat")
+m.run(
+    resultfile="tutorial_202_loose",
+    lo=3,
+    names=1,
+    postcalc=1,
+    roundts=1,
+)
+# # %% [markdown]
 # These few lines are everything that is needed to run a REMix model once the
 # data is set up. For the evaluation of results head over to part c of this
 # tutorial.
+
+# %%
