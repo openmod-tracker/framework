@@ -15,7 +15,7 @@ idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
 results = GDXEval(f"{result_dir}/tutorial_202.gdx")
-results_thight = GDXEval(f"{result_dir}/tutorial_202_thight.gdx")
+results_tight = GDXEval(f"{result_dir}/tutorial_202_tight.gdx")
 results_loose = GDXEval(f"{result_dir}/tutorial_202_loose.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
@@ -350,7 +350,7 @@ def plot_emissions_by_node(df, ax, nodesModel, years, indicator):
     emissions = (
         emissions.reset_index()
         .astype({col: object for col in emissions.index.names})
-        .groupby(["accNodesModel_a","accYears_a"])
+        .groupby(["accNodesModel_a", "accYears_a"])
         .agg({"value": sum})
         / 1000
     )["value"].unstack()
@@ -364,31 +364,61 @@ def plot_emissions_by_node(df, ax, nodesModel, years, indicator):
 
 
 plot_emissions_by_node(
-    indicator_accounting, ax1, ["R1_model", "R2_model", "R3_model", "R4_model"], ["2020", "2030", "2040", "2050"], "Carbon"
+    indicator_accounting,
+    ax1,
+    ["R1_model", "R2_model", "R3_model", "R4_model"],
+    ["2020", "2030", "2040", "2050"],
+    "Carbon",
 )
 
-# %% 
+# %%
 indicator = results["indicator_accounting"]
-indicator_thight = results_thight["indicator_accounting"]
+indicator_tight = results_tight["indicator_accounting"]
 indicator_loose = results_loose["indicator_accounting"]
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
 
-def plot_emissions_by_budget(df0,df1,df2, ax):
-    df = (pd.concat({"thight": filter_emissions(df0),
-                      "middle": filter_emissions(df1),
-                      "loose": filter_emissions(df2)}) / 100 ).swaplevel(0,1).unstack()
+
+def plot_emissions_by_budget(df0, df1, df2, ax):
+    df = (
+        (
+            pd.concat(
+                {
+                    "tight": filter_emissions(df0),
+                    "middle": filter_emissions(df1),
+                    "loose": filter_emissions(df2),
+                }
+            )
+            / 100
+        )
+        .swaplevel(0, 1)
+        .unstack()
+    )
     df.plot(ax=ax, color=["#cd7f32", "#b7410e", "#465945"])
     plt.ylabel("CO2 equivalent in Mtonnes")
     plt.title(f"Annual system emissions")
     return df
+
+
 def filter_emissions(df):
-    df = df.loc[idx[["R1_model", "R2_model", "R3_model", "R4_model"], ["2020", "2030", "2040", "2050"], "Carbon"], "value"].groupby("accYears").sum()
+    df = (
+        df.loc[
+            idx[
+                ["R1_model", "R2_model", "R3_model", "R4_model"],
+                ["2020", "2030", "2040", "2050"],
+                "Carbon",
+            ],
+            "value",
+        ]
+        .groupby("accYears")
+        .sum()
+    )
     return df
 
-df = plot_emissions_by_budget(indicator_thight, indicator, indicator_loose, ax1)
+
+df = plot_emissions_by_budget(indicator_tight, indicator, indicator_loose, ax1)
 plt.show()
 # %% [markdown]
 #
