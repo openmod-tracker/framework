@@ -149,87 +149,101 @@ figsize_single = (7.5, 6)
 # %%
 # visualization of renewable generation per model region
 df_annual = results["commodity_balance_annual"]
-df_annual = (
-    df_annual.reset_index()
-    #.replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
-    .set_index(df_annual.index.names)
-)
-df_annual = df_annual.loc[idx[["R1_model", "R2_model", "R3_model", "R4_model"], "2050", :, "Elec", "netto"]]
 
-map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
-map_wind = (
-    df_annual.loc[idx[:, :, "WindOnshore"], idx[:]]
-    .groupby("accNodesModel")
-    .sum()
-    .div(1e3)
-)
-
-g = nx.Graph()
-g.add_nodes_from([(node, {"pv":map_pv.loc[node, "value"], "wind": map_wind.loc[node, "value"]}) for node in map_wind.index.values])
 # %%
-# visualization of energy flows between model regions
-n2n_flow = results["transport_line_flows_annual"]
-n2n_flow = (
-    n2n_flow.reset_index()
-    # .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
-    .set_index(n2n_flow.index.names)
-)
+# visualization of energy generation and flows between model regions
+def plot_generation_flows(df_annual):
+    df_annual = (
+        df_annual.reset_index()
+        #.replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
+        .set_index(df_annual.index.names)
+    )
+    df_annual = df_annual.loc[idx[["R1_model", "R2_model", "R3_model", "R4_model"], "2050", :, "Elec", "netto"]]
 
-n2n_flow = n2n_flow[n2n_flow != 0].dropna(how="all")
+    map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
+    map_wind = (
+        df_annual.loc[idx[:, :, "WindOnshore"], idx[:]]
+        .groupby("accNodesModel")
+        .sum()
+        .div(1e3)
+    )
 
-flow_elec = (
-    n2n_flow[n2n_flow != 0]
-    .loc[idx[:, :, :, :, :, "Elec", "netto"]]
-    .dropna()
-    .groupby(["nodesModel_start", "nodesModel_end"])
-    .sum()
-    .div(1e3)
-    .abs()
-)
+    g = nx.Graph()
+    g.add_nodes_from([(node, {"pv":map_pv.loc[node, "value"], "wind": map_wind.loc[node, "value"]}) for node in map_wind.index.values])
+    n2n_flow = results["transport_line_flows_annual"]
+    n2n_flow = (
+        n2n_flow.reset_index()
+        # .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
+        .set_index(n2n_flow.index.names)
+    )
 
-flow_elec = flow_elec[flow_elec > 0.1].rename(columns={"value": "flow_elec"})
-flow_flh = (
-    n2n_flow[n2n_flow != 0]
-    .loc[idx[:, :, :, :, :, "Elec", "flh"]]
-    .dropna()
-    .groupby(["nodesModel_start", "nodesModel_end"])
-    .sum()
-    .abs()
-)
+    n2n_flow = n2n_flow[n2n_flow != 0].dropna(how="all")
 
-flow_flh = flow_flh[flow_flh > 10].rename(columns={"value": "flh"})
+    flow_elec = (
+        n2n_flow[n2n_flow != 0]
+        .loc[idx[:, :, :, :, :, "Elec", "netto"]]
+        .dropna()
+        .groupby(["nodesModel_start", "nodesModel_end"])
+        .sum()
+        .div(1e3)
+        .abs()
+    )
 
-flow_edges = pd.concat([flow_flh, flow_elec],axis=1).dropna().reset_index()
-for _ , row in flow_edges.iterrows():
-    g.add_edge(row["nodesModel_start"], row["nodesModel_end"], flow_elec=row["flow_elec"], flh=row["flh"])
-pos = nx.circular_layout(g)
-fig = plt.figure(figsize=figsize_dual)
-fig.patch.set_facecolor(background_color)
-ax1 = fig.add_subplot(121)
+    flow_elec = flow_elec[flow_elec > 0.1].rename(columns={"value": "flow_elec"})
+    flow_flh = (
+        n2n_flow[n2n_flow != 0]
+        .loc[idx[:, :, :, :, :, "Elec", "flh"]]
+        .dropna()
+        .groupby(["nodesModel_start", "nodesModel_end"])
+        .sum()
+        .abs()
+    )
 
-nx.draw(g,
-        pos,
-        ax=ax1,
-        with_labels=True, 
-        node_color=technology_colors["WindOnshore"],
-        width=[0.2 * g[u][v]['flow_elec'] for u,v in g.edges()],
-        node_size=[45* g.nodes[n]["wind"] for n in g.nodes],
-        edge_color=technology_colors["HVDC"])
-ax1.set_facecolor(background_color)
-ax1.axis('off')
-ax2 = fig.add_subplot(122)
+    flow_flh = flow_flh[flow_flh > 10].rename(columns={"value": "flh"})
 
-nx.draw(g,
-        pos,
-        ax=ax2,
-        node_color=technology_colors["PV"],
-        with_labels=True, 
-        width=[0.2 * g[u][v]['flow_elec'] for u,v in g.edges()],
-        node_size=[45 * g.nodes[n]["pv"] for n in g.nodes],
-        edge_color=technology_colors["HVDC"])
-ax2.set_facecolor(background_color)
-ax2.axis('off')
-fig.set_facecolor(background_color)
+    flow_edges = pd.concat([flow_flh, flow_elec],axis=1).dropna().reset_index()
+    for _ , row in flow_edges.iterrows():
+        g.add_edge(row["nodesModel_start"], row["nodesModel_end"], flow_elec=row["flow_elec"], flh=row["flh"])
+    pos = nx.circular_layout(g)
+    fig = plt.figure(figsize=figsize_dual)
+    fig.patch.set_facecolor(background_color)
+    ax1 = fig.add_subplot(121)
+
+    nx.draw(g,
+            pos,
+            ax=ax1,
+            with_labels=True, 
+            node_color=technology_colors["WindOnshore"],
+            width=[0.2 * g[u][v]['flow_elec'] for u,v in g.edges()],
+            node_size=[45* g.nodes[n]["wind"] for n in g.nodes],
+            edge_color=technology_colors["HVDC"])
+    ax1.set_facecolor(background_color)
+    plt.title("WindOnshore")
+    ax1.axis('off')
+    ax2 = fig.add_subplot(122)
+    nx.draw(g,
+            pos,
+            ax=ax2,
+            node_color=technology_colors["PV"],
+            with_labels=True, 
+            width=[0.2 * g[u][v]['flow_elec'] for u,v in g.edges()],
+            node_size=[45 * g.nodes[n]["pv"] for n in g.nodes],
+            edge_color=technology_colors["HVDC"])
+    ax2.set_facecolor(background_color)
+    plt.title("PV")
+    ax2.axis('off')
+    fig.set_facecolor(background_color)
+    
+    return fig
+# Loose Carbon Budget
+fig1 = plot_generation_flows(results_loose["commodity_balance_annual"])
+fig1.suptitle("Budget: inf")
+# Medium Carbon Budget
+fig2 = plot_generation_flows(results["commodity_balance_annual"])
+fig2.suptitle("Budget: 7000000")
+# Strict Carbon Budget
+fig3 = plot_generation_flows(results_tight["commodity_balance_annual"])
+fig3.suptitle("Budget: 4500000")
 # %%
 # total capacity per year / annual energy per year / carbon emissions per year
 gen_capacities = results["converter_caps"]
