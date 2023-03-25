@@ -211,8 +211,10 @@ nx.draw(g,
         pos,
         ax=ax1,
         with_labels=True, 
-        width=[0.1 * g[u][v]['flow_elec'] for u,v in g.edges()],
-        node_size=[50 * g.nodes[n]["wind"] for n in g.nodes])
+        node_color=technology_colors["WindOnshore"],
+        width=[0.2 * g[u][v]['flow_elec'] for u,v in g.edges()],
+        node_size=[45* g.nodes[n]["wind"] for n in g.nodes],
+        edge_color=technology_colors["HVDC"])
 ax1.set_facecolor(background_color)
 ax1.axis('off')
 ax2 = fig.add_subplot(122)
@@ -220,9 +222,11 @@ ax2 = fig.add_subplot(122)
 nx.draw(g,
         pos,
         ax=ax2,
+        node_color=technology_colors["PV"],
         with_labels=True, 
-        width=[0.1 * g[u][v]['flow_elec'] for u,v in g.edges()],
-        node_size=[50 * g.nodes[n]["pv"] for n in g.nodes])
+        width=[0.2 * g[u][v]['flow_elec'] for u,v in g.edges()],
+        node_size=[45 * g.nodes[n]["pv"] for n in g.nodes],
+        edge_color=technology_colors["HVDC"])
 ax2.set_facecolor(background_color)
 ax2.axis('off')
 fig.set_facecolor(background_color)
