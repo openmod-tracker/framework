@@ -7,6 +7,7 @@ from remix.framework.tools.gdx import GDXEval
 from remix.framework.tools.plots import plot_network, plot_choropleth
 import pandas as pd
 import matplotlib.pyplot as plt
+import networkx as nx
 
 result_dir = "./results"
 
@@ -150,10 +151,10 @@ figsize_single = (7.5, 6)
 df_annual = results["commodity_balance_annual"]
 df_annual = (
     df_annual.reset_index()
-    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
+    #.replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
     .set_index(df_annual.index.names)
 )
-df_annual = df_annual.loc[idx[["DE", "CH", "FR", "IT"], "2050", :, "Elec", "netto"]]
+df_annual = df_annual.loc[idx[["R1_model", "R2_model", "R3_model", "R4_model"], "2050", :, "Elec", "netto"]]
 
 map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
 map_wind = (
@@ -163,40 +164,14 @@ map_wind = (
     .div(1e3)
 )
 
-fig = plt.figure(figsize=figsize_dual)
-fig.patch.set_facecolor(background_color)
-ax1 = fig.add_subplot(121)
-ax1.set_facecolor("#F0F8FF")
-plot_choropleth(
-    map_pv,
-    shp_file,
-    shp_attrcol,
-    lat,
-    lon,
-    title="Power generation from PV",
-    clabel="Energy in TWh",
-    cmap="Oranges",
-    ax=ax1,
-)
-ax2 = fig.add_subplot(122)
-ax2.set_facecolor("#F0F8FF")
-plot_choropleth(
-    map_wind,
-    shp_file,
-    shp_attrcol,
-    lat,
-    lon,
-    title="Power generation from wind",
-    clabel="Energy in TWh",
-    cmap="Blues",
-    ax=ax2,
-)
+g = nx.Graph()
+g.add_nodes_from([(node, {"pv":map_pv.loc[node, "value"], "wind": map_wind.loc[node, "value"]}) for node in map_wind.index.values])
 # %%
 # visualization of energy flows between model regions
 n2n_flow = results["transport_line_flows_annual"]
 n2n_flow = (
     n2n_flow.reset_index()
-    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
+    # .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
     .set_index(n2n_flow.index.names)
 )
 
@@ -212,7 +187,7 @@ flow_elec = (
     .abs()
 )
 
-flow_elec = flow_elec[flow_elec > 0.1]
+flow_elec = flow_elec[flow_elec > 0.1].rename(columns={"value": "flow_elec"})
 flow_flh = (
     n2n_flow[n2n_flow != 0]
     .loc[idx[:, :, :, :, :, "Elec", "flh"]]
@@ -222,42 +197,35 @@ flow_flh = (
     .abs()
 )
 
-flow_flh = flow_flh[flow_flh > 10]
+flow_flh = flow_flh[flow_flh > 10].rename(columns={"value": "flh"})
 
+flow_edges = pd.concat([flow_flh, flow_elec],axis=1).dropna().reset_index()
+for _ , row in flow_edges.iterrows():
+    g.add_edge(row["nodesModel_start"], row["nodesModel_end"], flow_elec=row["flow_elec"], flh=row["flh"])
+pos = nx.circular_layout(g)
 fig = plt.figure(figsize=figsize_dual)
 fig.patch.set_facecolor(background_color)
 ax1 = fig.add_subplot(121)
-ax1.set_facecolor("#F0F8FF")
-plot_network(
-    flow_elec,
-    shp_file,
-    shp_attrcol,
-    lat,
-    lon,
-    centroids=centroids,
-    title="Annual netto transmission",
-    clabel="Energy in TWh",
-    cmap="Greens",
-    ax=ax1,
-    cbar=True,
-)
 
+nx.draw(g,
+        pos,
+        ax=ax1,
+        with_labels=True, 
+        width=[0.1 * g[u][v]['flow_elec'] for u,v in g.edges()],
+        node_size=[50 * g.nodes[n]["wind"] for n in g.nodes])
+ax1.set_facecolor(background_color)
+ax1.axis('off')
 ax2 = fig.add_subplot(122)
-ax2.set_facecolor("#F0F8FF")
-plot_network(
-    flow_flh,
-    shp_file,
-    shp_attrcol,
-    lat,
-    lon,
-    centroids=centroids,
-    title="Annual full load hours",
-    clabel="Full load hours",
-    cmap="Reds",
-    ax=ax2,
-    cbar=True,
-    limits=[0, 8760],
-)
+
+nx.draw(g,
+        pos,
+        ax=ax2,
+        with_labels=True, 
+        width=[0.1 * g[u][v]['flow_elec'] for u,v in g.edges()],
+        node_size=[50 * g.nodes[n]["pv"] for n in g.nodes])
+ax2.set_facecolor(background_color)
+ax2.axis('off')
+fig.set_facecolor(background_color)
 # %%
 # total capacity per year / annual energy per year / carbon emissions per year
 gen_capacities = results["converter_caps"]
