@@ -1,7 +1,7 @@
 # %% [markdown]
 # (tutorial_202_label)=
 #
-# # Tutorial 202 - Carbon budget path optimization
+# # Tutorial 202 - Path optimization mit carbon budget
 #
 # <div style="text-align: center;">
 #
@@ -17,9 +17,8 @@
 # %% [markdown]
 # ### Setting up Python
 #
-# In this first section, we are importing the Python packages needed to run the
-# model and later exemplary evaluation. There are also directories defined where
-# the model data and optimization results will be stored.
+# In this first section, we are importing the Python packages needed to
+# build the model.
 
 # %%
 # importing dependencies
@@ -101,7 +100,7 @@ m.set.add(["2020", "2030", "2040", "2050"], "yearssel")  # years to be optimized
 #
 # We will use different types of commodities - electricity, methane, carbon
 # dioxide - and system costs as indicator.
-# We will use the following units for these:
+# We use the following units for these:
 #
 # - Elec : electricity in GWh_el
 # - CH4 : methane in GWh_ch
@@ -113,12 +112,12 @@ m.set.add(["2020", "2030", "2040", "2050"], "yearssel")  # years to be optimized
 # Similarly, a value of 1 would indicate a maximization.
 # The first field is used for the regional and year dimensions.
 # The value `global` uses all the regions in the system (in this example
-# R3_model, R1_model, R2_model, R4_model), whereas the value `horizon` takes
+# R1_model, R2_model, R3_model, R4_model), whereas the value `horizon` takes
 # into account all years in the set `set.yearssel`.
 #
 # The `discount` column in this dataframe represents the `social discount rate`
-# which represents a societal valuation of
-# future value.
+# which represents a societal valuation of the future value.
+#
 # It is a fundamental component of path optimization, as it sets the framework
 # to make decisions between present and future value. This discount is different
 # from the discount of the WACC in the sense that the investment decisions done
@@ -143,13 +142,13 @@ accounting_indicatorBounds_global.loc[
 ] = -1  # minimization of system costs
 accounting_indicatorBounds_global.loc[
     idx[:, :, "SystemCost"], "endyear"
-] = 10  # The duration of the last period. (used for discounting cost)
+] = 10  # duration of the last period (used for discounting cost)
 accounting_indicatorBounds_global.loc[
     idx[:, :, "SystemCost"], "integral"
-] = 1  # If enabled, indicator will also be accounted for years between yearssel
+] = 1  # if enabled, indicator will also be accounted for years between yearssel
 accounting_indicatorBounds_global.loc[
     idx[:, :, "SystemCost"], "discount"
-] = 0.01  # Social discount rate
+] = 0.01  # social discount rate
 
 # Emissions of Germany, Italy, Switzerland and France in 2019:
 # 1388270.0 kilotonnes/a
@@ -350,16 +349,15 @@ m.parameter.add(converter_capacityParam, "converter_capacityparam")
 converter_capacityParam
 # %% [markdown]
 # Activities in REMix are the conversion processes a technology can perform.
-# For this example we define an activity "Powergen" (as in power generation).
+# For this example we define the activities "Powergen" (as in power generation),
+# "Charge", "Discharge" and "Import".
 #
-# For the CCGT and OCGT technologies this means burning methane in order to get
-# electricity and carbon dioxide as a by-product of the combustion process.
+# CCGT and OCGT burn methane in order to get electricity and carbon dioxide as a
+# by-product of the combustion process for their "Powergen" activity.
 #
-# For the renewable energy sources wind and PV we model the activity `Powergen`
-# as generating electricity with an efficiency of 1, because sun and wind are
-# theoretically infinitely available, so no "fuel" is actually lost in the
-# conversion process. The actual potential for wind and solar energy is also
-# modeled, but later on (as "activities", see below).
+# We also need to set an activity for renewable energy sources for the activity
+# `Powergen`. This value is arbitrary in our case, however, since it is
+# overwritten by their actual potentials below (as "activityProfile", see below).
 #
 # The `Import` activity will handle the gas supply of GreenImport.
 # %%
@@ -415,9 +413,8 @@ converter_coefficient.dropna(how="all", inplace=True)
 m.parameter.add(converter_coefficient, "converter_coefficient")
 converter_coefficient
 # %% [markdown]
-# Since we now introduced a conversion unit that runs on variable renewable
-# energy, we need to limit the profile for the activity on the potential feed-in.
-# We can do this in a similar way to adding the electrical demand profile.
+# Since we introduced a conversion unit that runs on variable renewable energy,
+# we need to limit the profile for the activity on the potential feed-in.
 #
 # The values in the `profiles.csv` are given in mega watt (MW) of electrical
 # feed-in. We need to normalize them to values between 0 and 1.
@@ -587,8 +584,8 @@ accounting_converterUnits
 # `map.aggregatenodesmodel` and `set.years` defined in the beginning.
 # The name for the source-sink technology can be freely chosen.
 #
-# We need to specify that the demand is applied to the electrical commodity and
-# that this profile needs to be matched exactly on an hour-by-hour level.
+# We need to specify that the demand is applied to the commodity "Elec" and
+# that its profile needs to be matched exactly on an hour-by-hour level.
 
 # %%
 # "sourcesink_profile"
@@ -601,10 +598,10 @@ demand = demand.T
 
 demand = demand.rename(
     index={
-        "demand_R4": "R4_data",
-        "demand_R2": "R2_data",
         "demand_R1": "R1_data",
+        "demand_R2": "R2_data",
         "demand_R3": "R3_data",
+        "demand_R4": "R4_data",
     }
 )
 
@@ -623,9 +620,9 @@ all_demands = pd.concat(demand_array)
 m.profile.add(all_demands, "sourcesink_profile")
 all_demands.iloc[:, 0:8]
 # %% [markdown]
-# Now that we have created the profile, we need to create a config with the
-# information that the created profile is going to be integrated into the model
-# as fixed profile.
+# For the source-sink profile to be accurately understood by the model, we need
+# to create a config with the information which profile and/or annual sum is
+# actually used for which sources and sinks (in our case only "Demand").
 
 # %%
 # "sourcesink_config" (demand configuration)
@@ -709,11 +706,8 @@ accounting_sourcesinkFlow
 # %% [markdown]
 # ### Adding a transport technology
 #
-# After loading the model and dependencies from our base model, we can now
-# simply add the components of the transport technology.
-#
 # %% [markdown]
-# First we need to set up the link connections in the data by defining the
+# We need to set up the link connections in the data by defining the
 # starting and ending node of each link
 # %%
 # "transport_linkStartEnd"
@@ -736,8 +730,8 @@ link_connections = link_connections.dropna(how="all").fillna(0)
 m.parameter.add(link_connections, "transport_linkstartend")
 link_connections
 # %% [markdown]
-# Next we define the lengths for each corridor. We can use different distance
-# types to do so.
+# Next we define the lengths for each corridor.
+# We can use different distance types to do so.
 # %%
 # "transport_distanceParam"
 distanceTypes = ["land", "sea"]
@@ -753,8 +747,7 @@ link_lengths.loc[idx["R3__R4", "land"], ["distance"]] = 630.0
 
 m.parameter.add(link_lengths, "transport_distanceparam")
 # %% [markdown]
-# With the line corridors now defined, we can start adding lines to be optimized
-# to the model.
+# With the line corridors defined, we can start adding lines to be optimized.
 # %%
 # "transport_linesParam"
 transport_techs = ["HVDC"]
@@ -878,11 +871,9 @@ indicators_distance
 #
 # The storage features are always connected to a node and commodity combination
 # and allow storing the connected commodity freely up to the rated capacity of
-# the storage reservoir. We account for storage units in the same manner as for
-# converter units and use a rated capacity to connect the units to a commodity
-# and size.
-# Storage technologies and converter technologies have the same name to make it
-# easier to represent them as the same technology.
+# the storage reservoir.
+# We account for storage units in the same manner as for converter units and use
+# a rated capacity to connect the units to a commodity and size.
 
 # %%
 # "storage_techParam"
@@ -946,12 +937,12 @@ accounting_storageUnits
 # ### Writing DataFrames to files
 #
 # In this section we collect the DataFrames from the previous sections and
-# convert them to `*.dat` files inside the folder which is specified or the
-# `data/` directory by default.
-# Writing to `fileformat="csv"` works similarly (and is the default).
+# convert them to files inside the folder which is specified or the `data/`
+# directory by default.
+# We can write to `fileformat="csv"` (default) or `fileformat="dat"`.
 # %%
-# write all *.dat files to the default `data/` folder
+# write all files to the default `data/` folder
 m.write(fileformat="dat")
 # %% [markdown]
-# We have finished building our REMix data model now. In part b of this
+# We have finished building our REMix data model. In part b of this
 # tutorial, we are looking into how we can execute it.
