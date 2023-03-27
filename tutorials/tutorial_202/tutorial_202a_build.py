@@ -5,7 +5,7 @@
 #
 # <div style="text-align: center;">
 #
-# ![Model overview for tutorial 202](../../img/REMix_tutorial101.svg "Model overview for tutorial 202")
+# ![Model overview for tutorial 202](../../img/REMix_tutorial202.svg "Model overview for tutorial 202")
 #
 # Model overview of tutorial 202
 #
