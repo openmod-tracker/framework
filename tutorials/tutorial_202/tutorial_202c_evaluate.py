@@ -4,7 +4,6 @@
 # %%
 # importing dependencies
 from remix.framework.tools.gdx import GDXEval
-from remix.framework.tools.plots import plot_network, plot_choropleth
 import pandas as pd
 import matplotlib.pyplot as plt
 import networkx as nx
