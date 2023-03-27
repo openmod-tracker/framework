@@ -605,7 +605,7 @@ max_capacity.index.names = ["region", "year", "tech"]
 
 max_capacity
 # %%
-# "converter_capacityParam.dat"
+# "converter_capacityParam"
 # set max charging capacity based on vehicle number
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.set.nodesdata, m.set.yearssel, ["EVs"]])
@@ -624,7 +624,7 @@ converter_capacityParam
 # EV fleet battery.
 
 # %%
-# "converter_techParam.dat"
+# "converter_techParam"
 # define UC (uncontrolled charging) converter
 # technology parameters
 converter_techParam = pd.DataFrame(
@@ -636,7 +636,7 @@ converter_techParam.loc[idx["EVs_UC", :], "activityUpperLimit"] = 1
 m.parameter.add(converter_techParam, "converter_techparam")
 converter_techParam
 # %%
-# "converter_coefficient.dat"
+# "converter_coefficient"
 # converter from energy system to the storage
 converter_coefficient = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -669,7 +669,7 @@ accounting_converterUnits.fillna(0, inplace=True)
 m.parameter.add(accounting_converterUnits, "accounting_converterunits")
 accounting_converterUnits
 # %%
-# "accounting_converterActivity.dat"
+# "accounting_converterActivity"
 # Adding operational costs for the activities of the converter (charging infrastructure activities towards energy
 # system)
 accounting_converterActivity = pd.DataFrame(
@@ -755,7 +755,7 @@ max_capacity_uc = max_capacity_uc.rename(columns={0: "unitsUpperLimit"})
 
 max_capacity_uc
 # %%
-# "converter_capacityParam.dat"
+# "converter_capacityParam"
 # set max charging capacity based on vehicle number
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.set.nodesdata, m.set.yearssel, ["EVs_UC"]])

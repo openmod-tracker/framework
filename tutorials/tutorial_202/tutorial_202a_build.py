@@ -55,7 +55,7 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # distinct regions and years are modeled.
 #
 # %%
-# "map_aggregateNodesModel.dat"
+# "map_aggregateNodesModel"
 # DataFrame for aggregation from data to model regions
 df = pd.DataFrame(
     [
@@ -73,7 +73,7 @@ df.columns = [""]
 m.map.add(df, "aggregatenodesmodel")
 
 # Get the data and model regions based on the mapping
-# "set_nodesData.dat"
+# "set_nodesData"
 m.set.add(
     list(sorted(set(m.map.aggregatenodesmodel.index.get_level_values(0)))), "nodesdata"
 )
@@ -126,7 +126,7 @@ m.set.add(["2020", "2030", "2040", "2050"], "yearssel")  # years to be optimized
 # calculated.
 
 # %%
-# "accounting_indicatorBounds.dat"
+# "accounting_indicatorBounds"
 # setting the objective function and indicator bounds
 accounting_indicatorBounds_global = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -242,7 +242,7 @@ accounting_indicatorBounds
 # understood as carbon tax.
 #
 # %%
-# "accounting_perIndicator.dat"
+# "accounting_perIndicator"
 # set up accounting per indicator for all years to calculate
 accounting_perIndicator = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -287,7 +287,7 @@ accounting_perIndicator = pd.concat(
 m.parameter.add(accounting_perIndicator, "accounting_perindicator")
 accounting_perIndicator
 # %%
-# "accounting_converterActivity.dat"
+# "accounting_converterActivity"
 # set up accounting per indicator for all years to calculate
 accounting_converteractivity = read_named_remix_csv(
     "input/accounting_converteractivity.csv", "accounting_converteractivity"
@@ -311,7 +311,7 @@ accounting_converteractivity
 # is going to handle the gas imports from Power2Gas and `LiIon` is the charger
 # of the lithium-ion storage.
 # %%
-# "converter_techParam.dat"
+# "converter_techParam"
 # setting technology parameters
 m.set.add(
     ["CCGT", "OCGT", "LiIon", "PV", "WindOnshore", "GreenImport"],
@@ -340,7 +340,7 @@ converter_techParam.loc[
 m.parameter.add(converter_techParam, "converter_techparam")
 converter_techParam
 # %%
-# "converter_capacityParam.dat"
+# "converter_capacityParam"
 # defining upper and/or lower limits for converter technologies
 converter_capacityParam = read_named_remix_csv(
     "input/converter_capacityparam.csv", "converter_capacityparam"
@@ -363,7 +363,7 @@ converter_capacityParam
 #
 # The `Import` activity will handle the gas supply of GreenImport.
 # %%
-# "converter_coefficient.dat"
+# "converter_coefficient"
 converter_coefficient = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [
@@ -428,7 +428,7 @@ converter_coefficient
 # up to 10 * 1 GWh/h * 0.24 = 2.4 GWh/h.
 
 # %%
-# "converter_activityProfile.dat"
+# "converter_activityProfile"
 # load the profiles DataFrame, select its PV and WindOnshore columns
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 
@@ -458,7 +458,7 @@ converter_activityProfile.iloc[:, 0:8]
 
 m.profile.converter_activityprofile.iloc[:, 0:8]
 # %%
-# "accounting_converterUnits.dat"
+# "accounting_converterUnits"
 # setting the costs of technologies
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -591,7 +591,7 @@ accounting_converterUnits
 # that this profile needs to be matched exactly on an hour-by-hour level.
 
 # %%
-# "sourcesink_profile.dat"
+# "sourcesink_profile"
 # load the profiles DataFrame, select the demand columns
 demand = profiles[["demand_R1", "demand_R2", "demand_R3", "demand_R4"]]
 
@@ -628,7 +628,7 @@ all_demands.iloc[:, 0:8]
 # as fixed profile.
 
 # %%
-# "sourcesink_config.dat" (demand configuration)
+# "sourcesink_config" (demand configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.set.nodesdata, m.set.yearssel, ["Demand"], ["Elec"]]
@@ -652,7 +652,7 @@ sourcesink_config
 # money.
 
 # %%
-# "sourcesink_annualSum.dat"
+# "sourcesink_annualSum"
 # limiting the annual sum of fuel imports into a model region
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -666,7 +666,7 @@ sourcesink_annualSum.dropna(inplace=True)
 m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")
 sourcesink_annualSum
 # %%
-# "sourcesink_config.dat" (import configuration)
+# "sourcesink_config" (import configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.set.nodesdata, m.set.yearssel, ["FuelImport"], ["CH4"]]
@@ -679,7 +679,7 @@ sourcesink_config.dropna(inplace=True)
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
 # %%
-# "accounting_sourcesinkFlow.dat"
+# "accounting_sourcesinkFlow"
 # setting a cost for methane imports
 accounting_sourcesinkFlow = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -716,7 +716,7 @@ accounting_sourcesinkFlow
 # First we need to set up the link connections in the data by defining the
 # starting and ending node of each link
 # %%
-# "transport_linkStartEnd.dat"
+# "transport_linkStartEnd"
 link_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
 data_nodes = m.set.nodesdata
 
@@ -739,7 +739,7 @@ link_connections
 # Next we define the lengths for each corridor. We can use different distance
 # types to do so.
 # %%
-# "transport_distanceParam.dat"
+# "transport_distanceParam"
 distanceTypes = ["land", "sea"]
 
 link_lengths = pd.DataFrame(
@@ -756,7 +756,7 @@ m.parameter.add(link_lengths, "transport_distanceparam")
 # With the line corridors now defined, we can start adding lines to be optimized
 # to the model.
 # %%
-# "transport_linesParam.dat"
+# "transport_linesParam"
 transport_techs = ["HVDC"]
 
 link_caps = read_named_remix_csv(
@@ -768,7 +768,7 @@ link_caps
 # %% [markdown]
 # Define the technology information of the network
 # %%
-# "transport_techParam.dat"
+# "transport_techParam"
 tech_params = pd.DataFrame(
     index=pd.MultiIndex.from_product([transport_techs, ["2020"]])
 )
@@ -780,7 +780,7 @@ tech_params
 # %% [markdown]
 # Define the commodity and rated capacity of the network technology
 # %%
-# "transport_coefficient.dat"
+# "transport_coefficient"
 commodity = ["Elec"]
 
 transport_coefficient = pd.DataFrame(
@@ -793,7 +793,7 @@ transport_coefficient
 # %% [markdown]
 # Define the losses for the converter stations
 # %%
-# "transport_coefPerFlow.dat"
+# "transport_coefPerFlow"
 coef_per_flow = pd.DataFrame(
     index=pd.MultiIndex.from_product([transport_techs, ["2020"], commodity])
 )
@@ -807,7 +807,7 @@ coef_per_flow
 # %% [markdown]
 # Define the losses for the lines per km
 # %%
-# "transport_coefPerDistance.dat"
+# "transport_coefPerDistance"
 coef_per_dist = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [transport_techs, ["2020"], commodity, distanceTypes]
@@ -827,7 +827,7 @@ coef_per_dist
 # (for HVDC this is an AC/DC converter station at the beginning and end of the
 # line)
 # %%
-# "accounting_transportLines.dat"
+# "accounting_transportLines"
 area = ["global"]
 
 link_indicators = pd.DataFrame(
@@ -848,7 +848,7 @@ link_indicators
 # Define indicators for each line-km built (this needs the additional set for
 # distance-type modifiers, such as land and sea)
 # %%
-# "accounting_transportDistance.dat"
+# "accounting_transportDistance"
 indicators_distance = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [["Invest", "OMFix", "OMVar"], area, transport_techs, ["2020"], distanceTypes]
@@ -885,7 +885,7 @@ indicators_distance
 # easier to represent them as the same technology.
 
 # %%
-# "storage_techParam.dat"
+# "storage_techParam"
 storage_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["LiIon"], ["2020"]])
 )
@@ -899,7 +899,7 @@ storage_techParam
 # a rated capacity for every storage reservoir unit.
 
 # %%
-# "storage_sizeParam.dat"
+# "storage_sizeParam"
 # size of each storage unit
 storage_sizeParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["LiIon"], ["2020"], ["Elec_LiIon"]])
@@ -916,7 +916,7 @@ storage_sizeParam
 # reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
 
 # %%
-# "storage_reservoirParam.dat"
+# "storage_reservoirParam"
 # installed storage reservoir units
 storage_reservoirParam = read_named_remix_csv(
     "input/storage_reservoirparam.csv", "storage_reservoirparam"
@@ -925,7 +925,7 @@ storage_reservoirParam = read_named_remix_csv(
 m.parameter.add(storage_reservoirParam, "storage_reservoirparam")
 storage_reservoirParam
 # %%
-# "accounting_storageUnits.dat"
+# "accounting_storageUnits"
 # accounting for costs of storage
 accounting_storageUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
