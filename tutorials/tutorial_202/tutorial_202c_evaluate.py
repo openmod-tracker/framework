@@ -9,6 +9,16 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import networkx as nx
 
+technology_colors = {
+    "CCGT": "#ff5f2d",
+    "OCGT": "#e7864b",
+    "PV": "#ffc000",
+    "WindOnshore": "#9dc3e6",
+    "HVDC": "#70ad47",
+    "LiIon": "#cc99ff",
+}
+background_color = "#fffaebff"
+
 result_dir = "./results"
 
 # define often-used shortcut
@@ -94,15 +104,7 @@ last_hour_max = rolling_mean.argmax()
 last_hour_min = rolling_mean.argmin()
 # %%
 # visualization of generation in week with highest transmission to model region R3
-technology_colors = {
-    "CCGT": "#ff5f2d",
-    "OCGT": "#e7864b",
-    "PV": "#ffc000",
-    "WindOnshore": "#9dc3e6",
-    "HVDC": "#70ad47",
-    "LiIon": "#cc99ff",
-}
-background_color = "#fffaebff"
+
 timeslice = range(last_hour_max - hours_per_interval, last_hour_max)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
@@ -146,9 +148,6 @@ plt.rcParams.update({"axes.labelsize": 18})  # label size colormap
 
 figsize_dual = (13.0, 6)
 figsize_single = (7.5, 6)
-# %%
-# visualization of renewable generation per model region
-df_annual = results["commodity_balance_annual"]
 
 # %%
 # visualization of energy generation and flows between model regions
@@ -307,26 +306,58 @@ def plot_year_generation(df, ax, nodesData, techs, commodity, years):
 
 # generation capacities
 generation_techs = ["CCGT", "OCGT", "PV", "WindOnshore"]
+# Loose
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_year_generation(generation, ax1, "R1_model", generation_techs, "Elec", years)
+plot_year_generation(results_loose["commodity_balance_annual"], ax1, "R1_model", generation_techs, "Elec", years)
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
-plt.title("Annual generation of R1_model")
+plt.title("Annual generation of R1_model: Loose")
+# Medium
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_year_generation(results["commodity_balance_annual"], ax1, "R1_model", generation_techs, "Elec", years)
+plt.legend(bbox_to_anchor=(1.0, 0.70))
+plt.ylabel("Total annual generation in TWh_el")
+plt.title("Annual generation of R1_model: Medium")
+# Tight
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_year_generation(results_tight["commodity_balance_annual"], ax1, "R1_model", generation_techs, "Elec", years)
+plt.legend(bbox_to_anchor=(1.0, 0.70))
+plt.ylabel("Total annual generation in TWh_el")
+plt.title("Annual generation of R1_model: Tight")
 # %%
+# Loose
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_year_generation(generation, ax1, "global", generation_techs, "Elec", years)
+plot_year_generation(results_loose["commodity_balance_annual"], ax1, "global", generation_techs, "Elec", years)
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
-plt.title("Annual generation of the whole model")
+plt.title("Annual generation of the whole model: Loose")
+# Medium
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_year_generation(results["commodity_balance_annual"], ax1, "global", generation_techs, "Elec", years)
+plt.legend(bbox_to_anchor=(1.0, 0.70))
+plt.ylabel("Total annual generation in TWh_el")
+plt.title("Annual generation of the whole model: Medium")
+# Tight
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_year_generation(results_tight["commodity_balance_annual"], ax1, "global", generation_techs, "Elec", years)
+plt.legend(bbox_to_anchor=(1.0, 0.70))
+plt.ylabel("Total annual generation in TWh_el")
+plt.title("Annual generation of the whole model: Tight")
 # %%
 indicator_accounting = results["indicator_accounting_comp"]
-fig, ax1 = plt.subplots(figsize=(10, 6))
-fig.patch.set_facecolor(background_color)
-ax1.set_facecolor(background_color)
+
 
 
 def plot_emissions_by_node(df, ax, nodesModel, years, indicator):
@@ -343,20 +374,53 @@ def plot_emissions_by_node(df, ax, nodesModel, years, indicator):
     emissions.index.name = "Accounting Node"
     emissions.columns.name = "Accounting Year"
     emissions.plot.bar(ax=ax, color=["#cd7f32", "#b7410e", "#465945", "#7ba05b"])
-    plt.xticks(rotation=0)
-    plt.legend(bbox_to_anchor=(1.0, 0.70))
-    plt.ylabel("CO2 equivalent in Mtonnes")
-    plt.title(f"Annual emissions")
 
 
+# Loose
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
 plot_emissions_by_node(
-    indicator_accounting,
+    results_loose["indicator_accounting_comp"],
     ax1,
     ["R1_model", "R2_model", "R3_model", "R4_model"],
     ["2020", "2030", "2040", "2050"],
     "Carbon",
 )
-
+plt.xticks(rotation=0)
+plt.legend(bbox_to_anchor=(1.0, 0.70))
+plt.ylabel("CO2 equivalent in Mtonnes")
+plt.title(f"Annual emissions: Loose")
+# Medium
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_emissions_by_node(
+    results["indicator_accounting_comp"],
+    ax1,
+    ["R1_model", "R2_model", "R3_model", "R4_model"],
+    ["2020", "2030", "2040", "2050"],
+    "Carbon",
+)
+plt.xticks(rotation=0)
+plt.legend(bbox_to_anchor=(1.0, 0.70))
+plt.ylabel("CO2 equivalent in Mtonnes")
+plt.title(f"Annual emissions: Medium")
+# Tight
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_emissions_by_node(
+    results_tight["indicator_accounting_comp"],
+    ax1,
+    ["R1_model", "R2_model", "R3_model", "R4_model"],
+    ["2020", "2030", "2040", "2050"],
+    "Carbon",
+)
+plt.xticks(rotation=0)
+plt.legend(bbox_to_anchor=(1.0, 0.70))
+plt.ylabel("CO2 equivalent in Mtonnes")
+plt.title(f"Annual emissions: Tight")
 # %%
 indicator = results["indicator_accounting"]
 indicator_tight = results_tight["indicator_accounting"]
