@@ -150,30 +150,30 @@ accounting_indicatorBounds_global.loc[
 ] = 7000000.0  # rounded value
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "endyear"
-] = 10  # The duration of the last period. (used for discounting emissions)  # TODO: why 50?
+] = 10  # duration of the last period (used for discounting emissions)
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "integral"
-] = 1  # If enabled, indicator will also be accounted for years between yearssel
+] = 1  # if enabled, indicator will also be accounted for years between yearssel
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "useUpper"
-] = 1  # Parameter to indicate the model to use the `upperValue` field
+] = 1  # parameter to indicate the model to use the `upperValue` field
 
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Slack_Carbon"], "isVariable"
-] = 1  # Parameter to indicate that this is a free variable
+] = 1  # parameter to indicate that this is a free variable
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Slack_Carbon"], "useLower"
-] = 1  # Use the lower level of this variable.
+] = 1  # use the lower level of this variable
 
 accounting_indicatorBounds_deltas = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.set.nodesdata, m.set.years, slack_indexes + delta_indexes]
     )
 )
-# Adjust Slack variables
+# adjust Slack variables
 accounting_indicatorBounds_deltas.loc[idx[:, :, slack_indexes], "isVariable"] = 1
 accounting_indicatorBounds_deltas.loc[idx[:, :, slack_indexes], "useLower"] = 1
-# Adjust Delta variables
+# adjust Delta variables
 accounting_indicatorBounds_deltas.loc[idx[:, :, delta_indexes], "useUpper"] = 1
 accounting_indicatorBounds_deltas.loc[
     idx[["R1_data"], :, delta_indexes], "upperValue"
@@ -892,7 +892,7 @@ storage_sizeParam.dropna(inplace=True)
 m.parameter.add(storage_sizeParam, "storage_sizeparam")
 storage_sizeParam
 # %% [markdown]
-# Now, we can set the storage reservoir upper limit to 30 units for a specific
+# We can set the storage reservoir upper limit to 30 units for a specific
 # model region, therefore the model can build up to 240 GWh_ch of storage
 # reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
 
@@ -926,12 +926,7 @@ accounting_storageUnits
 # %% [markdown]
 # ### Writing DataFrames to files
 #
-# In this section we collect the DataFrames from the previous sections and
-# convert them to files inside the folder which is specified or the `data/`
-# directory by default.
-# We can write to `fileformat="csv"` (default) or `fileformat="dat"`.
 # %%
-# write all files to the default `data/` folder
 m.write(fileformat="dat")
 # %% [markdown]
 # We have finished building our REMix data model. In part b of this
