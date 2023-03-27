@@ -69,60 +69,60 @@ transport_flows = (
 
 transport_flows
 # %% [markdown]
-#  We identified `R3_model` as the main importing model region, so we can
+#  We identified `R1_model` as the main importing model region, so we can
 # further check the behavior of the hourly electricity supply.
 
 # %%
-# visualization of commodity balance for model region R3_model
+# visualization of commodity balance for model region R1_model
 commodities = results["commodity_balance"]
 
-elec_R1 = (
-    commodities.loc[idx[:, "R1_model", "2050", :, "Elec"], :]
-    .groupby(["timeModel", "techs"])
-    .sum()
-    .unstack("techs")
-)
+def plot_highest_transmission(commodities, name="Medium", region="R1_model"):
+    elec_R1 = (
+        commodities.loc[idx[:, region, "2050", :, "Elec"], :]
+        .groupby(["timeModel", "techs"])
+        .sum()
+        .unstack("techs")
+    )
 
-demand_R1 = elec_R1.loc[:, idx[:, "Demand"]]
-demand_R1.columns = demand_R1.columns.get_level_values(1)
+    demand_R1 = elec_R1.loc[:, idx[:, "Demand"]]
+    demand_R1.columns = demand_R1.columns.get_level_values(1)
 
-positive_R1 = elec_R1.drop(columns=("value", "Demand"))
-positive_R1 = positive_R1[positive_R1 > 0].fillna(0)
-positive_R1.columns = positive_R1.columns.get_level_values(1)
+    positive_R1 = elec_R1.drop(columns=("value", "Demand"))
+    positive_R1 = positive_R1[positive_R1 > 0].fillna(0)
+    positive_R1.columns = positive_R1.columns.get_level_values(1)
 
-negative_R1 = elec_R1.drop(columns=("value", "Demand"))
-negative_R1 = negative_R1[negative_R1 < 0].fillna(0)
-negative_R1.columns = negative_R1.columns.get_level_values(1)
-# %% [markdown]
-# Finding out the week with the highest / lowest usage of HVDC
-# (The result of the calculation outputs the last hour of the interval)
+    negative_R1 = elec_R1.drop(columns=("value", "Demand"))
+    negative_R1 = negative_R1[negative_R1 < 0].fillna(0)
+    negative_R1.columns = negative_R1.columns.get_level_values(1)
 
-# %%
-hours_per_interval = 168  # 168 hours per week
-rolling_mean = positive_R1[["HVDC"]].sum(axis=1).rolling(hours_per_interval).mean()
-last_hour_max = rolling_mean.argmax()
-last_hour_min = rolling_mean.argmin()
-# %%
-# visualization of generation in week with highest transmission to model region R3
+    hours_per_interval = 168  # 168 hours per week
+    rolling_mean = positive_R1[["HVDC"]].sum(axis=1).rolling(hours_per_interval).mean()
+    last_hour_max = rolling_mean.argmax()
+    last_hour_min = rolling_mean.argmin()
+    # visualization of generation in week with highest transmission to model region R3
 
-timeslice = range(last_hour_max - hours_per_interval, last_hour_max)
+    timeslice = range(last_hour_max - hours_per_interval, last_hour_max)
 
-fig, ax1 = plt.subplots(figsize=(10, 6))
-fig.patch.set_facecolor(background_color)
-ax1.set_facecolor(background_color)
-positive_R1.iloc[timeslice].plot.area(stacked=True, ax=ax1, color=technology_colors)
+    fig, ax1 = plt.subplots(figsize=(10, 6))
+    fig.patch.set_facecolor(background_color)
+    ax1.set_facecolor(background_color)
+    positive_R1.iloc[timeslice].plot.area(stacked=True, ax=ax1, color=technology_colors)
 
-plt.legend(loc="upper left")
-plt.ylabel("Generation in GWh_el")
-plt.title("Generation in week with highest transmission to model region R1")
+    plt.legend(loc="upper left")
+    plt.ylabel("Generation in GWh_el")
+    plt.title(f"Generation in week with highest transmission to model region R1: {name}")
 
-ax2 = ax1.twinx()
-demand_R1.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
-plt.legend(loc="upper right")
-plt.ylabel("Demand in GWh_el")
-ax2.set_ylim(ax1.get_ylim())
+    ax2 = ax1.twinx()
+    demand_R1.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
+    plt.legend(loc="upper right")
+    plt.ylabel("Demand in GWh_el")
+    ax2.set_ylim(ax1.get_ylim())
 
-fig.subplots_adjust(bottom=0.1 * demand_R1.index.nlevels)
+    fig.subplots_adjust(bottom=0.1 * demand_R1.index.nlevels)
+
+plot_highest_transmission(results_loose["commodity_balance"], "Loose")
+plot_highest_transmission(results["commodity_balance"], "Medium")
+plot_highest_transmission(results_tight["commodity_balance"], "Tight")
 # %%
 # map defaults and options
 shp_file = "../_input/shp_file/tutorial"
@@ -214,7 +214,7 @@ def plot_generation_flows(df_annual):
             with_labels=True, 
             node_color=technology_colors["WindOnshore"],
             width=[0.2 * g[u][v]['flow_elec'] for u,v in g.edges()],
-            node_size=[45* g.nodes[n]["wind"] for n in g.nodes],
+            node_size=[25* g.nodes[n]["wind"] for n in g.nodes],
             edge_color=technology_colors["HVDC"])
     ax1.set_facecolor(background_color)
     plt.title("WindOnshore")
@@ -226,7 +226,7 @@ def plot_generation_flows(df_annual):
             node_color=technology_colors["PV"],
             with_labels=True, 
             width=[0.2 * g[u][v]['flow_elec'] for u,v in g.edges()],
-            node_size=[45 * g.nodes[n]["pv"] for n in g.nodes],
+            node_size=[25 * g.nodes[n]["pv"] for n in g.nodes],
             edge_color=technology_colors["HVDC"])
     ax2.set_facecolor(background_color)
     plt.title("PV")
@@ -236,13 +236,13 @@ def plot_generation_flows(df_annual):
     return fig
 # Loose Carbon Budget
 fig1 = plot_generation_flows(results_loose["commodity_balance_annual"])
-fig1.suptitle("Budget: inf")
+fig1.suptitle("Budget: Loose")
 # Medium Carbon Budget
 fig2 = plot_generation_flows(results["commodity_balance_annual"])
-fig2.suptitle("Budget: 7000000")
+fig2.suptitle("Budget: Medium")
 # Strict Carbon Budget
 fig3 = plot_generation_flows(results_tight["commodity_balance_annual"])
-fig3.suptitle("Budget: 4500000")
+fig3.suptitle("Budget: Tight")
 # %%
 # total capacity per year / annual energy per year / carbon emissions per year
 gen_capacities = results["converter_caps"]
