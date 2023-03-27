@@ -7,7 +7,7 @@ lang: en-US
 
 # What is REMix?
 
-REMix stands for "Renewable energy mix for a sustainable power supply". It is a
+REMix stands for "Renewable energy mix for a sustainable energy supply". It is a
 framework for setting up linear optimization models written in GAMS. By
 framework we mean a collection of mutually compatible source codes required for
 one particular model, which can be combined in a modular manner. In this way
