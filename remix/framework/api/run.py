@@ -53,56 +53,58 @@ def _find_gams_pythonapi():
         )
         raise GAMSPathError(msg)
     version = _get_gams_version(gams_exe)
+    sitepkg = site.getsitepackages()
+    pydir = sys.base_prefix
+    syspath = sys.path
+    
+    # for GAMS Python to find the environment with REMix installed
+    if os.getenv("GMSPYTHONHOME") is None:
+        os.environ["GMSPYTHONHOME"] = pydir
+
+    if os.getenv("GMSPYTHONLIB") is None:
+        if os.name == "posix":
+            pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
+            os.environ["GMSPYTHONLIB"] = os.path.join(
+                pydir, "lib", f"libpython{pyver}.so"
+            )
+        else:
+            pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+            os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")
+
+    gams_pyver = f"{sys.version_info.major}{sys.version_info.minor}"
+    gams_dir = os.path.dirname(gams_exe)
+    gamspy = os.path.join(gams_dir, "apifiles", "Python", "gams")
+    gamspy_api = os.path.join(gams_dir, "apifiles", "Python", f"api_{gams_pyver}")
+
     if int(version) < 42:
-        sitepkg = site.getsitepackages()
-        pydir = sys.base_prefix
-
-        # for GAMS Python to find the environment with REMix installed
-        if os.getenv("GMSPYTHONHOME") is None:
-            os.environ["GMSPYTHONHOME"] = pydir
-
-        if os.getenv("GMSPYTHONLIB") is None:
-            if os.name == "posix":
-                pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
-                os.environ["GMSPYTHONLIB"] = os.path.join(
-                    pydir, "lib", f"libpython{pyver}.so"
-                )
-            else:
-                pyver = f"{sys.version_info.major}{sys.version_info.minor}"
-                os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")
-
-        gams_pyver = f"{sys.version_info.major}{sys.version_info.minor}"
-        gams_dir = os.path.dirname(gams_exe)
-        gamspy = os.path.join(gams_dir, "apifiles", "Python", "gams")
-        gamspy_api = os.path.join(gams_dir, "apifiles", "Python", f"api_{gams_pyver}")
-
         if not os.path.isdir(gamspy_api):
             msg = (
                 "Could not find the GAMS python API for your Python version. "
                 f"The following folder could not be found: {gamspy_api}"
             )
             raise GAMSPathError(msg)
-
-        # for GAMS Python to find its own Python modules
-        pythonpath = os.getenv("PYTHONPATH")
-        if pythonpath is None:
-            os.environ["PYTHONPATH"] = os.pathsep.join(sitepkg + [gamspy, gamspy_api])
-        elif gamspy not in pythonpath:
-            os.environ["PYTHONPATH"] = os.pathsep.join(
-                sitepkg + [
-                    gamspy,
-                    gamspy_api,
-                    os.environ["PYTHONPATH"]
-                ]
-            )
-
-        # for your environment Python to find the GAMS Python modules
-        syspath = sys.path
-        if gamspy not in syspath:
-            sys.path.append(gamspy)
+            
+        apifiles = [gamspy_api, gamspy]
 
         if gamspy_api not in syspath:
             sys.path.append(gamspy_api)
+    else:
+        # in 42 the GAMS embedded functionality is somewhere else
+        gamspy = os.path.join(gams_dir, "GMSPython", "Lib", "site-packages", "gams")
+        apifiles = [gamspy]
+    # for GAMS Python to find its own Python modules
+    pythonpath = os.getenv("PYTHONPATH")
+    if pythonpath is None:
+        os.environ["PYTHONPATH"] = os.pathsep.join(sitepkg + apifiles)
+    elif gamspy not in pythonpath:
+        os.environ["PYTHONPATH"] = os.pathsep.join(
+            sitepkg + [os.environ["PYTHONPATH"]] + apifiles
+        )
+
+    # for your environment Python to find the GAMS Python modules
+    
+    if gamspy not in syspath:
+        sys.path.append(gamspy)
 
     return version
 
