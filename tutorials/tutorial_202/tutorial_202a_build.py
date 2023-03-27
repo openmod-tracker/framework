@@ -147,7 +147,7 @@ accounting_indicatorBounds_global.loc[
 # 4442464.0 kilotonnes
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "upperValue"
-] = 600000.0  # rounded value
+] = 8000000.0  # rounded value
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "endyear"
 ] = 10  # duration of the last period (used for discounting emissions)
