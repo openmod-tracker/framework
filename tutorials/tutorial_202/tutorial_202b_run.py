@@ -19,7 +19,7 @@ m = Instance.from_path(_path_tut202_data)
 # %%
 # running GAMS from Python script
 m.run(
-    resultfile="tutorial_202",
+    resultfile="tutorial_202_loose",
     lo=3,
     names=1,
     postcalc=1,
@@ -46,13 +46,13 @@ m.parameter.accounting_indicatorbounds.loc[
 ] = inf
 m.write(fileformat="dat")
 m.run(
-    resultfile="tutorial_202_loose",
+    resultfile="tutorial_202_infinite",
     lo=3,
     names=1,
     postcalc=1,
     roundts=1,
 )
-# # %% [markdown]
+# %% [markdown]
 # These few lines are everything that is needed to run a REMix model once the
 # data is set up. For the evaluation of results head over to part c of this
 # tutorial.

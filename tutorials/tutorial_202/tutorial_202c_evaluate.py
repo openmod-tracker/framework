@@ -25,9 +25,9 @@ result_dir = "./results"
 idx = pd.IndexSlice
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
-results = GDXEval(f"{result_dir}/tutorial_202.gdx")
+results = GDXEval(f"{result_dir}/tutorial_202_loose.gdx")
 results_tight = GDXEval(f"{result_dir}/tutorial_202_tight.gdx")
-results_loose = GDXEval(f"{result_dir}/tutorial_202_loose.gdx")
+results_infinite = GDXEval(f"{result_dir}/tutorial_202_infinite.gdx")
 # %% [markdown]
 # ### Evaluating converter capacities
 
@@ -76,7 +76,8 @@ transport_flows
 # visualization of commodity balance for model region R1_model
 commodities = results["commodity_balance"]
 
-def plot_highest_transmission(commodities, name="Medium", region="R1_model"):
+
+def plot_highest_transmission(commodities, name="Loose", region="R1_model"):
     elec_R1 = (
         commodities.loc[idx[:, region, "2050", :, "Elec"], :]
         .groupby(["timeModel", "techs"])
@@ -110,10 +111,14 @@ def plot_highest_transmission(commodities, name="Medium", region="R1_model"):
 
     plt.legend(loc="upper left")
     plt.ylabel("Generation in GWh_el")
-    plt.title(f"Generation in week with highest transmission to model region R1: {name}")
+    plt.title(
+        f"Generation in week with highest transmission to model region R1: {name}"
+    )
     plt.ylim(bottom=0, top=120)
     ax2 = ax1.twinx()
-    demand_R1.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
+    demand_R1.iloc[timeslice].mul(-1).plot(
+        kind="line", stacked=True, ax=ax2, color="black"
+    )
     plt.legend(loc="upper right")
     plt.ylabel("Demand in GWh_el")
     ax2.set_ylim(ax1.get_ylim())
@@ -121,8 +126,9 @@ def plot_highest_transmission(commodities, name="Medium", region="R1_model"):
 
     fig.subplots_adjust(bottom=0.1 * demand_R1.index.nlevels)
 
-plot_highest_transmission(results_loose["commodity_balance"], "Loose")
-plot_highest_transmission(results["commodity_balance"], "Medium")
+
+plot_highest_transmission(results_infinite["commodity_balance"], "Infinite")
+plot_highest_transmission(results["commodity_balance"], "Loose")
 plot_highest_transmission(results_tight["commodity_balance"], "Tight")
 # %%
 # map defaults and options
@@ -155,12 +161,18 @@ figsize_single = (7.5, 6)
 def plot_generation_flows(df_annual):
     df_annual = (
         df_annual.reset_index()
-        #.replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
+        # .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
         .set_index(df_annual.index.names)
     )
-    df_annual = df_annual.loc[idx[["R1_model", "R2_model", "R3_model", "R4_model"], "2050", :, "Elec", "netto"]]
+    df_annual = df_annual.loc[
+        idx[
+            ["R1_model", "R2_model", "R3_model", "R4_model"], "2050", :, "Elec", "netto"
+        ]
+    ]
 
-    map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
+    map_pv = (
+        df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
+    )
     map_wind = (
         df_annual.loc[idx[:, :, "WindOnshore"], idx[:]]
         .groupby("accNodesModel")
@@ -169,7 +181,15 @@ def plot_generation_flows(df_annual):
     )
 
     g = nx.Graph()
-    g.add_nodes_from([(node, {"pv":map_pv.loc[node, "value"], "wind": map_wind.loc[node, "value"]}) for node in map_wind.index.values])
+    g.add_nodes_from(
+        [
+            (
+                node,
+                {"pv": map_pv.loc[node, "value"], "wind": map_wind.loc[node, "value"]},
+            )
+            for node in map_wind.index.values
+        ]
+    )
     n2n_flow = results["transport_line_flows_annual"]
     n2n_flow = (
         n2n_flow.reset_index()
@@ -201,46 +221,57 @@ def plot_generation_flows(df_annual):
 
     flow_flh = flow_flh[flow_flh > 10].rename(columns={"value": "flh"})
 
-    flow_edges = pd.concat([flow_flh, flow_elec],axis=1).dropna().reset_index()
-    for _ , row in flow_edges.iterrows():
-        g.add_edge(row["nodesModel_start"], row["nodesModel_end"], flow_elec=row["flow_elec"], flh=row["flh"])
+    flow_edges = pd.concat([flow_flh, flow_elec], axis=1).dropna().reset_index()
+    for _, row in flow_edges.iterrows():
+        g.add_edge(
+            row["nodesModel_start"],
+            row["nodesModel_end"],
+            flow_elec=row["flow_elec"],
+            flh=row["flh"],
+        )
     pos = nx.circular_layout(g)
     fig = plt.figure(figsize=figsize_dual)
     fig.patch.set_facecolor(background_color)
     ax1 = fig.add_subplot(121)
 
-    nx.draw(g,
-            pos,
-            ax=ax1,
-            with_labels=True, 
-            node_color=technology_colors["WindOnshore"],
-            width=[0.2 * g[u][v]['flow_elec'] for u,v in g.edges()],
-            node_size=[25* g.nodes[n]["wind"] for n in g.nodes],
-            edge_color=technology_colors["HVDC"])
+    nx.draw(
+        g,
+        pos,
+        ax=ax1,
+        with_labels=True,
+        node_color=technology_colors["WindOnshore"],
+        width=[0.2 * g[u][v]["flow_elec"] for u, v in g.edges()],
+        node_size=[25 * g.nodes[n]["wind"] for n in g.nodes],
+        edge_color=technology_colors["HVDC"],
+    )
     ax1.set_facecolor(background_color)
     plt.title("WindOnshore")
-    ax1.axis('off')
+    ax1.axis("off")
     ax2 = fig.add_subplot(122)
-    nx.draw(g,
-            pos,
-            ax=ax2,
-            node_color=technology_colors["PV"],
-            with_labels=True, 
-            width=[0.2 * g[u][v]['flow_elec'] for u,v in g.edges()],
-            node_size=[25 * g.nodes[n]["pv"] for n in g.nodes],
-            edge_color=technology_colors["HVDC"])
+    nx.draw(
+        g,
+        pos,
+        ax=ax2,
+        node_color=technology_colors["PV"],
+        with_labels=True,
+        width=[0.2 * g[u][v]["flow_elec"] for u, v in g.edges()],
+        node_size=[25 * g.nodes[n]["pv"] for n in g.nodes],
+        edge_color=technology_colors["HVDC"],
+    )
     ax2.set_facecolor(background_color)
     plt.title("PV")
-    ax2.axis('off')
+    ax2.axis("off")
     fig.set_facecolor(background_color)
-    
+
     return fig
+
+
+# Infinite Carbon Budget
+fig1 = plot_generation_flows(results_infinite["commodity_balance_annual"])
+fig1.suptitle("Budget: Infinite")
 # Loose Carbon Budget
-fig1 = plot_generation_flows(results_loose["commodity_balance_annual"])
-fig1.suptitle("Budget: Loose")
-# Medium Carbon Budget
 fig2 = plot_generation_flows(results["commodity_balance_annual"])
-fig2.suptitle("Budget: Medium")
+fig2.suptitle("Budget: Loose")
 # Strict Carbon Budget
 fig3 = plot_generation_flows(results_tight["commodity_balance_annual"])
 fig3.suptitle("Budget: Tight")
@@ -269,14 +300,16 @@ def plot_total_capacities(df, ax, nodesData, techs, years, upper=800):
 # generation capacities
 generation_techs = ["CCGT", "OCGT", "PV", "WindOnshore"]
 nodes = ["R1_model", "R2_model", "R3_model", "R4_model"]
-# Loose
+# Infinite
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_total_capacities(results_loose["converter_caps"], ax1, nodes, generation_techs, years)
+plot_total_capacities(
+    results_infinite["converter_caps"], ax1, nodes, generation_techs, years
+)
 plt.legend(loc="upper left")
 plt.ylabel("Total capacity in GW")
-plt.title("Installed generator capacities of R1_model: Loose")
+plt.title("Installed generator capacities of R1_model: Infinite")
 # Medium
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
@@ -292,34 +325,40 @@ ax1.set_facecolor(background_color)
 plot_total_capacities(results_tight["converter_caps"], ax1, nodes, generation_techs, years)
 plt.legend(loc="upper left")
 plt.ylabel("Total capacity in GW")
-plt.title("Installed generator capacities of R1_model: Tight")
+plt.title("Installed generator capacities: Tight")
 # %%
 # storage capacities
 storage_techs = ["LiIon"]
+# Infinite
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_total_capacities(
+    results_infinite["storage_caps"], ax1, nodes, storage_techs, years, upper=1500
+)
+plt.legend(loc="upper left")
+plt.ylabel("Total storage capacity in GWh")
+plt.title("Installed storage capacities: Infinite")
 # Loose
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_total_capacities(results_loose["storage_caps"], ax1, nodes, storage_techs, years, upper=1500)
+plot_total_capacities(
+    results["storage_caps"], ax1, nodes, storage_techs, years, upper=1500
+)
 plt.legend(loc="upper left")
 plt.ylabel("Total storage capacity in GWh")
-plt.title("Installed storage capacities of R1_model: Loose")
-# Medium
-fig, ax1 = plt.subplots(figsize=(10, 6))
-fig.patch.set_facecolor(background_color)
-ax1.set_facecolor(background_color)
-plot_total_capacities(results["storage_caps"], ax1, nodes, storage_techs, years, upper=1500)
-plt.legend(loc="upper left")
-plt.ylabel("Total storage capacity in GWh")
-plt.title("Installed storage capacities of R1_model: Medium")
+plt.title("Installed storage capacities: Loose")
 # Tight
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_total_capacities(results_tight["storage_caps"], ax1, nodes, storage_techs, years, upper=1500)
+plot_total_capacities(
+    results_tight["storage_caps"], ax1, nodes, storage_techs, years, upper=1500
+)
 plt.legend(loc="upper left")
 plt.ylabel("Total storage capacity in GWh")
-plt.title("Installed storage capacities of R1_model: Tight")
+plt.title("Installed storage capacities: Tight")
 # %%
 generation = results["commodity_balance_annual"]
 
@@ -343,58 +382,102 @@ def plot_year_generation(df, ax, nodesData, techs, commodity, years, upper=600):
 
 # generation capacities
 generation_techs = ["CCGT", "OCGT", "PV", "WindOnshore"]
+# Infinite
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_year_generation(
+    results_infinite["commodity_balance_annual"],
+    ax1,
+    "R1_model",
+    generation_techs,
+    "Elec",
+    years,
+)
+plt.legend(bbox_to_anchor=(1.0, 0.70))
+plt.ylabel("Total annual generation in TWh_el")
+plt.title("Annual generation of R1_model: Infinite")
 # Loose
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_year_generation(results_loose["commodity_balance_annual"], ax1, nodes, generation_techs, "Elec", years)
+plot_year_generation(
+    results["commodity_balance_annual"],
+    ax1,
+    nodes,
+    generation_techs,
+    "Elec",
+    years,
+)
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
 plt.title("Annual generation of R1_model: Loose")
-# Medium
-fig, ax1 = plt.subplots(figsize=(10, 6))
-fig.patch.set_facecolor(background_color)
-ax1.set_facecolor(background_color)
-plot_year_generation(results["commodity_balance_annual"], ax1, nodes, generation_techs, "Elec", years)
-plt.legend(bbox_to_anchor=(1.0, 0.70))
-plt.ylabel("Total annual generation in TWh_el")
-plt.title("Annual generation of R1_model: Medium")
 # Tight
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_year_generation(results_tight["commodity_balance_annual"], ax1, nodes, generation_techs, "Elec", years)
+plot_year_generation(
+    results_tight["commodity_balance_annual"],
+    ax1,
+    nodes,
+    generation_techs,
+    "Elec",
+    years,
+)
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
 plt.title("Annual generation of R1_model: Tight")
 # %%
+# Infinite
+fig, ax1 = plt.subplots(figsize=(10, 6))
+fig.patch.set_facecolor(background_color)
+ax1.set_facecolor(background_color)
+plot_year_generation(
+    results_infinite["commodity_balance_annual"],
+    ax1,
+    "global",
+    generation_techs,
+    "Elec",
+    years,
+    upper=1500,
+)
+plt.legend(bbox_to_anchor=(1.0, 0.70))
+plt.ylabel("Total annual generation in TWh_el")
+plt.title("Annual generation of the whole model: Infinite")
 # Loose
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_year_generation(results_loose["commodity_balance_annual"], ax1, "global", generation_techs, "Elec", years, upper = 1500)
+plot_year_generation(
+    results["commodity_balance_annual"],
+    ax1,
+    "global",
+    generation_techs,
+    "Elec",
+    years,
+    upper=1500,
+)
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
 plt.title("Annual generation of the whole model: Loose")
-# Medium
-fig, ax1 = plt.subplots(figsize=(10, 6))
-fig.patch.set_facecolor(background_color)
-ax1.set_facecolor(background_color)
-plot_year_generation(results["commodity_balance_annual"], ax1, "global", generation_techs, "Elec", years, upper=1500)
-plt.legend(bbox_to_anchor=(1.0, 0.70))
-plt.ylabel("Total annual generation in TWh_el")
-plt.title("Annual generation of the whole model: Medium")
 # Tight
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_year_generation(results_tight["commodity_balance_annual"], ax1, "global", generation_techs, "Elec", years, upper=1500)
+plot_year_generation(
+    results_tight["commodity_balance_annual"],
+    ax1,
+    "global",
+    generation_techs,
+    "Elec",
+    years,
+    upper=1500,
+)
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
 plt.title("Annual generation of the whole model: Tight")
 # %%
 indicator_accounting = results["indicator_accounting_comp"]
-
 
 
 def plot_emissions_by_node(df, ax, nodesModel, years, indicator):
@@ -414,12 +497,12 @@ def plot_emissions_by_node(df, ax, nodesModel, years, indicator):
     plt.ylim(bottom=0, top=1800)
 
 
-# Loose
+# Infinite
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
 plot_emissions_by_node(
-    results_loose["indicator_accounting_comp"],
+    results_infinite["indicator_accounting_comp"],
     ax1,
     ["R1_model", "R2_model", "R3_model", "R4_model"],
     ["2020", "2030", "2040", "2050"],
@@ -428,8 +511,8 @@ plot_emissions_by_node(
 plt.xticks(rotation=0)
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("CO2 equivalent in Mtonnes")
-plt.title(f"Annual emissions: Loose")
-# Medium
+plt.title("Annual emissions: Infinite")
+# Loose
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
@@ -443,7 +526,7 @@ plot_emissions_by_node(
 plt.xticks(rotation=0)
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("CO2 equivalent in Mtonnes")
-plt.title(f"Annual emissions: Medium")
+plt.title(f"Annual emissions: Loose")
 # Tight
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
@@ -458,11 +541,11 @@ plot_emissions_by_node(
 plt.xticks(rotation=0)
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("CO2 equivalent in Mtonnes")
-plt.title(f"Annual emissions: Tight")
+plt.title("Annual emissions: Tight")
 # %%
 indicator = results["indicator_accounting"]
 indicator_tight = results_tight["indicator_accounting"]
-indicator_loose = results_loose["indicator_accounting"]
+indicator_infinite = results_infinite["indicator_accounting"]
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
@@ -476,7 +559,7 @@ def plot_emissions_by_budget(df0, df1, df2, ax):
                 {
                     "tight": filter_emissions(df0),
                     "middle": filter_emissions(df1),
-                    "loose": filter_emissions(df2),
+                    "infinite": filter_emissions(df2),
                 }
             )
             / 100
@@ -486,7 +569,7 @@ def plot_emissions_by_budget(df0, df1, df2, ax):
     )
     df.plot(ax=ax, color=["#cd7f32", "#b7410e", "#465945"])
     plt.ylabel("CO2 equivalent in Mtonnes")
-    plt.title(f"Annual system emissions")
+    plt.title("Annual system emissions")
     return df
 
 
@@ -506,8 +589,7 @@ def filter_emissions(df):
     return df
 
 
-df = plot_emissions_by_budget(indicator_tight, indicator, indicator_loose, ax1)
+df = plot_emissions_by_budget(indicator_tight, indicator, indicator_infinite, ax1)
 plt.show()
-# %% [markdown]
-#
-# This concludes the tutorial.
+
+# %%
