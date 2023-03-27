@@ -13,7 +13,6 @@
 #
 # ## Part a: setting up the model
 #
-# Data
 # %% [markdown]
 # ### Setting up Python
 #
@@ -36,18 +35,9 @@ idx = pd.IndexSlice
 # initialize model structure of REMix
 m = Instance()
 # %% [markdown]
-#
-# When printing `m`, you will see all REMix features it includes.
-#
-# For the purpose of the REMix tutorials, we have prepared some dummy data with
-# time profiles that are loaded here.
-# %%
-# load input data
-profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
-# %% [markdown]
 # ### Defining the model scope
 #
-# Here is where the model building starts.
+# Let's start building our model!
 # First of all, we define the model scope.
 #
 # The model scope describes the fundamental dimensions of the model, e.g. which
