@@ -389,14 +389,14 @@ ax1.set_facecolor(background_color)
 plot_year_generation(
     results_infinite["commodity_balance_annual"],
     ax1,
-    "R1_model",
+    nodes,
     generation_techs,
     "Elec",
     years,
 )
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
-plt.title("Annual generation of R1_model: Infinite")
+plt.title("Annual generation: Infinite")
 # Loose
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
@@ -411,7 +411,7 @@ plot_year_generation(
 )
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
-plt.title("Annual generation of R1_model: Loose")
+plt.title("Annual generation: Loose")
 # Tight
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
@@ -426,7 +426,7 @@ plot_year_generation(
 )
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
-plt.title("Annual generation of R1_model: Tight")
+plt.title("Annual generation: Tight")
 # %%
 # Infinite
 fig, ax1 = plt.subplots(figsize=(10, 6))
