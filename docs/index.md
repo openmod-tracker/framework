@@ -123,3 +123,9 @@ documentation/index
 
 contributing/index
 ```
+
+Credit
+
+The picture put as placeholder until the actual REMix logo is released is
+licenced under CC-0 and originates from
+https://publicdomainvectors.org/en/free-clipart/Miso-soup-serving-vector-drawing/13731.html.
