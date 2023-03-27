@@ -280,53 +280,52 @@ gen_capacities = results_loose["converter_caps"]
 years = ["2020", "2030", "2040", "2050"]
 
 
-def plot_total_capacities(df, ax, nodesData, techs, years, upper=250):
+def plot_total_capacities(df, ax, nodesData, techs, years, upper=800):
     generation_capacities = df.loc[idx[nodesData, years, techs, :, "total"]]
     generation_capacities = (
         generation_capacities.reset_index()
-        .groupby(["accYears", "techs"])
+        .groupby(["accNodesModel","accYears", "techs"])
         .agg({"value": sum})
-        .loc[idx[years, techs], :]
+        .loc[idx[nodesData, years, techs], :]
     )
     generation_capacities = generation_capacities.unstack()
     generation_capacities.columns = generation_capacities.columns.get_level_values(1)
     generation_capacities.plot.bar(stacked=True, ax=ax, color=technology_colors)
-    plt.xticks(rotation=0)
+    #plt.xticks(rotation=0)  
     plt.ylim(bottom=0, top=upper)
 
 
 # generation capacities
 generation_techs = ["CCGT", "OCGT", "PV", "WindOnshore"]
+nodes = ["R1_model", "R2_model", "R3_model", "R4_model"]
 # Infinite
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
 plot_total_capacities(
-    results_infinite["converter_caps"], ax1, "R1_model", generation_techs, years
+    results_infinite["converter_caps"], ax1, nodes, generation_techs, years
 )
 plt.legend(loc="upper left")
 plt.ylabel("Total capacity in GW")
 plt.title("Installed generator capacities of R1_model: Infinite")
-# Loose
+# Medium
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
 plot_total_capacities(
-    results_loose["converter_caps"], ax1, "R1_model", generation_techs, years
+    results_loose["converter_caps"], ax1, nodes, generation_techs, years
 )
 plt.legend(loc="upper left")
 plt.ylabel("Total capacity in GW")
-plt.title("Installed generator capacities of R1_model: Loose")
+plt.title("Installed generator capacities of R1_model: Medium")
 # Tight
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_total_capacities(
-    results_tight["converter_caps"], ax1, "R1_model", generation_techs, years
-)
+plot_total_capacities(results_tight["converter_caps"], ax1, nodes, generation_techs, years)
 plt.legend(loc="upper left")
 plt.ylabel("Total capacity in GW")
-plt.title("Installed generator capacities of R1_model: Tight")
+plt.title("Installed generator capacities: Tight")
 # %%
 # storage capacities
 storage_techs = ["LiIon"]
@@ -335,50 +334,44 @@ fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
 plot_total_capacities(
-    results_infinite["storage_caps"], ax1, "R1_model", storage_techs, years, upper=400
+    results_infinite["storage_caps"], ax1, nodes, storage_techs, years, upper=1500
 )
 plt.legend(loc="upper left")
 plt.ylabel("Total storage capacity in GWh")
-plt.title("Installed storage capacities of R1_model: Infinite")
+plt.title("Installed storage capacities: Infinite")
 # Loose
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
 plot_total_capacities(
-    results_loose["storage_caps"], ax1, "R1_model", storage_techs, years, upper=400
+    results_loose["storage_caps"], ax1, nodes, storage_techs, years, upper=1500
 )
 plt.legend(loc="upper left")
 plt.ylabel("Total storage capacity in GWh")
-plt.title("Installed storage capacities of R1_model: Loose")
+plt.title("Installed storage capacities: Loose")
 # Tight
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
 plot_total_capacities(
-    results_tight["storage_caps"], ax1, "R1_model", storage_techs, years, upper=400
+    results_tight["storage_caps"], ax1, nodes, storage_techs, years, upper=1500
 )
 plt.legend(loc="upper left")
 plt.ylabel("Total storage capacity in GWh")
-plt.title("Installed storage capacities of R1_model: Tight")
-
-# %%
-generation = results_loose["commodity_balance_annual"]
-
 years = ["2020", "2030", "2040", "2050"]
-
 
 def plot_year_generation(df, ax, nodesData, techs, commodity, years, upper=600):
     generation_capacities = df.loc[idx[nodesData, years, techs, commodity, "netto"]]
     generation_capacities = (
         generation_capacities.reset_index()
         .astype({col: object for col in generation_capacities.index.names})
-        .groupby(["accYears", "techs"])
+        .groupby(["accNodesModel","accYears", "techs"])
         .agg({"value": sum})
     )
     generation_capacities = generation_capacities.unstack() / 1000
     generation_capacities.columns = generation_capacities.columns.get_level_values(1)
     generation_capacities.plot.bar(stacked=True, ax=ax, color=technology_colors)
-    plt.xticks(rotation=0)
+    #plt.xticks(rotation=0)
     plt.ylim(bottom=0, top=upper)
 
 
@@ -391,14 +384,14 @@ ax1.set_facecolor(background_color)
 plot_year_generation(
     results_infinite["commodity_balance_annual"],
     ax1,
-    "R1_model",
+    nodes,
     generation_techs,
     "Elec",
     years,
 )
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
-plt.title("Annual generation of R1_model: Infinite")
+plt.title("Annual generation: Infinite")
 # Loose
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
@@ -406,14 +399,14 @@ ax1.set_facecolor(background_color)
 plot_year_generation(
     results_loose["commodity_balance_annual"],
     ax1,
-    "R1_model",
+    nodes,
     generation_techs,
     "Elec",
     years,
 )
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
-plt.title("Annual generation of R1_model: Loose")
+plt.title("Annual generation: Loose")
 # Tight
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
@@ -421,14 +414,14 @@ ax1.set_facecolor(background_color)
 plot_year_generation(
     results_tight["commodity_balance_annual"],
     ax1,
-    "R1_model",
+    nodes,
     generation_techs,
     "Elec",
     years,
 )
 plt.legend(bbox_to_anchor=(1.0, 0.70))
 plt.ylabel("Total annual generation in TWh_el")
-plt.title("Annual generation of R1_model: Tight")
+plt.title("Annual generation: Tight")
 # %%
 # Infinite
 fig, ax1 = plt.subplots(figsize=(10, 6))
@@ -594,3 +587,5 @@ def filter_emissions(df):
 
 df = plot_emissions_by_budget(indicator_tight, indicator, indicator_infinite, ax1)
 plt.show()
+
+# %%

@@ -31,7 +31,7 @@ m.run(
 # %%
 m.parameter.accounting_indicatorbounds.loc[
     idx["global", "horizon", "Carbon"], "upperValue"
-] = 4500000.0
+] = 100000.0
 m.write(fileformat="dat")
 m.run(
     resultfile="tutorial_202_tight",
@@ -52,7 +52,7 @@ m.run(
     postcalc=1,
     roundts=1,
 )
-# # %% [markdown]
+# %% [markdown]
 # These few lines are everything that is needed to run a REMix model once the
 # data is set up. For the evaluation of results head over to part c of this
 # tutorial.
