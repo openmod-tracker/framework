@@ -570,7 +570,7 @@ def plot_emissions_by_budget(df0, df1, df2, ax):
         .swaplevel(0, 1)
         .unstack()
     )
-    df.plot(ax=ax, color=["#cd7f32", "#b7410e", "#465945"])
+    df.plot(ax=ax, color=["#70ad47", "#cc99ff", "#b7410e"], linestyle=["-.", "-", "."])
     plt.ylabel("CO2 equivalent in Mtonnes")
     plt.title("Annual system emissions")
     return df
