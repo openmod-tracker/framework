@@ -288,11 +288,9 @@ converter_capacityParam
 # and carbon dioxide as a by-product of the combustion process.
 #
 # For the renewable energy sources wind and PV we model the activity `Powergen`
-# as generating electricity with an efficiency of 1, because sun and wind are
-# theoretically infinitely available, so no "fuel" is actually lost in the
-# conversion process.
-# The actual potential for wind and solar energy is also modeled, but later on
-# (as "activities", see below).
+# by setting a value of 1, which is arbitrary in this case, however, since the
+# actual potential for wind and solar energy is modeled as "activityProfile"
+# below, which overwrites this value.
 
 # %%
 # "converter_coefficient"
