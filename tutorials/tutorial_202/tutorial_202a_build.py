@@ -26,7 +26,7 @@
 import numpy as np
 import pandas as pd
 from remix.framework.api.instance import Instance
-from remix.framework.schema.templates import read_named_remix_csv
+from remix.framework.tools.utilities import read_dat
 
 # define often-used shortcut
 idx = pd.IndexSlice
@@ -158,7 +158,7 @@ accounting_indicatorBounds_global.loc[
 # 4442464.0 kilotonnes
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "upperValue"
-] = 7000000.0  # rounded value
+] = 2000000.0  # rounded value
 accounting_indicatorBounds_global.loc[
     idx[:, :, "Carbon"], "endyear"
 ] = 10  # The duration of the last period. (used for discounting emissions)  # TODO: why 50?
@@ -289,8 +289,8 @@ accounting_perIndicator
 # %%
 # "accounting_converterActivity.dat"
 # set up accounting per indicator for all years to calculate
-accounting_converteractivity = read_named_remix_csv(
-    "input/accounting_converteractivity.csv", "accounting_converteractivity"
+accounting_converteractivity = read_dat(
+    "input/accounting_converteractivity.dat"
 )
 m.parameter.add(accounting_converteractivity, "accounting_converteractivity")
 accounting_converteractivity
@@ -342,8 +342,8 @@ converter_techParam
 # %%
 # "converter_capacityParam.dat"
 # defining upper and/or lower limits for converter technologies
-converter_capacityParam = read_named_remix_csv(
-    "input/converter_capacityparam.csv", "converter_capacityparam"
+converter_capacityParam = read_dat(
+    "input/converter_capacityparam.dat"
 )
 
 m.parameter.add(converter_capacityParam, "converter_capacityparam")
@@ -759,8 +759,8 @@ m.parameter.add(link_lengths, "transport_distanceparam")
 # "transport_linesParam.dat"
 transport_techs = ["HVDC"]
 
-link_caps = read_named_remix_csv(
-    "input/transport_linesparam.csv", "transport_linesparam"
+link_caps = read_dat(
+    "input/transport_linesparam.dat"
 )
 
 m.parameter.add(link_caps, "transport_linesparam")
@@ -918,8 +918,8 @@ storage_sizeParam
 # %%
 # "storage_reservoirParam.dat"
 # installed storage reservoir units
-storage_reservoirParam = read_named_remix_csv(
-    "input/storage_reservoirparam.csv", "storage_reservoirparam"
+storage_reservoirParam = read_dat(
+    "input/storage_reservoirparam.dat"
 )
 
 m.parameter.add(storage_reservoirParam, "storage_reservoirparam")
