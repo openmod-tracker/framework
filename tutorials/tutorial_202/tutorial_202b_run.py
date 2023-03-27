@@ -31,7 +31,7 @@ m.run(
 # %%
 m.parameter.accounting_indicatorbounds.loc[
     idx["global", "horizon", "Carbon"], "upperValue"
-] = 4500000.0
+] = 1000000.0
 m.write(fileformat="dat")
 m.run(
     resultfile="tutorial_202_tight",
