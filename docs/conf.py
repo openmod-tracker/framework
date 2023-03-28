@@ -37,8 +37,8 @@ copyright = "{0} {1}".format(author, year)
 version, release = __version__.split(" - ")
 
 extlinks = {
-    "issue": ("https://gitlab.com/remix/framework/issues/%s", "#%s"),
-    "pr": ("https://gitlab.com/remix/framework/pull/%s", "PR #%s"),
+    "issue": ("https://gitlab.com/dlr-ve/esy/remix/framework/-/issues/%s", "#%s"),
+    "mr": ("https://gitlab.com/dlr-ve/esy/remix/framework/-/merge_requests/%s", "MR #%s"),
 }
 
 root_doc = "index"
@@ -60,7 +60,7 @@ html_css_files = ["css/custom.css"]
 
 
 # Define the json_url for our version switcher.
-json_url = "https://remix.pages.gitlab.dlr.de/framework/_static/versions.json"
+json_url = "https://dlr-ve.gitlab.io/esy/remix/framework/_static/versions.json"
 
 # Set up the version switcher.  The versions.json is stored in the doc repo.
 if os.environ.get('CIRCLE_JOB', False) and \
@@ -75,11 +75,11 @@ else:
 html_theme_options = {
     "external_links": [
         {
-            "url": "https://gitlab.dlr.de/remix/framework/-/releases",
+            "url": "https://gitlab.com/dlr-ve/esy/remix/framework/-/releases",
             "name": "Changelog",
         },
     ],
-    "gitlab_url": "https://gitlab.dlr.de/remix/framework",
+    "gitlab_url": "https://gitlab.com/dlr-ve/esy/remix/framework/",
     "header_links_before_dropdown": 6,
     "logo": {
         "text": "REMix",
