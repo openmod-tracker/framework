@@ -74,10 +74,7 @@ Defining more than one activity is needed for CHP technologies for example,
 which can generate electricity and heat (activities "Power generation" and
 "Heat generation").
 Alternatively, you can define different converters with a single activity each
-to represent the same behavior.
-
- -> Highlight differences: Accounting is independent in that case (number of
-units, therefore investment cost, etc.)
+to represent the same behavior. Accounting is independent in that case (number of units, therefore investment cost, etc.).
 
 (explanations_mip_label)=
 
