@@ -89,8 +89,6 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # power plants
 # - `set.nodesmodel` : describes the model regions which can be the same as the
 # data regions if the optimization should be done in full resolution.
-# However, they can also be aggregated regions such as BeNeLux for aggregating
-# Belgium, Netherlands and Luxembourg.
 # - `map.aggregatenodesmodel` : describes the aggregation mapping for data to
 # model regions. This can be a 1:1 mapping (like `R3_data` to `R3_model`) or a
 # n:1 mapping (like e.g. "R1_North_data" and "R1_South_data" to `R1_model`) if
@@ -165,7 +163,7 @@ m.set.add(["2030"], "yearssel")  # years to be optimised
 # Similarly, a value of 1 would indicate a maximization.
 # The first field is used for the regional and year dimensions.
 # The value `global` uses all the regions in the system (in this example
-# R3_model, R1_model, R2_model, R4_model), whereas the value `horizon` takes
+# R1_model, R2_model, R3_model, R4_model), whereas the value `horizon` takes
 # into account all years in the set `set.yearssel` (here only 2030).
 #
 # We set a social discount rate in the same DataFrame, which will be the default
@@ -212,7 +210,7 @@ accounting_perIndicator = pd.DataFrame(
                 "FuelCost",
             ],
             ["global"],
-            m.set.yearssel,  # we want the accounting to happen for all years we run the optimization for
+            m.set.yearssel,  # accounting for all optimization years
         ]
     )
 )

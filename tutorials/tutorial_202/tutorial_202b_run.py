@@ -16,6 +16,11 @@ if not _path_tut202_data.exists():
     raise IOError("You need to run tutorial 202a first!")
 
 m = Instance.from_path(_path_tut202_data)
+# %% [markdown]
+# To evaluate the effect of the carbon budget, we set up three runs,
+# one with a tight budget and one with loose budget and one with infinite
+# carbon budget (i.e. no emission limit).
+#
 # %%
 # running GAMS from Python script
 m.run(
@@ -25,10 +30,7 @@ m.run(
     postcalc=1,
     roundts=1,
 )
-# %% [markdown]
-# To evaluate the effect of the carbon budget, set up two runs,
-# one with a tight budget and one with no (or infinite) budget.
-# %%
+
 m.parameter.accounting_indicatorbounds.loc[
     idx["global", "horizon", "Carbon"], "upperValue"
 ] = 100000.0

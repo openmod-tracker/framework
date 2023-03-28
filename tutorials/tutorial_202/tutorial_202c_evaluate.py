@@ -112,7 +112,7 @@ def plot_highest_transmission(commodities, name="Loose", region="R1_model"):
     plt.title(
         f"Generation in week with highest transmission to model region R1: {name}"
     )
-    plt.ylim(bottom=0, top=120)
+    plt.ylim(bottom=0, top=150)
     ax2 = ax1.twinx()
     demand_R1.iloc[timeslice].mul(-1).plot(
         kind="line", stacked=True, ax=ax2, color="black"
@@ -120,7 +120,7 @@ def plot_highest_transmission(commodities, name="Loose", region="R1_model"):
     plt.legend(loc="upper right")
     plt.ylabel("Demand in GWh_el")
     ax2.set_ylim(ax1.get_ylim())
-    plt.ylim(bottom=0, top=120)
+    plt.ylim(bottom=0, top=150)
 
     fig.subplots_adjust(bottom=0.1 * demand_R1.index.nlevels)
 
@@ -284,14 +284,21 @@ def plot_total_capacities(df, ax, nodesData, techs, years, upper=800):
     generation_capacities = df.loc[idx[nodesData, years, techs, :, "total"]]
     generation_capacities = (
         generation_capacities.reset_index()
-        .groupby(["accNodesModel","accYears", "techs"])
+        .groupby(["accNodesModel", "accYears", "techs"])
         .agg({"value": sum})
         .loc[idx[nodesData, years, techs], :]
     )
-    generation_capacities = generation_capacities.unstack()
-    generation_capacities.columns = generation_capacities.columns.get_level_values(1)
-    generation_capacities.plot.bar(stacked=True, ax=ax, color=technology_colors)
-    #plt.xticks(rotation=0)  
+    if len(techs) == 1:
+        generation_capacities = generation_capacities.droplevel("techs")
+        generation_capacities = generation_capacities.unstack()
+        generation_capacities.columns = generation_capacities.columns.get_level_values(1)
+        generation_capacities.plot.bar(stacked=False, ax=ax, color=["#cd7f32", "#b7410e", "#465945", "#7ba05b"])
+        plt.xticks(rotation=0)
+    else:
+        generation_capacities = generation_capacities.unstack()
+        generation_capacities.columns = generation_capacities.columns.get_level_values(1)
+        generation_capacities.plot.bar(stacked=True, ax=ax, color=technology_colors)
+        # plt.xticks(rotation=0)
     plt.ylim(bottom=0, top=upper)
 
 
@@ -322,7 +329,9 @@ plt.title("Installed generator capacities of R1_model: Medium")
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-plot_total_capacities(results_tight["converter_caps"], ax1, nodes, generation_techs, years)
+plot_total_capacities(
+    results_tight["converter_caps"], ax1, nodes, generation_techs, years
+)
 plt.legend(loc="upper left")
 plt.ylabel("Total capacity in GW")
 plt.title("Installed generator capacities: Tight")
@@ -358,20 +367,28 @@ plot_total_capacities(
 )
 plt.legend(loc="upper left")
 plt.ylabel("Total storage capacity in GWh")
+plt.title("Installed storage capacities: Tight")
 years = ["2020", "2030", "2040", "2050"]
 
+# %% 
 def plot_year_generation(df, ax, nodesData, techs, commodity, years, upper=600):
     generation_capacities = df.loc[idx[nodesData, years, techs, commodity, "netto"]]
     generation_capacities = (
         generation_capacities.reset_index()
         .astype({col: object for col in generation_capacities.index.names})
-        .groupby(["accNodesModel","accYears", "techs"])
+        .groupby(["accNodesModel", "accYears", "techs"])
+        .agg({"value": sum})
+    )
+    if len(generation_capacities.index.levels[0]) == 1:
+        generation_capacities = (
+        generation_capacities.groupby(["accYears", "techs"])
         .agg({"value": sum})
     )
     generation_capacities = generation_capacities.unstack() / 1000
     generation_capacities.columns = generation_capacities.columns.get_level_values(1)
+
     generation_capacities.plot.bar(stacked=True, ax=ax, color=technology_colors)
-    #plt.xticks(rotation=0)
+    # plt.xticks(rotation=0)
     plt.ylim(bottom=0, top=upper)
 
 
@@ -563,7 +580,9 @@ def plot_emissions_by_budget(df0, df1, df2, ax):
         .swaplevel(0, 1)
         .unstack()
     )
-    df.plot(ax=ax, color=["#70ad47", "#cc99ff", "#b7410e"])#, linestyle=["-.", "-", "."])
+    df.plot(
+        ax=ax, color=["#70ad47", "#cc99ff", "#b7410e"]
+    )  # , linestyle=["-.", "-", "."])
     plt.ylabel("CO2 equivalent in Mtonnes")
     plt.title("Annual system emissions")
     return df
