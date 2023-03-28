@@ -30,10 +30,10 @@ or by downloading [the repository](https://gitlab.com/dlr-ve/esy/remix/framework
 manually and unzipping the content to a system folder of your choice.
 
 Additionally, you need a Python environment to run REMix.
-The following stepsare shown with conda as example, but should work analogously
+The following steps are shown with conda as example, but should work analogously
 with other Python environment managers like ``virtualenv`` or ``mamba``.
 
-When wanting to install the remix.framework package from PyPi, you can do as
+When wanting to install the `remix.framework` package from PyPi, you can do as
 follows:
 
 ```bash
@@ -161,9 +161,9 @@ In Windows, you can do that by adding a line to `Path containing` `%GAMS_DIR%`
 
 ## Check if GAMS installation is working
 
- To check if GAMS is correctly installed on your machine, you can open a Git
- Bash and enter `gams`.
- This should prompt something similar to the following lines of code:
+To check if GAMS is correctly installed on your machine, you can open a Git
+Bash and enter `gams`.
+This should prompt something similar to the following lines of code:
 
 ``` bash
 --- Job ? Start 03/24/23 12:16:07 41.1.0 1682d454 WEX-WEI x86 64bit/MS Windows
