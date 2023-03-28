@@ -782,10 +782,11 @@ charging_avail_uc_minmax = pd.DataFrame(
 m.profile.add(charging_avail_uc_minmax, "converter_activityprofile")
 charging_avail_uc_minmax.iloc[:, 0:9]
 # %%
-# write all *.dat files to `data/` directory
+# write all files to `data/` directory
 m.write(fileformat="dat")
 # %% [markdown]
 #
-# That's it. We have successfully added electric vehicles to our model, specifying a share of the fleet whose charging
-# can be controlled (in contrast to uncontrolled charging). We can now move to part b of the tutorial and run the
-# optimization.
+# That's it. We have successfully added electric vehicles to our model,
+# specifying a share of the fleet whose charging can be controlled (in contrast
+# to uncontrolled charging).
+# We can now move to part b of the tutorial and run the optimization.

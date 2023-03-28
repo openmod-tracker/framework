@@ -23,7 +23,3 @@ m.run(
     postcalc=1,
     roundts=1,
 )
-# %% [markdown]
-# These few lines are everything that is needed to run a REMix model once the
-# data is set up.
-# For the evaluation of results head over to part c of this tutorial.

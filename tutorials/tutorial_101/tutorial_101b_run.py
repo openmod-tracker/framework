@@ -2,10 +2,11 @@
 # ## Part b: running the model
 #
 # In the first script of this tutorial (part a), we configured our model and
-# wrote its content to `*.dat` files.
-# In the following steps, the written `*.dat` files are used as inputs to the
+# wrote its content to files that can be read in by GAMS.
+# In the following steps, the written files are used as inputs to the
 # GAMS optimization.
-# Part a of this tutorial needs to be executed before this part can be
+#
+# N.B.: part a of this tutorial needs to be executed before this part can be
 # successfully run.
 
 # %%
