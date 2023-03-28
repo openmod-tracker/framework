@@ -3,8 +3,9 @@
 ### (1) Error handling - Part (i): Using the `*.lst` file
 
 There are two different kinds of errors a model can have: (i) errors in the structure of the model; and (ii) errors deriving from infeasibilities which make the model not solvable. In this first bonus task, we look at category (i).
+Whenever there is talk about `*.dat` files in the following, they could also be `*.csv` files if you chose the option `"fileformat="csv"` when calling the Instance.write() method.
 
-#### (1.1) Running a model with a mistake in a `*.dat` file
+#### (1.1) Running a model with a mistake in a `*.dat` or `*.csv` file
 
 It is handy to have an idea of how to find and handle error messages in REMix. We will produce such an error in this first bonus task. To do so, change the word "lifeTime" in line 234 to "lifetime", for example. Afterwards, run the model again. It won't solve but give you a `*** Status: Compilation error(s)` message in the log which is terminal output. Find that message.
 
