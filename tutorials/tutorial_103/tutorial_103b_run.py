@@ -1,7 +1,8 @@
 # %% [markdown]
 # ## Part b: running the model
 #
-# For further explanations on what happens in this part of the model execution, refer to `tutorial_101b_run`.
+# For further explanations on what happens in this part of the model execution,
+# refer to `tutorial_101b_run`.
 # %%
 # loading model built in `tutorial_103a_build`
 from remix.framework.api.instance import Instance
@@ -23,5 +24,6 @@ m.run(
     roundts=1,
 )
 # %% [markdown]
-# These few lines are everything that is needed to run a REMix model once the data is set up. For the evaluation of
-# results head over to part c of this tutorial.
+# These few lines are everything that is needed to run a REMix model once the
+# data is set up.
+# For the evaluation of results head over to part c of this tutorial.
