@@ -37,9 +37,7 @@ print(ev_uc_caps)
 
 # %%
 # convert commodity balances to a Pandas DataFrame
-technology_colors = {"EVs": "#FC9A99",
-                     "EVs_CC": "#FC9A99",
-                     "EVs_UC": "#9dc3e6"}
+technology_colors = {"EVs": "#FC9A99", "EVs_CC": "#FC9A99", "EVs_UC": "#9dc3e6"}
 background_color = "#fffaebff"  # #FC9A99
 commodities = results["commodity_balance"]
 # random weekly timeslice
@@ -47,7 +45,7 @@ timeslice = range(8692 - 168, 8692)
 
 # filter for EV storage
 EV_storage = (
-    commodities.loc[idx[:, "DE_model", "2030", ["EVs_CC", "EVs_UC"], "EV_Stored"], :]
+    commodities.loc[idx[:, "R1_model", "2030", ["EVs_CC", "EVs_UC"], "EV_Stored"], :]
     .dropna()
     .groupby(["timeModel", "techs"])
     .sum()
@@ -70,7 +68,7 @@ fig.subplots_adjust(bottom=0.1 * EV_storage.index.nlevels)
 # %%
 # EV demand
 EV_demand = (
-    commodities.loc[idx[:, "DE_model", "2030", "EVs", "driving_energy"], :]
+    commodities.loc[idx[:, "R1_model", "2030", "EVs", "driving_energy"], :]
     .dropna()
     .groupby(["timeModel", "techs"])
     .sum()

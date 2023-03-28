@@ -24,9 +24,7 @@ concepts are:
 If you are not yet familiar with the basic functions of the Pandas package, you
 can check out the 10-minute tutorial to try to get a little more accustomed to
 it: <https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html>
-
 ```
-
 
 ```{toctree}
 :glob:

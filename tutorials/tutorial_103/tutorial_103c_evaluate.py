@@ -1,9 +1,11 @@
 # %% [markdown]
 # ## Part c: evaluation of results
 #
-# As in the first basic tutorial, we want to have a quick look at the optimization results. The first part will be an
-# overview of installed capacities again, in the second part we will have a look at the influence that the battery has
-# on the generation profiles.
+# As in the first basic tutorial, we want to have a quick look at the
+# optimization results.
+# The first part will be an overview of installed capacities again, in the
+# second part we will have a look at the influence that the battery has on the
+# generation profiles.
 
 # %%
 # importing dependencies
@@ -29,83 +31,101 @@ caps = caps[caps > 0.01].dropna()  # Remove all capacities with less than 10 MW
 
 caps.loc[idx[:, "2030", :, "Elec", "total"], :].round(2)
 # %% [markdown]
-# We can now check the installed connection capacities between the different model nodes. This is done in a similar
-# fashion as with the converter capacities.
+# We can now check the installed connection capacities between the different
+# model nodes.
+# This is done in a similar fashion as with the converter capacities.
 # %%
 transport_caps = results["transport_line_caps"]
 
 transport_caps.loc[idx[:, :, :, "2030", :, "Elec", "total"], :].round(2)
 # %% [markdown]
-# To get a feeling on where we benefit from the electrical network, we can check the annual transferred energy between
-# model nodes. Since the network contains information on the direction of flows, we need to also account for the
-# direction. The energy flow from model region A (nodesModel) to B (nodesModel_a) is defined as positive, whereas the
-# flow from B to A is accounted negative. With the "balanceType" entry we can check for the individual flows from A to
-# B (positive), flows from B to A (negative), annual sum of directed flows (netto = positive + negative), annual sum of
-# energy transferred (brutto = positive - negative), or line utilization (flh = brutto / line capacity).
+# To get a feeling on where we benefit from the electrical network, we can check
+# the annual transferred energy between model nodes.
+# Since the network contains information on the direction of flows, we need to
+# also account for the direction.
+# The energy flow from model region A (nodesModel) to B (nodesModel_a) is
+# defined as positive, whereas the flow from B to A is accounted negative.
+# With the "balanceType" entry we can check for the individual flows from A to
+# B (positive), flows from B to A (negative), annual sum of directed flows
+# (netto = positive + negative), annual sum of energy transferred
+# (brutto = positive - negative), or line utilization
+# (flh = brutto / line capacity).
 
 # %%
 transport_flows = results["transport_line_flows_annual"]
-transport_flows = transport_flows[transport_flows.abs() > 0.1].dropna()  # Remove all flows with less than 0.1 GWh
+transport_flows = transport_flows[
+    transport_flows.abs() > 0.1
+].dropna()  # Remove all flows with less than 0.1 GWh
 
-transport_flows = transport_flows.loc[idx[:, :, :, :, :, "Elec", "netto"], :].div(1e3).round(2)  # Convert to TWh
+transport_flows = (
+    transport_flows.loc[idx[:, :, :, :, :, "Elec", "netto"], :].div(1e3).round(2)
+)  # Convert to TWh
 
 transport_flows
 # %% [markdown]
-#  We identified `CH_model` as the main importing model region, so we can further check the behavior of the hourly
-# electricity supply.
+#  We identified `R3_model` as the main importing model region, so we can
+# further check the behavior of the hourly electricity supply.
 
 # %%
-# visualization of commodity balance for model region CH_model
+# visualization of commodity balance for model region R3_model
 commodities = results["commodity_balance"]
 
-elec_CH = (
-    commodities.loc[idx[:, "CH_model", "2030", :, "Elec"], :].groupby(["timeModel", "techs"]).sum().unstack("techs")
+elec_R3 = (
+    commodities.loc[idx[:, "R3_model", "2030", :, "Elec"], :]
+    .groupby(["timeModel", "techs"])
+    .sum()
+    .unstack("techs")
 )
 
-demand_CH = elec_CH.loc[:, idx[:, "Demand"]]
-demand_CH.columns = demand_CH.columns.get_level_values(1)
+demand_R3 = elec_R3.loc[:, idx[:, "Demand"]]
+demand_R3.columns = demand_R3.columns.get_level_values(1)
 
-positive_CH = elec_CH.drop(columns=("value", "Demand"))
-positive_CH = positive_CH[positive_CH > 0].fillna(0)
-positive_CH.columns = positive_CH.columns.get_level_values(1)
+positive_R3 = elec_R3.drop(columns=("value", "Demand"))
+positive_R3 = positive_R3[positive_R3 > 0].fillna(0)
+positive_R3.columns = positive_R3.columns.get_level_values(1)
 
-negative_CH = elec_CH.drop(columns=("value", "Demand"))
-negative_CH = negative_CH[negative_CH < 0].fillna(0)
-negative_CH.columns = negative_CH.columns.get_level_values(1)
+negative_R3 = elec_R3.drop(columns=("value", "Demand"))
+negative_R3 = negative_R3[negative_R3 < 0].fillna(0)
+negative_R3.columns = negative_R3.columns.get_level_values(1)
 # %% [markdown]
 # Finding out the week with the highest / lowest usage of HVDC
 # (The result of the calculation outputs the last hour of the interval)
 
 # %%
 hours_per_interval = 168  # 168 hours per week
-rolling_mean = positive_CH[["HVDC"]].sum(axis=1).rolling(hours_per_interval).mean()
+rolling_mean = positive_R3[["HVDC"]].sum(axis=1).rolling(hours_per_interval).mean()
 last_hour_max = rolling_mean.argmax()
 last_hour_min = rolling_mean.argmin()
 # %%
-# visualization of generation in week with highest transmission to model region CH
-technology_colors = {"CCGT": "#ff5f2d", "PV": "#ffc000", "Wind_onshore": "#9dc3e6", "HVDC": "#70ad47"}
+# visualization of generation in week with highest transmission to model region R3
+technology_colors = {
+    "CCGT": "#ff5f2d",
+    "PV": "#ffc000",
+    "WindOnshore": "#9dc3e6",
+    "HVDC": "#70ad47",
+}
 background_color = "#fffaebff"
 timeslice = range(last_hour_max - hours_per_interval, last_hour_max)
 
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
-positive_CH.iloc[timeslice].plot.area(stacked=True, ax=ax1, color=technology_colors)
+positive_R3.iloc[timeslice].plot.area(stacked=True, ax=ax1, color=technology_colors)
 
 plt.legend(loc="upper left")
 plt.ylabel("Generation in GWh_el")
-plt.title("Generation in week with highest transmission to model region CH")
+plt.title("Generation in week with highest transmission to model region R3")
 
 ax2 = ax1.twinx()
-demand_CH.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
+demand_R3.iloc[timeslice].mul(-1).plot(kind="line", stacked=True, ax=ax2, color="black")
 plt.legend(loc="upper right")
 plt.ylabel("Demand in GWh_el")
 ax2.set_ylim(ax1.get_ylim())
 
-fig.subplots_adjust(bottom=0.1 * demand_CH.index.nlevels)
+fig.subplots_adjust(bottom=0.1 * demand_R3.index.nlevels)
 # %%
 # map defaults and options
-shp_file = "../_input/tutorial"
+shp_file = "../_input/shp_file/tutorial"
 shp_attrcol = "ISO"
 
 lat = [35.0, 57.0]
@@ -119,8 +139,8 @@ centroids = {
 }
 
 plt.rcParams.update({"figure.autolayout": True})  # use tight_layout
-plt.rcParams.update({"figure.titlesize": 20})  # size suptitle
-plt.rcParams.update({"figure.dpi": 75})  # size suptitle
+plt.rcParams.update({"figure.titlesize": 20})  # size subtitle
+plt.rcParams.update({"figure.dpi": 75})  # size subtitle
 plt.rcParams.update({"savefig.dpi": 300})  # dpi
 plt.rcParams.update({"font.size": 16})  # default font size
 plt.rcParams.update({"axes.titlesize": 20})  # title size per subplot
@@ -133,13 +153,18 @@ figsize_single = (7.5, 6)
 df_annual = results["commodity_balance_annual"]
 df_annual = (
     df_annual.reset_index()
-    .replace({"CH_model": "CH", "DE_model": "DE", "FR_model": "FR", "IT_model": "IT"})
+    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
     .set_index(df_annual.index.names)
 )
 df_annual = df_annual.loc[idx[["DE", "CH", "FR", "IT"], "2030", :, "Elec", "netto"]]
 
 map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
-map_wind = df_annual.loc[idx[:, :, "Wind_onshore"], idx[:]].groupby("accNodesModel").sum().div(1e3)
+map_wind = (
+    df_annual.loc[idx[:, :, "WindOnshore"], idx[:]]
+    .groupby("accNodesModel")
+    .sum()
+    .div(1e3)
+)
 
 fig = plt.figure(figsize=figsize_dual)
 fig.patch.set_facecolor(background_color)
@@ -174,7 +199,7 @@ plot_choropleth(
 n2n_flow = results["transport_line_flows_annual"]
 n2n_flow = (
     n2n_flow.reset_index()
-    .replace({"CH_model": "CH", "DE_model": "DE", "FR_model": "FR", "IT_model": "IT"})
+    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
     .set_index(n2n_flow.index.names)
 )
 
@@ -240,8 +265,9 @@ plot_network(
 plt.show()
 # %% [markdown]
 #
-# This concludes the tutorial. You should now have a fundamental understanding on how to use sources, sinks,
-# converters, storages and transport networks in REMix. These build the basics for working with energy system models.
+# This concludes the tutorial. You should now have a fundamental understanding
+# on how to use sources, sinks, converters, storages and transport networks in
+# REMix. These build the basics for working with energy system models.
 #
-# In the following tutorials, specific functions will be introduced such as demand response modeling and the integration
-# of electric vehicles.
+# In the following tutorials, specific functions will be introduced such as
+# demand response modeling and the integration of electric vehicles.
