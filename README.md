@@ -11,17 +11,25 @@ Some key features include:
 - Energy system sectors and beyond such as modeling of energy-water nexus
 - Multi-criteria optimization for ecological and resilience indicators
 
-The documentation of REMix ist hosted online on https://dlr-ve.gitlab.io/esy/remix/framework/.
+The documentation of REMix is hosted online on https://dlr-ve.gitlab.io/esy/remix/framework/.
 
 ## How to use
 
 To run a REMix model, users need a recent [GAMS](https://www.gams.com/)
 installation (version 37 or above).
 
-To install REMix, clone this repository, create a new Python environment and install it through pip:
+To install REMix, clone this repository, create a new Python environment and install it through pip.
+
+Clone with ssh:
 
 ```bash
 git clone git@gitlab.com:dlr-ve/esy/remix/framework.git
+```
+
+Clone with https:
+
+```bash
+git clone https://gitlab.com/dlr-ve/esy/remix/framework.git
 ```
 
 ```bash
