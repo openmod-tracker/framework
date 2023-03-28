@@ -13,10 +13,12 @@
 #
 # ## Part a: setting up the model
 #
-# In this tutorial we have a closer look at **electric vehicles** with controlled and uncontrolled charging.
+# In this tutorial we have a closer look at **electric vehicles** with
+# controlled and uncontrolled charging.
 #
-# We will use the model from tutorial_103 as a base model by reading its `*.dat` files into a Instance object `m`
-# and adding electric vehicles (EVs) to it in every model node.
+# We will use the model from tutorial_103 as a base model by reading its files
+# into a Instance object `m` and adding electric vehicles (EVs) to it in every
+# model node.
 
 # %%
 # importing dependencies

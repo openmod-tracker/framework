@@ -33,7 +33,7 @@
 # energy between the model nodes.
 #
 # As done before, we will use the previous tutorial_102 as a base model by
-# reading its `*.dat` files into an Instance object `m` and adding a transport
+# reading its files into an Instance object `m` and adding a transport
 # technology to it.
 
 # %%
@@ -395,7 +395,7 @@ sourcesink_config.dropna(inplace=True)
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
 # %%
-# writing `*.dat` files to `data/` directory
+# writing files to `data/` directory
 m.write(fileformat="dat")
 # %% [markdown]
 # That's it. We have successfully added transport links to our model.
