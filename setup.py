@@ -82,7 +82,7 @@ setup(
     long_description_content_type="text/markdown",
     author="REMix Developers",
     author_email="remix@dlr.de",
-    url="https://gitlab.com/remix/framework",
+    url="https://gitlab.com/dlr-ve/esy/remix/framework",
     packages=find_namespace_packages(include=["remix.*"]),
     include_package_data=True,
     package_data={"remix.framework.model": ["**/*.gms"]},
@@ -106,9 +106,9 @@ setup(
         "Topic :: Utilities",
     ],
     project_urls={
-        "Documentation": "https://framework.readthedocs.io/",
-        "Changelog": "https://framework.readthedocs.io/en/latest/changelog.html",
-        "Issue Tracker": "https://gitlab.com/remix/framework/issues",
+        "Documentation": "https://dlr-ve.gitlab.io/esy/remix/framework/",
+        "Changelog": "https://gitlab.com/dlr-ve/esy/remix/framework/-/releases",
+        "Issue Tracker": "https://gitlab.com/dlr-ve/esy/remix/framework/-/issues",
     },
     keywords=[
         # eg: 'keyword1', 'keyword2', 'keyword3',
