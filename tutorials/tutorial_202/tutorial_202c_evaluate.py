@@ -371,8 +371,14 @@ def plot_year_generation(df, ax, nodesData, techs, commodity, years, upper=600):
         .groupby(["accNodesModel", "accYears", "techs"])
         .agg({"value": sum})
     )
+    if len(generation_capacities.index.levels[0]) == 1:
+        generation_capacities = (
+        generation_capacities.groupby(["accYears", "techs"])
+        .agg({"value": sum})
+    )
     generation_capacities = generation_capacities.unstack() / 1000
     generation_capacities.columns = generation_capacities.columns.get_level_values(1)
+
     generation_capacities.plot.bar(stacked=True, ax=ax, color=technology_colors)
     # plt.xticks(rotation=0)
     plt.ylim(bottom=0, top=upper)
