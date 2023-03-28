@@ -70,7 +70,9 @@ In that case, such an activity represent the behavior of source or a sink.
 Converters can have multiple activities at the same time.
 The activities are independent of each other in a linear model since there are
 no restrictions on how many activities can be used at the same time.
-Defining more than one activity can be useful, if ....
+Defining more than one activity is needed for CHP technologies for example,
+which can generate electricity and heat (activities "Power generation" and
+"Heat generation").
 Alternatively, you can define different converters with a single activity each
 to represent the same behavior.
 
