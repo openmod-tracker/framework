@@ -288,10 +288,17 @@ def plot_total_capacities(df, ax, nodesData, techs, years, upper=800):
         .agg({"value": sum})
         .loc[idx[nodesData, years, techs], :]
     )
-    generation_capacities = generation_capacities.unstack()
-    generation_capacities.columns = generation_capacities.columns.get_level_values(1)
-    generation_capacities.plot.bar(stacked=True, ax=ax, color=technology_colors)
-    # plt.xticks(rotation=0)
+    if len(techs) == 1:
+        generation_capacities = generation_capacities.droplevel("techs")
+        generation_capacities = generation_capacities.unstack()
+        generation_capacities.columns = generation_capacities.columns.get_level_values(1)
+        generation_capacities.plot.bar(stacked=False, ax=ax, color=["#cd7f32", "#b7410e", "#465945", "#7ba05b"])
+        plt.xticks(rotation=0)
+    else:
+        generation_capacities = generation_capacities.unstack()
+        generation_capacities.columns = generation_capacities.columns.get_level_values(1)
+        generation_capacities.plot.bar(stacked=True, ax=ax, color=technology_colors)
+        # plt.xticks(rotation=0)
     plt.ylim(bottom=0, top=upper)
 
 
@@ -360,9 +367,10 @@ plot_total_capacities(
 )
 plt.legend(loc="upper left")
 plt.ylabel("Total storage capacity in GWh")
+plt.title("Installed storage capacities: Tight")
 years = ["2020", "2030", "2040", "2050"]
 
-
+# %% 
 def plot_year_generation(df, ax, nodesData, techs, commodity, years, upper=600):
     generation_capacities = df.loc[idx[nodesData, years, techs, commodity, "netto"]]
     generation_capacities = (
