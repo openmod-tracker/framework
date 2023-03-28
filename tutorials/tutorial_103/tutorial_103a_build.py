@@ -64,7 +64,7 @@ idx = pd.IndexSlice
 # First we need to set up the link connections in the data by defining the
 # starting and ending node of each link
 # %%
-# "transport_linkStartEnd.dat"
+# "transport_linkStartEnd"
 link_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
 data_nodes = m.set.nodesdata
 
@@ -87,7 +87,7 @@ link_connections
 # Next we define the lengths for each corridor.
 # We can use different distance types.
 # %%
-# "transport_distanceParam.dat"
+# "transport_distanceParam"
 terrains = ["land", "sea"]
 
 link_lengths = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, terrains]))
@@ -106,7 +106,7 @@ m.parameter.add(link_lengths, "transport_distanceparam")
 # With the line corridors now defined, we can start adding lines to be optimized
 # to the model.
 # %%
-# "transport_linesParam.dat"
+# "transport_linesParam"
 transport_techs = ["HVDC"]
 
 link_caps = pd.DataFrame(
@@ -121,7 +121,7 @@ link_caps
 # %% [markdown]
 # Define the technology information of the network
 # %%
-# "transport_techParam.dat"
+# "transport_techParam"
 tech_params = pd.DataFrame(
     index=pd.MultiIndex.from_product([transport_techs, m.set.yearssel])
 )
@@ -133,7 +133,7 @@ tech_params
 # %% [markdown]
 # Define the commodity and rated capacity of the network technology
 # %%
-# "transport_coefficient.dat"
+# "transport_coefficient"
 commodity = ["Elec"]
 
 transport_coefficient = pd.DataFrame(
@@ -146,7 +146,7 @@ transport_coefficient
 # %% [markdown]
 # Define the losses for the converter stations
 # %%
-# "transport_coefPerFlow.dat"
+# "transport_coefPerFlow"
 coef_per_flow = pd.DataFrame(
     index=pd.MultiIndex.from_product([transport_techs, m.set.yearssel, commodity])
 )
@@ -160,7 +160,7 @@ coef_per_flow
 # %% [markdown]
 # Define the losses for the lines per km
 # %%
-# "transport_coefPerDistance.dat"
+# "transport_coefPerDistance"
 coef_per_dist = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [transport_techs, m.set.yearssel, commodity, terrains]
@@ -180,7 +180,7 @@ coef_per_dist
 # (for HVDC this is an AC/DC converter station at the beginning and end of the
 # line)
 # %%
-# "accounting_transportLines.dat"
+# "accounting_transportLines"
 cost_indicators = ["Invest", "OMFix"]
 area = ["global"]
 
@@ -202,7 +202,7 @@ link_indicators
 # Define indicators for each line-km built (this needs the additional set for
 # distance-type modifiers, such as land and sea)
 # %%
-# "accounting_transportDistance.dat"
+# "accounting_transportDistance"
 indicators_distance = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [cost_indicators, area, transport_techs, m.set.yearssel, terrains]
@@ -236,7 +236,7 @@ indicators_distance
 #
 # Add profiles for PV and Wind onshore in for data nodes of R2, R3 and R4.
 # %%
-# "converter_activityProfile.dat"
+# "converter_activityProfile"
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 
 for data_node in ["R3_data", "R2_data", "R4_data"]:
@@ -265,7 +265,7 @@ converter_activityProfile.iloc[:, 0:8]
 # %% [markdown]
 # Add demand data nodes of R2, R3 and R4.
 # %%
-# "sourcesink_profile.dat"
+# "sourcesink_profile"
 demand_R4_R2_CH = profiles[["demand_R4", "demand_R2", "demand_R3"]]
 
 demand_R4_R2_CH = demand_R4_R2_CH.div(1e3).mul(-1)
@@ -288,7 +288,7 @@ demand_R4_R2_CH = demand_R4_R2_CH.set_index(
 m.profile.add(demand_R4_R2_CH, "sourcesink_profile")
 demand_R4_R2_CH.iloc[:, 0:8]
 # %%
-# "sourcesink_config.dat" (demand configuration)
+# "sourcesink_config" (demand configuration)
 demand_cfg = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [["R4_data", "R2_data", "R3_data"], m.set.yearssel, ["Demand"], ["Elec"]]
@@ -301,7 +301,7 @@ demand_cfg
 # %% [markdown]
 # Add converter capacities to the data nodes of R2, R3 and R4.
 # %%
-# "converter_capacityParam.dat"
+# "converter_capacityParam"
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.set.nodesdata, m.set.yearssel, ["CCGT", "PV", "WindOnshore"]]
@@ -332,7 +332,7 @@ m.parameter.add(converter_capacityParam, "converter_capacityparam")
 converter_capacityParam
 # %%
 # limiting the annual sum of fuel imports into a model region
-# "sourcesink_annualSum.dat"
+# "sourcesink_annualSum"
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.set.nodesdata, m.set.yearssel, ["FuelImport"], ["CH4"]]
@@ -361,7 +361,7 @@ sourcesink_annualSum.dropna(inplace=True)
 m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")
 sourcesink_annualSum
 # %%
-# "sourcesink_config.dat" (emission configuration)
+# "sourcesink_config" (emission configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.set.nodesdata, m.set.yearssel, ["Emission"], ["CO2"]]

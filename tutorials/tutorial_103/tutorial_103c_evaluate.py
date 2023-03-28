@@ -139,8 +139,8 @@ centroids = {
 }
 
 plt.rcParams.update({"figure.autolayout": True})  # use tight_layout
-plt.rcParams.update({"figure.titlesize": 20})  # size suptitle
-plt.rcParams.update({"figure.dpi": 75})  # size suptitle
+plt.rcParams.update({"figure.titlesize": 20})  # size subtitle
+plt.rcParams.update({"figure.dpi": 75})  # size subtitle
 plt.rcParams.update({"savefig.dpi": 300})  # dpi
 plt.rcParams.update({"font.size": 16})  # default font size
 plt.rcParams.update({"axes.titlesize": 20})  # title size per subplot

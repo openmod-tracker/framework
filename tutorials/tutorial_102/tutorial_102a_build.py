@@ -65,7 +65,7 @@ idx = pd.IndexSlice
 # As an example, we introduce a lithium-ion battery as electricity storage.
 
 # %%
-# "converter_techParam.dat"
+# "converter_techParam"
 converter_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["Battery"], m.set.yearssel])
 )
@@ -75,7 +75,7 @@ converter_techParam.loc[idx["Battery", :], "activityUpperLimit"] = 1
 m.parameter.add(converter_techParam, "converter_techparam")
 converter_techParam
 # %%
-# "converter_capacityParam.dat"
+# "converter_capacityParam"
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.set.nodesdata, m.set.yearssel, ["Battery"]])
 )
@@ -103,7 +103,7 @@ converter_capacityParam
 # process has an efficiency of 95 %.
 
 # %%
-# "converter_coefficient.dat"
+# "converter_coefficient"
 converter_coefficient = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [["Battery"], m.set.yearssel, ["Charge", "Discharge"], ["Elec", "Elec_LiIon"]]
@@ -127,7 +127,7 @@ converter_coefficient.dropna(how="all", inplace=True)
 m.parameter.add(converter_coefficient, "converter_coefficient")
 converter_coefficient
 # %%
-# "accounting_converterUnits.dat"
+# "accounting_converterUnits"
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [["Invest", "OMFix"], ["global"], ["Battery"], m.set.yearssel]
@@ -165,7 +165,7 @@ accounting_converterUnits
 # easier to represent them as the same technology.
 
 # %%
-# "storage_techParam.dat"
+# "storage_techParam"
 storage_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["Battery"], m.set.yearssel])
 )
@@ -179,7 +179,7 @@ storage_techParam
 # a rated capacity for every storage reservoir unit.
 
 # %%
-# "storage_sizeParam.dat"
+# "storage_sizeParam"
 # size of each storage unit
 storage_sizeParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["Battery"], m.set.yearssel, ["Elec_LiIon"]])
@@ -195,7 +195,7 @@ storage_sizeParam
 # reservoir (8 GWh_ch / unit * 30 units = 240 GWh_ch).
 
 # %%
-# "storage_reservoirParam.dat"
+# "storage_reservoirParam"
 # installed storage reservoir units
 storage_reservoirParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.set.nodesdata, m.set.yearssel, ["Battery"]])
@@ -208,7 +208,7 @@ storage_reservoirParam.dropna(inplace=True)
 m.parameter.add(storage_reservoirParam, "storage_reservoirparam")
 storage_reservoirParam
 # %%
-# "accounting_storageUnits.dat"
+# "accounting_storageUnits"
 # accounting for costs of storage
 accounting_storageUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(

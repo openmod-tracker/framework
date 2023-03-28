@@ -111,7 +111,7 @@ profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 # `R1_data`/`R1_model`, so the other nodes are not needed until tutorial 103.
 
 # %%
-# "map_aggregateNodesModel.dat"
+# "map_aggregateNodesModel"
 # DataFrame for aggregation from data to model regions
 df = pd.DataFrame(
     [
@@ -129,7 +129,7 @@ df.columns = [""]
 m.map.add(df, "aggregatenodesmodel")
 
 # Get the data and model regions based on the mapping
-# "set_nodesData.dat"
+# "set_nodesData"
 m.set.add(
     list(sorted(set(m.map.aggregatenodesmodel.index.get_level_values(0)))), "nodesdata"
 )
@@ -173,7 +173,7 @@ m.set.add(["2030"], "yearssel")  # years to be optimised
 # model regions if wanted.
 
 # %%
-# "accounting_indicatorBounds.dat"
+# "accounting_indicatorBounds"
 # setting the objective function and indicator bounds
 accounting_indicatorBounds = pd.DataFrame(
     index=pd.MultiIndex.from_product([["global"], ["horizon"], ["SystemCost"]])
@@ -200,7 +200,7 @@ accounting_indicatorBounds
 # - `FuelCost` : costs for imports of methane into the model regions (in MEUR/MWh)
 
 # %%
-# "accounting_perIndicator.dat"
+# "accounting_perIndicator"
 # set up accounting per indicator for all years to calculate
 accounting_perIndicator = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -236,7 +236,7 @@ accounting_perIndicator
 # We are trying to use the same ones throughout the tutorials, however.
 
 # %%
-# "converter_techParam.dat"
+# "converter_techParam"
 # setting technology parameters
 converter_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["CCGT", "PV", "WindOnshore"], m.set.yearssel])
@@ -259,7 +259,7 @@ converter_techParam.loc[
 m.parameter.add(converter_techParam, "converter_techparam")
 converter_techParam
 # %%
-# "converter_capacityParam.dat"
+# "converter_capacityParam"
 # defining upper and/or lower limits for converter technologies
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -288,14 +288,12 @@ converter_capacityParam
 # and carbon dioxide as a by-product of the combustion process.
 #
 # For the renewable energy sources wind and PV we model the activity `Powergen`
-# as generating electricity with an efficiency of 1, because sun and wind are
-# theoretically infinitely available, so no "fuel" is actually lost in the
-# conversion process.
-# The actual potential for wind and solar energy is also modeled, but later on
-# (as "activities", see below).
+# by setting a value of 1, which is arbitrary in this case, however, since the
+# actual potential for wind and solar energy is modeled as "activityProfile"
+# below, which overwrites this value.
 
 # %%
-# "converter_coefficient.dat"
+# "converter_coefficient"
 converter_coefficient = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [
@@ -333,7 +331,7 @@ converter_coefficient
 # up to 10 * 1 GWh/h * 0.24 = 2.4 GWh/h.
 
 # %%
-# "converter_activityProfile.dat"
+# "converter_activityProfile"
 # load the profiles DataFrame, select its PV and WindOnshore columns
 converter_activityProfile = profiles[["PV", "WindOnshore"]]
 
@@ -356,7 +354,7 @@ converter_activityProfile = converter_activityProfile.reset_index().set_index(
 m.profile.add(converter_activityProfile, "converter_activityprofile")
 converter_activityProfile.iloc[:, 0:8]
 # %%
-# "accounting_converterUnits.dat"
+# "accounting_converterUnits"
 # setting the costs of technologies
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -429,7 +427,7 @@ accounting_converterUnits
 # that this profile needs to be matched exactly on an hour-by-hour level.
 
 # %%
-# "sourcesink_profile.dat"
+# "sourcesink_profile"
 # load the profiles DataFrame, select the demand column
 sourcesink_profile = profiles[["demand_R1"]]
 
@@ -457,7 +455,7 @@ sourcesink_profile.iloc[:, 0:8]
 # as fixed profile.
 
 # %%
-# "sourcesink_config.dat" (demand configuration)
+# "sourcesink_config" (demand configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.set.nodesdata, m.set.yearssel, ["Demand"], ["Elec"]]
@@ -481,7 +479,7 @@ sourcesink_config
 # money.
 
 # %%
-# "sourcesink_annualSum.dat"
+# "sourcesink_annualSum"
 # limiting the annual sum of fuel imports into a model region
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -495,7 +493,7 @@ sourcesink_annualSum.dropna(inplace=True)
 m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")
 sourcesink_annualSum
 # %%
-# "sourcesink_config.dat" (import configuration)
+# "sourcesink_config" (import configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.set.nodesdata, m.set.yearssel, ["FuelImport"], ["CH4"]]
@@ -508,7 +506,7 @@ sourcesink_config.dropna(inplace=True)
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
 # %%
-# "accounting_sourcesinkFlow.dat"
+# "accounting_sourcesinkFlow"
 # setting a cost for methane imports
 accounting_sourcesinkFlow = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -531,7 +529,7 @@ accounting_sourcesinkFlow
 # the carbon flow out of the system and imposes an associated cost.
 
 # %%
-# "sourcesink_annualSum.dat"
+# "sourcesink_annualSum"
 # limiting annual sum of carbon emissions
 sourcesink_annualSum = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -544,7 +542,7 @@ sourcesink_annualSum.dropna(inplace=True)
 m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")
 sourcesink_annualSum
 # %%
-# "sourcesink_config.dat" (emission configuration)
+# "sourcesink_config" (emission configuration)
 sourcesink_config = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [m.set.nodesdata, m.set.yearssel, ["Emission"], ["CO2"]]
