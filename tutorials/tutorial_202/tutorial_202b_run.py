@@ -21,7 +21,7 @@ m = Instance.from_path(_path_tut202_data)
 # one with a tight budget and one with loose budget and one with infinite
 # carbon budget (i.e. no emission limit).
 #
-# # %%
+# %%
 # running GAMS from Python script
 m.run(
     resultfile="tutorial_202_loose",
