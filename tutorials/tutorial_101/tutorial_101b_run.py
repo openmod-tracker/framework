@@ -2,10 +2,11 @@
 # ## Part b: running the model
 #
 # In the first script of this tutorial (part a), we configured our model and
-# wrote its content to `*.dat` files.
-# In the following steps, the written `*.dat` files are used as inputs to the
+# wrote its content to files that can be read in by GAMS.
+# In the following steps, the written files are used as inputs to the
 # GAMS optimization.
-# Part a of this tutorial needs to be executed before this part can be
+#
+# N.B.: part a of this tutorial needs to be executed before this part can be
 # successfully run.
 
 # %%
@@ -30,8 +31,8 @@ m.datadir = _path_tut101_data
 # using GAMS.
 # We do that from this Python script using the function `run` from the Instance.
 # The model can also be optimized from a terminal of choice. To do this instead,
-# open up a terminal and call `run_remix` AFTER writing the `*.dat` files with
-# part a of the tutorial.
+# open up a terminal and call `run_remix` AFTER writing the files with part a of
+# the tutorial.
 #
 # ```
 # cd /path/to/tutorial_101/
@@ -56,9 +57,9 @@ m.run(
 #
 # `modeldir` : path to model directory (can be set relative or absolute)
 #
-# `datadir` : instruction to look for `*.dat` files in a specific directory
+# `datadir` : instruction to look for data files in a specific directory
 #
-# `scendir` : instruction to look for `*.dat` files in a specific directory;
+# `scendir` : instruction to look for data files in a specific directory;
 #             REMix default: datadir
 #
 # `resultdir` : instruction to store the resulting `*.gdx` file in a specific

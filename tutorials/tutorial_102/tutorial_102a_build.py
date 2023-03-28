@@ -13,13 +13,18 @@
 #
 # ## Part a: setting up the model
 #
-# In this tutorial we have a closer look at **storage technologies**. In the first tutorial we had renewable energies in
-# the system and checked two weeks with the highest and lowest renewable generation. The feed-in from renewable
-# energies was mainly limited by the feed-in profiles. As a next step, in this tutorial we include technologies to
-# store the electrical energy from the volatile renewable sources and thus add a flexibility.
+# In this tutorial we have a closer look at **storage technologies**.
+# In the first tutorial we had renewable energies in the system and checked two
+# weeks with the highest and lowest renewable generation.
+# The feed-in from renewable energies was mainly limited by the feed-in
+# profiles.
+# As a next step, in this tutorial we include technologies to store the
+# electrical energy from the volatile renewable sources and thus add a
+# flexibility.
 #
-# As mentioned during tutorial_101, we will use it as a base model here by reading its `*.dat` files into an Instance
-# object `m` and adding a storage technology to it.
+# As mentioned during tutorial_101, we will use it as a base model here by
+# reading its files into an Instance object `m` and adding a storage technology
+# to it.
 
 # %%
 # importing dependencies
@@ -44,23 +49,29 @@ idx = pd.IndexSlice
 # %% [markdown]
 # ### Adding a storage technology
 #
-# After loading the model and dependencies from our base model (i.e. `tutorial_101a_build.py`), we can now simply add
-# the components of the storage.
+# After loading the model and dependencies from our base model (i.e.
+# `tutorial_101a_build.py`), we can now simply add the components of the
+# storage.
 #
 # Storage technologies are typically comprised of two parts:
 # (1) the energy storage itself;
 # (2) the component for charging and discharging the storage.
 #
-# Similarly, in REMix the storages are also built on top of two different components. A storage converter for charging
-# and discharging a storage reservoir and that reservoir itself that contains the chosen commodity (in this case
+# Similarly, in REMix the storages are also built on top of two different
+# components.
+# A storage converter for charging and discharging a storage reservoir and that
+# reservoir itself that contains the chosen commodity (in this case
 # electricity).
 #
 # #### The charging/discharging unit (=converter)
 #
-# First, we will define the storage converter, i.e. the charging/discharging unit.
+# First, we will define the storage converter, i.e. the charging/discharging
+# unit.
 #
-# We can use the same features we used for the converters of conventional power plants. The difference is that a storage
-# by definition converts one commodity into the same commodity (e.g. electricity to electricity).
+# We can use the same features we used for the converters of conventional power
+# plants.
+# The difference is that a storage by definition converts one commodity into the
+# same commodity (e.g. electricity to electricity).
 #
 # As an example, we introduce a lithium-ion battery as electricity storage.
 
@@ -228,7 +239,7 @@ accounting_storageUnits.fillna(0, inplace=True)
 m.parameter.add(accounting_storageUnits, "accounting_storageunits")
 accounting_storageUnits
 # %%
-# write all `*.dat` files to `data/` directory
+# write all files to `data/` directory
 m.write(fileformat="dat")
 # %% [markdown]
 # That's it. We have successfully added a lithium-ion battery as storage

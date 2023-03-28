@@ -41,26 +41,35 @@ idx = pd.IndexSlice
 # %% [markdown]
 # ### General introduction to building models in REMix
 #
-# For the setup of a model in REMix, preprocessing of data is necessary. To do that, the tutorials make use of Pandas
-# DataFrames. These are separately set up and collected in lists, before these are being written to *.dat files that
-# are used as input to the solver.
+# For the setup of a model in REMix, preprocessing of data is necessary.
+# To do that, the tutorials make use of Pandas DataFrames.
+# These are separately set up and collected in lists, before these are being
+# written to files that are used as input to the solver.
 #
-# For the creation of Pandas (pd) DataFrames, we will typically use the pd.DataFrame class. In addition, we use the
-# pd.MultiIndex.from_product() method to generate a multi-index (e.g. three index layers with the first describing the
-# indicator, the second describing the indicator used to derive the first indicator and third the years).
+# For the creation of Pandas (pd) DataFrames, we will typically use the
+# pd.DataFrame class.
+# In addition, we use the pd.MultiIndex.from_product() method to generate a
+# multi-index (e.g. three index layers with the first describing the indicator,
+# the second describing the indicator used to derive the first indicator and
+# third the years).
 #
-# In the following section, the lists to collect the Pandas DataFrames in are initialized in the Instance
-# `m` (as in "model"). This object is a container in which we will collect all necessary model data.
+# In the following section, the lists to collect the Pandas DataFrames in are
+# initialized in the Instance `m` (as in "model").
+# This object is a container in which we will collect all necessary model data.
 #
-# Not all of the lists initialized with the Instance `m` will be filled in this first tutorial. This is
-# especially true for storage technologies and energy transportation. These two concepts (and more) will be introduced
-# in later tutorials.
+# Not all of the lists initialized with the Instance `m` will be filled in this
+# first tutorial.
+# This is especially true for storage technologies and energy transportation.
+# These two concepts (and more) will be introduced in later tutorials.
 #
-# One more note: if you do not provide a feature (i.e. fill an empty list), REMix will run anyway without that feature
-# but with the other available files/features, unless that feature is strictly necessary, like a regional mapping.
+# One more note: if you do not provide a feature (i.e. fill an empty list),
+# REMix will run anyway without that feature but with the other available
+# files/features, unless that feature is strictly necessary, like a regional
+# mapping.
 #
-# If you are not yet familiar with the basic functions of Pandas, you can check out the 10-minute tutorial in the
-# Pandas documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html
+# If you are not yet familiar with the basic functions of Pandas, you can check
+# out the 10-minute tutorial in the Pandas documentation:
+# https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html
 
 # %%
 # initialize model structure of REMix
@@ -556,12 +565,12 @@ sourcesink_config
 # ### Writing DataFrames to files
 #
 # In this section we collect the DataFrames from the previous sections and
-# convert them to `*.dat` files inside the folder which was specified in the
+# convert them to files inside the folder which was specified in the
 # beginning or the `data/` directory by default. Writing to `*.csv` files will
 # work similarly.
 
 # %%
-# write all *.dat files to `data/` folder
+# write all files to `data/` folder
 m.write(fileformat="dat")
 # %% [markdown]
 # We have finished building our REMix data model now. In part b of this

@@ -11,17 +11,25 @@ Some key features include:
 - Energy system sectors and beyond such as modeling of energy-water nexus
 - Multi-criteria optimization for ecological and resilience indicators
 
-The documentation of REMix ist hosted online on https://remix.pages.gitlab.dlr.de/framework/.
+The documentation of REMix is hosted online on https://dlr-ve.gitlab.io/esy/remix/framework/.
 
 ## How to use
 
 To run a REMix model, users need a recent [GAMS](https://www.gams.com/)
 installation (version 37 or above).
 
-To install REMix, clone this repository, create a new Python environment and install it through pip:
+To install REMix, clone this repository, create a new Python environment and install it through pip.
+
+Clone with ssh:
 
 ```bash
-git clone https://gitlab.dlr.de/remix/framework.git
+git clone git@gitlab.com:dlr-ve/esy/remix/framework.git
+```
+
+Clone with https:
+
+```bash
+git clone https://gitlab.com/dlr-ve/esy/remix/framework.git
 ```
 
 ```bash
@@ -31,7 +39,7 @@ conda activate remix-env
 pip install -e .[dev]
 ```
 
-Please find the extensive installation instructions in the [online documentation](https://remix.pages.gitlab.dlr.de/docs/install-remix.html).
+Please find the extensive [installation instructions in the online documentation](https://dlr-ve.gitlab.io/esy/remix/framework/dev/getting-started/install-remix.html).
 
 Additionally, a data project is required which contains the parametrization of
 the model scope and technologies. We provide
@@ -46,7 +54,7 @@ remix run --datadir=/path/to/data/folder/of/your/model/data
 ```
 
 All configuration options available with the command line tool are documented
-in the online documentation (https://remix.pages.gitlab.dlr.de/framework/dev/reference/index.html).
+in the [technical documentation](https://dlr-ve.gitlab.io/esy/remix/framework/dev/documentation/tech-docs/index.html).
 
 ## Latest publications using REMix
 
@@ -58,18 +66,14 @@ in the online documentation (https://remix.pages.gitlab.dlr.de/framework/dev/ref
 Contributions are welcome, and they are greatly appreciated! Every little bit
 helps, and credit will always be given. To learn how to contribute to REMix we
 have included a respective section in our
-[online documentation](https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html).
-
-## Authors
-
-https://remix.pages.gitlab.dlr.de/framework/dev/authors.html
-
-## Contributors
-
-https://remix.pages.gitlab.dlr.de/framework/dev/contributing.html
+[online documentation](https://dlr-ve.gitlab.io/esy/remix/framework/dev/contributing/index.html).
 
 ## Acknowledgments
 
-The development of REMix has been financed through a lot of projects over the years. These are:
-
-...
+The development of the REMix model version published open source was made
+possible by the funding of BMWK and BMWF in the projects UNSEEN (BMWK, FKZ
+03EI1004A), Sesame Seed (BMWK, FKZ 03EI1021B), Fahrplan Gaswende (BMWK, FKZ
+03EI1030B), ReMoDigital (BMWK, FKZ 03EI1020B), MuSeKo (BMWK, FKZ 03ET4038B),
+INTEEVER-II (BMWK, FKZ 03ET4069A), START (BMBF, FKZ 03EK3046D), HINT (BMBF, FKZ
+03SF0690) as well as the DLR internal projects NaGsys and CarnotBat
+(Programmorientierte Förderung der Helmholtz-Gemeinschaft).

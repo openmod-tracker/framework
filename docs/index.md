@@ -123,3 +123,19 @@ documentation/index
 
 contributing/index
 ```
+
+Credit
+
+The picture put as placeholder until the actual REMix logo is released is
+licenced under CC-0 and originates from
+https://publicdomainvectors.org/en/free-clipart/Miso-soup-serving-vector-drawing/13731.html.
+
+## Acknowledgments
+
+The development of the REMix model version published open source was made
+possible by the funding of BMWK and BMWF in the projects UNSEEN (BMWK, FKZ
+03EI1004A), Sesame Seed (BMWK, FKZ 03EI1021B), Fahrplan Gaswende (BMWK, FKZ
+03EI1030B), ReMoDigital (BMWK, FKZ 03EI1020B), MuSeKo (BMWK, FKZ 03ET4038B),
+INTEEVER-II (BMWK, FKZ 03ET4069A), START (BMBF, FKZ 03EK3046D), HINT (BMBF, FKZ
+03SF0690) as well as the DLR internal projects NaGsys and CarnotBat
+(Programmorientierte Förderung der Helmholtz-Gemeinschaft).
