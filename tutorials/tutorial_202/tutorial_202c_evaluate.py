@@ -112,7 +112,7 @@ def plot_highest_transmission(commodities, name="Loose", region="R1_model"):
     plt.title(
         f"Generation in week with highest transmission to model region R1: {name}"
     )
-    plt.ylim(bottom=0, top=120)
+    plt.ylim(bottom=0, top=150)
     ax2 = ax1.twinx()
     demand_R1.iloc[timeslice].mul(-1).plot(
         kind="line", stacked=True, ax=ax2, color="black"
@@ -120,7 +120,7 @@ def plot_highest_transmission(commodities, name="Loose", region="R1_model"):
     plt.legend(loc="upper right")
     plt.ylabel("Demand in GWh_el")
     ax2.set_ylim(ax1.get_ylim())
-    plt.ylim(bottom=0, top=120)
+    plt.ylim(bottom=0, top=150)
 
     fig.subplots_adjust(bottom=0.1 * demand_R1.index.nlevels)
 
