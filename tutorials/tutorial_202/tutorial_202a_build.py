@@ -217,8 +217,8 @@ accounting_indicatorBounds
 # `accounting_perIndicator` DataFrame.
 #
 # - `Invest` : investment cost for a technology unit (in MEUR/MW)
-# - `OMVar` : variable operation and maintenance cost (in MEUR/MWh)
 # - `OMFix` : fix operation and maintenance costs (in MEUR/MW/year)
+# - `OMVar` : variable operation and maintenance cost (in MEUR/MWh)
 # - `FuelCost` : costs for imports of methane into the model regions (in MEUR/MWh)
 #
 # Indicators can also be used to set soft constraints in the system like how
@@ -234,12 +234,12 @@ accounting_indicatorBounds
 # are to tight. To do that, we define slack indicators which allow the model to
 # be solvable in such cases:
 #
-# - `Slack_Delta_PV` : assigns an additional cost if more capacity is needed
-# than allowed with `Delta_PV`.
-# - `Slack_Delta_Wind` : assigns an additional cost if more capacity is needed
-# than allowed with `Delta_Wind`.
 # - `Slack_Carbon` : assigns a cost to excess emissions of `Carbon`. This can be
 # understood as carbon tax.
+# - `Slack_Delta_PV` : assigns an additional cost if more capacity is needed
+# than allowed with `Delta_PV` (prevents infeasible model).
+# - `Slack_Delta_Wind` : assigns an additional cost if more capacity is needed
+# than allowed with `Delta_Wind` (prevents infeasible model).
 #
 # %%
 # "accounting_perIndicator.dat"
@@ -251,8 +251,8 @@ accounting_perIndicator = pd.DataFrame(
             [
                 "Invest",
                 "OMFix",
-                "FuelCost",
                 "OMVar",
+                "FuelCost",
                 "Slack_Carbon",
                 "Slack_Delta_PV",
                 "Slack_Delta_Wind",
@@ -260,12 +260,12 @@ accounting_perIndicator = pd.DataFrame(
             ["global"],
             [
                 "horizon"
-            ],  # "horizon" := we want the accounting to happen for all years we run the optimization for
+            ],  # "horizon" := accounting for all optimization years
         ]
     )
 )
 accounting_perIndicator.loc[
-    idx[["SystemCost"], ["Invest", "OMFix", "FuelCost", "OMVar"]], "perIndicator"
+    idx[["SystemCost"], ["Invest", "OMFix", "OMVar", "FuelCost"]], "perIndicator"
 ] = 1
 accounting_perIndicator.loc[idx[["SystemCost"], slack_indexes], "perIndicator"] = 1500
 accounting_perIndicator.loc[idx[["SystemCost"], ["Slack_Carbon"]], "perIndicator"] = 0.6
