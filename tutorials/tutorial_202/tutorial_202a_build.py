@@ -15,9 +15,6 @@
 #
 # %% [markdown]
 # ### Setting up Python
-#
-# In this first section, we are importing the Python packages needed to
-# build the model.
 
 # %%
 # importing dependencies
