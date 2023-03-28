@@ -370,7 +370,7 @@ plt.ylabel("Total storage capacity in GWh")
 plt.title("Installed storage capacities: Tight")
 years = ["2020", "2030", "2040", "2050"]
 
-# %% 
+# %%
 def plot_year_generation(df, ax, nodesData, techs, commodity, years, upper=600):
     generation_capacities = df.loc[idx[nodesData, years, techs, commodity, "netto"]]
     generation_capacities = (
@@ -606,5 +606,3 @@ def filter_emissions(df):
 
 df = plot_emissions_by_budget(indicator_tight, indicator, indicator_infinite, ax1)
 plt.show()
-
-# %%
