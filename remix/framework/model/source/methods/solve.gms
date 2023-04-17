@@ -11,7 +11,7 @@ $if not set solver          $set solver          cplex
 $if not set equlist         $set equlist         0
 $if not set solvelink       $set solvelink       0
 $if not set optfile         $set optfile         1
-$if not set holdfixed       $set holdfixed       1
+$if not set holdfixed       $set holdfixed       0
 $if not set pathopt         $set pathopt         foresight
 
 * ==== general solver options ====
@@ -31,6 +31,7 @@ $if not set predual         $set predual         -1
 $if not set parallel        $set parallel        1
 $if not set baralg          $set baralg          0
 $if not set barstartalg     $set barstartalg     1
+$if not set barcolnz        $set barcolnz        0
 $if not set rerun           $set rerun           0
 
 * ==== copt options ====
@@ -81,6 +82,7 @@ $ife %crossover%=0 put "solutiontype 2" /;
 put "startalg 4" /;
 put "epgap %epgap%" /;
 put "quality 1" /;
+put "barcolnz %barcolnz%" /;
 put "threads %threads%" /;
 put "parallelmode %parallel%" /;
 $if set randomseed put "randomseed %randomseed%" /;

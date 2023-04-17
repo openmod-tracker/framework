@@ -6,8 +6,8 @@
 
 * // ## Advanced features
 * //
-* // You can find a more detailed explanation of the {ref}`MIP features <explanations_mip_label>`.
-** // There is also a more detailed explanation on the modeling of outages at the {ref}`resilience section <explanations_resilience_label>`.
+* // You can find a more detailed explanation of the %curly_open%ref%curly_close%`MIP features <explanations_mip_label>`.
+** // There is also a more detailed explanation on the modeling of outages at the %curly_open%ref%curly_close%`resilience section <explanations_resilience_label>`.
 * //
 * // In the following table you can see which modifications you have to make to your data to use the different features.
 * //
@@ -20,7 +20,7 @@
 * // the converter_coefficient_parameters "minLoad" and/or "maxLoad" for the according technologies, vintages, activities and commodities. You can then for example set different "coefficient" values for each activity in converter_coefficient.dat |
 ** // | Outages | You have to include the converter_outageProfile.dat-file and while executing the model you have to set --method=resilience |
 
-* // ## %curly_open%ref%curly_close%`Sets <remix_model_sets_label>`
+* // ## %curly_open%ref%curly_close%`sets <remix_model_sets_label>`
 * //
 * // ### set_converter_techs.dat
 * // In this file all converter technologies are listed that can be used within your model.
@@ -486,7 +486,7 @@ converter_unitsTotal.fx(nodesModel,years,converter_techs,vintage)
     and converter_unitBoundsFixed(nodesModel,years,converter_techs))
   = converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit");
 
-converter_unitsOnline_MIP.up(timeModel,nodesModel,years,converter_techs,vintage)
+converter_unitsOnline_MIP.up(timeModelToCalc,nodesModel,years,converter_techs,vintage)
     $(converter_usedTech(nodesModel,years,converter_techs,vintage)
       and converter_techParam(converter_techs,vintage,"mipDispatch") = 1)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
@@ -496,7 +496,7 @@ converter_unitsTotal_MIP.up(nodesModel,years,converter_techs,vintage)
       and converter_techParam(converter_techs,vintage,"mipUnits") = 1)
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 
-converter_unitsUsingActivity_MIP.up(timeModel,nodesModel,years,converter_techs,vintage,activity)
+converter_unitsUsingActivity_MIP.up(timeModelToCalc,nodesModel,years,converter_techs,vintage,activity)
     $(converter_usedTech(nodesModel,years,converter_techs,vintage)
       and (converter_hasMinLoad(converter_techs, vintage)
             or converter_hasMaxLoad(converter_techs, vintage)))

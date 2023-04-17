@@ -7,7 +7,7 @@ from nbconvert.preprocessors import ExecutePreprocessor
 from nbconvert.exporters import MarkdownExporter, RSTExporter
 
 TUTORIALS_PATH = "tutorials"
-TARGET_DIRECTORY = "docs/tutorials"
+TARGET_DIRECTORY = "docs/getting-started/tutorials"
 
 def main():
     if len(sys.argv) > 1:
@@ -34,6 +34,7 @@ def parse_markdown_from_tutorials(base_directory):
         image_folder = output_path.joinpath("images")
         image_folder.mkdir(exist_ok=True, parents=True)
         for part in tutorial_parts:
+            print(f"Running Tutorial: {part}")
             run_path = tutorial_directory
             resources = {"metadata": {"path": run_path}}
             exec_proc = ExecutePreprocessor(timeout=None)

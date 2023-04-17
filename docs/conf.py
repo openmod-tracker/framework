@@ -33,12 +33,12 @@ master_doc = "index"
 project = "REMix"
 year = "2022"
 author = "DLR"
-copyright = "{0}, {1}".format(year, author)
+copyright = "{0} {1}".format(author, year)
 version, release = __version__.split(" - ")
 
 extlinks = {
-    "issue": ("https://gitlab.com/remix/framework/issues/%s", "#%s"),
-    "pr": ("https://gitlab.com/remix/framework/pull/%s", "PR #%s"),
+    "issue": ("https://gitlab.com/dlr-ve/esy/remix/framework/-/issues/%s", "#%s"),
+    "mr": ("https://gitlab.com/dlr-ve/esy/remix/framework/-/merge_requests/%s", "MR #%s"),
 }
 
 root_doc = "index"
@@ -60,7 +60,7 @@ html_css_files = ["css/custom.css"]
 
 
 # Define the json_url for our version switcher.
-json_url = "https://remix.pages.gitlab.dlr.de/framework/_static/versions.json"
+json_url = "https://dlr-ve.gitlab.io/esy/remix/framework/_static/versions.json"
 
 # Set up the version switcher.  The versions.json is stored in the doc repo.
 if os.environ.get('CIRCLE_JOB', False) and \
@@ -75,23 +75,25 @@ else:
 html_theme_options = {
     "external_links": [
         {
-            "url": "https://gitlab.dlr.de/remix/framework/-/releases",
+            "url": "https://gitlab.com/dlr-ve/esy/remix/framework/-/releases",
             "name": "Changelog",
         },
     ],
-    "gitlab_url": "https://gitlab.dlr.de/remix/framework",
-    "header_links_before_dropdown": 5,
+    "gitlab_url": "https://gitlab.com/dlr-ve/esy/remix/framework/",
+    "header_links_before_dropdown": 6,
     "logo": {
         "text": "REMix",
         "image_light": "images/logo.png",
         "image_dark": "images/logo.png"
     },
     "use_edit_page_button": True,
-    "show_toc_level": 1,
+    "show_toc_level": 4,
     "navbar_align": "left",
     "navbar_center": ["navbar-nav"],
     "announcement": "",
-    "show_nav_level": 1,
+    "navigation_depth": 4,
+    "show_nav_level": 4,
+    "collapse_navigation": False,
     "navbar_start": ["navbar-logo"],
     "navbar_end": ["version-switcher", "theme-switcher", "navbar-icon-links"],
     "footer_items": ["copyright", "sphinx-version"],

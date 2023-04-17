@@ -1,6 +1,7 @@
 import os
 import shutil
 import sys
+import re
 from subprocess import PIPE
 from subprocess import Popen
 
@@ -51,10 +52,11 @@ def _find_gams_pythonapi():
             "environment variables are configured appropriately."
         )
         raise GAMSPathError(msg)
-
+    version = _get_gams_version(gams_exe)
     sitepkg = site.getsitepackages()
     pydir = sys.base_prefix
-
+    syspath = sys.path
+    
     # for GAMS Python to find the environment with REMix installed
     if os.getenv("GMSPYTHONHOME") is None:
         os.environ["GMSPYTHONHOME"] = pydir
@@ -74,26 +76,57 @@ def _find_gams_pythonapi():
     gamspy = os.path.join(gams_dir, "apifiles", "Python", "gams")
     gamspy_api = os.path.join(gams_dir, "apifiles", "Python", f"api_{gams_pyver}")
 
+    if int(version) < 42:
+        if not os.path.isdir(gamspy_api):
+            msg = (
+                "Could not find the GAMS python API for your Python version. "
+                f"The following folder could not be found: {gamspy_api}"
+            )
+            raise GAMSPathError(msg)
+            
+        apifiles = [gamspy_api, gamspy]
+
+        if gamspy_api not in syspath:
+            sys.path.append(gamspy_api)
+    else:
+        # in 42 the GAMS embedded functionality is somewhere else
+        gamspy = os.path.join(gams_dir, "GMSPython", "Lib", "site-packages", "gams")
+        apifiles = [gamspy]
     # for GAMS Python to find its own Python modules
     pythonpath = os.getenv("PYTHONPATH")
     if pythonpath is None:
-        os.environ["PYTHONPATH"] = os.pathsep.join(sitepkg + [gamspy, gamspy_api])
+        os.environ["PYTHONPATH"] = os.pathsep.join(sitepkg + apifiles)
     elif gamspy not in pythonpath:
         os.environ["PYTHONPATH"] = os.pathsep.join(
-            sitepkg + [
-                gamspy,
-                gamspy_api,
-                os.environ["PYTHONPATH"]
-            ]
+            sitepkg + [os.environ["PYTHONPATH"]] + apifiles
         )
 
     # for your environment Python to find the GAMS Python modules
-    syspath = sys.path
+    
     if gamspy not in syspath:
         sys.path.append(gamspy)
 
-    if gamspy_api not in syspath:
-        sys.path.append(gamspy_api)
+    return version
+
+
+def _get_gams_version(executable):
+    """Returns the version of the GAMS distribution installed.
+
+    Parameters
+    ----------
+    executable : str, optional
+        Path to the GAMS executable.
+
+    Returns
+    -------
+    int
+        Major version of GAMS executable.
+    """
+    p = Popen([f"{executable}"], stdout=PIPE)
+    response = p.communicate()
+    message = response[0].decode("utf-8")
+    version = re.search("GAMS Release\s*:\s*([0-9]+\.[0-9]+\.[0-9]+)", message)[1]
+    return int(version.split(".")[0])
 
 
 def run_remix(**kwargs):

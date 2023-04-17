@@ -21,9 +21,7 @@ $onEmbeddedCode  Python:
         if model_dir not in path:
             path.append(model_dir)
         from remix.framework.tools.inheritance import main_inheritance
-
-
-
+        
     scr_dir = Path(r'%gams.scrDir% '.strip()).as_posix()
     base_path = Path(r'%datadir% '.strip()).as_posix()
     scen_dir = Path(r'%scendir% '.strip()).as_posix()

@@ -15,7 +15,7 @@ stages:
   before_script:
     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
   rules:
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH && $DOCS_ON_DEMAND != "1"
       changes:
         - testing/test_instances.py
         - testing/*/**/*
@@ -24,7 +24,7 @@ stages:
         - .gitlab-ci.yml
         - setup.py
 
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND != "1"
       changes:
         - testing/test_instances.py
         - testing/*/**/*
@@ -37,12 +37,12 @@ stages:
   before_script:
     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
   rules:
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH && $DOCS_ON_DEMAND != "1"
       changes:
         - testing/*.py
         - remix/framework/**/*
         - .gitlab-ci.yml
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND != "1"
       changes:
         - testing/*.py
         - remix/framework/**/*
@@ -219,6 +219,10 @@ pages:
     - !reference [.doc_rules, before_script]
   script:
     - git fetch --all
+    - git checkout "$CI_COMMIT_REF_NAME"
+    - git branch --set-upstream-to=origin/$CI_COMMIT_REF_NAME $CI_COMMIT_REF_NAME
+    - git rebase
+    - echo "$CI_COMMIT_REF_NAME"
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
     - python ./docs/scripts/remove_unused_pages.py

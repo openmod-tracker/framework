@@ -14,7 +14,6 @@ from remix.framework.api.run import default_run_remix_kwargs
 from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import extract_sets
 from remix.framework.schema.templates import sm
-from remix.framework.schema.templates import default_dataframes
 from remix.framework.schema.templates import distribute_dictionary
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
@@ -178,7 +177,8 @@ class Instance(DirectoryDataset):
                     else:
                         element[parameter] = element[parameter]
                     if isinstance(element[parameter].index, MultiIndex):
-                        for i, level in enumerate(element[parameter].index.levels):
+                        for i in range(len(element[parameter].index.levels)):
+                            level = element[parameter].index.get_level_values(i).unique()
                             current_level = [l for l in level if l not in ["global", "horizon"]]
                             if parameter_sets[i] not in infer_sets:
                                 infer_sets[parameter_sets[i]] = set(current_level)
