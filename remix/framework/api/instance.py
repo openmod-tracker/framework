@@ -455,6 +455,10 @@ def container_factory(descriptor, name="Container"):
             """Extract all dataflieds of a class object."""
             _attrs = [a for a in dir(self) if not a.startswith("_") and not callable(getattr(self, a))]
             self._attrs = [a for a in _attrs if a not in ["name", "custom_defaults"]]
+            if self.name == "Parameters":
+                self._org_cols_params = {}
+                for a in self._attrs:
+                    self._org_cols_params.update({a: getattr(self, a)})
 
         def add(self, new_data, label):
             """Add new data to the exsisting data while checking the validity of the new data beforehand.
@@ -564,13 +568,14 @@ def container_factory(descriptor, name="Container"):
                 In case illegal column names are provided in the new data.
             """
             if isinstance(current_data, DataFrame) and isinstance(new_data, DataFrame):
-                if not set(new_data.columns).issubset(current_data.columns) and len(current_data.columns) > 0:
-                    illegal = list(set(new_data.columns) - set(current_data.columns))
+                legal = self._org_cols_params[label].columns
+                if not set(new_data.columns).issubset(legal):
+                    illegal = list(set(new_data.columns) - set(legal))
                     msg = (
-                        f'You have provided the following illegal column names: "'
+                        'You have provided the following illegal column names: "'
                         + '", "'.join(illegal)
                         + f'". The list of available column names for {label} are: "'
-                        + '", "'.join(current_data.columns)
+                        + '", "'.join(legal)
                         + '".'
                     )
                     raise ValueError(msg)
