@@ -332,7 +332,7 @@ class Instance(DirectoryDataset):
         name : str, optional
             name of the scenario, by default "base".
         roundts : int, optional
-            Round the timeseries to match the GAMS maximum filelength restriction, by default 1.
+            Round the timeseries to match the GAMS maximum file length restriction, by default 1.
         logger : FunctionType, optional
             A logging function that takes strings as input, by default lambda x: None.
         inherit : bool, optional
@@ -687,7 +687,7 @@ def container_factory(descriptor, name="Container"):
 
 
 def __managed_attribute(name: str):
-    storage_name = "_" + name.lower()
+    storage_name = f"_{name.lower()}"
 
     @property
     def prop(self):
