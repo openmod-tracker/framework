@@ -26,7 +26,7 @@ def merge_dfs(df_list: list):
     pandas.DataFrame
         single pandas.DataFrame.
     """
-    if df_list := [df for df in df_list if not df.empty]:
+    if len(df_list) > 0:
         df_out = pd.concat(df_list, axis=0)
         df_out.index.names = df_list[0].index.names
         df_out = df_out.groupby(level=list(range(df_out.index.nlevels))).agg("last")
