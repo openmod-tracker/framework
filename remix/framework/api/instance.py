@@ -140,7 +140,7 @@ class Instance(DirectoryDataset):
 
         Returns
         -------
-        pandas.dataframe
+        pandas.DataFrame
             In case inspect is True, else returns NoneType.
         """
         if infer:
@@ -235,7 +235,7 @@ class Instance(DirectoryDataset):
         return infer_sets
 
     def update_dataframes(self):
-        """Update dataframes using the current state of containers."""
+        """Update DataFrames using the current state of containers."""
         sets = self.set.serialize()
         sets = {f"set_{k}": v for k, v in sets.items()}
         parameters = self.parameter.serialize()
@@ -338,9 +338,9 @@ class Instance(DirectoryDataset):
         inherit : bool, optional
             Inherit the scenario, by default False.
         as_lists : bool, optional
-            Read the dataframes nested in lists if True, by default False.
+            Read the DataFrames nested in lists if True, by default False.
         custom_defaults : dict, optional
-            Dictionary with custom default values for some datafields, by default None.
+            Dictionary with custom default values for some data fields, by default None.
         index_names : bool, optional
             Read with index names if True, by default False.
 
@@ -372,7 +372,7 @@ class Instance(DirectoryDataset):
         Parameters
         ----------
         dataframes : dict
-             Dictionary of input DataFrames.
+            Dictionary of input DataFrames.
         version : str, optional
             REMix model version, by default "latest".
         name : str, optional
@@ -446,13 +446,13 @@ def container_factory(descriptor, name="Container"):
             """
             if label not in self._attrs:
                 msg = (
-                    f"The Instance {self.name} do not have any data with the label '{label}'. Please check, if you "
+                    f"The Instance {self.name} does not have any data with the label '{label}'. Please check, if you "
                     "specified the correct label."
                 )
                 raise AttributeError(msg)
 
         def _make_attrs(self):
-            """Extract all dataflieds of a class object."""
+            """Extract all datafields of a class object."""
             _attrs = [a for a in dir(self) if not a.startswith("_") and not callable(getattr(self, a))]
             self._attrs = [a for a in _attrs if a not in ["name", "custom_defaults"]]
             if self.name == "Parameters":
@@ -461,11 +461,11 @@ def container_factory(descriptor, name="Container"):
                     self._org_cols_params.update({a: getattr(self, a)})
 
         def add(self, new_data, label):
-            """Add new data to the exsisting data while checking the validity of the new data beforehand.
+            """Add new data to the existing data while checking the validity of the new data beforehand.
 
             Parameters
             ----------
-            new_data : pd.Dataframe, list
+            new_data : pd.DataFrame, list
                 New data to be added to the data container.
             label : str
                 Name of the data to be added.
@@ -581,6 +581,7 @@ def container_factory(descriptor, name="Container"):
                     raise ValueError(msg)
                 setattr(self, f"_{label}", merge_dfs([current_data, new_data]))
             else:
+                # FIXME: this does nothing, does it?
                 current_data.append(new_data)
 
         def _check_datatype_on_add(self, data):
@@ -588,7 +589,7 @@ def container_factory(descriptor, name="Container"):
 
             Parameters
             ----------
-            data : pd.DataFrame
+            data : pandas.DataFrame
                 Data to be added to the model.
 
             Raises

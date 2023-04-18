@@ -179,8 +179,8 @@ set pc_accounting_indicatorBounds
     upperValue          "Upper Value | Value of the upper bound for the indicator | | number | {indicator} | OEO_00000104:constraint"
     discount            "Discount | The social discount rate for the indicator | | number | {indicator} | MISSING_TERM:social discount rate"
     integral            "Integral Indicator | If enabled, the indicator will also be accounted for the years between the year slices | | boolean | {none} | OEO_00000339:program parameter"
-    endyear             "End Year for Integral| (Only required for integral indicators) The number of years used for the last year slice or perpetuity | | integer | {none} | OEO_00000339:program parameter"
-    mga                 "Modeling to Generate Alternatives (MGA)|Set the indicator to a MGA distance to be maximized | | boolean | {none} | OEO_00000339:program parameter"
+    endyear             "End Year for Integral | (Only required for integral indicators) The number of years used for the last year slice or perpetuity | | integer | {none} | OEO_00000339:program parameter"
+    mga                 "Modeling to Generate Alternatives (MGA) | Set the indicator to a MGA distance to be maximized | | boolean | {none} | OEO_00000339:program parameter"
     pareto              "Pareto-front indicator | Set the secondary indicator for the Pareto-front indicator, -1 for minimization, 1 for maximization | enum:[1,0,-1] | integer | {none} | OEO_00000339:program parameter"
     /;
 table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
