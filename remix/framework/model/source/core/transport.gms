@@ -433,7 +433,7 @@ transport_linesDecom.fx(linksModel,years,transport_techs,vintage)
 transport_linesTotal.fx(linksModel,years,transport_techs,vintage)
   $(transport_usedTech(linksModel,years,transport_techs,vintage)
     and transport_lineBoundsFixed(linksModel,years,transport_techs))
-  = transport_linesTotal.fx(linksModel,years,transport_techs,vintage);
+  = transport_linesTotal.l(linksModel,years,transport_techs,vintage);
 
 transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
     $(transport_usedTech(linksModel,years,transport_techs,vintage)
