@@ -617,10 +617,10 @@ Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     =e=
     sum(years$
-          (converter_availTech(nodesModelSel,years,converter_techs,vintage)
-            and years.val > sum(yearsToCalc$sameas(yearsToCalc+1, yearsSel), yearsToCalc.val) - converter_techParam(converter_techs,vintage,'LifeTime')
-            and years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
-        converter_unitsBuild(nodesModelSel,years,converter_techs,vintage));
+        (converter_availTech(nodesModelSel,years,converter_techs,vintage)
+          and years.val > sum(yearsToCalc$sameas(yearsToCalc+1, yearsSel), yearsToCalc.val) - converter_techParam(converter_techs,vintage,'LifeTime')
+          and years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
+      converter_unitsBuild(nodesModelSel,years,converter_techs,vintage));
 
 
 * // ### Converter Units Free Decommission
