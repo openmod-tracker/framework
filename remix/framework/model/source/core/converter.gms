@@ -231,7 +231,6 @@ converter_decomTech(nodesModel,years,converter_techs,vintage)
         and yearsToCalc.val <= smax(years_a$converter_availTech(nodesModel,years_a,converter_techs,vintage), years_a.val) + converter_techParam(converter_techs,vintage,"lifeTime")), 1))
   = yes;
 
-
 * Mapping for used activities and commodities
 set converter_usedActCom(converter_techs,vintage,activity,commodity);
 option converter_usedActCom < converter_coefficient;
@@ -622,7 +621,6 @@ Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel,converter_techs,vintage)
           and years.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
       converter_unitsBuild(nodesModelSel,years,converter_techs,vintage));
 
-
 * // ### Converter Units Free Decommission
 * // Restricts the free decommissioning of units over the planning period.
 * // {Eq_converter_unitsFreeDecom}
@@ -652,7 +650,6 @@ Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel,converter_techs,vintage)
             and yearsToCalc.val >= sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val) 
             and yearsToCalc.val <= yearsSel.val - converter_techParam(converter_techs,vintage,'LifeTime')),
         converter_unitsBuild(nodesModelSel,yearsToCalc,converter_techs,vintage));
-
 
 * // ### Converter Units Upper Limit
 * // Upper bound for the total number of units.
