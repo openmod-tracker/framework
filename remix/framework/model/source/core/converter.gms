@@ -489,15 +489,15 @@ converter_unitBoundsFixed(nodesModel,years,converter_techs)
 converter_unitsBuild.fx(nodesModel,years,converter_techs,vintage)
   $(converter_availTech(nodesModel,years,converter_techs,vintage)
     and converter_unitBoundsFixed(nodesModel,years,converter_techs))
-  = converter_unitsBuild.lo(nodesModel,years,converter_techs,vintage);
+  = converter_unitsBuild.l(nodesModel,years,converter_techs,vintage);
 converter_unitsDecom.fx(nodesModel,years,converter_techs,vintage)
   $(converter_usedTech(nodesModel,years,converter_techs,vintage)
     and converter_unitBoundsFixed(nodesModel,years,converter_techs))
-  = converter_unitsDecom.lo(nodesModel,years,converter_techs,vintage);
+  = converter_unitsDecom.l(nodesModel,years,converter_techs,vintage);
 converter_unitsTotal.fx(nodesModel,years,converter_techs,vintage)
   $(converter_usedTech(nodesModel,years,converter_techs,vintage)
     and converter_unitBoundsFixed(nodesModel,years,converter_techs))
-  = converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit");
+  = converter_unitsTotal.l(nodesModel,years,converter_techs,vintage);
 
 converter_unitsOnline_MIP.up(timeModelToCalc,nodesModel,years,converter_techs,vintage)
     $(converter_usedTech(nodesModel,years,converter_techs,vintage)

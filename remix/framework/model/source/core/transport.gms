@@ -425,15 +425,15 @@ transport_lineBoundsFixed(linksModel,years,transport_techs)
 transport_linesBuild.fx(linksModel,years,transport_techs,vintage)
   $(transport_availTech(linksModel,years,transport_techs,vintage)
     and transport_lineBoundsFixed(linksModel,years,transport_techs))
-  = transport_linesBuild.lo(linksModel,years,transport_techs,vintage);
+  = transport_linesBuild.l(linksModel,years,transport_techs,vintage);
 transport_linesDecom.fx(linksModel,years,transport_techs,vintage)
   $(transport_usedTech(linksModel,years,transport_techs,vintage)
     and transport_lineBoundsFixed(linksModel,years,transport_techs))
-  = transport_linesDecom.lo(linksModel,years,transport_techs,vintage);
+  = transport_linesDecom.l(linksModel,years,transport_techs,vintage);
 transport_linesTotal.fx(linksModel,years,transport_techs,vintage)
   $(transport_usedTech(linksModel,years,transport_techs,vintage)
     and transport_lineBoundsFixed(linksModel,years,transport_techs))
-  = transport_linesParam(linksModel,years,transport_techs,"linesLowerLimit");
+  = transport_linesTotal.fx(linksModel,years,transport_techs,vintage);
 
 transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
     $(transport_usedTech(linksModel,years,transport_techs,vintage)

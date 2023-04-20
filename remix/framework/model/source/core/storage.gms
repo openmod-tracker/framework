@@ -409,15 +409,15 @@ storage_unitBoundsFixed(nodesModel,years,storage_techs)
 storage_unitsBuild.fx(nodesModel,years,storage_techs,vintage)
   $(storage_availTech(nodesModel,years,storage_techs,vintage)
     and storage_unitBoundsFixed(nodesModel,years,storage_techs))
-  = storage_unitsBuild.lo(nodesModel,years,storage_techs,vintage);
+  = storage_unitsBuild.l(nodesModel,years,storage_techs,vintage);
 storage_unitsDecom.fx(nodesModel,years,storage_techs,vintage)
   $(storage_usedTech(nodesModel,years,storage_techs,vintage)
     and storage_unitBoundsFixed(nodesModel,years,storage_techs))
-  = storage_unitsDecom.lo(nodesModel,years,storage_techs,vintage);
+  = storage_unitsDecom.l(nodesModel,years,storage_techs,vintage);
 storage_unitsTotal.fx(nodesModel,years,storage_techs,vintage)
   $(storage_usedTech(nodesModel,years,storage_techs,vintage)
     and storage_unitBoundsFixed(nodesModel,years,storage_techs))
-  = storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit");
+  = storage_unitsTotal.fx(nodesModel,years,storage_techs,vintage);
 
 storage_unitsTotal_MIP.up(nodesModel,years,storage_techs,vintage)
     $(storage_usedTech(nodesModel,years,storage_techs,vintage)
