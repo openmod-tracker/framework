@@ -88,10 +88,21 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             
         + sum ((years_a,converter_techs,vintage)
                     $(converter_availTech(nodesModelSel,years_a,converter_techs,vintage)
+                        and years_a.val < sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
                         and accounting_converterUnits(indicator_a,nodesModelSel,converter_techs,vintage,"useAnnuity") = 1
                         and years_a.val + accounting_converterUnits(indicator_a,nodesModelSel,converter_techs,vintage,"amorTime") > yearsSel.val 
                         and years_a.val <= yearsSel.val ),
             converter_unitsBuild(nodesModelSel,years_a,converter_techs,vintage)
+            * accounting_converterUnits(indicator_a,nodesModelSel,converter_techs,vintage,"perUnitBuild") 
+            * accounting_annuityFactor_converter(indicator_a,nodesModelSel,converter_techs,vintage) )
+
+        + sum ((yearsToCalc,converter_techs,vintage)
+                    $(converter_availTech(nodesModelSel,yearsToCalc,converter_techs,vintage)
+                        and yearsToCalc.val >= sum(yearsToCalc_a$(ord(yearsToCalc_a)>1), yearsToCalc_a.val)
+                        and accounting_converterUnits(indicator_a,nodesModelSel,converter_techs,vintage,"useAnnuity") = 1
+                        and yearsToCalc.val + accounting_converterUnits(indicator_a,nodesModelSel,converter_techs,vintage,"amorTime") > yearsSel.val 
+                        and yearsToCalc.val <= yearsSel.val ),
+            converter_unitsBuild(nodesModelSel,yearsToCalc,converter_techs,vintage)
             * accounting_converterUnits(indicator_a,nodesModelSel,converter_techs,vintage,"perUnitBuild") 
             * accounting_annuityFactor_converter(indicator_a,nodesModelSel,converter_techs,vintage) )
 
@@ -139,10 +150,21 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             
         + sum ((years_a,storage_techs,vintage)
                     $(storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
+                        and years_a.val < sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
                         and accounting_storageUnits(indicator_a,nodesModelSel,storage_techs,vintage,"useAnnuity") = 1
                         and years_a.val + accounting_storageUnits(indicator_a,nodesModelSel,storage_techs,vintage,"amorTime") > yearsSel.val 
                         and years_a.val <= yearsSel.val ),
             storage_unitsBuild(nodesModelSel,years_a,storage_techs,vintage)
+            * accounting_storageUnits(indicator_a,nodesModelSel,storage_techs,vintage,"perUnitBuild") 
+            * accounting_annuityFactor_storage(indicator_a,nodesModelSel,storage_techs,vintage) )
+
+        + sum ((yearsToCalc,storage_techs,vintage)
+                    $(storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
+                        and yearsToCalc.val >= sum(yearsToCalc_a$(ord(yearsToCalc_a)>1), yearsToCalc_a.val)
+                        and accounting_storageUnits(indicator_a,nodesModelSel,storage_techs,vintage,"useAnnuity") = 1
+                        and yearsToCalc.val + accounting_storageUnits(indicator_a,nodesModelSel,storage_techs,vintage,"amorTime") > yearsSel.val 
+                        and yearsToCalc.val <= yearsSel.val ),
+            storage_unitsBuild(nodesModelSel,yearsToCalc,storage_techs,vintage)
             * accounting_storageUnits(indicator_a,nodesModelSel,storage_techs,vintage,"perUnitBuild") 
             * accounting_annuityFactor_storage(indicator_a,nodesModelSel,storage_techs,vintage) )
             
@@ -173,12 +195,25 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
 
         + sum ((linksModelToCalc,years_a,transport_techs,vintage)
                     $(transport_availTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                        and years_a.val < sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
                         and transport_incidenceModel(nodesModelSel,linksModelToCalc) <> 0 
                         and accounting_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage,"useAnnuity") = 1
                         and years_a.val + accounting_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage,"amorTime") > yearsSel.val 
                         and years_a.val <= yearsSel.val ),
             0.5
             * transport_linesBuild(linksModelToCalc,years_a,transport_techs,vintage)
+            * accounting_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage,"perLineBuild") 
+            * accounting_annuityFactor_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage) )
+
+        + sum ((linksModelToCalc,yearsToCalc,transport_techs,vintage)
+                    $(transport_availTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                        and yearsToCalc.val >= sum(yearsToCalc_a$(ord(yearsToCalc_a)>1), yearsToCalc_a.val)
+                        and transport_incidenceModel(nodesModelSel,linksModelToCalc) <> 0 
+                        and accounting_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage,"useAnnuity") = 1
+                        and yearsToCalc.val + accounting_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage,"amorTime") > yearsSel.val 
+                        and yearsToCalc.val <= yearsSel.val ),
+            0.5
+            * transport_linesBuild(linksModelToCalc,yearsToCalc,transport_techs,vintage)
             * accounting_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage,"perLineBuild") 
             * accounting_annuityFactor_transportLines(indicator_a,linksModelToCalc,transport_techs,vintage) )
 
@@ -193,12 +228,26 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
 
         + sum ((linksModelToCalc,years_a,transport_techs,vintage,distanceType)
                     $(transport_availTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                        and years_a.val < sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
                         and transport_incidenceModel(nodesModelSel,linksModelToCalc) <> 0 
                         and accounting_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType,"useAnnuity") = 1 
                         and years_a.val + accounting_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType,"amorTime") > yearsSel.val 
                         and years_a.val <= yearsSel.val ),
             0.5
             * transport_linesBuild(linksModelToCalc,years_a,transport_techs,vintage)
+            * transport_distanceParam(linksModelToCalc,distanceType,"distance")
+            * accounting_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType,"perDistanceBuild") 
+            * accounting_annuityFactor_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType) )
+
+        + sum ((linksModelToCalc,yearsToCalc,transport_techs,vintage,distanceType)
+                    $(transport_availTech(linksModelToCalc,yearsSel,transport_techs,vintage)
+                        and yearsToCalc.val >= sum(yearsToCalc_a$(ord(yearsToCalc_a)>1), yearsToCalc_a.val)
+                        and transport_incidenceModel(nodesModelSel,linksModelToCalc) <> 0 
+                        and accounting_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType,"useAnnuity") = 1 
+                        and yearsToCalc.val + accounting_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType,"amorTime") > yearsSel.val 
+                        and yearsToCalc.val <= yearsSel.val ),
+            0.5
+            * transport_linesBuild(linksModelToCalc,yearsToCalc,transport_techs,vintage)
             * transport_distanceParam(linksModelToCalc,distanceType,"distance")
             * accounting_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType,"perDistanceBuild") 
             * accounting_annuityFactor_transportDistance(indicator_a,linksModelToCalc,transport_techs,vintage,distanceType) )
