@@ -118,8 +118,8 @@ storage_hasDegradation(storage_techs,vintage)
 set pc_storage_sizeParam 
     / 
     size                "Size coefficient | Coefficient for reservoir size per unit | minimum:0 | number | {capacity_per_unit} | OEO_00230000:storage capacity"
-    selfdischarge       "Self discharge rate | Rate of self discharge per time step relative to the current state of charge | | number | {rate} | MISSING_TERM:self-discharge"
-    selfdischargeAbs    "Absolute self discharge | Absolute rate of self discharge per time step | | number | {rate} | MISSING_TERM:self-discharge"
+    selfdischarge       "Self discharge rate | Rate of self discharge per time step relative to the current state of charge | maximum:0 | number | {rate} | MISSING_TERM:self-discharge"
+    selfdischargeAbs    "Absolute self discharge | Absolute rate of self discharge per time step | maximum:0 | number | {rate} | MISSING_TERM:self-discharge"
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
 $onDelim
