@@ -61,7 +61,7 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
         non_set_map = [fil for fil in Path(datadir).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
         with open(non_set_map[0], "r") as check_file:
             first_line = check_file.readline()
-            no_names = bool(re.search("\,\,+", first_line)) or bool(re.search("\,\s+\,\s+", first_line))
+            no_names = bool(re.search(r"\,\,+", first_line)) or bool(re.search(r"\,\s+\,\s+", first_line))
     else:
         no_names=False
 
