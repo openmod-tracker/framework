@@ -917,7 +917,7 @@ class TestTransform:
             assert dat_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                names = not bool(re.search("\s\s+\d+", first_line))
+                names = not bool(re.search(r"\s\s+\d+", first_line))
                 assert names, f"Error at {_file}"
 
     def test_transform_dat_to_csv_scenarios(self, tmp_path):
