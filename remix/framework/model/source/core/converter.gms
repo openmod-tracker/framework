@@ -161,8 +161,8 @@ option clear = converter_activityProfileLoad;
 * // {table_converter_coefficient}
 set pc_converter_coefficient
     /
-    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. | required:True | number | {rate} | OEO_00030019:process atribute"
-    constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load | | number | {none} | OEO_00030019:process atribute"
+    coefficient         "Converter Coefficients | Coefficients for used or provided commodities per activity and unit in full load. | required:True | number | {rate} | OEO_00030019:process attribute"
+    constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load | | number | {none} | OEO_00030019:process attribute"
     minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity | | number | {rate} | OEO_00000339:program parameter"
     maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity | | number | {rate} | OEO_00000339:program parameter"
     /;
