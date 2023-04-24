@@ -955,7 +955,7 @@ class TestTransform:
             assert csv_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                names = not bool(re.search("\,\,+", first_line))
+                names = not bool(re.search(r"\,\,+", first_line))
                 assert names, f"Error at {_file}"
 
         with open(tmp_path.joinpath("converter_activityprofile.csv"), "r") as check_file:
