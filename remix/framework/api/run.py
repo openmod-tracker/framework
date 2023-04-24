@@ -125,7 +125,7 @@ def _get_gams_version(executable):
     p = Popen([f"{executable}"], stdout=PIPE)
     response = p.communicate()
     message = response[0].decode("utf-8")
-    version = re.search("GAMS Release\s*:\s*([0-9]+\.[0-9]+\.[0-9]+)", message)[1]
+    version = re.search(r"GAMS Release\s*:\s*([0-9]+\.[0-9]+\.[0-9]+)", message)[1]
     return int(version.split(".")[0])
 
 

@@ -144,7 +144,7 @@ def read_dat(file: str):
     df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines)
 
     if isinstance(df.index, pd.RangeIndex):
-        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None)
+        df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None, dtype=str)
         df = df.set_index(list(df.columns))
         if type(df.index) != pd.MultiIndex:
             df.index = df.index.astype(str)
