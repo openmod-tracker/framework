@@ -135,9 +135,9 @@ $onempty
 set pc_storage_SoCParam 
     / 
     SoC             "State of charge | Nominal SoC of this state | | number | {none} | MISSING_TERM:State of charge"
-    cRate           "Maximum charge rate | Maximum charge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process attribute"
-    eRate           "Maximum discharge rate | Maximum discharge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process attribute"
-    selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC | | number | {none} | MISSING_TERM:self-discharge"
+    cRate           "Maximum charge rate | Maximum charge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
+    eRate           "Maximum discharge rate | Maximum discharge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
+    selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC | maximum:0 | number | {none} | MISSING_TERM:self-discharge"
     /;
 table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
 $ondelim
