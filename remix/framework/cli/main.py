@@ -1,6 +1,6 @@
 from typing import Optional
 
-import pkg_resources
+from importlib.metadata import entry_points
 from typer import Exit
 from typer import Option
 from typer import Typer
@@ -12,7 +12,7 @@ program = Typer()
 
 CLI_PLUGINS = {
     entry_point.name: entry_point.load()
-    for entry_point in pkg_resources.iter_entry_points("remix.plugins")
+    for entry_point in entry_points()["remix.plugins"]
 }
 CONTEXT_SETTINGS = {
     "allow_extra_args": True,

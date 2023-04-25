@@ -4,11 +4,10 @@ __version__ = '0.8.0 - dev'
 
 import os
 
-import pkg_resources
+import importlib.resources
 
 
-
-__gamscode__ = pkg_resources.resource_filename('remix.framework', 'model/')
+__gamscode__ = os.path.join(importlib.resources.files("remix.framework"), "model")
 __testingpath__ = os.path.relpath(os.path.normpath(__gamscode__ + "../../../testing/"))
 __remixhome__ = os.path.join(os.path.expanduser("~"), ".remix")
 __versionhome__ = os.path.join(os.path.expanduser("~"), ".remix", __version__)
