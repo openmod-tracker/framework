@@ -8,7 +8,7 @@ import importlib.resources
 
 
 __gamscode__ = os.path.join(importlib.resources.files("remix.framework"), "model")
-__testingpath__ = os.path.relpath(os.path.normpath(__gamscode__ + "../../../testing/"))
+__testingpath__ = os.path.normpath(__gamscode__ + "../../../../testing/")
 __remixhome__ = os.path.join(os.path.expanduser("~"), ".remix")
 __versionhome__ = os.path.join(os.path.expanduser("~"), ".remix", __version__)
 
