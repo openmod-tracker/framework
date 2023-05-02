@@ -175,7 +175,7 @@ class Dataset:
             if (map_format == "dat") | (extension == ".dat"):
                 to_dat(data, join(parent, filename))
             else:
-                data.to_csv(join(parent, filename))
+                data.to_csv(join(parent, filename), float_format="%.5g")
 
     def write_set_file(self, data, parent, name, extension, **kwargs):
         """Write a set file.
@@ -227,7 +227,7 @@ class Dataset:
                     if any(old_index):
                         old_index.append("timeModel")
                         data.index.names = old_index
-                data.to_csv(join(parent, filename))
+                data.to_csv(join(parent, filename), float_format="%.4g")
 
     @classmethod
     def from_dataframes(cls, dataframes: dict, version="latest", name="default", **kwargs):
