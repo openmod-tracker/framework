@@ -93,10 +93,10 @@ set pc_storage_techParam
     usageDegradation             "Usage Degradation | Indicate whether the storage unit has charge-based degradation states | | boolean | {none} | OEO_00000339:program parameter"
     sequentialDegradationStates  "Sequential Degradation States | The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time | | boolean | {none} | OEO_00000339:program parameter"
     sequentialSoC                "Sequential SoC | The unit states of charge have to be used in sequential order and can only involve two neighboring SoCs at any time | | boolean | {none} | OEO_00000339:program parameter"
-    maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour | minimum:0 | number | {rate} | OEO_00030019:process atribute"
-    maxERate                     "Max Discharging Rate | Maximum discharging rate in unit capacities per hour | minimum:0 | number | {rate} | OEO_00030019:process atribute"
-    chargingLoss                 "Relative charging loss | Charging loss per unit provided to the storage | minimum:0 | number | {rate} | OEO_00030019:process atribute"
-    dischargingLoss              "Relative discharging loss | Discharging loss per unit taken from the storage | minimum:0 | number | {rate} | OEO_00030019:process atribute"
+    maxCRate                     "Max Charging Rate | Maximum charging rate in unit capacities per hour | minimum:0 | number | {rate} | OEO_00030019:process attribute"
+    maxERate                     "Max Discharging Rate | Maximum discharging rate in unit capacities per hour | minimum:0 | number | {rate} | OEO_00030019:process attribute"
+    chargingLoss                 "Relative charging loss | Charging loss per unit provided to the storage | minimum:0 | number | {rate} | OEO_00030019:process attribute"
+    dischargingLoss              "Relative discharging loss | Discharging loss per unit taken from the storage | minimum:0 | number | {rate} | OEO_00030019:process attribute"
 
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
@@ -117,9 +117,9 @@ storage_hasDegradation(storage_techs,vintage)
 * // {table_storage_sizeParam} 
 set pc_storage_sizeParam 
     / 
-    size                "Size coefficient | Coefficient for reservoir size per unit | minimum:0 | integer | {capacity_per_unit} | OEO_00230000:storage capacity"
-    selfdischarge       "Self discharge rate | Rate of self discharge per time step relative to the current state of charge | | number | {rate} | MISSING_TERM:self-discharge"
-    selfdischargeAbs    "Absolute self discharge | Absolute rate of self discharge per time step | | number | {rate} | MISSING_TERM:self-discharge"
+    size                "Size coefficient | Coefficient for reservoir size per unit | minimum:0 | number | {capacity_per_unit} | OEO_00230000:storage capacity"
+    selfdischarge       "Self discharge rate | Rate of self discharge per time step relative to the current state of charge | maximum:0 | number | {rate} | MISSING_TERM:self-discharge"
+    selfdischargeAbs    "Absolute self discharge | Absolute rate of self discharge per time step | maximum:0 | number | {rate} | MISSING_TERM:self-discharge"
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
 $onDelim
@@ -137,7 +137,7 @@ set pc_storage_SoCParam
     SoC             "State of charge | Nominal SoC of this state | | number | {none} | MISSING_TERM:State of charge"
     cRate           "Maximum charge rate | Maximum charge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
     eRate           "Maximum discharge rate | Maximum discharge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
-    selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC | | number | {none} | MISSING_TERM:self-discharge"
+    selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC | maximum:0 | number | {none} | MISSING_TERM:self-discharge"
     /;
 table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
 $ondelim

@@ -844,7 +844,7 @@ class TestTransform:
             assert csv_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                no_names = bool(re.search("\,\,+", first_line))
+                no_names = bool(re.search(r"\,\,+", first_line))
                 assert no_names, f"Error at {_file}"
 
     def test_transform_dat_to_index_csv(self, tmp_path):
@@ -856,7 +856,7 @@ class TestTransform:
             assert csv_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                names = not bool(re.search("\,\,+", first_line))
+                names = not bool(re.search(r"\,\,+", first_line))
                 assert names, f"Error at {_file}"
 
     def test_transform_index_csv_to_dat(self, tmp_path):
@@ -868,7 +868,7 @@ class TestTransform:
             assert dat_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                names = not bool(re.search("\s\s+\d+", first_line))
+                names = not bool(re.search(r"\s\s+\d+", first_line))
                 assert names, f"Error at {_file}"
 
     def test_transform_no_index_csv_to_dat(self, tmp_path):
@@ -880,7 +880,7 @@ class TestTransform:
             assert dat_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                names = not bool(re.search("\s\s+\d+", first_line))
+                names = not bool(re.search(r"\s\s+\d+", first_line))
                 assert names, f"Error at {_file}"
 
     def test_add_index_csv(self, tmp_path):
@@ -892,7 +892,7 @@ class TestTransform:
             assert csv_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                names = not bool(re.search("\,\,+", first_line))
+                names = not bool(re.search(r"\,\,+", first_line))
                 assert names, f"Error at {_file}"
 
     @pytest.mark.skip(reason="depricated")
@@ -905,7 +905,7 @@ class TestTransform:
             assert csv_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                no_names = bool(re.search("\,\,+", first_line))
+                no_names = bool(re.search(r"\,\,+", first_line))
                 assert no_names, f"Error at {_file}"
 
     def test_transform_from_tall_normal_maps_to_dat(self, csv_tall_normal_maps_path, tmp_path):
@@ -917,7 +917,7 @@ class TestTransform:
             assert dat_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                names = not bool(re.search("\s\s+\d+", first_line))
+                names = not bool(re.search(r"\s\s+\d+", first_line))
                 assert names, f"Error at {_file}"
 
     def test_transform_dat_to_csv_scenarios(self, tmp_path):
@@ -931,7 +931,7 @@ class TestTransform:
             assert csv_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                no_names = bool(re.search("\,\,+", first_line))
+                no_names = bool(re.search(r"\,\,+", first_line))
                 assert not no_names, f"Error at {_file}"
 
         scen = scenario_dirs[0]
@@ -943,7 +943,7 @@ class TestTransform:
             assert csv_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                no_names = bool(re.search("\,\,+", first_line))
+                no_names = bool(re.search(r"\,\,+", first_line))
                 assert not no_names, f"Error at {_file}"
 
     def test_transform_frictionless(self, tmp_path):
@@ -955,7 +955,7 @@ class TestTransform:
             assert csv_in_name,  f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
-                names = not bool(re.search("\,\,+", first_line))
+                names = not bool(re.search(r"\,\,+", first_line))
                 assert names, f"Error at {_file}"
 
         with open(tmp_path.joinpath("converter_activityprofile.csv"), "r") as check_file:

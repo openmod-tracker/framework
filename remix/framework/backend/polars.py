@@ -145,7 +145,7 @@ class PolarsDataset(DirectoryDataset):
         filename = name + extension
         map_format = kwargs.get("map_format", "dat")
         if map_format == "dat":
-            data = data.with_column(pl.lit(" . ").alias("middle"))
+            data = data.with_columns(pl.lit(" . ").alias("middle"))
             data = data.select(pl.concat_str([data.columns[0], data.columns[2], data.columns[1]]))
             data.columns = [""]
         data.write_csv(join(parent, filename), has_header=True)
