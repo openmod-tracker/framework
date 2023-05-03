@@ -307,20 +307,6 @@ converter_ratedOutput(converter_techs,vintage,commodity)
     $(converter_ratedOutput(converter_techs,vintage,commodity) < 0)
     = 0;
 
-converter_ratedOutput_min(nodesModelToCalc,years,converter_techs(techs),commodity)
-    $sum(vintage$(converter_usedTech(nodesModelToCalc,years,converter_techs,vintage)
-        and converter_ratedOutput(converter_techs,vintage,commodity)), 1)
-    = smin(vintage$(converter_usedTech(nodesModelToCalc,years,converter_techs,vintage)
-            and converter_ratedOutput(converter_techs,vintage,commodity)), 
-        converter_ratedOutput(converter_techs,vintage,commodity));
-
-converter_ratedOutput_max(nodesModelToCalc,years,converter_techs(techs),commodity)
-    $sum(vintage$(converter_usedTech(nodesModelToCalc,years,converter_techs,vintage)
-        and converter_ratedOutput(converter_techs,vintage,commodity)), 1)
-    = smax(vintage$(converter_usedTech(nodesModelToCalc,years,converter_techs,vintage)
-            and converter_ratedOutput(converter_techs,vintage,commodity)), 
-        converter_ratedOutput(converter_techs,vintage,commodity));
-
 converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"build")
     = converter_unitsBuild.l(nodesModelToCalc,years,converter_techs,vintage);
 
@@ -330,39 +316,47 @@ converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc
 converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"total")
     = converter_unitsTotal.l(nodesModelToCalc,years,converter_techs,vintage);
 
-converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,commodity,capType)
-    $(converter_ratedOutput(converter_techs,vintage,commodity))
-    = converter_units_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,techs,vintage,capType)
-        * converter_ratedOutput(converter_techs,vintage,commodity);
-
-converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,commodity,"lowerLimit")
+converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"lowerLimit")
     $(converter_usedTech(nodesModelToCalc,years,converter_techs,vintage)
-        and converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsLowerLimit") > 0
-        and converter_ratedOutput_min(nodesModelToCalc,years,converter_techs,commodity))
-    = converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsLowerLimit")
-        * converter_ratedOutput_min(nodesModelToCalc,years,converter_techs,commodity);
+        and converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsLowerLimit") > 0)
+    = converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsLowerLimit");
 
-converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,commodity,"upperLimit")
+converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"upperLimit")
     $(converter_usedTech(nodesModelToCalc,years,converter_techs,vintage)
-        and converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsUpperLimit") < inf
-        and converter_ratedOutput_min(nodesModelToCalc,years,converter_techs,commodity))
-    = converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsUpperLimit")
-        * converter_ratedOutput_max(nodesModelToCalc,years,converter_techs,commodity);
-
-converter_caps(%selscen%accNodesModel,accYears,converter_techs(techs),commodity,capType)
-    = sum((nodesModelToCalc,years,vintage)
-            $(map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
-                and map_accYearsPostCalc(accYears,years)),
-        converter_caps_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,converter_techs,vintage,commodity,capType));
-option clear = converter_caps_ext;
+        and converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsUpperLimit") < inf)
+    = converter_capacityParam(nodesModelToCalc,years,converter_techs,"unitsUpperLimit");
 
 converter_units(%selscen%accNodesModel,accYears,converter_techs(techs),vintage,capType)
     = sum((nodesModelToCalc,years)
             $(map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
                 and map_accYearsPostCalc(accYears,years)),
         converter_units_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,converter_techs,vintage,capType));
-option clear = converter_units_ext;
 
+converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,commodity,capType)
+    $(converter_ratedOutput(converter_techs,vintage,commodity))
+    = converter_units_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,techs,vintage,capType)
+        * converter_ratedOutput(converter_techs,vintage,commodity);
+
+converter_caps(%selscen%accNodesModel,accYears,converter_techs(techs),commodity,capType)
+    = sum((nodesModelToCalc,years)
+            $(map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
+                and map_accYearsPostCalc(accYears,years)),
+        sum(vintage, converter_caps_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,converter_techs,vintage,commodity,capType)));
+
+converter_caps(%selscen%accNodesModel,accYears,converter_techs(techs),commodity,"lowerLimit")
+    = sum((nodesModelToCalc,years)
+            $(map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
+                and map_accYearsPostCalc(accYears,years)),
+        smin(vintage, converter_caps_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,converter_techs,vintage,commodity,"lowerLimit")));
+
+converter_caps(%selscen%accNodesModel,accYears,converter_techs(techs),commodity,"upperLimit")
+    = sum((nodesModelToCalc,years)
+            $(map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
+                and map_accYearsPostCalc(accYears,years)),
+        smax(vintage, converter_caps_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,converter_techs,vintage,commodity,"upperLimit")));
+
+option clear = converter_units_ext;
+option clear = converter_caps_ext;
 
 * ==== transport capacities ====
 

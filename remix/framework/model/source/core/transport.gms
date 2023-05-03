@@ -448,6 +448,9 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
 *         and transport_techParam(transport_techs,vintage,"flowUnidirectional") )
 *     = 0;
 
+* Add parameter for fixing capacities during myopic runs
+parameter transport_linesDelta(linksModel,years,transport_techs);
+
 
 * ==== declaration of equations ====
 

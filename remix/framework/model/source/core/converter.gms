@@ -515,6 +515,9 @@ converter_unitsUsingActivity_MIP.up(timeModelToCalc,nodesModel,years,converter_t
             or converter_hasMaxLoad(converter_techs, vintage)))
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 
+* Add parameter for fixing capacities during myopic runs
+parameter converter_unitsDelta(nodesModel,years,converter_techs);
+
 * ==== declaration of equations ====
 
 equations

@@ -175,19 +175,66 @@ loop ( optiframeToCalc,
     nodesModelSel(nodesModel) = no;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
     
-* Fix decision for years previously optimized in case of myopic or foresight 
+* Fix decision for years previously optimized in case of myopic or foresight
+    converter_unitsDelta(nodesModelToCalc,yearsToFix,converter_techs)
+        = sum(vintage, converter_unitsTotal.l(nodesModelToCalc,yearsToFix,converter_techs,vintage))
+            - converter_capacityParam(nodesModelToCalc,yearsToFix,converter_techs,"unitsUpperLimit");
+    converter_unitsDelta(nodesModelToCalc,yearsToFix,converter_techs)
+        $(converter_unitsDelta(nodesModelToCalc,yearsToFix,converter_techs) < 0) = 0;
+
+    converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage)
+        $converter_availTech(nodesModelToCalc,yearsToFix,converter_techs,vintage)
+        = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage)
+            - converter_unitsDelta(nodesModelToCalc,yearsToFix,converter_techs);
+
+    converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage)
+        $(converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage) < 0) = 0;
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+    converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage)
+        $(converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage) < 0) = 0;
     converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
 
+
+    storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs)
+        = sum(vintage, storage_unitsTotal.l(nodesModelToCalc,yearsToFix,storage_techs,vintage))
+            - storage_reservoirParam(nodesModelToCalc,yearsToFix,storage_techs,"unitsUpperLimit");
+    storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs)
+        $(storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs) < 0) = 0;
+
+    storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage)
+        $storage_availTech(nodesModelToCalc,yearsToFix,storage_techs,vintage)
+        = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage)
+            - storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs);
+
+    storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage)
+        $(storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage) < 0) = 0;
     storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
-        = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+        = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);    
+    storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage)
+        $(storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage) < 0) = 0;
     storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
-        
+
+
+    transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs)
+        = sum(vintage, transport_linesTotal.l(linksModelToCalc,yearsToFix,transport_techs,vintage))
+            - transport_linesParam(linksModelToCalc,yearsToFix,transport_techs,"linesUpperLimit");
+    transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs)
+        $(transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs) < 0) = 0;
+
+    transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage)
+        $transport_availTech(linksModelToCalc,yearsToFix,transport_techs,vintage)
+        = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage)
+            - transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs);
+
+    transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage)
+        $(transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage) < 0) = 0;
     transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+    transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage)
+        $(transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage) < 0) = 0;
     transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
 
