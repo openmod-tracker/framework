@@ -942,4 +942,6 @@ $endif.pips
   Eq_storage_unitsSoC_sum
   Eq_storage_unitsSoC_onlyOneRange
   Eq_storage_levelSoC
+  Eq_storage_cRateLimit_SoC
+  Eq_storage_eRateLimit_SoC
 /;
