@@ -195,6 +195,8 @@ loop ( optiframeToCalc,
         $(converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage) < 0) = 0;
     converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+    converter_unitsTotal.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
+        = converter_unitsTotal.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
 
 
     storage_unitsDelta(nodesModelToCalc,yearsToFix,storage_techs)
@@ -216,6 +218,8 @@ loop ( optiframeToCalc,
         $(storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage) < 0) = 0;
     storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+    storage_unitsTotal.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
+        = storage_unitsTotal.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
 
     transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs)
@@ -237,6 +241,8 @@ loop ( optiframeToCalc,
         $(transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage) < 0) = 0;
     transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+    transport_linesTotal.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
+        = transport_linesTotal.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
 
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
