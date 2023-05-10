@@ -189,13 +189,13 @@ set pc_storage_levelProfile
     upper               "Upper storage level profile | Upper profile for storage level |"
     fixed               "Fixed storage level profile | Fixed profile for storage level |"
     /;
-table storage_levelProfileLoad(nodesData,years,storage_techs,pc_storage_levelProfile,timeModel)
+table storage_levelProfileLoad(nodesData,years,storage_techs,pc_storage_levelProfile,timeData)
 $onDelim
 $if exist %gams.scrDir%/storage_levelprofile.csv $include %gams.scrDir%/storage_levelprofile.csv
 $offDelim
 $if not exist %gams.scrDir%/storage_levelprofile.csv $log "No profile for storage level limits included."
 ;
-parameter storage_levelProfileIn(timeModel,nodesData,years,storage_techs,pc_storage_levelProfile);
+parameter storage_levelProfileIn(timeData,nodesData,years,storage_techs,pc_storage_levelProfile);
 option storage_levelProfileIn < storage_levelProfileLoad;
 
 $offEmpty
@@ -318,8 +318,10 @@ storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCa
     $( storage_level_hasProfile(nodesModelToCalc,yearsToCalc,storage_techs,pc_storage_levelProfile)
         and storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs))
     = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            storage_levelProfileIn(timeModelToCalc,nodesData,yearsToCalc,storage_techs,pc_storage_levelProfile)
-            * storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") )
+            sum(timeData$timeMapping(timeData,timeModelToCalc),
+                  storage_levelProfileIn(timeData,nodesData,yearsToCalc,storage_techs,pc_storage_levelProfile))
+              / timeLength(timeModelToCalc)
+            * storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"))
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"));
 
@@ -329,7 +331,9 @@ storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCa
                     storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) = inf )
     = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
-            storage_levelProfileIn(timeModelToCalc,nodesData,yearsToCalc,storage_techs,pc_storage_levelProfile))
+            sum(timeData$timeMapping(timeData,timeModelToCalc),
+                  storage_levelProfileIn(timeData,nodesData,yearsToCalc,storage_techs,pc_storage_levelProfile))
+              / timeLength(timeModelToCalc))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ), 1);
 
@@ -718,7 +722,7 @@ Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     ..
     storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =e=
-    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    (- storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
     + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs")
     + (storage_techParam(storage_techs,vintage,"chargingLoss")/(1 - storage_techParam(storage_techs,vintage,"chargingLoss")))
@@ -730,7 +734,8 @@ Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
                         and storage_validSoCRange(storage_techs,vintage)),
             storage_unitsSoC(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
             * storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
-            * storage_SoCParam(storage_techs,vintage,soc_states,"selfdischarge"));
+            * storage_SoCParam(storage_techs,vintage,soc_states,"selfdischarge")))
+    * timeLength(timeModelSel);
 
 * // ### C-Rate Limit
 * // The increase in storage level per time step, i.e., the charging rate, is limited relative to the storage capacity.

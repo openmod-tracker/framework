@@ -2,7 +2,7 @@
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # balance
-* // The equations in this file describe the commodity balancing in the model. 
+* // The equations in this file describe the commodity balancing in the model.
 
 Equations
   Eq_balance_commodities(timeModel,nodesModel,years,commodity
@@ -65,9 +65,11 @@ Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,comm
             $( converter_coefficientProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity) <> 0
                 AND converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage) ),
         converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-            * converter_coefficientProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity) 
+            * converter_coefficientProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity,commodity)
+            * timeLength(timeModelSel)
         + converter_unitsUsingActivity_MIP(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-            * converter_coefficient(converter_techs,vintage,activity,commodity,"constant"))
+            * converter_coefficient(converter_techs,vintage,activity,commodity,"constant")
+            * timeLength(timeModelSel))
 
 * storages
     + sum((storage_techs,vintage)
@@ -76,9 +78,10 @@ Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,comm
         storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
         - storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
 $iftheni.pips %method%==pips
-        + storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        + (storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
             * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
-        - storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs")
+        - storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs"))
+        * timeLength(timeModelToCalc)
 $else.pips
         - storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
 $endif.pips
@@ -90,26 +93,29 @@ $endif.pips
                 and linksModelToCalc(linksModel)),
         (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
                 $(transport_incidenceModel(nodesModelSel,linksModel) > 0)
-          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage) 
+          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
                 $(transport_incidenceModel(nodesModelSel,linksModel) < 0) )
-        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"))
+        * transport_coefficient(transport_techs,vintage,commodity,"coefficient")
+        * timeLength(timeModelSel))
 
     - sum((linksModel,transport_techs,vintage)
             $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
                 and linksModelToCalc(linksModel)),
         (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
                 $(transport_incidenceModel(nodesModelSel,linksModel) < 0)
-          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage) 
+          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
                 $(transport_incidenceModel(nodesModelSel,linksModel) > 0) )
-        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"))
-        
+        * transport_coefficient(transport_techs,vintage,commodity,"coefficient")
+        * timeLength(timeModelSel))
+
     + 0.5 * sum((linksModel,transport_techs,vintage)
             $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
                 AND linksModelToCalc(linksModel)),
         (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
                 $(transport_incidenceModel(nodesModelSel,linksModel) <> 0)
-          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage) 
+          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
                 $(transport_incidenceModel(nodesModelSel,linksModel) <> 0) )
+        * timeLength(timeModelSel)
         * ( transport_coefPerFlow(transport_techs,vintage,commodity,"coefPerFlow")
             + sum(distanceType,
                 transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
@@ -118,7 +124,8 @@ $endif.pips
 * sourcesink
     + sum((sourcesink_techs)
             $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
-        sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity))
+        sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
+        * timeLength(timeModelSel))
     =e=
     0;
 

@@ -143,13 +143,13 @@ set pc_converter_activityProfile
     upper               "Upper profile | Upper profile for converter activity |"
     fixed               "Fixed profile | Fixed profile for converter activity |"
     /;
-table converter_activityProfileLoad(nodesData,years,converter_techs,pc_converter_activityProfile,timeModel)
+table converter_activityProfileLoad(nodesData,years,converter_techs,pc_converter_activityProfile,timeData)
 $onDelim
 $if exist %gams.scrDir%/converter_activityprofile.csv $include %gams.scrDir%/converter_activityprofile.csv
 $offDelim
 $if not exist %gams.scrDir%/converter_activityprofile.csv $log "No profile for converter activity limits included."
 ;
-parameter converter_activityProfileIn(timeModel,nodesData,years,converter_techs,pc_converter_activityProfile);
+parameter converter_activityProfileIn(timeData,nodesData,years,converter_techs,pc_converter_activityProfile);
 option converter_activityProfileIn < converter_activityProfileLoad;
 option clear = converter_activityProfileLoad;
 
@@ -181,13 +181,13 @@ $if not exist %gams.scrDir%/converter_coefficient.csv $if not exist %gams.scrDir
 * // ### converter_coefficientprofile
 * // Title: Converter Coefficients Profiles
 * // Description: Converter coefficient profiles are used to assign coefficient values to individual time steps.
-table converter_coefficientProfileLoad(nodesData,years,converter_techs,vintage,activity,commodity,timeModel)
+table converter_coefficientProfileLoad(nodesData,years,converter_techs,vintage,activity,commodity,timeData)
 $ondelim
 $if exist %gams.scrDir%/converter_coefficientprofile.csv $include %gams.scrDir%/converter_coefficientprofile.csv
 $offdelim
 $if not exist %gams.scrDir%/converter_coefficientprofile.csv $log "No time-dependent coefficients for converter activities included"
 ;
-parameter converter_coefficientProfileIn(timeModel,nodesData,years,converter_techs,vintage,activity,commodity);
+parameter converter_coefficientProfileIn(timeData,nodesData,years,converter_techs,vintage,activity,commodity);
 option converter_coefficientProfileIn < converter_coefficientProfileLoad;
 
 $offEmpty
@@ -304,8 +304,10 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
     $( converter_activity_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,pc_converter_activityProfile)
         and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
     = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            converter_activityProfileIn(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile)
-            * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") )
+            sum(timeData$timeMapping(timeData,timeModelToCalc),
+                  converter_activityProfileIn(timeData,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile))
+              / timeLength(timeModelToCalc)
+              * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") )
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"));
 
@@ -314,7 +316,9 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
         and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
     = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
-            converter_activityProfileIn(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile))
+            sum(timeData$timeMapping(timeData,timeModelToCalc),
+                  converter_activityProfileIn(timeData,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile))
+              / timeLength(timeModelToCalc))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
             1);
@@ -339,7 +343,9 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
     $( converter_coefficient_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity)
         and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs) )
     = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            converter_coefficientProfileIn(timeModelToCalc,nodesData,yearsToCalc,converter_techs,vintage,activity,commodity)
+          sum(timeData$timeMapping(timeData,timeModelToCalc),
+                  converter_coefficientProfileIn(timeData,nodesData,yearsToCalc,converter_techs,vintage,activity,commodity))
+              / timeLength(timeModelToCalc)
             * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") )
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"));
@@ -349,7 +355,9 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
         and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
     = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
-            converter_coefficientProfileIn(timeModelToCalc,nodesData,yearsToCalc,converter_techs,vintage,activity,commodity))
+          sum(timeData$timeMapping(timeData,timeModelToCalc),
+                  converter_coefficientProfileIn(timeData,nodesData,yearsToCalc,converter_techs,vintage,activity,commodity))
+              / timeLength(timeModelToCalc))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ), 1);
 
