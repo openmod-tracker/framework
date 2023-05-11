@@ -171,7 +171,7 @@ class Instance(DirectoryDataset):
                 # ASSUMING IS ORDERED, THIS IS UGLY, MAYBE CONSIDER HAVING NAMES IN SETS
                 if parameter in self.schemas:
                     parameter_sets = extract_sets(self.schemas[parameter])
-                    parameter_sets = [p for p in parameter_sets if p not in ["set_timemodel"]]
+                    parameter_sets = [p for p in parameter_sets if p not in ["set_timedata"]]
                     if isinstance(element[parameter], list):
                         element[parameter] = self._merge_dfs(element[parameter])
                     else:

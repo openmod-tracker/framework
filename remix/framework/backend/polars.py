@@ -73,7 +73,7 @@ class PolarsDataset(DirectoryDataset):
                 if "t0001" not in df_out.columns:
                     df_out.groupby(by=index_columns).agg(value_columns)
                 else:
-                    index_columns = [ix for ix in index_columns if ix.lower() not in ["timemodel"]]
+                    index_columns = [ix for ix in index_columns if ix.lower() not in ["timedata"]]
                     value_columns = [pl.col(vc).last() for vc in build_timeseries_range()]
                     df_out.groupby(by=index_columns).agg(value_columns)
                 df_out = df_out.fill_nan(0)
@@ -101,7 +101,7 @@ class PolarsDataset(DirectoryDataset):
                 Rounded data conform with the 80,000 lines limit of GAMS.
         """
         # all_columns = [col["name"] for col in file_schema["fields"]]
-        index_columns = [fk["fields"][0] for fk in file_schema["foreignKeys"] if fk["fields"][0] .lower() not in ["timemodel"]]
+        index_columns = [fk["fields"][0] for fk in file_schema["foreignKeys"] if fk["fields"][0] .lower() not in ["timedata"]]
         for digits in [None, 4, 3, 2, 1, 0]:
             if digits is None:
                 df_new = df
@@ -186,7 +186,7 @@ class PolarsDataset(DirectoryDataset):
         if profile_format == "tall":
             index_columns = [c for c in data.columns if not re.match("t\d\d\d\d", c)]
             value_cols = [c for c in data.columns if re.match("t\d\d\d\d", c)]
-            data = data.melt(id_vars=index_columns, value_vars=value_cols, value_name="Value", variable_name="timeModel")
+            data = data.melt(id_vars=index_columns, value_vars=value_cols, value_name="Value", variable_name="timeData")
         self.write_parameter_file(data, parent, name, extension, **kwargs)
 
     def read_file(self, _input: str):

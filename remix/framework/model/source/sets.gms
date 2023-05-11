@@ -12,7 +12,7 @@
 $onEmpty
 $offListing
 * ==== model time steps ====
-** // SET: timeModel | Time model | OEO_00140043:time stamp | set_timemodel.csv
+** // SET: timeData | Time model | OEO_00140043:time stamp | set_timedata.csv
 * timeData is aggregated to timeModel via BATINCLUDE
 
 $if not set timeres             $setglobal timeres              1

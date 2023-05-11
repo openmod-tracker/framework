@@ -310,7 +310,7 @@ def read_remix_csv(file, schema=None):
             try:
                 df = df.set_index(index_columns)
             except KeyError:
-                index_columns = [ix for ix in index_columns if ix.lower() not in ["timemodel"]]
+                index_columns = [ix for ix in index_columns if ix.lower() not in ["timedata"]]
                 df = df.set_index(index_columns)
 
         else:

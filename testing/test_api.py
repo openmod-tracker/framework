@@ -198,7 +198,7 @@ def csv_tall_normal_maps_path(tmp_path_factory):
         assert set(first_line.strip().split(",") )== {'nodesData', 'nodesModel'}
     with open(this_path.joinpath("converter_activityprofile.csv"), "r") as check_file:
         first_line = check_file.readline()
-        assert set(first_line.strip().split(",") ) == {'nodesData', 'timeModel', 'profileTypes', 'converter_techs', 'Value', 'years'}
+        assert set(first_line.strip().split(",") ) == {'nodesData', 'timeData', 'profileTypes', 'converter_techs', 'Value', 'years'}
     return this_path
 class TestDataset:
     def test_dataframe_constructor(self, example_dataframes):
@@ -266,7 +266,7 @@ class TestDataset:
         files =[Path(f).name for f in tp.iterdir()]
         assert len(files) == 42
         assert "set_profiletypes.dat" in files, "set_profiletypes is missing"
-        assert "set_timemodel.dat" in files, "set_timemodel is missing"
+        assert "set_timedata.dat" in files, "set_timedata is missing"
 
     def test_scenario_find_files(self, temporary_dat_files):
         scen = DirectoryDataset.from_path(temporary_dat_files)
@@ -412,7 +412,7 @@ class TestDataset:
                 )
         scenario_tall.write(output_path=tmp_path, profile_format="tall", fileformat="csv")
         converter_activity_profile = read_csv(tmp_path.joinpath("converter_activityprofile.csv"))
-        assert set(converter_activity_profile.columns) == set(['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeModel', 'Value'])
+        assert set(converter_activity_profile.columns) == set(['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeData', 'Value'])
 
 
 
@@ -960,4 +960,4 @@ class TestTransform:
 
         with open(tmp_path.joinpath("converter_activityprofile.csv"), "r") as check_file:
             first_line = check_file.readline()
-            assert set(first_line.strip().split(",") ) == {'nodesData', 'timeModel', 'profileTypes', 'converter_techs', 'Value', 'years'}
+            assert set(first_line.strip().split(",") ) == {'nodesData', 'timeData', 'profileTypes', 'converter_techs', 'Value', 'years'}

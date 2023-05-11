@@ -1,4 +1,4 @@
-nodesData,years,sourcesink_techs,commodity,profileTypes,timeModel,Value
+nodesData,years,sourcesink_techs,commodity,profileTypes,timeData,Value
 DE_data,2030,Demand,Elec,fixed,t0001,-42.558
 DE_data,2030,Demand,Elec,fixed,t0002,-41.62
 DE_data,2030,Demand,Elec,fixed,t0003,-40.611
