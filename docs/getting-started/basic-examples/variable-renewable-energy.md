@@ -9,8 +9,10 @@ lang: en-US
 
 ## VRE background
 
-Output from variable renewable energy (VRE) power plants is based on time-varying input.
-Examples for VRE technologies are photovoltaic power plants, onshore and offshore wind turbines as well as run-of-river power plants.
+Output from variable renewable energy (VRE) power plants is based on
+time-varying input.
+Examples for VRE technologies are photovoltaic power plants, onshore and
+offshore wind turbines as well as run-of-river power plants.
 
 ## VRE modeling in REMix
 
@@ -19,12 +21,18 @@ Examples for VRE technologies are photovoltaic power plants, onshore and offshor
 Figure: Modeling concept for VRE.
 ```
 
-In REMix, VRE technologies are usually represented by converters with electricity as single output commodity (Option 1).
-They are a special case because they can be modeled without specifying an input commodity (as we otherwise do for converters as e.g. for conventional power plants).
-They can also be modeled as source in REMix (Option 2). This could be a valid option for you if you e.g. have a wind park with given capacity that you do not want to optimize.
+In REMix, VRE technologies are usually represented by converters with
+electricity as single output commodity (Option 1).
+They are a special case because they can be modeled without specifying an input
+commodity (as we otherwise do for converters as e.g. for conventional power
+plants).
+They can also be modeled as source in REMix (Option 2). This could be a valid
+option for you if you e.g. have a wind park with given capacity that you do not
+want to optimize.
 On this page, we give an introduction to both modeling options.
 
-We set up a small optimization model with VRE. This means creating an instance and setting cost minimization as objective.
+We set up a small optimization model with VRE. This means creating an instance
+and setting cost minimization as objective.
 We are also creating an exemplary model node `"R1_data"` in this first step.
 
 ```python
@@ -45,7 +53,8 @@ After this general first step, the path splits up for Option 1 and Option 2.
 
 ### Option 1: Modeling VRE as converter with one output commodity only (Electricity)
 
-In the accounting of VRE plants, mainly investment and fixed operations and maintenance costs are relevant, so we are setting these up as model indicators.
+In the accounting of VRE plants, mainly investment and fixed operations and
+maintenance costs are relevant, so we are setting these up as model indicators.
 
 ```python
 >>> m1.parameter.accounting_perindicator.loc[("SystemCost", "Invest", "global", "2030"), "perIndicator"] = 1
@@ -53,9 +62,13 @@ In the accounting of VRE plants, mainly investment and fixed operations and main
 
 ```
 
-The variability of an energy source (e.g. wind) is represented by a normalized profile in high temporal resolution (e.g. hourly).
-Each value has to be in the range between 0 and 1 and represents the share of rated capacity of all installed power plants for a specific technology in a specific data node.
-This profile represents the respective potential of each renewable energy technology in each time step.
+The variability of an energy source (e.g. wind) is represented by a normalized
+profile in high temporal resolution (e.g. hourly).
+Each value has to be in the range between 0 and 1 and represents the share of
+rated capacity of all installed power plants for a specific technology in a
+specific data node.
+This profile represents the respective potential of each renewable energy
+technology in each time step.
 
 For the sake of conciseness, our VRE profile will only be filled with six time steps.
 
@@ -66,28 +79,40 @@ For the sake of conciseness, our VRE profile will only be filled with six time s
 
 Power plant capacities comprise two types of capacities:
 
-1. existing capacities (exogenous input to optimization) representing the available power plant park in each data node (represented by lower limits).
-2. newly installable capacities on the other hand may be introduced to optimize the capacity of each VRE technology in each node for a specific optimization period (e.g. a year).
+1. existing capacities (exogenous input to optimization) representing the
+available power plant park in each data node (represented by lower limits).
+2. newly installable capacities on the other hand may be introduced to optimize
+the capacity of each VRE technology in each node for a specific optimization
+period (e.g. a year).
 
-For this optimization step, lower and upper limits for capacities are set in order to represent political targets or potential limitations, respectively.
+For this optimization step, lower and upper limits for capacities are set in
+order to represent political targets or potential limitations, respectively.
 
 ```python
 >>> m1.parameter.converter_capacityparam.loc[("R1_data", "2030", "WindOnshore"), ("unitsLowerLimit", "unitsUpperLimit")] = (0, np.inf)
 
 ```
 
-Optionally, a reduction factor can be given, reducing the converter activity to e.g. 80% of the rated capacity.
-This refers to the total installed capacity (comprising previously available and newly installed capacities minus decommissioned units).
-Decommissioning of VRE power plants is accounted for by vintage years ("2030" in the example).
+Optionally, a reduction factor can be given, reducing the converter activity to
+e.g. 80 % of the rated capacity.
+This refers to the total installed capacity (comprising previously available and
+newly installed capacities minus decommissioned units).
+Decommissioning of VRE power plants is accounted for by vintage years ("2030" in
+the example).
 
 ```python
 >>> m1.parameter.converter_coefficient.loc[("WindOnshore", "2030", "Powergeneration", "Electricity"), ("coefficient")] = 1
 
 ```
 
-For the cost calculation of VRE power plant expansion, additional parameters have to be given.
-These comprise lifetime used for vintaging, specific investment per installed capacity, economic amortization time, the technology-specific interest rate and fixed operation and maintenance costs.
-We do not need to set an upper limit for the activity of a VRE technology, because we set an activity profile already (it will be set to "1" by the Instance class anyway, without effect in this case).
+For the cost calculation of VRE power plant expansion, additional parameters
+have to be given.
+These comprise lifetime used for vintaging, specific investment per installed
+capacity, economic amortization time, the technology-specific interest rate and
+fixed operation and maintenance costs.
+We do not need to set an upper limit for the activity of a VRE technology,
+because we set an activity profile already (it will be set to "1" by the
+Instance class anyway, without effect in this case).
 
 ```python
 >>> m1.parameter.converter_techparam.loc[("WindOnshore", "2030"), ("lifeTime", "freeDecom")] = (25, 1)
@@ -96,12 +121,19 @@ We do not need to set an upper limit for the activity of a VRE technology, becau
 
 ```
 
-It is common in energy system modeling that amortization time and anticipated lifetime of a technology are assumed to be equal (here: 25 years).
-With `"freeDecom"`, we can specify whether the technology with the given vintage year (=year of construction) can be decommissioned before the end of its lifetime.
-`"useAnnuity"` is used to turn depreciation in the model for the technology on ("1") or off ("0").
+It is common in energy system modeling that amortization time and anticipated
+lifetime of a technology are assumed to be equal (here: 25 years).
+With `"freeDecom"`, we can specify whether the technology with the given vintage
+year (=year of construction) can be decommissioned before the end of its
+lifetime.
+`"useAnnuity"` is used to turn depreciation in the model for the technology on
+("1") or off ("0").
 
-Because through the activity of the WindOnshore technology, the commodity `"Electricity"` is in the system.
-Therefore, a sink is needed. Pay attention that for sinks (as for flows outside of the system boundaries in general) a negative sign (`-`) is needed.
+Because through the activity of the WindOnshore technology, the commodity
+`"Electricity"` is in the system.
+Therefore, a sink is needed.
+Pay attention that for sinks (as for flows outside of the system boundaries in
+general) a negative sign (`-`) is needed.
 
 ```python
 >>> m1.profile.sourcesink_profile.loc[
@@ -115,8 +147,11 @@ Therefore, a sink is needed. Pay attention that for sinks (as for flows outside 
 
 ```
 
-We are only running the first six time steps, because our VRE time series only has the first six time steps filled anyway.
-Two more things need to be done before the model is executable: (1) defining the years for which we want to run the optimization, and (2) setting the directory in which to write the model data.
+We are only running the first six time steps, because our VRE time series only
+has the first six time steps filled anyway.
+Two more things need to be done before the model is executable: (1) defining the
+years for which we want to run the optimization, and (2) setting the directory
+in which to write the model data.
 
 ```python
 >>> m1.set.add(["2030"], "yearssel")
@@ -127,7 +162,8 @@ Two more things need to be done before the model is executable: (1) defining the
 
 ```
 
-We can check the results, for example, how many `WindOnshore` units are required or how much electricity is generated:
+We can check the results, for example how many `WindOnshore` units are required
+or how much electricity is generated:
 
 ```python
 >>> units = m1.result["converter_units"].loc[("R1_model", "2030", "WindOnshore", "2030", "build"), "value"]
@@ -139,9 +175,14 @@ We can check the results, for example, how many `WindOnshore` units are required
 
 ```
 
-In the postprocessing, we can see the curtailment of the windenergy, i.e. the amount of energy available in theory but not delivered by the windpower plant due to lack of demand.
-To calculate that, we can calulate the actual per unit production from the `commodity_balance` and compare that with the upper production limit specified in the input data.
-The time series resulting from that multiplied with the amount of converter units will give us the totoal curtailed electricity.
+In the postprocessing, we can see the curtailment of the wind energy, i.e. the
+amount of energy available in theory but not delivered by the windpower plant
+due to lack of demand.
+To calculate that, we can calculate the actual per-unit production from the
+`commodity_balance` and compare that with the upper production limit specified
+in the input data.
+The time series resulting from that multiplied with the amount of converter
+units will give us the total curtailed electricity.
 
 ```python
 >>> actual_production = m1.result["commodity_balance"].loc[idx[:, "R1_model", "2030", "WindOnshore", "Electricity"], "value"].values
@@ -152,7 +193,8 @@ The time series resulting from that multiplied with the amount of converter unit
 
 ```
 
-We can check whether our model was setup correctly, e.g. by comparing the total curtailed and produced energy with the upper production limit.
+We can check whether our model was set up correctly, e.g. by comparing the total
+curtailed and produced energy with the upper production limit.
 
 ```python
 >>> total_curtailment + total_production == (per_unit_upper_limit * units).sum()
@@ -162,10 +204,13 @@ True
 
 ### Option 2: Modeling VRE as source
 
-Besides this first and usually implemented option, it is also possible to model renewables as source in REMix.
-We need to set an upper profile to do that, which we can derive from the `converter_activityprofile` from above.
+Besides this first and usually implemented option, it is also possible to model
+renewables as source in REMix.
+We need to set an upper profile to do that, which we can derive from the
+`converter_activityprofile` from above.
 
-As `sourcesink_profile` we can use the normalized `converter_activityprofile` from above and multiply it with the wind park capacity `cap_wind`.
+As `sourcesink_profile` we can use the normalized `converter_activityprofile`
+from above and multiply it with the wind park capacity `cap_wind`.
 
 ```python
 >>> m2 = Instance()
@@ -178,9 +223,11 @@ As `sourcesink_profile` we can use the normalized `converter_activityprofile` fr
 
 ```
 
-We do not need a `sourcesink_annualsum` in this case, because the upper limit of electricity produced by wind turbines is already set through the `sourcesink_profile`.
+We do not need a `sourcesink_annualsum` in this case, because the upper limit of
+electricity produced by wind turbines is already set through the
+`sourcesink_profile`.
 What we do need, is a sink for the model to run as intended.
-We are just taking the same as for m1.
+We are just taking the same as for `m1`.
 
 ```python
 >>> m2.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [-n * 20 for n in [0.23, 0.12, 1, 0.38, 0.69, 0.72]]
@@ -201,8 +248,10 @@ Then we can run the optimization for option 2.
 
 Again, we can have a look at the results.
 Obviously, the total production should be the same.
-We can also calculate the curtailment as we did in the first example and it should produce the same result.
-Note, that the upper limit is not per unit anymore but is the actual upper production limit.
+We can also calculate the curtailment as we did in the first example and it
+should produce the same result.
+Note that the upper limit is not per unit anymore but is the actual upper
+production limit.
 Therefore, we do not need to take the number of units into account.
 
 ```python
@@ -217,8 +266,10 @@ Therefore, we do not need to take the number of units into account.
 
 ```
 
-As already discussed in the introduction, a source cannot be optimized in terms of its capacity in contrast to the first option presented.
-For instance, we can change the wind capacity in a way, that the demand cannot be satisfied with the capacity available and the model should be infeasible:
+As already discussed in the introduction, a source cannot be optimized in terms
+of its capacity in contrast to the first option presented.
+For instance, we can change the wind capacity in a way that the demand cannot
+be satisfied with the capacity available and the model should be infeasible:
 
 ```python
 >>> cap_wind /= 1.5
@@ -231,11 +282,16 @@ For instance, we can change the wind capacity in a way, that the demand cannot b
 
 ## Curtailment as a variable or constraint (only with Option 1)
 
-In REMix, it is possible to include curtailement also as a variable or a constraint inside the optimization.
-This is done by including a fixed activity profile for the converter technologies instead of an upper limit.
-An additional activity is assigned, so the technology has one that produces electricity and one that represents curtailment.
-In our example we now have two activities `"Powergeneration"` and `"Curtailment"` defined for the WindOnshore technology.
-Either one of them must be used in any one time step or any linear combination of both.
+In REMix, it is possible to include curtailment also as a variable or a
+constraint inside the optimization.
+This is done by including a fixed activity profile for the converter
+technologies instead of an upper limit.
+An additional activity is assigned, so the technology has one that produces
+electricity and one that represents curtailment.
+In our example we now have two activities `"Powergeneration"` and
+`"Curtailment"` defined for the `"WindOnshore"` technology.
+Either one of them must be used in any one time step or any linear combination
+of both.
 
 ```python
 >>> m1.parameter.converter_coefficient.loc[("WindOnshore", "2030", "Curtailment", "Electricity_curtailed"), ("coefficient")] = 1.0
@@ -264,7 +320,9 @@ We also need a sink for `"Electricity_curtailed"`.
 
 ```
 
-First of all, we can compare the results between both variants and see, that the curtailed electricity is still the same value but can be directly read from the results file.
+First of all, we can compare the results between both variants and see that the
+curtailed electricity is still the same value but can be directly read from the
+results file.
 
 ```python
 >>> total_production = m1.result["commodity_balance_annual"].loc[("R1_model", "2030", "WindOnshore", "Electricity", "netto"), "value"]
@@ -278,13 +336,17 @@ First of all, we can compare the results between both variants and see, that the
 ```
 
 The curtailment is only used for postprocessing as well, so let us change that:
-You might want to penalize curtailment by adding marginal cost for every unit of electricity that is curtailed.
-For this, we add an indicator our objective and connect the indicator with the flow into the curtailment sink.
-The flow of the curtailed electricity into the sink will be negative from the model's perspective, therefore we use a negative sign for the per flow cost, for example -10 €/MWh.
+You might want to penalize curtailment by adding marginal cost for every unit of
+electricity that is curtailed.
+For this, we add an indicator our objective and connect the indicator with the
+flow into the curtailment sink.
+The flow of the curtailed electricity into the sink will be negative from the
+model's perspective, therefore we use a negative sign for the per flow cost, for
+example -10 €/MWh.
 
 ```python
->>> m1.parameter.accounting_perindicator.loc[("SystemCost", "Curtailmentcost", "global", "2030"), "perIndicator"] = 1
->>> m1.parameter.accounting_sourcesinkflow.loc[("Curtailmentcost", "global", "2030", "Curtailment", "Electricity_curtailed"), "perflow"] = -10
+>>> m1.parameter.accounting_perindicator.loc[("SystemCost", "CurtailmentCost", "global", "2030"), "perIndicator"] = 1
+>>> m1.parameter.accounting_sourcesinkflow.loc[("CurtailmentCost", "global", "2030", "Curtailment", "Electricity_curtailed"), "perflow"] = -10
 >>> m1.datadir = "vre_model_option1_curtailment"
 >>> m1.write(fileformat="dat")
 >>> ();m1.run(resultfile="vre_model_option1_curtailment", timeend=6, read_result=True);()  # +doctest: ELIPSIS
@@ -292,16 +354,17 @@ The flow of the curtailed electricity into the sink will be negative from the mo
 
 ```
 
-After rerunning the model, we see the `Curtailmentcost`  in the indicator accounting and the change in `SystemCost`.
+After rerunning the model, we see the `CurtailmentCost` in the indicator
+accounting and the change in `SystemCost`.
 
 ```python
 >>> round(total_costs_without_penalty)
 111633
 >>> round(m1.result["indicator_accounting"].loc[("R1_model", "2030", "SystemCost"), "value"])
 112500
->>> round(m1.result["indicator_accounting"].loc[("R1_model", "2030", "Curtailmentcost"), "value"], 1)
+>>> round(m1.result["indicator_accounting"].loc[("R1_model", "2030", "CurtailmentCost"), "value"], 1)
 867.0
->>> round(total_curtailment * m1.parameter.accounting_sourcesinkflow.loc[("Curtailmentcost", "global", "2030", "Curtailment", "Electricity_curtailed"), "perflow"], 1)
+>>> round(total_curtailment * m1.parameter.accounting_sourcesinkflow.loc[("CurtailmentCost", "global", "2030", "Curtailment", "Electricity_curtailed"), "perflow"], 1)
 867.0
 
 ```
@@ -309,6 +372,10 @@ After rerunning the model, we see the `Curtailmentcost`  in the indicator accoun
 ## Disclaimer
 
 There is a big heterogeneity between the VRE technologies.
-For details of VRE modeling refer to {cite}`Scholz_2012, Pfenniger_2016, Staffell_2016`.
-The available renewable energy varies on seasonal and daily scales. In order to grasp this variation, (sub-)hourly time series are used to represent discrete historic years of this variability.
-Please be aware of limitations of drawing policy-relevant conclusions if not accounting for inter-annual variability {cite}`Collins_2018`.
+For details of VRE modeling refer to
+{cite}`Scholz_2012, Pfenniger_2016, Staffell_2016`.
+The available renewable energy varies on seasonal and daily scales.
+In order to grasp this variation, (sub-)hourly time series are used to represent
+discrete historic years of this variability.
+Please be aware of limitations of drawing policy-relevant conclusions if not
+accounting for inter-annual variability {cite}`Collins_2018`.
