@@ -5,7 +5,7 @@ lang: en-US
 
 (cli_label)=
 
-# Comman-Line Interface (CLI)
+# Command-Line Interface (CLI)
 
 It is possible to run REMix models directly from the datafiles with a command-line interface (CLI) without the Python API with the command `remix run`.
 Most frequently required **REMix arguments** are listed in the table below, for **GAMS core** arguments refer to the link at the end of this page.
@@ -25,6 +25,7 @@ remix run <argument>
 | `--keep=...` | Keep the scratch directory (e.g. `/225a`) containing files used for the optimization run (usually deleted after a model run), default 0 |
 | `--timestart=...` | First time step for the optimization, default 1 |
 | `--timeend=...` | Last time step for the optimization, default 8760 |
+| `--equlist=...` | Write all equations with all variables in the output remix.lst file, can be helpful for model debugging |
 | `--gdx_mipconverter=...` | Write the MIP features for converters into the results file |
 | `--gdx_mipstorage=...` | Write the MIP features for storages into the results file |
 
