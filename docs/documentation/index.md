@@ -15,5 +15,6 @@ On top of that, you can find the source code documentation:
 
 modeling-concept/index
 tech-docs/index
+cli-arguments
 ../zliterature
 ```
