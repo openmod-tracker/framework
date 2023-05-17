@@ -71,7 +71,7 @@ class TestTemplates:
 class TestParser:
     def test_main(self, metadata_cleaner):
         metadata_cleaner()
-        LATEST = Path(__versionhome__) / "schema/json"
+        LATEST = Path(__versionhome__) / "schema/input/json"
         parse()
         METADATA_EXISTS = LATEST.exists()
         METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True

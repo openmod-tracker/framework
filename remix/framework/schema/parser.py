@@ -10,8 +10,8 @@ from remix.framework import __versionhome__
 
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
 MODEL_VERSION = "latest"
-TARGET_DIRECTORY_YAML = Path(__versionhome__).joinpath("schema").joinpath("yaml")
-TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("json")
+TARGET_DIRECTORY_YAML = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("yaml")
+TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("json")
 TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
 YEARTYPES = []  # ["years", "vintage", "yearsToCalc"]
 KEYS = ["name", "title", "description", "constraints", "type", "units", "isAbout"]
