@@ -7,11 +7,13 @@ lang: en-US
 
 # Energy transport
 
-Commodity transportation from one region to another is implemented in REMix as
-lines.
-Lines are associated with different parameters such as distance and capacity.
-In this section, the general approach is described and its particularities are
-highlighted.
+## General concept
+
+Commodity transportation from one region to another is implemented in REMix as lines. Lines are associated with
+different parameters such as distance and capacity. The transport can be realized uni- or bidirectionally.
+The amount of commodity that can be transported at each point in time depends on flow limits and the size of the
+tranporting unit, which can be pre-existing or newly built. Additionally, losses during the transportation can be
+considered. In this section, the general approach is described and its particularities are highlighted.
 
 ```{tip}
 To model electricity transport networks REMix also offers linear optimal
@@ -145,10 +147,6 @@ c_\text{loss} &= \frac{2 \cdot \left( 1 - \eta\right)}{1 + \eta}\\
 
 ````
 
-### Accounting for transport lines (ToDo)
-
-In this section you learn how to apply accounting to transport lines.
-
 (remix_explanations_powerflow)=
 
 ## Modeling electrical power flow in REMix
@@ -186,5 +184,3 @@ for electrical grid modeling:
 :align: center
 Figure: Modeling concept for power flow.
 ```
-
-Example applications are available at...
