@@ -341,16 +341,22 @@ converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
     = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
 converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
     = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
+converter_unitsTotal.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+    = converter_unitsTotal.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
 
 storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
     = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
     = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
+storage_unitsTotal.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    = storage_unitsTotal.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
 transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
     = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
 transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
     = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+transport_linesTotal.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    = transport_linesTotal.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
 
 accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
     = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
