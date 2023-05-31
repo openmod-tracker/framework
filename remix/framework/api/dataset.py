@@ -522,8 +522,10 @@ class DirectoryDataset(Dataset):
         """This interface was added to have flexible input file reading."""
         try:
             dataframe = read_file(input)
-        except ValueError:
+        except ValueError as e:
             # FIXME: Very problematic, use something that is not a try except clause.
+            if not ".csv" in input:
+                raise  e
             if self._schemas is None:
                 from remix.framework.schema.templates import sm
                 self._schemas = {k.lower(): v for k, v in sm.get_schemas().items()}

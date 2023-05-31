@@ -7,20 +7,18 @@ lang: en-US
 
 # Converters
 
-In this section, you will get a general overview on the converter component of
-REMix.
-Some example applications of converters are presented in
-{ref}`this section <remix_technology_examples>`.
-A complete overview on all model inputs available to characterize a converter
-and their description can be found in the respective section of the
+In this section, you will get a general overview on the converter component of REMix. Some example applications of
+converters are presented in {ref}`this section <remix_technology_examples>`. A complete overview on all model inputs
+available to characterize a converter and their description can be found in the respective section of the
 {ref}`technical documentation <remix_model_core_converter_label>`.
 
-Converters are components, that can convert commodities into different
-commodities within a single node of the model.
-For example, converters are used to model power plants, photovoltaics or
-manufacturing processes etc.
-Each converter can have multiple inputs and outputs, which are linked by so
-called *activities*.
+## General concept
+
+Converters are components, that can convert commodities into different commodities within a single region of the model.
+For this, already existing converters can be used or additional converters can be expanded if allowed. The operation of
+the converters is restricted by their size, activity limits and additional optional features, e.g. unit commitment.
+For example, converters are used to model power plants, photovoltaics or manufacturing processes etc. Each converter
+can have multiple inputs and outputs, which are linked by so called *activities*.
 
 ```{figure} /img/REMix_converters.svg
 :align: center
