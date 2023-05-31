@@ -365,7 +365,7 @@ links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel_a)
         and map_linksModelToNodes(linksModel,nodesModel,nodesModel_a))
     = yes;
 
-set links_aggregate(linksModel,linksData);
+set links_aggregate(linksModel,linksData)  "Associates identifiers with ther respective data links" ;
 option links_aggregate < links_aggregateTemp;
 
 $onVerbatim
