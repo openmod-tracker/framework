@@ -92,7 +92,7 @@ $if not exist %gams.scrDir%/map_aggregatenodesmodel.csv $log "No set elements fo
 /;
 $offDelim
 $if not exist %gams.scrDir%/map_aggregatenodesmodel.csv aggregateNodesModel(nodesData,nodesModel)$(sameas(nodesData,nodesModel)) = yes;
-set map_nodesModel(nodesModel,nodesData);
+set map_nodesModel(nodesModel,nodesData) "Map between link and data nodes";
 option map_nodesModel < aggregateNodesModel;
 
 * validate all nodesModelSel are a subset of aggregateNodesModel
@@ -371,7 +371,7 @@ option links_aggregate < links_aggregateTemp;
 $onVerbatim
 $else.aggregateLinks
 $offVerbatim
-set links_aggregate(linksModel,linksData);
+set links_aggregate(linksModel,linksData)  "Associates identifiers with ther respective data links" ;
 links_aggregate(linksModel,linksData)
     $(ord(linksModel) = ord(linksData))
     = yes;
@@ -515,7 +515,7 @@ map_accLinksPostCalc(accLinksModel,linksModelToCalc) = map_accLinksToCalc(accLin
 map_accYearsPostCalc(accYears,yearsToCalc)$sameas(accYears,yearsToCalc) = yes;
 map_accYearsPostCalc(accYears,years)$(sameas(accYears,years) and years.val < sum(yearsToCalc$(ord(yearsToCalc) = 1), yearsToCalc.val)) = yes;
 
-set map_nodesAccounting(accNodesModel_aggregation,accNodesModel);
+set map_nodesAccounting(accNodesModel_aggregation,accNodesModel) "Map accounting nodes describes the mapping between model accounting nodes and data nodes." ;
 option map_nodesAccounting < map_accNodes;
 
 * ==== Generic sets  ====
