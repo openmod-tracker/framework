@@ -270,7 +270,6 @@ class GDXEval:
         """Export gdx files to the given format.
 
         Args:
-            gdx (Union[str, dict]): Path to gdx file or dictionary with gdx paths as values.
             directory (str, optional): Path to the directory. Defaults to "." .
             keys (list, optional): list of symbols to export. Defaults to [].
             format (str, optional): Format of the output file. Defaults to "csv".
