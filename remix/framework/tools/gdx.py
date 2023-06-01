@@ -82,6 +82,27 @@ def select_from_dataframe(df: pd.DataFrame, sel_dict: dict) -> pd.DataFrame:
             df = df.loc[indexer, slice(None)]
     return df
 
+def write_gdx_symbol_as_csv(gdx: str, symbol: str, directory: str):
+    """GDX symbol translation function
+
+    Args:
+        gdx (str): Name of gdx file
+        symbol (str): Symbol in the gdx file
+        directory (str): Main directory to save gdx file
+    """
+    df = read_gdx_symbol(gdx, symbol)
+    if all(title in df.reset_index().columns for title in ["uni", "element"]):
+        output = df.index.to_list()
+        if len(output) > 0:
+            with open(os.path.join(directory, f"set_{symbol}.csv"), "w", encoding="UTF-8") as out_data:
+                for element in output:
+                    out_data.write(str(element) + "\n")
+    elif "element" in df.columns:
+        df = df.drop(columns=["element"])
+        df.to_csv(os.path.join(directory, f"{symbol}.csv"), index=True)
+    else:
+        if not df.empty:
+            df.to_csv(os.path.join(directory, f"{symbol}.csv"))
 
 def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: str) -> pd.DataFrame:
     """Fill missing values (0.0) in timeseries.
@@ -244,3 +265,36 @@ class GDXEval:
                 df = fill_missing_values_in_timeseries(df, self["timeModel"])
 
         return df
+
+    def export(self, directory: str = ".", keys: list = [], format: str = "csv", sel_dict=None, stacked=False ):
+        """Export gdx files to the given format.
+
+        Args:
+            gdx (Union[str, dict]): Path to gdx file or dictionary with gdx paths as values.
+            directory (str, optional): Path to the directory. Defaults to "." .
+            keys (list, optional): list of symbols to export. Defaults to [].
+            format (str, optional): Format of the output file. Defaults to "csv".
+            sel_dict (dict): Key value pairs corresponding to index names and values to select by.
+            stacked (bool): If true, values will be aggregated.
+        """
+        if not os.path.exists(directory):
+            os.mkdir(directory)
+        if len(keys) == 0:
+            keys = self._symbols
+        if self._gdx_dict:
+            if not stacked:
+                for name, gdx in self._gdx.items():
+                    for k in keys:
+                        outdir = os.path.join(directory, name)
+                        write_gdx_symbol_as_csv(gdx, k, outdir)
+            else:
+                raise NotImplementedError("This feature is in development")
+                # for k in keys:
+                #     symbol = self.get_symbol(k,sel_dict=sel_dict)
+                #     symbol.to_csv(os.path.join(directory, f"{k}.csv"))
+        else:
+            if format == "csv":
+                for k in keys:
+                    write_gdx_symbol_as_csv(self._gdx, k, directory)
+            else:
+                raise IOError(f"Format {format} is invalid, aborting.") 
