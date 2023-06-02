@@ -84,6 +84,8 @@ def main(as_resource=True):
         write_schemas(schemas, as_resource, 
                       target_json=TARGET_DIRECTORY_INPUT_JSON, 
                       target_yaml=TARGET_DIRECTORY_INPUT_YAML)
+        if len(outputs) > 0:
+            raise NotImplementedError("Implement output schemas!")
 
     write_schemas(map_schemas, as_resource, 
                       target_json=TARGET_DIRECTORY_INPUT_JSON, 
