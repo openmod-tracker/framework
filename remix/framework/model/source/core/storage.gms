@@ -57,8 +57,8 @@ SOS1 variables
 
 * // ## Input Files
 * // ### storage_reservoirParam
-* // Title: Storage Reservoir Parameters
-* // Description: Storage reservoir parameters describe the expansion boundary conditions for storage.
+* // Title: Storage Reservoir Parameters  
+* // Description: Storage reservoir parameters describe the expansion boundary conditions for storage.  
 * // {table_storage_reservoirParam}
 set pc_storage_reservoirParam
     /
@@ -79,8 +79,8 @@ $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_tec
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")            smin
 
 * // ### storage_techParam
-* // Title: Storage Technology Parameters
-* // Description: Storage technology parameters describe the operational properties of the storage.
+* // Title: Storage Technology Parameters  
+* // Description: Storage technology parameters describe the operational properties of the storage.  
 * // {table_storage_techParam}
 set pc_storage_techParam
     /
@@ -112,8 +112,8 @@ storage_hasDegradation(storage_techs,vintage)
   = yes;
 
 * // ### storage_sizeParam
-* // Title: Storage Size Parameters
-* // Description: Storage size parameters set the size and self discharge rate of storage per unit and time step.
+* // Title: Storage Size Parameters  
+* // Description: Storage size parameters set the size and self discharge rate of storage per unit and time step.  
 * // {table_storage_sizeParam}
 set pc_storage_sizeParam
     /
@@ -129,8 +129,8 @@ $if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities 
 ;
 $onempty
 * // ### storage_SoCParam
-* // Title: Storage State of Charge Parameters
-* // Description: Storage state-of-charge (SoC) parameters describe SOC-dependent storage characteristics.
+* // Title: Storage State of Charge Parameters  
+* // Description: Storage state-of-charge (SoC) parameters describe SOC-dependent storage characteristics.  
 * // {table_storage_SoCParam}
 set pc_storage_SoCParam
     /
@@ -151,8 +151,8 @@ soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage
                           or smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"eRate")) > 0) = yes;
 
 * // ### storage_degradationParam
-* // Title: Storage Degradation Parameters
-* // Description: Storage degradation parameters describe the degradation of the storage.
+* // Title: Storage Degradation Parameters  
+* // Description: Storage degradation parameters describe the degradation of the storage.  
 * // {table_storage_degradationParam}
 set pc_storage_degradationParam
     /
@@ -180,8 +180,8 @@ set storage_usedDegradation(storage_techs,vintage,degradation_states);
 option storage_usedDegradation < storage_degradationParam;
 
 * // ### storage_levelProfile
-* // Title: Storage Level Profiles
-* // Description: Storage level profiles set the limits of storage activities at an hourly level.
+* // Title: Storage Level Profiles  
+* // Description: Storage level profiles set the limits of storage activities at an hourly level.  
 * // {table_storage_levelProfile}
 set pc_storage_levelProfile
     /

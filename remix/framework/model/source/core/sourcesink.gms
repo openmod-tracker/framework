@@ -17,7 +17,7 @@ variables
 * // ## Input Files
 * // ### sourcesink_config
 * // Title: Sources and Sinks Configuration  
-* // Description: Configuration for sources and sinks with upper, fixed, and lower profiles and with upper, fixed, and lower sums given as bool values.    
+* // Description: Configuration for sources and sinks with upper, fixed, and lower profiles and with upper, fixed, and lower sums given as bool values.  
 * // {table_sourcesink_config}
 set pc_sourcesink_config
     /

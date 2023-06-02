@@ -52,8 +52,8 @@ variables
 
 * // ## Input Files
 * // ### transport_linesParam
-* // Title: Transport Lines Parameters
-* // Description: Transport line parameters describe the lines building and decommissioning of transport lines.
+* // Title: Transport Lines Parameters  
+* // Description: Transport line parameters describe the lines building and decommissioning of transport lines.  
 * // {table_transport_linesParam}
 set pc_transport_linesParam
     /
@@ -72,8 +72,8 @@ $if not exist %gams.scrDir%/transport_linesparam.csv $log "No bounds for transpo
 ;
 
 * // ### transport_techParam
-* // Title: Transport Technology Parameters
-* // Description: Transport tech parameters describe the operational properties of the transport lines.
+* // Title: Transport Technology Parameters  
+* // Description: Transport tech parameters describe the operational properties of the transport lines.  
 * // {table_transport_techParam}
 set pc_transport_techParam
     /
@@ -92,8 +92,8 @@ $if not exist %gams.scrDir%/transport_techparam.csv $log "No technology paramete
 ;
 
 * // ### transport_coefficient
-* // Title: Transport Coefficients
-* // Description: Transport coefficients describe the flow properties of the transport lines.
+* // Title: Transport Coefficients  
+* // Description: Transport coefficients describe the flow properties of the transport lines.  
 * // {table_transport_coefficient}
 set pc_transport_coefficient
     /
@@ -111,8 +111,8 @@ $if not exist %gams.scrDir%/transport_coefficient.csv $log "No coefficients for 
 ;
 
 * // ### transport_coefPerFlow
-* // Title: Transport Coefficients per Flow
-* // Description: Transport coefficients per flow describe the effect of flow events on transport lines.
+* // Title: Transport Coefficients per Flow  
+* // Description: Transport coefficients per flow describe the effect of flow events on transport lines.  
 * // {table_transport_coefPerFlow}
 set pc_transport_coefPerFlow
     /
@@ -126,8 +126,8 @@ $if not exist %gams.scrDir%/transport_coefperflow.csv $log "No coefficients for 
 ;
 
 * // ### transport_coefPerDistance
-* // Title: Transport Coefficients per Distance
-* // Description: Transport coefficients per distance describe the effect of flow events on transport lines as function of the distance.
+* // Title: Transport Coefficients per Distance  
+* // Description: Transport coefficients per distance describe the effect of flow events on transport lines as function of the distance.  
 * // {table_transport_coefPerDistance}
 set pc_transport_coefPerDistance
     /
@@ -141,8 +141,8 @@ $if not exist %gams.scrDir%/transport_coefperdistance.csv $log "No coefficients 
 ;
 
 * // ### transport_reactPerDistance
-* // Title: Transport Reactacnce per Distance
-* // Description: Transport reactance per distance can be given for electrical power lines.
+* // Title: Transport Reactacnce per Distance  
+* // Description: Transport reactance per distance can be given for electrical power lines.  
 * // {table_transport_reactPerDistance}
 set pc_transport_reactPerDistance
     /
@@ -156,8 +156,8 @@ $if not exist %gams.scrDir%/transport_reactperdistance.csv $log "No electrical r
 ;
 
 * // ### transport_lossParam (deprecated)
-* // Title: Transport Loss Parameters (Deprecated)
-* // Description: Transport loss parameters describe length-specific losses per technology.
+* // Title: Transport Loss Parameters (Deprecated)  
+* // Description: Transport loss parameters describe length-specific losses per technology.  
 * // {table_transport_lossParam}
 set pc_transport_lossParam
     /
@@ -172,8 +172,8 @@ $if not exist %gams.scrDir%/transport_lossparam.csv $log "No losses per distance
 ;
 
 * // ### transport_distanceParam
-* // Title: Transport Distance Parameters
-* // Description: Transport distance parameters define the length of transmission lines.
+* // Title: Transport Distance Parameters  
+* // Description: Transport distance parameters define the length of transmission lines.  
 * // {table_transport_distanceParam}
 set pc_transport_distanceParam
     /
@@ -187,8 +187,8 @@ $if not exist %gams.scrDir%/transport_distanceparam.csv $log "No distances for t
 ;
 
 * // ### transport_gridSegments
-* // Title: Transport Grid Segments
-* // Description: Used to specify calculation method for certain grid segments.
+* // Title: Transport Grid Segments  
+* // Description: Used to specify calculation method for certain grid segments.  
 * // {table_transport_gridSegments}
 set pc_transport_gridSegments
     /

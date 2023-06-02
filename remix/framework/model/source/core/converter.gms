@@ -77,8 +77,8 @@ positive variables
 
 * // ## Input Files
 * // ### converter_capacityParam
-* // Title: Converter Capacity Parameters
-* // Description: Capacity parameters describe the expansion boundary conditions.
+* // Title: Converter Capacity Parameters  
+* // Description: Capacity parameters describe the expansion boundary conditions.  
 * // {table_converter_capacityParam}
 set pc_converter_capacityParam
     /
@@ -103,8 +103,8 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_techs,"noExpansion")              converter_capacityParamIn(nodesData,years,converter_techs,"noExpansion")              smin
 
 * // ### converter_techParam
-* // Title: Converter Technology Parameters
-* // Description: Technology parameters describe the operational properties of the converter.
+* // Title: Converter Technology Parameters  
+* // Description: Technology parameters describe the operational properties of the converter.  
 * // {table_converter_techParam}
 set pc_converter_techParam
     /
@@ -134,8 +134,8 @@ $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology paramete
 * // ```
 * //
 * // ### converter_activityProfile
-* // Title: Converter Activity Profiles
-* // Description: Activity profiles set the limits of converter activities per time step.
+* // Title: Converter Activity Profiles  
+* // Description: Activity profiles set the limits of converter activities per time step.  
 * // {table_converter_activityProfile}
 set pc_converter_activityProfile
     /
@@ -156,8 +156,8 @@ option clear = converter_activityProfileLoad;
 option clear = converter_activityProfileLoad;
 
 * // ### converter_coefficient
-* // Title: Converter Coefficients
-* // Description: Converter coefficients are used to indicate the rates at which the commodities are transformed by the activities.
+* // Title: Converter Coefficients  
+* // Description: Converter coefficients are used to indicate the rates at which the commodities are transformed by the activities.  
 * // {table_converter_coefficient}
 set pc_converter_coefficient
     /
@@ -179,8 +179,8 @@ $if not exist %gams.scrDir%/converter_coefficient.csv $if not exist %gams.scrDir
 * // ```
 * //
 * // ### converter_coefficientprofile
-* // Title: Converter Coefficients Profiles
-* // Description: Converter coefficient profiles are used to assign coefficient values to individual time steps.
+* // Title: Converter Coefficients Profiles  
+* // Description: Converter coefficient profiles are used to assign coefficient values to individual time steps.  
 table converter_coefficientProfileLoad(nodesData,years,converter_techs,vintage,activity,commodity,timeModel)
 $ondelim
 $if exist %gams.scrDir%/converter_coefficientprofile.csv $include %gams.scrDir%/converter_coefficientprofile.csv
