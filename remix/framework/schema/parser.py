@@ -93,17 +93,18 @@ def main(as_resource=True):
 
 
 def expand_links(set_data):
-    """_summary_
+    """Selects the ontology term from the set data tuple to pass it to the
+    ontology expander.
 
     Parameters
     ----------
-    set_data : _type_
-        _description_
+    set_data : tuple
+        Tuple with set information
 
     Returns
     -------
-    _type_
-        _description_
+    str
+        Expanded ontology IRI
     """
     set_data_new = set_data
     set_data_new[2] = expand_ontology_link(set_data_new[2])
@@ -111,17 +112,17 @@ def expand_links(set_data):
 
 
 def expand_ontology_link(concept):
-    """_summary_
+    """Expands ontology terms with their appropiate IRIs
 
     Parameters
     ----------
-    concept : _type_
-        _description_
+    concept : str
+        Ontology identifier, only compatible with OEO and BFO by now.
 
     Returns
     -------
-    _type_
-        _description_
+    str
+        Ontology IRI of the term, missing terms get an issue tracker link.
     """
     path, name = concept.split(":")
     if "OEO_" in path:
