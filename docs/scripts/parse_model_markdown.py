@@ -1,3 +1,14 @@
+"""REMix Model Markdown documentation parser
+
+This script transforms an expected format inside of the GAMS code documentation
+into makdown files that can then be loaded in the documentation. You can run
+this as a normal python script or import the "compile_markdown_from_model"
+function to integrate it with other code.
+
+Anything that comes after a "* //" in the GAMS code will be interpreted as
+markdown. This is a project specific script not designed to be reusable with
+other GAMS projects.
+"""
 # %%
 import json
 from pathlib import Path
@@ -6,6 +17,7 @@ import re
 from remix.framework.schema.templates import sm
 import sys
 
+# Constant value declaration
 SOURCE_PATH = "remix/framework/model/source"
 DOCUMENTATION_PATH = "docs/documentation/tech-docs/remix.model"
 OEO_BASE_IRI = "http://openenergy-platform.org/ontology/oeo/"
