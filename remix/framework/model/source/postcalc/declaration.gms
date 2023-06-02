@@ -139,54 +139,54 @@ parameter commodity_balance_annual(%scenidx%accNodesModel,accYears,techs,commodi
 * //
 ** // OUTPUT: marginals_sourcesink_profile | OEO_00040008:marginal cost
 * // ### marginals_sourcesink_profile
-* // Title: Source-sink marginals
+* // Title: Source-sink marginals  
 parameter marginals_sourcesink_profile(%scenidx%timeModel,nodesModel,years,techs,commodity) "Source and sink flow marginal values";
 * //
 ** // OUTPUT: marginals_sourcesink_sum | OEO_00040008:marginal cost
 * // ### marginals_sourcesink_sum
-* // Title: Source-sink annual marginals
+* // Title: Source-sink annual marginals  
 parameter marginals_sourcesink_sum(%scenidx%nodesModel,years,techs,commodity) "Annual source and sink flow marginal values";
 * //
 ** // OUTPUT: marginals_indicator_bounds | OEO_00040008:marginal cost
 * // ### marginals_indicator_bounds
-* // Title: Indicator bounds marginals
+* // Title: Indicator bounds marginals  
 parameter marginals_indicator_bounds(%scenidx%accNodesModel,accYears,indicator) "Accounting indicator marginals" ;
 * //
 * // ## REMix-AMIRIS interface output
 * //
 ** // OUTPUT: r2a_annuity_cost_converter | OEO_00040009:cost
 * // ### r2a_annuity_cost_converter
-* // Title: Converter annuity cost
+* // Title: Converter annuity cost  
 parameter r2a_annuity_cost_converter(indicator,accNodesModel,accYears,techs,vintage,commodity) "Annuity cost of converters" ;
 * //
 ** // OUTPUT: r2a_spec_cost_converter | OEO_00040009:cost
 * // ### r2a_spec_cost_converter
-* // Title: Converter specific cost
+* // Title: Converter specific cost  
 parameter r2a_spec_cost_converter(indicator,accNodesModel,accYears,techs,vintage,commodity) "Specific cost of converters" ;
 * //
 ** // OUTPUT: r2a_spec_cost_fuel | OEO_00040009:cost
 * // ### r2a_spec_cost_fuel
-* // Title: Commodity specific cost
+* // Title: Commodity specific cost  
 parameter r2a_spec_cost_fuel(indicator,accNodesModel,accYears,techs,commodity) "Specific cost of commodities, used particularly for fuels." ;
 * //
 ** // OUTPUT: r2a_spec_cost_indicator | OEO_00040009:cost
 * // ### r2a_spec_cost_indicator
-* // Title: Indicator specific cost
+* // Title: Indicator specific cost  
 parameter r2a_spec_cost_indicator(indicator,indicator_a,accNodesModel,accYears) "Specific indicator cost" ;
 * //
 ** // OUTPUT: r2a_converter_efficiencies | OEO_00140050:efficiency value
 * // ### r2a_converter_efficiencies
-* // Title: Indicator specific cost
+* // Title: Indicator specific cost  
 parameter r2a_converter_efficiencies(techs,vintage,activity,commodity,commodity_a) "Converter specific efficiency." ;
 * //
 ** // OUTPUT: r2a_converter_avail_factor | OEO_00000350:quantity value
 * // ### r2a_converter_avail_factor
-* // Title: Converter availability factor
+* // Title: Converter availability factor  
 parameter r2a_converter_avail_factor(accNodesModel,accYears,techs,vintage) "Availibility factor of converter technologies." ;
 * //
 ** // OUTPUT: r2a_converter_avail_profile | OEO_00140126:planned availability
 * // ### r2a_converter_avail_profile
-* // Title: Converter availability profile
+* // Title: Converter availability profile  
 parameter r2a_converter_avail_profile(timeModel,accNodesModel,accYears,techs,commodity,pc_converter_activityProfile) "Availibility of converter technologies." ;
 parameter r2a_converter_avail_profile_ext(timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity,pc_converter_activityProfile);
 * //
@@ -197,7 +197,7 @@ parameter r2a_storage_e2p(%scenidx%accNodesModel,accYears,techs,vintage,commodit
 * //
 ** // OUTPUT: r2a_storage_selfdischarge | OEO_00000350:quantity value
 * // ### r2a_storage_selfdischarge
-* // Title: Storage self discharge rates
+* // Title: Storage self discharge rates  
 parameter r2a_storage_selfdischarge(accNodesModel,accYears,techs,vintage,commodity);
 
 $endif.run_postcalc
