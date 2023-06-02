@@ -64,6 +64,7 @@ def main(as_resource=True):
     for gams_file in file_list:
         # Extract data from the .gms files
         tables = extract_source_data(gams_file)
+        outputs = extract_output_info(gams_file)
         if "sets" in gams_file:
             tables = [t for t in tables if "### map_" not in t]
         fields_fks = [parse_data(t) for t in tables]
@@ -166,6 +167,25 @@ def write_schemas(schemas, as_resource=True,
         with open(filepath, 'w') as output:
             json.dump(output_file, output, indent=4)
 
+
+def extract_output_info(source_file: Path):
+    """Open source_file and extract all the output file related data.
+
+    Parameters
+    ----------
+    source_file : Path
+        Path to the .gms source file to be read.
+
+    Returns
+    -------
+    all_outputsx
+        List of raw data of the output data.
+    """
+    with open(source_file, "r") as f:
+        lines = f.readlines()
+    chunk = "".join(lines)
+    all_outputs = re.findall(r'(?s)(\*\s\/\/\sOUTPUT\s*:\s*.*?)(?=\"\s*\;)', chunk, re.IGNORECASE)
+    return all_outputs
 
 def extract_source_data(source_file: Path):
     """Open source_file and extract the markdown templates [markdown], and the raw parameter tables [tables].
