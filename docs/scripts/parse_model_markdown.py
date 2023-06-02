@@ -17,7 +17,9 @@ HEADER = "| Symbol | Name | Title |  Description | Constraints | Type | Unit | C
 SEPARATOR =  "| ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ |\n"
 GENERIC = "| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {7} |\n"
 TABLE_LENGTH = 8
-
+RENAMES = {
+    "postcalc_declaration": "output_reference"
+}
 schemas = sm.get_schemas("latest")
 # %%
 def main():
@@ -178,6 +180,9 @@ def name_target_files(original_dir, source_directory, output_directory):
     parent = original_path.parent.name
     file_name = original_path.name.replace(".gms", ".md")
     new_name = "_".join([parent,file_name]) if parent != source_name else file_name
+    stem = Path(new_name).stem
+    if stem in RENAMES:
+        new_name = new_name.replace(stem, RENAMES[stem])
     target_dir = output_directory.joinpath(new_name)
     return target_dir
 

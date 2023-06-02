@@ -10,9 +10,11 @@ from remix.framework import __versionhome__
 
 # MANAGE USING A REMIX ENVIRONMENTAL VARIABLE?
 MODEL_VERSION = "latest"
-TARGET_DIRECTORY_YAML = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("yaml")
-TARGET_DIRECTORY_JSON = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("json")
-TARGETS = [TARGET_DIRECTORY_YAML, TARGET_DIRECTORY_JSON]
+TARGET_DIRECTORY_INPUT_YAML = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("yaml")
+TARGET_DIRECTORY_INPUT_JSON = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("json")
+TARGET_DIRECTORY_OUTPUT_YAML = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("yaml")
+TARGET_DIRECTORY_OUTPUT_JSON = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("json")
+TARGETS = [TARGET_DIRECTORY_INPUT_YAML, TARGET_DIRECTORY_INPUT_JSON, TARGET_DIRECTORY_OUTPUT_YAML, TARGET_DIRECTORY_OUTPUT_JSON]
 YEARTYPES = []  # ["years", "vintage", "yearsToCalc"]
 KEYS = ["name", "title", "description", "constraints", "type", "units", "isAbout"]
 REPEAT_SUFFIXES = ["_left", "_right"]
@@ -78,10 +80,16 @@ def main(as_resource=True):
             build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks
         ]
 
-        write_schemas(schemas, as_resource)
+        write_schemas(schemas, as_resource, 
+                      target_json=TARGET_DIRECTORY_INPUT_JSON, 
+                      target_yaml=TARGET_DIRECTORY_INPUT_YAML)
 
-    write_schemas(map_schemas, as_resource)
-    write_schemas(set_schemas, as_resource)
+    write_schemas(map_schemas, as_resource, 
+                      target_json=TARGET_DIRECTORY_INPUT_JSON, 
+                      target_yaml=TARGET_DIRECTORY_INPUT_YAML)
+    write_schemas(set_schemas, as_resource, 
+                      target_json=TARGET_DIRECTORY_INPUT_JSON, 
+                      target_yaml=TARGET_DIRECTORY_INPUT_YAML)
 
 
 def expand_links(set_data):
@@ -126,7 +134,9 @@ def expand_ontology_link(concept):
     return [{"name": name, "path":path}]
 
 
-def write_schemas(schemas, as_resource=True):
+def write_schemas(schemas, as_resource=True, 
+                  target_json=TARGET_DIRECTORY_INPUT_JSON, 
+                  target_yaml=TARGET_DIRECTORY_INPUT_YAML):
     """Write schemas to .yaml and .json.
 
     Parameters
@@ -135,6 +145,10 @@ def write_schemas(schemas, as_resource=True):
         List containing the schema name and respective data.
     as_resource : bool, optional
         If False, the output schemas will contain only OEP-compatible information, by default True.
+    target_json : str
+        Target directory of json schemas
+    target_yaml : str
+        Target directory of yaml schemas
     """
     for n, t, d, s in schemas:
         resource = {
@@ -143,11 +157,11 @@ def write_schemas(schemas, as_resource=True):
             "description": d,
             "schema": s
         }
-        filepath = TARGET_DIRECTORY_YAML / "{}.schema.yaml".format(n)
+        filepath = target_yaml / "{}.schema.yaml".format(n)
         output_file = resource if as_resource else s
         with open(filepath, 'w') as output:
             yaml.dump(output_file, output, sort_keys=False, default_flow_style =False)
-        filepath = TARGET_DIRECTORY_JSON / "{}.schema.json".format(n)
+        filepath = target_json / "{}.schema.json".format(n)
         with open(filepath, 'w') as output:
             json.dump(output_file, output, indent=4)
 

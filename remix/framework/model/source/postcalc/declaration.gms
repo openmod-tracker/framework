@@ -1,6 +1,7 @@
 * SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
-
+* // # Output data
+* // This is the reference data model of the REMix output.
 $onVerbatim
 $ifthene.run_postcalc %run_postcalc%
 
