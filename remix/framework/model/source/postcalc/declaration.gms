@@ -2,6 +2,7 @@
 * SPDX-License-Identifier: BSD-3-Clause
 * // # Output data
 * // This is the reference data model of the REMix output.
+* //
 $onVerbatim
 $ifthene.run_postcalc %run_postcalc%
 
@@ -18,48 +19,136 @@ set capType / "build", "decom", "total", "lowerLimit", "upperLimit", "total_degr
 set balanceType / "netto", "brutto", "positive", "negative", "flh" /
 set r2a_has_converter_cost(indicator,nodesModel,years,techs,vintage,commodity);
 
-parameter indicator_accounting(%scenidx%accNodesModel,accYears,indicator) "Aggregated indicator accounting." ;
+** // OUTPUT: indicator_accounting | OEO_00000350:quantity value
+* // ### indicator_accounting
+* // Title: Accounting indicators Post-calculation  
+parameter indicator_accounting(%scenidx%accNodesModel,accYears,indicator) "Post-calculation aggregated indicator accounting." ;
+* //
+** // OUTPUT: indicator_accounting_ref | OEO_00000350:quantity value
+* // ### indicator_accounting_ref
+* // Title: Accounting indicators reference  
 parameter indicator_accounting_ref(%scenidx%accNodesModel,accYears,indicator) "Indicator accounting optimization levels." ;
+* //
+** // OUTPUT: indicator_accounting_comp | OEO_00000350:quantity value
+* // ### indicator_accounting_comp
+* // Title: Accounting indicators composition  
 parameter indicator_accounting_comp(%scenidx%accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a) "Indicator accounting with other indicator composition" ;
+* //
+** // OUTPUT: indicator_accounting_detailed | OEO_00000350:quantity value
+* // ### indicator_accounting_detailed
+* // Title: Accounting indicators detail  
 parameter indicator_accounting_detailed(%scenidx%indicator,nodesModel,years,techs) "Indicator accounting with technological composition" ;
+* //
+** // OUTPUT: indicator_accounting_links | OEO_00000350:quantity value
+* // ### indicator_accounting_links
+* // Title: Accounting indicators per link  
 parameter indicator_accounting_links(%scenidx%indicator,nodesModel,nodesModel_a,linksModel,years,techs) "Indicator accounting of transport technologies" ;
-
+* //
 parameter converter_ratedInput(techs,vintage,commodity);
 parameter converter_ratedOutput(techs,vintage,commodity);
 parameter converter_ratedOutput_min(nodesModel,years,techs,commodity);
 parameter converter_ratedOutput_max(nodesModel,years,techs,commodity);
+
+** // OUTPUT: converter_caps | OEO_00010257:power capacity
+* // ### converter_caps
+* // Title: Coverter capacities post-calculation  
 parameter converter_caps(%scenidx%accNodesModel,accYears,techs,commodity,capType) "Converter capacities (aggregated total)" ;
+* //
 parameter converter_caps_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,vintage,commodity,capType);
+
+** // OUTPUT: converter_units | OEO_00000350:quantity value
+* // ### converter_units
+* // Title: Coverter units post-calculation  
 parameter converter_units(%scenidx%accNodesModel,accYears,techs,vintage,capType) "Converter units" ;
+* //
 parameter converter_units_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,vintage,capType);
 
 parameter max_transport_coefficient(techs,commodity);
 parameter min_transport_coefficient(techs,commodity);
+** // OUTPUT: transport_line_caps | OEO_00010257:power capacity
+* // ### transport_line_caps
+* // Title: Transport line capacities post-calculation  
 parameter transport_line_caps(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,capType) "Aggregated line capacities" ;
+* //
+** // OUTPUT: transport_line_flows | OEO_00050019:energy amount value
+* // ### transport_line_flows
+* // Title: Transport line hourly flows  
 parameter transport_line_flows(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line flows" ;
+* //
+** // OUTPUT: transport_line_flows_annual | OEO_00050019:energy amount value
+* // ### transport_line_flows_annual
+* // Title: Transport line annual flows  
 parameter transport_line_flows_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Aggregated line flows" ;
+* //
+** // OUTPUT: transport_line_losses | OEO_00050019:energy amount value
+* // ### transport_line_losses
+* // Title: Transport line hourly losses  
 parameter transport_line_losses(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line losses" ;
+* //
+** // OUTPUT: transport_line_losses_annual | OEO_00050019:energy amount value
+* // ### transport_line_losses_annual
+* // Title: Transport line annual losses  
 parameter transport_line_losses_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Aggregated line losses" ;
-
+* //
 parameter storage_size_max(nodesModel,years,techs,commodity);
 parameter storage_size_min(nodesModel,years,techs,commodity);
+** // OUTPUT: storage_caps | OEO_00230000:energy storage capacity
+* // ### storage_caps
+* // Title: Storage capacities post-calculation  
 parameter storage_caps(%scenidx%accNodesModel,accYears,techs,commodity,capType) "Aggregated storage capacities" ;
+* //
 parameter storage_caps_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,vintage,commodity,capType);
+** // OUTPUT: storage_level_out | OEO_00330012:energy storage content
+* // ### storage_level_out
+* // Title: Storage level  
 parameter storage_level_out(%scenidx%timeModel,accNodesModel,accYears,techs,commodity) "Storage Level per time step" ;
+* //
 parameter storage_level_out_ext(%scenidx%timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity);
+** // OUTPUT: storage_flows | OEO_00050019:energy amount value
+* // ### storage_flows
+* // Title: Storage hourly flows  
 parameter storage_flows(%scenidx%timeModel,accNodesModel,accYears,techs,commodity) "Storage flows per time step" ;
+* //
 parameter storage_flows_ext(%scenidx%timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity);
+** // OUTPUT: storage_flows_annual | OEO_00050019:energy amount value
+* // ### storage_flows_annual
+* // Title: Storage annual flows  
 parameter storage_flows_annual(%scenidx%accNodesModel,accYears,techs,commodity,balanceType) "Aggregated storage flows" ;
+* //
+** // OUTPUT: storage_losses_out | OEO_00050019:energy amount value
+* // ### storage_losses_out
+* // Title: Storage hourly losses  
 parameter storage_losses_out(%scenidx%timeModel,accNodesModel,accYears,techs,commodity) "Storage losses per time step" ;
+* //
+** // OUTPUT: storage_losses_annual | OEO_00050019:energy amount value
+* // ### storage_losses_annual
+* // Title: Storage annual losses  
 parameter storage_losses_annual(%scenidx%accNodesModel,accYears,techs,commodity,balanceType) "Aggregated storage losses" ;
-
-
+* //
+** // OUTPUT: commodity_balance | OEO_00000350:quantity value
+* // ### commodity_balance
+* // Title: Hourly commodity balance  
 parameter commodity_balance(%scenidx%timeModel,accNodesModel,accYears,techs,commodity) "Commodity balances per model hour" ;
 parameter commodity_balance_ext(%scenidx%timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity);
+* //
+** // OUTPUT: commodity_balance_annual | OEO_00000350:quantity value
+* // ### commodity_balance_annual
+* // Title: Annual commodity balance  
 parameter commodity_balance_annual(%scenidx%accNodesModel,accYears,techs,commodity,balanceType) "Aggregated commodity balances" ;
-
+* //
+** // OUTPUT: marginals_sourcesink_profile | OEO_00040008:marginal cost
+* // ### marginals_sourcesink_profile
+* // Title: Source-sink marginals
 parameter marginals_sourcesink_profile(%scenidx%timeModel,nodesModel,years,techs,commodity) "Source and sink flow marginal values";
+* //
+** // OUTPUT: marginals_sourcesink_sum | OEO_00040008:marginal cost
+* // ### marginals_sourcesink_sum
+* // Title: Source-sink annual marginals
 parameter marginals_sourcesink_sum(%scenidx%nodesModel,years,techs,commodity) "Annual source and sink flow marginal values";
+* //
+** // OUTPUT: marginals_indicator_bounds | OEO_00040008:marginal cost
+* // ### marginals_indicator_bounds
+* // Title: Indicator bounds marginals
 parameter marginals_indicator_bounds(%scenidx%accNodesModel,accYears,indicator) "Accounting indicator marginals" ;
 
 parameter r2a_annuity_cost_converter(indicator,accNodesModel,accYears,techs,vintage,commodity);
