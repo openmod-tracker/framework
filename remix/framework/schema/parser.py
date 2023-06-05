@@ -338,7 +338,7 @@ def parse_output_data(chunk):
     title = re.findall(r"(?s)(\/\/\s*Title\:(.*)?)((?=\s+\n+))", chunk)[0][1].strip()
     description = chunk.split("\"")[-1]
     isabuout = expand_ontology_link(chunk.split("|")[-1].split("\n* //")[0].strip())
-    fields = [{"name": "value", "title": title, "desription": description, "type": "number", "units": "Some Unit", "isAbout": isabuout}]
+    fields = [{"name": "value", "title": title, "desription": description, "type": "number", "isAbout": isabuout}]
     foreign_keys = re.findall(r"(?s)\(((.*)?)((?=\)))", chunk)[0][1].replace("%scenidx%", "scenario,").split(",")
     foreign_keys = [f.rstrip("_a") for f in foreign_keys]
     return name, title, description, fields, foreign_keys
