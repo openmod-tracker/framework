@@ -1,7 +1,7 @@
 import os
 import re
 from pathlib import Path
-
+from copy import deepcopy
 import yaml
 import json
 
@@ -366,7 +366,7 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
             else:
                 new_fks = [r + REPEAT_SUFFIXES[i] for i in range(2)]
                 for nf in new_fks:
-                    set_maps[nf] = set_maps[r]
+                    set_maps[nf] = deepcopy(set_maps[r])
                 fks = [f for f in fks if f != r]
                 new_fks.extend(fks)
                 fks = new_fks
@@ -378,8 +378,8 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
             raise ValueError
         else:
             extended_map = {s[0]: s for s in set_data if s[0] in [start.rstrip("_start")]}
-            set_maps[start] = extended_map[start.rstrip("_start") ]
-            set_maps[end] = extended_map[start.rstrip("_start") ]
+            set_maps[start] = deepcopy(extended_map[start.rstrip("_start")])
+            set_maps[end] = deepcopy(extended_map[start.rstrip("_start") ])
     fields = (
         [f for f in fields if f["name"] not in PROFILE_FIELDS]
         if has_profiletypes
