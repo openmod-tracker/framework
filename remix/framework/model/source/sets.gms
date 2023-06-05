@@ -180,6 +180,7 @@ $if not exist %gams.scrDir%/set_linksdata.csv $log "No set elements for linksDat
 alias (linksData, linksData_a)
 
 $eval maxlinks card(linksData)
+** // SET: linksModel | Links Model| OEO_00000255:grid component link | se_linksmodel.csv
 set linksModel "Links model describes the transport links of the model. " / link1*link%maxlinks% /;
 
 $eval maxcycle card(linksModel)
@@ -214,7 +215,8 @@ $if not exist %gams.scrDir%/set_indicators.csv $log "No set elements for indicat
 /;
 alias (indicator,indicator_a,indicator_aa)
 
-
+** // SET: techs | All technologies | OEO_00020102:techs | set_techs.csv
+* "Scenario indexes help to differentiate scenarios." /
 * ==== technologies ====
 $onMulti
 set techs(*) "Techs describes the converter, sources and sinks, storage and transport technologies." /
@@ -523,3 +525,15 @@ option map_nodesAccounting < map_accNodes;
 * they are not strictly related to each other  and are not input data but
 * are needed for validation.
 ** // PROFILE: profileTypes|Profile Types| OEO_00140056:flow potential | set_profiletypes.csv
+
+** // SET: scenario | Scenario | OEO_00000364:scenario | set_scenarios.csv
+* "Scenario indexes help to differentiate scenarios." /
+
+** // SET: capType | Capacity Types | OEO_00030019:balance process attribute | set_captypes.csv
+* "Capacity types differentiate investment decisions." /
+
+** // SET: balanceType | Balance Types | OEO_00030019:balance process attribute | set_balancetypes.csv
+* "Balance types differentiate types of balances." /
+
+** // SET: balanceType | Balance Types | OEO_00030019:balance process attribute | set_balancetypes.csv
+* "Balance types differentiate types of balances." /

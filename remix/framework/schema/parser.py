@@ -12,8 +12,8 @@ from remix.framework import __versionhome__
 MODEL_VERSION = "latest"
 TARGET_DIRECTORY_INPUT_YAML = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("yaml")
 TARGET_DIRECTORY_INPUT_JSON = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("json")
-TARGET_DIRECTORY_OUTPUT_YAML = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("yaml")
-TARGET_DIRECTORY_OUTPUT_JSON = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("json")
+TARGET_DIRECTORY_OUTPUT_YAML = Path(__versionhome__).joinpath("schema").joinpath("output").joinpath("yaml")
+TARGET_DIRECTORY_OUTPUT_JSON = Path(__versionhome__).joinpath("schema").joinpath("output").joinpath("json")
 TARGETS = [TARGET_DIRECTORY_INPUT_YAML, TARGET_DIRECTORY_INPUT_JSON, TARGET_DIRECTORY_OUTPUT_YAML, TARGET_DIRECTORY_OUTPUT_JSON]
 YEARTYPES = []  # ["years", "vintage", "yearsToCalc"]
 KEYS = ["name", "title", "description", "constraints", "type", "units", "isAbout"]
@@ -60,7 +60,11 @@ def main(as_resource=True):
 
     set_equalities = get_all_eqs(chunk)
     map_schemas = [build_map_schemas(m, set_data, set_equalities) for m in set_maps]
-
+    # Add custom set for scenario linksModel and techs
+    # set_data.append(["scenario", "Scenario", [{"name": "scenario", "path": "http://openenergy-platform.org/ontology/oeo/OEO_00000364"}],"set_scenarios", "Scenario indexes help to differentiate scenarios"])
+    # set_data.append(["techs", "All technologies", [{"name": "energy transformation unit", "path": "http://openenergy-platform.org/ontology/oeo/OEO_00020102"}],"set_techs", "Concatenation of all technology sets"])
+    # set_data.append(["linksModel", "Links Model", [{"name": "grid component link", "path": "http://openenergy-platform.org/ontology/oeo/OEO_00000255"}],"set_linksmodel", "Aggregated model links"])
+    # set_data.append(["capType", "Capacity Type", [{"name": "grid component link", "path": "http://openenergy-platform.org/ontology/oeo/OEO_00000255"}],"set_linksmodel", "Aggregated model links"])
     for gams_file in file_list:
         # Extract data from the .gms files
         tables = extract_source_data(gams_file)
@@ -85,7 +89,13 @@ def main(as_resource=True):
                       target_json=TARGET_DIRECTORY_INPUT_JSON, 
                       target_yaml=TARGET_DIRECTORY_INPUT_YAML)
         if len(outputs) > 0:
-            raise NotImplementedError("Implement output schemas!")
+            output_fields = [parse_output_data(os) for os in outputs]
+            out_schemas = [
+            build_schemas(f, set_data, set_equalities, set_profile) for f in output_fields
+        ]
+            write_schemas(out_schemas, as_resource, 
+                      target_json=TARGET_DIRECTORY_OUTPUT_JSON, 
+                      target_yaml=TARGET_DIRECTORY_OUTPUT_YAML)
 
     write_schemas(map_schemas, as_resource, 
                       target_json=TARGET_DIRECTORY_INPUT_JSON, 
@@ -271,7 +281,6 @@ def get_fields(chunk):
 
     return fields
 
-
 def parse_data(chunk):
     """Transform the list of parameter strings into fields of the schema.
 
@@ -312,6 +321,28 @@ def parse_data(chunk):
     foreign_keys = get_fks(chunk)
     return name, title, description, fields, foreign_keys
 
+def parse_output_data(chunk):
+    """Transform the list of parameter strings into fields of the schema.
+
+    Parameters
+    ----------
+    chunk : str
+        Single table raw data
+
+    Returns
+    -------
+    tuple
+        name, title, description, fields and foreign_keys of this table.
+    """
+    name = re.findall(r"(?s)(OUTPUT\:\s*(.*)?)((?=\s*\|))", chunk)[0][1].strip()
+    title = re.findall(r"(?s)(\/\/\s*Title\:(.*)?)((?=\s+\n+))", chunk)[0][1].strip()
+    description = chunk.split("\"")[-1]
+    isabuout = expand_ontology_link(chunk.split("|")[-1].split("\n* //")[0].strip())
+    fields = [{"name": "value", "title": title, "desription": description, "type": "number", "units": "Some Unit", "isAbout": isabuout}]
+    foreign_keys = re.findall(r"(?s)\(((.*)?)((?=\)))", chunk)[0][1].replace("%scenidx%", "scenario,").split(",")
+    foreign_keys = [f.rstrip("_a") for f in foreign_keys]
+    return name, title, description, fields, foreign_keys
+
 
 def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     name, title, description, fields, fks = name_fields_fks
@@ -325,6 +356,7 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     for old, new in equalities.items():
         if old in fks:
             set_maps[old] = set_maps[new]
+    # Left-right suffixes
     if any([len([k for k in fks if k == f]) > 1 for f in fks]):
         repeated = set([f for f in fks if len([k for k in fks if k == f]) > 1])
         for r in repeated:
@@ -338,6 +370,16 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
                 fks = [f for f in fks if f != r]
                 new_fks.extend(fks)
                 fks = new_fks
+    # Start-end suffixes
+    if any("_start" in f for f in fks) and any("_end" in f for f in fks):
+        start = [f for f in fks if "_start" in f][0]
+        end = [f for f in fks if "_end" in f][0]
+        if start.rstrip("_start") != end.rstrip("_end"):
+            raise ValueError
+        else:
+            extended_map = {s[0]: s for s in set_data if s[0] in [start.rstrip("_start")]}
+            set_maps[start] = extended_map[start.rstrip("_start") ]
+            set_maps[end] = extended_map[start.rstrip("_start") ]
     fields = (
         [f for f in fields if f["name"] not in PROFILE_FIELDS]
         if has_profiletypes

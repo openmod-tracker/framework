@@ -53,7 +53,7 @@ parameter converter_ratedOutput_max(nodesModel,years,techs,commodity);
 ** // OUTPUT: converter_caps | OEO_00010257:power capacity
 * // ### converter_caps
 * // Title: Coverter capacities post-calculation  
-parameter converter_caps(%scenidx%accNodesModel,accYears,techs,commodity,capType) "Converter capacities (aggregated total)" ;
+parameter converter_caps(%scenidx%accNodesModel,accYears,techs,commodity,capType) "Converter capacities, aggregated total" ;
 * //
 parameter converter_caps_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,vintage,commodity,capType);
 
@@ -182,18 +182,14 @@ parameter r2a_converter_efficiencies(techs,vintage,activity,commodity,commodity_
 ** // OUTPUT: r2a_converter_avail_factor | OEO_00000350:quantity value
 * // ### r2a_converter_avail_factor
 * // Title: Converter availability factor  
-parameter r2a_converter_avail_factor(accNodesModel,accYears,techs,vintage) "Availibility factor of converter technologies." ;
-* //
-** // OUTPUT: r2a_converter_avail_profile | OEO_00140126:planned availability
-* // ### r2a_converter_avail_profile
-* // Title: Converter availability profile  
+parameter r2a_converter_avail_factor(accNodesModel,accYears,techs,vintage) "Availibility factor of converter technologies." ;  
 parameter r2a_converter_avail_profile(timeModel,accNodesModel,accYears,techs,commodity,pc_converter_activityProfile) "Availibility of converter technologies." ;
 parameter r2a_converter_avail_profile_ext(timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity,pc_converter_activityProfile);
 * //
 ** // OUTPUT: r2a_storage_e2p | OEO_00000350:quantity value
 * // ### r2a_storage_e2p
 * // Title: E2P Storage 
-parameter r2a_storage_e2p(%scenidx%accNodesModel,accYears,techs,vintage,commodity,capType) "E2P Storage (What is this?)" ;
+parameter r2a_storage_e2p(%scenidx%accNodesModel,accYears,techs,vintage,commodity,capType) "E2P Storage, What is this?" ;
 * //
 ** // OUTPUT: r2a_storage_selfdischarge | OEO_00000350:quantity value
 * // ### r2a_storage_selfdischarge
