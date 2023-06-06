@@ -29,11 +29,10 @@ def clean_metadata():
 
 
 @pytest.fixture
-def example_gdx(tmp_path):
-    results = tmp_path/"results"
-    results.mkdir()
+def example_gdx(tmp_path_factory):
+    results = tmp_path_factory.mktemp("results")
     code = run_remix(datadir=MINIMAL_LP_PATH, resultdir=results, resultfile="remix")
-    gdx = (tmp_path / "results" / "remix.gdx")
+    gdx = ( results / "remix.gdx")
     assert code == 0
     assert gdx.exists
     return str(gdx)
