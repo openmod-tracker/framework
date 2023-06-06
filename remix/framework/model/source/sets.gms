@@ -180,7 +180,7 @@ $if not exist %gams.scrDir%/set_linksdata.csv $log "No set elements for linksDat
 alias (linksData, linksData_a)
 
 $eval maxlinks card(linksData)
-** // SET: linksModel | Links Model| OEO_00000255:grid component link | se_linksmodel.csv
+** // SET: linksModel | Links Model| OEO_00000255:grid component link | set_linksmodel.csv
 set linksModel "Links model describes the transport links of the model. " / link1*link%maxlinks% /;
 
 $eval maxcycle card(linksModel)
