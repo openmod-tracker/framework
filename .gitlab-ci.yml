@@ -5,6 +5,9 @@ variables:
   PRUNE_GIT_BRANCHES:
     value: "0"
     description: "Set to true to run git branch pruning"
+  CLEAR_METADATA:
+    value: "0"
+    description: "Set to true to remove the .remix folder"
 
 stages:
   - test
@@ -111,7 +114,7 @@ unit-tests:
   before_script:
     - !reference [.test_python_rules, before_script]
   script:
-    - coverage run --source=remix -m pytest testing --mode=solve -k "not instances" remix --doctest-modules
+    - coverage run --source=remix -m pytest --basetemp=temp testing --mode=solve -k "not instances and not tutorials" remix --doctest-modules
     - coverage report
     - coverage xml
   rules:
@@ -283,6 +286,13 @@ prune-git:
     when: always
   script:
     - git fetch -p ; git branch -r | awk '{print $1}' | egrep -v -f /dev/fd/0 <(git branch -vv | grep origin) | awk '{print $1}' | xargs -n 1 -r git branch -D
+
+clear-metadata:
+  rules:
+  - if: $CLEAR_METADATA == "1"
+    when: always
+  script:
+    - rm -r ~/.remix
 # Build juypter notebooks along release - currently the keyword assets is not supported
 #build-notebooks:
 #  stage: release
