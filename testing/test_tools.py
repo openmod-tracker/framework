@@ -14,7 +14,8 @@ from remix.framework.tools.gdx import GDXEval
 from remix.framework.api.run import run_remix
 
 MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
-@pytest.fixture
+
+@pytest.fixture(scope="session")
 def example_gdx(tmp_path_factory):
     results = tmp_path_factory.mktemp("results")
     code = run_remix(datadir=MINIMAL_LP_PATH, resultdir=results, resultfile="remix")
