@@ -2,11 +2,15 @@ import os
 from pathlib import Path
 
 import pytest
+import pandas as pd
 
 from remix.framework import __testingpath__
 from remix.framework.tools.inheritance import main_inheritance
-
-
+from remix.framework.tools.gdx import read_gdx_symbol
+from remix.framework.tools.gdx import select_from_dataframe
+from remix.framework.tools.gdx import write_gdx_symbol_as_csv
+from remix.framework.tools.gdx import fill_missing_values_in_timeseries
+from remix.framework.tools.gdx import GDXEval
 class TestInheritance:
     def test_main_inheritance(self, tmp_path_factory):
 
@@ -68,3 +72,57 @@ class TestUtilities:
 
     def test_read_gdx_symbol():
         raise NotImplementedError
+
+class TestGDX:
+    def test_read_gdx_symbol(self, example_gdx):
+        indicator_accounting = read_gdx_symbol(example_gdx, "indicator_accounting")
+        assert "value" in indicator_accounting.columns
+
+    def test_read_gdx_symbol_with_sel_dict(self, example_gdx):
+        sel_dict = {"accNodesModel": ["CH_IT"], "accYears": ["2020"],"indicator": ["EmissionTax", "Invest"]}
+        indicator_accounting = read_gdx_symbol(example_gdx, "indicator_accounting", sel_dict=sel_dict)
+        assert len(indicator_accounting.values) == 2, "Something went wrong with the GDX from minimal-lp"
+
+    def test_select_from_dataframe(self):
+        df = pd.DataFrame({"Fruits": ["Oranges", "Apples", "Apples", "Tomatoes"], "Color": ["orange", "red", "yellow", "red"], "Amount": [30, 10, 20, 12]}).set_index(["Fruits", "Color"])
+        sel_dict = {"Fruits": ["Apples"], "Color": ["yellow"]}
+        selected = select_from_dataframe(df, sel_dict=sel_dict)
+        assert selected.iloc[0,0] == 20, "select_from_dataframe is broken"
+
+    def test_write_gdx_symbol_as_csv(self, example_gdx, tmp_path):
+        write_gdx_symbol_as_csv(example_gdx,"indicator_accounting", tmp_path)
+        assert (tmp_path / "indicator_accounting.csv").exists(), "the normal symbol was not exported correctly"
+
+        write_gdx_symbol_as_csv(example_gdx,"accYears", tmp_path)
+        assert (tmp_path / "set_accYears.csv").exists(), "the set symbol was not exported correctly"
+
+        write_gdx_symbol_as_csv(example_gdx,"map_linksModel", tmp_path)
+        assert (tmp_path / "map_linksModel.csv").exists(), "the map symbol was not exported correctly"
+
+    def test_fill_missing_values_in_timeseries(self, example_gdx):
+        commodity_balance = read_gdx_symbol(example_gdx, "commodity_balance")
+        timeModeltoCalc = read_gdx_symbol(example_gdx, "timeModeltoCalc")
+        filled = fill_missing_values_in_timeseries(commodity_balance, timeModeltoCalc)
+        pv_example = filled.loc[:,"CH_IT", "2020", "PV", "Elec"]
+        assert len(pv_example.index) == 8760, "The index was not filled properly"
+
+    def test_fill_missing_values_in_timeseries_error(self, example_gdx):
+        commodity_balance = read_gdx_symbol(example_gdx, "commodity_balance_annual")
+        timeModeltoCalc = read_gdx_symbol(example_gdx, "timeModeltoCalc")
+        with pytest.raises(ValueError):
+            filled = fill_missing_values_in_timeseries(commodity_balance, timeModeltoCalc)
+
+    def test_gdx_eval_init(self, example_gdx, tmp_path):
+        gd = GDXEval(example_gdx)
+        gd["commodity_balance_annual"]
+        assert len(gd.get_metadata(example_gdx)) == 35, "The amount of symbols in the test gdx has differed."
+        gd.export(tmp_path)
+        assert len(list(tmp_path.iterdir())) == 34, "The export csv function did not work properly."
+        
+
+    def test_gdx_eval_init_from_dict(self, example_gdx, tmp_path):
+        gd = GDXEval({"A": example_gdx, "B": example_gdx})
+        assert "scenario" in gd["commodity_balance_annual"].index.names, "The multi scenario reader did not work properly."
+        gd.export(tmp_path, stacked=False)
+        with pytest.raises(NotImplementedError):
+            gd.export(tmp_path, stacked=True)

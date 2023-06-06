@@ -285,6 +285,8 @@ class GDXEval:
                 for name, gdx in self._gdx.items():
                     for k in keys:
                         outdir = os.path.join(directory, name)
+                        if not os.path.exists(outdir):
+                            os.mkdir(outdir)
                         write_gdx_symbol_as_csv(gdx, k, outdir)
             else:
                 raise NotImplementedError("This feature is in development")
