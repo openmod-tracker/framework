@@ -88,7 +88,6 @@ class TestUtilities:
     def test_read_gdx_symbol():
         raise NotImplementedError
 
-@pytest.mark.skipif(is_linux, reason="Fixtures are not being propely identified in the server.")
 class TestGDX:
     def test_read_gdx_symbol(self, example_gdx):
         indicator_accounting = read_gdx_symbol(example_gdx, "indicator_accounting")
