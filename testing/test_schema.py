@@ -4,10 +4,8 @@ from remix.framework.schema.templates import sm, read_named_remix_csv
 from remix.framework.tools.utilities import read_remix_csv
 from pathlib import Path
 import os, shutil
-import platform
 from remix.framework import __versionhome__, __remixhome__
 
-is_linux = platform.system() == "Linux"
 LATEST = Path(__versionhome__) / "schema/json"
 LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("table-schema.json")
 
