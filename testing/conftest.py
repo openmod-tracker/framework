@@ -3,12 +3,11 @@
 import pytest
 from pathlib import Path
 from remix.framework import __versionhome__, __remixhome__
-from remix.framework.api.run import run_remix
 import os
 import shutil
 
 LATEST = Path(__versionhome__) / "schema/json"
-MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
+
 
 def pytest_addoption(parser):
     parser.addoption("--specific", action="store", default="")
@@ -26,16 +25,6 @@ def clean_metadata():
                 os.unlink(file_path)
             elif os.path.isdir(file_path):
                 shutil.rmtree(file_path)
-
-
-@pytest.fixture
-def example_gdx(tmp_path_factory):
-    results = tmp_path_factory.mktemp("results")
-    code = run_remix(datadir=MINIMAL_LP_PATH, resultdir=results, resultfile="remix")
-    gdx = ( results / "remix.gdx")
-    assert code == 0
-    assert gdx.exists
-    return str(gdx)
 
 @pytest.fixture
 def metadata_cleaner():

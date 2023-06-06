@@ -11,6 +11,18 @@ from remix.framework.tools.gdx import select_from_dataframe
 from remix.framework.tools.gdx import write_gdx_symbol_as_csv
 from remix.framework.tools.gdx import fill_missing_values_in_timeseries
 from remix.framework.tools.gdx import GDXEval
+from remix.framework.api.run import run_remix
+
+MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
+@pytest.fixture
+def example_gdx(tmp_path_factory):
+    results = tmp_path_factory.mktemp("results")
+    code = run_remix(datadir=MINIMAL_LP_PATH, resultdir=results, resultfile="remix")
+    gdx = ( results / "remix.gdx")
+    assert code == 0
+    assert gdx.exists
+    return str(gdx)
+
 class TestInheritance:
     def test_main_inheritance(self, tmp_path_factory):
 
