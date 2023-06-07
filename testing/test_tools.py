@@ -13,7 +13,7 @@ from remix.framework.tools.gdx import GDXEval
 from remix.framework.api.run import run_remix
 import platform
 
-IS_GITLAB = os.getenv("GITLAB_CI", default=False)
+IS_GITLAB = os.getenv("GITLAB_CI", default="false").lower() in ["true", "1", "t", "y", "yes"]
 MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
 
 @pytest.fixture(scope="session")
