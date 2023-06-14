@@ -216,7 +216,7 @@ $if not exist %gams.scrDir%/set_indicators.csv $log "No set elements for indicat
 /;
 alias (indicator,indicator_a,indicator_aa)
 
-** // SET: techs | All technologies | OEO_00020102:techs | set_techs.csv
+** // SET: techs | All technologies | OEO_00020102:energy transformation unit | set_techs.csv
 * "Scenario indexes help to differentiate scenarios." /
 * ==== technologies ====
 $onMulti
