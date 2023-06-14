@@ -15,8 +15,14 @@ integer variables
     ) "Total integer number of active storage units in the system"
 
 positive variables
+** // OUTPUT: storage_unitsBuild | OEO_00000350:quantity value
+* // ### storage_unitsBuild
+* // Title: Storage units build  
   storage_unitsBuild(nodesModel,years,storage_techs,vintage
     ) "Number of storage units built"
+** // OUTPUT: storage_unitsDecom | OEO_00000350:quantity value
+* // ### storage_unitsDecom
+* // Title: Storage units decomissioned  
   storage_unitsDecom(nodesModel,years,storage_techs,vintage
     ) "Number of storage units decommissioned"
   storage_unitsTotal(nodesModel,years,storage_techs,vintage
@@ -28,20 +34,32 @@ positive variables
     ) "Positive storage level changes"
   storage_discharge(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Negative storage level changes"
-
+** // OUTPUT: storage_unitsStateTracker | OEO_00000350:quantity value
+* // ### storage_unitsStateTracker
+* // Title: Storage units state tracker  
   storage_unitsStateTracker(nodesModel,years,yearsCom,storage_techs,vintage,degradation_states
     ) "Degradation state tracking based on unit age and usage"
+** // OUTPUT: storage_unitsStateTrackerDecom | OEO_00000350:quantity value
+* // ### storage_unitsStateTrackerDecom
+* // Title: Storage units decomissioning tracker  
   storage_unitsStateTrackerDecom(nodesModel,years,yearsCom,storage_techs,vintage,degradation_states
     ) "Number of decommissioned units having been used up to a certain number of cycles."
-
+** // OUTPUT: storage_levelPerAge | OEO_00000350:quantity value
+* // ### storage_levelPerAge
+* // Title: Storage levels per unit type and age 
   storage_levelPerAge(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity
     ) "Storage level per unit of a certain degradation_state, and commodity"
+** // OUTPUT: storage_chargePerAge | OEO_00000350:quantity value
+* // ### storage_chargePerAge
+* // Title: Storage charges per unit type and age 
   storage_chargePerAge(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity
-    ) "Commodity charged into the units of a certain degradation state(Influx)"
+    ) "Commodity charged into the units of a certain degradation state,Influx"
 
   storage_losses(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Amount of stored commodities lost due to self discharge"
-
+** // OUTPUT: storage_unitsSoC | OEO_00000350:quantity value
+* // ### storage_unitsSoC
+* // Title: Storage units per state of charge  
   storage_unitsSoC(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn
     ) "Units at certain SoC."
 

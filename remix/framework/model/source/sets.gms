@@ -138,6 +138,7 @@ $offDelim
 $if not exist %gams.scrDir%/set_yearssel.csv $log "No set elements for yearsSel included - you need to specify years in order to run the model!"
 /;
 alias (years,years_a,years_aa);
+** // SAME: yearsCom | years
 alias(years, yearsCom);
 alias (yearsToCalc,yearsToCalc_a,yearsToCalc_aa);
 set yearsToFix(years);

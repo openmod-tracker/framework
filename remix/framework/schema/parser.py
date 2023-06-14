@@ -196,7 +196,9 @@ def extract_output_info(source_file: Path):
     with open(source_file, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
-    all_outputs = re.findall(r'(?s)(\*\s\/\/\sOUTPUT\s*:\s*.*?)(?=\"\s*\;)', chunk, re.IGNORECASE)
+    all_outputs = re.findall(r'(?s)(\*\s\/\/\sOUTPUT\s*:\s*.*?)(?=\"[ \t]*\;)', chunk, re.IGNORECASE)
+    if len(all_outputs) == 0:
+        all_outputs = re.findall(r'(?s)(\*\s\/\/\sOUTPUT\s*:\s*.*?)(?=\"\s*\n\d*)', chunk, re.IGNORECASE)
     return all_outputs
 
 def extract_source_data(source_file: Path):
@@ -340,7 +342,7 @@ def parse_output_data(chunk):
     isabuout = expand_ontology_link(chunk.split("|")[-1].split("\n* //")[0].strip())
     fields = [{"name": "value", "title": title, "desription": description, "type": "number", "isAbout": isabuout}]
     foreign_keys = re.findall(r"(?s)\(((.*)?)((?=\)))", chunk)[0][1].replace("%scenidx%", "scenario,").split(",")
-    foreign_keys = [f.rstrip("_a") for f in foreign_keys]
+    foreign_keys = [f.rstrip("_a").strip() for f in foreign_keys]
     return name, title, description, fields, foreign_keys
 
 
