@@ -84,10 +84,7 @@ class TestUtilities:
     def test_read_timeseries_range():
         raise NotImplementedError
 
-    def test_read_gdx_symbol():
-        raise NotImplementedError
-
-@pytest.mark.skipif(IS_GITLAB, reason="Gitlab has weird interactions with pytest temporary directories. These won't run there")
+# @pytest.mark.skipif(IS_GITLAB, reason="Gitlab has weird interactions with pytest temporary directories. These won't run there")
 class TestGDX:
     def test_read_gdx_symbol(self, example_gdx):
         indicator_accounting = read_gdx_symbol(example_gdx, "indicator_accounting")
@@ -133,7 +130,7 @@ class TestGDX:
         assert len(gd.get_metadata(example_gdx)) == 35, "The amount of symbols in the test gdx has differed."
         gd.export(tmp_path)
         assert len(list(tmp_path.iterdir())) == 33, "The export csv function did not work properly."
-        
+
 
     def test_gdx_eval_init_from_dict(self, example_gdx, tmp_path):
         gd = GDXEval({"A": example_gdx, "B": example_gdx})
