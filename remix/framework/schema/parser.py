@@ -165,6 +165,8 @@ def write_schemas(schemas, as_resource=True,
         Target directory of yaml schemas
     """
     for n, t, d, s in schemas:
+        # Names should be always lower, according to tabular data resource spec.
+        n = n.lower()
         resource = {
             "name": n,
             "title": t,
@@ -217,8 +219,8 @@ def extract_source_data(source_file: Path):
     with open(source_file, "r") as f:
         lines = f.readlines()
     chunk = "".join(lines)
-    # old_pattern:  (?s)((\*\s\/\/\s\{table_.*?)(?=/;).*?)(?=\))
-    all_tables = re.findall(r'(?s)((\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=/;).*?)(?=\))\)', chunk, re.IGNORECASE)
+    # old_pattern:  (?s)((\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=/;).*?)(?=\))\)
+    all_tables = re.findall(r'(?s)((\*\*\s\/\/\sINPUT\s*:\s*.*?)(?=/;).*?)(?=\))\)', chunk, re.IGNORECASE)
     all_tables = [dom[0] for dom in all_tables]
     return all_tables
 
@@ -297,7 +299,7 @@ def parse_data(chunk):
         name, title, description, fields and foreign_keys of this table.
     """
     # old_pattern: (?s)(\*\s\/\/\s\{table_.*?)(?=/;)
-    table = re.findall(r"(?s)(\*\s\/\/\s###\s\w+\n\*\s\/\/\sTitle.*?)(?=\/;)", chunk, re.IGNORECASE)[0]
+    table = re.findall(r"(?s)(\*\s\/\/\s###\s\w+.*\*\s*\/\/\s*Title.*?)(?=\/;)", chunk, re.IGNORECASE)[0]
     fields = get_fields(table)
     raw_list = table.split("\n")
     name = (

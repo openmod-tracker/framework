@@ -74,6 +74,7 @@ SOS1 variables
 * "Title | Description| Constraints | Type |  Units | Ontology"
 
 * // ## Input Files
+** // INPUT: storage_reservoirParam | IAO:0000100:data set
 * // ### storage_reservoirParam
 * // Title: Storage Reservoir Parameters  
 * // Description: Storage reservoir parameters describe the expansion boundary conditions for storage.  
@@ -96,6 +97,7 @@ parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reser
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam) storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam) sum
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")            smin
 
+** // INPUT: storage_techParam | IAO:0000100:data set
 * // ### storage_techParam
 * // Title: Storage Technology Parameters  
 * // Description: Storage technology parameters describe the operational properties of the storage.  
@@ -129,6 +131,7 @@ storage_hasDegradation(storage_techs,vintage)
     or storage_techParam(storage_techs,vintage,"usageDegradation"))
   = yes;
 
+** // INPUT: storage_sizeParam | IAO:0000100:data set
 * // ### storage_sizeParam
 * // Title: Storage Size Parameters  
 * // Description: Storage size parameters set the size and self discharge rate of storage per unit and time step.  
@@ -146,6 +149,7 @@ $offDelim
 $if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities and losses for storage units included"
 ;
 $onempty
+** // INPUT: storage_SoCParam | IAO:0000100:data set
 * // ### storage_SoCParam
 * // Title: Storage State of Charge Parameters  
 * // Description: Storage state-of-charge (SoC) parameters describe SOC-dependent storage characteristics.  
@@ -168,6 +172,7 @@ set soc_states(soc_statesIn);
 soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"cRate")) > 0
                           or smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"eRate")) > 0) = yes;
 
+** // INPUT: storage_degradationParam | IAO:0000100:data set
 * // ### storage_degradationParam
 * // Title: Storage Degradation Parameters  
 * // Description: Storage degradation parameters describe the degradation of the storage.  
@@ -197,6 +202,7 @@ storage_degradationParam(storage_techs,vintage,"new","maxFullCycles")
 set storage_usedDegradation(storage_techs,vintage,degradation_states);
 option storage_usedDegradation < storage_degradationParam;
 
+** // INPUT: storage_levelProfile | IAO:0000100:data set
 * // ### storage_levelProfile
 * // Title: Storage Level Profiles  
 * // Description: Storage level profiles set the limits of storage activities at an hourly level.  

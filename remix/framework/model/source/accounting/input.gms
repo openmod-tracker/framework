@@ -13,6 +13,7 @@ $onEmpty
 * "Title | Description| Constraints | Type |  Units | Ontology"
 
 * // ## Input Files
+** // INPUT: accounting_converterUnits | IAO:0000100:data set
 * // ### accounting_converterUnits
 * // Title: Accounting Converter Units  
 * // Description: Comprises coefficients to account for indicators of converter units.  
@@ -33,6 +34,7 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_converterunits.csv $log "No accounting for converter units included"
 ;
 
+** // INPUT: accounting_converterActivity | IAO:0000100:data set
 * // ### accounting_converterActivity
 * // Title: Accounting Converter Activity  
 * // Description: Comprises coefficients to account for indicators that arise through activities performed by units.  
@@ -48,6 +50,7 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_converteractivity.csv $log "No accounting for converter activities included"
 ;
 
+** // INPUT: accounting_converterStartup | IAO:0000100:data set
 * // ### accounting_converterStartup
 * // Title: Accounting Converter Startup  
 * // Description: Comprises coefficients to account for costs arising from converter unit startups and/or ramping.  
@@ -66,6 +69,7 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_converterstartup.csv $log "No accounting for converter startups included"
 ;
 
+** // INPUT: accounting_storageUnits | IAO:0000100:data set
 * // ### accounting_storageUnits
 * // Title: Accounting Storage Units  
 * // Description: Comprises coefficients to account for costs of storage units.  
@@ -86,6 +90,7 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for storage units included"
 ;
 
+** // INPUT: accounting_transportLines | IAO:0000100:data set
 * // ### accounting_transportLines
 * // Title: Accounting Transport Lines  
 * // Description: Comprises coefficients to account for costs arising from building and using transport lines per line built.  
@@ -109,6 +114,7 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_transportlines.csv $log "No accounting for transport lines included"
 ;
 
+** // INPUT: accounting_transportDistance | IAO:0000100:data set
 * // ### accounting_transportDistance
 * // Title: Accounting Transport Distance  
 * // Description: Comprises coefficients to account for costs arising from building and using transport lines relative to the line lengths.  
@@ -132,6 +138,7 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_transportdistance.csv $log "No accounting for transport distances included"
 ;
 
+** // INPUT: accounting_sourcesinkFlow | IAO:0000100:data set
 * // ### accounting_sourcesinkFlow
 * // Title: Accounting Sources and Sinks Flow  
 * // Description: Comprises coefficients to account for costs arising from sources and sinks per commodity flow or per peak.  
@@ -148,6 +155,7 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_sourcesinkflow.csv $log "No accounting for sourcesink flows included"
 ;
 
+** // INPUT: accounting_perIndicator | IAO:0000100:data set
 * // ### accounting_perIndicator
 * // Title: Accounting per Indicator  
 * // Description: Accounting per indicator describe accounting coefficients per indicator used for endpoint indicators.  
@@ -163,6 +171,7 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_perindicator.csv $log "No accounting for indicator based indicators included"
 ;
 
+** // INPUT: accounting_indicatorBounds | IAO:0000100:data set
 * // ### accounting_indicatorBounds
 * // Title: Accounting Indicator Bounds  
 * // Description: Accounting indicator bounds describe overall indicator bounds such as the objective value, social discount rate, lower and upper bounds for the indicator etc.  
@@ -190,6 +199,7 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_indicatorbounds.csv $log "No bounds for indicator included - no objective function set!"
 ;
 
+** // INPUT: accounting_indicatorBounds_links | IAO:0000100:data set
 * // ### accounting_indicatorBounds_links
 * // Title: Accounting Indicator Bounds Links  
 * // Description: Accounting indicator bounds per links describe fixed, upper and lower values for the indicator for each link.  

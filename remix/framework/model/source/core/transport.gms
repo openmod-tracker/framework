@@ -51,6 +51,7 @@ variables
 * "Title | Description| Constraints | Type |  Units | Ontology"
 
 * // ## Input Files
+** // INPUT: transport_linesParam | IAO:0000100:data set
 * // ### transport_linesParam
 * // Title: Transport Lines Parameters  
 * // Description: Transport line parameters describe the lines building and decommissioning of transport lines.  
@@ -71,6 +72,7 @@ $offDelim
 $if not exist %gams.scrDir%/transport_linesparam.csv $log "No bounds for transport lines included"
 ;
 
+** // INPUT: transport_techParam | IAO:0000100:data set
 * // ### transport_techParam
 * // Title: Transport Technology Parameters  
 * // Description: Transport tech parameters describe the operational properties of the transport lines.  
@@ -91,6 +93,7 @@ $offDelim
 $if not exist %gams.scrDir%/transport_techparam.csv $log "No technology parameters for transport lines included"
 ;
 
+** // INPUT: transport_coefficient | IAO:0000100:data set
 * // ### transport_coefficient
 * // Title: Transport Coefficients  
 * // Description: Transport coefficients describe the flow properties of the transport lines.  
@@ -110,6 +113,7 @@ $offdelim
 $if not exist %gams.scrDir%/transport_coefficient.csv $log "No coefficients for maximum commodity flow included"
 ;
 
+** // INPUT: transport_coefPerFlow | IAO:0000100:data set
 * // ### transport_coefPerFlow
 * // Title: Transport Coefficients per Flow  
 * // Description: Transport coefficients per flow describe the effect of flow events on transport lines.  
@@ -125,6 +129,7 @@ $offdelim
 $if not exist %gams.scrDir%/transport_coefperflow.csv $log "No coefficients for losses and gains per flow included"
 ;
 
+** // INPUT: transport_coefPerDistance | IAO:0000100:data set
 * // ### transport_coefPerDistance
 * // Title: Transport Coefficients per Distance  
 * // Description: Transport coefficients per distance describe the effect of flow events on transport lines as function of the distance.  
@@ -140,6 +145,7 @@ $offdelim
 $if not exist %gams.scrDir%/transport_coefperdistance.csv $log "No coefficients for losses and gains per flow times distance included"
 ;
 
+** // INPUT: transport_reactPerDistance | IAO:0000100:data set
 * // ### transport_reactPerDistance
 * // Title: Transport Reactacnce per Distance  
 * // Description: Transport reactance per distance can be given for electrical power lines.  
@@ -155,6 +161,7 @@ $offdelim
 $if not exist %gams.scrDir%/transport_reactperdistance.csv $log "No electrical reactance per distance included"
 ;
 
+** // INPUT: transport_lossParam | IAO:0000100:data set
 * // ### transport_lossParam (deprecated)
 * // Title: Transport Loss Parameters (Deprecated)  
 * // Description: Transport loss parameters describe length-specific losses per technology.  
@@ -171,6 +178,7 @@ $offDelim
 $if not exist %gams.scrDir%/transport_lossparam.csv $log "No losses per distance for transport lines included"
 ;
 
+** // INPUT: transport_distanceParam | IAO:0000100:data set
 * // ### transport_distanceParam
 * // Title: Transport Distance Parameters  
 * // Description: Transport distance parameters define the length of transmission lines.  
@@ -186,6 +194,7 @@ $offDelim
 $if not exist %gams.scrDir%/transport_distanceparam.csv $log "No distances for transport lines included"
 ;
 
+** // INPUT: transport_gridSegments | IAO:0000100:data set
 * // ### transport_gridSegments
 * // Title: Transport Grid Segments  
 * // Description: Used to specify calculation method for certain grid segments.  
