@@ -85,23 +85,23 @@ def main(as_resource=True):
             build_schemas(f, set_data, set_equalities, set_profile) for f in fields_fks
         ]
 
-        write_schemas(schemas, as_resource, 
-                      target_json=TARGET_DIRECTORY_INPUT_JSON, 
+        write_schemas(schemas, as_resource,
+                      target_json=TARGET_DIRECTORY_INPUT_JSON,
                       target_yaml=TARGET_DIRECTORY_INPUT_YAML)
         if len(outputs) > 0:
             output_fields = [parse_output_data(os) for os in outputs]
             out_schemas = [
             build_schemas(f, set_data, set_equalities, set_profile) for f in output_fields
         ]
-            write_schemas(out_schemas, as_resource, 
-                      target_json=TARGET_DIRECTORY_OUTPUT_JSON, 
+            write_schemas(out_schemas, as_resource,
+                      target_json=TARGET_DIRECTORY_OUTPUT_JSON,
                       target_yaml=TARGET_DIRECTORY_OUTPUT_YAML)
 
-    write_schemas(map_schemas, as_resource, 
-                      target_json=TARGET_DIRECTORY_INPUT_JSON, 
+    write_schemas(map_schemas, as_resource,
+                      target_json=TARGET_DIRECTORY_INPUT_JSON,
                       target_yaml=TARGET_DIRECTORY_INPUT_YAML)
-    write_schemas(set_schemas, as_resource, 
-                      target_json=TARGET_DIRECTORY_INPUT_JSON, 
+    write_schemas(set_schemas, as_resource,
+                      target_json=TARGET_DIRECTORY_INPUT_JSON,
                       target_yaml=TARGET_DIRECTORY_INPUT_YAML)
 
 
@@ -148,8 +148,8 @@ def expand_ontology_link(concept):
     return [{"name": name, "path":path}]
 
 
-def write_schemas(schemas, as_resource=True, 
-                  target_json=TARGET_DIRECTORY_INPUT_JSON, 
+def write_schemas(schemas, as_resource=True,
+                  target_json=TARGET_DIRECTORY_INPUT_JSON,
                   target_yaml=TARGET_DIRECTORY_INPUT_YAML):
     """Write schemas to .yaml and .json.
 
@@ -339,7 +339,7 @@ def parse_output_data(chunk):
         name, title, description, fields and foreign_keys of this table.
     """
     name = re.findall(r"(?s)(OUTPUT\:\s*(.*)?)((?=\s*\|))", chunk)[0][1].strip()
-    title = re.findall(r"(?s)(\/\/\s*Title\:(.*)?)((?=\s+\n+))", chunk)[0][1].strip()
+    title = re.findall(r"(?s)(\/\/\s*Title\:(.*)?)((?=\s*\n+\s*))", chunk)[0][1].strip()
     description = chunk.split("\"")[-1]
     isabuout = expand_ontology_link(chunk.split("|")[-1].split("\n* //")[0].strip())
     fields = [{"name": "value", "title": title, "desription": description, "type": "number", "isAbout": isabuout}]

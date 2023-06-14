@@ -47,7 +47,7 @@ integer variables
     ) "Number of active converter units in the system"
 ** // OUTPUT: converter_unitsUsingActivity_MIP | OEO_00000350:quantity value
 * // ### converter_unitsUsingActivity_MIP
-* // Title: MIP Converter units using activity 
+* // Title: MIP Converter units using activity
   converter_unitsUsingActivity_MIP(timeModel,nodesModel,years,converter_techs,vintage,activity
     ) "Number of units actively using a specific activity"
   ;
@@ -61,12 +61,12 @@ positive variables
     ) "Total number of active converter units in the system"
 ** // OUTPUT: converter_unitsOnline | OEO_00000350:quantity value
 * // ### converter_unitsOnline
-* // Title: Converter units online  
+* // Title: Converter units online
   converter_unitsOnline(timeModel,nodesModel,years,converter_techs,vintage
     ) "Units that are available for activity in each time step"
 ** // OUTPUT: converter_activity | OEO_00000350:quantity value
 * // ### converter_activity
-* // Title: MIP Converter units online  
+* // Title: MIP Converter units online
   converter_activity(timeModel,nodesModel,years,converter_techs,vintage,activity
     ) "Activation level per unit and activity as a factor, 1 corresponds to 1 unit under full load"
   converter_rampPos(timeModel,nodesModel,years,converter_techs,vintage
@@ -75,7 +75,7 @@ positive variables
     ) "Negative ramping of the activity level in units"
 ** // OUTPUT: converter_unitStartups | OEO_00000350:quantity value
 * // ### converter_unitStartups
-* // Title: Converter unit startups  
+* // Title: Converter unit startups
   converter_unitStartups(timeModel,nodesModel,years,converter_techs,vintage
     ) "Number of units coming online"
   converter_unitShutdowns(timeModel,nodesModel,years,converter_techs,vintage
@@ -88,8 +88,8 @@ positive variables
 * // ## Input Files
 ** // INPUT: converter_capacityParam | IAO:0000100:data set
 * // ### converter_capacityParam
-* // Title: Converter Capacity Parameters  
-* // Description: Capacity parameters describe the expansion boundary conditions.  
+* // Title: Converter Capacity Parameters
+* // Description: Capacity parameters describe the expansion boundary conditions.
 * // {table_converter_capacityParam}
 set pc_converter_capacityParam
     /
@@ -115,8 +115,8 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 
 ** // INPUT: converter_techParam | IAO:0000100:data set
 * // ### converter_techParam
-* // Title: Converter Technology Parameters  
-* // Description: Technology parameters describe the operational properties of the converter.  
+* // Title: Converter Technology Parameters
+* // Description: Technology parameters describe the operational properties of the converter.
 * // {table_converter_techParam}
 set pc_converter_techParam
     /
@@ -147,8 +147,8 @@ $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology paramete
 * //
 ** // INPUT: converter_activityProfile | IAO:0000100:data set
 * // ### converter_activityProfile
-* // Title: Converter Activity Profiles  
-* // Description: Activity profiles set the limits of converter activities per time step.  
+* // Title: Converter Activity Profiles
+* // Description: Activity profiles set the limits of converter activities per time step.
 * // {table_converter_activityProfile}
 set pc_converter_activityProfile
     /
@@ -170,8 +170,8 @@ option clear = converter_activityProfileLoad;
 
 ** // INPUT: converter_coefficient | IAO:0000100:data set
 * // ### converter_coefficient
-* // Title: Converter Coefficients  
-* // Description: Converter coefficients are used to indicate the rates at which the commodities are transformed by the activities.  
+* // Title: Converter Coefficients
+* // Description: Converter coefficients are used to indicate the rates at which the commodities are transformed by the activities.
 * // {table_converter_coefficient}
 set pc_converter_coefficient
     /
@@ -194,8 +194,8 @@ $if not exist %gams.scrDir%/converter_coefficient.csv $if not exist %gams.scrDir
 * //
 ** // INPUT: converter_coefficientprofile | IAO:0000100:data set
 * // ### converter_coefficientprofile
-* // Title: Converter Coefficients Profiles  
-* // Description: Converter coefficient profiles are used to assign coefficient values to individual time steps.  
+* // Title: Converter Coefficients Profiles
+* // Description: Converter coefficient profiles are used to assign coefficient values to individual time steps.
 table converter_coefficientProfileLoad(nodesData,years,converter_techs,vintage,activity,commodity,timeModel)
 $ondelim
 $if exist %gams.scrDir%/converter_coefficientprofile.csv $include %gams.scrDir%/converter_coefficientprofile.csv

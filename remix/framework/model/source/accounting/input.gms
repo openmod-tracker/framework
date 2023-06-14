@@ -2,10 +2,10 @@
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # accounting_input
-* // The parameters in this file describe the accounting of indicators in the model. 
+* // The parameters in this file describe the accounting of indicators in the model.
 
 * // ## Variables
-* // {special_table_input_variables} 
+* // {special_table_input_variables}
 $offListing
 $onEmpty
 
@@ -15,10 +15,10 @@ $onEmpty
 * // ## Input Files
 ** // INPUT: accounting_converterUnits | IAO:0000100:data set
 * // ### accounting_converterUnits
-* // Title: Accounting Converter Units  
-* // Description: Comprises coefficients to account for indicators of converter units.  
-* // {table_accounting_converterUnits} 
-set pc_accounting_converterUnits 
+* // Title: Accounting Converter Units
+* // Description: Comprises coefficients to account for indicators of converter units.
+* // {table_accounting_converterUnits}
+set pc_accounting_converterUnits
     /
     perUnitBuild        "Indicator per new unit | Indicator coefficient per new unit | | number | {indicator} | OEO_00000350:quantity value"
     perUnitDecom        "Indicator per decommissioned unit | Indicator coefficient per decommissioned unit | | number | {indicator} | OEO_00000350:quantity value"
@@ -36,9 +36,9 @@ $if not exist %gams.scrDir%/accounting_converterunits.csv $log "No accounting fo
 
 ** // INPUT: accounting_converterActivity | IAO:0000100:data set
 * // ### accounting_converterActivity
-* // Title: Accounting Converter Activity  
-* // Description: Comprises coefficients to account for indicators that arise through activities performed by units.  
-* // {table_accounting_converterActivity} 
+* // Title: Accounting Converter Activity
+* // Description: Comprises coefficients to account for indicators that arise through activities performed by units.
+* // {table_accounting_converterActivity}
 set pc_accounting_converterActivity
     /
     perActivity         "Indicator per Activity | Indicator coefficient per unit activity | | number | {indicator} | OEO_00000350:quantity value"
@@ -52,10 +52,10 @@ $if not exist %gams.scrDir%/accounting_converteractivity.csv $log "No accounting
 
 ** // INPUT: accounting_converterStartup | IAO:0000100:data set
 * // ### accounting_converterStartup
-* // Title: Accounting Converter Startup  
-* // Description: Comprises coefficients to account for costs arising from converter unit startups and/or ramping.  
-* // {table_accounting_converterStartup} 
-set pc_accounting_converterStartup 
+* // Title: Accounting Converter Startup
+* // Description: Comprises coefficients to account for costs arising from converter unit startups and/or ramping.
+* // {table_accounting_converterStartup}
+set pc_accounting_converterStartup
     /
     perStartup          "Indicator per Startup | Indicator coefficient per unit startup | | number | {indicator} | OEO_00000350:quantity value"
     perRamp             "Indicator per ramping | Indicator coefficient per unit ramping | | number | {indicator} | OEO_00000350:quantity value"
@@ -71,8 +71,8 @@ $if not exist %gams.scrDir%/accounting_converterstartup.csv $log "No accounting 
 
 ** // INPUT: accounting_storageUnits | IAO:0000100:data set
 * // ### accounting_storageUnits
-* // Title: Accounting Storage Units  
-* // Description: Comprises coefficients to account for costs of storage units.  
+* // Title: Accounting Storage Units
+* // Description: Comprises coefficients to account for costs of storage units.
 * // {table_accounting_storageUnits}
 set pc_accounting_storageUnits
     /
@@ -92,10 +92,10 @@ $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for 
 
 ** // INPUT: accounting_transportLines | IAO:0000100:data set
 * // ### accounting_transportLines
-* // Title: Accounting Transport Lines  
-* // Description: Comprises coefficients to account for costs arising from building and using transport lines per line built.  
-* // {table_accounting_transportLines} 
-set pc_accounting_transportLines 
+* // Title: Accounting Transport Lines
+* // Description: Comprises coefficients to account for costs arising from building and using transport lines per line built.
+* // {table_accounting_transportLines}
+set pc_accounting_transportLines
     /
     perLineBuild        "Indicator per new line | Indicator coefficient per new line | | number | {indicator} | OEO_00000350:quantity value"
     perLineDecom        "Indicator per decommissioned line | Indicator coefficient per decommissioned line | | number | {indicator} | OEO_00000350:quantity value"
@@ -116,10 +116,10 @@ $if not exist %gams.scrDir%/accounting_transportlines.csv $log "No accounting fo
 
 ** // INPUT: accounting_transportDistance | IAO:0000100:data set
 * // ### accounting_transportDistance
-* // Title: Accounting Transport Distance  
-* // Description: Comprises coefficients to account for costs arising from building and using transport lines relative to the line lengths.  
-* // {table_accounting_transportDistance} 
-set pc_accounting_transportDistance 
+* // Title: Accounting Transport Distance
+* // Description: Comprises coefficients to account for costs arising from building and using transport lines relative to the line lengths.
+* // {table_accounting_transportDistance}
+set pc_accounting_transportDistance
     /
     perDistanceBuild    "Indicator per new line and distance | Indicator coefficient per new line times distance | | number | {indicator} | OEO_00000350:quantity value"
     perDistanceDecom    "Indicator per decommissioned line and distance | Indicator coefficient per decommissioned line times distance | | number | {indicator} | OEO_00000350:quantity value"
@@ -140,10 +140,10 @@ $if not exist %gams.scrDir%/accounting_transportdistance.csv $log "No accounting
 
 ** // INPUT: accounting_sourcesinkFlow | IAO:0000100:data set
 * // ### accounting_sourcesinkFlow
-* // Title: Accounting Sources and Sinks Flow  
-* // Description: Comprises coefficients to account for costs arising from sources and sinks per commodity flow or per peak.  
-* // {table_accounting_sourcesinkFlow} 
-set pc_accounting_sourcesinkFlow 
+* // Title: Accounting Sources and Sinks Flow
+* // Description: Comprises coefficients to account for costs arising from sources and sinks per commodity flow or per peak.
+* // {table_accounting_sourcesinkFlow}
+set pc_accounting_sourcesinkFlow
     /
     perFlow             "Indicator per commodity flow | Indicator coefficient per commodity flow across system boundaries | | number | {indicator} | OEO_00000350:quantity value"
     perPeak             "Indicator per commodity peak | Indicator coefficient per peak (only applied to rescalable profiles) | | number | {indicator} | OEO_00000350:quantity value"
@@ -157,9 +157,9 @@ $if not exist %gams.scrDir%/accounting_sourcesinkflow.csv $log "No accounting fo
 
 ** // INPUT: accounting_perIndicator | IAO:0000100:data set
 * // ### accounting_perIndicator
-* // Title: Accounting per Indicator  
-* // Description: Accounting per indicator describe accounting coefficients per indicator used for endpoint indicators.  
-* // {table_accounting_perIndicator} 
+* // Title: Accounting per Indicator
+* // Description: Accounting per indicator describe accounting coefficients per indicator used for endpoint indicators.
+* // {table_accounting_perIndicator}
 set pc_accounting_perIndicator
     /
     perIndicator        "Indicator per indicator | Indicator coefficient per indicator used for endpoint indicators | | number | {indicator} | OEO_00000350:quantity value"
@@ -173,9 +173,9 @@ $if not exist %gams.scrDir%/accounting_perindicator.csv $log "No accounting for 
 
 ** // INPUT: accounting_indicatorBounds | IAO:0000100:data set
 * // ### accounting_indicatorBounds
-* // Title: Accounting Indicator Bounds  
-* // Description: Accounting indicator bounds describe overall indicator bounds such as the objective value, social discount rate, lower and upper bounds for the indicator etc.  
-* // {table_accounting_indicatorBounds} 
+* // Title: Accounting Indicator Bounds
+* // Description: Accounting indicator bounds describe overall indicator bounds such as the objective value, social discount rate, lower and upper bounds for the indicator etc.
+* // {table_accounting_indicatorBounds}
 set pc_accounting_indicatorBounds
     /
     obj                 "Indicator Objective | Set the indicator to be the objective value, -1 for minimization, 1 for maximization | enum:[1,0,-1] | integer | {none} | OEO_00240004:objective variable"
@@ -201,8 +201,8 @@ $if not exist %gams.scrDir%/accounting_indicatorbounds.csv $log "No bounds for i
 
 ** // INPUT: accounting_indicatorBounds_links | IAO:0000100:data set
 * // ### accounting_indicatorBounds_links
-* // Title: Accounting Indicator Bounds Links  
-* // Description: Accounting indicator bounds per links describe fixed, upper and lower values for the indicator for each link.  
+* // Title: Accounting Indicator Bounds Links
+* // Description: Accounting indicator bounds per links describe fixed, upper and lower values for the indicator for each link.
 * // {table_accounting_indicatorBounds_links}
 set pc_accounting_indicatorBounds_links
     /
@@ -242,13 +242,13 @@ accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,pc_accou
 
 parameter accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds);
 accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
-    = sum (accNodesData$sameas(accNodesModel,accNodesData), 
+    = sum (accNodesData$sameas(accNodesModel,accNodesData),
         accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 
 accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
     $(sum (nodesModel$sameas(accNodesModel,nodesModel), 1) > 0)
     = sum ((accNodesData,nodesData,nodesModel)
-            $(aggregateNodesModel(nodesData,nodesModel) and sameas(accNodesModel,nodesModel) and sameas(accNodesData,nodesData)), 
+            $(aggregateNodesModel(nodesData,nodesModel) and sameas(accNodesModel,nodesModel) and sameas(accNodesData,nodesData)),
         accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 
 set accounting_perIndicatorNonzero(indicator,indicator_a,accNodesData,accYears);
@@ -306,7 +306,7 @@ accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounti
 * Make sure all required indicators end up in the model
 set activeIndicators(accNodesModel,accYears,indicator);
 activeIndicators(accNodesModel,accYears,indicator)
-   $((accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0 
+   $((accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0
 $iftheni.mga %method%==mga
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga") <> 0
 $endif.mga
@@ -328,7 +328,7 @@ activeIndicators_links(linksModelToCalc,yearsToCalc,indicator)
 
 set variableIndicators(accNodesModel,accYears,indicator);
 variableIndicators(accNodesModel,accYears,indicator)
-   $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") = 0 
+   $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") = 0
       and accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))
    = yes;
 
@@ -401,7 +401,7 @@ while(compIndicators_pre < compIndicators_post,
     compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
         $(compoundIndicators_act(accNodesModel,accYears,indicator)
             and sum((accNodesModel_a,accYears_a,indicator_a)
-                    $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) = 1) 
+                    $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) = 1)
         = sum((accNodesModel_a,accYears_a,indicator_a)
                 $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)),
             compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a));
@@ -446,7 +446,7 @@ option compoundIndicatorsExt_r < compoundIndicatorsExt;
 compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
     $(compoundIndicators_act(accNodesModel,accYears,indicator)
         and sum((accNodesModel_a,accYears_a,indicator_a)
-                $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) = 1) 
+                $compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a), 1) = 1)
     = sum((accNodesModel_a,accYears_a,indicator_a)
             $(compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a)),
         compoundIndicatorsExt_r(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa,accNodesModel_a,accYears_a,indicator_a));
@@ -478,7 +478,7 @@ compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,i
         and not accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable"))
     = 0;
 
-* ==== compound indicators for the post calculation ==== 
+* ==== compound indicators for the post calculation ====
 parameter compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a);
 compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
     $(sum(nodesModelToCalc$map_accNodesToCalc(accNodesModel,nodesModelToCalc), 1)
