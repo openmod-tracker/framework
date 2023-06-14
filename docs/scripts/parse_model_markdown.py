@@ -147,7 +147,7 @@ def get_tables(chunk):
 def parse_markdown_table(raw, mappings, core):
     """Transform the list of parameter strings into a markdown table.
     """
-    # Harcoding exception for Links 
+    # Harcoding exception for Links
     if "accounting_indicatorBounds_links" in raw:
         core = "J"
     raw_list = raw.split("\n")
@@ -177,7 +177,7 @@ def parse_markdown_table(raw, mappings, core):
             if "OEO_" in code:
                 padded[-1] = f"[{label}]({OEO_BASE_IRI}{code})"
             if "BFO_" in code:
-                padded[-1] = f"[{label}]({BFO_BASE_IRI}{code})"     
+                padded[-1] = f"[{label}]({BFO_BASE_IRI}{code})"
             if "MISSING_TERM" in code:
                 #padded[-1] = f'<span style="color:red">[{padded[-1]}]({MISSING_TERM_TRACKING})</span>'
                 padded[-1] = f'<a href="{MISSING_TERM_TRACKING}" style="color: red; text-decoration: underline;">Missing: {label}</a>'
@@ -201,7 +201,10 @@ def name_target_files(original_dir, source_directory, output_directory):
 def write_out(chunk, filepath):
     if len(chunk) != 0:
         with open(filepath, "w") as fil:
-            fil.write(chunk)
+            for line in chunk.split("\n"):
+                if (len(line)> 0) and (line[0] != "#"):
+                    line = line.strip() + "  \n"
+                fil.write(line)
             return 0
     return 1
 
@@ -260,7 +263,7 @@ def build_set_table(sets_raw):
             name = v[0].split("(")[1].split(")")[0]
         else:
             symbol = v[0]
-            name = v[0]    
+            name = v[0]
         stripped = symbol.strip()
         formated= f"${stripped}$"
         new_sets.append([formated, name, domain, v[-1]])
@@ -295,7 +298,7 @@ def convert_to_table(variables):
             name = v[0].split("(")[1].split(")")[0]
         else:
             symbol = v[0]
-            name = v[0]    
+            name = v[0]
         symbol= f"${symbol}$"
         new_vars.append([symbol, name, domain, v[-1]])
     table_elements = ["|"+ "|".join(s) + "| \n" for s in new_vars]
@@ -416,7 +419,7 @@ def build_input_files_content():
     return content
 
 def find_and_replace_parameter_symbols(markdown_file, all_mappings):
-    # This is currently broken, only works for converter, have to implement something that considers all of  the 
+    # This is currently broken, only works for converter, have to implement something that considers all of  the
     # Modules!!
     mappings = all_mappings["parameters"]
     parameter_variables = re.findall(r'(?s)(Parameter\\\_[A-Z]\_{.*?)(?=\})', markdown_file)
@@ -430,11 +433,11 @@ def find_and_replace_parameter_symbols(markdown_file, all_mappings):
     replacer = {p: replaced_names[p] + "_{" + ", ".join(indexes_noname[p]).strip() + "}" for p in parameter_variables}
     for k, v in replacer.items():
         # Harcode boolean variable replacement
-        if f"{k}  =  1" in markdown_file:  
+        if f"{k}  =  1" in markdown_file:
             markdown_file = markdown_file.replace(f"{k}  =  1",v)
         if f"{k}  =  0" in markdown_file:
             markdown_file = markdown_file.replace(f"{k}  =  0",f"\\neg {v}")
-        
+
         markdown_file = markdown_file.replace(k,v)
     return markdown_file
 
@@ -449,7 +452,7 @@ def write_accounting(accounting_buffer):
 
 def load_custom_mappings():
     with open(CUSTOM_MAPPINGS_FILE, "r") as file:
-        mappings = json.load(file) 
+        mappings = json.load(file)
     return mappings
 if __name__=="__main__":
     main()
