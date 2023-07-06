@@ -109,15 +109,15 @@ $batinclude %aggregateNodes% converter_capacityParam(nodesModel,years,converter_
 set pc_converter_techParam
     /
     lifeTime                "Technology Lifetime | Technical life time of the unit for calculating decommissioning.| minimum:0;required:True | integer | {span} | OEO_00000339:operational life time"
-    freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} | OEO_00000339:program parameter"
-    mipUnits                "MIP Units | Model the units of the technology as integer values | | boolean | {none} | OEO_00000339:program parameter"
-    mipDispatch             "MIP Dispatch | Track online state of units as integer values | | boolean | {none} | OEO_00000339:program parameter"
-    activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors | minimum:0;lessThan:['activityUpperLimit'] | number | {none} | OEO_00000104:constraint"
-    activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors | minimum:0;default:1 | number | {none} | OEO_00000104:constraint"
-    activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step | minimum:0;lessThan:['activityUpperLimit'] | number | {none} | OEO_00000104:constraint"
-    startupLimit            "Startup Limit | Number of startups allowed per unit | minimum:0 | integer | {startups} | OEO_00000104:constraint"
-    minUptime               "Minimum Uptime | Minimum number of simulation intervals a unit is required to remain online after startup | minimum:0 | integer | {interval} | OEO_00000339:program parameter"
-    minDowntime             "Minimum Downtime | Minimum number of simulation intervals a unit is required to remain offline after shutdown | minimum:0 | integer | {interval} | OEO_00000339:program parameter"
+    freeDecom               "Free Decommissioning | Allow decommissioning of the unit before the end of the technical life time. | | boolean | {none} | OEO_00000339:program parameter"
+    mipUnits                "MIP Units | Model the units of the technology as integer values. | | boolean | {none} | OEO_00000339:program parameter"
+    mipDispatch             "MIP Dispatch | Track online state of units as integer values. | | boolean | {none} | OEO_00000339:program parameter"
+    activityLowerLimit      "Activity Lower Limit | Lower limit for the sum of all activity factors; overwritten if respective pc_converter_activityProfile is set. | minimum:0;lessThan:['activityUpperLimit'] | number | {none} | OEO_00000104:constraint"
+    activityUpperLimit      "Activity Upper Limit | Upper limit for the sum of all activity factors; overwritten if respective pc_converter_activityProfile is set. | minimum:0;default:1 | number | {none} | OEO_00000104:constraint"
+    activityRampLimit       "Activity Ramping Limit | Maximum change of total activity per unit and time step. | minimum:0;lessThan:['activityUpperLimit'] | number | {none} | OEO_00000104:constraint"
+    startupLimit            "Startup Limit | Number of startups allowed per unit. | minimum:0 | integer | {startups} | OEO_00000104:constraint"
+    minUptime               "Minimum Uptime | Minimum number of simulation intervals a unit is required to remain online after startup. | minimum:0 | integer | {interval} | OEO_00000339:program parameter"
+    minDowntime             "Minimum Downtime | Minimum number of simulation intervals a unit is required to remain offline after shutdown. | minimum:0 | integer | {interval} | OEO_00000339:program parameter"
     mipDetailedPartialLoad  "MIP Detailed Partial Load | Units in a certain mode can access all activities which do not require a stricter mode.| | boolean | {none} | OEO_00000339:program parameter"
     /;
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
@@ -139,9 +139,9 @@ $if not exist %gams.scrDir%/converter_techparam.csv $log "No technology paramete
 * // {table_converter_activityProfile}
 set pc_converter_activityProfile
     /
-    lower               "Lower profile | Lower profile for converter activity |"
-    upper               "Upper profile | Upper profile for converter activity |"
-    fixed               "Fixed profile | Fixed profile for converter activity |"
+    lower               "Lower profile | Lower profile for converter activity; overwrites activityLowerLimit set in pc_converter_techParam. |"
+    upper               "Upper profile | Upper profile for converter activity; overwrites activityUpperLimit set in pc_converter_techParam. |"
+    fixed               "Fixed profile | Fixed profile for converter activity; overwrites activity limits set in pc_converter_techParam. |"
     /;
 table converter_activityProfileLoad(nodesData,years,converter_techs,pc_converter_activityProfile,timeModel)
 $onDelim
