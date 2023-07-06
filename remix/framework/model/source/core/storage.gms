@@ -87,8 +87,8 @@ set pc_storage_techParam
     lifeTime                     "Technical lifetime | Technical lifetime of the unit for calculating decommissioning | minimum:0 | integer | {span} | OEO_00000339:operational life time"
     freeDecom                    "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} | OEO_00000339:program parameter"
     mipUnits                     "MIP units | Model the units of the technology as integer values | | boolean | {none} | OEO_00000339:program parameter"
-    levelLowerLimit              "Storage level lower limit | Factor per unit for the lower limit of the storage level; overwritten if storage_levelProfile is set | minimum:0;maximum:1;lessThan:['levelUpperLimit'] | number | {none} | OEO_00000104:constraint"
-    levelUpperLimit              "Storage level upper limit | Factor per unit for the upper limit of the storage level; overwritten if storage_levelProfile is set | minimum:0;maximum:1 | number | {none} | OEO_00000104:constraint"
+    levelLowerLimit              "Storage level lower limit | Factor per unit for the lower limit of the storage level; overwritten if respective pc_storage_levelProfile is set | minimum:0;maximum:1;lessThan:['levelUpperLimit'] | number | {none} | OEO_00000104:constraint"
+    levelUpperLimit              "Storage level upper limit | Factor per unit for the upper limit of the storage level; overwritten if respective pc_storage_levelProfile is set | minimum:0;maximum:1 | number | {none} | OEO_00000104:constraint"
     annualDegradation            "Annual Degradation | Yearly reduction of upper limit due to storage unit degradation | minimum:0;maximum:1;lessThan:['levelUpperLimit'] | number | {none} | OEO_00000339:program parameter"
     usageDegradation             "Usage Degradation | Indicate whether the storage unit has charge-based degradation states | | boolean | {none} | OEO_00000339:program parameter"
     sequentialDegradationStates  "Sequential Degradation States | The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time | | boolean | {none} | OEO_00000339:program parameter"
@@ -185,9 +185,9 @@ option storage_usedDegradation < storage_degradationParam;
 * // {table_storage_levelProfile}
 set pc_storage_levelProfile
     /
-    lower               "Lower storage level profile | Lower profile for storage level |"
-    upper               "Upper storage level profile | Upper profile for storage level |"
-    fixed               "Fixed storage level profile | Fixed profile for storage level |"
+    lower               "Lower storage level profile | Lower profile for storage level; overwrites levelLowerLimit set in pc_storage_techParam |"
+    upper               "Upper storage level profile | Upper profile for storage level; overwrites levelUpperLimit set in pc_storage_techParam |"
+    fixed               "Fixed storage level profile | Fixed profile for storage level; overwrites level limits set in pc_storage_techParam |"
     /;
 table storage_levelProfileLoad(nodesData,years,storage_techs,pc_storage_levelProfile,timeModel)
 $onDelim
