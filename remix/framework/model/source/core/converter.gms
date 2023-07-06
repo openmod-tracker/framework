@@ -153,8 +153,6 @@ parameter converter_activityProfileIn(timeModel,nodesData,years,converter_techs,
 option converter_activityProfileIn < converter_activityProfileLoad;
 option clear = converter_activityProfileLoad;
 
-option clear = converter_activityProfileLoad;
-
 * // ### converter_coefficient
 * // Title: Converter Coefficients
 * // Description: Converter coefficients are used to indicate the rates at which the commodities are transformed by the activities.
