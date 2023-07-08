@@ -193,7 +193,7 @@ table storage_levelProfileLoad(nodesData,years,storage_techs,pc_storage_levelPro
 $onDelim
 $if exist %gams.scrDir%/storage_levelprofile.csv $include %gams.scrDir%/storage_levelprofile.csv $log "Storage level profiles given. Warning: will overwrite level limits for respective technologies."
 $offDelim
-$if not exist %gams.scrDir%/storage_levelprofile.csv $log "No profile for storage level limits included."
+$if not exist %gams.scrDir%/storage_levelprofile.csv $log "No profile for storage level limits included"
 ;
 parameter storage_levelProfileIn(timeModel,nodesData,years,storage_techs,pc_storage_levelProfile);
 option storage_levelProfileIn < storage_levelProfileLoad;
