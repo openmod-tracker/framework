@@ -145,7 +145,7 @@ set pc_converter_activityProfile
     /;
 table converter_activityProfileLoad(nodesData,years,converter_techs,pc_converter_activityProfile,timeModel)
 $onDelim
-$if exist %gams.scrDir%/converter_activityprofile.csv $include %gams.scrDir%/converter_activityprofile.csv
+$if exist %gams.scrDir%/converter_activityprofile.csv $include %gams.scrDir%/converter_activityprofile.csv $log "Converter activity profiles given. Warning: will overwrite activity limits for respective technologies."
 $offDelim
 $if not exist %gams.scrDir%/converter_activityprofile.csv $log "No profile for converter activity limits included."
 ;
@@ -183,7 +183,7 @@ $if not exist %gams.scrDir%/converter_coefficient.csv $if not exist %gams.scrDir
 * // Description: Converter coefficient profiles are used to assign coefficient values to individual time steps.
 table converter_coefficientProfileLoad(nodesData,years,converter_techs,vintage,activity,commodity,timeModel)
 $ondelim
-$if exist %gams.scrDir%/converter_coefficientprofile.csv $include %gams.scrDir%/converter_coefficientprofile.csv
+$if exist %gams.scrDir%/converter_coefficientprofile.csv $include %gams.scrDir%/converter_coefficientprofile.csv $log "Converter coefficient profiles given. Warning: will overwrite coefficients for respective technologies."
 $offdelim
 $if not exist %gams.scrDir%/converter_coefficientprofile.csv $log "No time-dependent coefficients for converter activities included"
 ;
