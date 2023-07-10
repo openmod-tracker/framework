@@ -346,18 +346,28 @@ transport_decomTech(linksModel,yearsToCalc,transport_techs,vintage)
 
 * create transport_lineFlow vector
 parameter transport_lineFlow(timeModel,linksModel,years,transport_techs,vintage,pc_transport_flowProfile);
-transport_lineFlow(timeModelToCalc,transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage),"along")
-    = transport_techParam(transport_techs,vintage,"flowUpperLimit");
-transport_lineFlow(timeModelToCalc,transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage),"against")
+transport_lineFlow(timeModelToCalc,transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage),pc_transport_flowProfile)
     = transport_techParam(transport_techs,vintage,"flowUpperLimit");
 
-transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,"along")
-    $transport_haslineFlow(linksModelToCalc,yearsToCalc,transport_techs,"along")
-    = transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,"along");
+transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,pc_transport_flowProfile)
+    $(transport_haslineFlow(linksModelToCalc,yearsToCalc,transport_techs,pc_transport_flowProfile)
+        and transport_finiteLineLimit(linksModelToCalc,yearsToCalc,transport_techs))
+    = sum(linksData$links_aggregate(linksModelToCalc,linksData),
+            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,pc_transport_flowProfile)
+            * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"))
+    / sum(linksData$links_aggregate(linksModelToCalc,linksData),
+            transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"));
 
-transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,"against")
-    $transport_haslineFlow(linksModelToCalc,yearsToCalc,transport_techs,"against")
-    = transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,"against");
+transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,pc_transport_flowProfile)
+    $(transport_haslineFlow(linksModelToCalc,yearsToCalc,transport_techs,pc_transport_flowProfile)
+        and transport_infiniteLineLimit(linksModelToCalc,yearsToCalc,transport_techs))
+    = sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                    and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
+            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,pc_transport_flowProfile))
+    / sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                    and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
+            1);
+option clear = transport_lineFlowIn;
 
 * TODO: calculate nodes which were flipped for unidirectional lines - unidirectional lines also have to be aggregated seperately
 
