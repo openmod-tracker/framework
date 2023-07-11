@@ -344,25 +344,66 @@ transport_decomTech(linksModel,yearsToCalc,transport_techs,vintage)
 
 
 * create transport_lineFlow vector
-parameter transport_lineFlow(timeModel,linksModel,years,transport_techs,vintage,pc_transport_flowProfile);
-transport_lineFlow(timeModelToCalc,transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage),pc_transport_flowProfile)
-    = transport_techParam(transport_techs,vintage,"flowUpperLimit");
+transport_lineFlowIn(timeModel,linksData,years,transport_techs,"along")
+    $(not transport_hasLineFlowIn(linksData,years,transport_techs,"along"))
+    = transport_linesParamIn(linksData,years,transport_techs,"flowAlongFactor");
 
-transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,pc_transport_flowProfile)
-    $(transport_haslineFlow(linksModelToCalc,yearsToCalc,transport_techs,pc_transport_flowProfile)
-        and transport_finiteLineLimit(linksModelToCalc,yearsToCalc,transport_techs))
-    = sum(linksData$links_aggregate(linksModelToCalc,linksData),
-            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,pc_transport_flowProfile)
+transport_lineFlowIn(timeModel,linksData,years,transport_techs,"against")
+    $(not transport_hasLineFlowIn(linksData,years,transport_techs,"against"))
+    = transport_linesParamIn(linksData,years,transport_techs,"flowAgainstFactor");
+
+parameter transport_lineFlow(timeModel,linksModel,years,transport_techs,vintage,pc_transport_flowProfile);
+
+transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,"along")
+    $transport_finiteLineLimit(linksModelToCalc,yearsToCalc,transport_techs)
+    = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                     and transport_incidenceData_flip(linksData) = 1),
+            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along")
             * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"))
+        + sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                        and transport_incidenceData_flip(linksData) = -1),
+            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against")
+            * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit")))
     / sum(linksData$links_aggregate(linksModelToCalc,linksData),
             transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"));
 
-transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,pc_transport_flowProfile)
-    $(transport_haslineFlow(linksModelToCalc,yearsToCalc,transport_techs,pc_transport_flowProfile)
-        and transport_infiniteLineLimit(linksModelToCalc,yearsToCalc,transport_techs))
-    = sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,"against")
+    $transport_finiteLineLimit(linksModelToCalc,yearsToCalc,transport_techs)
+    = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                     and transport_incidenceData_flip(linksData) = 1),
+            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against")
+            * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"))
+        + sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                        and transport_incidenceData_flip(linksData) = -1),
+            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along")
+            * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit")))
+    / sum(linksData$links_aggregate(linksModelToCalc,linksData),
+            transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"));
+
+transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,"along")
+    $transport_infiniteLineLimit(linksModelToCalc,yearsToCalc,transport_techs)
+    = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                     and transport_incidenceData_flip(linksData) = 1
+                     and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
+            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along"))
+        + sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                        and transport_incidenceData_flip(linksData) = -1
+                        and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
+            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against")))
+    / sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                     and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
-            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,pc_transport_flowProfile))
+            1);
+
+transport_lineFlow(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage,"against")
+    $transport_infiniteLineLimit(linksModelToCalc,yearsToCalc,transport_techs)
+    = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                     and transport_incidenceData_flip(linksData) = 1
+                     and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
+            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against"))
+        + sum(linksData$(links_aggregate(linksModelToCalc,linksData)
+                        and transport_incidenceData_flip(linksData) = -1
+                        and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
+            transport_lineFlowIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along")))
     / sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                     and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
             1);
