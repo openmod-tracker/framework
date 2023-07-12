@@ -341,7 +341,7 @@ def parse_output_data(chunk):
         name, title, description, fields and foreign_keys of this table.
     """
     name = re.findall(r"(?s)(OUTPUT\:\s*(.*)?)((?=\s*\|))", chunk)[0][1].strip()
-    title = re.findall(r"(?s)(\/\/\s*Title\:(.*)?)((?=\s*\n+\s*))", chunk)[0][1].strip()
+    title = re.findall(r"(?s)(\/\/\s*Title\:(.*)?)((?=\s*\n+\s*))", chunk)[0][1].strip().split("\n")[0]
     description = chunk.split("\"")[-1]
     isabout = expand_ontology_link(chunk.split("|")[-1].split("\n* //")[0].strip())
     fields = [{"name": "value", "title": title, "desription": description, "type": "number", "isAbout": isabout}]
