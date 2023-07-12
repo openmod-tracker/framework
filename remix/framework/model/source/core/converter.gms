@@ -66,7 +66,7 @@ positive variables
     ) "Units that are available for activity in each time step"
 ** // OUTPUT: converter_activity | OEO_00000350:quantity value
 * // ### converter_activity
-* // Title: MIP Converter units online
+* // Title: Converter activity
   converter_activity(timeModel,nodesModel,years,converter_techs,vintage,activity
     ) "Activation level per unit and activity as a factor, 1 corresponds to 1 unit under full load"
   converter_rampPos(timeModel,nodesModel,years,converter_techs,vintage

@@ -175,10 +175,10 @@ def write_schemas(schemas, as_resource=True,
         }
         filepath = target_yaml / "{}.schema.yaml".format(n)
         output_file = resource if as_resource else s
-        with open(filepath, 'w') as output:
+        with open(filepath, 'w', encoding="utf-8") as output:
             yaml.dump(output_file, output, sort_keys=False, default_flow_style =False)
         filepath = target_json / "{}.schema.json".format(n)
-        with open(filepath, 'w') as output:
+        with open(filepath, 'w', encoding="utf-8") as output:
             json.dump(output_file, output, indent=4)
 
 
@@ -240,6 +240,8 @@ def get_fks(chunk):
     """
     fks = chunk.split("\ntable")[1]
     fks = fks.split("(")[1].split(",")
+    if ")" in fks[-1]:
+        fks[-1] = fks[-1].split(")")[0]
     fks = [fk for fk in fks if "pc_" not in fk]
     return fks
 
@@ -341,9 +343,9 @@ def parse_output_data(chunk):
     name = re.findall(r"(?s)(OUTPUT\:\s*(.*)?)((?=\s*\|))", chunk)[0][1].strip()
     title = re.findall(r"(?s)(\/\/\s*Title\:(.*)?)((?=\s*\n+\s*))", chunk)[0][1].strip()
     description = chunk.split("\"")[-1]
-    isabuout = expand_ontology_link(chunk.split("|")[-1].split("\n* //")[0].strip())
-    fields = [{"name": "value", "title": title, "desription": description, "type": "number", "isAbout": isabuout}]
-    foreign_keys = re.findall(r"(?s)\(((.*)?)((?=\)))", chunk)[0][1].replace("%scenidx%", "scenario,").split(",")
+    isabout = expand_ontology_link(chunk.split("|")[-1].split("\n* //")[0].strip())
+    fields = [{"name": "value", "title": title, "desription": description, "type": "number", "isAbout": isabout}]
+    foreign_keys = re.findall(r"(?s)\(((.*)?)((?=\)))", chunk)[0][1].replace("%scenidx%", "scenario,").replace(" ", "").replace("\n", "").split(",")
     foreign_keys = [f.rstrip("_a").strip() for f in foreign_keys]
     return name, title, description, fields, foreign_keys
 
@@ -359,7 +361,7 @@ def build_schemas(name_fields_fks, set_data, equalities, profile_set):
     set_maps = {s[0]: s for s in set_data if s[0] in fks_temp}
     for old, new in equalities.items():
         if old in fks:
-            set_maps[old] = set_maps[new]
+            set_maps[old] = deepcopy(set_maps[new])
     # Left-right suffixes
     if any([len([k for k in fks if k == f]) > 1 for f in fks]):
         repeated = set([f for f in fks if len([k for k in fks if k == f]) > 1])
