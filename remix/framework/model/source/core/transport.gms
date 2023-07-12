@@ -252,6 +252,18 @@ parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_lin
 transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
 
+* === modify transport_lineFlowIn vector to fill with default values, in case profile is not specified ===
+set transport_hasLineFlowIn(linksData,years,transport_techs,pc_transport_flowProfile);
+option transport_hasLineFlowIn < transport_lineFlowIn;
+
+transport_lineFlowIn(timeModel,linksData,years,transport_techs,"along")
+    $(not transport_hasLineFlowIn(linksData,years,transport_techs,"along"))
+    = transport_linesParamIn(linksData,years,transport_techs,"flowAlongFactor");
+
+transport_lineFlowIn(timeModel,linksData,years,transport_techs,"against")
+    $(not transport_hasLineFlowIn(linksData,years,transport_techs,"against"))
+    = transport_linesParamIn(linksData,years,transport_techs,"flowAgainstFactor");
+
 * === parameters for profile aggregation ===
 
 set transport_finiteLineLimit(linksModel,years,transport_techs);
@@ -284,9 +296,6 @@ transport_dcopf_Xtech(linksModelToCalc,yearsToCalc,transport_techs,vintage,gridS
                         transport_distanceParamIn(linksData,distanceType,"distance")
                         * transport_reactPerDistance(transport_techs,vintage,distanceType,"reactPerDistance"))
                     / transport_linesParam(linksModelToCalc,yearsToCalc,transport_techs,"circuits"))));
-
-set transport_hasLineFlowIn(linksData,years,transport_techs,pc_transport_flowProfile);
-option transport_hasLineFlowIn < transport_lineFlowIn;
 
 set transport_hasLineFlow(linksModel,years,transport_techs,pc_transport_flowProfile);
 transport_hasLineFlow(linksModelToCalc,yearsToCalc,transport_techs,pc_transport_flowProfile)
@@ -341,16 +350,6 @@ transport_decomTech(linksModel,yearsToCalc,transport_techs,vintage)
   $(transport_usedTech(linksModel,yearsToCalc-1,transport_techs,vintage)
     and transport_decomTech(linksModel,yearsToCalc-1,transport_techs,vintage))
   = yes;
-
-
-* create transport_lineFlow vector
-transport_lineFlowIn(timeModel,linksData,years,transport_techs,"along")
-    $(not transport_hasLineFlowIn(linksData,years,transport_techs,"along"))
-    = transport_linesParamIn(linksData,years,transport_techs,"flowAlongFactor");
-
-transport_lineFlowIn(timeModel,linksData,years,transport_techs,"against")
-    $(not transport_hasLineFlowIn(linksData,years,transport_techs,"against"))
-    = transport_linesParamIn(linksData,years,transport_techs,"flowAgainstFactor");
 
 parameter transport_lineFlow(timeModel,linksModel,years,transport_techs,vintage,pc_transport_flowProfile);
 
