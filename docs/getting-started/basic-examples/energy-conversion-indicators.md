@@ -7,12 +7,8 @@ lang: en-US
 
 # Using Indicators
 
-In this example we will have a more detailed look on indicators:
-what they are and how we can make use of them in REMix.
-In the first example, indicators are simply used to manage the components of the
-objective function.
-In this example, we will have a look at tracking CO<sub>2</sub> emissions of a
-thermal power plant.
+In this example, we will have a more detailed look on indicators at the example
+of tracking CO<sub>2</sub> emissions of a thermal power plant.
 
 ## Introduction
 
@@ -61,7 +57,7 @@ with the coal.
 
 For the power-plant model we want to set efficiency, a maximum capacity for
 extension and cost-related terms, i.e. investment and operational cost.
-Also there are options to take amortization time and interest rate into account
+Also, there are options to take amortization time and interest rate into account
 for the economic evaluation.
 The cost of emissions is provided as well.
 
@@ -69,8 +65,8 @@ The cost of emissions is provided as well.
 
 ### Build the REMix model
 
-First, we have to define how we want to setup the REMix model.
-Here REMix also offers a lot of flexbility, similar to what we have seen in the
+First, we have to define how we want to set up the REMix model.
+Here REMix also offers a lot of flexibility, similar to what we have seen in the
 {ref}`introductory example on simple energy conversion <simple_energy_conversion_intro>`.
 Since we want to keep track of the CO<sub>2</sub> emissions specifically in this
 example, we will first show how to model the emissions as an own commodity.
@@ -80,7 +76,7 @@ example, we will first show how to model the emissions as an own commodity.
 Figure: Schema of thermal power plant implementation in REMix with accounting.
 ```
 
-As in the previous example, we only need a single region and we will make use of
+As in the previous example, we only need a single region, and we will make use of
 the {class}`remix.framework.api.instance.Instance` class.
 
 ```python
@@ -170,7 +166,7 @@ We allow for unlimited CO<sub>2</sub> emissions but apply a variable cost to the
 
 ```
 
-Finally, we set up the indicator accounting to build the obejctive function.
+Finally, we set up the indicator accounting to build the objective function.
 We can also set the ending time step to 6 here, since we only provided demand
 data for 6 time steps.
 
@@ -216,7 +212,7 @@ commodity balance value, or the objective value for the system cost:
 
 ```
 
-Now, let's change it up a little bit:
+Now, let's change it up a little:
 we can define negative `CO2Cost` per flow of emissions (the emissions flow will
 always be negative to the system as explained in the previous section).
 When doing that, we have to change the `perIndicator` factor to positive 1 and
@@ -295,7 +291,7 @@ flow of CO<sub>2</sub> emissions to the sink.
 
 We can modify the accounting for the `FuelImport` source by adding the
 associated CO<sub>2</sub> emissions.
-The emissions indicator can be weighted into the `SystemCost` with the specific
+The emissions' indicator can be weighted into the `SystemCost` with the specific
 cost of the emissions.
 
 ```python
