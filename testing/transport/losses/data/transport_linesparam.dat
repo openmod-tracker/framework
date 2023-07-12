@@ -1,2 +1,2 @@
-                      linesUpperLimit
-R1__R2 . 2030 . HVDC              inf
+                      linesUpperLimit  flowAlongFactor  flowAgainstFactor
+R1__R2 . 2030 . HVDC              inf              1.0                1.0
