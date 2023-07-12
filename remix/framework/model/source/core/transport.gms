@@ -766,7 +766,7 @@ Eq_transport_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transpor
     =l=
     transport_lineFlow(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage,"along")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-    * transport_linesParam(linksModelToCalc,yearsSel,transport_techs,"flowAlongFactor")
+    * transport_techParam(transport_techs,vintage,"flowUpperLimit")
     ;
 
 * // ### Transport Lines Flow Against Upper Limit
@@ -779,7 +779,7 @@ Eq_transport_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,transp
     =l=
     transport_lineFlow(timeModelSel,linksModelToCalc,yearsSel,transport_techs,vintage,"against")
     * transport_linesTotal(linksModelToCalc,yearsSel,transport_techs,vintage)
-    * transport_linesParam(linksModelToCalc,yearsSel,transport_techs,"flowAgainstFactor")
+    * transport_techParam(transport_techs,vintage,"flowUpperLimit")
     ;
 
 set transport_usedOpf(linksModel,years,gridSegments,transport_techs,vintage);
