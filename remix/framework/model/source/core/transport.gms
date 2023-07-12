@@ -102,8 +102,6 @@ set pc_transport_techParam
     lifeTime            "Technical lifetime | Technical life time of the unit for calculating decommissioning | minimum:0 | integer | {span} | OEO_00000339:operational life time"
     freeDecom           "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} | OEO_00000339:program parameter"
     mipLines            "MIP lines | Model the lines of the technology as integer values | | boolean | {none} | OEO_00000339:program parameter"
-    flowUnidirectional  "Flow unidirectional | Allow lines to be used in only one direction (start to end) | | boolean | {none} | OEO_00000339:program parameter"
-    flowLowerLimit      "Flow lower limit | Lower limit for the flow factor per line | minimum:0;lessThan:['flowUpperLimit'] | number | {none} | OEO_00000104:constraint"
     flowUpperLimit      "Flow upper limit | Upper limit for the flow factor per line | minimum:0;default:'inf' | number | {none} | OEO_00000104:constraint"
     /;
 table transport_techParam(transport_techs,vintage,pc_transport_techParam)
@@ -610,14 +608,6 @@ transport_linesTotal_MIP.up(linksModel,years,transport_techs,vintage)
     $(transport_usedTech(linksModel,years,transport_techs,vintage)
       and transport_techParam(transport_techs,vintage,"miplines") = 1)
     = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
-
-* Fix all flow against if only flowUnidirectional is allowed
-
-* TODO: check if links were flipped during calculation of incidence matrix
-* transport_flowAgainst.fx(timeModel,linksModel,years,transport_techs,vintage)
-*     $( transport_usedTech(linksModel,years,transport_techs,vintage)
-*         and transport_techParam(transport_techs,vintage,"flowUnidirectional") )
-*     = 0;
 
 * Add parameter for fixing capacities during myopic runs
 parameter transport_linesDelta(linksModel,years,transport_techs);

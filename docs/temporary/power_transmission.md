@@ -62,8 +62,6 @@ Next, we define the technology's features.
 | lifeTime           | Set to 30 to indicate a technical life time of the lines for calculating decommissioning. |
 | freeDecom          | Set to 0 to disable decommissioning of the lines before the end of the technical life time. |
 | mipLines           | Set to 0 to allow any value for capacity expansion the lines of this technology |
-| flowUnidirectional | Set to 0 to allow bi-directional power flows |
-| flowLowerLimit     | Set to 0 to allow power flows becoming 0 |
 | flowUpperLimit     | Set to 0.9 to consider a security margin for the maximal power exchange |
 
 After providing information on the technology, we specify the parameters of each individual line.
