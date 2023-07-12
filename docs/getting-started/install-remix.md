@@ -8,16 +8,33 @@ lang: en-US
 # Installation
 
 In this section you will learn how to set up your local machine to create and
-run REMix models.
-The workflow provided here assumes that you have
+run REMix models. For the installation, you need: 
 
-- a recent [GAMS](https://www.gams.com/) installation (version 37 or above),
+- a Python installation (>=3.7), for example managed with mamba.
+-  a recent [GAMS](https://www.gams.com/products/gams/gams-language/) installation (version 37 or above),
   which is in your PATH in the environment variables (more detailed explanation
   below),
-- a Python installation (>=3.7), for example managed with conda or mamba.
-- Make sure your GAMS license file `gamslice.txt` is placed in the GAMS
+    - Make sure your GAMS license file `gamslice.txt` is placed in the GAMS
   installation directory at `C:\GAMS\VERSION#\` or in `~/Documents/GAMS` for
   newer installations.
+    - However, in the beginning, a GAMS [demo license](https://www.gams.com/try_gams/) is perfectly fine.
+
+
+
+ 
+<div style="padding: 15px; border: 1px solid transparent; border-color: transparent; margin-bottom: 20px; border-radius: 4px; color: #3c763d; background-color: #dff0d8; border-color: #d6e9c6;">
+
+
+The REMix framework is written in GAMS but the input data for REMix is mainly prepared in Python. Therefore, we will install a REMix-API for Python.
+Furthermore, we are working with Mamba to create Python environments. 
+If you are not familiar with this concept, you may refer to this [user guide](https://mamba.readthedocs.io/en/latest/user_guide/mamba.html).
+
+
+Additionally, the workflow provided here assumes that you are familiar with Git.
+If you are not, there are many useful references online, e.g. [here](https://www.w3schools.com/git/git_clone.asp?remote=github).
+
+</div> 
+
 
 We are hosting REMix open source on GitLab. You can clone it from there using
 your local Git installation
@@ -29,26 +46,29 @@ git clone https://gitlab.com/dlr-ve/esy/remix/framework.git
 or by downloading [the repository](https://gitlab.com/dlr-ve/esy/remix/framework)
 manually and unzipping the content to a system folder of your choice.
 
-Additionally, you need a Python environment to run REMix.
-The following steps are shown with conda as example, but should work analogously
-with other Python environment managers like ``virtualenv`` or ``mamba``.
+The following steps are shown with mamba as example, but should work analogously
+with other Python environment managers like ``virtualenv`` or ``conda``.
 
 When wanting to install the `remix.framework` package from PyPi, you can do as
 follows:
 
 ```bash
-conda create -n remix-env python
-conda activate remix-env
+mamba create -n remix-env python
+mamba activate remix-env
 pip install remix.framework
 ```
+
+> **WARNING**
+> Please make sure that the installed Python version is supported by your installed GAMS version. You can check [here](https://www.gams.com/latest/docs/API_PY_OVERVIEW.html).
+
 
 You can also create a REMix environment after having cloned or downloaded the
 repository to a system directory of your choice.
 
 ```bash
 cd framework
-conda create -n remix-env python
-conda activate remix-env
+mamba create -n remix-env python
+mamba activate remix-env
 pip install -e .
 ```
 
