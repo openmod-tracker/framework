@@ -279,6 +279,7 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 /;
 
 * ==== links aggregation ====
+** // INPUT: transport_linkStartEnd | IAO:0000100:data set
 * // ### transport_linkStartEnd
 * // Title: Transport Link Start to End
 * // Description: Transport links describes the start and end model nodes.

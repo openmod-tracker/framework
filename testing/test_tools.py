@@ -11,7 +11,6 @@ from remix.framework.tools.gdx import write_gdx_symbol_as_csv
 from remix.framework.tools.gdx import fill_missing_values_in_timeseries
 from remix.framework.tools.gdx import GDXEval
 from remix.framework.api.run import run_remix
-import platform
 
 IS_GITLAB = os.getenv("GITLAB_CI", default="false").lower() in ["true", "1", "t", "y", "yes"]
 MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
@@ -84,7 +83,7 @@ class TestUtilities:
     def test_read_timeseries_range():
         raise NotImplementedError
 
-# @pytest.mark.skipif(IS_GITLAB, reason="Gitlab has weird interactions with pytest temporary directories. These won't run there")
+@pytest.mark.skipif(IS_GITLAB, reason="Gitlab has weird interactions with pytest temporary directories. These won't run there")
 class TestGDX:
     def test_read_gdx_symbol(self, example_gdx):
         indicator_accounting = read_gdx_symbol(example_gdx, "indicator_accounting")
