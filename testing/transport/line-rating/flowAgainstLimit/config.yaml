@@ -4,7 +4,7 @@ remix_parameters:
   timeend: 4
   roundts: 1
   datadir: ../data
-  scendir: ./flowAlongFactor
+  scendir: ./flowAgainstLimit
 
 metrics:
   runtime: <=23

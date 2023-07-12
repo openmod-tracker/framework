@@ -1,2 +1,2 @@
-                      linesUpperLimit  flowAlongFactor  flowAgainstFactor
-R1__R2 . 2030 . HVDC           1000.0                1                  1
+                      linesUpperLimit  flowAlongLimit  flowAgainstLimit
+R1__R2 . 2030 . HVDC           1000.0                1                1
