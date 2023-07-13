@@ -72,9 +72,9 @@ class Instance(DirectoryDataset):
     def _inherit_dataframes(self):
         """Build and update the data of an instance."""
         sets = self._inherit_sets()
-        parameters = self._inherit_tables(self.parameters)
+        parameters = self._inherit_parameters()
         timeseries = self._inherit_timeseries()
-        maps = self._inherit_tables(self.maps)
+        maps = self._inherit_maps(self.maps)
         descriptor = {
             "set": sets,
             "parameter": parameters,
