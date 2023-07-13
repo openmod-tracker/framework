@@ -54,7 +54,6 @@ def example_dataframes():
     ).fillna(0)
     timeseries = {"converter_activityprofile": converter_activityprofile}
     map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")]))
-    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")]))
     map_accnodes = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "Europe"), ("DE_BA", "Europe")]))
     maps = {"map_aggregatenodesmodel": map_aggregatenodesmodel, "map_accnodes": map_accnodes}
     dataframes = {
@@ -88,6 +87,7 @@ def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
     set_nodesdata = deepcopy(sets["set_nodesdata"])
     set_nodesdata.extend(["FR", "IT"])
     index = MultiIndex.from_product([set_nodesdata, ["2050"], ["tech_a"]])
+    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE_BW"), ("DE_BA", "DE_BA")]))
     subscenario = {
         "sets": {
             "set_nodesdata": set_nodesdata,
@@ -97,7 +97,7 @@ def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
             {"unitsLowerLimit": 0, "unitsUpperLimit": 1}, index=index
         ),
     },
-        "maps": {},
+        "maps": {"map_aggregatenodesmodel": map_aggregatenodesmodel},
         "timeseries": {},
     }
     scen_sub = DirectoryDataset.from_dataframes(subscenario)
@@ -158,12 +158,13 @@ def example_multiscenario_csvfiles(tmp_path_factory, example_dataframes):
     sets = example_dataframes["sets"]
     set_nodesdata = deepcopy(sets["set_nodesdata"])
     set_nodesdata.extend(["FR", "IT"])
+    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE_BW"), ("DE_BA", "DE_BA")]))
     subscenario = {
         "sets": {
             "set_nodesdata": set_nodesdata,
         },
         "parameters": {},
-        "maps": {},
+        "maps": {"map_aggregatenodesmodel": map_aggregatenodesmodel},
         "timeseries": {},
     }
     scen_sub = DirectoryDataset.from_dataframes(subscenario)
@@ -200,6 +201,8 @@ def csv_tall_normal_maps_path(tmp_path_factory):
         first_line = check_file.readline()
         assert set(first_line.strip().split(",") ) == {'nodesData', 'timeModel', 'profileTypes', 'converter_techs', 'Value', 'years'}
     return this_path
+
+
 class TestDataset:
     def test_dataframe_constructor(self, example_dataframes):
         scenario = DirectoryDataset.from_dataframes(example_dataframes)
@@ -392,7 +395,6 @@ class TestDataset:
                     if len(value.columns) > 0:
                         assert set(value.columns) == set(scenario_csv.dataframes[attribute][key].columns)
 
-
     def test_named_csvs_input(self):
         scenario = DirectoryDataset.from_path(
             "testing/input/named_csv_input/data", parent_files=None, version="latest", name="base"
@@ -413,8 +415,6 @@ class TestDataset:
         scenario_tall.write(output_path=tmp_path, profile_format="tall", fileformat="csv")
         converter_activity_profile = read_csv(tmp_path.joinpath("converter_activityprofile.csv"))
         assert set(converter_activity_profile.columns) == set(['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeModel', 'Value'])
-
-
 
     def test_write_csv_from_list(self, tmp_path, temporary_dat_files):
         scenario = DirectoryDataset.from_path(
@@ -469,6 +469,10 @@ class TestDataset:
 
         assert set(sets) == {"DE_BW", "FR", "IT"}
         assert tuple(df.index) == (('DE_BW', '2050', 'tech_a'), ('FR', '2050', 'tech_a'), ('IT', '2050', 'tech_a'))
+
+        aggregate_nodesmodel = read_dat(sub_path / "map_aggregatenodesmodel.dat")
+
+        assert tuple(aggregate_nodesmodel.index) == (('DE_BW', 'DE_BW'), ('DE_BA', 'DE_BA'))
 
     def test_threescenario_dat_package(
         self, example_three_level_multiscenario, tmp_path
@@ -539,7 +543,6 @@ class TestDataset:
             name="base",
             inherit=True,
         )
-
         assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
     def test_inherit_scenario_from_str(self, temporary_dat_files):
@@ -550,7 +553,6 @@ class TestDataset:
             name="base",
             inherit=True,
         )
-
         assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
 
@@ -564,7 +566,6 @@ class TestRunner:
         assert code == 0
         assert (tmp_path / "results" / "remix.gdx").exists
 
-
     def test_failing_run(self, tmp_path):
         results = tmp_path/"results"
         results.mkdir()
@@ -572,8 +573,8 @@ class TestRunner:
 
         assert code == 3
 
-
 class TestInstance:
+
     def test_container_factory_sets_repr(self):
         MyClass = container_factory({"attribute": [1]}, "Sets")
         instance = MyClass()
@@ -653,7 +654,6 @@ class TestInstance:
         assert set(dfs["sets"]["set_nodesdata"]) == set(["DE_BW", "FR"])
 
         dfs["sets"]["set_nodesdata"].append("ES")
-
         inst.assign_attributes(dfs)
 
         assert set(inst.set.nodesdata) == {"DE_BW", "FR", "ES"}
@@ -673,7 +673,6 @@ class TestInstance:
         assert set(inst_from_path.map.serialize()) == set(inst.map.serialize())
         assert set(inst_from_path.parameter.serialize()) == set(inst.parameter.serialize())
         assert set(inst_from_path.profile.serialize()) == set(inst.profile.serialize())
-
 
     def test_writing_columns_with_only_default_values_but_explicitly_set_by_user(self, example_dataframes, tmp_path_factory):
         inst = Instance.from_dataframes(example_dataframes)
