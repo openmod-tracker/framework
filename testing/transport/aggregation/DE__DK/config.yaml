@@ -2,6 +2,8 @@ remix_parameters:
   crossover: 1
   debug: 2
   roundts: 1
+  datadir: ../data
+  scendir: ./DE__DK
 
 metrics:
   runtime: <=23
