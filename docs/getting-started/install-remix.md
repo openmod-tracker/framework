@@ -11,13 +11,14 @@ In this section you will learn how to set up your local machine to create and
 run REMix models. For the installation, you need:
 
 - a Python installation (>=3.7), for example managed with mamba.
-- a recent [GAMS](https://www.gams.com/products/gams/gams-language/) installation (version 37 or above),
-  which is in your PATH in the environment variables (more detailed explanation
-  below),
-    - Make sure your GAMS license file `gamslice.txt` is placed in the GAMS
+- a recent [GAMS](https://www.gams.com/products/gams/gams-language/)
+installation (version 37 or above), which is in your PATH in the environment
+variables (more detailed explanation below),
+  - Make sure your GAMS license file `gamslice.txt` is placed in the GAMS
   installation directory at `C:\GAMS\VERSION#\` or in `~/Documents/GAMS` for
   newer installations.
-    - However, in the beginning, a GAMS [demo license](https://www.gams.com/try_gams/) is perfectly fine.
+  - However, in the beginning, a GAMS
+  [demo license](https://www.gams.com/try_gams/) is perfectly fine.
 
 ```{note}
 The REMix framework is written in GAMS but the input data for REMix is mainly
@@ -41,10 +42,10 @@ git clone https://gitlab.com/dlr-ve/esy/remix/framework.git
 or by downloading [the repository](https://gitlab.com/dlr-ve/esy/remix/framework)
 manually and unzipping the content to a system folder of your choice.
 
-The following steps are shown with mamba as example, but should work analogously
+The following steps are shown with Mamba as example, but should work analogously
 with other Python environment managers like ``virtualenv`` or ``conda``.
 
-When wanting to install the `remix.framework` package from PyPi, you can do as
+When wanting to install the `remix.framework` package from PyPI, you can do as
 follows:
 
 ```bash
@@ -55,7 +56,9 @@ pip install remix.framework
 
 ```{attention}
 Please make sure that the installed Python version is supported by your
-installed GAMS version. You can check [here](https://www.gams.com/latest/docs/API_PY_OVERVIEW.html).
+installed GAMS version. You can check
+[on the GAMS website](https://www.gams.com/latest/docs/API_PY_OVERVIEW.html) if
+that is the case.
 
 ```
 
@@ -80,7 +83,7 @@ They can be installed as follows
 pip install remix[tutorials]
 ```
 
-from PyPi or, after cloning the repository, you can also do
+from PyPI or, after cloning the repository, you can also do
 
 ```bash
 pip install -e .[tutorials]
@@ -155,6 +158,7 @@ Check out any branch by using
 git checkout name-of-the-branch-or-version
 git pull -r
 ```
+
 and replacing `name-of-the-branch-or-version` with, for example, `dev`.
 
 ## Adding GAMS as environment variable
@@ -173,7 +177,7 @@ Make sure that `C:\GAMS\VERSION#` is also added to the environment variable
 `PATH`.
 Usually it is added during installation of GAMS, but sometimes it is not.
 You can do that, but just adding the `GAMS_DIR` variable created before.
-In Windows, you can do that by adding a line to `Path containing` `%GAMS_DIR%`
+In Windows, you can do that by adding a line to `Path` containing `%GAMS_DIR%`
 (which is referring to the variable between the percent signs).
 
 ## Check if GAMS installation is working
