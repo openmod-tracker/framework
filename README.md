@@ -63,7 +63,7 @@ in the [technical documentation](https://dlr-ve.gitlab.io/esy/remix/framework/de
 
 ## Contribute to REMix
 
-Contributions are welcome, and they are greatly appreciated! Every little bit
+Contributions are welcome, and they are greatly appreciated! Every bit
 helps, and credit will always be given. To learn how to contribute to REMix we
 have included a respective section in our
 [online documentation](https://dlr-ve.gitlab.io/esy/remix/framework/dev/contributing/index.html).
