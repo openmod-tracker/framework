@@ -74,7 +74,7 @@ class Instance(DirectoryDataset):
         sets = self._inherit_sets()
         parameters = self._inherit_parameters()
         timeseries = self._inherit_timeseries()
-        maps = self._inherit_maps(self.maps)
+        maps = self._inherit_maps()
         descriptor = {
             "set": sets,
             "parameter": parameters,

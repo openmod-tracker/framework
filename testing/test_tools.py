@@ -18,7 +18,6 @@ class TestInheritance:
         assert len(list(Path(scr_dir).iterdir())) == 38
 
 
-
 @pytest.mark.skip(reason="Not implemented")
 class TestMGA:
     def test_int_sin_m():
