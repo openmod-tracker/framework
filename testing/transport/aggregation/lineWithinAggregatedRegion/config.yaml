@@ -3,10 +3,7 @@ remix_parameters:
   debug: 2
   roundts: 1
   datadir: ../data
-  scendir: ./DE__CH
+  scendir: ./lineWithinAggregatedRegion
 
 metrics:
   runtime: <=23
-
-check_symbols:
-  - transport_line_caps

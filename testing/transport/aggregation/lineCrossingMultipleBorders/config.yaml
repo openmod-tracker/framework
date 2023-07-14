@@ -2,8 +2,8 @@ remix_parameters:
   crossover: 1
   debug: 2
   roundts: 1
-  datadir: ../../data
-  scendir: ./DE__CH/infLinesLimit
+  datadir: ../data
+  scendir: ./lineCrossingMultipleBorders
 
 metrics:
   runtime: <=23
