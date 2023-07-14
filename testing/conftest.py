@@ -8,6 +8,7 @@ import shutil
 
 LATEST = Path(__versionhome__) / "schema/json"
 
+
 def pytest_addoption(parser):
     parser.addoption("--specific", action="store", default="")
     parser.addoption("--timelimit", action="store", default="7200")

@@ -15,7 +15,7 @@ from remix.framework import __version__
 from remix.framework import __versionhome__
 from remix.framework.schema.parser import main as parse
 
-LATEST = Path(__versionhome__).joinpath("schema").joinpath("json")
+LATEST = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("json")
 METADATA_EXISTS = LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
 LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("frictionless").joinpath("table-schema.json")

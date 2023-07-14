@@ -15,8 +15,14 @@ integer variables
     ) "Total integer number of active storage units in the system"
 
 positive variables
+** // OUTPUT: storage_unitsBuild | OEO_00000350:quantity value
+* // ### storage_unitsBuild
+* // Title: Storage units build
   storage_unitsBuild(nodesModel,years,storage_techs,vintage
     ) "Number of storage units built"
+** // OUTPUT: storage_unitsDecom | OEO_00000350:quantity value
+* // ### storage_unitsDecom
+* // Title: Storage units decomissioned
   storage_unitsDecom(nodesModel,years,storage_techs,vintage
     ) "Number of storage units decommissioned"
   storage_unitsTotal(nodesModel,years,storage_techs,vintage
@@ -28,20 +34,32 @@ positive variables
     ) "Positive storage level changes"
   storage_discharge(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Negative storage level changes"
-
+** // OUTPUT: storage_unitsStateTracker | OEO_00000350:quantity value
+* // ### storage_unitsStateTracker
+* // Title: Storage units state tracker
   storage_unitsStateTracker(nodesModel,years,yearsCom,storage_techs,vintage,degradation_states
     ) "Degradation state tracking based on unit age and usage"
+** // OUTPUT: storage_unitsStateTrackerDecom | OEO_00000350:quantity value
+* // ### storage_unitsStateTrackerDecom
+* // Title: Storage units decomissioning tracker
   storage_unitsStateTrackerDecom(nodesModel,years,yearsCom,storage_techs,vintage,degradation_states
     ) "Number of decommissioned units having been used up to a certain number of cycles."
-
+** // OUTPUT: storage_levelPerAge | OEO_00000350:quantity value
+* // ### storage_levelPerAge
+* // Title: Storage levels per unit type and age
   storage_levelPerAge(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity
     ) "Storage level per unit of a certain degradation_state, and commodity"
+** // OUTPUT: storage_chargePerAge | OEO_00000350:quantity value
+* // ### storage_chargePerAge
+* // Title: Storage charges per unit type and age
   storage_chargePerAge(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity
-    ) "Commodity charged into the units of a certain degradation state(Influx)"
+    ) "Commodity charged into the units of a certain degradation state,Influx"
 
   storage_losses(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Amount of stored commodities lost due to self discharge"
-
+** // OUTPUT: storage_unitsSoC | OEO_00000350:quantity value
+* // ### storage_unitsSoC
+* // Title: Storage units per state of charge
   storage_unitsSoC(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn
     ) "Units at certain SoC."
 
@@ -56,6 +74,7 @@ SOS1 variables
 * "Title | Description| Constraints | Type |  Units | Ontology"
 
 * // ## Input Files
+** // INPUT: storage_reservoirParam | IAO:0000100:data set
 * // ### storage_reservoirParam
 * // Title: Storage Reservoir Parameters
 * // Description: Storage reservoir parameters describe the expansion boundary conditions for storage.
@@ -78,6 +97,7 @@ parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reser
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam) storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam) sum
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")            smin
 
+** // INPUT: storage_techParam | IAO:0000100:data set
 * // ### storage_techParam
 * // Title: Storage Technology Parameters
 * // Description: Storage technology parameters describe the operational properties of the storage.
@@ -111,6 +131,7 @@ storage_hasDegradation(storage_techs,vintage)
     or storage_techParam(storage_techs,vintage,"usageDegradation"))
   = yes;
 
+** // INPUT: storage_sizeParam | IAO:0000100:data set
 * // ### storage_sizeParam
 * // Title: Storage Size Parameters
 * // Description: Storage size parameters set the size and self discharge rate of storage per unit and time step.
@@ -128,6 +149,7 @@ $offDelim
 $if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities and losses for storage units included"
 ;
 $onempty
+** // INPUT: storage_SoCParam | IAO:0000100:data set
 * // ### storage_SoCParam
 * // Title: Storage State of Charge Parameters
 * // Description: Storage state-of-charge (SoC) parameters describe SOC-dependent storage characteristics.
@@ -150,6 +172,7 @@ set soc_states(soc_statesIn);
 soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"cRate")) > 0
                           or smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"eRate")) > 0) = yes;
 
+** // INPUT: storage_degradationParam | IAO:0000100:data set
 * // ### storage_degradationParam
 * // Title: Storage Degradation Parameters
 * // Description: Storage degradation parameters describe the degradation of the storage.
@@ -179,6 +202,7 @@ storage_degradationParam(storage_techs,vintage,"new","maxFullCycles")
 set storage_usedDegradation(storage_techs,vintage,degradation_states);
 option storage_usedDegradation < storage_degradationParam;
 
+** // INPUT: storage_levelProfile | IAO:0000100:data set
 * // ### storage_levelProfile
 * // Title: Storage Level Profiles
 * // Description: Storage level profiles set the limits of storage activities at an hourly level.
