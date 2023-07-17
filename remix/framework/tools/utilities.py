@@ -184,7 +184,7 @@ def read_dat(file: str):
     return df
 
 
-def to_dat(df: pd.DataFrame, fname: str):
+def to_dat(df: pd.DataFrame, fname: str, float_format ='{:.6g}'.format):
     """Transform pandas.DataFrames to :code:`.dat` files.
 
     Parameters
@@ -204,8 +204,13 @@ def to_dat(df: pd.DataFrame, fname: str):
         df_out.set_index(idx_gms, inplace=True)
 
     contents = ""
+    # if precision is not None:
+    #     float_string = '{:.' + str(precision) + 'f}'
+    #     float_format = float_string.format
+    # else:
+    #     float_format = None
     if not df.empty:
-        contents = df_out.to_string(index_names=False, sparsify=False)
+        contents = df_out.to_string(index_names=False, sparsify=False, float_format=float_format)
     else:
         if len(df.index) > 0 and len(df.columns) == 0:
             setlist = df.index.tolist()

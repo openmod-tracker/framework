@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 import pytest
 import pandas as pd
-
+import numpy as np
 from remix.framework import __testingpath__
 from remix.framework.tools.inheritance import main_inheritance
 from remix.framework.tools.gdx import read_gdx_symbol
@@ -10,6 +10,7 @@ from remix.framework.tools.gdx import select_from_dataframe
 from remix.framework.tools.gdx import write_gdx_symbol_as_csv
 from remix.framework.tools.gdx import fill_missing_values_in_timeseries
 from remix.framework.tools.gdx import GDXEval
+from remix.framework.tools.utilities import to_dat
 from remix.framework.api.run import run_remix
 
 IS_GITLAB = os.getenv("GITLAB_CI", default="false").lower() in ["true", "1", "t", "y", "yes"]
@@ -56,31 +57,35 @@ class TestTransport:
         raise NotImplementedError
 
 
-@pytest.mark.skip(reason="Not implemented")
+# @pytest.mark.skip(reason="Not implemented")
 class TestUtilities:
-    def test_merge_dfs():
-        raise NotImplementedError
+    # def test_merge_dfs():
+    #     raise NotImplementedError
 
-    def test_concat_ts():
-        raise NotImplementedError
+    # def test_concat_ts():
+    #     raise NotImplementedError
 
-    def test_read_dat():
-        raise NotImplementedError
+    # def test_read_dat():
+    #     raise NotImplementedError
 
-    def test_to_dat():
-        raise NotImplementedError
+    def test_to_dat(self, tmp_path):
+        df1 = pd.DataFrame({"A": [0.12345678,0.12345691, 0.12345, 0.1234, 0.123, 0.12, 0.1, 0]})
+        to_dat(df1, tmp_path / "test1.dat")
+        df2 = pd.DataFrame({"A": [0.1234567891234,0.123456, 0.12345, 0.1234, 158888880.123, 0.12, 0.1, np.inf]})
+        to_dat(df2, tmp_path / "test2.dat")
+        # TODO: Do a reasonable test of this feature
 
-    def test_get_limited_df():
-        raise NotImplementedError
+    # def test_get_limited_df():
+    #     raise NotImplementedError
 
-    def test_read_csv():
-        raise NotImplementedError
+    # def test_read_csv():
+    #     raise NotImplementedError
 
-    def test_read_file():
-        raise NotImplementedError
+    # def test_read_file():
+    #     raise NotImplementedError
 
-    def test_read_timeseries_range():
-        raise NotImplementedError
+    # def test_read_timeseries_range():
+    #     raise NotImplementedError
 
 @pytest.mark.skipif(IS_GITLAB, reason="Gitlab has weird interactions with pytest temporary directories. These won't run there")
 class TestGDX:

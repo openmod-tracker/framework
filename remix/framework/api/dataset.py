@@ -172,8 +172,9 @@ class Dataset:
 
         if len(data.index) != 0:
             map_format = kwargs.get("map_format", None)
+            float_format = kwargs.get("float_format", '{:.6g}'.format)
             if (map_format == "dat") | (extension == ".dat"):
-                to_dat(data, join(parent, filename))
+                to_dat(data, join(parent, filename), float_format=float_format)
             else:
                 data.to_csv(join(parent, filename))
 
@@ -217,8 +218,9 @@ class Dataset:
             data = self._merge_dfs(data)
         if not data.empty:
             self.logger(f"Inheriting data for file {name}")
+            float_format = kwargs.get("float_format", '{:.6g}'.format)
             if extension == ".dat":
-                to_dat(data, join(parent, filename))
+                to_dat(data, join(parent, filename), float_format=float_format)
             else:
                 profile_format = kwargs.get("profile_format", "wide")
                 if profile_format == "tall":
