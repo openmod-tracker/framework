@@ -91,7 +91,9 @@ def write_gdx_symbol_as_csv(gdx: str, symbol: str, directory: str):
         directory (str): Main directory to save gdx file
     """
     df = read_gdx_symbol(gdx, symbol)
-    if all(title in df.reset_index().columns for title in ["uni", "element"]):
+    gams_43 = all(title in df.reset_index().columns for title in ["uni", "element_text"])
+    gams_older = all(title in df.reset_index().columns for title in ["uni", "element"])
+    if gams_older or gams_43:
         output = df.index.to_list()
         if len(output) > 0:
             with open(os.path.join(directory, f"set_{symbol}.csv"), "w", encoding="UTF-8") as out_data:
