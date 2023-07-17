@@ -53,8 +53,8 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) 
 
     if df is None:
         return pd.DataFrame()
-
-    df = df.rename(columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col})
+    # FIXME: This produces columns with the same name sometimes, propose something different.
+    # df = df.rename(columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col})
     df = df.set_index(df.columns.to_list()[:-1])
 
     if isinstance(sel_dict, dict):
@@ -298,4 +298,4 @@ class GDXEval:
                 for k in keys:
                     write_gdx_symbol_as_csv(self._gdx, k, directory)
             else:
-                raise IOError(f"Format {format} is invalid, aborting.") 
+                raise IOError(f"Format {format} is invalid, aborting.")
