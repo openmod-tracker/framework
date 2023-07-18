@@ -89,6 +89,11 @@ class Dataset:
         -------
         pandas.dataframe
             In case inspect is True, else returns NoneType.
+
+        Example
+        -------
+        m = Instance.from_path("./data")
+        m.write(fileformat="dat", output_path="./data2", float_format="{:.4g}".format)
         """
         dataframes = kwargs.get("dataframes", None)
         if dataframes is None:
