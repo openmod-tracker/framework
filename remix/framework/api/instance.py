@@ -348,6 +348,10 @@ class Instance(DirectoryDataset):
         -------
         classinstance
             Instance of the desired class.
+
+        Example
+        -------
+        m = Instance.from_path(path="./data")
         """
         kwargs["index_names"] = index_names
         instance = super().from_path(
