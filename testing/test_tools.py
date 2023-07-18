@@ -80,7 +80,7 @@ class TestUtilities:
     # def test_read_timeseries_range():
     #     raise NotImplementedError
 
-@pytest.mark.skipif(IS_GITLAB, reason="Gitlab has weird interactions with pytest temporary directories. These won't run there")
+#@pytest.mark.skipif(IS_GITLAB, reason="Gitlab has weird interactions with pytest temporary directories. These won't run there")
 class TestGDX:
     def test_read_gdx_symbol(self, example_gdx):
         indicator_accounting = read_gdx_symbol(example_gdx, "indicator_accounting")
