@@ -178,13 +178,13 @@ def read_dat(file: str):
         # special case of a list with one item and comments
         df = pd.read_csv(file, header=None)
         df[0] = df[0].astype(str).str.split("\"")
-        df[0] =  df[0][0][0].strip()
+        df[0] = df[0][0][0].strip()
         df = df.set_index(0)
 
     return df
 
 
-def to_dat(df: pd.DataFrame, fname: str, float_format = None):
+def to_dat(df: pd.DataFrame, fname: str, float_format=None):
     """Transform pandas.DataFrames to :code:`.dat` files.
 
     Parameters
