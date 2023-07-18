@@ -172,7 +172,7 @@ class Dataset:
 
         if len(data.index) != 0:
             map_format = kwargs.get("map_format", None)
-            float_format = kwargs.get("float_format", '{:.6g}'.format)
+            float_format = kwargs.get("float_format", None)
             if (map_format == "dat") | (extension == ".dat"):
                 to_dat(data, join(parent, filename), float_format=float_format)
             else:
@@ -218,7 +218,7 @@ class Dataset:
             data = self._merge_dfs(data)
         if not data.empty:
             self.logger(f"Inheriting data for file {name}")
-            float_format = kwargs.get("float_format", '{:.6g}'.format)
+            float_format = kwargs.get("float_format", None)
             if extension == ".dat":
                 to_dat(data, join(parent, filename), float_format=float_format)
             else:

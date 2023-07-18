@@ -184,7 +184,7 @@ def read_dat(file: str):
     return df
 
 
-def to_dat(df: pd.DataFrame, fname: str, float_format ='{:.6g}'.format):
+def to_dat(df: pd.DataFrame, fname: str, float_format = None):
     """Transform pandas.DataFrames to :code:`.dat` files.
 
     Parameters
