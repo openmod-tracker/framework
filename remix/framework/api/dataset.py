@@ -111,20 +111,20 @@ class Dataset:
 
         for ifile, setlist in sets.items():
             self.write_set_file(
-                data=setlist, parent=output_path, name=ifile, extension=extension
+                data=setlist, parent=output_path, name=ifile, extension=extension, **kwargs
             )
         for ifile, dataframe in parameters.items():
             self.write_parameter_file(
-                data=dataframe, parent=output_path, name=ifile, extension=extension
+                data=dataframe, parent=output_path, name=ifile, extension=extension, **kwargs
             )
         for ifile, dataframe in timeseries.items():
             self.write_profile_file(
-                data=dataframe, parent=output_path, name=ifile, extension=extension, profile_format=profile_format
+                data=dataframe, parent=output_path, name=ifile, extension=extension, profile_format=profile_format, **kwargs
             )
 
         for ifile, dataframe in maps.items():
             self.write_map_file(
-                data=dataframe, parent=output_path, name=ifile, extension=extension, map_format=map_format
+                data=dataframe, parent=output_path, name=ifile, extension=extension, map_format=map_format, **kwargs
             )
 
         dataframes = {
