@@ -60,11 +60,12 @@ class TestUtilities:
     # def test_read_dat():
     #     raise NotImplementedError
 
-    def test_to_dat(self, tmp_path):
+    def test_to_dat(self, tmp_path_factory):
+        temporary = tmp_path_factory.mktemp("tmp")
         df1 = pd.DataFrame({"A": [0.12345678,0.12345691, 0.12345, 0.1234, 0.123, 0.12, 0.1, 0]})
-        to_dat(df1, tmp_path / "test1.dat")
+        to_dat(df1, temporary / "test1.dat")
         df2 = pd.DataFrame({"A": [0.1234567891234,0.123456, 0.12345, 0.1234, 158888880.123, 0.12, 0.1, np.inf]})
-        to_dat(df2, tmp_path / "test2.dat")
+        to_dat(df2, temporary / "test2.dat")
         # TODO: Do a reasonable test of this feature
 
     # def test_get_limited_df():
