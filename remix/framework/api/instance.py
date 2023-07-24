@@ -147,9 +147,11 @@ class Instance(DirectoryDataset):
             self.infer_set_data()
         self.update_dataframes()
         if output_path is None:
-            if not os.path.exists(self.datadir):
-                os.makedirs(self.datadir)
             output_path = self.datadir
+        else:
+            self.datadir = output_path
+        if not os.path.exists(output_path):
+            os.makedirs(output_path)
         dataframes = self.build_dataframes_to_write()
         dataframes = super().write(output_path, inspect=inspect, fileformat=fileformat, dataframes=dataframes, **kwargs)
 
