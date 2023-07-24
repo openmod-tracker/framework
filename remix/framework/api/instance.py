@@ -365,6 +365,7 @@ class Instance(DirectoryDataset):
         )
         if not inherit:
             instance.ready = False
+        instance.datadir = path
         return instance
 
     @classmethod
