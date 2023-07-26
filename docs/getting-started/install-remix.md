@@ -49,7 +49,7 @@ When wanting to install the `remix.framework` package from PyPI, you can do as
 follows:
 
 ```bash
-mamba create -n remix-env python
+mamba create -n remix-env python=3.10 # Be aware that the recent GAMS version hasn't a python api newer than 3.10
 mamba activate remix-env
 pip install remix.framework
 ```
@@ -63,12 +63,11 @@ that is the case.
 ```
 
 You can also create a REMix environment after having cloned or downloaded the
-repository to a system directory of your choice.
+repository to a system directory of your choice. For that, navigate into the
+cloned folder and install with `-e` flag:
 
 ```bash
 cd framework
-mamba create -n remix-env python
-mamba activate remix-env
 pip install -e .
 ```
 
