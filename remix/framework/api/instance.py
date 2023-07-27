@@ -121,7 +121,7 @@ class Instance(DirectoryDataset):
             self.result = GDXEval(f"{resultdir}/{resultfile}.gdx")
         return status
 
-    def write(self, output_path=None, inspect=False, fileformat="csv", infer=True, **kwargs):
+    def write(self, output_path=None, inspect=False, fileformat="csv", infer=True, reassign=False, **kwargs):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Other parameters available are documented in the method of the parent class:
@@ -137,6 +137,8 @@ class Instance(DirectoryDataset):
             Format of the inherited files, by default "csv".
         infer : bool, optional
             Autogenerate sets, by default True.
+        reassign : bool, optional
+            When writing a scenario assign the output_path as datadir property, by default False.
 
         Returns
         -------
@@ -147,9 +149,12 @@ class Instance(DirectoryDataset):
             self.infer_set_data()
         self.update_dataframes()
         if output_path is None:
-            if not os.path.exists(self.datadir):
-                os.makedirs(self.datadir)
             output_path = self.datadir
+        else:
+            if reassign:
+                self.datadir = output_path
+        if not os.path.exists(output_path):
+            os.makedirs(output_path)
         dataframes = self.build_dataframes_to_write()
         dataframes = super().write(output_path, inspect=inspect, fileformat=fileformat, dataframes=dataframes, **kwargs)
 
@@ -363,6 +368,7 @@ class Instance(DirectoryDataset):
         )
         if not inherit:
             instance.ready = False
+        instance.datadir = path
         return instance
 
     @classmethod
