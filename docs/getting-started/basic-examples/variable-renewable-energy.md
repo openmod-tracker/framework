@@ -132,7 +132,7 @@ lifetime.
 Because through the activity of the WindOnshore technology, the commodity
 `"Electricity"` is in the system.
 Therefore, a sink is needed.
-Pay attention that for sinks (as for flows outside of the system boundaries in
+Pay attention that for sinks (as for flows outside the system boundaries in
 general) a negative sign (`-`) is needed.
 
 ```python
@@ -175,7 +175,7 @@ or how much electricity is generated:
 
 ```
 
-In the postprocessing, we can see the curtailment of the wind energy, i.e. the
+In the post-processing, we can see the curtailment of the wind energy, i.e. the
 amount of energy available in theory but not delivered by the windpower plant
 due to lack of demand.
 To calculate that, we can calculate the actual per-unit production from the
@@ -248,7 +248,7 @@ Then we can run the optimization for option 2.
 
 Again, we can have a look at the results.
 Obviously, the total production should be the same.
-We can also calculate the curtailment as we did in the first example and it
+We can also calculate the curtailment as we did in the first example, and it
 should produce the same result.
 Note that the upper limit is not per unit anymore but is the actual upper
 production limit.
@@ -269,7 +269,7 @@ Therefore, we do not need to take the number of units into account.
 As already discussed in the introduction, a source cannot be optimized in terms
 of its capacity in contrast to the first option presented.
 For instance, we can change the wind capacity in a way that the demand cannot
-be satisfied with the capacity available and the model should be infeasible:
+be satisfied with the capacity available, and the model should be infeasible:
 
 ```python
 >>> cap_wind /= 1.5
@@ -320,7 +320,7 @@ We also need a sink for `"Electricity_curtailed"`.
 
 ```
 
-First of all, we can compare the results between both variants and see that the
+First, we can compare the results between both variants and see that the
 curtailed electricity is still the same value but can be directly read from the
 results file.
 
@@ -335,7 +335,7 @@ results file.
 
 ```
 
-The curtailment is only used for postprocessing as well, so let us change that:
+The curtailment is only used for post-processing as well, so let us change that:
 You might want to penalize curtailment by adding marginal cost for every unit of
 electricity that is curtailed.
 For this, we add an indicator our objective and connect the indicator with the

@@ -8,7 +8,7 @@ lang: en-US
 # Contributing
 
 Contributions are welcome, and they are greatly appreciated!
-Every little bit helps, and credit will always be given.
+Every bit helps, and credit will always be given.
 Please reach out to the developers if you encounter any issues.
 
 This chapter provides an overview on

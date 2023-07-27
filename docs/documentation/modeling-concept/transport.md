@@ -12,8 +12,8 @@ lang: en-US
 Commodity transportation from one region to another is implemented in REMix as lines. Lines are associated with
 different parameters such as distance and capacity. The transport can be realized uni- or bidirectionally.
 The amount of commodity that can be transported at each point in time depends on flow limits and the size of the
-tranporting unit, which can be pre-existing or newly built. Additionally, losses during the transportation can be
-considered. In this section, the general approach is described and its particularities are highlighted.
+transportation unit, which can be pre-existing or newly built. Additionally, losses during the transportation can be
+considered. In this section, the general approach is described, and its particularities are highlighted.
 
 ```{tip}
 To model electricity transport networks REMix also offers linear optimal
@@ -44,7 +44,7 @@ Figure: Abstract modeling concept for transport.
 Each transport line can be built from smaller segments as shown in the next
 figure.
 Each segment has a specific distanceType `T` and a respective distance `L`.
-For example, energy losses can be associated with the with the `distance` in
+For example, energy losses can be associated with the `distance` in
 each segment and the line's `flow`.
 Or, investment in the capacity of the line can be specific to the distance of
 the segments.
@@ -60,7 +60,7 @@ between nodes into consideration, it is possible to define a transport line
 without segments.
 ```
 
-Appart from the segments of the line, general line parameters can be specified
+Apart from the segments of the line, general line parameters can be specified
 to characterize the model.
 These parameters are mostly related to the line's capacity and the actual flow
 of energy.
@@ -76,7 +76,7 @@ product of the line flow {math}`\dot{E}_\text{line}` with the total loss
 coefficient {math}`c_\text{loss}`.
 The loss coefficient itself consists of the sum of all coefficients per distance
 `coefPerDistance` {math}`c_\text{pD}` per line segment (ls) {math}`i`
-multiplied with its `distance` {math}`D_i` plus the general loss coefficent
+multiplied with its `distance` {math}`D_i` plus the general loss coefficient
 `coefPerFlow` of the line {math}`c_\text{pF}`:
 
 ```{math}
@@ -106,7 +106,7 @@ And the ending point of the transport line receives power
 \dot{E}_\text{line,R2} = \dot{E}_\text{line} - \frac{|\dot{E}_\text{loss}|}{2}
 ```
 
-In case of reversed flow direction, the same eqauations apply. The transport
+In case of reversed flow direction, the same equations apply. The transport
 line flow {math}`\dot{E}_\text{line}` will be negative in that case.
 
 ````{caution}
@@ -164,7 +164,7 @@ In case of spatially resolved HVAC grids, the power transmission capacities
 should rather represent the grid transfer capabilities (GTCs), a physical
 quantity derived form the maximal current that a transmission line is able to
 conduct.
-Therefore additional constraints become necessary and REMix offers to perform
+Therefore, additional constraints become necessary and REMix offers to perform
 LOPF:
 
 LOPF summarizes modeling approaches, where the distribution of active power
@@ -173,7 +173,7 @@ These factors are not part of the optimization.
 They are usually pre-processed either by a linearization of pre-executed AC
 power-flow simulations or based on electrical properties of the transmission
 lines.
-Accordingly you may provide additional technical parameters, such as the
+Accordingly, you may provide additional technical parameters, such as the
 reactance per distance for specified transmission technologies (i.e., conductor
 types).
 

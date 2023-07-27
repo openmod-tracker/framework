@@ -9,7 +9,7 @@ lang: en-US
 
 REMix stands for "Renewable energy mix for a sustainable energy supply". It is a
 framework for setting up linear optimization models written in GAMS. By
-framework we mean a collection of mutually compatible source codes required for
+framework, we mean a collection of mutually compatible source codes required for
 one particular model, which can be combined in a modular manner. In this way
 you can reutilize the same modeling concepts (and associated source codes) to
 address different content focuses based on a common set of available model
@@ -17,7 +17,7 @@ address different content focuses based on a common set of available model
 
 REMix is developed for studies in the field of energy system modeling. This
 means you would usually use it to set up energy system optimization models
-(however, there are also other applications apart from energy research
+(however, there are other applications apart from energy research
 conceivable). In particular, these energy system optimization models are often
 characterized as bottom-up models in terms of explicitly modeling different
 technologies. In addition, these models are resolved on a spatial and a
@@ -52,16 +52,16 @@ Both, Model A and Model B can be set up with REMix. The main difference between 
 
 ### Further examples for existing and conceivable models based on REMix
 
-The availability of appropriate data is the central point you need to care about if you want to set up your own energy system optimization model with REMix. If you have it, there is a large number of real-world use cases you can investigate. To get started you may want to check out some of our previous projects implemented in REMix:
+The availability of appropriate data is the central point you need to care about if you want to set up your own energy system optimization model with REMix. If you have it, there is many real-world use cases you can investigate. To get started you may want to check out some of our previous projects implemented in REMix:
 
 -   [START-EU](https://gitlab.dlr.de/remix/projects/start-eu) a European model to investigate coupling of energy demand sectors (power, heat, transport) and energy carriers (electricity, green synthetic fuels)
 -   [NTVR-LCA](https://gitlab.dlr.de/remix/projects/ntvr-lca) a model to analyze the impact of indirect carbon emissions of energy technologies for the transformation of the energy system
--   [YSSP](https://gitlab.dlr.de/remix/projects/yssp) a German model of the power sector for analyses on transmission grid level
+-   [YSSP](https://gitlab.dlr.de/remix/projects/yssp) a German model of the power sector for analysis on transmission grid level
 -   [IEEE-24bus](https://gitlab.dlr.de/remix/projects/ieee-rts-24-bus-system) a generic power system model based on one of the IEEE reliability test cases
 -   [REFuels](https://gitlab.dlr.de/remix/projects/refuels) a site-specific optimization model for production of green kerosene for the aviation sector in Brazil
 
 Some other potential use cases which may be interesting include:
 
 -   A global energy system model to investigate the large-scale transformation of the energy sector, e.g., to better understand the role of "bridging technologies" and impacts of importing liquid hydrogen, methanol and ammonia from other world regions
--   Energy-water nexus modeling to explore the interrelations between energy technologies and the water sector for example with respect to water electrolysis and desalination of sea water
+-   Energy-water nexus modeling to explore the interrelations between energy technologies and the water sector for example with respect to water electrolysis and desalination of seawater
 -   A prospective model to analyze the uptake of critical materials for the transformation of the energy system and derive strategies to balance out annual production of materials, recycling and substitutions of technologies

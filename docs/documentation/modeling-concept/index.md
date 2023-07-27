@@ -20,7 +20,7 @@ Each explanation page provides
 -   a summary of the components of an energy system model and the modeling
     approaches implemented in REMix
 -   a summary of real-world aspects of a technology
--   a summary of transtion and simplifications for modeling the respective
+-   a summary of transition and simplifications for modeling the respective
     technology in REMix
 -   a summary of respective data needs and requirements
 -   target group formulation on technology-page
@@ -48,7 +48,7 @@ This part of the documentation is for users who
     -   electric-vehicle modeling and respective adaptations to storage modeling
     -   combined optimization of dispatch and expansion
 
-If you miss some of the above mentioned features, we recommend you to have a
+If you miss some above-mentioned features, we recommend you to have a
 look at the {ref}`Tutorials <tutorials_basic_label>` first.
 
 ## Content summary

@@ -412,7 +412,7 @@ We see that only half the number of units are created since our peak demand is o
 On the model and on the result side, **there is really no difference** between the approaches shown in **this example**.
 It is your choice to handle the input data in the appropriate or preferred way.
 
-## Key Take-aways
+## Key Take Away
 
 - REMix allows you to flexibly assign conversion rates and unit sizes.
 - It is the modeler's task to size a unit and its conversion coefficients in the way best suited for his or her data available.
