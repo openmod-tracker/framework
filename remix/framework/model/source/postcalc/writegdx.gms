@@ -62,7 +62,7 @@ $endif.gdx_mipstorage
     marginals_sourcesink_profile
     marginals_sourcesink_sum
     marginals_indicator_bounds
-    
+
 $iftheni.r2a %gdx_r2a%==1
     r2a_annuity_cost_converter
     r2a_spec_cost_converter

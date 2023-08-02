@@ -347,9 +347,9 @@ class DirectoryDataset(Dataset):
     def _inherit_dataframes(self):
         """Run the inheritance on all dataframes"""
         sets = self._inherit_sets()
-        parameters = self._inherit_tables(self.parameters)
+        parameters = self._inherit_parameters()
         timeseries = self._inherit_timeseries()
-        maps = self._inherit_tables(self.maps)
+        maps = self._inherit_maps()
         self.dataframes = {
             "sets": sets,
             "parameters": parameters,
@@ -398,7 +398,19 @@ class DirectoryDataset(Dataset):
         else:
             return dataframe.index.tolist()
 
-    def _inherit_tables(self, data):
+    def _inherit_maps(self):
+        files = {}
+        for name, path_list in self.maps.items():
+            if len(path_list) > 1:
+                path_list.sort(key=lambda x: len(Path(x).parents))
+                self.logger(f"{name} was inherited from {path_list[-1]}")
+            dataframe = self.read_file(
+                path_list[-1]
+            )
+            files[name.replace(".dat", "").replace(".csv", "").lower()] = dataframe
+        return files
+
+    def _inherit_parameters(self):
         """Extract the data from the input files.
 
         The input files can be maps, which usually are point delimited files with two columns or they can be
@@ -410,7 +422,7 @@ class DirectoryDataset(Dataset):
             Dictonary of names and paths to the data.
         """
         files = {}
-        for name, path_list in data.items():
+        for name, path_list in self.parameters.items():
             path_list.sort(key=lambda x: len(Path(x).parents))
             df_list = [
                 self.read_file(path) for path in path_list
