@@ -51,6 +51,10 @@ if not _path_tut102_data.exists():
 
 m = Instance.from_path(_path_tut102_data)
 
+# setting the directory the model data should be written to
+# a folder "./data" in the project directory is the default in REMix
+m.datadir = "./data"
+
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]
