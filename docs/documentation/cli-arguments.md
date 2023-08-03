@@ -46,8 +46,15 @@ remix run <argument>
 | `--crossover=...` | Run the optimization with crossover (1) or without crossover (0, default) |
 | `--keep=...` | Keep the scratch directory (e.g. `/225a`) containing files used for the optimization run (usually deleted after a model run), default 0 |
 | `--lo=...` | 'log option' of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=3`; `lo=4` will write out a log file). |
+
+## Important CPLEX arguments
+
+| argument | meaning |
+|:-------- |:------- |
 | `--names=...` | Write out actual variable names into .lst file in case of error. |
 
 ```{note}
 For the available command line arguments for GAMS core parameters please refer to the [GAMS documentation](https://www.gams.com/latest/docs/UG_GamsCall.html#UG_GamsCall_ListOfCommandLineParameters).
+
+For the available command line arguments for CPLEX options please refer to the [GAMS CPLEX documentation](https://www.gams.com/latest/docs/S_CPLEX.html).
 ```
