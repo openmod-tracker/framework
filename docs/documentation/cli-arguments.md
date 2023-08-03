@@ -35,6 +35,7 @@ remix run <argument>
 | `--postcalc=...` | Run postprocessing of the results (enabled by default) |
 | `--roundts=...` | Automatically round after-comma digits in large profile files where necessary to successfully read them. |
 | `--equlist=...` | Write all equations with all variables in the output remix.lst file, can be helpful for model debugging |
+| `--method=...` | Choose method: "solve" run the model with commercial solvers, "pareto" solves the REMix model once and afterwards run multiple points along the pareto front, "mga" solve the model once and afterwards maximize the distance metric of indicators, "iternodes" run the model by iterating through all individual nodes while all connections between nodes are ignored, "pips" builds a annotated gdx file for PIPS-IPM++ |
 | `--gdx_mipconverter=...` | Write the MIP features for converters into the results file |
 | `--gdx_mipstorage=...` | Write the MIP features for storages into the results file |
 
@@ -46,7 +47,6 @@ remix run <argument>
 | `--keep=...` | Keep the scratch directory (e.g. `/225a`) containing files used for the optimization run (usually deleted after a model run), default 0 |
 | `--lo=...` | 'log option' of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=3`; `lo=4` will write out a log file). |
 | `--names=...` | Write out actual variable names into .lst file in case of error. |
-| `--keep=...` | Instruct GAMS to keep the scratch directory (225a) after the run is finished. |
 
 ```{note}
 For the available command line arguments for GAMS core parameters please refer to the [GAMS documentation](https://www.gams.com/latest/docs/UG_GamsCall.html#UG_GamsCall_ListOfCommandLineParameters).
