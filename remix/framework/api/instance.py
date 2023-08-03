@@ -95,8 +95,9 @@ class Instance(DirectoryDataset):
         function. If :code:`read_results` is True, the result file is read after the optimization and results are
         available in the :code:`.result` attribute of the Instance object.
 
-        The full list of parameters for the :code:`run` method, can be obtained from the
-        :py:func:`remix.framework.api.run.run_remix` documentation.
+        A list with the most important parameters for the :code:`run` method, can be obtained from by typing
+        `remix run --help` in command line interface. A full list of all important remix parameters can be found
+        :ref:`here <cli_label>`.
 
         Parameters
         ----------

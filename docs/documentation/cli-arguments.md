@@ -7,27 +7,46 @@ lang: en-US
 
 # Command-Line Interface (CLI)
 
-It is possible to run REMix models directly from the datafiles with a command-line interface (CLI) without the Python API with the command `remix run`.
-Most frequently required **REMix arguments** are listed in the table below, for **GAMS core** arguments refer to the link at the end of this page.
-You can find more information on the `run` parameters in the documentation of the function {meth}`remix.framework.api.run.run_remix`.
-Boolean values are to be provided with `1` (`True`) and `0` (`False`).
+It is possible to run REMix models directly from the datafiles with a command-line interface (CLI) without the Python
+API with the command `remix run`. Most frequently required **REMix arguments** are listed in the table below,
+for **GAMS core** arguments refer to the link at the end of this page. Boolean values are to be provided with `1`
+(`True`) and `0` (`False`).
+
+```{note}
+In case you are using the python API calling the {meth}`remix.framework.api.run.run_remix` function, you can proovide
+the same keywords as provided in the list below without the prefixing dashes, e.g. `run_remix(datadir="mydata")`.
+```
 
 ```bash
 remix run <argument>
 ```
+
+## REMix specific arguments
 
 | argument | meaning |
 |:-------- |:------- |
 | `--help` | Overview on optional keywords for CLI |
 | `--datadir=...` | Base data directory |
 | `--scendir=...` | Path to the scenario to calculate, relative to the `--datadir` path |
-| `--crossover=...` | Run the optimization with crossover (1) or without crossover (0, default) |
-| `--keep=...` | Keep the scratch directory (e.g. `/225a`) containing files used for the optimization run (usually deleted after a model run), default 0 |
+| `--resultdir=...` | Directory to write the results to. |
+| `--resultfile=...` | Name of the result file. |
 | `--timestart=...` | First time step for the optimization, default 1 |
 | `--timeend=...` | Last time step for the optimization, default 8760 |
+| `--postcalc=...` | Run postprocessing of the results (enabled by default) |
+| `--roundts=...` | Automatically round after-comma digits in large profile files where necessary to successfully read them. |
 | `--equlist=...` | Write all equations with all variables in the output remix.lst file, can be helpful for model debugging |
 | `--gdx_mipconverter=...` | Write the MIP features for converters into the results file |
 | `--gdx_mipstorage=...` | Write the MIP features for storages into the results file |
+
+## Important GAMS arguments
+
+| argument | meaning |
+|:-------- |:------- |
+| `--crossover=...` | Run the optimization with crossover (1) or without crossover (0, default) |
+| `--keep=...` | Keep the scratch directory (e.g. `/225a`) containing files used for the optimization run (usually deleted after a model run), default 0 |
+| `--lo=...` | 'log option' of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=3`; `lo=4` will write out a log file). |
+| `--names=...` | Write out actual variable names into .lst file in case of error. |
+| `--keep=...` | Instruct GAMS to keep the scratch directory (225a) after the run is finished. |
 
 ```{note}
 For the available command line arguments for GAMS core parameters please refer to the [GAMS documentation](https://www.gams.com/latest/docs/UG_GamsCall.html#UG_GamsCall_ListOfCommandLineParameters).
