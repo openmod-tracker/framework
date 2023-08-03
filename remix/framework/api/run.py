@@ -133,6 +133,8 @@ def run_remix(**kwargs):
     """Python API to run a REMix model.
 
     For a full list of available parameters go to :ref:`this page <cli_label>`.
+    Please be aware that only the parameters of the following list will be forwarded as GAMS core parameters to the model execution:
+    a, action, docfile, dumpopt, gdx, keep, license, lo, logfile, o, optdir, output, profile
 
     Returns
     -------
