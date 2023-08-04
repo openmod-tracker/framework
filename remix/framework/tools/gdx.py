@@ -53,8 +53,8 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) 
 
     if df is None:
         return pd.DataFrame()
-
-    df = df.rename(columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col})
+    # FIXME: This produces columns with the same name sometimes, propose something different.
+    # df = df.rename(columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col})
     df = df.set_index(df.columns.to_list()[:-1])
 
     if isinstance(sel_dict, dict):
@@ -91,7 +91,9 @@ def write_gdx_symbol_as_csv(gdx: str, symbol: str, directory: str):
         directory (str): Main directory to save gdx file
     """
     df = read_gdx_symbol(gdx, symbol)
-    if all(title in df.reset_index().columns for title in ["uni", "element"]):
+    gams_43 = all(title in df.reset_index().columns for title in ["uni", "element_text"])
+    gams_older = all(title in df.reset_index().columns for title in ["uni", "element"])
+    if gams_older or gams_43:
         output = df.index.to_list()
         if len(output) > 0:
             with open(os.path.join(directory, f"set_{symbol}.csv"), "w", encoding="UTF-8") as out_data:
@@ -298,4 +300,4 @@ class GDXEval:
                 for k in keys:
                     write_gdx_symbol_as_csv(self._gdx, k, directory)
             else:
-                raise IOError(f"Format {format} is invalid, aborting.") 
+                raise IOError(f"Format {format} is invalid, aborting.")

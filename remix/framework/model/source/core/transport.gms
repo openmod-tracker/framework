@@ -228,7 +228,7 @@ table transport_gridSegmentsLoad(gridSegments,linksData,transport_techs,pc_trans
 $onDelim
 $if exist %gams.scrDir%/transport_gridsegments.csv $include %gams.scrDir%/transport_gridsegments.csv
 $offDelim
-$if not exist %gams.scrDir%/transport_gridsegments.csv $log "No grid segements for transport lines included"
+$if not exist %gams.scrDir%/transport_gridsegments.csv $log "No grid segments for transport lines included"
 ;
 parameter transport_gridSegmentsIn(linksData,transport_techs,gridSegments,pc_transport_gridSegments);
 option transport_gridSegmentsIn < transport_gridSegmentsLoad;

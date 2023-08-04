@@ -89,6 +89,11 @@ class Dataset:
         -------
         pandas.dataframe
             In case inspect is True, else returns NoneType.
+
+        Example
+        -------
+        m = Instance.from_path("./data")
+        m.write(fileformat="dat", output_path="./data2", float_format="{:.4g}".format)
         """
         dataframes = kwargs.get("dataframes", None)
         if dataframes is None:
@@ -111,20 +116,20 @@ class Dataset:
 
         for ifile, setlist in sets.items():
             self.write_set_file(
-                data=setlist, parent=output_path, name=ifile, extension=extension
+                data=setlist, parent=output_path, name=ifile, extension=extension, **kwargs
             )
         for ifile, dataframe in parameters.items():
             self.write_parameter_file(
-                data=dataframe, parent=output_path, name=ifile, extension=extension
+                data=dataframe, parent=output_path, name=ifile, extension=extension, **kwargs
             )
         for ifile, dataframe in timeseries.items():
             self.write_profile_file(
-                data=dataframe, parent=output_path, name=ifile, extension=extension, profile_format=profile_format
+                data=dataframe, parent=output_path, name=ifile, extension=extension, profile_format=profile_format, **kwargs
             )
 
         for ifile, dataframe in maps.items():
             self.write_map_file(
-                data=dataframe, parent=output_path, name=ifile, extension=extension, map_format=map_format
+                data=dataframe, parent=output_path, name=ifile, extension=extension, map_format=map_format, **kwargs
             )
 
         dataframes = {
@@ -172,8 +177,9 @@ class Dataset:
 
         if len(data.index) != 0:
             map_format = kwargs.get("map_format", None)
+            float_format = kwargs.get("float_format", None)
             if (map_format == "dat") | (extension == ".dat"):
-                to_dat(data, join(parent, filename))
+                to_dat(data, join(parent, filename), float_format=float_format)
             else:
                 data.to_csv(join(parent, filename))
 
@@ -217,8 +223,9 @@ class Dataset:
             data = self._merge_dfs(data)
         if not data.empty:
             self.logger(f"Inheriting data for file {name}")
+            float_format = kwargs.get("float_format", None)
             if extension == ".dat":
-                to_dat(data, join(parent, filename))
+                to_dat(data, join(parent, filename), float_format=float_format)
             else:
                 profile_format = kwargs.get("profile_format", "wide")
                 if profile_format == "tall":
