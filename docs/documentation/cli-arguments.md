@@ -46,22 +46,17 @@ remix run <argument>
 | `keep=...` | Keep the scratch directory (e.g. `/225a`) containing files used for the optimization run (usually deleted after a model run), default 0 |
 | `lo=...` | 'log option' of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=3`; `lo=4` will write out a log file). |
 
-## Important CPLEX arguments
+## Important Solver arguments
 
 | argument | meaning |
 |:-------- |:------- |
 | `--names=...` | Write out actual variable names into .lst file in case of error. |
-
-## Important XPRESS arguments
-
-| argument | meaning |
-|:-------- |:------- |
 | `--crossover=...` | Run the optimization with crossover (1) or without crossover (0, default) |
 
 ```{note}
-For the available command line arguments for GAMS core parameters please refer to the [GAMS documentation](https://www.gams.com/latest/docs/UG_GamsCall.html#UG_GamsCall_ListOfCommandLineParameters).
+Available command line arguments
 
-For the available command line arguments for CPLEX solver options please refer to the [GAMS CPLEX documentation](https://www.gams.com/latest/docs/S_CPLEX.html).
-
-For the available command line arguments for XPRESS solver options please refer to the [GAMS XPRESS documentation](https://www.gams.com/latest/docs/S_XPRESS.html).
+- for GAMS core parameters: [GAMS documentation](https://www.gams.com/latest/docs/UG_GamsCall.html#UG_GamsCall_ListOfCommandLineParameters).
+- for CPLEX solver: [GAMS CPLEX documentation](https://www.gams.com/latest/docs/S_CPLEX.html).
+- for XPRESS solver: [GAMS XPRESS documentation](https://www.gams.com/latest/docs/S_XPRESS.html).
 ```
