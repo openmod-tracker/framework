@@ -54,9 +54,9 @@ remix run <argument>
 | `--crossover=...` | Run the optimization with crossover (1) or without crossover (0, default) |
 
 ```{note}
-Available command line arguments
+Full list of available command line arguments for
 
-- for GAMS core parameters: [GAMS documentation](https://www.gams.com/latest/docs/UG_GamsCall.html#UG_GamsCall_ListOfCommandLineParameters).
-- for CPLEX solver: [GAMS CPLEX documentation](https://www.gams.com/latest/docs/S_CPLEX.html).
-- for XPRESS solver: [GAMS XPRESS documentation](https://www.gams.com/latest/docs/S_XPRESS.html).
+- [GAMS core parameters](https://www.gams.com/latest/docs/UG_GamsCall.html#UG_GamsCall_ListOfCommandLineParameters)
+- [CPLEX solver](https://www.gams.com/latest/docs/S_CPLEX.html)
+- [XPRESS solver](https://www.gams.com/latest/docs/S_XPRESS.html)
 ```
