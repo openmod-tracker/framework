@@ -184,6 +184,12 @@ class Instance(DirectoryDataset):
                         element[parameter] = element[parameter]
                     if isinstance(element[parameter].index, MultiIndex):
                         for i in range(len(element[parameter].index.levels)):
+                            if parameter_sets[i] == "set_years":
+                                element[parameter].index = (
+                                    element[parameter].index.set_levels(
+                                        element[parameter].index.levels[i].astype(str), level=i
+                                    )
+                                )
                             level = element[parameter].index.get_level_values(i).unique()
                             current_level = [l for l in level if l not in ["global", "horizon"]]
                             if parameter_sets[i] not in infer_sets:

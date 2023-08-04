@@ -831,6 +831,18 @@ class TestInstance:
         with pytest.raises(KeyError) as e_info:
             scenario = Instance.from_dataframes(wrong_dataframes)
 
+    def test_model_with_years_as_int(self, tmp_path):
+
+        m = Instance.from_path(MINIMAL_LP_PATH)
+        some_idx = m.parameter.converter_coefficient.index
+        m.parameter.converter_coefficient.index = (
+            some_idx.set_levels(some_idx.levels[1].astype(int), level=1)
+        )
+        years = m.set.years.copy()
+        m.datadir = tmp_path
+        m.write()
+        assert m.set.years == years
+
 
 class TestTransform:
     @pytest.mark.skip(reason="depricated")
