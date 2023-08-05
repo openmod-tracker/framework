@@ -9,6 +9,7 @@ Todo:
 """
 from __future__ import annotations
 import os
+import glob
 
 from os.path import exists
 from os.path import join
@@ -42,7 +43,7 @@ class Dataset:
     files : list, optional
         List of files contained in the object, by default empty list.
     name : str, optional
-        Name of the scenario, by default "base".
+        Name of the scenario, by default ".".
     parent_files : list, optional
         Files of parent scenario, by default empty list.
     path : str, optional
@@ -57,7 +58,7 @@ class Dataset:
 
         self.dataframes = kwargs.get("dataframes", None)
         self.files = kwargs.get("files", [])
-        self.name = kwargs.get("name", "base")
+        self.name = kwargs.get("name", ".")
         self.parent_files = kwargs.get("parent_files", [])
         self.path = kwargs.get("path", None)
         self.roundts = kwargs.get("roundts", 0)
@@ -268,7 +269,7 @@ class DirectoryDataset(Dataset):
     files : list, optional
         List of files contained in the object, by default empty list.
     name : str, optional
-        Name of the scenario, by default "base".
+        Name of the scenario, by default ".".
     parent_files : list, optional
         Files of parent scenario, by default empty list.
     path : str, optional
@@ -551,7 +552,7 @@ class DirectoryDataset(Dataset):
         path: Union[str, Path],
         parent_files: list = None,
         version: str = "latest",
-        name: str = "base",
+        name: str = ".",
         roundts: int = 1,
         logger: FunctionType = lambda x: None,
         inherit: bool = False,
@@ -568,7 +569,7 @@ class DirectoryDataset(Dataset):
         version : str, optional
             REMix model version, by default "latest".
         name : str, optional
-            name of the scenario, by default "base".
+            name of the scenario, by default ".".
         roundts : int, optional
             Round the timeseries to match the GAMS maximum file-length restriction, by default 1.
         logger : FunctionType, optional
@@ -662,50 +663,25 @@ class DataPackage:
             logger=self.logger,
             inherit=False,
         )
-        self.scenarios["base"] = current
+        self.scenarios["."] = current
         subscenarios = [
-            p
-            for p in Path(self.path).iterdir()
-            if (p != Path(self.path)) and (p.is_dir())
+            Path(p)
+            for p in glob.glob(f"{self.path.as_posix()}/**/", recursive=True)
+            if Path(p) != self.path
         ]
         parent = current
         for sub in subscenarios:
-            name = Path(sub).name
-            self.exhaust_subscenarios(sub, parent, name)
-
-    def exhaust_subscenarios(self, current_path, parent, name):
-        """Recursive scenario finding task.
-
-        Parameters
-        ----------
-        current_path : str
-            Name of the current path.
-        parent : str
-            Name of the parent path.
-        name : str
-            Name of the current scenario.
-        """
-        this = self.dataset_class.from_path(
-            current_path,
-            parent_files=parent.files,
-            version=self.version,
-            name=name,
-            roundts=self.roundts,
-            logger=self.logger,
-            inherit=False,
-        )
-        self.scenarios[name] = this
-        subscenarios = [
-            c
-            for c in list(Path(current_path).glob("**"))
-            if (c != current_path) and (c.is_dir())
-        ]
-        if len(subscenarios) == 0:
-            return
-        else:
-            for sub in subscenarios:
-                name_part = Path(sub).name
-                self.exhaust_subscenarios(sub, this, f"{name}/{name_part}")
+            name = sub.relative_to(self.path).as_posix()
+            parent = self.scenarios[sub.parent.relative_to(self.path).as_posix()]
+            self.scenarios[name] = self.dataset_class.from_path(
+                sub,
+                parent_files=parent.files,
+                version=self.version,
+                name=name,
+                roundts=self.roundts,
+                logger=self.logger,
+                inherit=False,
+            )
 
     def inherit_scenario(self, scenario, output_path=None, fileformat="dat"):
         """Inherit one scenario of the input files.
@@ -770,9 +746,9 @@ class DataPackage:
             If true, timemodel and profile types will be part of the model, by default False.
         """
         # export base scenario first
-        if not self.scenarios["base"].ready:
-            self.scenarios["base"].inherit()
-        self.scenarios["base"].write(
+        if not self.scenarios["."].ready:
+            self.scenarios["."].inherit()
+        self.scenarios["."].write(
                 output_path=output_path,
                 inspect=False,
                 fileformat=fileformat,
@@ -782,7 +758,7 @@ class DataPackage:
                 **kwargs
             )
         for k in self.scenarios:
-            if k != "base":
+            if k != ".":
                 scenario_folder = Path(output_path).joinpath(k)
                 scenario_folder.mkdir(exist_ok=True, parents=True)
                 tmp_subscenario = self.dataset_class.from_path(

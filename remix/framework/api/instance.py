@@ -316,7 +316,7 @@ class Instance(DirectoryDataset):
         path,
         parent_files=None,
         version="latest",
-        name="base",
+        name=".",
         roundts=1,
         logger=lambda x: None,
         inherit=True,
@@ -335,7 +335,7 @@ class Instance(DirectoryDataset):
         version : str, optional
             REMix model version, by default "latest".
         name : str, optional
-            name of the scenario, by default "base".
+            name of the scenario, by default ".".
         roundts : int, optional
             Round the timeseries to match the GAMS maximum file length restriction, by default 1.
         logger : FunctionType, optional
