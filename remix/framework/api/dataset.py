@@ -722,6 +722,11 @@ class DataPackage:
         """
         for scenario in self.scenarios:
             output_name = scenario.replace("/", "_")
+            if output_name == ".":
+                if "base" not in self.scenarios:
+                    output_name = "base"
+                else:
+                    output_name = "scenBase"
             scenario_output = join(output_path, f"{output_name}")
             if not exists(scenario_output):
                 Path(scenario_output).mkdir(parents=True, exist_ok=True)
