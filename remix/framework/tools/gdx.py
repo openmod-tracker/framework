@@ -59,7 +59,7 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) 
         unique_cols = {}
         counter = {}
         for k, v in new_cols.items():
-            if v in unique_cols:
+            if v in unique_cols.values():
                 if v in counter:
                     counter[v] += 1
                 else:
