@@ -17,6 +17,7 @@ The REMix components used in this example are two
 For simplicity, we will only consider costs for operation and maintenance.
 
 ```python
+>>> from remix.framework.api.instance import Instance
 >>> from numpy import Inf
 >>> n = Instance()
 >>> n.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1

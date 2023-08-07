@@ -19,6 +19,9 @@ format:
 doctest-remix:
 	pytest remix --doctest-modules
 
+doctest-docs:
+	pytest docs --doctest-glob="*.md"
+
 test-remix:
 	pytest testing --mode=solve -k "instances"
 
