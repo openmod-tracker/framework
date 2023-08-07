@@ -240,7 +240,7 @@ class TestDataset:
 
     def test_path_constructor(self):
         scenario = DirectoryDataset.from_path(
-            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         assert scenario.ready, "Something went wrong during the from path construction"
@@ -250,7 +250,7 @@ class TestDataset:
 
     def test_write(self, tmp_path):
         scenario = DirectoryDataset.from_path(
-            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         tp = tmp_path / "data"
@@ -260,7 +260,7 @@ class TestDataset:
 
     def test_write_with_support_sets(self, tmp_path):
         scenario = DirectoryDataset.from_path(
-            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         tp = tmp_path / "data"
@@ -372,7 +372,7 @@ class TestDataset:
 
     def test_write_csv_roundtrip(self, tmp_path):
         scenario = DirectoryDataset.from_path(
-            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         tp = tmp_path / "data"
@@ -381,7 +381,7 @@ class TestDataset:
         assert len(list(tp.iterdir())) == 38
 
         scenario_csv = DirectoryDataset.from_path(
-            tp, parent_files=None, version="latest", name="base"
+            tp, parent_files=None, version="latest", name="."
         )
         scenario_csv.inherit()
 
@@ -397,20 +397,20 @@ class TestDataset:
 
     def test_named_csvs_input(self):
         scenario = DirectoryDataset.from_path(
-            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="base"
+            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="."
         )
         scenario.inherit()
 
     def test_write_tall_timeseries_with_name(self, tmp_path):
         scenario = DirectoryDataset.from_path(
-            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="base"
+            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="csv", profile_format="tall")
         scenario_tall = DirectoryDataset.from_path(
-                    tp, parent_files=None, version="latest", name="base", inherit=True
+                    tp, parent_files=None, version="latest", name=".", inherit=True
                 )
         scenario_tall.write(output_path=tmp_path, profile_format="tall", fileformat="csv")
         converter_activity_profile = read_csv(tmp_path.joinpath("converter_activityprofile.csv"))
@@ -418,7 +418,7 @@ class TestDataset:
 
     def test_write_csv_from_list(self, tmp_path, temporary_dat_files):
         scenario = DirectoryDataset.from_path(
-            temporary_dat_files, parent_files=None, version="latest", name="base"
+            temporary_dat_files, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         tp = tmp_path / "data"
@@ -452,11 +452,10 @@ class TestDataset:
 
     def test_multiscenario_dat_package(self, example_multiscenario_datfiles, tmp_path):
         dp = DataPackage(example_multiscenario_datfiles)
-        base_path = tmp_path / "base"
-        base_path.mkdir()
+        base_path = tmp_path
         sub_path = tmp_path / "sub"
         sub_path.mkdir()
-        dp.inherit_scenario("base", base_path, fileformat="dat")
+        dp.inherit_scenario(".", base_path, fileformat="dat")
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
 
         assert len(list(sub_path.iterdir())) == 10
@@ -478,14 +477,13 @@ class TestDataset:
         self, example_three_level_multiscenario, tmp_path
     ):
         dp = DataPackage(example_three_level_multiscenario)
-        base_path = tmp_path / "base"
-        base_path.mkdir()
+        base_path = tmp_path
         sub_path = tmp_path / "sub"
         sub_path.mkdir()
         sub_sub_path = tmp_path / "sub_sub"
         sub_sub_path.mkdir()
 
-        dp.inherit_scenario("base", base_path, fileformat="dat")
+        dp.inherit_scenario(".", base_path, fileformat="dat")
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
         dp.inherit_scenario("sub/sub", sub_sub_path, fileformat="dat")
 
@@ -514,11 +512,10 @@ class TestDataset:
 
     def test_multiscenario_csv_package(self, example_multiscenario_csvfiles, tmp_path):
         dp = DataPackage(example_multiscenario_csvfiles)
-        base_path = tmp_path / "base"
-        base_path.mkdir()
+        base_path = tmp_path
         sub_path = tmp_path / "sub"
         sub_path.mkdir()
-        dp.inherit_scenario("base", base_path, fileformat="dat")
+        dp.inherit_scenario(".", base_path, fileformat="dat")
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
 
         assert len(list(sub_path.iterdir())) == 10
@@ -531,7 +528,7 @@ class TestDataset:
 
     def test_load_package_fron_string(self, temporary_dat_files):
         dp = DataPackage(str(temporary_dat_files))
-        dataframes = dp.inherit_scenario("base")
+        dataframes = dp.inherit_scenario(".")
 
         assert set(dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
@@ -540,7 +537,7 @@ class TestDataset:
             temporary_dat_files,
             parent_files=None,
             version="latest",
-            name="base",
+            name=".",
             inherit=True,
         )
         assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
@@ -550,7 +547,7 @@ class TestDataset:
             str(temporary_dat_files),
             parent_files=None,
             version="latest",
-            name="base",
+            name=".",
             inherit=True,
         )
         assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
@@ -603,7 +600,7 @@ class TestInstance:
 
     def test_dataframes(self):
         instance = Instance.from_path(
-            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="."
         )
         dataframes = instance.dataframes
 
