@@ -101,7 +101,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
                     and linksModelToCalc(linksModel)
                     and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0
-                    and accounting_transportLines(indicator,linksModel,transport_techs,vintage,"useAnnuity") = 0 ),
+                    and accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"useAnnuity") = 0 ),
         0.5
         * transport_linesBuild.l(linksModel,yearsToCalc,transport_techs,vintage)
         * transport_distanceParam(linksModel,distanceType,"distance")

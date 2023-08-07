@@ -336,7 +336,7 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
 
     + sum ((transport_techs,vintage,distanceType)
                 $(transport_availTech(linksModelToCalc,yearsSel,transport_techs,vintage)
-                    and accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"useAnnuity") = 0 ),
+                    and accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"useAnnuity") = 0 ),
         transport_linesBuild(linksModelToCalc,yearsSel,transport_techs,vintage)
         * transport_distanceParam(linksModelToCalc,distanceType,"distance")
         * accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perDistanceBuild") )
