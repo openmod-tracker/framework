@@ -452,8 +452,7 @@ class TestDataset:
 
     def test_multiscenario_dat_package(self, example_multiscenario_datfiles, tmp_path):
         dp = DataPackage(example_multiscenario_datfiles)
-        base_path = tmp_path / "."
-        base_path.mkdir()
+        base_path = tmp_path
         sub_path = tmp_path / "sub"
         sub_path.mkdir()
         dp.inherit_scenario(".", base_path, fileformat="dat")
@@ -478,8 +477,7 @@ class TestDataset:
         self, example_three_level_multiscenario, tmp_path
     ):
         dp = DataPackage(example_three_level_multiscenario)
-        base_path = tmp_path / "."
-        base_path.mkdir()
+        base_path = tmp_path
         sub_path = tmp_path / "sub"
         sub_path.mkdir()
         sub_sub_path = tmp_path / "sub_sub"
@@ -514,8 +512,7 @@ class TestDataset:
 
     def test_multiscenario_csv_package(self, example_multiscenario_csvfiles, tmp_path):
         dp = DataPackage(example_multiscenario_csvfiles)
-        base_path = tmp_path / "."
-        base_path.mkdir()
+        base_path = tmp_path
         sub_path = tmp_path / "sub"
         sub_path.mkdir()
         dp.inherit_scenario(".", base_path, fileformat="dat")
