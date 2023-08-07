@@ -34,6 +34,9 @@ if not _path_tut3_data.exists():
     raise IOError("You need to run tutorial 103a first!")
 
 m = Instance.from_path(_path_tut3_data)
+# setting the directory the model data should be written to
+# a folder "./data" in the project directory is the default in REMix
+m.datadir = "./data"
 
 # define often-used shortcut
 idx = pd.IndexSlice
