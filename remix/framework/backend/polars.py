@@ -24,7 +24,7 @@ class PolarsDataset(DirectoryDataset):
     files : list, optional
         List of files contained in the object, by default empty list.
     name : str, optional
-        Name of the scenario, by default "base".
+        Name of the scenario, by default ".".
     parent_files : list, optional
         Files of parent scenario, by default empty list.
     path : str, optional

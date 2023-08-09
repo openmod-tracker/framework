@@ -24,11 +24,12 @@ def temporal_excel_file(tmp_path, example_dataframes):
     excel_instance.write(fileformat="xlsx")
     assert Path(f"{tmp_path}/example.xlsx").exists()
     return f"{tmp_path}/example.xlsx"
+
 @pytest.mark.skipif(not HAS_POLARS, reason="Requieres polars extra")
 class TestPolarsBackend:
     def test_polars_csv_input_output(self, tmp_path):
         scenario = PolarsDataset.from_path(
-            NAMED_MODEL_INSTANCE, parent_files=None, version="latest", name="base"
+            NAMED_MODEL_INSTANCE, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         scenario.write(output_path=tmp_path)
@@ -37,7 +38,7 @@ class TestPolarsBackend:
     def test_polars_csv_output_tall(self, tmp_path):
         import polars as pl
         scenario = PolarsDataset.from_path(
-            NAMED_MODEL_INSTANCE, parent_files=None, version="latest", name="base"
+            NAMED_MODEL_INSTANCE, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         scenario.write(output_path=tmp_path, profile_format="tall")
@@ -51,4 +52,3 @@ class TestExcelBackend:
         instance = ExcelInstance(workbook=temporal_excel_file, datadir=tmp_path)
         instance.write(fileformat="csv", infer=True)
         assert len(list(tmp_path.iterdir())) == 37
-
