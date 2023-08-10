@@ -2,7 +2,7 @@ import os
 import pandas as pd
 from typing import Union
 from multiprocessing import Pool
-
+import re
 class GAMSVersionError(Exception):
     """Exeption for newer GAMS Versions."""
     pass
@@ -53,8 +53,7 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) 
 
     if df is None:
         return pd.DataFrame()
-    # FIXME: This produces columns with the same name sometimes, propose something different.
-    new_cols = {col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col}
+    new_cols = {col: re.sub(r"\_(\d+)$", "",col) for col in df.columns if "_" in col}
     if len(new_cols.values()) != len(set(new_cols.values())):
         unique_cols = {}
         counter = {}
