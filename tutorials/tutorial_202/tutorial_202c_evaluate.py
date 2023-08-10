@@ -281,6 +281,9 @@ years = ["2020", "2030", "2040", "2050"]
 
 
 def plot_total_capacities(df, ax, nodesData, techs, years, upper=800):
+    nodesData = [n for n in nodesData if n in df.index.get_level_values(0).unique()]
+    years = [n for n in years if n in df.index.get_level_values(1).unique()]
+    techs = [n for n in techs if n in df.index.get_level_values(2).unique()]
     generation_capacities = df.loc[idx[nodesData, years, techs, :, "total"]]
     generation_capacities = (
         generation_capacities.reset_index()
