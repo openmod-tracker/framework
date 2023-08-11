@@ -12,7 +12,7 @@ contact:
     name: "REMix Developers"
     affiliation: "German Aerospace Center (DLR), Institute of Networked Energy Systems, Curiestr. 4, 70563 Stuttgart, Germany"
 type: software
-version: 0.8.1
+version: 0.8.2
 keywords: 
   - "energy systems modeling"
   - optimization
@@ -29,26 +29,23 @@ preferred-citation:
     - family-names: "Arellano Ruiz"
       given-names: "Eugenio Salvador"
       orcid: https://orcid.org/0000-0003-2508-3976
-    - family-names: Schmugge
-      given-names: Jens
-      orcid: https://orcid.org/0000-0002-8889-682X
-    - family-names: Rubbert
-      given-names: Alexander
-      orcid: https://orcid.org/0000-0001-6621-9900
     - family-names: Witte
       given-names: Francesco
       orcid: https://orcid.org/0000-0003-4019-039
+    - family-names: Schmugge
+      given-names: Jens
+      orcid: https://orcid.org/0000-0002-8889-682X
     - family-names: Sasanpour
       given-names: Shima
       orcid: https://orcid.org/0000-0002-7502-6841
     - family-names: Yeligeti
       given-names: Madhura
       orcid: https://orcid.org/0000-0002-9643-465X
-    - family-names: Buschmann
-      given-names: Jan
     - family-names: Miorelli
       given-names: Fabia
       orcid: https://orcid.org/0000-0001-5095-5401
+    - family-names: Buschmann
+      given-names: Jan
     - family-names: Cao
       given-names: Karl-Kiên
       orcid: https://orcid.org/0000-0002-9720-0337
@@ -58,6 +55,9 @@ preferred-citation:
     - family-names: Gardian
       given-names: Hedda
       orcid: https://orcid.org/0000-0003-1113-0225
+    - family-names: Rubbert
+      given-names: Alexander
+      orcid: https://orcid.org/0000-0001-6621-9900
     - family-names: Fuchs
       given-names: Benjamin
       orcid: https://orcid.org/0000-0002-7820-851X
