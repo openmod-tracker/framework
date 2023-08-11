@@ -31,8 +31,7 @@ idx = pd.IndexSlice
 # %%
 # initialize model structure of REMix
 m = Instance()
-# setting the directory the model data should be written to
-# a folder "./data" in the project directory is the default in REMix
+
 m.datadir = "./data"
 # %% [markdown]
 # ### Defining the model scope

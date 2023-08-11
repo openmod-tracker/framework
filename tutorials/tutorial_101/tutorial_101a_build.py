@@ -74,6 +74,10 @@ idx = pd.IndexSlice
 # %%
 # initialize model structure of REMix
 m = Instance()
+
+# setting the directory the model data should be written to
+# a folder "./data" in the project directory is the default in REMix
+m.datadir = "./data"
 # %% [markdown]
 #
 # When printing `m`, you will see all REMix features it includes.
@@ -570,7 +574,7 @@ sourcesink_config
 # work similarly.
 
 # %%
-# write all files to `data/` folder
+# write all files to the datadir
 m.write(fileformat="dat")
 # %% [markdown]
 # We have finished building our REMix data model now. In part b of this
