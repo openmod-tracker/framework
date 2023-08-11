@@ -2,9 +2,23 @@
 
 REMix is addressing research questions in the field of energy system analysis.
 The main focus is on the broad techno-economical assessment of possible future
-energy system designs and analysis of interactions between technologies. This
-will allow system analysts to inform policy makers and technology researchers
-to gain a better understanding of both the system and individual components.
+energy system designs and analysis of interactions between technologies.
+
+```{figure} /_static/images/DLR_Logo_REMix_full.svg
+:class: only-light
+:scale: 200 %
+:alt: REMix logo
+```
+
+```{figure} /_static/images/DLR_Logo_REMix_full_darkmode.svg
+:class: only-dark
+:scale: 200 %
+:alt: REMix logo
+```
+
+This will allow system analysts to inform policy makers and technology
+researchers to gain a better understanding of both the system and individual
+components.
 Some key features include:
 
 (remix_key_features)=
@@ -87,8 +101,10 @@ pip install -e ./framework
 
 ## Recent Publications
 
-* [Gils et al. (2021): "Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany"](https://www.sciencedirect.com/science/article/pii/S0960148121011769)
-* [Sasanpour et al. (2021): "Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system"](https://www.sciencedirect.com/science/article/pii/S2352484721004704)
+* [Wetzel et al. (2023): "Green energy carriers and energy sovereignty in a climate neutral European energy system"](https://doi.org/10.1016/j.renene.2023.04.015)
+* [Gils et al. (2022): "Model-related outcome differences in power system models with sector coupling - quantification and drivers"](https://doi.org/10.1016/j.rser.2022.112177)[^1]
+* [Gils et al. (2021): "Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany"](https://doi.org/10.1016/j.renene.2021.08.016)[^1]
+* [Sasanpour et al. (2021): "Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system"](https://doi.org/10.1016/j.egyr.2021.07.005)[^1]
 
 ## License
 
@@ -124,12 +140,6 @@ documentation/index
 contributing/index
 ```
 
-Credit
-
-The picture put as placeholder until the actual REMix logo is released is
-licenced under CC-0 and originates from
-https://publicdomainvectors.org/en/free-clipart/Miso-soup-serving-vector-drawing/13731.html.
-
 ## Acknowledgments
 
 The development of the REMix model version published open source was made
@@ -139,3 +149,7 @@ possible by the funding of BMWK and BMWF in the projects UNSEEN (BMWK, FKZ
 INTEEVER-II (BMWK, FKZ 03ET4069A), START (BMBF, FKZ 03EK3046D), HINT (BMBF, FKZ
 03SF0690) as well as the DLR internal projects NaGsys and CarnotBat
 (Programmorientierte Förderung der Helmholtz-Gemeinschaft).
+
+## Footnotes
+
+[^1]: These papers were still using a non-open legacy version of the REMix framework

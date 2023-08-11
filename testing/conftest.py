@@ -1,20 +1,24 @@
-# SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+# SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
 # SPDX-License-Identifier: BSD-3-Clause
-import pytest
-from pathlib import Path
-from remix.framework import __versionhome__, __remixhome__
 import os
 import shutil
+from pathlib import Path
+
+import pytest
+
+from remix.framework import __versionhome__
 from remix.framework.api.run import run_remix
 
 LATEST = Path(__versionhome__) / "schema/json"
 MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
+
 
 def pytest_addoption(parser):
     parser.addoption("--specific", action="store", default="")
     parser.addoption("--timelimit", action="store", default="7200")
     parser.addoption("--mode", action="store", default=".")
     parser.addoption("--keep", action="store", default="0")
+
 
 def clean_metadata():
     metadata_exists = LATEST.exists()
@@ -27,16 +31,20 @@ def clean_metadata():
             elif os.path.isdir(file_path):
                 shutil.rmtree(file_path)
 
+
 @pytest.fixture
 def metadata_cleaner():
     return clean_metadata
+
 
 @pytest.fixture
 def example_gdx(tmp_path_factory):
     results = tmp_path_factory.mktemp("results")
     code = run_remix(datadir=MINIMAL_LP_PATH, resultdir=results, resultfile="remix")
-    gdx = ( results / "remix.gdx")
+    gdx = results / "remix.gdx"
     assert code == 0
     assert gdx.exists
     return str(gdx)
+
+
 clean_metadata()

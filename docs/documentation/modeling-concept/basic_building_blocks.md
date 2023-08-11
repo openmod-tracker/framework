@@ -32,7 +32,7 @@ They typically account for non-physical or non-restricted flows and are
 calculated based on associated units, lines, activities, etc.
 Indicators can be balanced across single model nodes, globally or according to
 custom regions.
-Similarly they can account for individual years or planning horizons.
+Similarly, they can account for individual years or planning horizons.
 
 ## Converters
 
@@ -54,7 +54,7 @@ Additionally, it is possible to limit availability.
 
 ## Storage technologies
 
-Storagetechnologies can store commodities and therefore introduce a temperoal
+Storage technologies can store commodities and therefore introduce a temporal
 shift between supply or generation and demand or consumption.
 
 ## Energy transport
@@ -65,4 +65,4 @@ while conversion of commodities can only happen within the same respective node
 of the model (e.g. from fuel to electricity at model node A), transport line can
 ship fuel from model node B to A, which could then be converted to electricity.
 
-The following sections introduce the above mentioned building blocks in detail.
+The following sections introduce the above-mentioned building blocks in detail.
