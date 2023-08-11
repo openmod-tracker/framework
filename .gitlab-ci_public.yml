@@ -44,7 +44,7 @@ stages:
       changes:
         - testing/*.py
         - remix/framework/**/*
-        - .gitlab-ci.yml
+        - .gitlab-ci_public.yml
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND != "1"
       changes:
         - testing/*.py
@@ -158,6 +158,7 @@ test-packaging:
     - !reference [.test_python_rules, before_script]
   script:
     - pip install twine
+    - pip install --upgrade build
     - python -m build .
     - twine check dist/*
   rules:
