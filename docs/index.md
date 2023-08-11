@@ -2,9 +2,23 @@
 
 REMix is addressing research questions in the field of energy system analysis.
 The main focus is on the broad techno-economical assessment of possible future
-energy system designs and analysis of interactions between technologies. This
-will allow system analysts to inform policy makers and technology researchers
-to gain a better understanding of both the system and individual components.
+energy system designs and analysis of interactions between technologies.
+
+```{figure} /_static/images/DLR_Logo_REMix_full.svg
+:class: only-light
+:scale: 200 %
+:alt: REMix logo
+```
+
+```{figure} /_static/images/DLR_Logo_REMix_full_darkmode.svg
+:class: only-dark
+:scale: 200 %
+:alt: REMix logo
+```
+
+This will allow system analysts to inform policy makers and technology
+researchers to gain a better understanding of both the system and individual
+components.
 Some key features include:
 
 (remix_key_features)=
