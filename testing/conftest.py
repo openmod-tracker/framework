@@ -2,13 +2,14 @@
 # SPDX-License-Identifier: BSD-3-Clause
 import pytest
 from pathlib import Path
-from remix.framework import __versionhome__, __remixhome__
+from remix.framework import __versionhome__
 import os
 import shutil
 from remix.framework.api.run import run_remix
 
 LATEST = Path(__versionhome__) / "schema/json"
 MINIMAL_LP_PATH = Path(r"testing/instances/minimal_lp/data")
+
 
 def pytest_addoption(parser):
     parser.addoption("--specific", action="store", default="")
@@ -33,12 +34,15 @@ def clean_metadata():
 def metadata_cleaner():
     return clean_metadata
 
+
 @pytest.fixture
 def example_gdx(tmp_path_factory):
     results = tmp_path_factory.mktemp("results")
     code = run_remix(datadir=MINIMAL_LP_PATH, resultdir=results, resultfile="remix")
-    gdx = ( results / "remix.gdx")
+    gdx = results / "remix.gdx"
     assert code == 0
     assert gdx.exists
     return str(gdx)
+
+
 clean_metadata()
