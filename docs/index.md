@@ -101,6 +101,8 @@ pip install -e ./framework
 
 ## Recent Publications
 
+* [Wetzel et al. (2023): "Green energy carriers and energy sovereignty in a climate neutral European energy system"](https://www.doi.org/10.1016/j.renene.2023.04.015)
+* [Gils et al. (2022): "Model-related outcome differences in power system models with sector coupling - quantification and drivers"](https://doi.org/10.1016/j.rser.2022.112177)[^1]
 * [Gils et al. (2021): "Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany"](https://www.sciencedirect.com/science/article/pii/S0960148121011769)
 * [Sasanpour et al. (2021): "Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system"](https://www.sciencedirect.com/science/article/pii/S2352484721004704)
 
@@ -137,12 +139,6 @@ documentation/index
 
 contributing/index
 ```
-
-Credit
-
-The picture put as placeholder until the actual REMix logo is released is
-licenced under CC-0 and originates from
-https://publicdomainvectors.org/en/free-clipart/Miso-soup-serving-vector-drawing/13731.html.
 
 ## Acknowledgments
 
