@@ -24,7 +24,7 @@ stages:
         - testing/*/**/*
         - remix/framework/model/**/*
         - remix/framework/tools/**/*
-        - .gitlab-ci.yml
+        - .gitlab-ci_dlr.yml
         - setup.py
 
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND != "1"
@@ -33,7 +33,7 @@ stages:
         - testing/*/**/*
         - remix/framework/model/**/*
         - remix/framework/tools/**/*
-        - .gitlab-ci.yml
+        - .gitlab-ci_dlr.yml
         - setup.py
 
 .test_python_rules:
@@ -49,7 +49,7 @@ stages:
       changes:
         - testing/*.py
         - remix/framework/**/*
-        - .gitlab-ci.yml
+        - .gitlab-ci_dlr.yml
         - setup.py
 
 .doc_rules:
