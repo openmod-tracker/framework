@@ -84,7 +84,6 @@ html_theme_options = {
     "gitlab_url": "https://gitlab.com/dlr-ve/esy/remix/framework/",
     "header_links_before_dropdown": 6,
     "logo": {
-        "text": "REMix",
         "image_light": "images/logo.png",
         "image_dark": "images/logo.png"
     },
