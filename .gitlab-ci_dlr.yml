@@ -158,7 +158,7 @@ test-packaging:
     - !reference [.test_python_rules, before_script]
   script:
     - pip install twine
-    - python setup.py sdist bdist_wheel
+    - python -m build .
     - twine check dist/*
   rules:
     - !reference [.test_python_rules, rules]
