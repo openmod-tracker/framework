@@ -16,6 +16,8 @@ if not _path_tut202_data.exists():
     raise IOError("You need to run tutorial 202a first!")
 
 m = Instance.from_path(_path_tut202_data)
+
+m.datadir = _path_tut202_data
 # %% [markdown]
 # To evaluate the effect of the carbon budget, we set up three runs,
 # one with a tight budget and one with loose budget and one with infinite

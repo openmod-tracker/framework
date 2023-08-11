@@ -10,7 +10,6 @@ from remix.framework.tools.utilities import build_timeseries_range
 try:
     import polars as pl
 except ImportError as e:
-    logging.warning("To use the polars backend, install the polars library. Tip: use pip install remix.framework[polars]")
     pl = None
 
 
@@ -24,7 +23,7 @@ class PolarsDataset(DirectoryDataset):
     files : list, optional
         List of files contained in the object, by default empty list.
     name : str, optional
-        Name of the scenario, by default "base".
+        Name of the scenario, by default ".".
     parent_files : list, optional
         Files of parent scenario, by default empty list.
     path : str, optional

@@ -74,7 +74,7 @@ EXTRAS_REQUIRE["docs"] = DOCS + TUTORIALS
 
 setup(
     name="remix.framework",
-    version="0.8.1.dev0",
+    version="0.8.2.dev0",
     license="BSD-3-Clause",
     license_files=("LICENSE",),
     description="REMix framework",

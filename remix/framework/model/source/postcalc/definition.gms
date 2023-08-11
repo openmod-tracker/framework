@@ -101,7 +101,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
                 $(transport_availTech(linksModel,yearsToCalc,transport_techs,vintage)
                     and linksModelToCalc(linksModel)
                     and transport_incidenceModel(nodesModelToCalc,linksModel) <> 0
-                    and accounting_transportLines(indicator,linksModel,transport_techs,vintage,"useAnnuity") = 0 ),
+                    and accounting_transportDistance(indicator,linksModel,transport_techs,vintage,distanceType,"useAnnuity") = 0 ),
         0.5
         * transport_linesBuild.l(linksModel,yearsToCalc,transport_techs,vintage)
         * transport_distanceParam(linksModel,distanceType,"distance")
@@ -235,7 +235,7 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
 
     + sum ((transport_techs(techs),vintage,distanceType)
                 $(transport_availTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-                    and accounting_transportLines(indicator,linksModelToCalc,transport_techs,vintage,"useAnnuity") = 0 ),
+                    and accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"useAnnuity") = 0 ),
         transport_linesBuild.l(linksModelToCalc,yearsToCalc,transport_techs,vintage)
         * transport_distanceParam(linksModelToCalc,distanceType,"distance")
         * accounting_transportDistance(indicator,linksModelToCalc,transport_techs,vintage,distanceType,"perDistanceBuild") )
@@ -883,4 +883,3 @@ marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCa
 $endif.roundts
 
 $endif.run_postcalc
-

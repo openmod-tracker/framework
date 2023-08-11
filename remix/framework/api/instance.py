@@ -95,8 +95,9 @@ class Instance(DirectoryDataset):
         function. If :code:`read_results` is True, the result file is read after the optimization and results are
         available in the :code:`.result` attribute of the Instance object.
 
-        The full list of parameters for the :code:`run` method, can be obtained from the
-        :py:func:`remix.framework.api.run.run_remix` documentation.
+        A list with the most important parameters for the :code:`run` method, can be obtained from by typing
+        `remix run --help` in command line interface. A full list of all important remix parameters can be found
+        :ref:`here <cli_label>`.
 
         Parameters
         ----------
@@ -183,6 +184,12 @@ class Instance(DirectoryDataset):
                         element[parameter] = element[parameter]
                     if isinstance(element[parameter].index, MultiIndex):
                         for i in range(len(element[parameter].index.levels)):
+                            if parameter_sets[i] == "set_years":
+                                element[parameter].index = (
+                                    element[parameter].index.set_levels(
+                                        element[parameter].index.levels[i].astype(str), level=i
+                                    )
+                                )
                             level = element[parameter].index.get_level_values(i).unique()
                             current_level = [l for l in level if l not in ["global", "horizon"]]
                             if parameter_sets[i] not in infer_sets:
@@ -316,7 +323,7 @@ class Instance(DirectoryDataset):
         path,
         parent_files=None,
         version="latest",
-        name="base",
+        name=".",
         roundts=1,
         logger=lambda x: None,
         inherit=True,
@@ -335,7 +342,7 @@ class Instance(DirectoryDataset):
         version : str, optional
             REMix model version, by default "latest".
         name : str, optional
-            name of the scenario, by default "base".
+            name of the scenario, by default ".".
         roundts : int, optional
             Round the timeseries to match the GAMS maximum file length restriction, by default 1.
         logger : FunctionType, optional
@@ -353,6 +360,10 @@ class Instance(DirectoryDataset):
         -------
         classinstance
             Instance of the desired class.
+
+        Example
+        -------
+        m = Instance.from_path(path="./data")
         """
         kwargs["index_names"] = index_names
         instance = super().from_path(
