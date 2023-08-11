@@ -1,10 +1,12 @@
+from pathlib import Path
+
 import pytest
-from remix.framework.backend.polars import PolarsDataset
-from remix.framework.backend.polars import pl
+
+from remix.framework.api.instance import Instance
 from remix.framework.backend.excel import ExcelInstance
 from remix.framework.backend.excel import load_workbook
-from remix.framework.api.instance import Instance
-from pathlib import Path
+from remix.framework.backend.polars import PolarsDataset
+from remix.framework.backend.polars import pl
 
 EXAMPLE_DATA_PATH = Path(r"testing/instances/minimal_lp/data")
 NAMED_MODEL_INSTANCE = Path(r"testing/input/named_csv_input/data")

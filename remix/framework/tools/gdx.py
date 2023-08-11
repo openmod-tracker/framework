@@ -1,8 +1,11 @@
 import os
-import pandas as pd
-from typing import Union
 from multiprocessing import Pool
 import re
+from typing import Union
+
+import pandas as pd
+
+
 class GAMSVersionError(Exception):
     """Exeption for newer GAMS Versions."""
     pass

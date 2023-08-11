@@ -1,6 +1,6 @@
+from importlib.metadata import entry_points
 from typing import Optional
 
-from importlib.metadata import entry_points
 from typer import Exit
 from typer import Option
 from typer import Typer
