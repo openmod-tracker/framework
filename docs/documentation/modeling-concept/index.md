@@ -141,13 +141,16 @@ Finally, the time series for the capacity factor is defined by
 - the data node,
 - the modeling year,
 - the technology class and
-- the profile type (lower or upper value or a fixed capacity factor)
+- the profile type (lower or upper value or a fixed capacity factor).
 ```
 
 The same concept applies to sources, sinks, storage and transport in similar
 ways. In order to stick to the uniform data structure, the data always have to
 be provided with the respective domains, even in case there is only a single
 value in a specific domain, e.g. if you model only a single year.
+
+An overview of the specific data domains is given in the respective subsections
+{ref}`model documentation <remix_model_label>`.
 
 ```{toctree}
 :glob:
