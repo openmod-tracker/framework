@@ -1,17 +1,20 @@
 # SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
 # SPDX-License-Identifier: BSD-3-Clause
 
-import os
-import yaml
-import pytest
 import json
+import os
 import time
+
 import numpy as np
 import pandas as pd
-from remix.framework.api.run import run_remix
-from remix.framework.tools.utilities import merge_dicts
+import pytest
+import yaml
+
 from remix.framework import __testingpath__
+from remix.framework.api.run import run_remix
 from remix.framework.tools.gdx import gt
+from remix.framework.tools.utilities import merge_dicts
+
 
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:

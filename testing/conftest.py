@@ -1,10 +1,12 @@
 # SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
 # SPDX-License-Identifier: BSD-3-Clause
-import pytest
-from pathlib import Path
-from remix.framework import __versionhome__
 import os
 import shutil
+from pathlib import Path
+
+import pytest
+
+from remix.framework import __versionhome__
 from remix.framework.api.run import run_remix
 
 LATEST = Path(__versionhome__) / "schema/json"

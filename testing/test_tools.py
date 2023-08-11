@@ -1,15 +1,17 @@
 import os
 from pathlib import Path
-import pytest
-import pandas as pd
+
 import numpy as np
+import pandas as pd
+import pytest
+
 from remix.framework import __testingpath__
-from remix.framework.tools.inheritance import main_inheritance
+from remix.framework.tools.gdx import GDXEval
+from remix.framework.tools.gdx import fill_missing_values_in_timeseries
 from remix.framework.tools.gdx import read_gdx_symbol
 from remix.framework.tools.gdx import select_from_dataframe
 from remix.framework.tools.gdx import write_gdx_symbol_as_csv
-from remix.framework.tools.gdx import fill_missing_values_in_timeseries
-from remix.framework.tools.gdx import GDXEval
+from remix.framework.tools.inheritance import main_inheritance
 from remix.framework.tools.utilities import to_dat
 
 IS_GITLAB = os.getenv("GITLAB_CI", default="false").lower() in ["true", "1", "t", "y", "yes"]

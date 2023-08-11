@@ -1,12 +1,12 @@
 import os
-import shutil
-import sys
 import re
+import shutil
+import site
+import sys
 from subprocess import PIPE
 from subprocess import Popen
 
 from remix.framework import __gamscode__
-import site
 
 
 class GAMSPathError(Exception):
