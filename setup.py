@@ -2,12 +2,12 @@
 # -*- encoding: utf-8 -*-
 
 import io
+import itertools
 from os.path import dirname
 from os.path import join
 
 from setuptools import find_namespace_packages
 from setuptools import setup
-import itertools
 
 
 def read(*names, **kwargs):
