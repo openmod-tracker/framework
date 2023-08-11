@@ -189,15 +189,17 @@ The heat revenue is an income, therefore its factor has to be negative.
 >>> su.parameter.accounting_perindicator.loc[("SystemCost", "HeatRevenue", "global", "2030"), "perIndicator"] = -1
 >>> su.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
 >>> su.set.yearssel = ["2030"]
+
 ```
 
-Now we can run the model with first defining the dir where to write the data and take it for the model run.
+Now we can run the model with first defining the directory where to write the data and take it for the model run.
 
 ```python
 >>> su.datadir = "methanation-model-single-unit"
 >>> su.write()
->>> ();su.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();su.run(timeend=6, read_result=True, resultdir=su.datadir);()  # +doctest: ELIPSIS
 (...)
+
 ```
 
 ### Check the results
@@ -300,7 +302,7 @@ The same is true for the variable costs.
 >>> mu.parameter.converter_capacityparam.loc[("R1_data", "2030", "Methanation"), "noExpansion"] = 1
 >>> mu.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Hydrogen"), "coefficient"] = -1.2
 >>> mu.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "CO2"), "coefficient"] = -198
->>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Heat"), "coefficient"] = 0.2
+>>> mu.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Heat"), "coefficient"] = 0.2
 >>> mu.parameter.accounting_converteractivity.loc[("OMVar", "global", "Methanation", "2030", "Methanegeneration"), "perActivity"] = 3
 >>> mu.parameter.converter_techparam.loc[("Methanation", "2030"), "lifeTime"] = 40
 
@@ -311,13 +313,13 @@ We finish the setup and run the model:
 ```python
 >>> mu.parameter.accounting_perindicator.loc[("SystemCost", "OMVar", "global", "2030"), "perIndicator"] = 1
 >>> mu.parameter.accounting_perindicator.loc[("SystemCost", "FuelCost", "global", "2030"), "perIndicator"] = 1
->>> su.parameter.accounting_perindicator.loc[("SystemCost", "HeatRevenue", "global", "2030"), "perIndicator"] = -1
+>>> mu.parameter.accounting_perindicator.loc[("SystemCost", "HeatRevenue", "global", "2030"), "perIndicator"] = -1
 >>> mu.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
 >>> mu.set.yearssel = ["2030"]
 
 >>> mu.datadir = "methanation-model-multi-unit"
 >>> mu.write()
->>> ();mu.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();mu.run(timeend=6, read_result=True, resultdir=mu.datadir);()  # +doctest: ELIPSIS
 (...)
 
 ```
@@ -356,7 +358,7 @@ Then add the new `Investment` indicator to the accounting.
 >>> su.parameter.accounting_perindicator.loc[("SystemCost", "Investment", "global", "2030"), "perIndicator"] = 1
 
 >>> su.write()
->>> ();su.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();su.run(timeend=6, read_result=True, resultdir=su.datadir);()  # +doctest: ELIPSIS
 (...)
 
 >>> mu.parameter.converter_capacityparam.loc[("R1_data", "2030", "Methanation"), "unitsBuild"] = 0
@@ -364,7 +366,7 @@ Then add the new `Investment` indicator to the accounting.
 >>> mu.parameter.accounting_converterunits.loc[("Investment", "R1_data", "Methanation", "2030"), "perUnitBuild"] = 400000
 >>> mu.parameter.accounting_perindicator.loc[("SystemCost", "Investment", "global", "2030"), "perIndicator"] = 1
 >>> mu.write()
->>> ();mu.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();mu.run(timeend=6, read_result=True, resultdir=mu.datadir);()  # +doctest: ELIPSIS
 (...)
 
 ```
@@ -390,12 +392,12 @@ We can modify the demand time series (effectively changing to total methanation 
 ```python
 >>> su.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Methane", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -10, -20, -30, -40, -50]
 >>> su.write()
->>> ();su.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();su.run(timeend=6, read_result=True, resultdir=su.datadir);()  # +doctest: ELIPSIS
 (...)
 
 >>> mu.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Methane", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -10, -20, -30, -40, -50]
 >>> mu.write()
->>> ();mu.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();mu.run(timeend=6, read_result=True, resultdir=mu.datadir);()  # +doctest: ELIPSIS
 (...)
 
 ```

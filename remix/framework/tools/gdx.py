@@ -1,5 +1,6 @@
 import os
 from multiprocessing import Pool
+import re
 from typing import Union
 
 import pandas as pd
@@ -55,8 +56,24 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) 
 
     if df is None:
         return pd.DataFrame()
-    # FIXME: This produces columns with the same name sometimes, propose something different.
-    # df = df.rename(columns={col: "_".join(col.split("_")[:-1]) for col in df.columns if "_" in col})
+    new_cols = {col: re.sub(r"\_(\d+)$", "",col) for col in df.columns if "_" in col}
+    if len(new_cols.values()) != len(set(new_cols.values())):
+        unique_cols = {}
+        counter = {}
+        for k, v in new_cols.items():
+            if v in unique_cols.values():
+                if v in counter:
+                    counter[v] += 1
+                else:
+                    counter[v] = 1
+                counter = counter[v]
+                unique_cols[k] = f"{v}_{counter}"
+            else:
+                unique_cols[k] = v
+    else:
+        unique_cols = new_cols
+
+    df = df.rename(columns=unique_cols)
     df = df.set_index(df.columns.to_list()[:-1])
 
     if isinstance(sel_dict, dict):
