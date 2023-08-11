@@ -44,7 +44,7 @@ stages:
       changes:
         - testing/*.py
         - remix/framework/**/*
-        - .gitlab-ci.yml
+        - .gitlab-ci_public.yml
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND != "1"
       changes:
         - testing/*.py
