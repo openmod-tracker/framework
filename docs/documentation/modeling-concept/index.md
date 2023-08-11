@@ -21,16 +21,16 @@ Figure: Illustration of the structure of a REMix model.
 REMix is built on data nodes, typically considered as geographical regions.
 Different data nodes can be interconnected by transport corridors, which allow
 the transport of one or multiple commodities between data nodes, for example
-of gas via pipelines and electricity by HVAC or HVDC links. The demand and
-supply of commodities, the conversion of one commodity to a different commodity
-as well as storage are defined within each data node. REMix provides a very
-flexible tool for tracking indicators over the whole system, e.g. costs or
-CO<sub>2</sub> emissions, i.e. the accounting module, which is used for the
-definition of the objective.
+of gas via pipelines or electricity via AC or DC links.
+The demand and supply of commodities, the conversion of one commodity to a
+different commodity as well as storage are defined within each data node.
+REMix provides a very flexible tool for tracking indicators over the whole
+system, e.g. costs or CO<sub>2</sub> emissions, i.e. the accounting module,
+which is used for the definition of the objective.
 
 On the temporal scale REMix is built on uniform hour-long time steps for each
-model year. Investment and dispatch can be optimized for multiple modeling
-years, either with a myopic approach or using pathway optimization.
+model year. Investment and dispatch can be optimized for multiple model years,
+either with a myopic approach or using pathway optimization.
 
 The user has access to the following building blocks to create an energy system
 model:
@@ -51,8 +51,9 @@ electricity, heat, etc.).
 They need to have dedicated sources and sinks if any exogenous demand or supply
 is given.
 Inside the system boundaries of a model node they can be supplied from a source,
-used to meet demand stored and converted into other commodities.
-Between nodes of the system commodities are exchanged by transport technologies.
+used to meet demand, stored and converted into other commodities.
+Between nodes of the system, commodities are exchanged by transport
+technologies.
 
 ### Indicators
 
@@ -75,25 +76,26 @@ Additionally, it is possible to limit availability.
 ### Converters
 
 Converters are technologies which allow conversion processes from one commodity
-to another commodity.
+to another.
 Conversion activities have to be assigned to converters.
 These activities describe the ratios between input commodities and output
 commodities.
-A converter also can have multiple different activities (e.g. generation of
+A converter can also have multiple different activities (e.g. generation of
 power and generation of heat).
 
 ### Storage
 
 Storage technologies can store commodities and therefore introduce a temporal
-shift between supply or generation and demand or consumption.
+shift between supply and generation or demand and consumption.
 
 ### Transport
 
 Transport corridors allow the transport of commodities between different model
 nodes:
 while conversion of commodities can only happen within the same respective node
-of the model (e.g. from fuel to electricity at model node A), transport line can
-ship fuel from model node B to A, which could then be converted to electricity.
+of the model (e.g. from fuel to electricity at model node A), transport lines
+can ship fuel from model node B to A, which could then be converted to
+electricity.
 
 (remix_domains)=
 
@@ -101,9 +103,9 @@ ship fuel from model node B to A, which could then be converted to electricity.
 
 In REMix the energy system model is defined by its data.
 The data structure follows the modeling approach described at the beginning of
-this page, that means, that the data is defined based on technological,
-geographical and temporal domains.
-To simplify the modeling of large scale energy systems, the data domains to
+this page, i.e. the data is defined based on technological, geographical and
+temporal domains.
+To simplify the modeling of large-scale energy systems, the data domains to
 define specific components of the system and its properties are not identical,
 but change based on the information you want to give.
 
@@ -115,14 +117,14 @@ typically provides the following data:
 - time series with a capacity factor to model the availability of wind
 - cost assumptions for investment and operation of the wind turbines
 
-In REMix this can be done using a converter. The information on the lifetime of
-an investment into a wind turbine is based on
+In REMix this can be done using a converter.
+The information on the lifetime of an investment into a wind turbine is based on
 
 - the technology class and
 - the year of investment.
 
-The information on how much energy one unit of that technology produces (or
-consumes) at nominal conditions is defined by
+The information on how much of one commodity one unit of that technology
+provides (or consumes) at nominal conditions is defined by
 
 - the technology class,
 - the year of investment,
@@ -145,7 +147,8 @@ Finally, the time series for the capacity factor is defined by
 ```
 
 The same concept applies to sources, sinks, storage and transport in similar
-ways. In order to stick to the uniform data structure, the data always have to
+ways.
+In order to stick to the uniform data structure, the data always has to
 be provided with the respective domains, even in case there is only a single
 value in a specific domain, e.g. if you model only a single year.
 
