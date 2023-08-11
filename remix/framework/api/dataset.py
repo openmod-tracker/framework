@@ -8,9 +8,9 @@ Todo:
     * Implement caching to harmonize with inheritance.
 """
 from __future__ import annotations
-import os
-import glob
 
+import glob
+import os
 from os.path import exists
 from os.path import join
 from pathlib import Path
@@ -18,10 +18,11 @@ from types import FunctionType
 from typing import Union
 
 from pandas import DataFrame
-from remix.framework.tools.utilities import is_map
-from remix.framework.tools.utilities import is_timeseries
+
 from remix.framework.tools.utilities import build_timeseries_range
 from remix.framework.tools.utilities import get_limited_df
+from remix.framework.tools.utilities import is_map
+from remix.framework.tools.utilities import is_timeseries
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import read_file
 from remix.framework.tools.utilities import read_remix_csv

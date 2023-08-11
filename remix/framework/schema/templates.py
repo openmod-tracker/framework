@@ -2,9 +2,9 @@ from pandas import DataFrame
 
 from remix.framework.schema.manager import Manager
 from remix.framework.tools.utilities import build_timeseries_range
-from remix.framework.tools.utilities import read_remix_csv
 from remix.framework.tools.utilities import is_map
 from remix.framework.tools.utilities import is_timeseries
+from remix.framework.tools.utilities import read_remix_csv
 
 IGNORED_SETS = ["set_profiletypes", "set_soc", "set_distancetypes"]
 INCLUDED_SETS = ["set_yearssel"]
