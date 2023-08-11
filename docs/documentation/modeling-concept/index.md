@@ -107,7 +107,7 @@ To simplify the modeling of large scale energy systems, the data domains to
 define specific components of the system and its properties are not identical,
 but change based on the information you want to give.
 
-{example}```
+```{tip}
 For example, to model the production of electricity from wind, the modeler
 typically provides the following data:
 
@@ -143,6 +143,11 @@ Finally, the time series for the capacity factor is defined by
 - the technology class and
 - the profile type (lower or upper value or a fixed capacity factor)
 ```
+
+The same concept applies to sources, sinks, storage and transport in similar
+ways. In order to stick to the uniform data structure, the data always have to
+be provided with the respective domains, even in case there is only a single
+value in a specific domain, e.g. if you model only a single year.
 
 ```{toctree}
 :glob:
