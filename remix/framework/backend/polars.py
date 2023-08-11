@@ -1,8 +1,9 @@
 import logging
+import re
 from io import StringIO
 from os.path import join
 from pathlib import Path
-import re
+
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import build_timeseries_range
