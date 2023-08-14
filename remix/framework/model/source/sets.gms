@@ -191,7 +191,12 @@ set cycles / c1*c%maxcycle% /;
 * ==== distance types ====
 * Developer note: Distance types as portions of matter is very rough. There is no concept for "terrain" in the ontology. Proably we will need to add something in that sense
 ** // SET: distanceType | Distance types | OEO_00000331:portion of matter | set_distancetypes.csv
-set distanceType " Distance type describes the transport type, whether land or sea." / land, sea /;
+set distanceType(*) "Distance types" /
+$onDelim
+$if exist %gams.scrDir%/set_distancetypes.csv $include %gams.scrDir%/set_distancetypes.csv
+$offDelim
+$if not exist %gams.scrDir%/set_distancetypes.csv $log "No set elements for distance types included."
+/;
 
 
 * ==== commodities ====
@@ -524,7 +529,7 @@ option map_nodesAccounting < map_accNodes;
 
 * ==== Generic sets  ====
 * These set names are repeated across different profile parameters.
-* they are not strictly related to each other  and are not input data but
+* they are not strictly related to each other and are not input data but
 * are needed for validation.
 ** // PROFILE: profileTypes|Profile Types| OEO_00140056:flow potential | set_profiletypes.csv
 
@@ -533,9 +538,6 @@ option map_nodesAccounting < map_accNodes;
 
 ** // SET: capType | Capacity Types | OEO_00030019:balance process attribute | set_captypes.csv
 * "Capacity types differentiate investment decisions." /
-
-** // SET: balanceType | Balance Types | OEO_00030019:balance process attribute | set_balancetypes.csv
-* "Balance types differentiate types of balances." /
 
 ** // SET: balanceType | Balance Types | OEO_00030019:balance process attribute | set_balancetypes.csv
 * "Balance types differentiate types of balances." /
