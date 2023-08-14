@@ -14,8 +14,6 @@ if not _path_tut102_data.exists():
     raise IOError("You need to run tutorial 102a first!")
 
 m = Instance.from_path(_path_tut102_data)
-
-m.datadir = _path_tut102_data
 # %%
 # running GAMS from Python script
 m.run(

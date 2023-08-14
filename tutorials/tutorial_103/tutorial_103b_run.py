@@ -15,7 +15,6 @@ if not _path_tut103_data.exists():
 
 m = Instance.from_path(_path_tut103_data)
 
-m.datadir = _path_tut103_data
 # %%
 # running GAMS from Python script
 m.run(
