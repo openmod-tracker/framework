@@ -256,7 +256,7 @@ class TestDataset:
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="dat")
-        assert len(list(tp.iterdir())) == 38
+        assert len(list(tp.iterdir())) == 39
 
     def test_write_with_support_sets(self, tmp_path):
         scenario = DirectoryDataset.from_path(
@@ -266,7 +266,7 @@ class TestDataset:
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="dat", support_sets=True)
-        files =[Path(f).name for f in tp.iterdir()]
+        files = [Path(f).name for f in tp.iterdir()]
         assert len(files) == 42
         assert "set_profiletypes.dat" in files, "set_profiletypes is missing"
         assert "set_timemodel.dat" in files, "set_timemodel is missing"
@@ -378,7 +378,7 @@ class TestDataset:
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="csv")
-        assert len(list(tp.iterdir())) == 38
+        assert len(list(tp.iterdir())) == 39
 
         scenario_csv = DirectoryDataset.from_path(
             tp, parent_files=None, version="latest", name="."
@@ -846,10 +846,10 @@ class TestTransform:
     def test_transform_dat_to_no_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 38
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search(r"\,\,+", first_line))
@@ -857,11 +857,11 @@ class TestTransform:
 
     def test_transform_dat_to_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
-        assert len(list(tmp_path.iterdir())) == 38
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        assert len(list(tmp_path.iterdir())) == 39
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search(r"\,\,+", first_line))
@@ -870,10 +870,10 @@ class TestTransform:
     def test_transform_index_csv_to_dat(self, tmp_path):
         transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="dat")
         assert len(list(tmp_path.iterdir())) == 21
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not  in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             dat_in_name = ".dat" in _file.as_posix()
-            assert dat_in_name,  f"Error at {_file}"
+            assert dat_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search(r"\s\s+\d+", first_line))
@@ -881,8 +881,8 @@ class TestTransform:
 
     def test_transform_no_index_csv_to_dat(self, tmp_path):
         transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="dat")
-        assert len(list(tmp_path.iterdir())) == 38
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        assert len(list(tmp_path.iterdir())) == 39
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             dat_in_name = ".dat" in _file.as_posix()
             assert dat_in_name,  f"Error at {_file}"
@@ -893,8 +893,8 @@ class TestTransform:
 
     def test_add_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="csv")
-        assert len(list(tmp_path.iterdir())) == 38
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        assert len(list(tmp_path.iterdir())) == 39
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
             assert csv_in_name,  f"Error at {_file}"
@@ -907,10 +907,10 @@ class TestTransform:
     def test_remove_index_csv(self, tmp_path):
         transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 21
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search(r"\,\,+", first_line))
@@ -918,11 +918,11 @@ class TestTransform:
 
     def test_transform_from_tall_normal_maps_to_dat(self, csv_tall_normal_maps_path, tmp_path):
         transform_dataset(csv_tall_normal_maps_path, tmp_path, outformat="dat")
-        assert len(list(tmp_path.iterdir())) == 38
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        assert len(list(tmp_path.iterdir())) == 39
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             dat_in_name = ".dat" in _file.as_posix()
-            assert dat_in_name,  f"Error at {_file}"
+            assert dat_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search(r"\s\s+\d+", first_line))
@@ -930,13 +930,13 @@ class TestTransform:
 
     def test_transform_dat_to_csv_scenarios(self, tmp_path):
         transform_dataset(MINIMAL_LP_SUBSCENARIOS_PATH, tmp_path, outformat="csv")
-        assert len(list(tmp_path.iterdir())) == 39
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        assert len(list(tmp_path.iterdir())) == 40
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         non_set_map = [fil for fil in non_set_map if not fil.is_dir()]
-        scenario_dirs = [fil for fil in Path(tmp_path).iterdir()  if  fil.is_dir()]
+        scenario_dirs = [fil for fil in Path(tmp_path).iterdir() if fil.is_dir()]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search(r"\,\,+", first_line))
@@ -944,11 +944,11 @@ class TestTransform:
 
         scen = scenario_dirs[0]
         assert len(list(scen.iterdir())) == 6
-        non_set_map_scen = [fil for fil in scen.iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        non_set_map_scen = [fil for fil in scen.iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
 
         for _file in non_set_map_scen:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search(r"\,\,+", first_line))
@@ -957,10 +957,10 @@ class TestTransform:
     def test_transform_frictionless(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, frictionless=True)
         assert len(list(tmp_path.iterdir())) == 42
-        non_set = [fil for fil in Path(tmp_path).iterdir() if (not "set_" in fil.name)]
+        non_set = [fil for fil in Path(tmp_path).iterdir() if ("set_" not in fil.name)]
         for _file in non_set:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search(r"\,\,+", first_line))
@@ -968,4 +968,4 @@ class TestTransform:
 
         with open(tmp_path.joinpath("converter_activityprofile.csv"), "r") as check_file:
             first_line = check_file.readline()
-            assert set(first_line.strip().split(",") ) == {'nodesData', 'timeModel', 'profileTypes', 'converter_techs', 'Value', 'years'}
+            assert set(first_line.strip().split(",")) == {'nodesData', 'timeModel', 'profileTypes', 'converter_techs', 'Value', 'years'}
