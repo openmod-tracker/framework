@@ -212,7 +212,7 @@ alias (commodity,commodity_a)
 
 * ==== indicators ====
 * Developer note: Indicators are rather wildcards, the OEO does not work well with abstract objects. The most general assignment is quantity value.
-** // SET: indicator | Indicators | OEO_00000350:quantity value |set_indicators.csv
+** // SET: indicator | Indicators | OEO_00000350:quantity value | set_indicators.csv
 set indicator(*) "Indicator describes techno-economic parameters for units, lines and activities, which are balanced across temporal and spatial scales." /
 $onDelim
 $if exist %gams.scrDir%/set_indicators.csv $include %gams.scrDir%/set_indicators.csv
@@ -262,7 +262,7 @@ $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for s
 
 * Developer note: Degradation states and vintaging. We are missing concepts to represent age of technologies in the system.
 * ==== degradation states (storage) ====
-** // SET: degradation_states | Degradation states | MISSING_TERM:Degradation state| set_degradation_states.csv
+** // SET: degradation_states | Degradation states | MISSING_TERM:Degradation state | set_degradation_states.csv
 set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
 $onmulti
 Set degradation_states "user definded unit states" /
@@ -531,7 +531,7 @@ option map_nodesAccounting < map_accNodes;
 * These set names are repeated across different profile parameters.
 * they are not strictly related to each other and are not input data but
 * are needed for validation.
-** // PROFILE: profileTypes|Profile Types| OEO_00140056:flow potential | set_profiletypes.csv
+** // PROFILE: profileTypes | Profile Types | OEO_00140056:flow potential | set_profiletypes.csv
 
 ** // SET: scenario | Scenario | OEO_00000364:scenario | set_scenarios.csv
 * "Scenario indexes help to differentiate scenarios." /
