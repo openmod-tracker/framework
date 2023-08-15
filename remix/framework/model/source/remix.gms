@@ -22,6 +22,8 @@ $include %sourcedir%/sets.gms
 $include %sourcedir%/accounting/input.gms
 $include %sourcedir%/accounting/annuities.gms
 
+$include %sourcedir%/methods/mga_pre.gms
+$include %sourcedir%/methods/pareto_pre.gms
 $include %sourcedir%/postcalc/declaration.gms
 $include %sourcedir%/loadgdx.gms
 

@@ -16,20 +16,7 @@ $if not set accuracy      $set accuracy          1e-6
 $if not set names         $set names             0
 $if not set rerun         $set rerun             0
 $if not set pathopt       $set pathopt           foresight
-$if not set alternatives  $set alternatives      5
-$if not set mgafactor     $set mgafactor         1.03
 
-
-* ==== mga options ====
-$if not set mgamethod     $set mgamethod         hypersphere
-$setglobal scenidx mga,
-$setglobal selscen mga_act,
-
-set mga / mga0 * mga%alternatives% /;
-set mga_act(mga);
-set mga_comp(mga);
-
-mga_act(mga)$(ord(mga) = 1) = yes;
 
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
    option limrow=100000, limcol=100000;

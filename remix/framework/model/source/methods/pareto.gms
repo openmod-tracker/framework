@@ -7,15 +7,6 @@ $iftheni.method %method%==pareto
 $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
-
-* Set additional scenario dimension for postcalc
-set pareto / pareto0 * pareto%paretopoints% /;
-set pareto_act(pareto);
-
-$setglobal scenidx pareto,
-$setglobal selscen pareto_act,
-pareto_act(pareto)$(ord(pareto) = 1) = yes;
-
 $if not set solver        $set solver            cplex
 $if not set holdfixed     $set holdfixed         1
 $if not set optfile       $set optfile           1
@@ -25,8 +16,6 @@ $if not set accuracy      $set accuracy          1e-6
 $if not set names         $set names             0
 $if not set rerun         $set rerun             0
 $if not set pathopt       $set pathopt           foresight
-$if not set paretopoints  $set paretopoints      5
-$if not set paretofactor  $set paretofactor      1.05
 
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
    option limrow=100000, limcol=100000;
