@@ -97,7 +97,7 @@ setup-docs:
 setup-release:
   stage: release
   before_script:
-    - echo "skippping before script"
+    - echo "skipping before script"
   script:
     - mamba remove -y -n remix-ci --all
     - mamba create -y -n remix-ci python=3.9

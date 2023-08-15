@@ -14,11 +14,13 @@ NAMED_MODEL_INSTANCE = Path(r"testing/input/named_csv_input/data")
 HAS_POLARS = True if pl is not None else False
 HAS_OPENPYXL = True if load_workbook is not None else False
 
+
 @pytest.fixture
 def example_dataframes():
     instance = Instance.from_path(path=EXAMPLE_DATA_PATH, inherit=True, index_names=True)
     dataframes = instance.dataframes
     return dataframes
+
 
 @pytest.fixture
 def temporal_excel_file(tmp_path, example_dataframes):
@@ -27,7 +29,8 @@ def temporal_excel_file(tmp_path, example_dataframes):
     assert Path(f"{tmp_path}/example.xlsx").exists()
     return f"{tmp_path}/example.xlsx"
 
-@pytest.mark.skipif(not HAS_POLARS, reason="Requieres polars extra")
+
+@pytest.mark.skipif(not HAS_POLARS, reason="Requires polars extra")
 class TestPolarsBackend:
     def test_polars_csv_input_output(self, tmp_path):
         scenario = PolarsDataset.from_path(
@@ -48,7 +51,8 @@ class TestPolarsBackend:
         converter_activity_profile = pl.read_csv(tmp_path.joinpath("converter_activityprofile.csv"))
         assert converter_activity_profile.columns == ['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeModel', 'Value']
 
-@pytest.mark.skipif(not HAS_OPENPYXL, reason="Requieres excel extra")
+
+@pytest.mark.skipif(not HAS_OPENPYXL, reason="Requires excel extra")
 class TestExcelBackend:
     def test_excel_input_output(self, temporal_excel_file, tmp_path):
         instance = ExcelInstance(workbook=temporal_excel_file, datadir=tmp_path)

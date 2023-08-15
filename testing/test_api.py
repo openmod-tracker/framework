@@ -842,7 +842,7 @@ class TestInstance:
 
 
 class TestTransform:
-    @pytest.mark.skip(reason="depricated")
+    @pytest.mark.skip(reason="deprecated")
     def test_transform_dat_to_no_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 38
@@ -903,7 +903,7 @@ class TestTransform:
                 names = not bool(re.search(r"\,\,+", first_line))
                 assert names, f"Error at {_file}"
 
-    @pytest.mark.skip(reason="depricated")
+    @pytest.mark.skip(reason="deprecated")
     def test_remove_index_csv(self, tmp_path):
         transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 21
