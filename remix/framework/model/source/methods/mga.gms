@@ -8,6 +8,7 @@ $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / '
 
 * ==== global options ====
 $if not set solver        $set solver            cplex
+$if not set holdfixed     $set holdfixed         1
 $if not set optfile       $set optfile           1
 $if not set crossover     $set crossover         0
 $if not set threads       $set threads           8
@@ -136,7 +137,7 @@ loop ( optiframeToCalc,
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 * Optimize and log values
-    remix.holdFixed = 1;
+    remix.holdFixed = %holdfixed%;
 
 put_utility 'log' / 'Running base optimization ';
 
@@ -151,7 +152,6 @@ put_utility 'log' / 'Running base optimization ';
 
 );
 
-$include %sourcedir%/postcalc/declaration.gms
 $include %sourcedir%/postcalc/definition.gms
 mga_comp(mga)$mga_act(mga) = yes;
 mga_act(mga) = no;
@@ -390,7 +390,7 @@ $endif.mgamethod
 
 option %modeltype% = %solver%;
 
-remix_mga.holdFixed = 1;
+remix_mga.holdFixed = %holdfixed%;
 remix_mga.optfile = 99;
 
 loop(mga$(ord(mga) > 1),

@@ -17,6 +17,7 @@ $setglobal selscen pareto_act,
 pareto_act(pareto)$(ord(pareto) = 1) = yes;
 
 $if not set solver        $set solver            cplex
+$if not set holdfixed     $set holdfixed         1
 $if not set optfile       $set optfile           1
 $if not set crossover     $set crossover         0
 $if not set threads       $set threads           8
@@ -112,27 +113,27 @@ loop ( optiframeToCalc,
     nodesModelSel(nodesModel) = no;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
-* Fix decision for years previously optimized in case of myopic or foresight 
-    converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+* Fix decision for years previously optimized in case of myopic or foresight
+    converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
-    converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+    converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
 
-    storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
-    storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
-    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
 
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 * Optimize and log values
-    remix.holdFixed = 1;
+    remix.holdFixed = %holdfixed%;
 
 put_utility 'log' / 'Running base optimization ';
 
@@ -147,7 +148,6 @@ put_utility 'log' / 'Running base optimization ';
 
 );
 
-$include %sourcedir%/postcalc/declaration.gms
 $include %sourcedir%/postcalc/definition.gms
 
 
@@ -180,25 +180,25 @@ Eq_pareto_obj
         * accounting_indicator(accNodesModel,accYears,indicator));
 
 model remix_pareto
-    / 
+    /
     remix
-    - Eq_accounting_objective 
-    + Eq_pareto_limitObjective 
-    + Eq_pareto_obj 
+    - Eq_accounting_objective
+    + Eq_pareto_limitObjective
+    + Eq_pareto_obj
     /;
 
 $set modeltype MIP
 
 option %modeltype% = %solver%;
 
-remix_pareto.holdFixed = 1;
+remix_pareto.holdFixed = %holdfixed%;
 remix_pareto.optfile = 99;
 
 loop(pareto$(ord(pareto) > 1),
     pareto_act(pareto) = yes;
 
 put_utility 'log' / 'Running pareto point ' (ord(pareto)-1):0:0 ;
-    
+
     solve remix_pareto maximizing pareto_objective using %modeltype%;
 
 $include %sourcedir%/postcalc/definition.gms
