@@ -84,4 +84,4 @@ class TestTransform:
             assert result.exit_code == 0
             assert transform_dataset_mock.call_args[1]["datadir"] == "testing/instances/minimal_lp/data"
             assert transform_dataset_mock.call_args[1]["outputdir"] == f"{tmp_path}"
-            assert transform_dataset_mock.call_args[1]["frictionless"] is True
+            assert transform_dataset_mock.call_args[1]["frictionless"]
