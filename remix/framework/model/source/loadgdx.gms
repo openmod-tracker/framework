@@ -10,5 +10,10 @@ $log "Loading capacities from file %capsfromgdx%"
 $gdxin %capsfromgdx%
 $load converter_units, storage_units, transport_lines
 
-DISPLAY converter_units;
+converter_units(%selscen%accNodesModel,accYears,converter_techs,vintage,capType)
+    = ceil(converter_units(%selscen%accNodesModel,accYears,converter_techs,vintage,capType) * 1e3) / 1e3;
+storage_units(%selscen%accNodesModel,accYears,storage_techs,vintage,capType)
+    = ceil(storage_units(%selscen%accNodesModel,accYears,storage_techs,vintage,capType) * 1e3) / 1e3;
+transport_lines(%selscen%linksModel,years,transport_techs,vintage,capType)
+    = ceil(transport_lines(%selscen%linksModel,years,transport_techs,vintage,capType) * 1e3) / 1e3;
 $endif.cfgdx

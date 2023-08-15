@@ -835,12 +835,12 @@ r2a_converter_avail_profile_ext(timeModelToCalc,map_accNodesPostCalc(accNodesMod
     * converter_unitsTotal.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
     * converter_ratedOutput(converter_techs,vintage,commodity);
 
-r2a_converter_avail_profile(timeModelToCalc,accNodesModel,accYears,converter_techs(techs),commodity,pc_converter_activityProfile)
+r2a_converter_avail_profile(timeModelToCalc,accNodesModel,accYears,converter_techs(techs),commodity,profileType)
     = sum((nodesModelToCalc,yearsToCalc,vintage)
             $(converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
                 and map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
                 and map_accYearsPostCalc(accYears,yearsToCalc)),
-            r2a_converter_avail_profile_ext(timeModelToCalc,accNodesModel,nodesModelToCalc,accYears,yearsToCalc,converter_techs,vintage,commodity,pc_converter_activityProfile));
+            r2a_converter_avail_profile_ext(timeModelToCalc,accNodesModel,nodesModelToCalc,accYears,yearsToCalc,converter_techs,vintage,commodity,profileType));
 option clear = r2a_converter_avail_profile_ext;
 
 r2a_storage_selfdischarge(accNodesModel,accYears,storage_techs(techs),vintage,commodity)
