@@ -27,7 +27,7 @@ class TestInheritance:
         scen_dir = "."
 
         main_inheritance(scr_dir, base_path, scen_dir, roundts=1, _logger=print)
-        assert len(list(Path(scr_dir).iterdir())) == 38
+        assert len(list(Path(scr_dir).iterdir())) == 39
 
 
 @pytest.mark.skip(reason="Not implemented")

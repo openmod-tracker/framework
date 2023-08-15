@@ -6,7 +6,7 @@ from remix.framework.tools.utilities import is_map
 from remix.framework.tools.utilities import is_timeseries
 from remix.framework.tools.utilities import read_remix_csv
 
-IGNORED_SETS = ["set_profiletypes", "set_soc", "set_distancetypes"]
+IGNORED_SETS = ["set_profiletypes", "set_soc"]
 INCLUDED_SETS = ["set_yearssel"]
 
 sm = Manager()
