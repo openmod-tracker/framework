@@ -108,7 +108,7 @@ setup-release:
 
 unit-tests:
   stage: test
-  allow_failure: true
+  allow_failure: false
   needs:
     - job: setup-tests
   before_script:
