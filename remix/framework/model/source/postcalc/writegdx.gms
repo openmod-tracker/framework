@@ -34,13 +34,15 @@ $iftheni.gdx_mipconverter %gdx_mipconverter%==1
     converter_unitStartups
 $endif.gdx_mipconverter
 
-    transport_line_caps
-    transport_line_flows
-    transport_line_flows_annual
-    transport_line_losses
-    transport_line_losses_annual
+    transport_caps
+    transport_lines
+    transport_flows
+    transport_flows_annual
+    transport_losses
+    transport_losses_annual
 
     storage_caps
+    storage_units
     storage_flows
     storage_level_out
     storage_flows_annual
@@ -59,6 +61,7 @@ $endif.gdx_mipstorage
     commodity_balance
     commodity_balance_annual
 
+    marginals_balance
     marginals_sourcesink_profile
     marginals_sourcesink_sum
     marginals_indicator_bounds

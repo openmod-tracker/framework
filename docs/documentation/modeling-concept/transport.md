@@ -30,8 +30,8 @@ same commodity and are connected with a transport line as shown in the figure
 below.
 
 - The transport line has a specific transport capacity.
-- The energy is transported in either direction with the `transport_line_flows`.
-- Energy losses (`transport_line_losses`) may occur, e.g. due to voltage
+- The energy is transported in either direction with the `transport_flows`.
+- Energy losses (`transport_losses`) may occur, e.g. due to voltage
   transformation, electrical resistance or leakage of a pipeline.
 - Investments in new lines or decommissioning can be done.
 - Marginal cost can be accounted for.

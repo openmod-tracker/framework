@@ -374,31 +374,24 @@ min_transport_coefficient(transport_techs(techs),commodity)
 	$(smin(vintage, transport_coefficient(transport_techs,vintage,commodity,"coefficient")) > 0)
 	= smin(vintage, transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
 
-transport_line_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transport_techs(techs),commodity,"build")
-    $(sum(vintage$transport_linesBuild.l(linksModel,years,transport_techs,vintage), 1)
-        and transport_incidenceModel(nodesModelToCalc_start,linksModel) < 0
+
+transport_lines(%selscen%linksModel,years,transport_techs,vintage,"build")
+    = transport_linesBuild.l(linksModel,years,transport_techs,vintage);
+
+transport_lines(%selscen%linksModel,years,transport_techs,vintage,"decom")
+    = transport_linesDecom.l(linksModel,years,transport_techs,vintage);
+
+transport_lines(%selscen%linksModel,years,transport_techs,vintage,"total")
+    = transport_linesTotal.l(linksModel,years,transport_techs,vintage);
+
+transport_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transport_techs(techs),commodity,capType)
+    $(transport_incidenceModel(nodesModelToCalc_start,linksModel) < 0
         and transport_incidenceModel(nodesModelToCalc_end,linksModel) > 0)
     = sum(vintage,
-        transport_linesBuild.l(linksModel,years,transport_techs,vintage)
+        transport_lines(%selscen%linksModel,years,transport_techs,vintage,capType)
         * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
 
-transport_line_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transport_techs(techs),commodity,"decom")
-    $(sum(vintage$transport_linesDecom.l(linksModel,years,transport_techs,vintage), 1)
-        and transport_incidenceModel(nodesModelToCalc_start,linksModel) < 0
-        and transport_incidenceModel(nodesModelToCalc_end,linksModel) > 0)
-    = sum(vintage,
-        transport_linesDecom.l(linksModel,years,transport_techs,vintage)
-        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
-
-transport_line_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transport_techs(techs),commodity,"total")
-    $(sum(vintage$transport_linesTotal.l(linksModel,years,transport_techs,vintage), 1)
-        and transport_incidenceModel(nodesModelToCalc_start,linksModel) < 0
-        and transport_incidenceModel(nodesModelToCalc_end,linksModel) > 0)
-    = sum(vintage,
-        transport_linesTotal.l(linksModel,years,transport_techs,vintage)
-        * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
-
-transport_line_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transport_techs(techs),commodity,"lowerLimit")
+transport_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transport_techs(techs),commodity,"lowerLimit")
     $(transport_linesParam(linksModel,years,transport_techs,'linesLowerLimit') > 0
         and transport_incidenceModel(nodesModelToCalc_start,linksModel) < 0
         and transport_incidenceModel(nodesModelToCalc_end,linksModel) > 0
@@ -407,7 +400,7 @@ transport_line_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksMo
     = transport_linesParam(linksModel,years,transport_techs,'linesLowerLimit')
         * min_transport_coefficient(transport_techs,commodity);
 
-transport_line_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transport_techs(techs),commodity,"upperLimit")
+transport_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transport_techs(techs),commodity,"upperLimit")
     $(transport_linesParam(linksModel,years,transport_techs,'linesUpperLimit') < inf
         and transport_incidenceModel(nodesModelToCalc_start,linksModel) < 0
         and transport_incidenceModel(nodesModelToCalc_end,linksModel) > 0
@@ -419,7 +412,7 @@ transport_line_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksMo
 
 * ==== transport flows ====
 
-transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity)
+transport_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity)
     $(transport_incidenceModel(nodesModelToCalc_start,linksModel) < 0
         and transport_incidenceModel(nodesModelToCalc_end,linksModel) > 0)
     = sum(vintage,
@@ -427,31 +420,31 @@ transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelT
             - transport_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transport_techs,vintage) )
         * transport_coefficient(transport_techs,vintage,commodity,"coefficient"));
 
-transport_line_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"netto")
+transport_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"netto")
     = sum(timeModelToCalc,
-        transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity));
+        transport_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity));
 
-transport_line_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"positive")
+transport_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"positive")
     = sum(timeModelToCalc
-            $(transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity) > 0),
-        transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity));
+            $(transport_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity) > 0),
+        transport_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity));
 
-transport_line_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"negative")
+transport_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"negative")
     = sum(timeModelToCalc
-            $(transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity) < 0),
-        transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity));
+            $(transport_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity) < 0),
+        transport_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity));
 
-transport_line_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"brutto")
-    = transport_line_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"positive")
-        - transport_line_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"negative");
+transport_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"brutto")
+    = transport_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"positive")
+        - transport_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"negative");
 
-transport_line_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"flh")
-    $(transport_line_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"brutto") > 0
-        and transport_line_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"total") > 0)
-    = transport_line_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"brutto")
-        / transport_line_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"total");
+transport_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"flh")
+    $(transport_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"brutto") > 0
+        and transport_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"total") > 0)
+    = transport_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"brutto")
+        / transport_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity,"total");
 
-transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity)
+transport_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity)
     $(transport_incidenceModel(nodesModelToCalc_start,linksModel) < 0
         and transport_incidenceModel(nodesModelToCalc_end,linksModel) > 0)
     = -1 * abs(sum(vintage,
@@ -462,9 +455,9 @@ transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModel
                 transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
                 * transport_distanceParam(linksModel,distanceType,"distance")))));
 
-transport_line_losses_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"netto")
+transport_losses_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs(techs),commodity,"netto")
     = sum(timeModelToCalc,
-        transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity));
+        transport_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transport_techs,commodity));
 
 
 * ==== storage capacities ====
@@ -487,19 +480,21 @@ storage_size_min(nodesModelToCalc,years,storage_techs(techs),commodity)
             and storage_sizeParam(storage_techs,vintage,commodity,"size")),
         storage_sizeParam(storage_techs,vintage,commodity,"size"));
 
-storage_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,commodity,"build")
-    $(storage_usedCom(storage_techs,vintage,commodity))
-    = storage_unitsBuild.l(nodesModelToCalc,years,storage_techs,vintage)
-        * storage_sizeParam(storage_techs,vintage,commodity,"size");
+storage_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,"build")
+    $storage_usedTech(nodesModelToCalc,years,storage_techs,vintage)
+    = storage_unitsBuild.l(nodesModelToCalc,years,storage_techs,vintage);
 
-storage_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,commodity,"decom")
-    $(storage_usedCom(storage_techs,vintage,commodity))
-    = storage_unitsDecom.l(nodesModelToCalc,years,storage_techs,vintage)
-        * storage_sizeParam(storage_techs,vintage,commodity,"size");
+storage_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,"decom")
+    $storage_usedTech(nodesModelToCalc,years,storage_techs,vintage)
+    = storage_unitsDecom.l(nodesModelToCalc,years,storage_techs,vintage);
 
-storage_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,commodity,"total")
-    $(storage_usedCom(storage_techs,vintage,commodity))
-    = storage_unitsTotal.l(nodesModelToCalc,years,storage_techs,vintage)
+storage_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,"total")
+    $storage_usedTech(nodesModelToCalc,years,storage_techs,vintage)
+    = storage_unitsTotal.l(nodesModelToCalc,years,storage_techs,vintage);
+
+storage_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,commodity,capType)
+    $storage_sizeParam(storage_techs,vintage,commodity,"size")
+    = storage_units_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,storage_techs,vintage,capType)
         * storage_sizeParam(storage_techs,vintage,commodity,"size");
 
 storage_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,commodity,"lowerLimit")
@@ -531,6 +526,13 @@ storage_caps(%selscen%accNodesModel,accYears,storage_techs(techs),commodity,capT
                 and map_accYearsPostCalc(accYears,years)),
         storage_caps_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,storage_techs,vintage,commodity,capType));
 option clear = storage_caps_ext;
+
+storage_units(%selscen%accNodesModel,accYears,storage_techs(techs),vintage,capType)
+    = sum((nodesModelToCalc,years)
+            $(map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
+                and map_accYearsPostCalc(accYears,years)),
+        storage_units_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,storage_techs,vintage,capType));
+option clear = storage_units_ext;
 
 
 * ==== storage levels and flows ====
@@ -689,6 +691,11 @@ commodity_balance_annual(%selscen%accNodesModel,accYears,techs,commodity,"flh")
 
 
 * ==== marginal information ====
+
+marginals_balance(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
+  $balance_usedBalance(nodesModelToCalc,yearsToCalc,commodity)
+  =
+  Eq_balance_commodities.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity);
 
 marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs(techs),commodity)
     $( sourcesink_flow.m(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) <> 0 )
@@ -861,13 +868,13 @@ commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodit
     $commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity)
     = round(commodity_balance(%selscen%timeModelToCalc,accNodesModel,accYears,techs,commodity), 6);
 
-transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
-    $transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
-    = round(transport_line_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 6);
+transport_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
+    $transport_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
+    = round(transport_flows(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 6);
 
-transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
-    $transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
-    = round(transport_line_losses(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 6);
+transport_losses(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
+    $transport_losses(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity)
+    = round(transport_losses(%selscen%timeModelToCalc,nodesModelToCalc,nodesModelToCalc_a,linksModel,yearsToCalc,transport_techs,commodity), 6);
 
 storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
     $storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
@@ -876,6 +883,10 @@ storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,comm
 storage_level_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
     $storage_level_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity)
     = round(storage_level_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs,commodity), 6);
+
+marginals_balance(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
+    $marginals_balance(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity)
+    = round(marginals_balance(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,commodity), 6);
 
 marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     $marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)

@@ -238,6 +238,21 @@ transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesPa
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
 
 
+* // ## Load lines from gdx file
+$iftheni.cfgdx not %capsfromgdx%==None
+transport_linesParam(linksModel,years,transport_techs,"linesBuild")
+  = sum(vintage,
+        transport_lines(%selscen%linksModel,years,transport_techs,vintage,"build"));
+transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit")
+  = sum(vintage,
+        transport_lines(%selscen%linksModel,years,transport_techs,vintage,"total"));
+transport_linesParam(linksModel,years,transport_techs,"linesLowerLimit")
+  = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
+transport_linesParam(linksModel,years,transport_techs,"noExpansion")
+  = yes;
+$endif.cfgdx
+
+
 * === parameters for profile aggregation ===
 
 set transport_finiteLineLimit(linksModel,years,transport_techs);

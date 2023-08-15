@@ -35,7 +35,7 @@ caps.loc[idx[:, "2030", :, "Elec", "total"], :].round(2)
 # model nodes.
 # This is done in a similar fashion as with the converter capacities.
 # %%
-transport_caps = results["transport_line_caps"]
+transport_caps = results["transport_caps"]
 
 transport_caps.loc[idx[:, :, :, "2030", :, "Elec", "total"], :].round(2)
 # %% [markdown]
@@ -52,7 +52,7 @@ transport_caps.loc[idx[:, :, :, "2030", :, "Elec", "total"], :].round(2)
 # (flh = brutto / line capacity).
 
 # %%
-transport_flows = results["transport_line_flows_annual"]
+transport_flows = results["transport_flows_annual"]
 transport_flows = transport_flows[
     transport_flows.abs() > 0.1
 ].dropna()  # Remove all flows with less than 0.1 GWh
@@ -196,7 +196,7 @@ plot_choropleth(
 )
 # %%
 # visualization of energy flows between model regions
-n2n_flow = results["transport_line_flows_annual"]
+n2n_flow = results["transport_flows_annual"]
 n2n_flow = (
     n2n_flow.reset_index()
     .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})

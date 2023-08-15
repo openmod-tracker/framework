@@ -318,6 +318,22 @@ storage_usedTechCom(nodesModel,years,storage_techs,vintage,commodity)
     = yes;
 
 
+* // ## Load units from gdx file
+$iftheni.cfgdx not %capsfromgdx%==None
+storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild")
+  = sum((accNodesModel,accYears,vintage)
+          $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
+        storage_units(accNodesModel,accYears,storage_techs,vintage,"build"));
+storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
+  = sum((accNodesModel,accYears,vintage)
+          $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
+        storage_units(accNodesModel,accYears,storage_techs,vintage,"total"));
+storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
+  = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
+storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")
+  = yes;
+$endif.cfgdx
+
 * ==== aggregation of profiles ====
 * derive upper and lower profiles then aggregate
 set storage_level_hasProfileIn(nodesData,years,storage_techs,pc_storage_levelProfile);
@@ -422,12 +438,12 @@ storage_unitsDecom.lo(nodesModel,yearsToCalc,storage_techs,vintage)
     = storage_unitsDecom.l(nodesModel,yearsToCalc,storage_techs,vintage)
 
 * Calculate planned unit expansion
-parameter storage_unitPlanned(nodesModel,years,storage_techs,vintage);
-storage_unitPlanned(nodesModel,years,storage_techs,vintage) = 0;
+parameter storage_unitsPlanned(nodesModel,years,storage_techs,vintage);
+storage_unitsPlanned(nodesModel,years,storage_techs,vintage) = 0;
 loop(years,
-  storage_unitPlanned(nodesModel,years,storage_techs,vintage)
+  storage_unitsPlanned(nodesModel,years,storage_techs,vintage)
     =
-    storage_unitPlanned(nodesModel,years-1,storage_techs,vintage)
+    storage_unitsPlanned(nodesModel,years-1,storage_techs,vintage)
         $storage_usedTech(nodesModel,years-1,storage_techs,vintage)
     + storage_unitsBuild.l(nodesModel,years,storage_techs,vintage)
         $storage_availTech(nodesModel,years,storage_techs,vintage)
@@ -437,16 +453,16 @@ loop(years,
 
 * Set initial state for planned units
 storage_unitsTotal.l(nodesModel,years,storage_techs,vintage)
-  = storage_unitPlanned(nodesModel,years,storage_techs,vintage)
+  = storage_unitsPlanned(nodesModel,years,storage_techs,vintage)
 
 * Calculate if planned unit expansion is bounded by upper and lower limits
 set storage_unitBoundsFixed(nodesModel,years,storage_techs);
 storage_unitBoundsFixed(nodesModel,years,storage_techs)
   $(sum(vintage$storage_usedTech(nodesModel,years,storage_techs,vintage),
-        storage_unitPlanned(nodesModel,years,storage_techs,vintage))
+        storage_unitsPlanned(nodesModel,years,storage_techs,vintage))
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
   and sum(vintage$storage_usedTech(nodesModel,years,storage_techs,vintage),
-        storage_unitPlanned(nodesModel,years,storage_techs,vintage))
+        storage_unitsPlanned(nodesModel,years,storage_techs,vintage))
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit"))
   = yes;
 
