@@ -57,4 +57,4 @@ class TestExcelBackend:
     def test_excel_input_output(self, temporal_excel_file, tmp_path):
         instance = ExcelInstance(workbook=temporal_excel_file, datadir=tmp_path)
         instance.write(fileformat="csv", infer=True)
-        assert len(list(tmp_path.iterdir())) == 37
+        assert len(list(tmp_path.iterdir())) == 38
