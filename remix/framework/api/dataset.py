@@ -111,7 +111,6 @@ class Dataset:
             # FIXME: We could use the schemas not to hard code this
             sets["set_timemodel"] = build_timeseries_range()
             sets["set_profiletypes"] = ["lower", "fixed", "upper"]
-            sets["set_distancetypes"] = ["land", "sea"]
             sets["set_accnodesdata"] = list(set(dataframes["sets"].get("set_nodesdata", []) + dataframes["sets"].get("set_accnodes", []) + ["global"]))
             sets["set_linksdata"] = list(set(dataframes["sets"].get("set_linksdata", []) + ["global"]))
             sets["set_years"] = list(set(dataframes["sets"].get("set_years", []) + ["horizon"]))

@@ -21,7 +21,6 @@ from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import merge_dicts
 
 NON_FILE_SETS = [
-    "set_distancetypes",
     "set_profiletypes",
 ]  # Sets that are in the parameters but are no input files
 

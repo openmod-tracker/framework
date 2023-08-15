@@ -6,10 +6,11 @@ from remix.framework.tools.utilities import is_map
 from remix.framework.tools.utilities import is_timeseries
 from remix.framework.tools.utilities import read_remix_csv
 
-IGNORED_SETS = ["set_profiletypes", "set_soc", "set_distancetypes"]
+IGNORED_SETS = ["set_profiletypes", "set_soc"]
 INCLUDED_SETS = ["set_yearssel"]
 
 sm = Manager()
+
 
 def extract_sets(schema: dict) -> list:
     """Extract the set(Foreign Keys) elements from the schema.
@@ -34,7 +35,7 @@ def default_dataframes(
     column_names: bool = False,
     as_lists: bool = False,
     flat: bool = False,
-    schemas: dict = None
+    schemas: dict = None,
 ) -> dict:
     """Build a dictionary with default DataFrame values.
 

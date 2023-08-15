@@ -1,4 +1,3 @@
-import logging
 import re
 from io import StringIO
 from os.path import join
@@ -66,9 +65,9 @@ class PolarsDataset(DirectoryDataset):
         value_columns = [col for col in all_columns if col not in index_columns]
         if len(df_list) > 0:
             df_out = pl.concat(df_list)
-            value_columns = [pl.col(vc).last()  for vc in value_columns if vc in df_out.columns]
+            value_columns = [pl.col(vc).last() for vc in value_columns if vc in df_out.columns]
             if "Value" in df_out.columns:
-                df_out = df_out.pivot(values="Value", index=index_columns[:-1], columns=index_columns[-1])
+                df_out = df_out.pivot(values="Value", index=index_columns[:-1], columns=index_columns[-1], aggregate_function="first")
             if len(value_columns) != 0:
                 if "t0001" not in df_out.columns:
                     df_out.groupby(by=index_columns).agg(value_columns)
