@@ -191,7 +191,12 @@ set cycles / c1*c%maxcycle% /;
 * ==== distance types ====
 * Developer note: Distance types as portions of matter is very rough. There is no concept for "terrain" in the ontology. Proably we will need to add something in that sense
 ** // SET: distanceType | Distance types | OEO_00000331:portion of matter | set_distancetypes.csv
-set distanceType " Distance type describes the transport type, whether land or sea." / land, sea /;
+set distanceType(*) "Distance types" /
+$onDelim
+$if exist %gams.scrDir%/set_distancetypes.csv $include %gams.scrDir%/set_distancetypes.csv
+$offDelim
+$if not exist %gams.scrDir%/set_distancetypes.csv $log "No set elements for distance types included."
+/;
 
 
 * ==== commodities ====
@@ -207,7 +212,7 @@ alias (commodity,commodity_a)
 
 * ==== indicators ====
 * Developer note: Indicators are rather wildcards, the OEO does not work well with abstract objects. The most general assignment is quantity value.
-** // SET: indicator | Indicators | OEO_00000350:quantity value |set_indicators.csv
+** // SET: indicator | Indicators | OEO_00000350:quantity value | set_indicators.csv
 set indicator(*) "Indicator describes techno-economic parameters for units, lines and activities, which are balanced across temporal and spatial scales." /
 $onDelim
 $if exist %gams.scrDir%/set_indicators.csv $include %gams.scrDir%/set_indicators.csv
@@ -257,7 +262,7 @@ $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for s
 
 * Developer note: Degradation states and vintaging. We are missing concepts to represent age of technologies in the system.
 * ==== degradation states (storage) ====
-** // SET: degradation_states | Degradation states | MISSING_TERM:Degradation state| set_degradation_states.csv
+** // SET: degradation_states | Degradation states | MISSING_TERM:Degradation state | set_degradation_states.csv
 set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
 $onmulti
 Set degradation_states "user definded unit states" /
@@ -524,18 +529,15 @@ option map_nodesAccounting < map_accNodes;
 
 * ==== Generic sets  ====
 * These set names are repeated across different profile parameters.
-* they are not strictly related to each other  and are not input data but
+* they are not strictly related to each other and are not input data but
 * are needed for validation.
-** // PROFILE: profileTypes|Profile Types| OEO_00140056:flow potential | set_profiletypes.csv
+** // PROFILE: profileTypes | Profile Types | OEO_00140056:flow potential | set_profiletypes.csv
 
 ** // SET: scenario | Scenario | OEO_00000364:scenario | set_scenarios.csv
 * "Scenario indexes help to differentiate scenarios." /
 
 ** // SET: capType | Capacity Types | OEO_00030019:balance process attribute | set_captypes.csv
 * "Capacity types differentiate investment decisions." /
-
-** // SET: balanceType | Balance Types | OEO_00030019:balance process attribute | set_balancetypes.csv
-* "Balance types differentiate types of balances." /
 
 ** // SET: balanceType | Balance Types | OEO_00030019:balance process attribute | set_balancetypes.csv
 * "Balance types differentiate types of balances." /

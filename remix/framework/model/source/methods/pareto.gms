@@ -7,16 +7,8 @@ $iftheni.method %method%==pareto
 $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
-
-* Set additional scenario dimension for postcalc
-set pareto / pareto0 * pareto%paretopoints% /;
-set pareto_act(pareto);
-
-$setglobal scenidx pareto,
-$setglobal selscen pareto_act,
-pareto_act(pareto)$(ord(pareto) = 1) = yes;
-
 $if not set solver        $set solver            cplex
+$if not set holdfixed     $set holdfixed         1
 $if not set optfile       $set optfile           1
 $if not set crossover     $set crossover         0
 $if not set threads       $set threads           8
@@ -24,8 +16,6 @@ $if not set accuracy      $set accuracy          1e-6
 $if not set names         $set names             0
 $if not set rerun         $set rerun             0
 $if not set pathopt       $set pathopt           foresight
-$if not set paretopoints  $set paretopoints      5
-$if not set paretofactor  $set paretofactor      1.05
 
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
    option limrow=100000, limcol=100000;
@@ -112,27 +102,27 @@ loop ( optiframeToCalc,
     nodesModelSel(nodesModel) = no;
     nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
-* Fix decision for years previously optimized in case of myopic or foresight 
-    converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+* Fix decision for years previously optimized in case of myopic or foresight
+    converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
-    converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage) 
+    converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsDecom.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
 
-    storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    storage_unitsBuild.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
-    storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
+    storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
-    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
+    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
         = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
 
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 * Optimize and log values
-    remix.holdFixed = 1;
+    remix.holdFixed = %holdfixed%;
 
 put_utility 'log' / 'Running base optimization ';
 
@@ -147,7 +137,6 @@ put_utility 'log' / 'Running base optimization ';
 
 );
 
-$include %sourcedir%/postcalc/declaration.gms
 $include %sourcedir%/postcalc/definition.gms
 
 
@@ -180,25 +169,25 @@ Eq_pareto_obj
         * accounting_indicator(accNodesModel,accYears,indicator));
 
 model remix_pareto
-    / 
+    /
     remix
-    - Eq_accounting_objective 
-    + Eq_pareto_limitObjective 
-    + Eq_pareto_obj 
+    - Eq_accounting_objective
+    + Eq_pareto_limitObjective
+    + Eq_pareto_obj
     /;
 
 $set modeltype MIP
 
 option %modeltype% = %solver%;
 
-remix_pareto.holdFixed = 1;
+remix_pareto.holdFixed = %holdfixed%;
 remix_pareto.optfile = 99;
 
 loop(pareto$(ord(pareto) > 1),
     pareto_act(pareto) = yes;
 
 put_utility 'log' / 'Running pareto point ' (ord(pareto)-1):0:0 ;
-    
+
     solve remix_pareto maximizing pareto_objective using %modeltype%;
 
 $include %sourcedir%/postcalc/definition.gms

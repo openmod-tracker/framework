@@ -270,6 +270,20 @@ transport_flowProfileIn(timeModel,linksData,years,transport_techs,"against")
     $(not transport_hasflowProfileIn(linksData,years,transport_techs,"against"))
     = transport_linesParamIn(linksData,years,transport_techs,"flowAgainstLimit");
 
+* // ## Load lines from gdx file
+$iftheni.cfgdx not %capsfromgdx%==None
+transport_linesParam(linksModel,years,transport_techs,"linesBuild")
+  = sum(vintage,
+        transport_lines(%selscen%linksModel,years,transport_techs,vintage,"build"));
+transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit")
+  = sum(vintage,
+        transport_lines(%selscen%linksModel,years,transport_techs,vintage,"total"));
+transport_linesParam(linksModel,years,transport_techs,"linesLowerLimit")
+  = transport_linesParam(linksModel,years,transport_techs,"linesUpperLimit");
+transport_linesParam(linksModel,years,transport_techs,"noExpansion")
+  = yes;
+$endif.cfgdx
+
 * === parameters for profile aggregation ===
 
 set transport_finiteLineLimit(linksModel,years,transport_techs);

@@ -22,6 +22,11 @@ $include %sourcedir%/sets.gms
 $include %sourcedir%/accounting/input.gms
 $include %sourcedir%/accounting/annuities.gms
 
+$include %sourcedir%/methods/mga_pre.gms
+$include %sourcedir%/methods/pareto_pre.gms
+$include %sourcedir%/postcalc/declaration.gms
+$include %sourcedir%/loadgdx.gms
+
 $include %sourcedir%/core/converter.gms
 $include %sourcedir%/core/storage.gms
 $include %sourcedir%/core/transport.gms
@@ -81,6 +86,5 @@ $include %sourcedir%/methods/mga.gms
 $include %sourcedir%/methods/iternodes.gms
 
 * if postcalc is one write the results gdx
-$include %sourcedir%/postcalc/declaration.gms
 $include %sourcedir%/postcalc/definition.gms
 $include %sourcedir%/postcalc/writegdx.gms
