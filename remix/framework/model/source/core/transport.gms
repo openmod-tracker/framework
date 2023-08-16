@@ -62,8 +62,9 @@ set pc_transport_linesParam
     linesLowerLimit     "Lines lower limit | Lower limit on total lines for all vintage classes | minimum:0;lessThan:['linesBuild','linesUpperLimit'] | number | {capacity} | OEO_00000104:constraint"
     linesUpperLimit     "Lines upper limit | Upper limit on total number of lines of all vintage classes | minimum:0;default:'inf' | number | {capacity} | OEO_00000104:constraint"
     linesDelta          "Lines delta | Maximum allowed delta of lines per year | minimum:0 | number | {capacity} | OEO_00000104:constraint"
-    flowAlongLimit      "Flow along limit | Upper limit for the flow along a link relative to its capacity | minimum:0 | number | {capacity} | OEO_00000104:constraint"
-    flowAgainstLimit    "Flow against limit | Upper limit for the flow against a link relative to its capacity | minimum:0 | number | {capacity} | OEO_00000104:constraint"
+    limitFlows          "Limit the flows in either direction | If 1, apply flowAlongLimit or flowAgainstLimit or respective profiles |  | boolean | {none} | OEO_00000339:program parameter"
+    flowAlongLimit      "Flow along limit | Upper limit for the flow along a link relative to its capacity | minimum:0 | number | {none} | OEO_00000104:constraint"
+    flowAgainstLimit    "Flow against limit | Upper limit for the flow against a link relative to its capacity | minimum:0 | number | {none} | OEO_00000104:constraint"
     noExpansion         "Prevent expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} | OEO_00000339:program parameter"
     circuits            "Circuits | Number of electrical circuits used for DC-opf reactance calculation | minimum:0 | integer | {circuits} | MISSING_TERM:circuits"
     /;
@@ -259,6 +260,14 @@ transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesPa
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
 
 * === modify transport_flowProfileIn vector to fill with default values, in case profile is not specified ===
+transport_linesParamIn(linksData,years,transport_techs,"flowAlongLimit")
+    $(not transport_linesParamIn(linksData,years,transport_techs,"limitFlows"))
+    = 1;
+
+transport_linesParamIn(linksData,years,transport_techs,"flowAgainstLimit")
+    $(not transport_linesParamIn(linksData,years,transport_techs,"limitFlows"))
+    = 1;
+
 set transport_hasflowProfileIn(linksData,years,transport_techs,pc_transport_flowProfile);
 option transport_hasflowProfileIn < transport_flowProfileIn;
 

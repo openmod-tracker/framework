@@ -9,4 +9,4 @@ metrics:
   runtime: <=23
 
 check_symbols:
-  - transport_line_caps
+  - transport_caps
