@@ -252,7 +252,6 @@ transport_linesParam(linksModel,years,transport_techs,"noExpansion")
   = yes;
 $endif.cfgdx
 
-
 * === parameters for profile aggregation ===
 
 set transport_finiteLineLimit(linksModel,years,transport_techs);
