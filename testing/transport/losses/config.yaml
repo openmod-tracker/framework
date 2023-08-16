@@ -8,6 +8,6 @@ metrics:
   runtime: <=23
 
 check_symbols:
-  - transport_line_caps
-  - transport_line_losses
-  - transport_line_losses_annual
+  - transport_caps
+  - transport_losses
+  - transport_losses_annual

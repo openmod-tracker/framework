@@ -8,6 +8,7 @@ $ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / '
 
 * ==== global options ====
 $if not set solver        $set solver            cplex
+$if not set holdfixed     $set holdfixed         1
 $if not set optfile       $set optfile           1
 $if not set crossover     $set crossover         0
 $if not set threads       $set threads           8
@@ -15,20 +16,7 @@ $if not set accuracy      $set accuracy          1e-6
 $if not set names         $set names             0
 $if not set rerun         $set rerun             0
 $if not set pathopt       $set pathopt           foresight
-$if not set alternatives  $set alternatives      5
-$if not set mgafactor     $set mgafactor         1.03
 
-
-* ==== mga options ====
-$if not set mgamethod     $set mgamethod         hypersphere
-$setglobal scenidx mga,
-$setglobal selscen mga_act,
-
-set mga / mga0 * mga%alternatives% /;
-set mga_act(mga);
-set mga_comp(mga);
-
-mga_act(mga)$(ord(mga) = 1) = yes;
 
 if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
    option limrow=100000, limcol=100000;
@@ -136,7 +124,7 @@ loop ( optiframeToCalc,
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 * Optimize and log values
-    remix.holdFixed = 1;
+    remix.holdFixed = %holdfixed%;
 
 put_utility 'log' / 'Running base optimization ';
 
@@ -151,7 +139,6 @@ put_utility 'log' / 'Running base optimization ';
 
 );
 
-$include %sourcedir%/postcalc/declaration.gms
 $include %sourcedir%/postcalc/definition.gms
 mga_comp(mga)$mga_act(mga) = yes;
 mga_act(mga) = no;
@@ -390,7 +377,7 @@ $endif.mgamethod
 
 option %modeltype% = %solver%;
 
-remix_mga.holdFixed = 1;
+remix_mga.holdFixed = %holdfixed%;
 remix_mga.optfile = 99;
 
 loop(mga$(ord(mga) > 1),
