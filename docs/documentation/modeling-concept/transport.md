@@ -48,13 +48,8 @@ Figure: Abstract modeling concept for transport.
 Each transport line can be built from smaller segments as shown in the next
 figure.
 Each segment has a specific distanceType `T` and a respective distance `L`.
-<<<<<<< HEAD
-For example, energy losses can be associated with the `distance` in
-each segment and the line's `flow`.
-=======
 For example, energy losses can be associated with the `distance` in each segment
  and the line's `flow`.
->>>>>>> dev
 Or, investment in the capacity of the line can be specific to the distance of
 the segments.
 
