@@ -28,7 +28,8 @@ default_transform_remix_help = {
     "frictionless": "If 1, most of the options will be overridden to generate a frictionless-conform dataset."
 }
 
-def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", profileformat="wide", supportsets=False, frictionless=False):
+
+def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", profileformat="wide", supportsets=False, frictionless=False, no_sets=False):
     """Transform the input project data into other formats.
 
     Parameters
@@ -48,7 +49,7 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
     if frictionless:
         outformat = "csv"
         mapformat = "csv"
-        profileformat ="tall"
+        profileformat = "tall"
         supportsets = True
 
     in_format = set([fil.suffix for fil in Path(datadir).iterdir()])
@@ -65,9 +66,9 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
             first_line = check_file.readline()
             no_names = bool(re.search(r"\,\,+", first_line)) or bool(re.search(r"\,\s+\,\s+", first_line))
     else:
-        no_names=False
+        no_names = False
 
-    if (in_format == ".csv") and (not no_names) and (outformat == "csv"):
+    if (in_format == ".csv") and (not no_names) and (outformat == "csv") and (not no_sets):
         try:
             import polars as pl
             DataClass = PolarsDataset
@@ -83,5 +84,6 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
         fileformat=outformat,
         map_format=mapformat,
         profile_format=profileformat,
-        support_sets=supportsets
+        support_sets=supportsets,
+        no_sets=no_sets
     )

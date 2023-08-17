@@ -842,10 +842,9 @@ class TestInstance:
 
 
 class TestTransform:
-    @pytest.mark.skip(reason="deprecated")
     def test_transform_dat_to_no_index_csv(self, tmp_path):
-        transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
-        assert len(list(tmp_path.iterdir())) == 38
+        transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv", no_sets=True)
+        assert len(list(tmp_path.iterdir())) == 39
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
@@ -885,7 +884,7 @@ class TestTransform:
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             dat_in_name = ".dat" in _file.as_posix()
-            assert dat_in_name,  f"Error at {_file}"
+            assert dat_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search(r"\s\s+\d+", first_line))
@@ -897,15 +896,14 @@ class TestTransform:
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search(r"\,\,+", first_line))
                 assert names, f"Error at {_file}"
 
-    @pytest.mark.skip(reason="deprecated")
     def test_remove_index_csv(self, tmp_path):
-        transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv")
+        transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv", no_sets=True)
         assert len(list(tmp_path.iterdir())) == 21
         non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
