@@ -125,10 +125,9 @@ class TestGDX:
     def test_gdx_eval_init(self, example_gdx, tmp_path):
         gd = GDXEval(example_gdx)
         gd["commodity_balance_annual"]
-        assert len(gd.get_metadata(example_gdx)) == 35, "The amount of symbols in the test gdx has differed."
+        assert len(gd.get_metadata(example_gdx)) == 38, "The amount of symbols in the test gdx has differed."
         gd.export(tmp_path)
-        assert len(list(tmp_path.iterdir())) == 33, "The export csv function did not work properly."
-
+        assert len(list(tmp_path.iterdir())) == 35, "The export csv function did not work properly."
 
     def test_gdx_eval_init_from_dict(self, example_gdx, tmp_path):
         gd = GDXEval({"A": example_gdx, "B": example_gdx})
