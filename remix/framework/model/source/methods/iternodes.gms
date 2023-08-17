@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 $onVerbatim
@@ -52,29 +52,11 @@ $else.solver
 $abort "No valid solver specified. Please use the CPLEX solver for the iternodes method."
 
 $endif.solver
-
+$offVerbatim
 
 * ==== solve the problem ====
 
 * mapping from optimization frame to years
-$eval numYearsToCalc card(yearsToCalc)
-set optiframe / of1 * of%numYearsToCalc% /;
-set optiframeToCalc(optiframe);
-
-$iftheni.pathopt %pathopt%==foresight
-set map_optiframe(optiframe,years) / of1 . #yearsToCalc /;
-$elseifi.pathopt %pathopt%==myopic
-set map_optiframe(optiframe,years) / #optiframe : #yearsToCalc /;
-$elseifi.pathopt %pathopt%==target
-set map_optiframe(optiframe,years);
-map_optiframe(optiframe, years)$(ord(optiframe) = 1 and years.val = smax(years_a$yearsToCalc(years_a), years_a.val)) = yes;
-$else.pathopt
-$abort "No valid pathopt mode specified. Use either foresight, myopic or target."
-$endif.pathopt
-$offVerbatim
-
-option optiframeToCalc < map_optiframe;
-
 parameter h(nodesModel); 
 h(nodesModel) = 0;
 parameter sol(nodesModel); 
@@ -87,8 +69,14 @@ remix.solveLink = 3;
 loop ( optiframeToCalc,
     yearsSel(years) = no;
     yearsSel(years)$map_optiframe(optiframeToCalc,years) = yes;
+    yearsToFix(years) = no;
     yearsToFix(years)$(years.val < smin(years_a$yearsSel(years_a), years_a.val)) = yes;
+    accYearsSel(accYears) = no;
+    accYearsSel("horizon") = yes;
+    accYearsSel(accYears)$(sum(yearsSel$sameas(accYears,yearsSel), 1)) = yes;
+    accYearsToFix(accYears) = no;
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
+    timeModelSel(timeModel) = no;
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
     
 * Fix decision for years previously optimized in case of myopic or foresight 

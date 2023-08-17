@@ -1,12 +1,12 @@
 import os
-import shutil
-import sys
 import re
+import shutil
+import site
+import sys
 from subprocess import PIPE
 from subprocess import Popen
 
 from remix.framework import __gamscode__
-import site
 
 
 class GAMSPathError(Exception):
@@ -56,7 +56,7 @@ def _find_gams_pythonapi():
     sitepkg = site.getsitepackages()
     pydir = sys.base_prefix
     syspath = sys.path
-    
+
     # for GAMS Python to find the environment with REMix installed
     if os.getenv("GMSPYTHONHOME") is None:
         os.environ["GMSPYTHONHOME"] = pydir
@@ -83,7 +83,7 @@ def _find_gams_pythonapi():
                 f"The following folder could not be found: {gamspy_api}"
             )
             raise GAMSPathError(msg)
-            
+
         apifiles = [gamspy_api, gamspy]
 
         if gamspy_api not in syspath:
@@ -102,7 +102,7 @@ def _find_gams_pythonapi():
         )
 
     # for your environment Python to find the GAMS Python modules
-    
+
     if gamspy not in syspath:
         sys.path.append(gamspy)
 
@@ -132,14 +132,20 @@ def _get_gams_version(executable):
 def run_remix(**kwargs):
     """Python API to run a REMix model.
 
+    For a full list of available parameters go to :ref:`this page <cli_label>`.
+    Please be aware that only the parameters of the following list will be forwarded as GAMS core parameters to the model execution:
+    a, action, docfile, dumpopt, gdx, keep, license, lo, logfile, o, optdir, output, profile
+
     Returns
     -------
     int
-        Result of the command line :code:`run_remix.gms` call (:code:`subprocess.Popen.returncode`).
+        Result of the command line :code:`run_remix.gms` call
+        (:code:`subprocess.Popen.returncode`).
 
     Example
     -------
-    You can import the :code:`run_remix` method on the :code:`remix.framework` level:
+    You can import the :code:`run_remix` method on the
+    :code:`remix.framework` level:
 
     >>> from remix.framework import run_remix
     """

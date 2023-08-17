@@ -5,6 +5,9 @@ variables:
   PRUNE_GIT_BRANCHES:
     value: "0"
     description: "Set to true to run git branch pruning"
+  CLEAR_METADATA:
+    value: "0"
+    description: "Set to true to remove the .remix folder"
 
 stages:
   - test
@@ -21,7 +24,7 @@ stages:
         - testing/*/**/*
         - remix/framework/model/**/*
         - remix/framework/tools/**/*
-        - .gitlab-ci.yml
+        - .gitlab-ci_dlr.yml
         - setup.py
 
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND != "1"
@@ -30,7 +33,7 @@ stages:
         - testing/*/**/*
         - remix/framework/model/**/*
         - remix/framework/tools/**/*
-        - .gitlab-ci.yml
+        - .gitlab-ci_dlr.yml
         - setup.py
 
 .test_python_rules:
@@ -41,12 +44,12 @@ stages:
       changes:
         - testing/*.py
         - remix/framework/**/*
-        - .gitlab-ci.yml
+        - .gitlab-ci_dlr.yml
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND != "1"
       changes:
         - testing/*.py
         - remix/framework/**/*
-        - .gitlab-ci.yml
+        - .gitlab-ci_dlr.yml
         - setup.py
 
 .doc_rules:
@@ -94,7 +97,7 @@ setup-docs:
 setup-release:
   stage: release
   before_script:
-    - echo "skippping before script"
+    - echo "skipping before script"
   script:
     - mamba remove -y -n remix-ci --all
     - mamba create -y -n remix-ci python=3.9
@@ -105,13 +108,13 @@ setup-release:
 
 unit-tests:
   stage: test
-  allow_failure: true
+  allow_failure: false
   needs:
     - job: setup-tests
   before_script:
     - !reference [.test_python_rules, before_script]
   script:
-    - coverage run --source=remix -m pytest testing --mode=solve -k "not instances" remix --doctest-modules
+    - coverage run --source=remix -m pytest --basetemp=temp testing --mode=solve -k "not instances and not tutorials" remix --doctest-modules
     - coverage report
     - coverage xml
   rules:
@@ -155,7 +158,8 @@ test-packaging:
     - !reference [.test_python_rules, before_script]
   script:
     - pip install twine
-    - python setup.py sdist bdist_wheel
+    - pip install --upgrade build
+    - python -m build .
     - twine check dist/*
   rules:
     - !reference [.test_python_rules, rules]
@@ -283,6 +287,13 @@ prune-git:
     when: always
   script:
     - git fetch -p ; git branch -r | awk '{print $1}' | egrep -v -f /dev/fd/0 <(git branch -vv | grep origin) | awk '{print $1}' | xargs -n 1 -r git branch -D
+
+clear-metadata:
+  rules:
+  - if: $CLEAR_METADATA == "1"
+    when: always
+  script:
+    - rm -r ~/.remix
 # Build juypter notebooks along release - currently the keyword assets is not supported
 #build-notebooks:
 #  stage: release

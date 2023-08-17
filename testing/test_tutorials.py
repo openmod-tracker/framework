@@ -11,8 +11,8 @@ import pytest
 def pytest_generate_tests(metafunc):
     if "tutorial_path" in metafunc.fixturenames:
         tutorials = glob.glob(r"tutorials/*")
-        tutorials = [tut for tut in tutorials if bool(re.search(r"tutorial_\d\d", tut))]
-        tutorials.sort(key=lambda x: int(re.search(r"(?s)(tutorial_?)(\d\d\d)", x).group(2)))
+        tutorials = [tut for tut in tutorials if bool(re.search(r"tutorial_\d+", tut))]
+        tutorials.sort(key=lambda x: int(re.search(r"(?s)(tutorial_?)(\d+)", x)[2]))
         metafunc.parametrize("tutorial_path", tutorials)
 
 def test_tutorial_run(tutorial_path):

@@ -1,11 +1,11 @@
-* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # sets
 * // Sets are the indices of variables and parameters.
 
 * // ## Reference
-* // {special_table_sets} 
+* // {special_table_sets}
 
 * // ## Input Files
 * // {special_table_set_input_files}
@@ -50,7 +50,7 @@ set timeModelSel(timeModel) "Selected timesteps"
 * ==== model regions ====
 * Developer note: Nodes model comprises of OEO_00020035 (considered region i.e. Europe) OEO_00020032 (study region i.e. Germany)  OEO_00020036 (interacting region i.e. France) and OEO_00020034:study subregion (study subregion i.e. Baden-Württemberg)
 ** // SET: nodesModel | Nodes model | BFO_0000006:spatial region | set_nodesmodel.csv
-set nodesModel(*) "Nodes model describes the model regions." / 
+set nodesModel(*) "Nodes model describes the model regions." /
 $onDelim
 $if exist %gams.scrDir%/set_nodesmodel.csv $include %gams.scrDir%/set_nodesmodel.csv
 $offDelim
@@ -59,7 +59,7 @@ $if not exist %gams.scrDir%/set_nodesmodel.csv $log "No set elements for nodesMo
 alias (nodesModel,nodesModel_a,nodesModel_start,nodesModel_end)
 * Developer note: Nodes data can consist of OEO_00020036 and OEO_00020034:study subregion  almost never from OEO_00020032 and OEO_00020035 unless they are the same, so one model region models.
 ** // SET: nodesData | Nodes data | BFO_0000006:spatial region | set_nodesdata.csv
-set nodesData(*) "Nodes data describes the model data nodes." / 
+set nodesData(*) "Nodes data describes the model data nodes." /
 $onDelim
 $if exist %gams.scrDir%/set_nodesdata.csv $include %gams.scrDir%/set_nodesdata.csv
 $offDelim
@@ -67,7 +67,7 @@ $if not exist %gams.scrDir%/set_nodesdata.csv $log "No set elements for nodesDat
 /;
 
 ** // SET: nodesModelToCalc | Nodes Model Selected | OEO_00020034:study subregion | set_nodesmodelsel.csv
-set nodesModelToCalc(nodesModel) "Nodes model to calculate describes the model data nodes to be accounted for." / 
+set nodesModelToCalc(nodesModel) "Nodes model to calculate describes the model data nodes to be accounted for." /
 $onDelim
 $if exist %gams.scrDir%/set_nodesmodelsel.csv $include %gams.scrDir%/set_nodesmodelsel.csv
 $offDelim
@@ -82,9 +82,9 @@ alias (nodesModelSel,nodesModelSel_a)
 
 ** // MAP: nodesData | nodesModel | map_aggregatenodesmodel.csv
 * // ### map_aggregatenodesmodel
-* // Title: Map Aggregate Nodes Model  
-* // Description: Aggregate nodes model describes the mapping between model nodes and data nodes.  
-set aggregateNodesModel(nodesData,nodesModel)  / 
+* // Title: Map Aggregate Nodes Model
+* // Description: Aggregate nodes model describes the mapping between model nodes and data nodes.
+set aggregateNodesModel(nodesData,nodesModel)  /
 $onDelim
 $if exist %gams.scrDir%/map_aggregatenodesmodel.csv $include %gams.scrDir%/map_aggregatenodesmodel.csv
 $offDelim
@@ -92,7 +92,7 @@ $if not exist %gams.scrDir%/map_aggregatenodesmodel.csv $log "No set elements fo
 /;
 $offDelim
 $if not exist %gams.scrDir%/map_aggregatenodesmodel.csv aggregateNodesModel(nodesData,nodesModel)$(sameas(nodesData,nodesModel)) = yes;
-set map_nodesModel(nodesModel,nodesData);
+set map_nodesModel(nodesModel,nodesData) "Map between link and data nodes";
 option map_nodesModel < aggregateNodesModel;
 
 * validate all nodesModelSel are a subset of aggregateNodesModel
@@ -112,7 +112,7 @@ set dummy_year_ordering          / 1900*2200 /;
 
 * Year dimension for technology vintage classes
 ** // SAME: vintage | years
-set vintage(*) "Vintage describes the technologies vintage classes." / 
+set vintage(*) "Vintage describes the technologies vintage classes." /
 $onDelim
 $if exist %gams.scrDir%/set_years.csv $include %gams.scrDir%/set_years.csv
 $offDelim
@@ -138,8 +138,9 @@ $offDelim
 $if not exist %gams.scrDir%/set_yearssel.csv $log "No set elements for yearsSel included - you need to specify years in order to run the model!"
 /;
 alias (years,years_a,years_aa);
+** // SAME: yearsCom | years
 alias(years, yearsCom);
-alias (yearsToCalc,yearsToCalc_a);
+alias (yearsToCalc,yearsToCalc_a,yearsToCalc_aa);
 set yearsToFix(years);
 set yearsSel(years) "Years sel is used to determine years to calc" ;
 
@@ -148,7 +149,7 @@ yearsLen(yearsToCalc)
     = smin(yearsToCalc_a$(yearsToCalc_a.val > yearsToCalc.val), yearsToCalc_a.val - yearsToCalc.val);
 
 * ==== activities ====
-* Activities are processes, both are very wide concepts. 
+* Activities are processes, both are very wide concepts.
 ** // SET: activity | Activities | BFO_0000015:process | set_activities.csv
 set activity(*) "Activity describes the storage and converter activities." /
 $onDelim
@@ -180,6 +181,7 @@ $if not exist %gams.scrDir%/set_linksdata.csv $log "No set elements for linksDat
 alias (linksData, linksData_a)
 
 $eval maxlinks card(linksData)
+** // SET: linksModel | Links Model| OEO_00000255:grid component link | set_linksmodel.csv
 set linksModel "Links model describes the transport links of the model. " / link1*link%maxlinks% /;
 
 $eval maxcycle card(linksModel)
@@ -189,7 +191,12 @@ set cycles / c1*c%maxcycle% /;
 * ==== distance types ====
 * Developer note: Distance types as portions of matter is very rough. There is no concept for "terrain" in the ontology. Proably we will need to add something in that sense
 ** // SET: distanceType | Distance types | OEO_00000331:portion of matter | set_distancetypes.csv
-set distanceType " Distance type describes the transport type, whether land or sea." / land, sea /;
+set distanceType(*) "Distance types" /
+$onDelim
+$if exist %gams.scrDir%/set_distancetypes.csv $include %gams.scrDir%/set_distancetypes.csv
+$offDelim
+$if not exist %gams.scrDir%/set_distancetypes.csv $log "No set elements for distance types included."
+/;
 
 
 * ==== commodities ====
@@ -205,7 +212,7 @@ alias (commodity,commodity_a)
 
 * ==== indicators ====
 * Developer note: Indicators are rather wildcards, the OEO does not work well with abstract objects. The most general assignment is quantity value.
-** // SET: indicator | Indicators | OEO_00000350:quantity value |set_indicators.csv
+** // SET: indicator | Indicators | OEO_00000350:quantity value | set_indicators.csv
 set indicator(*) "Indicator describes techno-economic parameters for units, lines and activities, which are balanced across temporal and spatial scales." /
 $onDelim
 $if exist %gams.scrDir%/set_indicators.csv $include %gams.scrDir%/set_indicators.csv
@@ -214,7 +221,8 @@ $if not exist %gams.scrDir%/set_indicators.csv $log "No set elements for indicat
 /;
 alias (indicator,indicator_a,indicator_aa)
 
-
+** // SET: techs | All technologies | OEO_00020102:energy transformation unit | set_techs.csv
+* "Scenario indexes help to differentiate scenarios." /
 * ==== technologies ====
 $onMulti
 set techs(*) "Techs describes the converter, sources and sinks, storage and transport technologies." /
@@ -254,10 +262,10 @@ $if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for s
 
 * Developer note: Degradation states and vintaging. We are missing concepts to represent age of technologies in the system.
 * ==== degradation states (storage) ====
-** // SET: degradation_states | Degradation states | MISSING_TERM:Degradation state| set_degradation_states.csv
+** // SET: degradation_states | Degradation states | MISSING_TERM:Degradation state | set_degradation_states.csv
 set degradation_states "storage degradation unit states" / new "Default state. Nominal operation at specification capacity without any degradation." /
 $onmulti
-Set degradation_states "user definded unit states" / 
+Set degradation_states "user definded unit states" /
 $ondelim
 $if exist %gams.scrDir%/set_degradation_states.csv $include %gams.scrDir%/set_degradation_states.csv
 $offdelim
@@ -276,10 +284,11 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 /;
 
 * ==== links aggregation ====
+** // INPUT: transport_linkStartEnd | IAO:0000100:data set
 * // ### transport_linkStartEnd
-* // Title: Transport Link Start to End  
-* // Description: Transport links describes the start and end model nodes.  
-* // {table_transport_linkStartEnd} 
+* // Title: Transport Link Start to End
+* // Description: Transport links describes the start and end model nodes.
+* // {table_transport_linkStartEnd}
 set pc_transport_linkStartEnd
     /
     start               "Link start | Region where the link connection starts | | boolean | {none} | OEO_00000339:program parameter"
@@ -358,20 +367,20 @@ map_linksModelToNodes(linksModel,nodesModel,nodesModel_a)
         and (ord(linksModel) = linkOrdNodesNodes(nodesModel,nodesModel_a)))
     = yes;
 
-    
+
 set links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel);
 links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel_a)
     $(map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
         and map_linksModelToNodes(linksModel,nodesModel,nodesModel_a))
     = yes;
 
-set links_aggregate(linksModel,linksData);
+set links_aggregate(linksModel,linksData)  "Associates identifiers with ther respective data links" ;
 option links_aggregate < links_aggregateTemp;
 
 $onVerbatim
 $else.aggregateLinks
 $offVerbatim
-set links_aggregate(linksModel,linksData);
+set links_aggregate(linksModel,linksData)  "Associates identifiers with ther respective data links" ;
 links_aggregate(linksModel,linksData)
     $(ord(linksModel) = ord(linksData))
     = yes;
@@ -432,7 +441,7 @@ set accNodes(accNodesModel) "Accounting nodes describes the nodes to be accounte
   #accNodesLoad
 /;
 ** // SAME: accLinksData | linksData
-set accLinksData 
+set accLinksData
 /
   global
   #linksData
@@ -444,7 +453,7 @@ set accLinksModel
   #linksModel
 /;
 
-set accLinks(accLinksModel) 
+set accLinks(accLinksModel)
 /
   global
 /;
@@ -471,10 +480,10 @@ set map_accYearsPostCalc(accYears,years);
 $offMulti
 ** // MAP: nodesData | accNodes | map_accnodes.csv
 * // ### map_accNodes
-* // Title: Map Accounting Nodes  
-* // Description: Map accounting nodes describes the mapping between model accounting nodes and data nodes.  
+* // Title: Map Accounting Nodes
+* // Description: Map accounting nodes describes the mapping between model accounting nodes and data nodes.
 set map_accNodesLoad(nodesData,accNodesModel)
-/ 
+/
 $onDelim
 $if exist %gams.scrDir%/map_accnodes.csv $include %gams.scrDir%/map_accnodes.csv
 $offDelim
@@ -513,12 +522,22 @@ map_accYearsToCalc(accYears,yearsToCalc)$sameas(accYears,yearsToCalc) = yes;
 map_accNodesPostCalc(accNodesModel,nodesModelToCalc) = map_accNodesToCalc(accNodesModel,nodesModelToCalc);
 map_accLinksPostCalc(accLinksModel,linksModelToCalc) = map_accLinksToCalc(accLinksModel,linksModelToCalc);
 map_accYearsPostCalc(accYears,yearsToCalc)$sameas(accYears,yearsToCalc) = yes;
+map_accYearsPostCalc(accYears,years)$(sameas(accYears,years) and years.val < sum(yearsToCalc$(ord(yearsToCalc) = 1), yearsToCalc.val)) = yes;
 
-set map_nodesAccounting(accNodesModel_aggregation,accNodesModel);
+set map_nodesAccounting(accNodesModel_aggregation,accNodesModel) "Map accounting nodes describes the mapping between model accounting nodes and data nodes." ;
 option map_nodesAccounting < map_accNodes;
 
 * ==== Generic sets  ====
 * These set names are repeated across different profile parameters.
-* they are not strictly related to each other  and are not input data but
+* they are not strictly related to each other and are not input data but
 * are needed for validation.
-** // PROFILE: profileTypes|Profile Types| OEO_00140056:flow potential | set_profiletypes.csv
+** // PROFILE: profileTypes | Profile Types | OEO_00140056:flow potential | set_profiletypes.csv
+
+** // SET: scenario | Scenario | OEO_00000364:scenario | set_scenarios.csv
+* "Scenario indexes help to differentiate scenarios." /
+
+** // SET: capType | Capacity Types | OEO_00030019:balance process attribute | set_captypes.csv
+* "Capacity types differentiate investment decisions." /
+
+** // SET: balanceType | Balance Types | OEO_00030019:balance process attribute | set_balancetypes.csv
+* "Balance types differentiate types of balances." /

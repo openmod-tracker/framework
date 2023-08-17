@@ -1,10 +1,10 @@
 PACKAGE := "remix"
 
 cov-vscode:
-	pytest --cov-report xml:cov.xml --cov remix -k "not instances"
+	pytest --cov-report xml:cov.xml --cov remix -k "not instances and not tutorials"
 
 coverage:
-	coverage run --source=remix -m pytest testing  -k "not instances"
+	coverage run --source=remix -m pytest testing  -k "not instances and not tutorials"
 	coverage report
 
 lint:
@@ -18,6 +18,9 @@ format:
 
 doctest-remix:
 	pytest remix --doctest-modules
+
+doctest-docs:
+	pytest docs --doctest-glob="*.md"
 
 test-remix:
 	pytest testing --mode=solve -k "instances"

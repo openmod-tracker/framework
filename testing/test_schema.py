@@ -1,13 +1,16 @@
-import pytest
-from remix.framework.schema.parser import main as parse
-from remix.framework.schema.templates import sm, read_named_remix_csv
-from remix.framework.tools.utilities import read_remix_csv
+import os
+import shutil
 from pathlib import Path
-import os, shutil
-import platform
-from remix.framework import __versionhome__, __remixhome__
 
-is_linux = platform.system() == "Linux"
+import pytest
+
+from remix.framework import __remixhome__
+from remix.framework import __versionhome__
+from remix.framework.schema.parser import main as parse
+from remix.framework.schema.templates import read_named_remix_csv
+from remix.framework.schema.templates import sm
+from remix.framework.tools.utilities import read_remix_csv
+
 LATEST = Path(__versionhome__) / "schema/json"
 LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("table-schema.json")
 
@@ -71,7 +74,7 @@ class TestTemplates:
 class TestParser:
     def test_main(self, metadata_cleaner):
         metadata_cleaner()
-        LATEST = Path(__versionhome__) / "schema/json"
+        LATEST = Path(__versionhome__) / "schema/input/json"
         parse()
         METADATA_EXISTS = LATEST.exists()
         METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True

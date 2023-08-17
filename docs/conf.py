@@ -31,7 +31,7 @@ myst_enable_extensions = [
 source_suffix = [".md", ".rst"]
 master_doc = "index"
 project = "REMix"
-year = "2022"
+year = "2023"
 author = "DLR"
 copyright = "{0} {1}".format(author, year)
 version, release = __version__.split(" - ")
@@ -46,7 +46,7 @@ root_doc = "index"
 pygments_style = "trac"
 
 html_theme = "pydata_sphinx_theme"
-html_favicon = "_static/images/logo.png"
+html_favicon = "_static/images/DLR_Logo_REMix_no_text.svg"
 html_sourcelink_suffix = ""
 
 smartquotes = False
@@ -60,7 +60,9 @@ html_css_files = ["css/custom.css"]
 
 
 # Define the json_url for our version switcher.
-json_url = "https://dlr-ve.gitlab.io/esy/remix/framework/_static/versions.json"
+##### for the open repo (starting 01.01.2100) #####
+# json_url = "https://dlr-ve.gitlab.io/esy/remix/framework/_static/versions.json"
+json_url = "https://remix.pages.gitlab.dlr.de/framework/_static/versions.json"
 
 # Set up the version switcher.  The versions.json is stored in the doc repo.
 if os.environ.get('CIRCLE_JOB', False) and \
@@ -83,8 +85,8 @@ html_theme_options = {
     "header_links_before_dropdown": 6,
     "logo": {
         "text": "REMix",
-        "image_light": "images/logo.png",
-        "image_dark": "images/logo.png"
+        "image_light": "images/DLR_Logo_REMix_no_text.svg",
+        "image_dark": "images/DLR_Logo_REMix_no_text.svg"
     },
     "use_edit_page_button": True,
     "show_toc_level": 4,

@@ -31,24 +31,24 @@ class TestRun:
 
     def test_run_min(self, tmp_path_factory):
         tmp = tmp_path_factory.mktemp("tmp")
-        tmp_path =tmp.as_posix()
-        #run_remix_mock = mocker.patch("remix.framework.cli.run.run_remix")
+        tmp_path = tmp.as_posix()
+        # run_remix_mock = mocker.patch("remix.framework.cli.run.run_remix")
         with patch("remix.framework.cli.run.run_remix") as run_remix_mock:
             result = runner.invoke(program, ["run", "--datadir=testing/instances/minimal_lp/data",
-                                            f"--resultdir={tmp_path}"])
+                                             f"--resultdir={tmp_path}"])
             assert result.exit_code == 0
-            assert run_remix_mock.call_args[1]["datadir"] ==  "testing/instances/minimal_lp/data"
-            assert run_remix_mock.call_args[1]["resultdir"] ==  f"{tmp_path}"
+            assert run_remix_mock.call_args[1]["datadir"] == "testing/instances/minimal_lp/data"
+            assert run_remix_mock.call_args[1]["resultdir"] == f"{tmp_path}"
 
     def test_run_unkown_argument(self):
         tmp_path = "result_directory_mock"
-        #run_remix_mock = mocker.patch("remix.framework.cli.run.run_remix")
+        # run_remix_mock = mocker.patch("remix.framework.cli.run.run_remix")
         with patch("remix.framework.cli.run.run_remix") as run_remix_mock:
             result = runner.invoke(program, ["run", "--datadir=testing/instances/minimal_lp/data",
-                                            f"--resultdir={tmp_path}", "--some_unkown_argument=some_value"])
+                                             f"--resultdir={tmp_path}", "--some_unkown_argument=some_value"])
             assert result.exit_code == 0
-            assert run_remix_mock.call_args[1]["datadir"] ==  "testing/instances/minimal_lp/data"
-            assert run_remix_mock.call_args[1]["resultdir"] ==  f"{tmp_path}"
+            assert run_remix_mock.call_args[1]["datadir"] == "testing/instances/minimal_lp/data"
+            assert run_remix_mock.call_args[1]["resultdir"] == f"{tmp_path}"
             assert run_remix_mock.call_args[1]["some_unkown_argument"] == "some_value"
 
 
@@ -67,6 +67,7 @@ class TestTest:
         result = runner.invoke(program, ["test", "--specific=exact_data_and_inheritance"])
         assert result.exit_code == 0
 
+
 class TestTransform:
     def test_transform_help(self):
         result = runner.invoke(program, ["transform", "--help"])
@@ -79,8 +80,8 @@ class TestTransform:
         tmp_path = "result_directory_mock"
         with patch("remix.framework.cli.transform.transform_dataset") as transform_dataset_mock:
             result = runner.invoke(program, ["transform", "--datadir=testing/instances/minimal_lp/data",
-                                            f"--outputdir={tmp_path}", "--frictionless=1"])
+                                             f"--outputdir={tmp_path}", "--frictionless=1"])
             assert result.exit_code == 0
-            assert transform_dataset_mock.call_args[1]["datadir"] ==  "testing/instances/minimal_lp/data"
-            assert transform_dataset_mock.call_args[1]["outputdir"] ==  f"{tmp_path}"
-            assert transform_dataset_mock.call_args[1]["frictionless"] == True
+            assert transform_dataset_mock.call_args[1]["datadir"] == "testing/instances/minimal_lp/data"
+            assert transform_dataset_mock.call_args[1]["outputdir"] == f"{tmp_path}"
+            assert transform_dataset_mock.call_args[1]["frictionless"]

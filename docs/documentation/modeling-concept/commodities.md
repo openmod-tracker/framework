@@ -7,13 +7,14 @@ lang: en-US
 
 # Commodities
 
+## General concept
 The commodities represent energy carriers or physical goods in the REMix model and therefore are the nodes in the
 mathematical graph representation of a modeled system. Within a single model region multiple commodities can be
 defined, for example to account for different energy carriers like heat, electrical power or natural gas.
 
 The commodities form a central element in every model, as the balancing is based on them. All incoming and outgoing
 streams (as illustrated in the figure) will sum up to zero for each commodity in each node and in each timestep of the
-model.
+model. Commodties can be imported, produced, stored, transported or consumed.
 
 ```{figure} /img/REMix_commodities.svg
 :align: center
