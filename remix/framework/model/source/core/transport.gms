@@ -493,8 +493,6 @@ transport_linesParam(linksModelToCalc,years,transport_techs,"flowAgainstLimit")
                     and transport_linesParamIn(linksData,years,transport_techs,"linesUpperLimit") = inf ),
             1);
 
-* TODO: calculate nodes which were flipped for unidirectional lines - unidirectional lines also have to be aggregated seperately
-
 * Mapping for grid segments using DC optimal power flow
 set gridSegments_dcopf(linksModel,transport_techs,gridSegments);
 gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)
