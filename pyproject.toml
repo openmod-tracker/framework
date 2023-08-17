@@ -111,7 +111,7 @@ docs = [
     "nbconvert",
     "pandoc",
     "pydata-sphinx-theme<=0.10.1",
-    "sphinx",
+    "sphinx<7",
     "sphinx-autobuild",
     "sphinx-copybutton",
     "sphinx-design",
