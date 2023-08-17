@@ -9,13 +9,7 @@ lang: en-US
 
 ## General concept
 
-<<<<<<< HEAD
-Commodity transportation from one region to another is implemented in REMix as lines. Lines are associated with
-different parameters such as distance and capacity. The transport can be realized uni- or bidirectionally.
-The amount of commodity that can be transported at each point in time depends on flow limits and the size of the
-transportation unit, which can be pre-existing or newly built. Additionally, losses during the transportation can be
-considered. In this section, the general approach is described, and its particularities are highlighted.
-=======
+
 Commodity transportation from one region to another is implemented in REMix as lines.
 Lines are associated with different parameters such as distance and capacity.
 The transport can be realized uni- or bidirectionally.
@@ -24,7 +18,6 @@ flow limits and the size of the transporting unit, which can be pre-existing or
 newly built.
 Additionally, losses during the transportation can be considered.
 In this section, the general approach is described and its particularities highlighted.
->>>>>>> dev
 
 ```{tip}
 To model electricity transport networks REMix also offers linear optimal
