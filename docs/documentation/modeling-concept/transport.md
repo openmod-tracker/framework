@@ -9,6 +9,7 @@ lang: en-US
 
 ## General concept
 
+
 Commodity transportation from one region to another is implemented in REMix as lines.
 Lines are associated with different parameters such as distance and capacity.
 The transport can be realized uni- or bidirectionally.

@@ -22,9 +22,9 @@ include the following information:
 If you have an idea for a new feature, you can open an issue request as
 well. Please
 
--  describe what the feature aims to do and how it should work.
--  try to narrow down the feature as much as possible, to make
-   implementation easier.
+- describe what the feature aims to do and how it should work.
+- try to narrow down the feature as much as possible, to make implementation
+  easier.
 
 ## Actively develop REMix
 
@@ -37,7 +37,7 @@ on the code you created. There are three different entry points for your
 active development:
 
 -  documentation.
--  pre- and postprocessing.
+-  pre- and post-processing.
 -  REMix core.
 
 We will walk you through changing your REMix set up to make active
@@ -51,11 +51,11 @@ you spot any mistakes or typos in the documentation, we invite you to create a
 merge request. The online documentation can be found in the `docs` subdirectory
 of `framework`.
 
-### Pre- or postprocessing tools (Python)
+### Pre- or post-processing tools (Python)
 
-The pre- and postprocessing of any model instance is done using Python.
+The pre- and post-processing of any model instance is done using Python.
 In the framework folder structure, the `remix/framework/` subdirectory contains
-all code required for pre- and postprocessing the model instance and to start
+all code required for pre- and post-processing the model instance and to start
 an optimization run.
 
 ### Optimization model (GAMS)

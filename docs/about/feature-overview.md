@@ -9,7 +9,7 @@ lang: en-US
 
 ## Usable modeling features
 
-REMix comes with several features to address a large variety of research questions in the field of energy systems analysis. In general we distinguish most of these features between planning of operation (dispatch optimization) and investments into new system components (expansion planning). Usually, the optimization is done as a minimization of costs. However, what to optimize is rather a matter of input data you provide to REMix.
+REMix comes with several features to address a large variety of research questions in the field of energy systems analysis. In general, we distinguish most of these features between planning of operation (dispatch optimization) and investments into new system components (expansion planning). Usually, the optimization is done as a minimization of costs. However, what to optimize is rather a matter of input data you provide to REMix.
 
 In addition, there are technical features which may help you to performantly solve your model or to scale and modify a model according to your specific needs. In the following, we also shortly introduce those features, which are described in more detail in {ref}`Modeling concept of REMix <modeling_concept_label>`.
 
@@ -58,11 +58,11 @@ Depending on your model's scope considering investments into plants of any size 
 
 #### Target systems
 
-A very common application of expansion planning is the identification of target systems. Therefore, strategic or political targets have to be achieved (by setting the appropriate constraints) at a certain point in the future (e.g. 100 % renewable power supply). Thus, when optimizing target sytems you usually define the targets and perform expansion planning for a single year (e.g. 2050). However, in this simple setup, the year may only imply the techno-economic assumptions made (e.g., which decrease in costs or increase in conversion efficiencies do you expect in 2050).
+A very common application of expansion planning is the identification of target systems. Therefore, strategic or political targets have to be achieved (by setting the appropriate constraints) at a certain point in the future (e.g. 100 % renewable power supply). Thus, when optimizing target systems you usually define the targets and perform expansion planning for a single year (e.g. 2050). However, in this simple setup, the year may only imply the techno-economic assumptions made (e.g., which decrease in costs or increase in conversion efficiencies do you expect in 2050).
 
 #### Brown-field and green-field approach
 
-The terms brown-field and green-field refer to the model-exogenous (prescribed) capacities of the energy system. If these capacities are 0, we consider the expansion planning to start from the green-field. Opposed to that, if these values are >0 (e.g. based on the installed capacities of the current energy system), we consider it as brown-field expansion planning. However, for multi-regional models, the topology of the transport networks has to be defined in any case. In other words, with regard to networks the expansion planning is always limited to prescribed edges and edges's candidates between nodes.
+The terms brown-field and green-field refer to the model-exogenous (prescribed) capacities of the energy system. If these capacities are 0, we consider the expansion planning to start from the green-field. Opposed to that, if these values are >0 (e.g. based on the installed capacities of the current energy system), we consider it as brown-field expansion planning. However, for multi-regional models, the topology of the transport networks has to be defined in any case. In other words, with regard to networks the expansion planning is always limited to prescribed edges and edges' candidates between nodes.
 
 ```{figure} /img/Overview_brown_green_field.svg
 :align: center
@@ -100,7 +100,7 @@ The temporal dimension also has two levels. The first is the operational time ho
 
 #### High performance computing (HPC)
 
-REMix comes with an interface to the open-source solver PIPS-IPM++, which is suited to solve energy system optimization models on massively parallel high-performance computers. This enables you to solve really large-scale models not solveable otherwise.
+REMix comes with an interface to the open-source solver PIPS-IPM++, which is suited to solve energy system optimization models on massively parallel high-performance computers. This enables you to solve really large-scale models not solvable otherwise.
 
 #### User-defined objectives
 
@@ -108,7 +108,7 @@ The most common motivation for finding "good" operational and investment decisio
 
 #### Modeling to generate alternatives (MGA)
 
-In combination with an indicator that constrains the maximal deviation from a cost-minimal system, this feature allows you to perform MGA analyses.
+In combination with an indicator that constrains the maximal deviation from a cost-minimal system, this feature allows you to perform MGA analysis.
 
 #### Pareto fronts
 
