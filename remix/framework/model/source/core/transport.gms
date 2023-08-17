@@ -218,16 +218,9 @@ option transport_gridSegmentsIn < transport_gridSegmentsLoad;
 $offEmpty
 $onListing
 
-transport_reactPerDistance(transport_techs,vintage,distanceType,"reactPerDistance")
-    $(transport_reactPerDistance(transport_techs,vintage,distanceType,"reactPerDistance") = 0
-        and transport_lossParam(transport_techs,vintage,distanceType,"specReactance") <> 0)
-    = transport_lossParam(transport_techs,vintage,distanceType,"specReactance");
-
 transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
-    $(transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance") = 0
-        and transport_lossParam(transport_techs,vintage,distanceType,"specLoss") <> 0)
-    = transport_coefficient(transport_techs,vintage,commodity,"coefficient")
-        * transport_lossParam(transport_techs,vintage,distanceType,"specLoss");
+    $(transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance") = 0)
+    = transport_coefficient(transport_techs,vintage,commodity,"coefficient");
 
 parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_linesParam);
 transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)
