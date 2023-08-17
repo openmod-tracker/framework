@@ -223,8 +223,6 @@ class PolarsDataset(DirectoryDataset):
             Directory where the scenario will be written to, by default None.
         inspect : bool, optional
             If true, this function will return the DataFrames, by default False.
-        fileformat : str, optional
-            Format of the inherited files, by default "csv".
         map_format : str, optional
             The shape of the map file, using "dat" will produce a GAMS-compatible map, by default "dat".
         profile_format : str, optional
@@ -238,5 +236,5 @@ class PolarsDataset(DirectoryDataset):
         polars.dataframe
             In case inspect is True, else returns NoneType.
         """
-        dataframes = super().write(output_path=output_path, inspect=inspect, fileformat="csv", map_format=map_format, profile_format=profile_format, **kwargs)
+        dataframes = super().write(output_path=output_path, inspect=inspect, map_format=map_format, profile_format=profile_format, **kwargs)
         return dataframes
