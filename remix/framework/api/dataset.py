@@ -182,7 +182,12 @@ class Dataset:
             if (map_format == "dat") | (extension == ".dat"):
                 to_dat(data, join(parent, filename), float_format=float_format)
             else:
-                data.to_csv(join(parent, filename))
+                no_sets = kwargs.get("no_sets", False)
+                if no_sets:
+                    data.index.names = len(data.index.names) * [""]
+                    data.to_csv(join(parent, filename))
+                else:
+                    data.to_csv(join(parent, filename))
 
     def write_set_file(self, data, parent, name, extension, **kwargs):
         """Write a set file.
@@ -235,7 +240,12 @@ class Dataset:
                     if any(old_index):
                         old_index.append("timeData")
                         data.index.names = old_index
-                data.to_csv(join(parent, filename))
+                no_sets = kwargs.get("no_sets", False)
+                if no_sets:
+                    data.index.names = len(data.index.names) * [""]
+                    data.to_csv(join(parent, filename))
+                else:
+                    data.to_csv(join(parent, filename))
 
     @classmethod
     def from_dataframes(cls, dataframes: dict, version="latest", name="default", **kwargs):
@@ -761,14 +771,15 @@ class DataPackage:
         if not self.scenarios["."].ready:
             self.scenarios["."].inherit()
         self.scenarios["."].write(
-                output_path=output_path,
-                inspect=False,
-                fileformat=fileformat,
-                map_format=map_format,
-                profile_format=profile_format,
-                support_sets=support_sets,
-                **kwargs
-            )
+            output_path=output_path,
+            inspect=False,
+            fileformat=fileformat,
+            map_format=map_format,
+            profile_format=profile_format,
+            support_sets=support_sets,
+            **kwargs
+        )
+
         for k in self.scenarios:
             if k != ".":
                 scenario_folder = Path(output_path).joinpath(k)

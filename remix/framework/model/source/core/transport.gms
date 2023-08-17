@@ -123,8 +123,6 @@ $if not exist %gams.scrDir%/transport_techparam.csv $log "No technology paramete
 set pc_transport_coefficient
     /
     coefficient         "Coefficient | Coefficient for maximum commodity flow per line | minimum:0 | number | {rate} | MISSING_TERM:transmission coefficient"
-    size                "Capacity per line | Deprecated with 0.2.0: Rated capacity and commodity per line |"
-    fixedLoss           "Fixed loss | Deprecated with 0.2.0: Fixed loss per line independent of line length |"
     /;
 table transport_coefficient(transport_techs,vintage,commodity,pc_transport_coefficient)
 $ondelim
@@ -183,23 +181,6 @@ $offdelim
 $if not exist %gams.scrDir%/transport_reactperdistance.csv $log "No electrical reactance per distance included"
 ;
 
-** // INPUT: transport_lossParam | IAO:0000100:data set
-* // ### transport_lossParam (deprecated)
-* // Title: Transport Loss Parameters (Deprecated)
-* // Description: Transport loss parameters describe length-specific losses per technology.
-* // {table_transport_lossParam}
-set pc_transport_lossParam
-    /
-    specLoss            "Specific loss | Deprecated with 0.2.0: Length-specific loss per technology and distance type |"
-    specReactance       "Specific reactance | Deprecated with 0.2.0: Length-specific reactance per technology and distance type |"
-    /;
-table transport_lossParam(transport_techs,vintage,distanceType,pc_transport_lossParam)
-$onDelim
-$if exist %gams.scrDir%/transport_lossparam.csv $include %gams.scrDir%/transport_lossparam.csv
-$offDelim
-$if not exist %gams.scrDir%/transport_lossparam.csv $log "No losses per distance for transport lines included"
-;
-
 ** // INPUT: transport_distanceParam | IAO:0000100:data set
 * // ### transport_distanceParam
 * // Title: Transport Distance Parameters
@@ -237,23 +218,9 @@ option transport_gridSegmentsIn < transport_gridSegmentsLoad;
 $offEmpty
 $onListing
 
-
-* ==== backward compatibility (deprecated with 0.2.0) ====
-transport_coefficient(transport_techs,vintage,commodity,"coefficient")
-    $(transport_coefficient(transport_techs,vintage,commodity,"coefficient") = 0
-        and transport_coefficient(transport_techs,vintage,commodity,"size") <> 0)
-    = transport_coefficient(transport_techs,vintage,commodity,"size");
-
-transport_reactPerDistance(transport_techs,vintage,distanceType,"reactPerDistance")
-    $(transport_reactPerDistance(transport_techs,vintage,distanceType,"reactPerDistance") = 0
-        and transport_lossParam(transport_techs,vintage,distanceType,"specReactance") <> 0)
-    = transport_lossParam(transport_techs,vintage,distanceType,"specReactance");
-
 transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
-    $(transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance") = 0
-        and transport_lossParam(transport_techs,vintage,distanceType,"specLoss") <> 0)
-    = transport_coefficient(transport_techs,vintage,commodity,"coefficient")
-        * transport_lossParam(transport_techs,vintage,distanceType,"specLoss");
+    $(transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance") = 0)
+    = transport_coefficient(transport_techs,vintage,commodity,"coefficient");
 
 parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_linesParam);
 transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)
@@ -504,8 +471,6 @@ transport_linesParam(linksModelToCalc,years,transport_techs,"flowAgainstLimit")
     / sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                     and transport_linesParamIn(linksData,years,transport_techs,"linesUpperLimit") = inf ),
             1);
-
-* TODO: calculate nodes which were flipped for unidirectional lines - unidirectional lines also have to be aggregated seperately
 
 * Mapping for grid segments using DC optimal power flow
 set gridSegments_dcopf(linksModel,transport_techs,gridSegments);
