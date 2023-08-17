@@ -13,6 +13,7 @@ import pandas as pd
 
 PROFILEIDS = ["profile", "timeseries"]
 
+
 def merge_dfs(df_list: list):
     """Merge list of pandas.DataFrames to one common DataFrame.
 
@@ -158,8 +159,6 @@ def read_dat(file: str):
             for i in range(len(df.index.levels)):
                 idx = df.index.levels[i].astype(str)
                 df.index = df.index.set_levels(idx, level=i)
-
-
 
     elif len(df.index) == 0 and len(df.columns) == 3:
         # special case of a map with one item
@@ -390,6 +389,7 @@ def is_empty(value: Union[pd.DataFrame, list]):
         return value.empty
     if isinstance(value, list):
         return len(value) == 0
+
 
 def is_timeseries(name: str) -> bool:
     """Check if the name corresponds to a time series.
