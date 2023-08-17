@@ -20,10 +20,6 @@ if not _path_tut101_data.exists():
     raise IOError("You need to run tutorial 101a first!")
 
 m = Instance.from_path(_path_tut101_data)
-
-# setting the directory the model data should be written to
-# a folder "data/" in the project directory is the default in REMix
-m.datadir = _path_tut101_data
 # %% [markdown]
 # ### Executing optimization model in GAMS
 #

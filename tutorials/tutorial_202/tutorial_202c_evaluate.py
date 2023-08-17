@@ -41,7 +41,7 @@ caps.loc[idx[:, "2050", :, "Elec", "total"], :].round(2)
 # model nodes. This is done in a similar fashion as with the converter
 # capacities.
 # %%
-transport_caps = results_loose["transport_line_caps"]
+transport_caps = results_loose["transport_caps"]
 
 transport_caps.loc[idx[:, :, :, "2050", :, "Elec", "total"], :].round(2)
 # %% [markdown]
@@ -58,7 +58,7 @@ transport_caps.loc[idx[:, :, :, "2050", :, "Elec", "total"], :].round(2)
 # (flh = brutto / line capacity).
 
 # %%
-transport_flows = results_loose["transport_line_flows_annual"]
+transport_flows = results_loose["transport_flows_annual"]
 transport_flows = transport_flows[
     transport_flows.abs() > 0.1
 ].dropna()  # Remove all flows with less than 0.1 GWh
@@ -188,7 +188,7 @@ def plot_generation_flows(df_annual):
             for node in map_wind.index.values
         ]
     )
-    n2n_flow = results_loose["transport_line_flows_annual"]
+    n2n_flow = results_loose["transport_flows_annual"]
     n2n_flow = (
         n2n_flow.reset_index()
         # .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
@@ -281,6 +281,9 @@ years = ["2020", "2030", "2040", "2050"]
 
 
 def plot_total_capacities(df, ax, nodesData, techs, years, upper=800):
+    nodesData = [n for n in nodesData if n in df.index.get_level_values(0).unique()]
+    years = [n for n in years if n in df.index.get_level_values(1).unique()]
+    techs = [n for n in techs if n in df.index.get_level_values(2).unique()]
     generation_capacities = df.loc[idx[nodesData, years, techs, :, "total"]]
     generation_capacities = (
         generation_capacities.reset_index()

@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # core_sourcesink
@@ -15,6 +15,7 @@ variables
     ) "Flows from sources across the system boundary"
 ;
 * // ## Input Files
+** // INPUT: sourcesink_config | IAO:0000100:data set
 * // ### sourcesink_config
 * // Title: Sources and Sinks Configuration
 * // Description: Configuration for sources and sinks with upper, fixed, and lower profiles and with upper, fixed, and lower sums given as bool values.
@@ -45,6 +46,7 @@ $batinclude %aggregateNodes% sourcesink_config(nodesModel,years,sourcesink_techs
 * The table headers in the parameter input sets represent the following:
 * "Title | Description| Constraints | Type |  Units | Ontology"
 
+** // INPUT: sourcesink_profile | IAO:0000100:data set
 * // ### sourcesink_profile
 * // Title: Sources and Sinks Profiles
 * // Description: Parameter for the source and sink profiles given as either upper, fixed or lower profile.
@@ -68,6 +70,7 @@ parameter sourcesink_profileIn(timeData,nodesData,years,sourcesink_techs,commodi
 option sourcesink_profileIn < sourcesink_profileLoad;
 option clear = sourcesink_profileLoad;
 
+** // INPUT: sourcesink_annualSum | IAO:0000100:data set
 * // ### sourcesink_annualSum
 * // Title: Sources and Sinks Annual Sums
 * // Description: Value for the upper, fixed or lower annual sums for the sources and sinks.
@@ -154,10 +157,11 @@ parameter sourcesink_profile(timeModel,nodesModel,years,sourcesink_techs,commodi
 sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
     $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                         and sourcesink_usesProfileIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)), 1))
-    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            sum(timeData$timeMapping(timeData,timeModelToCalc),
-                  sourcesink_profileIn(timeData,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile))
-              / timeLength(timeModelToCalc));
+    = sum((timeData,nodesData)
+            $(aggregateNodesModel(nodesData,nodesModelToCalc)
+                and timeMapping(timeData,timeModelToCalc)),
+            sourcesink_profileIn(timeData,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
+            / timeLength(timeModelToCalc));
 option clear = sourcesink_profileIn;
 
 set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);

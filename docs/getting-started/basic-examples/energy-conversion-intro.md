@@ -33,17 +33,17 @@ Per MWh of methane produced, 1.2 MWh hydrogen and 198 kg CO<sub>2</sub> are cons
 Furthermore, about 0.2 MWh of heat are produced.
 We assume a simple demand profile with a few demand values.
 
-| Component      | Parameter                  |    Value | Unit    | Comment                 |
-|:-------------- |:-------------------------- | --------:|:------- |:----------------------- |
-| Hydrogen       | Cost                       |   50.000 | €/MWh   |                         |
-| Methanation    | Methane generation         |  100.000 | MWh/h   |                         |
-|                | Hydrogen consumption       |    1.200 | -       | per energy of methane   |
-|                | CO<sub>2</sub> consumption |  198.000 | kg/MWh  | per energy of methane   |
-|                | Heat generation            |    0.200 | -       | per energy of methane   |
-|                | Variable operation cost    |    3.000 | €/MWh   | per energy of methane   |
-|                | Investment cost            |  400.000 | €/kW    | per generation capacity |
-|                | Revenue for sales of heat  |   50.000 | €/MWh   | per energy of heat      |
-| Methane        | Demand profile             |        - | -       |                         |
+| Component   | Parameter                  | Value | Unit    | Comment                 |
+|:------------|:---------------------------|------:|:--------|:------------------------|
+| Hydrogen    | Cost                       |  50.0 | €/MWh   |                         |
+| Methanation | Methane generation         | 100.0 | MWh/h   |                         |
+|             | Hydrogen consumption       |   1.2 | MWh/MWh | per energy of methane   |
+|             | CO<sub>2</sub> consumption | 198.0 | kg/MWh  | per energy of methane   |
+|             | Heat generation            |   0.2 | MWh/MWh | per energy of methane   |
+|             | Variable operation cost    |   3.0 | €/MWh   | per energy of methane   |
+|             | Investment cost            | 400.0 | €/kW    | per generation capacity |
+|             | Revenue for sales of heat  |  50.0 | €/MWh   | per energy of heat      |
+| Methane     | Demand profile             |     - | -       |                         |
 
 ## Model a single unit
 
@@ -95,7 +95,7 @@ Then, we add a value for the maximum consumption of hydrogen and CO<sub>2</sub>,
 Last, we add the cost for hydrogen like so:
 
 ```python
->>> su.parameter.accounting_sourcesinkflow.loc[("FuelCost", "global", "2030", "HydrogenImport", "Hydrogen"), "perFlow"] = 50
+>>> su.parameter.accounting_sourcesinkflow.loc[("FuelCost", "global", "2030", "HydrogenImport", "Hydrogen"), "perFlow"] = 50 # €/MWh
 
 ```
 
@@ -108,8 +108,8 @@ We do that by specifying the amount of units available, which is a single unit i
 ```
 
 With the unit in place, the information on consumption and generation of commodities linked to a specific activity of the unit is added.
-From our data table we can see that our unit should produce 100 MW of methane as output.
-As inputs 198 kg CO<sub>2</sub> per MW of methane and 1.2 MW of hydrogen per MW of methane are required.
+From our data table we can see that our unit should produce 100 MWh of methane per hour as output.
+As inputs 198 kg CO<sub>2</sub> per MWh of methane and 1.2 MWh of hydrogen are required.
 Last, 20 MWh of heat are generated per 100 MWh of methane generation.
 Both, generation and consumption data need to be specified in absolute values and are called `coefficient`:
 
@@ -118,60 +118,59 @@ The sign of the `coefficient` is negative in case of consumption and positive fo
 ```
 
 ```python
->>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Methane"), "coefficient"] = 100
->>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Hydrogen"), "coefficient"] = -120
->>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "CO2"), "coefficient"] = -198 * 100
->>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Heat"), "coefficient"] = 20
+>>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Methane"), "coefficient"] = 100 # MW per converter unit
+>>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Hydrogen"), "coefficient"] = -120 # MW per 100 MWh production of methane
+>>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "CO2"), "coefficient"] = -19_800 # per 100 MW production of methane
+>>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Heat"), "coefficient"] = 20 # per 100 MW production of methane
 
 ```
 
 ```{note}
 The connection between the inputs and outputs of the converter units is established by the so called `activity`.
-The value of the activtiy is between 0 and 1, where 0 means the units are shut down and 1 means they produce at full load.
+The value of the activity is between 0 and 1, where 0 means the units are shut down and 1 means they produce at full load.
 For our Methanation we therefore create an activity called `Methanegeneration`.
 In our example, it produces 100 MW of the commodity `Methane` per unit available and per `activity`.
 ```
 
 We can account for the variable cost of generation which is also linked through the `activity` value.
-With our setup, 100 MWh of electrical energy are generated per activity per unit of the methanation.
+With our setup, 100 MWh of electrical energy are generated per activity per unit of the methanation per time step.
 Since the variable cost given from the table is relative to the generation of a single MWh of methane, we have to transform this information to make it relative to the generation of 100 MWh by multiplying the specific cost with the total generation per activity.
 
 ```python
->>> su.parameter.accounting_converteractivity.loc[("OMVar", "global", "Methanation", "2030", "Methanegeneration"), "perActivity"] = 3 * 100
+>>> su.parameter.accounting_converteractivity.loc[("OMVar", "global", "Methanation", "2030", "Methanegeneration"), "perActivity"] = 3 * 100 # 300 € per 100 MWh production of methane
 
 ```
 
 In a first setup we only want to look at the operation of the methanation and do not investigate investment.
 Therefore, we only need a few more settings to finalize our model.
-We have to add a `lifeTime` value other than zero, otherwise the converter is not available in the model:
+We have to add a `lifeTime` value other than zero, otherwise the converter is not available in the model. We also have to add `noExpansion` to define that the model has not the degree of freedom to build new `Methanation` units or decomission the existing one:
 
 ```python
->>> su.parameter.converter_capacityparam.loc[("R1_data", "2030", "Methanation"), "noExpansion"] = 1
->>> su.parameter.converter_techparam.loc[("Methanation", "2030"), "lifeTime"] = 40
+>>> su.parameter.converter_capacityparam.loc[("R1_data", "2030", "Methanation"), "noExpansion"] = 1 # using no expansion/decomissioning
+>>> su.parameter.converter_techparam.loc[("Methanation", "2030"), "lifeTime"] = 40 # years
 
 ```
 
-A methane-demand time series is specified, which the methanation can provide the energy for.
+A methane-demand time series is specified, which the methanation can provide the produced methane for.
 We can make the converter follow a simple ramp like so:
 
 ```python
->>> su.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Methane", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -20, -40, -60, -80, -100]
+>>> su.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Methane", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -20, -40, -60, -80, -100] # MWh energy of methane in every hour
 >>> su.profile.sourcesink_profile.fillna(0, inplace=True)
->>> su.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Methane"), "usesFixedProfile"] = 1
-
-```
+>>> su.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Methane"), "usesFixedProfile"] = 1 # using fixed profile
 
 ```{note}
-Similar to the converters, negative values indicate that a commodity is consumed.
+
+Similar to the converters, negative values indicate that a commodity is consumed. In REMix it is called a `sink` when the commodity leaves the system.
 Positive values automatically indicate an import or the generation of a commodity.
 ```
 
 For the heat demand we create a sink that does not follow a time series but will result in a profit per MWh of heat generated to keep it simple in this example.
 
 ```python
->>> su.parameter.sourcesink_config.loc[("R1_data", "2030", "HeatDemand", "Heat"), "usesLowerSum"] = 1
->>> su.parameter.sourcesink_annualsum.loc[("R1_data", "2030", "HeatDemand", "Heat"), "lower"] = -np.inf
->>> su.parameter.accounting_sourcesinkflow.loc[("HeatRevenue", "global", "2030", "HeatDemand", "Heat"), "perFlow"] = 50
+>>> su.parameter.sourcesink_config.loc[("R1_data", "2030", "HeatDemand", "Heat"), "usesLowerSum"] = 1 # use a sum as lower limit for the heat demand
+>>> su.parameter.sourcesink_annualsum.loc[("R1_data", "2030", "HeatDemand", "Heat"), "lower"] = -np.inf # The amount of heat which can leave the system is infinite. The default would be 0.
+>>> su.parameter.accounting_sourcesinkflow.loc[("HeatRevenue", "global", "2030", "HeatDemand", "Heat"), "perFlow"] = 50 # €/MWh revenue for every flow of heat leaving the system
 
 ```
 
@@ -191,9 +190,14 @@ The heat revenue is an income, therefore its factor has to be negative.
 >>> su.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
 >>> su.set.yearssel = ["2030"]
 
+```
+
+Now we can run the model with first defining the directory where to write the data and take it for the model run.
+
+```python
 >>> su.datadir = "methanation-model-single-unit"
 >>> su.write()
->>> ();su.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();su.run(timeend=6, read_result=True, resultdir=su.datadir);()  # +doctest: ELIPSIS
 (...)
 
 ```
@@ -270,7 +274,7 @@ We start with a new `Instance` object and the configuration of the sources and t
 ```
 
 Now, we can decide how large the individual units can get.
-A clever way to do this is to create to assign a a coefficient of `1` per activity to our main generation commodity (here: `Methane`).
+A clever way to do this is to assign a coefficient of `1` per activity to our main generation commodity (here: `Methane`).
 
 ```python
 >>> mu.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Methane"), "coefficient"] = 1
@@ -298,7 +302,7 @@ The same is true for the variable costs.
 >>> mu.parameter.converter_capacityparam.loc[("R1_data", "2030", "Methanation"), "noExpansion"] = 1
 >>> mu.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Hydrogen"), "coefficient"] = -1.2
 >>> mu.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "CO2"), "coefficient"] = -198
->>> su.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Heat"), "coefficient"] = 0.2
+>>> mu.parameter.converter_coefficient.loc[("Methanation", "2030", "Methanegeneration", "Heat"), "coefficient"] = 0.2
 >>> mu.parameter.accounting_converteractivity.loc[("OMVar", "global", "Methanation", "2030", "Methanegeneration"), "perActivity"] = 3
 >>> mu.parameter.converter_techparam.loc[("Methanation", "2030"), "lifeTime"] = 40
 
@@ -309,13 +313,13 @@ We finish the setup and run the model:
 ```python
 >>> mu.parameter.accounting_perindicator.loc[("SystemCost", "OMVar", "global", "2030"), "perIndicator"] = 1
 >>> mu.parameter.accounting_perindicator.loc[("SystemCost", "FuelCost", "global", "2030"), "perIndicator"] = 1
->>> su.parameter.accounting_perindicator.loc[("SystemCost", "HeatRevenue", "global", "2030"), "perIndicator"] = -1
+>>> mu.parameter.accounting_perindicator.loc[("SystemCost", "HeatRevenue", "global", "2030"), "perIndicator"] = -1
 >>> mu.parameter.accounting_indicatorbounds.loc[("global", "horizon", "SystemCost"), "obj"] = -1
 >>> mu.set.yearssel = ["2030"]
 
 >>> mu.datadir = "methanation-model-multi-unit"
 >>> mu.write()
->>> ();mu.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();mu.run(timeend=6, read_result=True, resultdir=mu.datadir);()  # +doctest: ELIPSIS
 (...)
 
 ```
@@ -354,7 +358,7 @@ Then add the new `Investment` indicator to the accounting.
 >>> su.parameter.accounting_perindicator.loc[("SystemCost", "Investment", "global", "2030"), "perIndicator"] = 1
 
 >>> su.write()
->>> ();su.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();su.run(timeend=6, read_result=True, resultdir=su.datadir);()  # +doctest: ELIPSIS
 (...)
 
 >>> mu.parameter.converter_capacityparam.loc[("R1_data", "2030", "Methanation"), "unitsBuild"] = 0
@@ -362,7 +366,7 @@ Then add the new `Investment` indicator to the accounting.
 >>> mu.parameter.accounting_converterunits.loc[("Investment", "R1_data", "Methanation", "2030"), "perUnitBuild"] = 400000
 >>> mu.parameter.accounting_perindicator.loc[("SystemCost", "Investment", "global", "2030"), "perIndicator"] = 1
 >>> mu.write()
->>> ();mu.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();mu.run(timeend=6, read_result=True, resultdir=mu.datadir);()  # +doctest: ELIPSIS
 (...)
 
 ```
@@ -388,12 +392,12 @@ We can modify the demand time series (effectively changing to total methanation 
 ```python
 >>> su.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Methane", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -10, -20, -30, -40, -50]
 >>> su.write()
->>> ();su.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();su.run(timeend=6, read_result=True, resultdir=su.datadir);()  # +doctest: ELIPSIS
 (...)
 
 >>> mu.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Methane", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -10, -20, -30, -40, -50]
 >>> mu.write()
->>> ();mu.run(timeend=6, read_result=True);()  # +doctest: ELIPSIS
+>>> ();mu.run(timeend=6, read_result=True, resultdir=mu.datadir);()  # +doctest: ELIPSIS
 (...)
 
 ```
@@ -410,7 +414,7 @@ We see that only half the number of units are created since our peak demand is o
 On the model and on the result side, **there is really no difference** between the approaches shown in **this example**.
 It is your choice to handle the input data in the appropriate or preferred way.
 
-## Key Take-aways
+## Key Take Away
 
 - REMix allows you to flexibly assign conversion rates and unit sizes.
 - It is the modeler's task to size a unit and its conversion coefficients in the way best suited for his or her data available.

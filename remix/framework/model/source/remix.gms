@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * ==== global settings ====
@@ -21,6 +21,11 @@ $setglobal aggregateAccountingMean %sourcedir%/battools/aggregateAccountingMean.
 $include %sourcedir%/sets.gms
 $include %sourcedir%/accounting/input.gms
 $include %sourcedir%/accounting/annuities.gms
+
+$include %sourcedir%/methods/mga_pre.gms
+$include %sourcedir%/methods/pareto_pre.gms
+$include %sourcedir%/postcalc/declaration.gms
+$include %sourcedir%/loadgdx.gms
 
 $include %sourcedir%/core/converter.gms
 $include %sourcedir%/core/storage.gms
@@ -81,6 +86,5 @@ $include %sourcedir%/methods/mga.gms
 $include %sourcedir%/methods/iternodes.gms
 
 * if postcalc is one write the results gdx
-$include %sourcedir%/postcalc/declaration.gms
 $include %sourcedir%/postcalc/definition.gms
 $include %sourcedir%/postcalc/writegdx.gms

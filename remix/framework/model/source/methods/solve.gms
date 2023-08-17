@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 $onVerbatim
@@ -11,7 +11,7 @@ $if not set solver          $set solver          cplex
 $if not set equlist         $set equlist         0
 $if not set solvelink       $set solvelink       0
 $if not set optfile         $set optfile         1
-$if not set holdfixed       $set holdfixed       0
+$if not set holdfixed       $set holdfixed       1
 $if not set pathopt         $set pathopt         foresight
 
 * ==== general solver options ====

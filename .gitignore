@@ -29,11 +29,8 @@ metrics.txt
 !.editorconfig
 !.gitignore
 !.gitlab-ci.yml
-!ARCHITECTURE.md
-!AUTHORS.md
 !LICENSE
-!MANIFEST.in
-!README.rst
+
 # Ignore the _build folder
 /docs/_build
 !/remix

@@ -9,20 +9,18 @@ from pandas import MultiIndex
 from pandas.errors import IntCastingNaNError
 
 from remix.framework.api.dataset import DirectoryDataset
-from remix.framework.api.run import run_remix
 from remix.framework.api.run import default_run_remix_kwargs
+from remix.framework.api.run import run_remix
 from remix.framework.schema.templates import default_dataframes
+from remix.framework.schema.templates import distribute_dictionary
 from remix.framework.schema.templates import extract_sets
 from remix.framework.schema.templates import sm
-from remix.framework.schema.templates import distribute_dictionary
+from remix.framework.tools.gdx import GDXEval
 from remix.framework.tools.utilities import is_empty
 from remix.framework.tools.utilities import merge_dfs
 from remix.framework.tools.utilities import merge_dicts
-from remix.framework.tools.gdx import GDXEval
-
 
 NON_FILE_SETS = [
-    "set_distancetypes",
     "set_profiletypes",
 ]  # Sets that are in the parameters but are no input files
 
@@ -72,9 +70,9 @@ class Instance(DirectoryDataset):
     def _inherit_dataframes(self):
         """Build and update the data of an instance."""
         sets = self._inherit_sets()
-        parameters = self._inherit_tables(self.parameters)
+        parameters = self._inherit_parameters()
         timeseries = self._inherit_timeseries()
-        maps = self._inherit_tables(self.maps)
+        maps = self._inherit_maps()
         descriptor = {
             "set": sets,
             "parameter": parameters,
@@ -95,8 +93,9 @@ class Instance(DirectoryDataset):
         function. If :code:`read_results` is True, the result file is read after the optimization and results are
         available in the :code:`.result` attribute of the Instance object.
 
-        The full list of parameters for the :code:`run` method, can be obtained from the
-        :py:func:`remix.framework.api.run.run_remix` documentation.
+        A list with the most important parameters for the :code:`run` method, can be obtained from by typing
+        `remix run --help` in command line interface. A full list of all important remix parameters can be found
+        :ref:`here <cli_label>`.
 
         Parameters
         ----------
@@ -121,7 +120,7 @@ class Instance(DirectoryDataset):
             self.result = GDXEval(f"{resultdir}/{resultfile}.gdx")
         return status
 
-    def write(self, output_path=None, inspect=False, fileformat="csv", infer=True, **kwargs):
+    def write(self, output_path=None, inspect=False, fileformat="csv", infer=True, reassign=False, **kwargs):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Other parameters available are documented in the method of the parent class:
@@ -137,6 +136,8 @@ class Instance(DirectoryDataset):
             Format of the inherited files, by default "csv".
         infer : bool, optional
             Autogenerate sets, by default True.
+        reassign : bool, optional
+            When writing a scenario assign the output_path as datadir property, by default False.
 
         Returns
         -------
@@ -147,9 +148,12 @@ class Instance(DirectoryDataset):
             self.infer_set_data()
         self.update_dataframes()
         if output_path is None:
-            if not os.path.exists(self.datadir):
-                os.makedirs(self.datadir)
             output_path = self.datadir
+        else:
+            if reassign:
+                self.datadir = output_path
+        if not os.path.exists(output_path):
+            os.makedirs(output_path)
         dataframes = self.build_dataframes_to_write()
         dataframes = super().write(output_path, inspect=inspect, fileformat=fileformat, dataframes=dataframes, **kwargs)
 
@@ -178,6 +182,12 @@ class Instance(DirectoryDataset):
                         element[parameter] = element[parameter]
                     if isinstance(element[parameter].index, MultiIndex):
                         for i in range(len(element[parameter].index.levels)):
+                            if parameter_sets[i] == "set_years":
+                                element[parameter].index = (
+                                    element[parameter].index.set_levels(
+                                        element[parameter].index.levels[i].astype(str), level=i
+                                    )
+                                )
                             level = element[parameter].index.get_level_values(i).unique()
                             current_level = [l for l in level if l not in ["global", "horizon"]]
                             if parameter_sets[i] not in infer_sets:
@@ -311,7 +321,7 @@ class Instance(DirectoryDataset):
         path,
         parent_files=None,
         version="latest",
-        name="base",
+        name=".",
         roundts=1,
         logger=lambda x: None,
         inherit=True,
@@ -330,7 +340,7 @@ class Instance(DirectoryDataset):
         version : str, optional
             REMix model version, by default "latest".
         name : str, optional
-            name of the scenario, by default "base".
+            name of the scenario, by default ".".
         roundts : int, optional
             Round the timeseries to match the GAMS maximum file length restriction, by default 1.
         logger : FunctionType, optional
@@ -348,6 +358,10 @@ class Instance(DirectoryDataset):
         -------
         classinstance
             Instance of the desired class.
+
+        Example
+        -------
+        m = Instance.from_path(path="./data")
         """
         kwargs["index_names"] = index_names
         instance = super().from_path(
@@ -363,6 +377,7 @@ class Instance(DirectoryDataset):
         )
         if not inherit:
             instance.ready = False
+        instance.datadir = path
         return instance
 
     @classmethod

@@ -7,13 +7,14 @@ lang: en-US
 
 # Commodities
 
+## General concept
 The commodities represent energy carriers or physical goods in the REMix model and therefore are the nodes in the
 mathematical graph representation of a modeled system. Within a single model region multiple commodities can be
 defined, for example to account for different energy carriers like heat, electrical power or natural gas.
 
 The commodities form a central element in every model, as the balancing is based on them. All incoming and outgoing
-streams (as illustrated in the figure) will sum up to zero for each commodity in each node and in each timestep of the
-model.
+streams (as illustrated in the figure) will sum up to zero for each commodity in each node and in each time step of the
+model. Commodities can be imported, produced, stored, transported or consumed.
 
 ```{figure} /img/REMix_commodities.svg
 :align: center
@@ -36,6 +37,6 @@ the definitions of the data related to all components of REMix:
   consumption.
 - **Transport:** Transport loss coefficients always have negative sign. With a positive value, energy would be
   produced instead of lost by transport lines. Regarding the transport line flow, it is positive for a flow along the
-  line's definition (from start  to end) and negative if it the flow is in reversed direction.
+  line's definition (from start to end) and negative if the flow is in reversed direction.
 - **Storage:** Discharging has a positive sign for the commodity balance, charging a negative sign. The storage's
   respective balance has reversed signs, similar to the transport line flows.

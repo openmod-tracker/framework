@@ -31,6 +31,8 @@ idx = pd.IndexSlice
 # %%
 # initialize model structure of REMix
 m = Instance()
+
+m.datadir = "./data"
 # %% [markdown]
 # ### Defining the model scope
 #

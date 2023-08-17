@@ -178,13 +178,13 @@ def read_dat(file: str):
         # special case of a list with one item and comments
         df = pd.read_csv(file, header=None)
         df[0] = df[0].astype(str).str.split("\"")
-        df[0] =  df[0][0][0].strip()
+        df[0] = df[0][0][0].strip()
         df = df.set_index(0)
 
     return df
 
 
-def to_dat(df: pd.DataFrame, fname: str):
+def to_dat(df: pd.DataFrame, fname: str, float_format=None):
     """Transform pandas.DataFrames to :code:`.dat` files.
 
     Parameters
@@ -204,8 +204,13 @@ def to_dat(df: pd.DataFrame, fname: str):
         df_out.set_index(idx_gms, inplace=True)
 
     contents = ""
+    # if precision is not None:
+    #     float_string = '{:.' + str(precision) + 'f}'
+    #     float_format = float_string.format
+    # else:
+    #     float_format = None
     if not df.empty:
-        contents = df_out.to_string(index_names=False, sparsify=False)
+        contents = df_out.to_string(index_names=False, sparsify=False, float_format=float_format)
     else:
         if len(df.index) > 0 and len(df.columns) == 0:
             setlist = df.index.tolist()

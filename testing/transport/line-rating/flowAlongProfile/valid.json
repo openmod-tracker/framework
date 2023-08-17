@@ -1,0 +1,7 @@
+{
+  "transport_caps": {
+    "R2_model.R1_model.link1.2030.HVDC.Elec.build": 425.0,
+    "R2_model.R1_model.link1.2030.HVDC.Elec.total": 425.0,
+    "R2_model.R1_model.link1.2030.HVDC.Elec.upperLimit": 1000.0
+  }
+}

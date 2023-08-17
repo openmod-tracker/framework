@@ -51,6 +51,8 @@ if not _path_tut102_data.exists():
 
 m = Instance.from_path(_path_tut102_data)
 
+m.datadir = "./data"
+
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]

@@ -21,4 +21,5 @@ energy-conversion-indicators
 variable-renewable-energy
 slack-variables
 energy-conversion-mixed-integer
+secured-capacity
 ```

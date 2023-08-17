@@ -54,7 +54,6 @@ def example_dataframes():
     ).fillna(0)
     timeseries = {"converter_activityprofile": converter_activityprofile}
     map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")]))
-    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")]))
     map_accnodes = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "Europe"), ("DE_BA", "Europe")]))
     maps = {"map_aggregatenodesmodel": map_aggregatenodesmodel, "map_accnodes": map_accnodes}
     dataframes = {
@@ -88,6 +87,7 @@ def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
     set_nodesdata = deepcopy(sets["set_nodesdata"])
     set_nodesdata.extend(["FR", "IT"])
     index = MultiIndex.from_product([set_nodesdata, ["2050"], ["tech_a"]])
+    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE_BW"), ("DE_BA", "DE_BA")]))
     subscenario = {
         "sets": {
             "set_nodesdata": set_nodesdata,
@@ -97,7 +97,7 @@ def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
             {"unitsLowerLimit": 0, "unitsUpperLimit": 1}, index=index
         ),
     },
-        "maps": {},
+        "maps": {"map_aggregatenodesmodel": map_aggregatenodesmodel},
         "timeseries": {},
     }
     scen_sub = DirectoryDataset.from_dataframes(subscenario)
@@ -158,12 +158,13 @@ def example_multiscenario_csvfiles(tmp_path_factory, example_dataframes):
     sets = example_dataframes["sets"]
     set_nodesdata = deepcopy(sets["set_nodesdata"])
     set_nodesdata.extend(["FR", "IT"])
+    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE_BW"), ("DE_BA", "DE_BA")]))
     subscenario = {
         "sets": {
             "set_nodesdata": set_nodesdata,
         },
         "parameters": {},
-        "maps": {},
+        "maps": {"map_aggregatenodesmodel": map_aggregatenodesmodel},
         "timeseries": {},
     }
     scen_sub = DirectoryDataset.from_dataframes(subscenario)
@@ -200,6 +201,8 @@ def csv_tall_normal_maps_path(tmp_path_factory):
         first_line = check_file.readline()
         assert set(first_line.strip().split(",") ) == {'nodesData', 'timeData', 'profileTypes', 'converter_techs', 'Value', 'years'}
     return this_path
+
+
 class TestDataset:
     def test_dataframe_constructor(self, example_dataframes):
         scenario = DirectoryDataset.from_dataframes(example_dataframes)
@@ -237,7 +240,7 @@ class TestDataset:
 
     def test_path_constructor(self):
         scenario = DirectoryDataset.from_path(
-            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         assert scenario.ready, "Something went wrong during the from path construction"
@@ -247,23 +250,23 @@ class TestDataset:
 
     def test_write(self, tmp_path):
         scenario = DirectoryDataset.from_path(
-            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="dat")
-        assert len(list(tp.iterdir())) == 38
+        assert len(list(tp.iterdir())) == 39
 
     def test_write_with_support_sets(self, tmp_path):
         scenario = DirectoryDataset.from_path(
-            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="dat", support_sets=True)
-        files =[Path(f).name for f in tp.iterdir()]
+        files = [Path(f).name for f in tp.iterdir()]
         assert len(files) == 42
         assert "set_profiletypes.dat" in files, "set_profiletypes is missing"
         assert "set_timedata.dat" in files, "set_timedata is missing"
@@ -369,16 +372,16 @@ class TestDataset:
 
     def test_write_csv_roundtrip(self, tmp_path):
         scenario = DirectoryDataset.from_path(
-            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="csv")
-        assert len(list(tp.iterdir())) == 38
+        assert len(list(tp.iterdir())) == 39
 
         scenario_csv = DirectoryDataset.from_path(
-            tp, parent_files=None, version="latest", name="base"
+            tp, parent_files=None, version="latest", name="."
         )
         scenario_csv.inherit()
 
@@ -392,33 +395,30 @@ class TestDataset:
                     if len(value.columns) > 0:
                         assert set(value.columns) == set(scenario_csv.dataframes[attribute][key].columns)
 
-
     def test_named_csvs_input(self):
         scenario = DirectoryDataset.from_path(
-            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="base"
+            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="."
         )
         scenario.inherit()
 
     def test_write_tall_timeseries_with_name(self, tmp_path):
         scenario = DirectoryDataset.from_path(
-            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="base"
+            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="csv", profile_format="tall")
         scenario_tall = DirectoryDataset.from_path(
-                    tp, parent_files=None, version="latest", name="base", inherit=True
+                    tp, parent_files=None, version="latest", name=".", inherit=True
                 )
         scenario_tall.write(output_path=tmp_path, profile_format="tall", fileformat="csv")
         converter_activity_profile = read_csv(tmp_path.joinpath("converter_activityprofile.csv"))
         assert set(converter_activity_profile.columns) == set(['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeData', 'Value'])
 
-
-
     def test_write_csv_from_list(self, tmp_path, temporary_dat_files):
         scenario = DirectoryDataset.from_path(
-            temporary_dat_files, parent_files=None, version="latest", name="base"
+            temporary_dat_files, parent_files=None, version="latest", name="."
         )
         scenario.inherit()
         tp = tmp_path / "data"
@@ -452,11 +452,10 @@ class TestDataset:
 
     def test_multiscenario_dat_package(self, example_multiscenario_datfiles, tmp_path):
         dp = DataPackage(example_multiscenario_datfiles)
-        base_path = tmp_path / "base"
-        base_path.mkdir()
+        base_path = tmp_path
         sub_path = tmp_path / "sub"
         sub_path.mkdir()
-        dp.inherit_scenario("base", base_path, fileformat="dat")
+        dp.inherit_scenario(".", base_path, fileformat="dat")
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
 
         assert len(list(sub_path.iterdir())) == 10
@@ -470,18 +469,21 @@ class TestDataset:
         assert set(sets) == {"DE_BW", "FR", "IT"}
         assert tuple(df.index) == (('DE_BW', '2050', 'tech_a'), ('FR', '2050', 'tech_a'), ('IT', '2050', 'tech_a'))
 
+        aggregate_nodesmodel = read_dat(sub_path / "map_aggregatenodesmodel.dat")
+
+        assert tuple(aggregate_nodesmodel.index) == (('DE_BW', 'DE_BW'), ('DE_BA', 'DE_BA'))
+
     def test_threescenario_dat_package(
         self, example_three_level_multiscenario, tmp_path
     ):
         dp = DataPackage(example_three_level_multiscenario)
-        base_path = tmp_path / "base"
-        base_path.mkdir()
+        base_path = tmp_path
         sub_path = tmp_path / "sub"
         sub_path.mkdir()
         sub_sub_path = tmp_path / "sub_sub"
         sub_sub_path.mkdir()
 
-        dp.inherit_scenario("base", base_path, fileformat="dat")
+        dp.inherit_scenario(".", base_path, fileformat="dat")
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
         dp.inherit_scenario("sub/sub", sub_sub_path, fileformat="dat")
 
@@ -510,11 +512,10 @@ class TestDataset:
 
     def test_multiscenario_csv_package(self, example_multiscenario_csvfiles, tmp_path):
         dp = DataPackage(example_multiscenario_csvfiles)
-        base_path = tmp_path / "base"
-        base_path.mkdir()
+        base_path = tmp_path
         sub_path = tmp_path / "sub"
         sub_path.mkdir()
-        dp.inherit_scenario("base", base_path, fileformat="dat")
+        dp.inherit_scenario(".", base_path, fileformat="dat")
         dp.inherit_scenario("sub", sub_path, fileformat="dat")
 
         assert len(list(sub_path.iterdir())) == 10
@@ -527,7 +528,7 @@ class TestDataset:
 
     def test_load_package_fron_string(self, temporary_dat_files):
         dp = DataPackage(str(temporary_dat_files))
-        dataframes = dp.inherit_scenario("base")
+        dataframes = dp.inherit_scenario(".")
 
         assert set(dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
@@ -536,10 +537,9 @@ class TestDataset:
             temporary_dat_files,
             parent_files=None,
             version="latest",
-            name="base",
+            name=".",
             inherit=True,
         )
-
         assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
     def test_inherit_scenario_from_str(self, temporary_dat_files):
@@ -547,10 +547,9 @@ class TestDataset:
             str(temporary_dat_files),
             parent_files=None,
             version="latest",
-            name="base",
+            name=".",
             inherit=True,
         )
-
         assert set(scenario.dataframes["sets"]["set_nodesdata"]) == {"DE_BW"}
 
 
@@ -564,7 +563,6 @@ class TestRunner:
         assert code == 0
         assert (tmp_path / "results" / "remix.gdx").exists
 
-
     def test_failing_run(self, tmp_path):
         results = tmp_path/"results"
         results.mkdir()
@@ -572,8 +570,8 @@ class TestRunner:
 
         assert code == 3
 
-
 class TestInstance:
+
     def test_container_factory_sets_repr(self):
         MyClass = container_factory({"attribute": [1]}, "Sets")
         instance = MyClass()
@@ -602,7 +600,7 @@ class TestInstance:
 
     def test_dataframes(self):
         instance = Instance.from_path(
-            MINIMAL_LP_PATH, parent_files=None, version="latest", name="base"
+            MINIMAL_LP_PATH, parent_files=None, version="latest", name="."
         )
         dataframes = instance.dataframes
 
@@ -653,7 +651,6 @@ class TestInstance:
         assert set(dfs["sets"]["set_nodesdata"]) == set(["DE_BW", "FR"])
 
         dfs["sets"]["set_nodesdata"].append("ES")
-
         inst.assign_attributes(dfs)
 
         assert set(inst.set.nodesdata) == {"DE_BW", "FR", "ES"}
@@ -673,7 +670,6 @@ class TestInstance:
         assert set(inst_from_path.map.serialize()) == set(inst.map.serialize())
         assert set(inst_from_path.parameter.serialize()) == set(inst.parameter.serialize())
         assert set(inst_from_path.profile.serialize()) == set(inst.profile.serialize())
-
 
     def test_writing_columns_with_only_default_values_but_explicitly_set_by_user(self, example_dataframes, tmp_path_factory):
         inst = Instance.from_dataframes(example_dataframes)
@@ -832,16 +828,28 @@ class TestInstance:
         with pytest.raises(KeyError) as e_info:
             scenario = Instance.from_dataframes(wrong_dataframes)
 
+    def test_model_with_years_as_int(self, tmp_path):
+
+        m = Instance.from_path(MINIMAL_LP_PATH)
+        some_idx = m.parameter.converter_coefficient.index
+        m.parameter.converter_coefficient.index = (
+            some_idx.set_levels(some_idx.levels[1].astype(int), level=1)
+        )
+        years = m.set.years.copy()
+        m.datadir = tmp_path
+        m.write()
+        assert m.set.years == years
+
 
 class TestTransform:
-    @pytest.mark.skip(reason="depricated")
+    @pytest.mark.skip(reason="deprecated")
     def test_transform_dat_to_no_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 38
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search(r"\,\,+", first_line))
@@ -849,11 +857,11 @@ class TestTransform:
 
     def test_transform_dat_to_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
-        assert len(list(tmp_path.iterdir())) == 38
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        assert len(list(tmp_path.iterdir())) == 39
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search(r"\,\,+", first_line))
@@ -862,10 +870,10 @@ class TestTransform:
     def test_transform_index_csv_to_dat(self, tmp_path):
         transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="dat")
         assert len(list(tmp_path.iterdir())) == 21
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not  in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             dat_in_name = ".dat" in _file.as_posix()
-            assert dat_in_name,  f"Error at {_file}"
+            assert dat_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search(r"\s\s+\d+", first_line))
@@ -873,8 +881,8 @@ class TestTransform:
 
     def test_transform_no_index_csv_to_dat(self, tmp_path):
         transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="dat")
-        assert len(list(tmp_path.iterdir())) == 38
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        assert len(list(tmp_path.iterdir())) == 39
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             dat_in_name = ".dat" in _file.as_posix()
             assert dat_in_name,  f"Error at {_file}"
@@ -885,8 +893,8 @@ class TestTransform:
 
     def test_add_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="csv")
-        assert len(list(tmp_path.iterdir())) == 38
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        assert len(list(tmp_path.iterdir())) == 39
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
             assert csv_in_name,  f"Error at {_file}"
@@ -895,14 +903,14 @@ class TestTransform:
                 names = not bool(re.search(r"\,\,+", first_line))
                 assert names, f"Error at {_file}"
 
-    @pytest.mark.skip(reason="depricated")
+    @pytest.mark.skip(reason="deprecated")
     def test_remove_index_csv(self, tmp_path):
         transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv")
         assert len(list(tmp_path.iterdir())) == 21
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search(r"\,\,+", first_line))
@@ -910,11 +918,11 @@ class TestTransform:
 
     def test_transform_from_tall_normal_maps_to_dat(self, csv_tall_normal_maps_path, tmp_path):
         transform_dataset(csv_tall_normal_maps_path, tmp_path, outformat="dat")
-        assert len(list(tmp_path.iterdir())) == 38
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        assert len(list(tmp_path.iterdir())) == 39
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         for _file in non_set_map:
             dat_in_name = ".dat" in _file.as_posix()
-            assert dat_in_name,  f"Error at {_file}"
+            assert dat_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search(r"\s\s+\d+", first_line))
@@ -922,13 +930,13 @@ class TestTransform:
 
     def test_transform_dat_to_csv_scenarios(self, tmp_path):
         transform_dataset(MINIMAL_LP_SUBSCENARIOS_PATH, tmp_path, outformat="csv")
-        assert len(list(tmp_path.iterdir())) == 39
-        non_set_map = [fil for fil in Path(tmp_path).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        assert len(list(tmp_path.iterdir())) == 40
+        non_set_map = [fil for fil in Path(tmp_path).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         non_set_map = [fil for fil in non_set_map if not fil.is_dir()]
-        scenario_dirs = [fil for fil in Path(tmp_path).iterdir()  if  fil.is_dir()]
+        scenario_dirs = [fil for fil in Path(tmp_path).iterdir() if fil.is_dir()]
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search(r"\,\,+", first_line))
@@ -936,11 +944,11 @@ class TestTransform:
 
         scen = scenario_dirs[0]
         assert len(list(scen.iterdir())) == 6
-        non_set_map_scen = [fil for fil in scen.iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        non_set_map_scen = [fil for fil in scen.iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
 
         for _file in non_set_map_scen:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 no_names = bool(re.search(r"\,\,+", first_line))
@@ -949,10 +957,10 @@ class TestTransform:
     def test_transform_frictionless(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, frictionless=True)
         assert len(list(tmp_path.iterdir())) == 42
-        non_set = [fil for fil in Path(tmp_path).iterdir() if (not "set_" in fil.name)]
+        non_set = [fil for fil in Path(tmp_path).iterdir() if ("set_" not in fil.name)]
         for _file in non_set:
             csv_in_name = ".csv" in _file.as_posix()
-            assert csv_in_name,  f"Error at {_file}"
+            assert csv_in_name, f"Error at {_file}"
             with open(_file, "r") as check_file:
                 first_line = check_file.readline()
                 names = not bool(re.search(r"\,\,+", first_line))
@@ -960,4 +968,4 @@ class TestTransform:
 
         with open(tmp_path.joinpath("converter_activityprofile.csv"), "r") as check_file:
             first_line = check_file.readline()
-            assert set(first_line.strip().split(",") ) == {'nodesData', 'timeData', 'profileTypes', 'converter_techs', 'Value', 'years'}
+            assert set(first_line.strip().split(",")) == {'nodesData', 'timeData', 'profileTypes', 'converter_techs', 'Value', 'years'}

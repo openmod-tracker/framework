@@ -1,8 +1,8 @@
-import logging
+import re
 from io import StringIO
 from os.path import join
 from pathlib import Path
-import re
+
 from remix.framework.api.dataset import DirectoryDataset
 from remix.framework.schema.templates import sm
 from remix.framework.tools.utilities import build_timeseries_range
@@ -10,7 +10,6 @@ from remix.framework.tools.utilities import build_timeseries_range
 try:
     import polars as pl
 except ImportError as e:
-    logging.warning("To use the polars backend, install the polars library. Tip: use pip install remix.framework[polars]")
     pl = None
 
 
@@ -24,7 +23,7 @@ class PolarsDataset(DirectoryDataset):
     files : list, optional
         List of files contained in the object, by default empty list.
     name : str, optional
-        Name of the scenario, by default "base".
+        Name of the scenario, by default ".".
     parent_files : list, optional
         Files of parent scenario, by default empty list.
     path : str, optional
@@ -66,9 +65,9 @@ class PolarsDataset(DirectoryDataset):
         value_columns = [col for col in all_columns if col not in index_columns]
         if len(df_list) > 0:
             df_out = pl.concat(df_list)
-            value_columns = [pl.col(vc).last()  for vc in value_columns if vc in df_out.columns]
+            value_columns = [pl.col(vc).last() for vc in value_columns if vc in df_out.columns]
             if "Value" in df_out.columns:
-                df_out = df_out.pivot(values="Value", index=index_columns[:-1], columns=index_columns[-1])
+                df_out = df_out.pivot(values="Value", index=index_columns[:-1], columns=index_columns[-1], aggregate_function="first")
             if len(value_columns) != 0:
                 if "t0001" not in df_out.columns:
                     df_out.groupby(by=index_columns).agg(value_columns)

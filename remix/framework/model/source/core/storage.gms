@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2022 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # core_storage
@@ -15,8 +15,14 @@ integer variables
     ) "Total integer number of active storage units in the system"
 
 positive variables
+** // OUTPUT: storage_unitsBuild | OEO_00000350:quantity value
+* // ### storage_unitsBuild
+* // Title: Storage units build
   storage_unitsBuild(nodesModel,years,storage_techs,vintage
     ) "Number of storage units built"
+** // OUTPUT: storage_unitsDecom | OEO_00000350:quantity value
+* // ### storage_unitsDecom
+* // Title: Storage units decomissioned
   storage_unitsDecom(nodesModel,years,storage_techs,vintage
     ) "Number of storage units decommissioned"
   storage_unitsTotal(nodesModel,years,storage_techs,vintage
@@ -28,20 +34,32 @@ positive variables
     ) "Positive storage level changes"
   storage_discharge(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Negative storage level changes"
-
+** // OUTPUT: storage_unitsStateTracker | OEO_00000350:quantity value
+* // ### storage_unitsStateTracker
+* // Title: Storage units state tracker
   storage_unitsStateTracker(nodesModel,years,yearsCom,storage_techs,vintage,degradation_states
     ) "Degradation state tracking based on unit age and usage"
+** // OUTPUT: storage_unitsStateTrackerDecom | OEO_00000350:quantity value
+* // ### storage_unitsStateTrackerDecom
+* // Title: Storage units decomissioning tracker
   storage_unitsStateTrackerDecom(nodesModel,years,yearsCom,storage_techs,vintage,degradation_states
     ) "Number of decommissioned units having been used up to a certain number of cycles."
-
+** // OUTPUT: storage_levelPerAge | OEO_00000350:quantity value
+* // ### storage_levelPerAge
+* // Title: Storage levels per unit type and age
   storage_levelPerAge(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity
     ) "Storage level per unit of a certain degradation_state, and commodity"
+** // OUTPUT: storage_chargePerAge | OEO_00000350:quantity value
+* // ### storage_chargePerAge
+* // Title: Storage charges per unit type and age
   storage_chargePerAge(timeModel,nodesModel,years,yearsCom,storage_techs,vintage,commodity
-    ) "Commodity charged into the units of a certain degradation state(Influx)"
+    ) "Commodity charged into the units of a certain degradation state,Influx"
 
   storage_losses(timeModel,nodesModel,years,storage_techs,vintage,commodity
     ) "Amount of stored commodities lost due to self discharge"
-
+** // OUTPUT: storage_unitsSoC | OEO_00000350:quantity value
+* // ### storage_unitsSoC
+* // Title: Storage units per state of charge
   storage_unitsSoC(timeModel,nodesModel,years,storage_techs,vintage,soc_statesIn
     ) "Units at certain SoC."
 
@@ -56,6 +74,7 @@ SOS1 variables
 * "Title | Description| Constraints | Type |  Units | Ontology"
 
 * // ## Input Files
+** // INPUT: storage_reservoirParam | IAO:0000100:data set
 * // ### storage_reservoirParam
 * // Title: Storage Reservoir Parameters
 * // Description: Storage reservoir parameters describe the expansion boundary conditions for storage.
@@ -78,6 +97,7 @@ parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reser
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam) storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam) sum
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")            smin
 
+** // INPUT: storage_techParam | IAO:0000100:data set
 * // ### storage_techParam
 * // Title: Storage Technology Parameters
 * // Description: Storage technology parameters describe the operational properties of the storage.
@@ -87,8 +107,8 @@ set pc_storage_techParam
     lifeTime                     "Technical lifetime | Technical lifetime of the unit for calculating decommissioning | minimum:0 | integer | {span} | OEO_00000339:operational life time"
     freeDecom                    "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} | OEO_00000339:program parameter"
     mipUnits                     "MIP units | Model the units of the technology as integer values | | boolean | {none} | OEO_00000339:program parameter"
-    levelLowerLimit              "Storage level lower limit | Factor per unit for the lower limit of the storage level | minimum:0;maximum:1;lessThan:['levelUpperLimit'] | number | {none} | OEO_00000104:constraint"
-    levelUpperLimit              "Storage level upper limit | Factor per unit for the upper limit of the storage level | minimum:0;maximum:1 | number | {none} | OEO_00000104:constraint"
+    levelLowerLimit              "Storage level lower limit | Factor per unit for the lower limit of the storage level, overwritten if respective pc_storage_levelProfile is set | minimum:0;maximum:1;lessThan:['levelUpperLimit'] | number | {none} | OEO_00000104:constraint"
+    levelUpperLimit              "Storage level upper limit | Factor per unit for the upper limit of the storage level, overwritten if respective pc_storage_levelProfile is set | minimum:0;maximum:1 | number | {none} | OEO_00000104:constraint"
     annualDegradation            "Annual Degradation | Yearly reduction of upper limit due to storage unit degradation | minimum:0;maximum:1;lessThan:['levelUpperLimit'] | number | {none} | OEO_00000339:program parameter"
     usageDegradation             "Usage Degradation | Indicate whether the storage unit has charge-based degradation states | | boolean | {none} | OEO_00000339:program parameter"
     sequentialDegradationStates  "Sequential Degradation States | The unit states of degradation have to be used in sequential order and can only involve two neighboring states of degradation at any time | | boolean | {none} | OEO_00000339:program parameter"
@@ -111,6 +131,7 @@ storage_hasDegradation(storage_techs,vintage)
     or storage_techParam(storage_techs,vintage,"usageDegradation"))
   = yes;
 
+** // INPUT: storage_sizeParam | IAO:0000100:data set
 * // ### storage_sizeParam
 * // Title: Storage Size Parameters
 * // Description: Storage size parameters set the size and self discharge rate of storage per unit and time step.
@@ -128,6 +149,7 @@ $offDelim
 $if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities and losses for storage units included"
 ;
 $onempty
+** // INPUT: storage_SoCParam | IAO:0000100:data set
 * // ### storage_SoCParam
 * // Title: Storage State of Charge Parameters
 * // Description: Storage state-of-charge (SoC) parameters describe SOC-dependent storage characteristics.
@@ -150,6 +172,7 @@ set soc_states(soc_statesIn);
 soc_states(soc_statesIn)$(smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"cRate")) > 0
                           or smax((storage_techs,vintage), storage_SoCParam(storage_techs,vintage,soc_statesIn,"eRate")) > 0) = yes;
 
+** // INPUT: storage_degradationParam | IAO:0000100:data set
 * // ### storage_degradationParam
 * // Title: Storage Degradation Parameters
 * // Description: Storage degradation parameters describe the degradation of the storage.
@@ -179,21 +202,23 @@ storage_degradationParam(storage_techs,vintage,"new","maxFullCycles")
 set storage_usedDegradation(storage_techs,vintage,degradation_states);
 option storage_usedDegradation < storage_degradationParam;
 
+** // INPUT: storage_levelProfile | IAO:0000100:data set
 * // ### storage_levelProfile
 * // Title: Storage Level Profiles
 * // Description: Storage level profiles set the limits of storage activities at an hourly level.
 * // {table_storage_levelProfile}
 set pc_storage_levelProfile
     /
-    lower               "Lower storage level profile | Lower profile for storage level |"
-    upper               "Upper storage level profile | Upper profile for storage level |"
-    fixed               "Fixed storage level profile | Fixed profile for storage level |"
+    lower               "Lower storage level profile | Lower profile for storage level, overwrites levelLowerLimit set in pc_storage_techParam |"
+    upper               "Upper storage level profile | Upper profile for storage level, overwrites levelUpperLimit set in pc_storage_techParam |"
+    fixed               "Fixed storage level profile | Fixed profile for storage level, overwrites level limits set in pc_storage_techParam |"
     /;
 table storage_levelProfileLoad(nodesData,years,storage_techs,pc_storage_levelProfile,timeData)
 $onDelim
 $if exist %gams.scrDir%/storage_levelprofile.csv $include %gams.scrDir%/storage_levelprofile.csv
+$if exist %gams.scrDir%/storage_levelprofile.csv $log "Storage level profiles given. Warning: will overwrite level limits for respective technologies."
 $offDelim
-$if not exist %gams.scrDir%/storage_levelprofile.csv $log "No profile for storage level limits included."
+$if not exist %gams.scrDir%/storage_levelprofile.csv $log "No profile for storage level limits included"
 ;
 parameter storage_levelProfileIn(timeData,nodesData,years,storage_techs,pc_storage_levelProfile);
 option storage_levelProfileIn < storage_levelProfileLoad;
@@ -292,6 +317,22 @@ storage_usedTechCom(nodesModel,years,storage_techs,vintage,commodity)
         and storage_usedCom(storage_techs,vintage,commodity))
     = yes;
 
+
+* // ## Load units from gdx file
+$iftheni.cfgdx not %capsfromgdx%==None
+storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild")
+  = sum((accNodesModel,accYears,vintage)
+          $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
+        storage_units(accNodesModel,accYears,storage_techs,vintage,"build"));
+storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
+  = sum((accNodesModel,accYears,vintage)
+          $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
+        storage_units(accNodesModel,accYears,storage_techs,vintage,"total"));
+storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
+  = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
+storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")
+  = yes;
+$endif.cfgdx
 
 * ==== aggregation of profiles ====
 * derive upper and lower profiles then aggregate
@@ -401,12 +442,12 @@ storage_unitsDecom.lo(nodesModel,yearsToCalc,storage_techs,vintage)
     = storage_unitsDecom.l(nodesModel,yearsToCalc,storage_techs,vintage)
 
 * Calculate planned unit expansion
-parameter storage_unitPlanned(nodesModel,years,storage_techs,vintage);
-storage_unitPlanned(nodesModel,years,storage_techs,vintage) = 0;
+parameter storage_unitsPlanned(nodesModel,years,storage_techs,vintage);
+storage_unitsPlanned(nodesModel,years,storage_techs,vintage) = 0;
 loop(years,
-  storage_unitPlanned(nodesModel,years,storage_techs,vintage)
+  storage_unitsPlanned(nodesModel,years,storage_techs,vintage)
     =
-    storage_unitPlanned(nodesModel,years-1,storage_techs,vintage)
+    storage_unitsPlanned(nodesModel,years-1,storage_techs,vintage)
         $storage_usedTech(nodesModel,years-1,storage_techs,vintage)
     + storage_unitsBuild.l(nodesModel,years,storage_techs,vintage)
         $storage_availTech(nodesModel,years,storage_techs,vintage)
@@ -416,16 +457,16 @@ loop(years,
 
 * Set initial state for planned units
 storage_unitsTotal.l(nodesModel,years,storage_techs,vintage)
-  = storage_unitPlanned(nodesModel,years,storage_techs,vintage)
+  = storage_unitsPlanned(nodesModel,years,storage_techs,vintage)
 
 * Calculate if planned unit expansion is bounded by upper and lower limits
 set storage_unitBoundsFixed(nodesModel,years,storage_techs);
 storage_unitBoundsFixed(nodesModel,years,storage_techs)
   $(sum(vintage$storage_usedTech(nodesModel,years,storage_techs,vintage),
-        storage_unitPlanned(nodesModel,years,storage_techs,vintage))
+        storage_unitsPlanned(nodesModel,years,storage_techs,vintage))
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
   and sum(vintage$storage_usedTech(nodesModel,years,storage_techs,vintage),
-        storage_unitPlanned(nodesModel,years,storage_techs,vintage))
+        storage_unitsPlanned(nodesModel,years,storage_techs,vintage))
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit"))
   = yes;
 
