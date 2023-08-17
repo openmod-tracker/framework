@@ -15,14 +15,19 @@ $offListing
 ** // SET: timeData | Time model | OEO_00140043:time stamp | set_timedata.csv
 * timeData is aggregated to timeModel via BATINCLUDE
 
-$if not set timeres             $setglobal timeres              1
+$if not set timeres        $setglobal timeres              1
 set timeData   "Time data describes the time steps of the input data." / t0001*t8760 /;
 $eval timeModelSteps ceil(card(timeData)/%timeres%)
 set timeModel  "Time model describes the time steps of the model run." / tm1*tm%timeModelSteps% /;
 set timeHelper "Aggregation helper of time mapping operation"          / th1*th%timeres% /;
 
-$if not set timestart           $setglobal timestart            1
-$if not set timeend             $setglobal timeend              %timeModelSteps%
+$ife %DEBUG%=1             $setglobal timestart            8
+$ife %DEBUG%=1             $setglobal timeend             16
+$ife %DEBUG%=2             $setglobal timestart            1
+$ife %DEBUG%=2             $setglobal timeend             48
+
+$if not set timestart      $setglobal timestart            1
+$if not set timeend        $setglobal timeend              %timeModelSteps%
 
 abort$(%timeend% > card(timeModel) or %timeend% < 1)
       "Specified end time must be within the time range 1 - %timeModelSteps%."
@@ -31,18 +36,14 @@ abort$(%timestart% > card(timeModel) or %timestart% < 1)
 abort$(%timestart% > %timeend%)
       "Specified start time must be smaller or equal to end time."
 
+set timeModelToCalc(timeModel) "Time steps to be calculated"  / tm%timestart%*tm%timeend% /;
 $onVerbatim
-$ife %DEBUG%=0  set timeModelToCalc(timeModel) "Time steps to be calculated"  / tm%timestart%*tm%timeend% /;
-$ife %DEBUG%=1  set timeModelToCalc(timeModel)   / tm0008*tm0016 /;
-$ife %DEBUG%=2  set timeModelToCalc(timeModel)   / tm0001*tm0048 /;
 
 set timeMappingHelper(timeData, timeModel, timeHelper) / #timeData : (#timeModel . #timeHelper)  /;
 set timeMapping(timeData, timeModel);
 option timeMapping < timeMappingHelper;
-DISPLAY timeMapping;
 parameter timeLength(timeModel);
 timeLength(timeModel) = sum(timeData$timeMapping(timeData,timeModel), 1);
-DISPLAY timeLength;
 
 $if not set aggregatelinks   $setglobal aggregatelinks    1
 $offVerbatim
