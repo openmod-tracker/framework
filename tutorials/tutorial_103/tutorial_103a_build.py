@@ -90,9 +90,9 @@ link_connections
 # We can use different link types.
 # %%
 # "link_lengthParam"
-terrains = ["land", "sea"]
+link_types = ["land", "sea"]
 
-link_lengths = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, terrains]))
+link_lengths = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, link_types]))
 link_lengths.loc[idx["R1__R2", "land"], ["length"]] = 1006.3
 link_lengths.loc[idx["R2__R3", "land"], ["length"]] = 660.1
 link_lengths.loc[idx["R1__R3", "land"], ["length"]] = 528.8
@@ -164,7 +164,9 @@ coef_per_flow
 # %%
 # "link_coefPerDistance"
 coef_per_dist = pd.DataFrame(
-    index=pd.MultiIndex.from_product([link_techs, m.set.yearssel, commodity, terrains])
+    index=pd.MultiIndex.from_product(
+        [link_techs, m.set.yearssel, commodity, link_types]
+    )
 )
 coef_per_dist.loc[
     idx[:, :, :, "land"], idx["coefPerDistance"]
@@ -173,7 +175,7 @@ coef_per_dist.loc[
 )  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km length
 coef_per_dist.loc[idx[:, :, :, "sea"], idx["coefPerDistance"]] = -0.00003
 
-m.parameter.add(coef_per_dist, "link_coefperlength")
+m.parameter.add(coef_per_dist, "link_coefperdistance")
 coef_per_dist
 # %% [markdown]
 # Define indicators for each line built
@@ -196,7 +198,7 @@ link_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
 link_indicators.loc[idx["OMFix", "global"], "perLineTotal"] = 1.8
 link_indicators = link_indicators.fillna(0)
 
-m.parameter.add(link_indicators, "accounting_linkLine")
+m.parameter.add(link_indicators, "accounting_linkline")
 link_indicators
 # %% [markdown]
 # Define indicators for each line-km built (this needs the additional set for
@@ -205,7 +207,7 @@ link_indicators
 # "accounting_linkDistance"
 indicators_length = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, link_techs, m.set.yearssel, terrains]
+        [cost_indicators, area, link_techs, m.set.yearssel, link_types]
     )
 )
 indicators_length.loc[idx["Invest", "global", :, :, "land"], "perDistanceBuild"] = 0.544
@@ -223,7 +225,7 @@ indicators_length.loc[idx["Invest", "global", :, :, "sea"], "useAnnuity"] = 1
 indicators_length.loc[idx["OMFix", "global", :, :, "sea"], "perDistanceTotal"] = 0.00975
 indicators_length = indicators_length.fillna(0)
 
-m.parameter.add(indicators_length, "accounting_linkDistance")
+m.parameter.add(indicators_length, "accounting_linkdistance")
 indicators_length
 # %% [markdown]
 # ### Adding additional demand and converters to the model

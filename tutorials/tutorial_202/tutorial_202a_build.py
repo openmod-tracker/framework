@@ -788,7 +788,7 @@ coef_per_dist.loc[
 )  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km length
 coef_per_dist.loc[idx[:, :, :, "sea"], idx["coefPerDistance"]] = -0.00003
 
-m.parameter.add(coef_per_dist, "link_coefperlength")
+m.parameter.add(coef_per_dist, "link_coefperdistance")
 coef_per_dist
 # %% [markdown]
 # Define indicators for each line built
@@ -808,7 +808,7 @@ link_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
 link_indicators.loc[idx["OMFix", "global"], "perLineTotal"] = 1.8
 link_indicators = link_indicators.fillna(0)
 
-m.parameter.add(link_indicators, "accounting_linkLine")
+m.parameter.add(link_indicators, "accounting_linkline")
 link_indicators
 # %% [markdown]
 # Define indicators for each line-km built (this needs the additional set for
@@ -835,7 +835,7 @@ indicators_length.loc[idx["OMFix", "global", :, :, "sea"], "perDistanceTotal"] =
 indicators_length.loc[idx["OMVar", "global", :, :, "sea"], "perFlow"] = 0.00002
 indicators_length = indicators_length.fillna(0)
 
-m.parameter.add(indicators_length, "accounting_linkDistance")
+m.parameter.add(indicators_length, "accounting_linkdistance")
 indicators_length
 # %% [markdown]
 # #### The storage reservoir
