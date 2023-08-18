@@ -249,7 +249,7 @@ $if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage
 $if not exist %gams.scrDir%/set_storage_techs.csv $log "No set elements for storage technologies included."
 /;
 * Developer Note: Link techs are grid components, there is no class that contains both lines and gas pipelines.
-** // SET: link_techs | Transport technologies | OEO_00020006:grid component | set_link_techs.csv
+** // SET: link_techs | Link technologies | OEO_00020006:grid component | set_link_techs.csv
 set link_techs(techs) "Link techs describes the link technologies in the model." /
 $if exist %gams.scrDir%/set_link_techs.csv $include %gams.scrDir%/set_link_techs.csv
 $if not exist %gams.scrDir%/set_link_techs.csv $log "No set elements for link technologies included."
@@ -286,8 +286,8 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 * ==== links aggregation ====
 ** // INPUT: link_StartEnd | IAO:0000100:data set
 * // ### link_StartEnd
-* // Title: Transport Link Start to End
-* // Description: Transport links describes the start and end model nodes.
+* // Title: Link Start to End
+* // Description: Links describe the start and end model nodes.
 * // {table_link_StartEnd}
 set pc_link_StartEnd
     /
@@ -309,7 +309,7 @@ check_linkStartEnd(linksData)
         or sum(nodesData$link_StartEndIn(nodesData,linksData,"end"), 1) <> 1 )
     = yes;
 
-abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Transport: One or more links do not have exactly one starting and one ending node"
+abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Link: One or more links do not have exactly one starting and one ending node"
 
 parameter link_StartEnd(nodesModel,linksData,pc_link_StartEnd);
 $batinclude %aggregateNodes% link_StartEnd(nodesModel,linksData,pc_link_StartEnd) link_StartEndIn(nodesData,linksData,pc_link_StartEnd) sum

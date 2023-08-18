@@ -10,13 +10,13 @@ $onVerbatim
 $if not set opfmethod        $setglobal opfmethod         angle
 
 $iftheni.opfmethod %opfmethod%==kirchhoff
-$log Transport: Using Kirchhoff DC optimal power flow
+$log Link: Using Kirchhoff DC optimal power flow
 $elseifi.opfmethod %opfmethod%==angle
-$log Transport: Using voltage angle based DC optimal power flow
+$log Link: Using voltage angle based DC optimal power flow
 $elseifi.opfmethod %opfmethod%==disable
-$log Transport: Using DC transport instead of DC optimal power flow
+$log Link: Using DC Link instead of DC optimal power flow
 $else.opfmethod
-$abort Transport: No valid DC optimal power flow method
+$abort Link: No valid DC optimal power flow method
 $endif.opfmethod
 $offVerbatim
 
@@ -53,8 +53,8 @@ variables
 * // ## Input Files
 ** // INPUT: link_linesParam | IAO:0000100:data set
 * // ### link_linesParam
-* // Title: Transport Lines Parameters
-* // Description: Transport line parameters describe the lines building and decommissioning of links.
+* // Title: Link Lines Parameters
+* // Description: Link line parameters describe the lines building and decommissioning of links.
 * // {table_link_linesParam}
 set pc_link_linesParam
     /
@@ -98,8 +98,8 @@ option clear = link_flowProfileLoad;
 
 ** // INPUT: link_techParam | IAO:0000100:data set
 * // ### link_techParam
-* // Title: Transport Technology Parameters
-* // Description: Transport tech parameters describe the operational properties of the links.
+* // Title: Link Technology Parameters
+* // Description: Link tech parameters describe the operational properties of the links.
 * // {table_link_techParam}
 set pc_link_techParam
     /
@@ -117,8 +117,8 @@ $if not exist %gams.scrDir%/link_techparam.csv $log "No technology parameters fo
 
 ** // INPUT: link_coefficient | IAO:0000100:data set
 * // ### link_coefficient
-* // Title: Transport Coefficients
-* // Description: Transport coefficients describe the flow properties of the links.
+* // Title: Link Coefficients
+* // Description: Link coefficients describe the flow properties of the links.
 * // {table_link_coefficient}
 set pc_link_coefficient
     /
@@ -135,8 +135,8 @@ $if not exist %gams.scrDir%/link_coefficient.csv $log "No coefficients for maxim
 
 ** // INPUT: link_coefPerFlow | IAO:0000100:data set
 * // ### link_coefPerFlow
-* // Title: Transport Coefficients per Flow
-* // Description: Transport coefficients per flow describe the effect of flow events on links.
+* // Title: Link Coefficients per Flow
+* // Description: Link coefficients per flow describe the effect of flow events on links.
 * // {table_link_coefPerFlow}
 set pc_link_coefPerFlow
     /
@@ -151,8 +151,8 @@ $if not exist %gams.scrDir%/link_coefperflow.csv $log "No coefficients for losse
 
 ** // INPUT: link_coefPerDistance | IAO:0000100:data set
 * // ### link_coefPerDistance
-* // Title: Transport Coefficients per Distance
-* // Description: Transport coefficients per distance describe the effect of flow events on links as function of the distance.
+* // Title: Link Coefficients per Distance
+* // Description: Link coefficients per distance describe the effect of flow events on links as function of the distance.
 * // {table_link_coefPerDistance}
 set pc_link_coefPerDistance
     /
@@ -167,8 +167,8 @@ $if not exist %gams.scrDir%/link_coefperdistance.csv $log "No coefficients for l
 
 ** // INPUT: link_reactPerDistance | IAO:0000100:data set
 * // ### link_reactPerDistance
-* // Title: Transport Reactacnce per Distance
-* // Description: Transport reactance per distance can be given for electrical power lines.
+* // Title: Link Reactacnce per Distance
+* // Description: Link reactance per distance can be given for electrical power lines.
 * // {table_link_reactPerDistance}
 set pc_link_reactPerDistance
     /
@@ -199,7 +199,7 @@ $if not exist %gams.scrDir%/link_lengthparam.csv $log "No lengths for links incl
 
 ** // INPUT: link_gridSegments | IAO:0000100:data set
 * // ### link_gridSegments
-* // Title: Transport Grid Segments
+* // Title: Link Grid Segments
 * // Description: Used to specify calculation method for certain grid segments.
 * // {table_link_gridSegments}
 set pc_link_gridSegments
@@ -640,7 +640,7 @@ equations
 
 * ==== equation definition ====
 * // ## Equations
-* // ### Transport Lines Balance
+* // ### Link Lines Balance
 * // Ensures that the link between nodes is balanced.
 * // {Eq_link_linesBalance}
 Eq_link_linesBalance(linksModelToCalc,yearsSel,link_techs,vintage)
@@ -662,7 +662,7 @@ Eq_link_linesBalance(linksModelToCalc,yearsSel,link_techs,vintage)
     - link_linesDecom(linksModelToCalc,yearsSel,link_techs,vintage)
         $link_usedTech(linksModelToCalc,yearsSel,link_techs,vintage);
 
-* // ### Transport Lines Fixed Decommissioning
+* // ### Link Lines Fixed Decommissioning
 * // Balances fixed line decommissioning.
 * // {Eq_link_linesFixedDecom}
 Eq_link_linesFixedDecom(linksModelToCalc,yearsSel,link_techs,vintage)
@@ -678,7 +678,7 @@ Eq_link_linesFixedDecom(linksModelToCalc,yearsSel,link_techs,vintage)
             and years.val <= yearsSel.val - link_techParam(link_techs,vintage,'LifeTime')),
         link_linesBuild(linksModelToCalc,years,link_techs,vintage));
 
-* // ### Transport Lines Free Decommissioning
+* // ### Link Lines Free Decommissioning
 * // Balances free line decommissioning.
 * // {Eq_link_linesFreeDecom}
 Eq_link_linesFreeDecom(linksModelToCalc,yearsSel,link_techs,vintage)
@@ -708,7 +708,7 @@ Eq_link_linesFreeDecom(linksModelToCalc,yearsSel,link_techs,vintage)
             and yearsToCalc.val <= yearsSel.val - link_techParam(link_techs,vintage,'LifeTime')),
         link_linesBuild(linksModelToCalc,yearsToCalc,link_techs,vintage));
 
-* // ### Transport Lines Lower Limit
+* // ### Link Lines Lower Limit
 * // Ensures line capacity lower limits.
 * // {Eq_link_linesLowerLimit}
 Eq_link_linesLowerLimit(linksModelToCalc,yearsSel,link_techs)
@@ -719,7 +719,7 @@ Eq_link_linesLowerLimit(linksModelToCalc,yearsSel,link_techs)
     =g=
     link_linesParam(linksModelToCalc,yearsSel,link_techs,"linesLowerLimit");
 
-* // ### Transport Lines Upper Limit
+* // ### Link Lines Upper Limit
 * // Ensures line capacity upper limits.
 * // {Eq_link_linesUpperLimit}
 Eq_link_linesUpperLimit(linksModelToCalc,yearsSel,link_techs)
@@ -731,7 +731,7 @@ Eq_link_linesUpperLimit(linksModelToCalc,yearsSel,link_techs)
     =l=
     link_linesParam(linksModelToCalc,yearsSel,link_techs,"linesUpperLimit");
 
-* // ### Transport Lines Total MIP
+* // ### Link Lines Total MIP
 * // Ensures number of MIP lines.
 * // {Eq_link_linesTotalMIP}
 Eq_link_linesTotalMIP(linksModelToCalc,yearsSel,link_techs,vintage)
@@ -742,7 +742,7 @@ Eq_link_linesTotalMIP(linksModelToCalc,yearsSel,link_techs,vintage)
     =e=
     link_linesTotal_MIP(linksModelToCalc,yearsSel,link_techs,vintage);
 
-* // ### Transport Lines Flow Along Upper Limit
+* // ### Link Lines Flow Along Upper Limit
 * // Ensures lines flow along upper limit.
 * // {Eq_link_flowAlongUpperLimit}
 Eq_link_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,link_techs,vintage)
@@ -755,7 +755,7 @@ Eq_link_flowAlongUpperLimit(timeModelSel,linksModelToCalc,yearsSel,link_techs,vi
     * link_techParam(link_techs,vintage,"flowUpperLimit")
     ;
 
-* // ### Transport Lines Flow Against Upper Limit
+* // ### Link Lines Flow Against Upper Limit
 * // Ensures lines flow against upper limit.
 * // {Eq_link_flowAgainstUpperLimit}
 Eq_link_flowAgainstUpperLimit(timeModelSel,linksModelToCalc,yearsSel,link_techs,vintage)
@@ -783,7 +783,7 @@ option link_usedOpfSegments < link_usedOpf;
 $onVerbatim
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $offVerbatim
-* // ### Transport DC optimal flow cycle flows
+* // ### Link DC optimal flow cycle flows
 * // Optimal flow cycles.
 * // {Eq_link_dcopf_cycleFlows}
 Eq_link_dcopf_cycleFlows(timeModelSel,yearsSel,cycles,gridSegments)
@@ -801,7 +801,7 @@ Eq_link_dcopf_cycleFlows(timeModelSel,yearsSel,cycles,gridSegments)
 $onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
 $offVerbatim
-* // ### Transport DC optimal flow angle flows
+* // ### Link DC optimal flow angle flows
 * // Angle flows.
 * // {Eq_link_dcopf_cycleFlows}
 Eq_link_dcopf_angleFlows(timeModelSel,linksModelToCalc,yearsSel,gridSegments)

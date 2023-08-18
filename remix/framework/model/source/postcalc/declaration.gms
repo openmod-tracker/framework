@@ -69,32 +69,32 @@ parameter max_link_coefficient(techs,commodity);
 parameter min_link_coefficient(techs,commodity);
 ** // OUTPUT: link_lines | OEO_00000350:quantity value
 * // ### link_lines
-* // Title: Transport line post-calculation
-parameter link_lines(%scenidx%linksModel,years,techs,vintage,capType) "Transport lines" ;
+* // Title: Link line post-calculation
+parameter link_lines(%scenidx%linksModel,years,techs,vintage,capType) "Link lines" ;
 * //
 ** // OUTPUT: link_caps | OEO_00010257:power capacity
 * // ### link_caps
-* // Title: Transport line capacities post-calculation
-parameter link_caps(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,capType) "Transport capacities, aggregated total" ;
+* // Title: Link line capacities post-calculation
+parameter link_caps(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,capType) "Link capacities, aggregated total" ;
 * //
 ** // OUTPUT: link_flows | OEO_00050019:energy amount value
 * // ### link_flows
-* // Title: Transport line hourly flows
+* // Title: Link line hourly flows
 parameter link_flows(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line flows" ;
 * //
 ** // OUTPUT: link_flows_annual | OEO_00050019:energy amount value
 * // ### link_flows_annual
-* // Title: Transport line annual flows
+* // Title: Link line annual flows
 parameter link_flows_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual line flows" ;
 * //
 ** // OUTPUT: link_losses | OEO_00050019:energy amount value
 * // ### link_losses
-* // Title: Transport line hourly losses
+* // Title: Link line hourly losses
 parameter link_losses(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line losses" ;
 * //
 ** // OUTPUT: link_losses_annual | OEO_00050019:energy amount value
 * // ### link_losses_annual
-* // Title: Transport line annual losses
+* // Title: Link line annual losses
 parameter link_losses_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual line losses" ;
 * //
 parameter storage_size_max(nodesModel,years,techs,commodity);

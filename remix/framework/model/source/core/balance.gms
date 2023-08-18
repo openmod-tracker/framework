@@ -23,7 +23,7 @@ balance_techComm(sourcesink_techs(techs),commodity)
 
 set balance_usedConverter(nodesModel,years,commodity);
 set balance_usedStorage(nodesModel,years,commodity);
-set balance_usedTransport(nodesModel,years,commodity);
+set balance_usedLink(nodesModel,years,commodity);
 set balance_usedSourceSink(nodesModel,years,commodity);
 set balance_usedBalance(nodesModel,years,commodity);
 
@@ -37,7 +37,7 @@ balance_usedStorage(nodesModel,years,commodity)
             $(storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
                 and storage_usedTech(nodesModel,years,storage_techs,vintage) ), 1);
 
-balance_usedTransport(nodesModel,years,commodity)
+balance_usedLink(nodesModel,years,commodity)
     = sum ((linksModel,link_techs,vintage)
             $(link_coefficient(link_techs,vintage,commodity,"coefficient") <> 0
                 and link_incidenceModel(nodesModel,linksModel) <> 0), 1);
@@ -47,7 +47,7 @@ option balance_usedSourceSink < sourcesink_enabled;
 balance_usedBalance(nodesModel,years,commodity)
     $(balance_usedConverter(nodesModel,years,commodity)
         or balance_usedStorage(nodesModel,years,commodity)
-        or balance_usedTransport(nodesModel,years,commodity)
+        or balance_usedLink(nodesModel,years,commodity)
         or balance_usedSourceSink(nodesModel,years,commodity) )
     = yes;
 

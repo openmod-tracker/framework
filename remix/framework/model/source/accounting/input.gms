@@ -92,7 +92,7 @@ $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for 
 
 ** // INPUT: accounting_linkLine | IAO:0000100:data set
 * // ### accounting_linkLine
-* // Title: Accounting Transport Lines
+* // Title: Accounting Link Lines
 * // Description: Comprises coefficients to account for costs arising from building and using links per line built.
 * // {table_accounting_linkLine}
 set pc_accounting_linkLine
@@ -116,7 +116,7 @@ $if not exist %gams.scrDir%/accounting_linkLine.csv $log "No accounting for link
 
 ** // INPUT: accounting_linkDistance | IAO:0000100:data set
 * // ### accounting_linkDistance
-* // Title: Accounting Transport Distance
+* // Title: Accounting Link Distance
 * // Description: Comprises coefficients to account for costs arising from building and using links relative to the line lengths.
 * // {table_accounting_linkDistance}
 set pc_accounting_linkDistance
