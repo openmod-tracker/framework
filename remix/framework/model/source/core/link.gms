@@ -54,7 +54,7 @@ variables
 ** // INPUT: link_linesParam | IAO:0000100:data set
 * // ### link_linesParam
 * // Title: Link Lines Parameters
-* // Description: Link line parameters describe the lines building and decommissioning of links.
+* // Description: Link parameters describe the lines building and decommissioning of links.
 * // {table_link_linesParam}
 set pc_link_linesParam
     /

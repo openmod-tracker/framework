@@ -93,7 +93,7 @@ shift between supply and generation or demand and consumption.
 Transport corridors allow the transport of commodities between different model
 nodes:
 while conversion of commodities can only happen within the same respective node
-of the model (e.g. from fuel to electricity at model node A), transport lines
+of the model (e.g. from fuel to electricity at model node A), links
 can ship fuel from model node B to A, which could then be converted to
 electricity.
 

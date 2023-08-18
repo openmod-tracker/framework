@@ -92,7 +92,7 @@ $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for 
 
 ** // INPUT: accounting_linkLine | IAO:0000100:data set
 * // ### accounting_linkLine
-* // Title: Accounting Link Lines
+* // Title: Accounting Link Per Line
 * // Description: Comprises coefficients to account for costs arising from building and using links per line built.
 * // {table_accounting_linkLine}
 set pc_accounting_linkLine
@@ -111,22 +111,22 @@ table accounting_linkLineIn(indicator,accLinksData,link_techs,vintage,pc_account
 $onDelim
 $if exist %gams.scrDir%/accounting_linkLine.csv $include %gams.scrDir%/accounting_linkLine.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_linkLine.csv $log "No accounting for links included"
+$if not exist %gams.scrDir%/accounting_linkLine.csv $log "No accounting for links per line included"
 ;
 
 ** // INPUT: accounting_linkDistance | IAO:0000100:data set
 * // ### accounting_linkDistance
-* // Title: Accounting Link Distance
+* // Title: Accounting Link Per Distance
 * // Description: Comprises coefficients to account for costs arising from building and using links relative to the line lengths.
 * // {table_accounting_linkDistance}
 set pc_accounting_linkDistance
     /
-    perDistanceBuild    "Indicator per new line and length | Indicator coefficient per new line times length | | number | {indicator} | OEO_00000350:quantity value"
-    perDistanceDecom    "Indicator per decommissioned line and length | Indicator coefficient per decommissioned line times length | | number | {indicator} | OEO_00000350:quantity value"
-    perDistanceTotal    "Indicator per existing line and length | Indicator coefficient per existing line times length | | number | {indicator} | OEO_00000350:quantity value"
-    perFlow             "Indicator per flow and length on a line | Indicator coefficient per flow times length on a line independent of direction | | number | {indicator} | OEO_00000350:quantity value"
-    perFlowAlong        "Indicator per flow and length along the line | Indicator coefficient per flow times length along the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
-    perFlowAgainst      "Indicator per flow and length against the line | Indicator coefficient per flow times length against the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
+    perDistanceBuild    "Indicator per new line and distance | Indicator coefficient per new line times distance | | number | {indicator} | OEO_00000350:quantity value"
+    perDistanceDecom    "Indicator per decommissioned line and distance | Indicator coefficient per decommissioned line times distance | | number | {indicator} | OEO_00000350:quantity value"
+    perDistanceTotal    "Indicator per existing line and distance | Indicator coefficient per existing line times distance | | number | {indicator} | OEO_00000350:quantity value"
+    perFlow             "Indicator per flow and distance on a line | Indicator coefficient per flow times distance on a line independent of direction | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAlong        "Indicator per flow and distance along the line | Indicator coefficient per flow times distance along the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAgainst      "Indicator per flow and distance against the line | Indicator coefficient per flow times distance against the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
     useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339:program parameter"
     amorTime            "Amortization Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
@@ -135,7 +135,7 @@ table accounting_linkDistanceIn(indicator,accLinksData,link_techs,vintage,link_t
 $onDelim
 $if exist %gams.scrDir%/accounting_linkDistance.csv $include %gams.scrDir%/accounting_linkDistance.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_linkDistance.csv $log "No accounting for link lengths included"
+$if not exist %gams.scrDir%/accounting_linkDistance.csv $log "No accounting for links per distance included"
 ;
 
 ** // INPUT: accounting_sourcesinkFlow | IAO:0000100:data set

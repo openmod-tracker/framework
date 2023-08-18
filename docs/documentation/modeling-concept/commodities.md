@@ -36,7 +36,7 @@ the definitions of the data related to all components of REMix:
 - **Converters:** A positive sign in the coefficient value represents production of a commodity, a negative sign
   consumption.
 - **Transport:** Transport loss coefficients always have negative sign. With a positive value, energy would be
-  produced instead of lost by transport lines. Regarding the transport line flow, it is positive for a flow along the
+  produced instead of lost by links. Regarding the link flow, it is positive for a flow along the
   line's definition (from start to end) and negative if the flow is in reversed direction.
 - **Storage:** Discharging has a positive sign for the commodity balance, charging a negative sign. The storage's
-  respective balance has reversed signs, similar to the transport line flows.
+  respective balance has reversed signs, similar to the link flows.

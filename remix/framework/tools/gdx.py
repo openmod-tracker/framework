@@ -25,8 +25,8 @@ except ModuleNotFoundError:
     elif version < 37:
         raise GAMSVersionError(
             'The REMix Python API is not compatible with GAMS versions below 37, \
-                                you can still run your models using "gams path/to/remix/framework/model/run_remix.gms" \
-                                but you might get unexpected problems.'
+            you can still run your models using "gams path/to/remix/framework/model/run_remix.gms" \
+            but you might get unexpected problems.'
         )
     else:
         try:
@@ -34,7 +34,7 @@ except ModuleNotFoundError:
         except ModuleNotFoundError:
             raise GAMSVersionError(
                 "It seems that you are using a GAMS version higher than 41, \
-            please install the API as instructed in \
+                please install the API as instructed in \
                 https://www.gams.com/latest/docs/API_PY_GETTING_STARTED.html#PY_PIP_INSTALL_BDIST"
             )
 
