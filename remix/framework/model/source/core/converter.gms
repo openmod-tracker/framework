@@ -314,6 +314,14 @@ converter_coefficient_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,vi
     = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_coefficient_hasProfileIn(nodesData,yearsToCalc,converter_techs,vintage,activity,commodity));
 
+* aagregate time dimension
+parameter converter_activityProfileIn_aggTime(timeModel,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile);
+converter_activityProfileIn_aggTime(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile)
+  $converter_activity_hasProfileIn(nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile)
+  = sum(timeData$timeMapping(timeData,timeModelToCalc),
+          converter_activityProfileIn(timeData,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile)
+          / timeLength(timeModelToCalc));
+option clear = converter_activityProfileIn;
 
 * weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
 parameter converter_activityProfile(timeModel,nodesModel,years,converter_techs,vintage,pc_converter_activityProfile);
@@ -335,30 +343,24 @@ converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs)
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
     $(converter_activity_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,pc_converter_activityProfile)
         and converter_finiteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
-    = sum((timeData,nodesData)
-            $(aggregateNodesModel(nodesData,nodesModelToCalc)
-                and timeMapping(timeData,timeModelToCalc)
+    = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                 and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") < inf ),
-              converter_activityProfileIn(timeData,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile)
-              * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")
-              / timeLength(timeModelToCalc))
+              converter_activityProfileIn_aggTime(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile)
+              * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
     / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
             converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"));
 
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
     $(converter_activity_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,pc_converter_activityProfile)
         and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
-    = sum((timeData,nodesData)
-            $(aggregateNodesModel(nodesData,nodesModelToCalc)
-                and timeMapping(timeData,timeModelToCalc)
+    = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                 and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf),
-              converter_activityProfileIn(timeData,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile)
-              * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit")
-              / timeLength(timeModelToCalc))
+              converter_activityProfileIn_aggTime(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile)
+              * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
             1);
-option clear = converter_activityProfileIn;
+option clear = converter_activityProfileIn_aggTime;
 
 * for fixed profiles overwrite upper and lower profile
 converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"lower")

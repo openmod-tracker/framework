@@ -152,17 +152,22 @@ sourcesink_usesProfile(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,p
         and sourcesink_usesProfileIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)), 1)
     = yes;
 
+* aagregate time dimension
+parameter sourcesink_profileIn_aggTime(timeModel,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile);
+sourcesink_profileIn_aggTime(timeModelToCalc,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
+  $sourcesink_usesProfileIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
+  = sum(timeData$timeMapping(timeData,timeModelToCalc),
+          sourcesink_profileIn(timeData,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
+          / timeLength(timeModelToCalc));
+option clear = sourcesink_profileIn;
+
 * sum up absolute profiles
 parameter sourcesink_profile(timeModel,nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_profile);
 sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
-    $( sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
-                        and sourcesink_usesProfileIn(nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)), 1))
-    = sum((timeData,nodesData)
-            $(aggregateNodesModel(nodesData,nodesModelToCalc)
-                and timeMapping(timeData,timeModelToCalc)),
-            sourcesink_profileIn(timeData,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
-            / timeLength(timeModelToCalc));
-option clear = sourcesink_profileIn;
+    $sourcesink_usesProfile(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            sourcesink_profileIn_aggTime(timeModelToCalc,nodesData,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile));
+option clear = sourcesink_profileIn_aggTime;
 
 set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
