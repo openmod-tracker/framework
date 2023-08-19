@@ -84,6 +84,7 @@ $iftheni.pips %method%==pips
         * timeLength(timeModelToCalc)
 $else.pips
         - storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        * timeLength(timeModelSel)
 $endif.pips
         )
 

@@ -763,7 +763,7 @@ Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     ..
     storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =e=
-    (- storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
     + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs")
     + (storage_techParam(storage_techs,vintage,"chargingLoss")/(1 - storage_techParam(storage_techs,vintage,"chargingLoss")))
@@ -775,8 +775,7 @@ Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
                         and storage_validSoCRange(storage_techs,vintage)),
             storage_unitsSoC(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
             * storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
-            * storage_SoCParam(storage_techs,vintage,soc_states,"selfdischarge")))
-    * timeLength(timeModelSel);
+            * storage_SoCParam(storage_techs,vintage,soc_states,"selfdischarge"));
 
 * // ### C-Rate Limit
 * // The increase in storage level per time step, i.e., the charging rate, is limited relative to the storage capacity.
