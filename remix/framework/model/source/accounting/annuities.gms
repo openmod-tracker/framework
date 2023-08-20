@@ -38,7 +38,7 @@ accounting_annuityFactor_storage(indicator,nodesModelToCalc,storage_techs,vintag
 abort$(sum((indicator,linksModelToCalc,link_techs,vintage)
         $(accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"useAnnuity") = 1
         and accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"amorTime") < 1), 1) > 0 )
-    "Accounting: Some link line technologies use annuities but have no amortization time"
+    "Accounting: Some link technologies use annuities but have no amortization time"
 
 parameter accounting_annuityFactor_linkLine(indicator,linksModel,link_techs,vintage);
 accounting_annuityFactor_linkLine(indicator,linksModelToCalc,link_techs,vintage)

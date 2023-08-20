@@ -90,7 +90,7 @@ table link_flowProfileLoad(linksData,years,link_techs,pc_link_flowProfile,timeMo
 $onDelim
 $if exist %gams.scrDir%/link_flowprofile.csv $include %gams.scrDir%/link_flowprofile.csv
 $offDelim
-$if not exist %gams.scrDir%/link_flowprofile.csv $log "No profile for link line flow limits included."
+$if not exist %gams.scrDir%/link_flowprofile.csv $log "No profile for link flow limits included."
 ;
 parameter link_flowProfileIn(timeModel,linksData,years,link_techs,pc_link_flowProfile);
 option link_flowProfileIn < link_flowProfileLoad;
