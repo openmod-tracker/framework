@@ -531,8 +531,8 @@ link_linesDecom.l(linksModel,years,link_techs,vintage)
     $(link_decomTech(linksModel,years,link_techs,vintage)
       and years.val < sum(yearsToCalc$(ord(yearsToCalc) = 1), yearsToCalc.val))
     = sum((years_a,years_aa)$(sameas(years-1, years_aa)
-                      and years_a.val > years_aa.val - link_techParam(link_techs,vintage,'LifeTime')
-                      and years_a.val <= years.val - link_techParam(link_techs,vintage,'LifeTime')
+                      and years_a.val > years_aa.val - link_techParam(link_techs,vintage,'lifeTime')
+                      and years_a.val <= years.val - link_techParam(link_techs,vintage,'lifeTime')
                       and link_availTech(linksModel,years_a,link_techs,vintage)),
         link_linesBuild.l(linksModel,years_a,link_techs,vintage));
 
@@ -541,14 +541,14 @@ link_linesDecom.l(linksModel,yearsToCalc,link_techs,vintage)
   = sum(years$
         (years.val < sum(yearsToCalc_a$(ord(yearsToCalc_a) = 1), yearsToCalc_a.val)
           and link_availTech(linksModel,years,link_techs,vintage)
-          and years.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - link_techParam(link_techs,vintage,'LifeTime')
-          and years.val <= yearsToCalc.val - link_techParam(link_techs,vintage,'LifeTime')),
+          and years.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - link_techParam(link_techs,vintage,'lifeTime')
+          and years.val <= yearsToCalc.val - link_techParam(link_techs,vintage,'lifeTime')),
       link_linesBuild.l(linksModel,years,link_techs,vintage))
     + sum(yearsToCalc_a$
         (yearsToCalc_a.val < sum(yearsToCalc_aa$(ord(yearsToCalc_aa) > 1), yearsToCalc_a.val)
           and link_availTech(linksModel,yearsToCalc_a,link_techs,vintage)
-          and yearsToCalc_a.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - link_techParam(link_techs,vintage,'LifeTime')
-          and yearsToCalc_a.val <= yearsToCalc.val - link_techParam(link_techs,vintage,'LifeTime')),
+          and yearsToCalc_a.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - link_techParam(link_techs,vintage,'lifeTime')
+          and yearsToCalc_a.val <= yearsToCalc.val - link_techParam(link_techs,vintage,'lifeTime')),
       link_linesBuild.l(linksModel,yearsToCalc_a,link_techs,vintage));
       ;
 
@@ -672,8 +672,8 @@ Eq_link_linesFixedDecom(linksModelToCalc,yearsSel,link_techs,vintage)
     =e=
     sum(years$
         (link_availTech(linksModelToCalc,years,link_techs,vintage)
-            and years.val > sum(yearsToCalc$sameas(yearsToCalc+1, yearsSel), yearsToCalc.val) - link_techParam(link_techs,vintage,'LifeTime')
-            and years.val <= yearsSel.val - link_techParam(link_techs,vintage,'LifeTime')),
+            and years.val > sum(yearsToCalc$sameas(yearsToCalc+1, yearsSel), yearsToCalc.val) - link_techParam(link_techs,vintage,'lifeTime')
+            and years.val <= yearsSel.val - link_techParam(link_techs,vintage,'lifeTime')),
         link_linesBuild(linksModelToCalc,years,link_techs,vintage));
 
 * // ### Link Lines Free Decommissioning
@@ -698,12 +698,12 @@ Eq_link_linesFreeDecom(linksModelToCalc,yearsSel,link_techs,vintage)
     =g=
     sum(years$
           (link_availTech(linksModelToCalc,years,link_techs,vintage)
-            and years.val < sum(yearsToCalc$(ord(yearsToCalc)=1), yearsToCalc.val) - link_techParam(link_techs,vintage,'LifeTime')),
+            and years.val < sum(yearsToCalc$(ord(yearsToCalc)=1), yearsToCalc.val) - link_techParam(link_techs,vintage,'lifeTime')),
         link_linesBuild(linksModelToCalc,years,link_techs,vintage))
     + sum(yearsToCalc$
           (link_availTech(linksModelToCalc,yearsToCalc,link_techs,vintage)
             and yearsToCalc.val >= sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
-            and yearsToCalc.val <= yearsSel.val - link_techParam(link_techs,vintage,'LifeTime')),
+            and yearsToCalc.val <= yearsSel.val - link_techParam(link_techs,vintage,'lifeTime')),
         link_linesBuild(linksModelToCalc,yearsToCalc,link_techs,vintage));
 
 * // ### Link Lines Lower Limit
