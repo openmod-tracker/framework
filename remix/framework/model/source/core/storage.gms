@@ -222,6 +222,7 @@ $if not exist %gams.scrDir%/storage_levelprofile.csv $log "No profile for storag
 ;
 parameter storage_levelProfileIn(timeModel,nodesData,years,storage_techs,pc_storage_levelProfile);
 option storage_levelProfileIn < storage_levelProfileLoad;
+option clear = storage_levelProfileLoad;
 
 $offEmpty
 $onListing
