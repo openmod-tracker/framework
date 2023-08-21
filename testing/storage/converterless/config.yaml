@@ -6,5 +6,5 @@ metrics:
 
 check_symbols:
   - storage_flows
-  - storage_losses
+  - storage_losses_out
   - storage_level_out
