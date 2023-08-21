@@ -42,7 +42,7 @@ class TestMGA:
     def test_primes():
         raise NotImplementedError
 
-    def test_inverse_increaing():
+    def test_inverse_increasing():
         raise NotImplementedError
 
     def test_uniform_hypersphere():
