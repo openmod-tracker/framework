@@ -109,9 +109,9 @@ set pc_accounting_linkLine
     /;
 table accounting_linkLineIn(indicator,accLinksData,link_techs,vintage,pc_accounting_linkLine)
 $onDelim
-$if exist %gams.scrDir%/accounting_linkLine.csv $include %gams.scrDir%/accounting_linkLine.csv
+$if exist %gams.scrDir%/accounting_linkline.csv $include %gams.scrDir%/accounting_linkline.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_linkLine.csv $log "No accounting for links per line included"
+$if not exist %gams.scrDir%/accounting_linkline.csv $log "No accounting for links per line included"
 ;
 
 ** // INPUT: accounting_linkDistance | IAO:0000100:data set
@@ -133,9 +133,9 @@ set pc_accounting_linkDistance
     /;
 table accounting_linkDistanceIn(indicator,accLinksData,link_techs,vintage,link_types,pc_accounting_linkDistance)
 $onDelim
-$if exist %gams.scrDir%/accounting_linkDistance.csv $include %gams.scrDir%/accounting_linkDistance.csv
+$if exist %gams.scrDir%/accounting_linkdistance.csv $include %gams.scrDir%/accounting_linkdistance.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_linkDistance.csv $log "No accounting for links per distance included"
+$if not exist %gams.scrDir%/accounting_linkdistance.csv $log "No accounting for links per distance included"
 ;
 
 ** // INPUT: accounting_sourcesinkFlow | IAO:0000100:data set
