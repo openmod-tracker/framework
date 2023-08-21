@@ -216,10 +216,6 @@ option link_gridSegmentsIn < link_gridSegmentsLoad;
 $offEmpty
 $onListing
 
-link_coefPerDistance(link_techs,vintage,commodity,link_types,"coefPerDistance")
-    $(link_coefPerDistance(link_techs,vintage,commodity,link_types,"coefPerDistance") = 0)
-    = link_coefficient(link_techs,vintage,commodity,"coefficient");
-
 parameter link_linesParam(linksModel,years,link_techs,pc_link_linesParam);
 link_linesParam(linksModelToCalc,years,link_techs,pc_link_linesParam)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), link_linesParamIn(linksData,years,link_techs,pc_link_linesParam));
