@@ -48,7 +48,7 @@ variables
 ;
 
 * The table headers in the parameter input sets represent the following:
-* "Title | Description| Constraints | Type |  Units | Ontology"
+* "Title | Description | Constraints | Type |  Units | Ontology"
 
 * // ## Input Files
 ** // INPUT: link_linesParam | IAO:0000100:data set
@@ -127,8 +127,6 @@ set pc_link_coefficient
 table link_coefficient(link_techs,vintage,commodity,pc_link_coefficient)
 $ondelim
 $if exist %gams.scrDir%/link_coefficient.csv $include %gams.scrDir%/link_coefficient.csv
-$if not exist %gams.scrDir%/link_coefficient.csv $if exist %gams.scrDir%/link_sizeparam.csv $include %gams.scrDir%/link_sizeparam.csv
-$if not exist %gams.scrDir%/link_coefficient.csv $if exist %gams.scrDir%/link_sizeparam.csv $log "Project is still using the old file name link_sizeParam.dat, please change it to link_coefficient.dat in the future."
 $offdelim
 $if not exist %gams.scrDir%/link_coefficient.csv $log "No coefficients for maximum commodity flow included"
 ;
@@ -167,7 +165,7 @@ $if not exist %gams.scrDir%/link_coefperdistance.csv $log "No coefficients for l
 
 ** // INPUT: link_reactPerDistance | IAO:0000100:data set
 * // ### link_reactPerDistance
-* // Title: Link Reactacnce per Distance
+* // Title: Link Reactance per Distance
 * // Description: Link reactance per distance can be given for electrical power lines.
 * // {table_link_reactPerDistance}
 set pc_link_reactPerDistance
@@ -188,7 +186,7 @@ $if not exist %gams.scrDir%/link_reactperdistance.csv $log "No electrical reacta
 * // {table_link_lengthParam}
 set pc_link_lengthParam
     /
-    length            "Length | Physical distance between two regions | minimum:0 | number | {length} | BFO_0000026:one-dimensional spatial region"
+    length            "Length | Length of a link connecting two nodes | minimum:0 | number | {length} | BFO_0000026:one-dimensional spatial region"
     /;
 table link_lengthParamIn(linksData,link_types,pc_link_lengthParam)
 $onDelim
