@@ -189,7 +189,7 @@ set cycles / c1*c%maxcycle% /;
 
 
 * ==== link types ====
-* Developer note: Link types as portions of matter is very rough. There is no concept for "terrain" in the ontology. Proably we will need to add something in that sense
+* Developer note: Link types as portions of matter is very rough. There is no concept for "terrain" in the ontology. Proably we will need to add something in that sense.
 ** // SET: link_types | Link types | OEO_00000331:portion of matter | set_link_types.csv
 set link_types(*) "Link types" /
 $onDelim
@@ -287,7 +287,7 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 ** // INPUT: link_startEnd | IAO:0000100:data set
 * // ### link_startEnd
 * // Title: Link Start to End
-* // Description: Links describe the start and end model nodes.
+* // Description: Definition of the start and end model nodes of each link.
 * // {table_link_startEnd}
 set pc_link_startEnd
     /
