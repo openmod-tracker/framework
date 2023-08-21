@@ -167,8 +167,6 @@ parameter converter_activityProfileIn(timeModel,nodesData,years,converter_techs,
 option converter_activityProfileIn < converter_activityProfileLoad;
 option clear = converter_activityProfileLoad;
 
-option clear = converter_activityProfileLoad;
-
 ** // INPUT: converter_coefficient | IAO:0000100:data set
 * // ### converter_coefficient
 * // Title: Converter Coefficients
