@@ -284,50 +284,50 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 /;
 
 * ==== links aggregation ====
-** // INPUT: link_StartEnd | IAO:0000100:data set
-* // ### link_StartEnd
+** // INPUT: link_startEnd | IAO:0000100:data set
+* // ### link_startEnd
 * // Title: Link Start to End
 * // Description: Links describe the start and end model nodes.
-* // {table_link_StartEnd}
-set pc_link_StartEnd
+* // {table_link_startEnd}
+set pc_link_startEnd
     /
     start               "Link start | Region where the link connection starts | | boolean | {none} | OEO_00000339:program parameter"
     end                 "Link end | Region where the link connection ends | | boolean | {none} | OEO_00000339:program parameter"
     /;
-table link_StartEndLoad(linksData,nodesData,pc_link_StartEnd)
+table link_startEndLoad(linksData,nodesData,pc_link_startEnd)
 $onDelim
 $if exist %gams.scrDir%/link_startend.csv $include %gams.scrDir%/link_startend.csv
 $offDelim
 $if not exist %gams.scrDir%/link_startend.csv $log "No start-end mapping for links included - this deactivates all links!"
 ;
-parameter link_StartEndIn(nodesData,linksData,pc_link_StartEnd);
-option link_StartEndIn < link_StartEndLoad;
+parameter link_startEndIn(nodesData,linksData,pc_link_startEnd);
+option link_startEndIn < link_startEndLoad;
 
 set check_linkStartEnd(linksData);
 check_linkStartEnd(linksData)
-    $( sum(nodesData$link_StartEndIn(nodesData,linksData,"start"), 1) <> 1
-        or sum(nodesData$link_StartEndIn(nodesData,linksData,"end"), 1) <> 1 )
+    $( sum(nodesData$link_startEndIn(nodesData,linksData,"start"), 1) <> 1
+        or sum(nodesData$link_startEndIn(nodesData,linksData,"end"), 1) <> 1 )
     = yes;
 
 abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Link: One or more links do not have exactly one starting and one ending node"
 
-parameter link_StartEnd(nodesModel,linksData,pc_link_StartEnd);
-$batinclude %aggregateNodes% link_StartEnd(nodesModel,linksData,pc_link_StartEnd) link_StartEndIn(nodesData,linksData,pc_link_StartEnd) sum
+parameter link_startEnd(nodesModel,linksData,pc_link_startEnd);
+$batinclude %aggregateNodes% link_startEnd(nodesModel,linksData,pc_link_startEnd) link_startEndIn(nodesData,linksData,pc_link_startEnd) sum
 
 
 parameter link_incidenceData(nodesModel,linksData);
 link_incidenceData(nodesModel,linksData)
     $( nodesModelToCalc(nodesModel)
-        and (link_StartEnd(nodesModel,linksData,"start")
-                xor link_StartEnd(nodesModel,linksData,"end"))
-        and link_StartEnd(nodesModel,linksData,"end"))
+        and (link_startEnd(nodesModel,linksData,"start")
+                xor link_startEnd(nodesModel,linksData,"end"))
+        and link_startEnd(nodesModel,linksData,"end"))
     = 1;
 
 link_incidenceData(nodesModel,linksData)
     $( nodesModelToCalc(nodesModel)
-        and (link_StartEnd(nodesModel,linksData,"start")
-                xor link_StartEnd(nodesModel,linksData,"end"))
-        and link_StartEnd(nodesModel,linksData,"start"))
+        and (link_startEnd(nodesModel,linksData,"start")
+                xor link_startEnd(nodesModel,linksData,"end"))
+        and link_startEnd(nodesModel,linksData,"start"))
     = -1;
 
 parameter link_incidenceData_flip(linksData);

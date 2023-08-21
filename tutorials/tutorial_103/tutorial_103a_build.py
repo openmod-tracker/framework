@@ -66,7 +66,7 @@ idx = pd.IndexSlice
 # First we need to set up the link connections in the data by defining the
 # starting and ending node of each link
 # %%
-# "link_StartEnd"
+# "link_startEnd"
 link_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
 data_nodes = m.set.nodesdata
 

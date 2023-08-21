@@ -39,9 +39,9 @@ Example: GER-FR, GER-NL, GER-BE, FR-BE, FR-LU, BE-NL, BE-LU
 
 Having both nodesData and linksData defined, we can define the network. Therefore, we make sure that each link exactly connects two nodes.
 
-**link_StartEnd.dat**
+**link_startEnd.dat**
 
-| link_StartEnd_parameter | Example |
+| link_startEnd_parameter | Example |
 | ------ | ------ |
 | start | Set to 1, if the direction of a dedicated transmission line is so that it starts at the dedicated node.  |
 | end | Set to 1, if the direction of a dedicated transmission line is so that it ends at the dedicated node.  |
