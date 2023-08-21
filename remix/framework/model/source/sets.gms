@@ -11,14 +11,18 @@
 * // {special_table_set_input_files}
 $onEmpty
 $offListing
-* ==== model time steps ====
-** // SET: timeData | Time model | OEO_00140043:time stamp | set_timedata.csv
-* timeData is aggregated to timeModel via BATINCLUDE
 
+* ==== model time steps ====
 $if not set timeres        $setglobal timeres              1
+
+** // SET: timeData | Time data | OEO_00140043:time stamp | set_timedata.csv
 set timeData   "Time data describes the time steps of the input data." / t0001*t8760 /;
-$eval timeModelSteps ceil(card(timeData)/%timeres%)
+
+** // SET: timeModel | Time model | OEO_00140043:time stamp | set_timemodel.csv
 set timeModel  "Time model describes the time steps of the model run." / tm1*tm%timeModelSteps% /;
+
+
+$eval timeModelSteps ceil(card(timeData)/%timeres%)
 set timeHelper "Aggregation helper of time mapping operation"          / th1*th%timeres% /;
 
 $ife %DEBUG%=1             $setglobal timestart            8
@@ -39,7 +43,12 @@ abort$(%timestart% > %timeend%)
 set timeModelToCalc(timeModel) "Time steps to be calculated"  / tm%timestart%*tm%timeend% /;
 $onVerbatim
 
-set timeMappingHelper(timeData, timeModel, timeHelper) / #timeData : (#timeModel . #timeHelper)  /;
+set timeMappingHelper(timeData, timeModel, timeHelper) / #timeData : (#timeModel . #timeHelper) /;
+
+** // MAP: timeData | timeModel | map_aggregatetimemodel.csv
+* // ### map_aggregatetimemodel
+* // Title: Map Aggregate Time Model
+* // Description: Aggregate time model describes the mapping between model time and data time.
 set timeMapping(timeData, timeModel);
 option timeMapping < timeMappingHelper;
 parameter timeLength(timeModel);
