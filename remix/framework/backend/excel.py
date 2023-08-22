@@ -45,7 +45,7 @@ class ExcelInstance(Instance):
                 if param.lower() in sheet_names:
                     file_dataframe = read_excel(workbook, sheet_name=param.lower())
                     index_names = list(dataframes[element][param].index.names)
-                    index_names = [idx for idx in index_names if idx.lower() != "timedata"]
+                    # index_names = [idx for idx in index_names if idx.lower() != "timedata"]
                     file_dataframe = file_dataframe.set_index(index_names)
                     dataframes[element][param] = self._merge_dfs([dataframes[element][param], file_dataframe])
         self.assign_attributes(descriptor=dataframes)

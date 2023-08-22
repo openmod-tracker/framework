@@ -609,7 +609,8 @@ storage_losses_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs
             $(storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
                 and map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
                 and map_accYearsPostCalc(accYears,yearsToCalc)),
-        storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity));
+        storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        * timeLength(timeModelToCalc));
 
 storage_losses_annual(%selscen%accNodesModel,accYears,storage_techs(techs),commodity,"netto")
     = sum(timeModelToCalc,
