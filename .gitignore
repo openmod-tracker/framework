@@ -37,16 +37,17 @@ metrics.txt
 !/install
 !/testing
 !/tutorials
+/tutorials/**/data/
 !/remix/framework/schema/templates/*json
 # Ignore markdown files in technical documentation and documentation scripts
-docs/documentation/tech-docs/remix.model/*.md
-docs/changelog.md
-docs/scripts/
-docs/tutorials/*
-!docs/tutorials/tutorials-intro.md
-!docs/tutorials/basic.md
-!docs/tutorials/advanced.md
-!docs/tutorials/old
-!docs/scripts/*.py
-!docs/scripts/remix.json
+/docs/documentation/tech-docs/remix.model/*.md
+/docs/changelog.md
+/docs/scripts/
+/docs/tutorials/*
+!/docs/tutorials/tutorials-intro.md
+!/docs/tutorials/basic.md
+!/docs/tutorials/advanced.md
+!/docs/tutorials/old
+!/docs/scripts/*.py
+!/docs/scripts/remix.json
 !MakeFile
