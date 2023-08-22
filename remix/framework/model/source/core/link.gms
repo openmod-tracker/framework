@@ -138,7 +138,7 @@ $if not exist %gams.scrDir%/link_coefficient.csv $log "No coefficients for maxim
 * // {table_link_coefPerFlow}
 set pc_link_coefPerFlow
     /
-    coefPerFlow         "Coefficient per flow | Coefficients for losses and gains per flow | | number | {rate} | MISSING_TERM:transmission coefficient"
+    coefPerFlow         "Coefficient per flow | Coefficients for losses and gains per flow | maximum:0 | number | {rate} | MISSING_TERM:transmission coefficient"
     /;
 table link_coefPerFlow(link_techs,vintage,commodity,pc_link_coefPerFlow)
 $ondelim
@@ -154,7 +154,7 @@ $if not exist %gams.scrDir%/link_coefperflow.csv $log "No coefficients for losse
 * // {table_link_coefPerDistance}
 set pc_link_coefPerDistance
     /
-    coefPerDistance     "Coefficient per distance | Coefficients for losses and gains per flow times distance | | number | {rate} | OEO_00030019:process attribute"
+    coefPerDistance     "Coefficient per distance | Coefficients for losses and gains per flow times distance | maximum:0 | number | {rate} | OEO_00030019:process attribute"
     /;
 table link_coefPerDistance(link_techs,vintage,commodity,link_types,pc_link_coefPerDistance)
 $ondelim
@@ -170,7 +170,7 @@ $if not exist %gams.scrDir%/link_coefperdistance.csv $log "No coefficients for l
 * // {table_link_reactPerDistance}
 set pc_link_reactPerDistance
     /
-    reactPerDistance    "Reactance per distance | Electrical reactance per distance | | number | {rate} | OEO_00030019:process attribute"
+    reactPerDistance    "Reactance per distance | Electrical reactance per distance | minimum:0 | number | {rate} | OEO_00030019:process attribute"
     /;
 table link_reactPerDistance(link_techs,vintage,link_types,pc_link_reactPerDistance)
 $ondelim
