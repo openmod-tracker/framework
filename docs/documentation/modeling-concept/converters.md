@@ -79,4 +79,4 @@ to represent the same behavior. Accounting is independent in that case (number o
 ## Mixed-integer programming
 
 Converters can also be modelled as MIP units. This is shown in a basic example:
-{ref}`Mixed-Integer Energy Conversion Units <explanations_mip_label>`.
+{ref}`Mixed-Integer Energy Conversion Units <mip_example_label>`.

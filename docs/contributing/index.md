@@ -22,5 +22,4 @@ This chapter provides an overview on
 
 what
 how
-authors
 ```
