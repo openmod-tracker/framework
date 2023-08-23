@@ -280,6 +280,8 @@ be satisfied with the capacity available, and the model should be infeasible:
 
 ```
 
+(vre_curtailment_modeling_label)=
+
 ## Curtailment as a variable or constraint (only with Option 1)
 
 In REMix, it is possible to include curtailment also as a variable or a
