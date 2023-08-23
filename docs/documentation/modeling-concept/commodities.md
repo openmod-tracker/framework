@@ -8,20 +8,19 @@ lang: en-US
 # Commodities
 
 ## General concept
-REMix builds on modeling regions. Commodities represent energy carriers or physical goods and exist
-within the regions of a REMix model. Mathematically they represent the nodes of the model's graph. In other energy
-system optimization frameworks, commodities are often referred to as buses. The commodities can be, for example,
+REMix builds on modeling regions. Commodities represent energy carriers or physical goods. For `each commodity` in
+`each region` of the model there is `one commodity bus`. The commodity buses are the nodes of the model's mathematical
+graph representation. The commodities can be, for example,
 
 - electricity,
 - methane,
 - CO<sub>2</sub>,
 - water.
 
-## Commodity balance
-In the model for each commodity within each region conservation is enforced per time step by employing a commodity
-balance equation. The equation constrains the sum of all incoming (positive) and outgoing (negative) flows of the
-respective commodity to zero.
-At the example of electricity, incoming flows could be
+## Commodity bus and commodity balance
+In the model for `each commodity bus` conservation of the respective `commodity` is enforced per time step by employing
+a `commodity balance equation`. The equation constrains the sum of all incoming (positive) and outgoing (negative) flows
+of the commodity to zero. At the example of electricity, incoming flows could be
 
 - production of electricity through conversion from gas,
 - import from outside the model scope,

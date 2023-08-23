@@ -25,9 +25,9 @@
      inkscape:document-units="mm"
      showgrid="true"
      inkscape:snap-bbox="true"
-     inkscape:zoom="0.35355339"
-     inkscape:cx="1511.7943"
-     inkscape:cy="1053.5891"
+     inkscape:zoom="0.70710678"
+     inkscape:cx="1134.9064"
+     inkscape:cy="1652.5086"
      inkscape:window-width="2400"
      inkscape:window-height="1271"
      inkscape:window-x="2391"
@@ -2197,11 +2197,11 @@
          transform="translate(675.27607,24.351758)"><tspan
            x="57.810993"
            y="247.90057"
-           id="tspan5250">Solar 
+           id="tspan9950">Solar 
 </tspan><tspan
            x="57.810993"
            y="257.60196"
-           id="tspan5252">Photovoltaic</tspan></text><g
+           id="tspan9952">Photovoltaic</tspan></text><g
          style="clip-rule:evenodd;fill-rule:evenodd;image-rendering:optimizeQuality;shape-rendering:geometricPrecision;text-rendering:geometricPrecision"
          id="g10307-2"
          transform="matrix(0.02019245,0,0,0.02309457,687.31358,267.54175)"><g
@@ -2494,13 +2494,13 @@
        transform="translate(1015.9486,352.92752)"><tspan
          x="57.28389"
          y="247.90057"
-         id="tspan5254">Gas 
+         id="tspan9954">Gas 
 </tspan><tspan
          x="57.28389"
          y="257.60196"
-         id="tspan5256">Turbine<tspan
+         id="tspan9956">Turbine<tspan
    y="257.60196"
-   id="tspan5258"> </tspan></tspan></text><path
+   id="tspan9958"> </tspan></tspan></text><path
        style="fill:none;stroke:#a617f4;stroke-width:0.6;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:4.8, 4.8;stroke-dashoffset:0;stroke-opacity:0.992157;marker-end:url(#TriangleOutL-4-3-8-6-3-4-5-27-3_Fnone_S-a617f4)"
        d="m 928.38276,614.97016 v 103"
        id="path47938-8-4-9"
@@ -2678,14 +2678,14 @@
        transform="translate(1025.5722,292.88095)"><tspan
          x="57.810993"
          y="247.90057"
-         id="tspan5260">Battery<tspan
+         id="tspan9960">Battery<tspan
    y="247.90057"
-   id="tspan5262"> </tspan></tspan><tspan
+   id="tspan9962"> </tspan></tspan><tspan
          x="57.810993"
          y="257.60196"
-         id="tspan5264">Controller<tspan
+         id="tspan9964">Controller<tspan
    y="257.60196"
-   id="tspan5266"> </tspan></tspan></text><g
+   id="tspan9966"> </tspan></tspan></text><g
        id="Ebene_x0020_1-0-5"
        transform="matrix(0.01000029,0,0,0.01000029,1014.7752,516.7826)"
        style="clip-rule:evenodd;fill-rule:evenodd;image-rendering:optimizeQuality;shape-rendering:geometricPrecision;text-rendering:geometricPrecision">
@@ -2900,7 +2900,7 @@
          id="tspan9738"
          style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:7.05556px;font-family:Frutiger;-inkscape-font-specification:'Frutiger Bold';fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="1028.3828"
-         y="812.97015">Commodities</tspan></text><text
+         y="812.97015">Commodity buses</tspan></text><text
        xml:space="preserve"
        style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:7.05556px;line-height:1.25;font-family:Frutiger;-inkscape-font-specification:'Frutiger Bold';fill:#0a1935;fill-opacity:1;stroke:none;stroke-width:0.264583"
        x="1128.3827"
