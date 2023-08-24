@@ -218,10 +218,6 @@ option transport_gridSegmentsIn < transport_gridSegmentsLoad;
 $offEmpty
 $onListing
 
-transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
-    $(transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance") = 0)
-    = transport_coefficient(transport_techs,vintage,commodity,"coefficient");
-
 parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_linesParam);
 transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
