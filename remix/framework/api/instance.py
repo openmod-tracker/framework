@@ -509,7 +509,7 @@ def container_factory(descriptor, name="Container"):
                     setattr(self, "_" + key.lower(), value)
                 else:
                     wrong_type = type(value)
-                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, use a lists instead.")
+                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, use a list instead.")
 
             self._make_attrs()
 

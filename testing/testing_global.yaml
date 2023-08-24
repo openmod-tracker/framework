@@ -3,8 +3,8 @@ check_symbols:
   - commodity_balance_annual
   - indicator_accounting
   - indicator_accounting_detailed
-  - transport_caps
-  - transport_flows_annual
+  - link_caps
+  - link_flows_annual
   - storage_caps
   - storage_flows_annual
   - marginals_sourcesink_sum
@@ -20,7 +20,7 @@ gdx_json_parameters:
 remix_parameters:
   crossover: 1
   datadir: ./data
-  scendir : ./
+  scendir: ./
   resultdir: ./
   logfile: ./run_remix.log
   output: ./run_remix.lst

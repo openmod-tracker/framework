@@ -115,10 +115,10 @@ loop ( optiframeToCalc,
     storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
-    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+    link_linesBuild.fx(linksModelToCalc,yearsToFix,link_techs,vintage)
+        = link_linesBuild.l(linksModelToCalc,yearsToFix,link_techs,vintage);
+    link_linesDecom.fx(linksModelToCalc,yearsToFix,link_techs,vintage)
+        = link_linesDecom.l(linksModelToCalc,yearsToFix,link_techs,vintage);
 
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);

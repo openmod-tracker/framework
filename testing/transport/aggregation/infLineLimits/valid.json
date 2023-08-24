@@ -1,5 +1,5 @@
 {
-  "transport_caps": {
+  "link_caps": {
     "DE.CH.link2.2020.HVDC.Elec.upperLimit": 30.0,
     "DK.DE.link6.2020.HVDC.Elec.lowerLimit": 5.0,
     "DK.DE.link6.2020.HVDC.Elec.upperLimit": 15.0,

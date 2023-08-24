@@ -39,25 +39,25 @@ Example: GER-FR, GER-NL, GER-BE, FR-BE, FR-LU, BE-NL, BE-LU
 
 Having both nodesData and linksData defined, we can define the network. Therefore, we make sure that each link exactly connects two nodes.
 
-**transport_linkStartEnd.dat**
+**link_StartEnd.dat**
 
-| transport_linkStartEnd_parameter | Example |
+| link_StartEnd_parameter | Example |
 | ------ | ------ |
 | start | Set to 1, if the direction of a dedicated transmission line is so that it starts at the dedicated node.  |
 | end | Set to 1, if the direction of a dedicated transmission line is so that it ends at the dedicated node.  |
 
 For modeling power transmission we also define at least one technology. (Opposed to this example, in tutorial 5 the technology is defined as "HVDC".)
 
-**set_transport_techs.dat**
+**set_link_techs.dat**
 Example: cross_border_lines
 
-Each of the lines may have a length provided with **transport_distanceParam.dat**. However, for our purpose, where we do not model physical lines, this is not of relevant.
+Each of the lines may have a length provided with **link_lengthParam.dat**. However, for our purpose, where we do not model physical lines, this is not of relevant.
 
 Next, we define the technology's features.
 
-**transport_techParam.dat**
+**link_techParam.dat**
 
-| transport_techParam_parameter | Example |
+| link_techParam_parameter | Example |
 | ------ | ------ |
 | lifeTime           | Set to 30 to indicate a technical life time of the lines for calculating decommissioning. |
 | freeDecom          | Set to 0 to disable decommissioning of the lines before the end of the technical life time. |
@@ -66,8 +66,8 @@ Next, we define the technology's features.
 
 After providing information on the technology, we specify the parameters of each individual line.
 
-**transport_linesParam.dat**
-| transport_linesParam | Example |
+**link_linesParam.dat**
+| link_linesParam | Example |
 | ------ | ------ |
 | linesLowerLimit | Set to the NTC published by ENTSO-E to indicate the intially possible power exchange|
 | linesBuild      | Do not provide this parameter to indicate that it is equal to linesLowerLimit |
@@ -80,9 +80,9 @@ After providing information on the technology, we specify the parameters of each
 ## Additional power-flow contraints
 
 For performing a LOPF with DC-power flow contraints, we have to provide the reactance of each line. In
-**transport_reactPerDistance.dat** we indicate the specific reactance per distance for which the typical unit of
+**link_reactPerDistance.dat** we indicate the specific reactance per length for which the typical unit of
 Ohms/km.
 
-Furthermore, it is necessary to specify **transport_gridSegments.dat**, where we indicate for which gridSegment we want
-to perform consider the LOPF by setting **useDCopf** to 1. In **transport_linesParam.dat** the **circuits** indicate
+Furthermore, it is necessary to specify **link_gridSegments.dat**, where we indicate for which gridSegment we want
+to perform consider the LOPF by setting **useDCopf** to 1. In **link_linesParam.dat** the **circuits** indicate
 the number of electrical circuits used for the LOPF.

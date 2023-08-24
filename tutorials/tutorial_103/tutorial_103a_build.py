@@ -6,7 +6,7 @@
 # The image below shows the overview of different regions, that will be modeled
 # in this tutorial.
 # The individual regions are modeled identically to the previous tutrial, but
-# they are connected with transport lines.
+# they are connected with links.
 #
 # <div style="text-align: center;">
 #
@@ -26,14 +26,14 @@
 #
 # ## Part a: setting up the model
 #
-# In this tutorial we have a closer look at **transport technologies**.
+# In this tutorial we have a closer look at **link technologies**.
 # In the second tutorial we had added technologies to store the electrical
 # energy from the volatile renewable sources.
-# As a next step, in this tutorial we include the possibility to transport
+# As a next step, in this tutorial we include the possibility to link
 # energy between the model nodes.
 #
 # As done before, we will use the previous tutorial_102 as a base model by
-# reading its files into an Instance object `m` and adding a transport
+# reading its files into an Instance object `m` and adding a link
 # technology to it.
 
 # %%
@@ -56,17 +56,17 @@ m.datadir = "./data"
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]
-# ### Adding a transport technology
+# ### Adding a link technology
 #
 # After loading the model and dependencies from our base model, we can now
-# simply add the components of the transport technology.
+# simply add the components of the link technology.
 # In this tutorial, this will be a high-voltage direct current ("HVDC") grid.
 
 # %% [markdown]
 # First we need to set up the link connections in the data by defining the
 # starting and ending node of each link
 # %%
-# "transport_linkStartEnd"
+# "link_StartEnd"
 link_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
 data_nodes = m.set.nodesdata
 
@@ -83,112 +83,110 @@ link_connections.loc[idx["R3__R4", "R3_data"], ["start"]] = 1
 link_connections.loc[idx["R3__R4", "R4_data"], ["end"]] = 1
 link_connections = link_connections.dropna(how="all").fillna(0)
 
-m.parameter.add(link_connections, "transport_linkstartend")
+m.parameter.add(link_connections, "link_startend")
 link_connections
 # %% [markdown]
 # Next we define the lengths for each corridor.
-# We can use different distance types.
+# We can use different link types.
 # %%
-# "transport_distanceParam"
+# "link_lengthParam"
 terrains = ["land", "sea"]
 
 link_lengths = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, terrains]))
-link_lengths.loc[idx["R1__R2", "land"], ["distance"]] = 1006.3
-link_lengths.loc[idx["R2__R3", "land"], ["distance"]] = 660.1
-link_lengths.loc[idx["R1__R3", "land"], ["distance"]] = 528.8
-link_lengths.loc[idx["R3__R4", "land"], ["distance"]] = 630.0
-link_lengths.loc[idx["R1__R2", "sea"], ["distance"]] = 0.0
-link_lengths.loc[idx["R2__R3", "sea"], ["distance"]] = 0.0
-link_lengths.loc[idx["R1__R3", "sea"], ["distance"]] = 0.0
-link_lengths.loc[idx["R3__R4", "sea"], ["distance"]] = 0.0
+link_lengths.loc[idx["R1__R2", "land"], ["length"]] = 1006.3
+link_lengths.loc[idx["R2__R3", "land"], ["length"]] = 660.1
+link_lengths.loc[idx["R1__R3", "land"], ["length"]] = 528.8
+link_lengths.loc[idx["R3__R4", "land"], ["length"]] = 630.0
+link_lengths.loc[idx["R1__R2", "sea"], ["length"]] = 0.0
+link_lengths.loc[idx["R2__R3", "sea"], ["length"]] = 0.0
+link_lengths.loc[idx["R1__R3", "sea"], ["length"]] = 0.0
+link_lengths.loc[idx["R3__R4", "sea"], ["length"]] = 0.0
 # link_lengths = link_lengths.dropna()
 
-m.parameter.add(link_lengths, "transport_distanceparam")
+m.parameter.add(link_lengths, "link_lengthparam")
 # %% [markdown]
 # With the line corridors now defined, we can start adding lines to be optimized
 # to the model.
 # %%
-# "transport_linesParam"
-transport_techs = ["HVDC"]
+# "link_linesParam"
+link_techs = ["HVDC"]
 
 link_caps = pd.DataFrame(
-    index=pd.MultiIndex.from_product([link_names, m.set.yearssel, transport_techs])
+    index=pd.MultiIndex.from_product([link_names, m.set.yearssel, link_techs])
 )
 link_caps.loc[
     :, ["linesUpperLimit"]
 ] = 100  # Allow to build 100 GW for all links as the upper limit
 
-m.parameter.add(link_caps, "transport_linesparam")
+m.parameter.add(link_caps, "link_linesparam")
 link_caps
 # %% [markdown]
 # Define the technology information of the network
 # %%
-# "transport_techParam"
+# "link_techParam"
 tech_params = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, m.set.yearssel])
+    index=pd.MultiIndex.from_product([link_techs, m.set.yearssel])
 )
 tech_params.loc[:, "lifeTime"] = 40
 tech_params.loc[:, "flowUpperLimit"] = 1
 
-m.parameter.add(tech_params, "transport_techparam")
+m.parameter.add(tech_params, "link_techparam")
 tech_params
 # %% [markdown]
 # Define the commodity and rated capacity of the network technology
 # %%
-# "transport_coefficient"
+# "link_coefficient"
 commodity = ["Elec"]
 
-transport_coefficient = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, m.set.yearssel, commodity])
+link_coefficient = pd.DataFrame(
+    index=pd.MultiIndex.from_product([link_techs, m.set.yearssel, commodity])
 )
-transport_coefficient["coefficient"] = 1  # GWh / h
+link_coefficient["coefficient"] = 1  # GWh / h
 
-m.parameter.add(transport_coefficient, "transport_coefficient")
-transport_coefficient
+m.parameter.add(link_coefficient, "link_coefficient")
+link_coefficient
 # %% [markdown]
 # Define the losses for the converter stations
 # %%
-# "transport_coefPerFlow"
+# "link_coefPerFlow"
 coef_per_flow = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, m.set.yearssel, commodity])
+    index=pd.MultiIndex.from_product([link_techs, m.set.yearssel, commodity])
 )
 coef_per_flow[
     "coefPerFlow"
 ] = -0.014  # electrical losses of 14 MWh/h for each flow of 1 GWh/h
 
-m.parameter.add(coef_per_flow, "transport_coefperflow")
+m.parameter.add(coef_per_flow, "link_coefperflow")
 coef_per_flow
 
 # %% [markdown]
 # Define the losses for the lines per km
 # %%
-# "transport_coefPerDistance"
+# "link_coefPerDistance"
 coef_per_dist = pd.DataFrame(
-    index=pd.MultiIndex.from_product(
-        [transport_techs, m.set.yearssel, commodity, terrains]
-    )
+    index=pd.MultiIndex.from_product([link_techs, m.set.yearssel, commodity, terrains])
 )
 coef_per_dist.loc[
     idx[:, :, :, "land"], idx["coefPerDistance"]
 ] = (
     -0.00004
-)  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km distance
+)  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km length
 coef_per_dist.loc[idx[:, :, :, "sea"], idx["coefPerDistance"]] = -0.00003
 
-m.parameter.add(coef_per_dist, "transport_coefperdistance")
+m.parameter.add(coef_per_dist, "link_coefperlength")
 coef_per_dist
 # %% [markdown]
 # Define indicators for each line built
 # (for HVDC this is an AC/DC converter station at the beginning and end of the
 # line)
 # %%
-# "accounting_transportLines"
+# "accounting_linkLine"
 cost_indicators = ["Invest", "OMFix"]
 area = ["global"]
 
 link_indicators = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, transport_techs, m.set.yearssel]
+        [cost_indicators, area, link_techs, m.set.yearssel]
     )
 )
 link_indicators.loc[idx["Invest", "global"], "perLineBuild"] = 180
@@ -198,41 +196,35 @@ link_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
 link_indicators.loc[idx["OMFix", "global"], "perLineTotal"] = 1.8
 link_indicators = link_indicators.fillna(0)
 
-m.parameter.add(link_indicators, "accounting_transportlines")
+m.parameter.add(link_indicators, "accounting_linkLine")
 link_indicators
 # %% [markdown]
 # Define indicators for each line-km built (this needs the additional set for
-# distance-type modifiers, such as land and sea)
+# length-type modifiers, such as land and sea)
 # %%
-# "accounting_transportDistance"
-indicators_distance = pd.DataFrame(
+# "accounting_linkDistance"
+indicators_length = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, transport_techs, m.set.yearssel, terrains]
+        [cost_indicators, area, link_techs, m.set.yearssel, terrains]
     )
 )
-indicators_distance.loc[
-    idx["Invest", "global", :, :, "land"], "perDistanceBuild"
-] = 0.544
-indicators_distance.loc[idx["Invest", "global", :, :, "land"], "interest"] = 0.06
-indicators_distance.loc[idx["Invest", "global", :, :, "land"], "amorTime"] = 40
-indicators_distance.loc[idx["Invest", "global", :, :, "land"], "useAnnuity"] = 1
-indicators_distance.loc[
+indicators_length.loc[idx["Invest", "global", :, :, "land"], "perDistanceBuild"] = 0.544
+indicators_length.loc[idx["Invest", "global", :, :, "land"], "interest"] = 0.06
+indicators_length.loc[idx["Invest", "global", :, :, "land"], "amorTime"] = 40
+indicators_length.loc[idx["Invest", "global", :, :, "land"], "useAnnuity"] = 1
+indicators_length.loc[
     idx["OMFix", "global", :, :, "land"], "perDistanceTotal"
 ] = 0.00544
 
-indicators_distance.loc[
-    idx["Invest", "global", :, :, "sea"], "perDistanceBuild"
-] = 0.975
-indicators_distance.loc[idx["Invest", "global", :, :, "sea"], "interest"] = 0.06
-indicators_distance.loc[idx["Invest", "global", :, :, "sea"], "amorTime"] = 40
-indicators_distance.loc[idx["Invest", "global", :, :, "sea"], "useAnnuity"] = 1
-indicators_distance.loc[
-    idx["OMFix", "global", :, :, "sea"], "perDistanceTotal"
-] = 0.00975
-indicators_distance = indicators_distance.fillna(0)
+indicators_length.loc[idx["Invest", "global", :, :, "sea"], "perDistanceBuild"] = 0.975
+indicators_length.loc[idx["Invest", "global", :, :, "sea"], "interest"] = 0.06
+indicators_length.loc[idx["Invest", "global", :, :, "sea"], "amorTime"] = 40
+indicators_length.loc[idx["Invest", "global", :, :, "sea"], "useAnnuity"] = 1
+indicators_length.loc[idx["OMFix", "global", :, :, "sea"], "perDistanceTotal"] = 0.00975
+indicators_length = indicators_length.fillna(0)
 
-m.parameter.add(indicators_distance, "accounting_transportdistance")
-indicators_distance
+m.parameter.add(indicators_length, "accounting_linkDistance")
+indicators_length
 # %% [markdown]
 # ### Adding additional demand and converters to the model
 #
@@ -400,5 +392,5 @@ sourcesink_config
 # writing files to `data/` directory
 m.write(fileformat="dat")
 # %% [markdown]
-# That's it. We have successfully added transport links to our model.
+# That's it. We have successfully added tlinks to our model.
 # We can now start a GAMS optimization run (part b).

@@ -246,9 +246,7 @@ accounting_perIndicator = pd.DataFrame(
                 "Slack_Delta_Wind",
             ],
             ["global"],
-            [
-                "horizon"
-            ],  # "horizon" := accounting for all optimization years
+            ["horizon"],  # "horizon" := accounting for all optimization years
         ]
     )
 )
@@ -277,9 +275,7 @@ accounting_perIndicator
 # %%
 # "accounting_converterActivity"
 # set up accounting per indicator for all years to calculate
-accounting_converteractivity = read_dat(
-    "input/accounting_converteractivity.dat"
-)
+accounting_converteractivity = read_dat("input/accounting_converteractivity.dat")
 m.parameter.add(accounting_converteractivity, "accounting_converteractivity")
 accounting_converteractivity
 # %% [markdown]
@@ -330,9 +326,7 @@ converter_techParam
 # %%
 # "converter_capacityParam"
 # defining upper and/or lower limits for converter technologies
-converter_capacityParam = read_dat(
-    "input/converter_capacityparam.dat"
-)
+converter_capacityParam = read_dat("input/converter_capacityparam.dat")
 
 m.parameter.add(converter_capacityParam, "converter_capacityparam")
 converter_capacityParam
@@ -693,13 +687,13 @@ accounting_sourcesinkFlow.loc[idx["Carbon", :], "perFlow"] = 0.2016  # ktonnes/G
 m.parameter.add(accounting_sourcesinkFlow, "accounting_sourcesinkflow")
 accounting_sourcesinkFlow
 # %% [markdown]
-# ### Adding a transport technology
+# ### Adding a link technology
 #
 # %% [markdown]
 # We need to set up the link connections in the data by defining the
 # starting and ending node of each link
 # %%
-# "transport_linkStartEnd"
+# "link_StartEnd"
 link_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
 data_nodes = m.set.nodesdata
 
@@ -716,106 +710,96 @@ link_connections.loc[idx["R3__R4", "R3_data"], ["start"]] = 1
 link_connections.loc[idx["R3__R4", "R4_data"], ["end"]] = 1
 link_connections = link_connections.dropna(how="all").fillna(0)
 
-m.parameter.add(link_connections, "transport_linkstartend")
+m.parameter.add(link_connections, "link_startend")
 link_connections
 # %% [markdown]
 # Next we define the lengths for each corridor.
-# We can use different distance types to do so.
+# We can use different link types to do so.
 # %%
-# "transport_distanceParam"
-distanceTypes = ["land", "sea"]
+# "link_lengthParam"
+link_types = ["land", "sea"]
 
-link_lengths = pd.DataFrame(
-    index=pd.MultiIndex.from_product([link_names, distanceTypes])
-)
-link_lengths.loc[idx["R1__R2", "land"], ["distance"]] = 1006.3
-link_lengths.loc[idx["R2__R3", "land"], ["distance"]] = 660.1
-link_lengths.loc[idx["R1__R3", "land"], ["distance"]] = 528.8
-link_lengths.loc[idx["R3__R4", "land"], ["distance"]] = 630.0
+link_lengths = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, link_types]))
+link_lengths.loc[idx["R1__R2", "land"], ["length"]] = 1006.3
+link_lengths.loc[idx["R2__R3", "land"], ["length"]] = 660.1
+link_lengths.loc[idx["R1__R3", "land"], ["length"]] = 528.8
+link_lengths.loc[idx["R3__R4", "land"], ["length"]] = 630.0
 # link_lengths = link_lengths.dropna()
 
-m.parameter.add(link_lengths, "transport_distanceparam")
+m.parameter.add(link_lengths, "link_lengthparam")
 # %% [markdown]
 # With the line corridors defined, we can start adding lines to be optimized.
 # %%
-# "transport_linesParam"
-transport_techs = ["HVDC"]
+# "link_linesParam"
+link_techs = ["HVDC"]
 
-link_caps = read_dat(
-    "input/transport_linesparam.dat"
-)
+link_caps = read_dat("input/link_linesparam.dat")
 
-m.parameter.add(link_caps, "transport_linesparam")
+m.parameter.add(link_caps, "link_linesparam")
 link_caps
 # %% [markdown]
 # Define the technology information of the network
 # %%
-# "transport_techParam"
-tech_params = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, ["2020"]])
-)
+# "link_techParam"
+tech_params = pd.DataFrame(index=pd.MultiIndex.from_product([link_techs, ["2020"]]))
 tech_params.loc[:, "lifeTime"] = 40
 tech_params.loc[:, "flowUpperLimit"] = 1
 
-m.parameter.add(tech_params, "transport_techparam")
+m.parameter.add(tech_params, "link_techparam")
 tech_params
 # %% [markdown]
 # Define the commodity and rated capacity of the network technology
 # %%
-# "transport_coefficient"
+# "link_coefficient"
 commodity = ["Elec"]
 
-transport_coefficient = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, m.set.yearssel, commodity])
+link_coefficient = pd.DataFrame(
+    index=pd.MultiIndex.from_product([link_techs, m.set.yearssel, commodity])
 )
-transport_coefficient["coefficient"] = 1  # GWh / h
+link_coefficient["coefficient"] = 1  # GWh / h
 
-m.parameter.add(transport_coefficient, "transport_coefficient")
-transport_coefficient
+m.parameter.add(link_coefficient, "link_coefficient")
+link_coefficient
 # %% [markdown]
 # Define the losses for the converter stations
 # %%
-# "transport_coefPerFlow"
+# "link_coefPerFlow"
 coef_per_flow = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transport_techs, ["2020"], commodity])
+    index=pd.MultiIndex.from_product([link_techs, ["2020"], commodity])
 )
 coef_per_flow[
     "coefPerFlow"
 ] = -0.014  # electrical losses of 14 MWh/h for each flow of 1 GWh/h
 
-m.parameter.add(coef_per_flow, "transport_coefperflow")
+m.parameter.add(coef_per_flow, "link_coefperflow")
 coef_per_flow
 
 # %% [markdown]
 # Define the losses for the lines per km
 # %%
-# "transport_coefPerDistance"
+# "link_coefPerDistance"
 coef_per_dist = pd.DataFrame(
-    index=pd.MultiIndex.from_product(
-        [transport_techs, ["2020"], commodity, distanceTypes]
-    )
+    index=pd.MultiIndex.from_product([link_techs, ["2020"], commodity, link_types])
 )
 coef_per_dist.loc[
     idx[:, :, :, "land"], idx["coefPerDistance"]
 ] = (
     -0.00004
-)  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km distance
+)  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km length
 coef_per_dist.loc[idx[:, :, :, "sea"], idx["coefPerDistance"]] = -0.00003
 
-m.parameter.add(coef_per_dist, "transport_coefperdistance")
+m.parameter.add(coef_per_dist, "link_coefperlength")
 coef_per_dist
 # %% [markdown]
 # Define indicators for each line built
 # (for HVDC this is an AC/DC converter station at the beginning and end of the
 # line)
 # %%
-# "accounting_transportLines"
+# "accounting_linkLine"
 area = ["global"]
 
 link_indicators = pd.DataFrame(
-    index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], area, transport_techs, ["2020"]]
-    )
+    index=pd.MultiIndex.from_product([["Invest", "OMFix"], area, link_techs, ["2020"]])
 )
 link_indicators.loc[idx["Invest", "global"], "perLineBuild"] = 180
 link_indicators.loc[idx["Invest", "global"], "interest"] = 0.06
@@ -824,37 +808,35 @@ link_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
 link_indicators.loc[idx["OMFix", "global"], "perLineTotal"] = 1.8
 link_indicators = link_indicators.fillna(0)
 
-m.parameter.add(link_indicators, "accounting_transportlines")
+m.parameter.add(link_indicators, "accounting_linkLine")
 link_indicators
 # %% [markdown]
 # Define indicators for each line-km built (this needs the additional set for
-# distance-type modifiers, such as land and sea)
+# length-type modifiers, such as land and sea)
 # %%
-# "accounting_transportDistance"
-indicators_distance = pd.DataFrame(
+# "accounting_linkDistance"
+indicators_length = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix", "OMVar"], area, transport_techs, ["2020"], distanceTypes]
+        [["Invest", "OMFix", "OMVar"], area, link_techs, ["2020"], link_types]
     )
 )
-indicators_distance.loc[idx["Invest", "global", :, :, "land"], "perDistanceBuild"] = 0.2
-indicators_distance.loc[idx["Invest", "global", :, :, "land"], "interest"] = 0.06
-indicators_distance.loc[idx["Invest", "global", :, :, "land"], "amorTime"] = 40
-indicators_distance.loc[idx["Invest", "global", :, :, "land"], "useAnnuity"] = 1
-indicators_distance.loc[
-    idx["OMFix", "global", :, :, "land"], "perDistanceTotal"
-] = 0.004
-indicators_distance.loc[idx["OMVar", "global", :, :, "land"], "perFlow"] = 0.00002
+indicators_length.loc[idx["Invest", "global", :, :, "land"], "perDistanceBuild"] = 0.2
+indicators_length.loc[idx["Invest", "global", :, :, "land"], "interest"] = 0.06
+indicators_length.loc[idx["Invest", "global", :, :, "land"], "amorTime"] = 40
+indicators_length.loc[idx["Invest", "global", :, :, "land"], "useAnnuity"] = 1
+indicators_length.loc[idx["OMFix", "global", :, :, "land"], "perDistanceTotal"] = 0.004
+indicators_length.loc[idx["OMVar", "global", :, :, "land"], "perFlow"] = 0.00002
 
-indicators_distance.loc[idx["Invest", "global", :, :, "sea"], "perDistanceBuild"] = 0.4
-indicators_distance.loc[idx["Invest", "global", :, :, "sea"], "interest"] = 0.06
-indicators_distance.loc[idx["Invest", "global", :, :, "sea"], "amorTime"] = 40
-indicators_distance.loc[idx["Invest", "global", :, :, "sea"], "useAnnuity"] = 1
-indicators_distance.loc[idx["OMFix", "global", :, :, "sea"], "perDistanceTotal"] = 0.005
-indicators_distance.loc[idx["OMVar", "global", :, :, "sea"], "perFlow"] = 0.00002
-indicators_distance = indicators_distance.fillna(0)
+indicators_length.loc[idx["Invest", "global", :, :, "sea"], "perDistanceBuild"] = 0.4
+indicators_length.loc[idx["Invest", "global", :, :, "sea"], "interest"] = 0.06
+indicators_length.loc[idx["Invest", "global", :, :, "sea"], "amorTime"] = 40
+indicators_length.loc[idx["Invest", "global", :, :, "sea"], "useAnnuity"] = 1
+indicators_length.loc[idx["OMFix", "global", :, :, "sea"], "perDistanceTotal"] = 0.005
+indicators_length.loc[idx["OMVar", "global", :, :, "sea"], "perFlow"] = 0.00002
+indicators_length = indicators_length.fillna(0)
 
-m.parameter.add(indicators_distance, "accounting_transportdistance")
-indicators_distance
+m.parameter.add(indicators_length, "accounting_linkDistance")
+indicators_length
 # %% [markdown]
 # #### The storage reservoir
 #
@@ -898,9 +880,7 @@ storage_sizeParam
 # %%
 # "storage_reservoirParam"
 # installed storage reservoir units
-storage_reservoirParam = read_dat(
-    "input/storage_reservoirparam.dat"
-)
+storage_reservoirParam = read_dat("input/storage_reservoirparam.dat")
 
 m.parameter.add(storage_reservoirParam, "storage_reservoirparam")
 storage_reservoirParam

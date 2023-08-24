@@ -44,7 +44,7 @@ parameter indicator_accounting_detailed(%scenidx%indicator,nodesModel,years,tech
 ** // OUTPUT: indicator_accounting_links | OEO_00000350:quantity value
 * // ### indicator_accounting_links
 * // Title: Accounting indicators per link
-parameter indicator_accounting_links(%scenidx%indicator,nodesModel,nodesModel_a,linksModel,years,techs) "Indicator accounting of transport technologies" ;
+parameter indicator_accounting_links(%scenidx%indicator,nodesModel,nodesModel_a,linksModel,years,techs) "Indicator accounting of link technologies" ;
 * //
 parameter converter_ratedInput(techs,vintage,commodity);
 parameter converter_ratedOutput(techs,vintage,commodity);
@@ -65,37 +65,37 @@ parameter converter_units(%scenidx%accNodesModel,accYears,techs,vintage,capType)
 * //
 parameter converter_units_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,vintage,capType);
 
-parameter max_transport_coefficient(techs,commodity);
-parameter min_transport_coefficient(techs,commodity);
-** // OUTPUT: transport_lines | OEO_00000350:quantity value
-* // ### transport_lines
+parameter max_link_coefficient(techs,commodity);
+parameter min_link_coefficient(techs,commodity);
+** // OUTPUT: link_lines | OEO_00000350:quantity value
+* // ### link_lines
 * // Title: Transport line post-calculation
-parameter transport_lines(%scenidx%linksModel,years,techs,vintage,capType) "Transport lines" ;
+parameter link_lines(%scenidx%linksModel,years,techs,vintage,capType) "Transport lines" ;
 * //
-** // OUTPUT: transport_caps | OEO_00010257:power capacity
-* // ### transport_caps
+** // OUTPUT: link_caps | OEO_00010257:power capacity
+* // ### link_caps
 * // Title: Transport line capacities post-calculation
-parameter transport_caps(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,capType) "Transport capacities, aggregated total" ;
+parameter link_caps(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,capType) "Transport capacities, aggregated total" ;
 * //
-** // OUTPUT: transport_flows | OEO_00050019:energy amount value
-* // ### transport_flows
+** // OUTPUT: link_flows | OEO_00050019:energy amount value
+* // ### link_flows
 * // Title: Transport line hourly flows
-parameter transport_flows(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line flows" ;
+parameter link_flows(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line flows" ;
 * //
-** // OUTPUT: transport_flows_annual | OEO_00050019:energy amount value
-* // ### transport_flows_annual
+** // OUTPUT: link_flows_annual | OEO_00050019:energy amount value
+* // ### link_flows_annual
 * // Title: Transport line annual flows
-parameter transport_flows_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual line flows" ;
+parameter link_flows_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual line flows" ;
 * //
-** // OUTPUT: transport_losses | OEO_00050019:energy amount value
-* // ### transport_losses
+** // OUTPUT: link_losses | OEO_00050019:energy amount value
+* // ### link_losses
 * // Title: Transport line hourly losses
-parameter transport_losses(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line losses" ;
+parameter link_losses(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line losses" ;
 * //
-** // OUTPUT: transport_losses_annual | OEO_00050019:energy amount value
-* // ### transport_losses_annual
+** // OUTPUT: link_losses_annual | OEO_00050019:energy amount value
+* // ### link_losses_annual
 * // Title: Transport line annual losses
-parameter transport_losses_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual line losses" ;
+parameter link_losses_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual line losses" ;
 * //
 parameter storage_size_max(nodesModel,years,techs,commodity);
 parameter storage_size_min(nodesModel,years,techs,commodity);

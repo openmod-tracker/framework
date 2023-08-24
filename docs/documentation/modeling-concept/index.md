@@ -162,8 +162,8 @@ An overview of the specific data domains is given in the respective subsections
 
 commodities
 indicators
-converters
-sources-sinks
-storages
-transport
+converter
+sourcesink
+storage
+link
 ```

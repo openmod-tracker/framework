@@ -14,7 +14,7 @@ REMix builds upon a couple of building blocks:
 - converters,
 - sources and sinks,
 - storage technologies as well as
-- transport.
+- transportation links.
 
 ## Commodities
 
@@ -57,10 +57,9 @@ Additionally, it is possible to limit availability.
 Storage technologies can store commodities and therefore introduce a temporal
 shift between supply or generation and demand or consumption.
 
-## Energy transport
+## Links (energy transportation)
 
-Transport lines allow the transport of a single commodity between different
-model nodes:
+Links allow the transport of a single commodity between different model nodes:
 while conversion of commodities can only happen within the same respective node
 of the model (e.g. from fuel to electricity at model node A), transport line can
 ship fuel from model node B to A, which could then be converted to electricity.

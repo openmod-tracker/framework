@@ -238,18 +238,18 @@ Eq_storage_losses.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_tec
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 
 
-transport_flowAlong.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+link_flowAlong.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,link_techs,vintage)
+    $link_usedTech(linksModelToCalc,yearsToCalc,link_techs,vintage)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-transport_flowAgainst.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+link_flowAgainst.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,link_techs,vintage)
+    $link_usedTech(linksModelToCalc,yearsToCalc,link_techs,vintage)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
     
-Eq_transport_flowAlongUpperLimit.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+Eq_link_flowAlongUpperLimit.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,link_techs,vintage)
+    $link_usedTech(linksModelToCalc,yearsToCalc,link_techs,vintage)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
-Eq_transport_flowAgainstUpperLimit.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_techs,vintage)
-    $transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
+Eq_link_flowAgainstUpperLimit.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,link_techs,vintage)
+    $link_usedTech(linksModelToCalc,yearsToCalc,link_techs,vintage)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
 
 $onVerbatim
@@ -257,24 +257,24 @@ $iftheni.opfmethod %opfmethod%==kirchhoff
 $offVerbatim
 set grid_segments_sub(years,gridSegments);
 grid_segments_sub(yearsToCalc,gridSegments) 
-    = sum((linksModelToCalc,transport_techs,vintage)
-            $(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage)
-                and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1); 
+    = sum((linksModelToCalc,link_techs,vintage)
+            $(link_usedTech(linksModelToCalc,yearsToCalc,link_techs,vintage)
+                and gridSegments_dcopf(linksModelToCalc,link_techs,gridSegments)), 1); 
 
-Eq_transport_dcopf_cycleFlows.stage(timeModelToCalc,yearsToCalc,cycles,gridSegments) 
+Eq_link_dcopf_cycleFlows.stage(timeModelToCalc,yearsToCalc,cycles,gridSegments) 
    $grid_segments_sub(yearsToCalc,gridSegments)
     = annot_blockStage(timeModelToCalc,yearsToCalc); 
     
 $onVerbatim
 $elseifi.opfmethod %opfmethod%==angle
 $offVerbatim
-transport_dcopf_voltageAngle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,gridSegments)
-    $sum((linksModelToCalc)$transport_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments), 1)
+link_dcopf_voltageAngle.stage(timeModelToCalc,nodesModelToCalc,yearsToCalc,gridSegments)
+    $sum((linksModelToCalc)$link_incidenceSegments(nodesModelToCalc,linksModelToCalc,yearsToCalc,gridSegments), 1)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
     
-Eq_transport_dcopf_angleFlows.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,gridSegments)
-    $sum((transport_techs,vintage)$(transport_usedTech(linksModelToCalc,yearsToCalc,transport_techs,vintage) 
-                            and gridSegments_dcopf(linksModelToCalc,transport_techs,gridSegments)), 1)
+Eq_link_dcopf_angleFlows.stage(timeModelToCalc,linksModelToCalc,yearsToCalc,gridSegments)
+    $sum((link_techs,vintage)$(link_usedTech(linksModelToCalc,yearsToCalc,link_techs,vintage) 
+                            and gridSegments_dcopf(linksModelToCalc,link_techs,gridSegments)), 1)
     = annot_blockStage(timeModelToCalc,yearsToCalc);
     
 $onVerbatim
@@ -351,12 +351,12 @@ storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
 storage_unitsTotal.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)     
     = storage_unitsTotal.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
-transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
-    = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
-    = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-transport_linesTotal.fx(linksModelToCalc,yearsToFix,transport_techs,vintage) 
-    = transport_linesTotal.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+link_linesBuild.fx(linksModelToCalc,yearsToFix,link_techs,vintage) 
+    = link_linesBuild.l(linksModelToCalc,yearsToFix,link_techs,vintage);
+link_linesDecom.fx(linksModelToCalc,yearsToFix,link_techs,vintage) 
+    = link_linesDecom.l(linksModelToCalc,yearsToFix,link_techs,vintage);
+link_linesTotal.fx(linksModelToCalc,yearsToFix,link_techs,vintage) 
+    = link_linesTotal.l(linksModelToCalc,yearsToFix,link_techs,vintage);
 
 accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
     = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);

@@ -90,12 +90,12 @@ $offDelim
 $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for storage units included"
 ;
 
-** // INPUT: accounting_transportLines | IAO:0000100:data set
-* // ### accounting_transportLines
+** // INPUT: accounting_linkLine | IAO:0000100:data set
+* // ### accounting_linkLine
 * // Title: Accounting Transport Lines
-* // Description: Comprises coefficients to account for costs arising from building and using transport lines per line built.
-* // {table_accounting_transportLines}
-set pc_accounting_transportLines
+* // Description: Comprises coefficients to account for costs arising from building and using links per line built.
+* // {table_accounting_linkLine}
+set pc_accounting_linkLine
     /
     perLineBuild        "Indicator per new line | Indicator coefficient per new line | | number | {indicator} | OEO_00000350:quantity value"
     perLineDecom        "Indicator per decommissioned line | Indicator coefficient per decommissioned line | | number | {indicator} | OEO_00000350:quantity value"
@@ -107,35 +107,35 @@ set pc_accounting_transportLines
     amorTime            "Amortisation Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
-table accounting_transportLinesIn(indicator,accLinksData,transport_techs,vintage,pc_accounting_transportLines)
+table accounting_linkLineIn(indicator,accLinksData,link_techs,vintage,pc_accounting_linkLine)
 $onDelim
-$if exist %gams.scrDir%/accounting_transportlines.csv $include %gams.scrDir%/accounting_transportlines.csv
+$if exist %gams.scrDir%/accounting_linkLine.csv $include %gams.scrDir%/accounting_linkLine.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_transportlines.csv $log "No accounting for transport lines included"
+$if not exist %gams.scrDir%/accounting_linkLine.csv $log "No accounting for links included"
 ;
 
-** // INPUT: accounting_transportDistance | IAO:0000100:data set
-* // ### accounting_transportDistance
+** // INPUT: accounting_linkDistance | IAO:0000100:data set
+* // ### accounting_linkDistance
 * // Title: Accounting Transport Distance
-* // Description: Comprises coefficients to account for costs arising from building and using transport lines relative to the line lengths.
-* // {table_accounting_transportDistance}
-set pc_accounting_transportDistance
+* // Description: Comprises coefficients to account for costs arising from building and using links relative to the line lengths.
+* // {table_accounting_linkDistance}
+set pc_accounting_linkDistance
     /
-    perDistanceBuild    "Indicator per new line and distance | Indicator coefficient per new line times distance | | number | {indicator} | OEO_00000350:quantity value"
-    perDistanceDecom    "Indicator per decommissioned line and distance | Indicator coefficient per decommissioned line times distance | | number | {indicator} | OEO_00000350:quantity value"
-    perDistanceTotal    "Indicator per existing line and distance | Indicator coefficient per existing line times distance | | number | {indicator} | OEO_00000350:quantity value"
-    perFlow             "Indicator per flow and distance on a line | Indicator coefficient per flow times distance on a line independent of direction | | number | {indicator} | OEO_00000350:quantity value"
-    perFlowAlong        "Indicator per flow and distance along the line | Indicator coefficient per flow times distance along the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
-    perFlowAgainst      "Indicator per flow and distance against the line | Indicator coefficient per flow times distance against the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
+    perDistanceBuild    "Indicator per new line and length | Indicator coefficient per new line times length | | number | {indicator} | OEO_00000350:quantity value"
+    perDistanceDecom    "Indicator per decommissioned line and length | Indicator coefficient per decommissioned line times length | | number | {indicator} | OEO_00000350:quantity value"
+    perDistanceTotal    "Indicator per existing line and length | Indicator coefficient per existing line times length | | number | {indicator} | OEO_00000350:quantity value"
+    perFlow             "Indicator per flow and length on a line | Indicator coefficient per flow times length on a line independent of direction | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAlong        "Indicator per flow and length along the line | Indicator coefficient per flow times length along the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAgainst      "Indicator per flow and length against the line | Indicator coefficient per flow times length against the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
     useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339:program parameter"
     amorTime            "Amortization Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
-table accounting_transportDistanceIn(indicator,accLinksData,transport_techs,vintage,distanceType,pc_accounting_transportDistance)
+table accounting_linkDistanceIn(indicator,accLinksData,link_techs,vintage,link_types,pc_accounting_linkDistance)
 $onDelim
-$if exist %gams.scrDir%/accounting_transportdistance.csv $include %gams.scrDir%/accounting_transportdistance.csv
+$if exist %gams.scrDir%/accounting_linkDistance.csv $include %gams.scrDir%/accounting_linkDistance.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_transportdistance.csv $log "No accounting for transport distances included"
+$if not exist %gams.scrDir%/accounting_linkDistance.csv $log "No accounting for link lengths included"
 ;
 
 ** // INPUT: accounting_sourcesinkFlow | IAO:0000100:data set
@@ -227,8 +227,8 @@ $batinclude %aggregateAccountingMean% accounting_converterUnits indicator nodes 
 $batinclude %aggregateAccountingMean% accounting_converterActivity indicator nodes converter_techs,vintage,activity 0
 $batinclude %aggregateAccountingMean% accounting_converterStartup indicator nodes converter_techs,vintage 0
 $batinclude %aggregateAccountingMean% accounting_storageUnits indicator nodes storage_techs,vintage 1
-$batinclude %aggregateAccountingMean% accounting_transportLines indicator links transport_techs,vintage 1
-$batinclude %aggregateAccountingMean% accounting_transportDistance indicator links transport_techs,vintage,distanceType 1
+$batinclude %aggregateAccountingMean% accounting_linkLine indicator links link_techs,vintage 1
+$batinclude %aggregateAccountingMean% accounting_linkDistance indicator links link_techs,vintage,link_types 1
 $batinclude %aggregateAccountingMean% accounting_sourcesinkFlow indicator nodes years,sourcesink_techs,commodity 0
 
 parameter accounting_indicatorBounds_links(linksModel,years,indicator,pc_accounting_indicatorBounds_links);

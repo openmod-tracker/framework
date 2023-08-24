@@ -1,17 +1,16 @@
 ---
-title: Energy transport
+title: Links (energy transport)
 lang: en-US
 ---
 
 (remix_explanations_energy_transport)=
 
-# Energy transport
+# Links (energy transport)
 
 ## General concept
 
-
 Commodity transportation from one region to another is implemented in REMix as lines.
-Lines are associated with different parameters such as distance and capacity.
+Lines are associated with different parameters such as length and capacity.
 The transport can be realized uni- or bidirectionally.
 The amount of commodity that can be transported at each point in time depends on
 flow limits and the size of the transporting unit, which can be pre-existing or
@@ -34,32 +33,32 @@ same commodity and are connected with a transport line as shown in the figure
 below.
 
 - The transport line has a specific transport capacity.
-- The energy is transported in either direction with the `transport_flows`.
-- Energy losses (`transport_losses`) may occur, e.g. due to voltage
+- The energy is transported in either direction with the `link_flows`.
+- Energy losses (`link_losses`) may occur, e.g. due to voltage
   transformation, electrical resistance or leakage of a pipeline.
 - Investments in new lines or decommissioning can be done.
 - Marginal cost can be accounted for.
 
-```{figure} /img/REMix_transport_general.svg
+```{figure} /img/REMix_link_general.svg
 :align: center
 Figure: Abstract modeling concept for transport.
 ```
 
 Each transport line can be built from smaller segments as shown in the next
 figure.
-Each segment has a specific distanceType `T` and a respective distance `L`.
-For example, energy losses can be associated with the `distance` in each segment
+Each segment has a specific link_types `T` and a respective length `L`.
+For example, energy losses can be associated with the `length` in each segment
  and the line's `flow`.
-Or, investment in the capacity of the line can be specific to the distance of
+Or, investment in the capacity of the line can be specific to the length of
 the segments.
 
-```{figure} /img/REMix_transport_segments.svg
+```{figure} /img/REMix_link_segments.svg
 :align: center
 Figure: Segments of a transport line.
 ```
 
 ```{note}
-For very simple and generic transport modeling, which does not take distances
+For very simple and generic transport modeling, which does not take lengths
 between nodes into consideration, it is possible to define a transport line
 without segments.
 ```
@@ -80,7 +79,7 @@ product of the line flow {math}`\dot{E}_\text{line}` with the total loss
 coefficient {math}`c_\text{loss}`.
 The loss coefficient itself consists of the sum of all coefficients per distance
 `coefPerDistance` {math}`c_\text{pD}` per line segment (ls) {math}`i`
-multiplied with its `distance` {math}`D_i` plus the general loss coefficient
+multiplied with its `length` {math}`D_i` plus the general loss coefficient
 `coefPerFlow` of the line {math}`c_\text{pF}`:
 
 ```{math}
@@ -90,7 +89,7 @@ c_\text{loss} = \sum_{i \in \text{ls}} \left( c_{\text{pD,}i} \cdot D_i \right) 
 
 The figure below illustrates this mathematical formulation:
 
-```{figure} /img/REMix_transport_losses.svg
+```{figure} /img/REMix_link_losses.svg
 :align: center
 Figure: Illustration of the energy losses of a transport line.
 ```

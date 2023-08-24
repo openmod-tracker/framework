@@ -1,9 +1,9 @@
 {
-  "transport_caps": {
+  "link_caps": {
     "R2_model.R1_model.link1.2030.HVDC.Elec.build": 117.647,
     "R2_model.R1_model.link1.2030.HVDC.Elec.total": 117.647
   },
-  "transport_losses": {
+  "link_losses": {
     "R2_model.R1_model.link1.2030.HVDC.Elec": [
       -30.0,
       -30.0,
@@ -11,7 +11,7 @@
       -35.2941
     ]
   },
-  "transport_losses_annual": {
+  "link_losses_annual": {
     "R2_model.R1_model.link1.2030.HVDC.Elec.netto": -130.588
   }
 }
