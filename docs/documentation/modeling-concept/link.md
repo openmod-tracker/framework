@@ -9,8 +9,8 @@ lang: en-US
 
 ## General concept
 
-Commodity transportation from one region to another is implemented in REMix as lines.
-Lines are associated with different parameters such as length and capacity.
+Commodity transportation from one region to another is implemented in REMix with the name `link`.
+Links are associated with different parameters such as length and capacity.
 The transport can be realized uni- or bidirectionally.
 The amount of commodity that can be transported at each point in time depends on
 flow limits and the size of the transporting unit, which can be pre-existing or
@@ -36,7 +36,7 @@ below.
 - The energy is transported in either direction with the `link_flows`.
 - Energy losses (`link_losses`) may occur, e.g. due to voltage
   transformation, electrical resistance or leakage of a pipeline.
-- Investments in new lines or decommissioning can be done.
+- Investments in new links or decommissioning can be done.
 - Marginal cost can be accounted for.
 
 ```{figure} /img/REMix_link_general.svg
@@ -48,8 +48,8 @@ Each link can be built from smaller segments as shown in the next
 figure.
 Each segment has a specific link_type `T` and a respective length `L`.
 For example, energy losses can be associated with the `length` in each segment
-and the line's `flow`.
-Or, investment in the capacity of the line can be specific to the length of
+and the link's `flow`.
+Or, investment in the capacity of the link can be specific to the length of
 the segments.
 
 ```{figure} /img/REMix_link_segments.svg
@@ -63,28 +63,28 @@ between nodes into consideration, it is possible to define a link without
 segments.
 ```
 
-Apart from the segments of the line, general line parameters can be specified
+Apart from the segments of the link, general link parameters can be specified
 to characterize the model.
-These parameters are mostly related to the line's capacity and the actual flow
+These parameters are mostly related to the link's capacity and the actual flow
 of energy.
 For example, distance-independent energy losses per flow or marginal cost per
-flow in the line.
+flow in the link.
 In the following sections, the modeling approach for the energy losses and the
 accounting are described in detail.
 
 ### Energy losses
 
 The total energy loss {math}`\dot{E}_\text{loss}` of a link is the
-product of the line flow {math}`\dot{E}_\text{line}` with the total loss
+product of the flow {math}`\dot{E}_\text{link}` with the total loss
 coefficient {math}`c_\text{loss}`.
 The loss coefficient itself consists of the sum of all coefficients per distance
-`coefPerDistance` {math}`c_\text{pD}` per line segment (ls) {math}`i`
+`coefPerDistance` {math}`c_\text{pD}` per link segment (ls) {math}`i`
 multiplied with its `length` {math}`D_i` plus the general loss coefficient
-`coefPerFlow` of the line {math}`c_\text{pF}`:
+`coefPerFlow` of the link {math}`c_\text{pF}`:
 
 ```{math}
 c_\text{loss} = \sum_{i \in \text{ls}} \left( c_{\text{pD,}i} \cdot D_i \right) + c_\text{pF}\\
-\dot{E}_\text{loss} = |\dot{E}_\text{line}| \cdot c_\text{loss}
+\dot{E}_\text{loss} = |\dot{E}_\text{link}| \cdot c_\text{loss}
 ```
 
 The figure below illustrates this mathematical formulation:
@@ -96,33 +96,33 @@ Figure: Illustration of the energy losses over a link.
 
 The losses are equally distributed to both regions. That means, that the region
 with the starting point of the link will provide power
-({math}`\dot{E}_\text{line,R1}`) to the link.
+({math}`\dot{E}_\text{link,R1}`) to the link.
 
 ```{math}
-\dot{E}_\text{line,R1} = \dot{E}_\text{line} + \frac{|\dot{E}_\text{loss}|}{2}
+\dot{E}_\text{link,R1} = \dot{E}_\text{link} + \frac{|\dot{E}_\text{loss}|}{2}
 ```
 
 And the ending point of the link receives power
-({math}`\dot{E}_\text{line,R2}`) from the link.
+({math}`\dot{E}_\text{link,R2}`) from the link.
 
 ```{math}
-\dot{E}_\text{line,R2} = \dot{E}_\text{line} - \frac{|\dot{E}_\text{loss}|}{2}
+\dot{E}_\text{link,R2} = \dot{E}_\text{link} - \frac{|\dot{E}_\text{loss}|}{2}
 ```
 
-In case of reversed flow direction, the same equations apply. The transport
-line flow {math}`\dot{E}_\text{line}` will be negative in that case.
+In case of reversed flow direction, the same equations apply. The link
+flow {math}`\dot{E}_\text{link}` will be negative in that case.
 
 ````{caution}
-If one wants to define an efficiency value {math}`\eta_\text{line}` of the
+If one wants to define an efficiency value {math}`\eta_\text{link}` of the
 link (ratio of energy output to energy input), the value is not easily
 connected to the provided coefficients, since the coefficients are relative to
 the link flow, which is not equal to the energy input or output but
 the mean value of both.
 
 ```{math}
-\dot{E}_\text{line} = \frac{|\dot{E}_\text{line,R1}| + |\dot{E}_\text{line,R2}|}{2}\\
-\eta_\text{line} = \frac{|\dot{E}_\text{line}| - \frac{|\dot{E}_\text{loss}|}
-{2}}{|\dot{E}_\text{line}| + \frac{|\dot{E}_\text{loss}|}{2}}
+\dot{E}_\text{link} = \frac{|\dot{E}_\text{link,R1}| + |\dot{E}_\text{link,R2}|}{2}\\
+\eta_\text{link} = \frac{|\dot{E}_\text{link}| - \frac{|\dot{E}_\text{loss}|}
+{2}}{|\dot{E}_\text{link}| + \frac{|\dot{E}_\text{loss}|}{2}}
 ```
 
 For example, consider a total loss coefficient {math}`c_\text{loss}` of 20 %
@@ -130,7 +130,7 @@ given a link flow of 100:
 
 ```{math}
 \begin{align}
-\eta_\text{line} &= \frac{100 - \frac{100 \cdot 0.2}{2}}{100 + \frac{100 \cdot 0.2}{2}}\\
+\eta_\text{link} &= \frac{100 - \frac{100 \cdot 0.2}{2}}{100 + \frac{100 \cdot 0.2}{2}}\\
  &= \frac{90}{110}\\
  &= 81.81 \%
 \end{align}
