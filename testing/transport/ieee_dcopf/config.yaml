@@ -1,5 +1,0 @@
-error_messages:
-  run: "Python environment used by GAMS may be lacking networkx"
-
-metrics:
-  runtime: <=14
