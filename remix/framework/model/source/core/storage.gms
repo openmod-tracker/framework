@@ -977,7 +977,8 @@ Eq_storage_levelSoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage
 * // {Eq_storage_cRateLimit_SoC}
 Eq_storage_cRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-      and storage_validSoCRange(storage_techs,vintage))
+      and storage_validSoCRange(storage_techs,vintage)
+      and sum(soc_states, storage_SoCParam(storage_techs,vintage,soc_states,"cRate")) < inf)
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
@@ -992,7 +993,8 @@ Eq_storage_cRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,s
 * // {Eq_storage_cRateLimit_SoC}
 Eq_storage_eRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     $(storage_usedTechCom(nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-      and storage_validSoCRange(storage_techs,vintage))
+      and storage_validSoCRange(storage_techs,vintage)
+      and sum(soc_states, storage_SoCParam(storage_techs,vintage,soc_states,"eRate")) < inf)
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
