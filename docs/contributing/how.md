@@ -338,7 +338,7 @@ To reference sections in the GAMS code documentation (`remix.framework.model`
 code) there are default anchors for every page following this structure:
 
 ``` {ref}`Text for link <remix_model_{FEATURE}_label>` ``` where `{FEATURE}` has
-to be replaced with `core_transport`, `core_sets`, etc.
+to be replaced with `core_link`, `core_sets`, etc.
 If you want to include new labels for subsections of the documentation, you have
 to create a new label inside the docstrings of the GAMS code.
 

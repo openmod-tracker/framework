@@ -13,13 +13,13 @@ Commodity transportation from one region to another is implemented in REMix with
 Links are associated with different parameters such as length and capacity.
 The transport can be realized uni- or bidirectionally.
 The amount of commodity that can be transported at each point in time depends on
-flow limits and the size of the transporting unit, which can be pre-existing or
+flow limits and the size of the link, which can be pre-existing or
 newly built.
 Additionally, losses during the transportation can be considered.
 In this section, the general approach is described and its particularities highlighted.
 
 ```{tip}
-To model electricity transport networks REMix also offers linear optimal
+To model electricity networks REMix also offers linear optimal
 power-flow (LOPF).
 Under what circumstances you should apply linear optimal power flow instead of a
 transshipment model (as explained in the general modeling approach), scroll down
@@ -41,7 +41,7 @@ below.
 
 ```{figure} /img/REMix_link_general.svg
 :align: center
-Figure: Abstract modeling concept for transport.
+Figure: Abstract modeling concept for links.
 ```
 
 Each link can be built from smaller segments as shown in the next
@@ -58,7 +58,7 @@ Figure: Segments of a link.
 ```
 
 ```{note}
-For very simple and generic transport modeling, which does not take lengths
+For very simple and generic link modeling, which does not take lengths
 between nodes into consideration, it is possible to define a link without
 segments.
 ```
@@ -158,7 +158,7 @@ Actual real-world power transmission systems often consist of both HVAC and HVDC
 transmission lines.
 To model power flows in HVDC lines or in spatially strongly aggregated HVAC
 systems (e.g., power markets) it is usually sufficient to model electrical power
-flow with the generic transport model.
+flow with the generic link model.
 Modeling power flows in (roughly aggregated) electricity transmission networks
 with that approach is only sufficient if the magnitude and distribution of power
 flows can be fully controlled.

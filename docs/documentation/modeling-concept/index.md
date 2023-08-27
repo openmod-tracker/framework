@@ -38,7 +38,7 @@ model:
 - `sourcesink` for exogenous demand or supply of commodities
 - `converter` for the conversion and endogenous supply of commodities
 - `storage` to store commodities over a period of time
-- `transport` to transport commodities from one region to another
+- `link` to transport commodities from one region to another
 
 The most important ideas of these building blocks as well as the commodity and
 the indicator terms are listed below. More detailed explanations are given on
@@ -88,10 +88,9 @@ power and generation of heat).
 Storage technologies can store commodities and therefore introduce a temporal
 shift between supply and generation or demand and consumption.
 
-### Transport
+### Link
 
-Transport corridors allow the transport of commodities between different model
-nodes:
+Links allow the transport of commodities between different model nodes:
 while conversion of commodities can only happen within the same respective node
 of the model (e.g. from fuel to electricity at model node A), links
 can ship fuel from model node B to A, which could then be converted to

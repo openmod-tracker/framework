@@ -169,9 +169,9 @@ $if not exist %gams.scrDir%/set_gridsegments.csv $log "No set elements for grid 
 /;
 
 
-* ==== transport links ====
+* ==== links ====
 ** // SET: linksData | Links data | BFO_0000026:one-dimensional spatial region | set_linksdata.csv
-set linksData(*) "Links data describes the transport links." /
+set linksData(*) "Links data describes the links in the data." /
 $onDelim
 $if exist %gams.scrDir%/set_linksdata.csv $include %gams.scrDir%/set_linksdata.csv
 $offDelim

@@ -14,7 +14,7 @@ REMix builds upon a couple of building blocks:
 - converters,
 - sources and sinks,
 - storage technologies as well as
-- transportation links.
+- links.
 
 ## Commodities
 
