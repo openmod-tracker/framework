@@ -13,6 +13,9 @@ check_symbols:
 diff_parameters:
   eps: 1e-8
 
+error_messages:
+  run:
+
 gdx_json_parameters:
   # This avoids missing elements due to numerical inaccuracy, where zeros can sometimes be represented as tiny numbers
   round: 1
