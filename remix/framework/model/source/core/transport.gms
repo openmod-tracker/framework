@@ -127,8 +127,6 @@ set pc_transport_coefficient
 table transport_coefficient(transport_techs,vintage,commodity,pc_transport_coefficient)
 $ondelim
 $if exist %gams.scrDir%/transport_coefficient.csv $include %gams.scrDir%/transport_coefficient.csv
-$if not exist %gams.scrDir%/transport_coefficient.csv $if exist %gams.scrDir%/transport_sizeparam.csv $include %gams.scrDir%/transport_sizeparam.csv
-$if not exist %gams.scrDir%/transport_coefficient.csv $if exist %gams.scrDir%/transport_sizeparam.csv $log "Project is still using the old file name transport_sizeParam.dat, please change it to transport_coefficient.dat in the future."
 $offdelim
 $if not exist %gams.scrDir%/transport_coefficient.csv $log "No coefficients for maximum commodity flow included"
 ;
@@ -217,10 +215,6 @@ option transport_gridSegmentsIn < transport_gridSegmentsLoad;
 
 $offEmpty
 $onListing
-
-* transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
-*     $(transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance") = 0)
-*     = transport_coefficient(transport_techs,vintage,commodity,"coefficient");
 
 parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_linesParam);
 transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)

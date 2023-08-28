@@ -187,7 +187,7 @@ class ModelRun:
         self.gdx_json_parameters = {}
         self.diff_parameters = {}
         self.check_symbols = []
-        self.error_messages = ''
+        self.error_messages = {}
         self.symbol_error = ''
         self.data_error = ''
         self.metrics = {}
