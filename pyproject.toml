@@ -120,6 +120,7 @@ remix = "remix.framework.cli.main:program"
 run = "remix.framework.cli.run:program_run"
 test = "remix.framework.cli.test:program_test"
 transform = "remix.framework.cli.transform:program_transform"
+build_schemas = "remix.framework.cli.build_schemas:program_build_schemas"
 
 [build-system]
 requires = ["flit_core >=3.2,<4"]
