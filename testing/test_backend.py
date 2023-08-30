@@ -49,7 +49,7 @@ class TestPolarsBackend:
         scenario.write(output_path=tmp_path, profile_format="tall")
         assert len(list(tmp_path.iterdir())) == 21
         converter_activity_profile = pl.read_csv(tmp_path.joinpath("converter_activityprofile.csv"))
-        assert converter_activity_profile.columns == ['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeModel', 'Value']
+        assert converter_activity_profile.columns == ['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeData', 'Value']
 
 
 @pytest.mark.skipif(not HAS_OPENPYXL, reason="Requires excel extra")
