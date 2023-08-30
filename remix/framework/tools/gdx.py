@@ -34,6 +34,18 @@ except ModuleNotFoundError:
                 https://www.gams.com/latest/docs/API_PY_GETTING_STARTED.html#PY_PIP_INSTALL_BDIST")
 
 
+symbols_without_time = [
+        "indicator_accounting",
+        "indicator_accounting_comp",
+        "indicator_accounting_detailed",
+        "commodity_balance_annual",
+        "transport_line_flows_annual",
+        "storage_flows_annual",
+        "converter_caps",
+        "transport_line_caps",
+        "storage_caps"]
+
+
 def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) -> pd.DataFrame:
     """Read in gdx files into pandas.DataFrames with GAMS Transfer.
 
@@ -321,5 +333,16 @@ class GDXEval:
             if format == "csv":
                 for k in keys:
                     write_gdx_symbol_as_csv(self._gdx, k, directory)
-            else:
-                raise IOError(f"Format {format} is invalid, aborting.")
+
+            raise IOError(f"Format {format} is invalid, aborting.")
+
+    def to_xlsx(self, filename="results.xlsx"):
+        """Export gdx symbols to xlsx file.
+
+        Args:
+            filename (str, optional): Name of xlsx file to be created. Defaults to "results.xlsx".
+        """
+        with pd.ExcelWriter(filename, engine="openpyxl") as writer:
+            for i in symbols_without_time:
+                if i in self._symbols:
+                    self[i].to_excel(writer, sheet_name=i, merge_cells=False)
