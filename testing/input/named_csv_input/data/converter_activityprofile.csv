@@ -1,4 +1,4 @@
-nodesData,years,converter_techs,profileTypes,timeModel,Value
+nodesData,years,converter_techs,profileTypes,timeData,Value
 DE_data,2030,PV,upper,t0001,0.0
 DE_data,2030,PV,upper,t0002,0.0
 DE_data,2030,PV,upper,t0003,0.0

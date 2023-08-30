@@ -86,13 +86,13 @@ set pc_transport_flowProfile
     against             "Flow against | Profile for the upper limit of a flow against a link relative to its capacity |"
     /;
 
-table transport_flowProfileLoad(linksData,years,transport_techs,pc_transport_flowProfile,timeModel)
+table transport_flowProfileLoad(linksData,years,transport_techs,pc_transport_flowProfile,timeData)
 $onDelim
 $if exist %gams.scrDir%/transport_flowprofile.csv $include %gams.scrDir%/transport_flowprofile.csv
 $offDelim
 $if not exist %gams.scrDir%/transport_flowprofile.csv $log "No profile for transport line flow limits included."
 ;
-parameter transport_flowProfileIn(timeModel,linksData,years,transport_techs,pc_transport_flowProfile);
+parameter transport_flowProfileIn(timeData,linksData,years,transport_techs,pc_transport_flowProfile);
 option transport_flowProfileIn < transport_flowProfileLoad;
 option clear = transport_flowProfileLoad;
 
@@ -220,26 +220,6 @@ parameter transport_linesParam(linksModel,years,transport_techs,pc_transport_lin
 transport_linesParam(linksModelToCalc,years,transport_techs,pc_transport_linesParam)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transport_linesParamIn(linksData,years,transport_techs,pc_transport_linesParam));
 
-* === modify transport_flowProfileIn vector to fill with default values, in case profile is not specified ===
-transport_linesParamIn(linksData,years,transport_techs,"flowAlongLimit")
-    $(not transport_linesParamIn(linksData,years,transport_techs,"limitFlows"))
-    = 1;
-
-transport_linesParamIn(linksData,years,transport_techs,"flowAgainstLimit")
-    $(not transport_linesParamIn(linksData,years,transport_techs,"limitFlows"))
-    = 1;
-
-set transport_hasflowProfileIn(linksData,years,transport_techs,pc_transport_flowProfile);
-option transport_hasflowProfileIn < transport_flowProfileIn;
-
-transport_flowProfileIn(timeModel,linksData,years,transport_techs,"along")
-    $(not transport_hasflowProfileIn(linksData,years,transport_techs,"along"))
-    = transport_linesParamIn(linksData,years,transport_techs,"flowAlongLimit");
-
-transport_flowProfileIn(timeModel,linksData,years,transport_techs,"against")
-    $(not transport_hasflowProfileIn(linksData,years,transport_techs,"against"))
-    = transport_linesParamIn(linksData,years,transport_techs,"flowAgainstLimit");
-
 * // ## Load lines from gdx file
 $iftheni.cfgdx not %capsfromgdx%==None
 transport_linesParam(linksModel,years,transport_techs,"linesBuild")
@@ -254,7 +234,35 @@ transport_linesParam(linksModel,years,transport_techs,"noExpansion")
   = yes;
 $endif.cfgdx
 
-* === parameters for profile aggregation ===
+
+set transport_hasflowProfileIn(linksData,years,transport_techs,pc_transport_flowProfile);
+option transport_hasflowProfileIn < transport_flowProfileIn;
+
+* === modify transport_flowProfileIn vector to fill with default values, in case profile is not specified ===
+transport_linesParamIn(linksData,years,transport_techs,"flowAlongLimit")
+    $(not transport_linesParamIn(linksData,years,transport_techs,"limitFlows"))
+    = 1;
+
+transport_linesParamIn(linksData,years,transport_techs,"flowAgainstLimit")
+    $(not transport_linesParamIn(linksData,years,transport_techs,"limitFlows"))
+    = 1;
+
+transport_flowProfileIn(timeData,linksData,years,transport_techs,"along")
+    $(not transport_hasflowProfileIn(linksData,years,transport_techs,"along"))
+    = transport_linesParamIn(linksData,years,transport_techs,"flowAlongLimit");
+
+transport_flowProfileIn(timeData,linksData,years,transport_techs,"against")
+    $(not transport_hasflowProfileIn(linksData,years,transport_techs,"against"))
+    = transport_linesParamIn(linksData,years,transport_techs,"flowAgainstLimit");
+
+* aagregate time dimension
+parameter transport_flowProfileIn_aggTime(timeModel,linksData,yearsToCalc,transport_techs,pc_transport_flowProfile);
+transport_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transport_techs,pc_transport_flowProfile)
+  = sum(timeData$timeMapping(timeData,timeModelToCalc),
+          transport_flowProfileIn(timeData,linksData,yearsToCalc,transport_techs,pc_transport_flowProfile)
+          / timeLength(timeModelToCalc));
+option clear = transport_flowProfileIn;
+
 
 set transport_finiteLineLimit(linksModel,years,transport_techs);
 transport_finiteLineLimit(linksModelToCalc,yearsToCalc,transport_techs)
@@ -347,11 +355,11 @@ transport_flowProfile(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_tec
     $transport_finiteLineLimit(linksModelToCalc,yearsToCalc,transport_techs)
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transport_incidenceData_flip(linksData) = 1),
-            transport_flowProfileIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along")
+            transport_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along")
             * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"))
         + sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                         and transport_incidenceData_flip(linksData) = -1),
-            transport_flowProfileIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against")
+            transport_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against")
             * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit")))
     / sum(linksData$links_aggregate(linksModelToCalc,linksData),
             transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"));
@@ -360,11 +368,11 @@ transport_flowProfile(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_tec
     $transport_finiteLineLimit(linksModelToCalc,yearsToCalc,transport_techs)
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transport_incidenceData_flip(linksData) = 1),
-            transport_flowProfileIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against")
+            transport_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against")
             * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"))
         + sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                         and transport_incidenceData_flip(linksData) = -1),
-            transport_flowProfileIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along")
+            transport_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along")
             * transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit")))
     / sum(linksData$links_aggregate(linksModelToCalc,linksData),
             transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit"));
@@ -374,11 +382,11 @@ transport_flowProfile(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_tec
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transport_incidenceData_flip(linksData) = 1
                      and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
-            transport_flowProfileIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along"))
+            transport_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along"))
         + sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                         and transport_incidenceData_flip(linksData) = -1
                         and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
-            transport_flowProfileIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against")))
+            transport_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against")))
     / sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                     and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
             1);
@@ -388,15 +396,15 @@ transport_flowProfile(timeModelToCalc,linksModelToCalc,yearsToCalc,transport_tec
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transport_incidenceData_flip(linksData) = 1
                      and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
-            transport_flowProfileIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against"))
+            transport_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transport_techs,"against"))
         + sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                         and transport_incidenceData_flip(linksData) = -1
                         and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
-            transport_flowProfileIn(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along")))
+            transport_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transport_techs,"along")))
     / sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                     and transport_linesParamIn(linksData,yearsToCalc,transport_techs,"linesUpperLimit") = inf ),
             1);
-option clear = transport_flowProfileIn;
+option clear = transport_flowProfileIn_aggTime;
 
 * Orientation of links affects the flowAlongLimit/flowAgainstLimit
 

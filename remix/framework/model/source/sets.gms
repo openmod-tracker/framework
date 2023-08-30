@@ -11,40 +11,82 @@
 * // {special_table_set_input_files}
 $onEmpty
 $offListing
+
 * ==== model time steps ====
+
+** // SET: timeData | Time data | OEO_00140043:time stamp | set_timedata.csv
+set timeData   "Time data describes the time steps of the input data." / t0001*t8760 /;
+
+$ifthen.timemap not exist %gams.scrDir%/map_aggregatetimemodel.csv
+
+$if not set timeres        $setglobal timeres              1
+$eval timeModelSteps ceil(card(timeData)/%timeres%)
+
 ** // SET: timeModel | Time model | OEO_00140043:time stamp | set_timemodel.csv
-* timeData is aggregated to timeModel via BATINCLUDE
+set timeModel  "Time model describes the time steps of the model run." / tm1*tm%timeModelSteps% /;
 
-$if not set timestart           $setglobal timestart            1
-$if not set timeend             $setglobal timeend           8760
+set timeHelper "Aggregation helper of time mapping operation"          / th1*th%timeres% /;
 
-set timeModel "Time model describes the model time steps." / t0001*t8760 /;
+$ife %DEBUG%=1             $setglobal timestart            8
+$ife %DEBUG%=1             $setglobal timeend             16
+$ife %DEBUG%=2             $setglobal timestart            1
+$ife %DEBUG%=2             $setglobal timeend             48
+
+$if not set timestart      $setglobal timestart            1
+$if not set timeend        $setglobal timeend              %timeModelSteps%
+
 abort$(%timeend% > card(timeModel) or %timeend% < 1)
-      "Specified end time must be within the time range 1 - 8760."
+      "Specified end time must be within the time range 1 - %timeModelSteps%."
 abort$(%timestart% > card(timeModel) or %timestart% < 1)
-      "Specified start time must be within the time range 1 - 8760."
+      "Specified start time must be within the time range 1 - %timeModelSteps%."
+abort$(%timestart% > %timeend%)
+      "Specified start time must be smaller or equal to end time."
 
-$setglobal prefix_start  t
-$ife %timestart%<1000 $setglobal prefix_start  t0
-$ife %timestart%<100  $setglobal prefix_start  t00
-$ife %timestart%<10   $setglobal prefix_start  t000
-
-$setglobal prefix_stop   t
-$ife %timeend%<1000 $setglobal prefix_stop   t0
-$ife %timeend%<100  $setglobal prefix_stop   t00
-$ife %timeend%<10   $setglobal prefix_stop   t000
-
-
+set timeModelToCalc(timeModel) "Time steps to be calculated"  / tm%timestart%*tm%timeend% /;
 $onVerbatim
-$ife %DEBUG%=0  set timeModelToCalc(timeModel) "Time steps to be calculated"  / %prefix_start%%timestart%*%prefix_stop%%timeend% /;
-$ife %DEBUG%=1  set timeModelToCalc(timeModel)   / t0008*t0016 /;
-$ife %DEBUG%=2  set timeModelToCalc(timeModel)   / t0001*t0048 /;
 
-$if not set aggregatelinks   $setglobal aggregatelinks    1
+set timeMappingHelper(timeData, timeModel, timeHelper) / #timeData : (#timeModel . #timeHelper) /;
+
+set timeMapping(timeData, timeModel);
+option timeMapping < timeMappingHelper;
 $offVerbatim
 
+$else.timemap
+set timeModel(*) /
+$onDelim
+$if exist %gams.scrDir%/set_timemodel.csv $include %gams.scrDir%/set_timemodel.csv
+$offDelim
+$if not exist %gams.scrDir%/set_timemodel.csv $log "No set elements for timeModel included."
+/;
+
+set timeModelToCalc(timeModel) /
+$onDelim
+$if exist %gams.scrDir%/set_timemodel.csv $include %gams.scrDir%/set_timemodel.csv
+$offDelim
+/;
+
+** // MAP: timeData | timeModel | map_aggregatetimemodel.csv
+* // ### map_aggregatetimemodel
+* // Title: Map Aggregate Time Model
+* // Description: Aggregate time model describes the mapping between model time and data time.
+set timeMapping(timeData, timeModel) /
+$onDelim
+$if exist %gams.scrDir%/map_aggregatetimemodel.csv $include %gams.scrDir%/map_aggregatetimemodel.csv
+$offDelim
+$if not exist %gams.scrDir%/map_aggregatetimemodel.csv $log "No set elements for timeData to timeModel mapping included, automatic mapping."
+/;
+$offDelim
+
+$endif.timemap
+alias(timeModel, timeModel_a);
+
+parameter timeLength(timeModel);
+timeLength(timeModel) = sum(timeData$timeMapping(timeData,timeModel), 1);
 
 set timeModelSel(timeModel) "Selected timesteps"
+
+
+$if not set aggregatelinks   $setglobal aggregatelinks    1
 
 
 * ==== model regions ====
