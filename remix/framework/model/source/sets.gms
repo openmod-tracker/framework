@@ -330,13 +330,14 @@ transport_incidenceData(nodesModel,linksData)
         and transport_linkStartEnd(nodesModel,linksData,"start"))
     = -1;
 
+* 1: do not flip lines, -1: flip lines based on nodesmodel ordering
 parameter transport_incidenceData_flip(linksData);
 transport_incidenceData_flip(linksData) = 1;
 transport_incidenceData_flip(linksData)
     $sum((nodesModel,nodesModel_a)
             $(ord(nodesModel) > ord(nodesModel_a)
-                and transport_incidenceData(nodesModel,linksData) > 0
-                and transport_incidenceData(nodesModel_a,linksData) < 0), 1)
+                and transport_incidenceData(nodesModel,linksData) < 0
+                and transport_incidenceData(nodesModel_a,linksData) > 0), 1)
     = -1;
 
 $onVerbatim
