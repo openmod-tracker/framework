@@ -34,6 +34,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
     + sum ((timeModelToCalc,converter_techs(techs),vintage,activity)
                 $converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),
         converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        * timeLength(timeModelToCalc)
         * accounting_converterActivity(indicator,nodesModelToCalc,converter_techs,vintage,activity,"perActivity") )
 
     + sum ((timeModelToCalc,converter_techs(techs),vintage)
@@ -145,30 +146,35 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         + 0.5
         * sum (timeModelToCalc,
             link_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,link_techs,vintage)
+            * timeLength(timeModelToCalc)
             * ( accounting_linkLine(indicator,linksModel,link_techs,vintage,"perFlow")
                 + accounting_linkLine(indicator,linksModel,link_techs,vintage,"perFlowAlong"))
 
             + link_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,link_techs,vintage)
+            * timeLength(timeModelToCalc)
             * ( accounting_linkLine(indicator,linksModel,link_techs,vintage,"perFlow")
                 + accounting_linkLine(indicator,linksModel,link_techs,vintage,"perFlowAgainst")))
 
         + 0.5
         * sum ((timeModelToCalc, link_types),
             link_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,link_techs,vintage)
+            * timeLength(timeModelToCalc)
             * link_lengthParam(linksModel,link_types,"length")
-            * (accounting_linkDistance(indicator,linksModel,link_techs,vintage,link_types,"perFlow")
-                + accounting_linkDistance(indicator,linksModel,link_techs,vintage,link_types,"perFlowAlong"))
+            * (accounting_transportDistance(indicator,linksModel,link_techs,vintage,link_types,"perFlow")
+                + accounting_transportDistance(indicator,linksModel,link_techs,vintage,link_types,"perFlowAlong"))
 
             + link_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,link_techs,vintage)
+            * timeLength(timeModelToCalc)
             * link_lengthParam(linksModel,link_types,"length")
-            * (accounting_linkDistance(indicator,linksModel,link_techs,vintage,link_types,"perFlow")
-                + accounting_linkDistance(indicator,linksModel,link_techs,vintage,link_types,"perFlowAgainst"))))
+            * (accounting_transportDistance(indicator,linksModel,link_techs,vintage,link_types,"perFlow")
+                + accounting_transportDistance(indicator,linksModel,link_techs,vintage,link_types,"perFlowAgainst"))))
 
 
 * == sources / sinks ==
     + sum ((timeModelToCalc,sourcesink_techs(techs),commodity)
             $sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity),
         sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+        * timeLength(timeModelToCalc)
         * accounting_sourcesinkFlow(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"perFlow"))
     ;
 
@@ -269,23 +275,27 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
 
         + sum (timeModelToCalc,
             link_flowAlong.l(timeModelToCalc,linksModelToCalc,yearsToCalc,link_techs,vintage)
+            * timeLength(timeModelToCalc)
             * ( accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"perFlow")
                 + accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"perFlowAlong"))
 
             + link_flowAgainst.l(timeModelToCalc,linksModelToCalc,yearsToCalc,link_techs,vintage)
+            * timeLength(timeModelToCalc)
             * ( accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"perFlow")
                 + accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"perFlowAgainst")))
 
         + sum ((timeModelToCalc, link_types),
             link_flowAlong.l(timeModelToCalc,linksModelToCalc,yearsToCalc,link_techs,vintage)
+            * timeLength(timeModelToCalc)
             * link_lengthParam(linksModelToCalc,link_types,"length")
-            * (accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlow")
-                + accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlowAlong"))
+            * (accounting_transportDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlow")
+                + accounting_transportDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlowAlong"))
 
             + link_flowAgainst.l(timeModelToCalc,linksModelToCalc,yearsToCalc,link_techs,vintage)
+            * timeLength(timeModelToCalc)
             * link_lengthParam(linksModelToCalc,link_types,"length")
-            * (accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlow")
-                + accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlowAgainst")))
+            * (accounting_transportDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlow")
+                + accounting_transportDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlowAgainst")))
     );
 
 
@@ -418,6 +428,7 @@ link_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,
     = sum(vintage,
         ( link_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,link_techs,vintage)
             - link_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,link_techs,vintage) )
+        * timeLength(timeModelToCalc)
         * link_coefficient(link_techs,vintage,commodity,"coefficient"));
 
 link_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,link_techs(techs),commodity,"netto")
@@ -453,7 +464,8 @@ link_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end
         * ( link_coefPerFlow(link_techs,vintage,commodity,"coefPerFlow")
             + sum(link_types,
                 link_coefPerDistance(link_techs,vintage,commodity,link_types,"coefPerDistance")
-                * link_lengthParam(linksModel,link_types,"length")))));
+                * link_lengthParam(linksModel,link_types,"length")))))
+        * timeLength(timeModelToCalc);
 
 link_losses_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,link_techs(techs),commodity,"netto")
     = sum(timeModelToCalc,
@@ -539,9 +551,18 @@ option clear = storage_units_ext;
 
 storage_flows_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,yearsToCalc),storage_techs(techs),vintage,commodity)
     $(storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage) and balance_techComm(storage_techs,commodity))
-    = storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-            * (1 + storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge"))
-        - storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity);
+    = storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        - storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+$iftheni.pips %method%==solpoint
+        - (storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+            * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
+        + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs"))
+        * timeLength(timeModelToCalc)
+$else.pips
+    + storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        * timeLength(timeModelToCalc)
+$endif.pips
+    ;
 
 storage_flows(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs(techs),commodity)
     = sum((nodesModelToCalc,yearsToCalc,vintage)
@@ -588,7 +609,8 @@ storage_losses_out(%selscen%timeModelToCalc,accNodesModel,accYears,storage_techs
             $(storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
                 and map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
                 and map_accYearsPostCalc(accYears,yearsToCalc)),
-        storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity));
+        storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+        * timeLength(timeModelToCalc));
 
 storage_losses_annual(%selscen%accNodesModel,accYears,storage_techs(techs),commodity,"netto")
     = sum(timeModelToCalc,
@@ -603,8 +625,10 @@ commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesMode
     = sum((activity)
             $(converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity)),
         converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+            * timeLength(timeModelToCalc)
             * converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity)
         + converter_unitsUsingActivity_MIP.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+            * timeLength(timeModelToCalc)
             * converter_coefficient(converter_techs,vintage,activity,commodity,"constant"));
 
 commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,yearsToCalc),storage_techs(techs),vintage,commodity)
@@ -613,13 +637,15 @@ commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesMode
     = commodity_balance_ext(%selscen%timeModelToCalc,accNodesModel,nodesModelToCalc,accYears,yearsToCalc,storage_techs,vintage,commodity)
     + storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
         - storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-    - storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity);
+    - storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
+    * timeLength(timeModelToCalc);
 
 commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,yearsToCalc),sourcesink_techs(techs),vintage,commodity)
     $(sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         and sameas(yearsToCalc,vintage))
     = commodity_balance_ext(%selscen%timeModelToCalc,accNodesModel,nodesModelToCalc,accYears,yearsToCalc,sourcesink_techs,vintage,commodity)
-    + sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity);
+    + sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
+    * timeLength(timeModelToCalc);
 
 commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,yearsToCalc),link_techs(techs),vintage,commodity)
     $sum((linksModel)
@@ -636,18 +662,21 @@ commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesMode
                     $(link_incidenceModel(nodesModelToCalc,linksModel) > 0)
               + link_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,link_techs,vintage)
                     $(link_incidenceModel(nodesModelToCalc,linksModel) < 0))
+            * timeLength(timeModelToCalc)
             * link_coefficient(link_techs,vintage,commodity,"coefficient")
 
             - (link_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,link_techs,vintage)
                     $(link_incidenceModel(nodesModelToCalc,linksModel) < 0)
               + link_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,link_techs,vintage)
                     $(link_incidenceModel(nodesModelToCalc,linksModel) > 0))
+            * timeLength(timeModelToCalc)
             * link_coefficient(link_techs,vintage,commodity,"coefficient")
 
             + 0.5 * ((link_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,link_techs,vintage)
                         $(link_incidenceModel(nodesModelToCalc,linksModel) <> 0)
                     + link_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,link_techs,vintage)
                         $(link_incidenceModel(nodesModelToCalc,linksModel) <> 0))
+                    * timeLength(timeModelToCalc)
                     * ( link_coefPerFlow(link_techs,vintage,commodity,"coefPerFlow")
                         + sum(link_types,
                             link_coefPerDistance(link_techs,vintage,commodity,link_types,"coefPerDistance")

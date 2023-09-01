@@ -187,7 +187,7 @@ def empty_profile(schema: dict, index_names: bool = False, column_names: bool = 
             [
                 fk["fields"][0]
                 for fk in schema["foreignKeys"]
-                if fk["fields"][0].lower() != "timemodel"
+                if fk["fields"][0].lower() != "timedata"
             ]
         )
         if index_names:

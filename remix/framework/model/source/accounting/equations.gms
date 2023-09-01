@@ -117,6 +117,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
         + sum ((timeModelSel,converter_techs,vintage,activity)
                     $converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity),
             converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
+            * timeLength(timeModelSel)
             * accounting_converterActivity(indicator_a,nodesModelSel,converter_techs,vintage,activity,"perActivity") )
 
         + sum ((timeModelSel,converter_techs,vintage)
@@ -276,21 +277,25 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             + 0.5
             * sum (timeModelSel,
                 link_flowAlong(timeModelSel,linksModelToCalc,yearsSel,link_techs,vintage)
+                * timeLength(timeModelSel)
                 * ( accounting_linkLine(indicator_a,linksModelToCalc,link_techs,vintage,"perFlow")
                     + accounting_linkLine(indicator_a,linksModelToCalc,link_techs,vintage,"perFlowAlong"))
 
                 + link_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,link_techs,vintage)
+                * timeLength(timeModelSel)
                 * ( accounting_linkLine(indicator_a,linksModelToCalc,link_techs,vintage,"perFlow")
                     + accounting_linkLine(indicator_a,linksModelToCalc,link_techs,vintage,"perFlowAgainst")))
 
             + 0.5
             * sum ((timeModelSel, link_types),
                 link_flowAlong(timeModelSel,linksModelToCalc,yearsSel,link_techs,vintage)
+                * timeLength(timeModelSel)
                 * link_lengthParam(linksModelToCalc,link_types,"length")
                 * (accounting_linkDistance(indicator_a,linksModelToCalc,link_techs,vintage,link_types,"perFlow")
                     + accounting_linkDistance(indicator_a,linksModelToCalc,link_techs,vintage,link_types,"perFlowAlong"))
 
                 + link_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,link_techs,vintage)
+                * timeLength(timeModelSel)
                 * link_lengthParam(linksModelToCalc,link_types,"length")
                 * (accounting_linkDistance(indicator_a,linksModelToCalc,link_techs,vintage,link_types,"perFlow")
                     + accounting_linkDistance(indicator_a,linksModelToCalc,link_techs,vintage,link_types,"perFlowAgainst")))
@@ -308,6 +313,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
         sum ((timeModelSel,sourcesink_techs,commodity)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
+            * timeLength(timeModelSel)
             * accounting_sourcesinkFlow(indicator_a,nodesModelSel,yearsSel,sourcesink_techs,commodity,"perFlow") )
     );
 
@@ -370,20 +376,24 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
 
         + sum (timeModelSel,
             link_flowAlong(timeModelSel,linksModelToCalc,yearsSel,link_techs,vintage)
+            * timeLength(timeModelSel)
             * ( accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"perFlow")
                 + accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"perFlowAlong"))
 
             + link_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,link_techs,vintage)
+            * timeLength(timeModelSel)
             * ( accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"perFlow")
                 + accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"perFlowAgainst")))
 
         + sum ((timeModelSel, link_types),
             link_flowAlong(timeModelSel,linksModelToCalc,yearsSel,link_techs,vintage)
+            * timeLength(timeModelSel)
             * link_lengthParam(linksModelToCalc,link_types,"length")
             * (accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlow")
                 + accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlowAlong"))
 
             + link_flowAgainst(timeModelSel,linksModelToCalc,yearsSel,link_techs,vintage)
+            * timeLength(timeModelSel)
             * link_lengthParam(linksModelToCalc,link_types,"length")
             * (accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlow")
                 + accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"perFlowAgainst")))

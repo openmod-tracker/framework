@@ -1,6 +1,9 @@
 * SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
+* ==== REMix version number ====
+$setglobal remixversion 0.9.2
+
 * ==== global settings ====
 $if not set sourcedir           $setglobal sourcedir                 %gams.workdir%%system.dirsep%source
 $if not set datadir             $setglobal datadir                   %gams.workdir%
@@ -8,7 +11,8 @@ $if not set scendir             $setglobal scendir                   .
 
 $if not dexist %datadir%/%scendir% $abort "Error: Data directory %datadir%/%scendir% not found!"
 
-* ==== data inheritance ====
+* ==== write metadata and inherit dataset ====
+$include %sourcedir%/metadata.gms
 $include %sourcedir%/data_inheritance.gms
 
 * ==== run remix ====

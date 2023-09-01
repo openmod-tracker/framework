@@ -60,12 +60,12 @@
   },
   "storage_flows": {
     "DE.2030.LiIon.Elec_LiIon": [
-      -4.63314,
-      1.054
+      4.63314,
+      -1.054
     ],
     "global.2030.LiIon.Elec_LiIon": [
-      -4.63314,
-      1.054
+      4.63314,
+      -1.054
     ]
   },
   "storage_level_out": {
@@ -17595,14 +17595,16 @@
     ]
   },
   "storage_flows_annual": {
-    "DE.2030.LiIon.Elec_LiIon.netto": -3.57914,
-    "DE.2030.LiIon.Elec_LiIon.brutto": -3.57914,
-    "DE.2030.LiIon.Elec_LiIon.positive": 1.054,
-    "DE.2030.LiIon.Elec_LiIon.negative": -4.63314,
-    "global.2030.LiIon.Elec_LiIon.netto": -3.57914,
-    "global.2030.LiIon.Elec_LiIon.brutto": -3.57914,
-    "global.2030.LiIon.Elec_LiIon.positive": 1.054,
-    "global.2030.LiIon.Elec_LiIon.negative": -4.63314
+    "DE.2030.LiIon.Elec_LiIon.netto": 3.57914,
+    "DE.2030.LiIon.Elec_LiIon.brutto": 3.57914,
+    "DE.2030.LiIon.Elec_LiIon.positive": 4.63314,
+    "DE.2030.LiIon.Elec_LiIon.negative": -1.054,
+    "DE.2030.LiIon.Elec_LiIon.flh": 0.459937,
+    "global.2030.LiIon.Elec_LiIon.netto": 3.57914,
+    "global.2030.LiIon.Elec_LiIon.brutto": 3.57914,
+    "global.2030.LiIon.Elec_LiIon.positive": 4.63314,
+    "global.2030.LiIon.Elec_LiIon.negative": -1.054,
+    "global.2030.LiIon.Elec_LiIon.flh": 0.459937
   },
   "commodity_balance_annual": {
     "DE.2030.CCGT_CH4.CH4.netto": -7.74794,
@@ -17621,11 +17623,11 @@
     "DE.2030.LiIon.Elec.positive": 1.0,
     "DE.2030.LiIon.Elec.negative": -4.88213,
     "DE.2030.LiIon.Elec.flh": 1.20483,
-    "DE.2030.LiIon.Elec_LiIon.netto": -2.50555e-12,
-    "DE.2030.LiIon.Elec_LiIon.brutto": 2.6148e-12,
-    "DE.2030.LiIon.Elec_LiIon.positive": 5.4623e-14,
-    "DE.2030.LiIon.Elec_LiIon.negative": -2.56017e-12,
-    "DE.2030.LiIon.Elec_LiIon.flh": 5.64368e-13,
+    "DE.2030.LiIon.Elec_LiIon.netto": -2.92127e-12,
+    "DE.2030.LiIon.Elec_LiIon.brutto": 3.05625e-12,
+    "DE.2030.LiIon.Elec_LiIon.positive": 6.74884e-14,
+    "DE.2030.LiIon.Elec_LiIon.negative": -2.98876e-12,
+    "DE.2030.LiIon.Elec_LiIon.flh": 6.5965e-13,
     "DE.2030.Demand.Elec.netto": -1.0,
     "DE.2030.Demand.Elec.brutto": 1.0,
     "DE.2030.Demand.Elec.negative": -1.0,
@@ -17651,11 +17653,11 @@
     "global.2030.LiIon.Elec.positive": 1.0,
     "global.2030.LiIon.Elec.negative": -4.88213,
     "global.2030.LiIon.Elec.flh": 1.20483,
-    "global.2030.LiIon.Elec_LiIon.netto": -2.50555e-12,
-    "global.2030.LiIon.Elec_LiIon.brutto": 2.6148e-12,
-    "global.2030.LiIon.Elec_LiIon.positive": 5.4623e-14,
-    "global.2030.LiIon.Elec_LiIon.negative": -2.56017e-12,
-    "global.2030.LiIon.Elec_LiIon.flh": 5.64368e-13,
+    "global.2030.LiIon.Elec_LiIon.netto": -2.92127e-12,
+    "global.2030.LiIon.Elec_LiIon.brutto": 3.05625e-12,
+    "global.2030.LiIon.Elec_LiIon.positive": 6.74884e-14,
+    "global.2030.LiIon.Elec_LiIon.negative": -2.98876e-12,
+    "global.2030.LiIon.Elec_LiIon.flh": 6.5965e-13,
     "global.2030.Demand.Elec.netto": -1.0,
     "global.2030.Demand.Elec.brutto": 1.0,
     "global.2030.Demand.Elec.negative": -1.0,
