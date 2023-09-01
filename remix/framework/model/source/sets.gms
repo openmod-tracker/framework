@@ -326,8 +326,8 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 /;
 
 * ==== links aggregation ====
-** // INPUT: transfer_startEnd | IAO:0000100:data set
-* // ### transfer_startEnd
+** // INPUT: transfer_linkStartEnd | IAO:0000100:data set
+* // ### transfer_linkStartEnd
 * // Title: Transfer Link Start to End
 * // Description: Definition of the start and end model nodes of each link.
 * // {table_transfer_startEnd}
@@ -338,9 +338,9 @@ set pc_transfer_startEnd
     /;
 table transfer_startEndLoad(linksData,nodesData,pc_transfer_startEnd)
 $onDelim
-$if exist %gams.scrDir%/transfer_startend.csv $include %gams.scrDir%/transfer_startend.csv
+$if exist %gams.scrDir%/transfer_linkstartend.csv $include %gams.scrDir%/transfer_linkstartend.csv
 $offDelim
-$if not exist %gams.scrDir%/transfer_startend.csv $log "No start-end mapping for links included - this deactivates all links!"
+$if not exist %gams.scrDir%/transfer_linkstartend.csv $log "No start-end mapping for links included - this deactivates all links!"
 ;
 parameter transfer_startEndIn(nodesData,linksData,pc_transfer_startEnd);
 option transfer_startEndIn < transfer_startEndLoad;
@@ -353,23 +353,23 @@ check_linkStartEnd(linksData)
 
 abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Transfer: One or more links do not have exactly one starting and one ending node"
 
-parameter transfer_startEnd(nodesModel,linksData,pc_transfer_startEnd);
-$batinclude %aggregateNodes% transfer_startEnd(nodesModel,linksData,pc_transfer_startEnd) transfer_startEndIn(nodesData,linksData,pc_transfer_startEnd) sum
+parameter transfer_linkStartEnd(nodesModel,linksData,pc_transfer_startEnd);
+$batinclude %aggregateNodes% transfer_linkStartEnd(nodesModel,linksData,pc_transfer_startEnd) transfer_startEndIn(nodesData,linksData,pc_transfer_startEnd) sum
 
 
 parameter transfer_incidenceData(nodesModel,linksData);
 transfer_incidenceData(nodesModel,linksData)
     $( nodesModelToCalc(nodesModel)
-        and (transfer_startEnd(nodesModel,linksData,"start")
-                xor transfer_startEnd(nodesModel,linksData,"end"))
-        and transfer_startEnd(nodesModel,linksData,"end"))
+        and (transfer_linkStartEnd(nodesModel,linksData,"start")
+                xor transfer_linkStartEnd(nodesModel,linksData,"end"))
+        and transfer_linkStartEnd(nodesModel,linksData,"end"))
     = 1;
 
 transfer_incidenceData(nodesModel,linksData)
     $( nodesModelToCalc(nodesModel)
-        and (transfer_startEnd(nodesModel,linksData,"start")
-                xor transfer_startEnd(nodesModel,linksData,"end"))
-        and transfer_startEnd(nodesModel,linksData,"start"))
+        and (transfer_linkStartEnd(nodesModel,linksData,"start")
+                xor transfer_linkStartEnd(nodesModel,linksData,"end"))
+        and transfer_linkStartEnd(nodesModel,linksData,"start"))
     = -1;
 
 * 1: do not flip links, -1: flip links based on nodesmodel ordering
