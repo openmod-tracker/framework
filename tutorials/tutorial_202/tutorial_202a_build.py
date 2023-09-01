@@ -693,7 +693,7 @@ accounting_sourcesinkFlow
 # We need to set up the transfer connections in the data by defining the
 # starting and ending node of each link
 # %%
-# "transfer_startEnd"
+# "transfer_linkStartEnd"
 transfer_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
 data_nodes = m.set.nodesdata
 
@@ -710,7 +710,7 @@ transfer_connections.loc[idx["R3__R4", "R3_data"], ["start"]] = 1
 transfer_connections.loc[idx["R3__R4", "R4_data"], ["end"]] = 1
 transfer_connections = transfer_connections.dropna(how="all").fillna(0)
 
-m.parameter.add(transfer_connections, "transfer_startend")
+m.parameter.add(transfer_connections, "transfer_linkstartend")
 transfer_connections
 # %% [markdown]
 # Next we define the lengths for each corridor.

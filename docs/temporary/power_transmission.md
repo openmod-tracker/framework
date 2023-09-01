@@ -39,7 +39,7 @@ Example: GER-FR, GER-NL, GER-BE, FR-BE, FR-LU, BE-NL, BE-LU
 
 Having both nodesData and linksData defined, we can define the network. Therefore, we make sure that each link exactly connects two nodes.
 
-**transfer_startEnd.dat**
+**transfer_linkStartEnd.dat**
 
 | transfer_startEnd_parameter | Example |
 | ------ | ------ |

@@ -40,7 +40,7 @@ This definition also has implications for the definitions of the data related to
 - **Converters:** A positive sign in the coefficient value represents production of a commodity, a negative sign
   consumption.
 - **Transfer:** Transfer loss coefficients always have negative sign. With a positive value, energy would be
-  produced instead of lost by links. Regarding the transfer flow, it is positive for a flow along the
+  produced instead of lost by transfers. Regarding the transfer flow, it is positive for a flow along the
   line's definition (from start to end) and negative if the flow is in reversed direction.
 - **Storage:** Discharging has a positive sign for the commodity balance, charging a negative sign. The storage's
   respective balance has reversed signs, similar to the transfer flows.

@@ -37,7 +37,7 @@ Especially the operation of large thermal power plants is subject to technical c
 
 ### Energy transfer
 
-Usually, models created with REMix are multi-regional. Thus, you define so-called nodes (or model regions) which exchange energy or other commodities with each other (load-balancing in space) over so-called links. However, defining a number of nodes (>=1) is up to your choice.
+Usually, models created with REMix are multi-regional. Thus, you define so-called nodes (or model regions) which exchange energy or other commodities with each other (load-balancing in space) over so-called transfers. However, defining a number of nodes (>=1) is up to your choice.
 
 #### Optimal power flow
 
@@ -45,7 +45,10 @@ The optimal power flow in particular refers to power transmission problems in el
 
 ### Expansion planning
 
-By expansion planning we usually refer to an extension of the capacities of converters, transmission links and storage units. In other words, in addition to dispatch optimization you allow the increase of the upper limits that constrain the converter activity, flow and reservoir size, respectively. This increase is usually subject to costs, i.e. investment costs for building new or extending existing energy infrastructure. Accordingly, the result of a classical expansion planning for converters would be a least-cost power plant portfolio.
+By expansion planning we usually refer to an extension of the capacities of converters, transfer and storage units.
+In other words, in addition to dispatch optimization you allow the increase of the upper limits that constrain the converter activity, flow and reservoir size, respectively.
+This increase is usually subject to costs, i.e. investment costs for building new or extending existing energy infrastructure.
+Accordingly, the result of a classical expansion planning for converters would be a least-cost power plant portfolio.
 
 #### Integer capacity expansion
 
