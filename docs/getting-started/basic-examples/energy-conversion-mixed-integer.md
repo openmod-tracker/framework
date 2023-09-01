@@ -80,7 +80,7 @@ Furthermore, we define values for the efficiency of the power plant as well as t
 
 ## Discrete Investment Decisions
 
-The discrete expansion feature can be used for converter and link technologies.
+The discrete expansion feature can be used for converter and transfer technologies.
 In this example we show how to use it for energy conversion units.
 The expansion of a technology can only be realized unit-wise in each region if this feature is activated.
 The total installed capacity in a region therefore consists of a discrete number of units, each with a predefined capacity.

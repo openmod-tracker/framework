@@ -76,7 +76,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         + storage_unitsTotal.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
         * accounting_storageUnits(indicator,nodesModelToCalc,storage_techs,vintage,"perUnitTotal") )
 
-* == link ==
+* == transfer ==
     + sum ((linksModel,transfer_techs(techs),vintage)
                 $(transfer_availTech(linksModel,yearsToCalc,transfer_techs,vintage)
                     and linksModelToCalc(linksModel)
@@ -374,7 +374,7 @@ converter_units(%selscen%accNodesModel,accYears,converter_techs(techs),vintage,c
 option clear = converter_units_ext;
 
 
-* ==== link capacities ====
+* ==== transfer capacities ====
 
 max_transfer_coefficient(transfer_techs(techs),commodity)
 	$(smax(vintage, transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")) > 0)
@@ -420,7 +420,7 @@ transfer_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,ye
         * max_transfer_coefficient(transfer_techs,commodity);
 
 
-* ==== link flows ====
+* ==== transfer flows ====
 
 transfer_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs(techs),commodity)
     $(transfer_incidenceModel(nodesModelToCalc_start,linksModel) < 0

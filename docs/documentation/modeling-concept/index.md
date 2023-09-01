@@ -38,7 +38,7 @@ model:
 - `sourcesink` for exogenous demand or supply of commodities
 - `converter` for the conversion and endogenous supply of commodities
 - `storage` to store commodities over a period of time
-- `link` to transport commodities from one region to another
+- `transfer` to transport commodities from one region to another
 
 The most important ideas of these building blocks as well as the commodity and
 the indicator terms are listed below. More detailed explanations are given on
@@ -164,5 +164,5 @@ indicators
 converter
 sourcesink
 storage
-link
+transfer
 ```

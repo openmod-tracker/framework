@@ -9,11 +9,11 @@ lang: en-US
 
 ## General concept
 
-Commodity transportation from one region to another is implemented in REMix with the name `link`.
+Commodity transportation from one region to another is implemented in REMix with the name `transfer`.
 Links are associated with different parameters such as length and capacity.
 The transport can be realized uni- or bidirectionally.
 The amount of commodity that can be transported at each point in time depends on
-flow limits and the size of the link, which can be pre-existing or
+flow limits and the size of the transfer, which can be pre-existing or
 newly built.
 Additionally, losses during the transportation can be considered.
 In this section, the general approach is described and its particularities highlighted.
@@ -48,7 +48,7 @@ Each link can be built from smaller segments as shown in the next
 figure.
 Each segment has a specific transfer_type `T` and a respective length `L`.
 For example, energy losses can be associated with the `length` in each segment
-and the link's `flow`.
+and the transfer's `flow`.
 Or, investment in the capacity of the link can be specific to the length of
 the segments.
 
@@ -58,33 +58,33 @@ Figure: Segments of a link.
 ```
 
 ```{note}
-For very simple and generic link modeling, which does not take lengths
+For very simple and generic transfer modeling, which does not take lengths
 between nodes into consideration, it is possible to define a link without
 segments.
 ```
 
-Apart from the segments of the link, general link parameters can be specified
+Apart from the segments of the link, general transfer parameters can be specified
 to characterize the model.
 These parameters are mostly related to the link's capacity and the actual flow
 of energy.
 For example, distance-independent energy losses per flow or marginal cost per
-flow in the link.
+flow in the transfer.
 In the following sections, the modeling approach for the energy losses and the
 accounting are described in detail.
 
 ### Energy losses
 
-The total energy loss {math}`\dot{E}_\text{loss}` of a link is the
-product of the flow {math}`\dot{E}_\text{link}` with the total loss
+The total energy loss {math}`\dot{E}_\text{loss}` of a transfer is the
+product of the flow {math}`\dot{E}_\text{transfer}` with the total loss
 coefficient {math}`c_\text{loss}`.
 The loss coefficient itself consists of the sum of all coefficients per distance
 `coefPerDistance` {math}`c_\text{pD}` per link segment (ls) {math}`i`
 multiplied with its `length` {math}`D_i` plus the general loss coefficient
-`coefPerFlow` of the link {math}`c_\text{pF}`:
+`coefPerFlow` of the transfer {math}`c_\text{pF}`:
 
 ```{math}
 c_\text{loss} = \sum_{i \in \text{ls}} \left( c_{\text{pD,}i} \cdot D_i \right) + c_\text{pF}\\
-\dot{E}_\text{loss} = |\dot{E}_\text{link}| \cdot c_\text{loss}
+\dot{E}_\text{loss} = |\dot{E}_\text{transfer}| \cdot c_\text{loss}
 ```
 
 The figure below illustrates this mathematical formulation:
@@ -94,43 +94,43 @@ The figure below illustrates this mathematical formulation:
 Figure: Illustration of the energy losses over a link.
 ```
 
-The losses are equally distributed to both regions. That means, that the region
+The losses are equally distributed to both regions. That means that the region
 with the starting point of the link will provide power
 ({math}`\dot{E}_\text{link,R1}`) to the link.
 
 ```{math}
-\dot{E}_\text{link,R1} = \dot{E}_\text{link} + \frac{|\dot{E}_\text{loss}|}{2}
+\dot{E}_\text{link,R1} = \dot{E}_\text{transfer} + \frac{|\dot{E}_\text{loss}|}{2}
 ```
 
 And the ending point of the link receives power
 ({math}`\dot{E}_\text{link,R2}`) from the link.
 
 ```{math}
-\dot{E}_\text{link,R2} = \dot{E}_\text{link} - \frac{|\dot{E}_\text{loss}|}{2}
+\dot{E}_\text{link,R2} = \dot{E}_\text{transfer} - \frac{|\dot{E}_\text{loss}|}{2}
 ```
 
-In case of reversed flow direction, the same equations apply. The link
-flow {math}`\dot{E}_\text{link}` will be negative in that case.
+In case of reversed flow direction, the same equations apply. The transfer
+flow {math}`\dot{E}_\text{transfer}` will be negative in that case.
 
 ````{caution}
-If one wants to define an efficiency value {math}`\eta_\text{link}` of the
-link (ratio of energy output to energy input), the value is not easily
+If one wants to define an efficiency value {math}`\eta_\text{transfer}` of the
+transfer (ratio of energy output to energy input), the value is not easily
 connected to the provided coefficients, since the coefficients are relative to
-the link flow, which is not equal to the energy input or output but
+the transfer flow, which is not equal to the energy input or output but
 the mean value of both.
 
 ```{math}
-\dot{E}_\text{link} = \frac{|\dot{E}_\text{link,R1}| + |\dot{E}_\text{link,R2}|}{2}\\
-\eta_\text{link} = \frac{|\dot{E}_\text{link}| - \frac{|\dot{E}_\text{loss}|}
-{2}}{|\dot{E}_\text{link}| + \frac{|\dot{E}_\text{loss}|}{2}}
+\dot{E}_\text{transfer} = \frac{|\dot{E}_\text{link,R1}| + |\dot{E}_\text{link,R2}|}{2}\\
+\eta_\text{transfer} = \frac{|\dot{E}_\text{transfer}| - \frac{|\dot{E}_\text{loss}|}
+{2}}{|\dot{E}_\text{transfer}| + \frac{|\dot{E}_\text{loss}|}{2}}
 ```
 
 For example, consider a total loss coefficient {math}`c_\text{loss}` of 20 %
-given a link flow of 100:
+given a transfer flow of 100:
 
 ```{math}
 \begin{align}
-\eta_\text{link} &= \frac{100 - \frac{100 \cdot 0.2}{2}}{100 + \frac{100 \cdot 0.2}{2}}\\
+\eta_\text{transfer} &= \frac{100 - \frac{100 \cdot 0.2}{2}}{100 + \frac{100 \cdot 0.2}{2}}\\
  &= \frac{90}{110}\\
  &= 81.81 \%
 \end{align}
@@ -158,7 +158,7 @@ Actual real-world power transmission systems often consist of both HVAC and HVDC
 transmission links.
 To model power flows in HVDC links or in spatially strongly aggregated HVAC
 systems (e.g., power markets) it is usually sufficient to model electrical power
-flow with the generic link model.
+flow with the generic transfer model.
 Modeling power flows in (roughly aggregated) electricity transmission networks
 with that approach is only sufficient if the magnitude and distribution of power
 flows can be fully controlled.

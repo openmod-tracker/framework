@@ -267,7 +267,7 @@ alias (indicator,indicator_a,indicator_aa)
 * "Scenario indexes help to differentiate scenarios." /
 * ==== technologies ====
 $onMulti
-set techs(*) "Techs describes the converter, sources and sinks, storage and link technologies." /
+set techs(*) "Techs describes the converter, sources and sinks, storage and transfer technologies." /
 $if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
 /
 set techs(*) /
@@ -292,9 +292,9 @@ $if not exist %gams.scrDir%/set_storage_techs.csv $log "No set elements for stor
 /;
 * Developer Note: Transfer techs are grid components, there is no class that contains both links and gas pipelines.
 ** // SET: transfer_techs | Transfer technologies | OEO_00020006:grid component | set_transfer_techs.csv
-set transfer_techs(techs) "Transfer techs describes the link technologies in the model." /
+set transfer_techs(techs) "Transfer techs describes the transfer technologies in the model." /
 $if exist %gams.scrDir%/set_transfer_techs.csv $include %gams.scrDir%/set_transfer_techs.csv
-$if not exist %gams.scrDir%/set_transfer_techs.csv $log "No set elements for link technologies included."
+$if not exist %gams.scrDir%/set_transfer_techs.csv $log "No set elements for transfer technologies included."
 /;
 ** // SET: sourcesink_techs | Source and Sink technologies | OEO_00020102:energy transformation unit | set_sourcesink_techs.csv
 set sourcesink_techs(techs) "Sources and sinks describes the source and sink technologies in the model." /
@@ -333,8 +333,8 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 * // {table_transfer_startEnd}
 set pc_transfer_startEnd
     /
-    start               "Transfer link start | Region where the link connection starts | | boolean | {none} | OEO_00000339:program parameter"
-    end                 "Transfer link end | Region where the link connection ends | | boolean | {none} | OEO_00000339:program parameter"
+    start               "Transfer link start | Region where the transfer connection starts | | boolean | {none} | OEO_00000339:program parameter"
+    end                 "Transfer link end | Region where the transfer connection ends | | boolean | {none} | OEO_00000339:program parameter"
     /;
 table transfer_startEndLoad(linksData,nodesData,pc_transfer_startEnd)
 $onDelim

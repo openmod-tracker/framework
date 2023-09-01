@@ -88,7 +88,7 @@ $else.pips
 $endif.pips
         )
 
-* link
+* transfer
     + sum((linksModel,transfer_techs,vintage)
             $(transfer_usedTech(linksModel,yearsSel,transfer_techs,vintage)
                 and linksModelToCalc(linksModel)),

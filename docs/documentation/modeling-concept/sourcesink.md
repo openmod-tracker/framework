@@ -17,7 +17,7 @@ with this component.
 
 A source or a sink is always linked to a commodity within the nodal balance as
 shown in the figure below.
-It cannot be directly associated with a converter, storage or link.
+It cannot be directly associated with a converter, storage or transfer.
 
 ```{figure} /img/REMix_sources-sinks.svg
 :align: center

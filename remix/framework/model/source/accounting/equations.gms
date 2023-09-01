@@ -59,7 +59,7 @@ Eq_accounting_objective "Calculates the objective value based on the specified i
 * ==== equations definition ====
 * // ## Equations
 * // ### Accounting Indicator Calculation
-* // Calculates the indicators for each model node for converters, sources and sinks, link, storage and variable indicators.
+* // Calculates the indicators for each model node for converters, sources and sinks, transfer, storage and variable indicators.
 * // {Eq_accounting_indicatorCalc}
 Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
     $activeIndicators(accNodesModel,accYears,indicator)
@@ -180,7 +180,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
     )
 
 
-* == link ==
+* == transfer ==
     + sum ((accNodesModel_a,nodesModelSel,accYears_a,yearsSel,indicator_a)
             $( compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
                 and sameas(nodesModelSel,accNodesModel_a) and sameas(yearsSel,accYears_a)),
@@ -318,7 +318,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
     );
 
 * // ### Accounting Indicator Calculation Links
-* // Calculates the indicators for each link for converters, sources and sinks, link, storage and variable indicators.
+* // Calculates the indicators for each transfer for converters, sources and sinks, transfer, storage and variable indicators.
 * // {Eq_accounting_indicatorCalc_links}
 Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
     $activeIndicators_links(linksModelToCalc,yearsSel,indicator)

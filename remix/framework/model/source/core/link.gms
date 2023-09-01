@@ -1,7 +1,7 @@
 * SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
-* // # core_link
+* // # core_transfer
 * // The equations in this file describe the commodity link in the model.
 
 * // ## Variables
@@ -78,7 +78,7 @@ $if not exist %gams.scrDir%/transfer_linksparam.csv $log "No bounds for links in
 ** // INPUT: transfer_flowProfile | IAO:0000100:data set
 * // ### transfer_flowProfile
 * // Title: Link-Specific Flow Profiles
-* // Description: Profile for link upper line flows along and against an edge.
+* // Description: Profile for transfer upper link flows along and against an edge.
 * // {table_transfer_flowProfile}
 set pc_transfer_flowProfile
     /
@@ -90,7 +90,7 @@ table transfer_flowProfileLoad(linksData,years,transfer_techs,pc_transfer_flowPr
 $onDelim
 $if exist %gams.scrDir%/transfer_flowprofile.csv $include %gams.scrDir%/transfer_flowprofile.csv
 $offDelim
-$if not exist %gams.scrDir%/transfer_flowprofile.csv $log "No profile for link flow limits included."
+$if not exist %gams.scrDir%/transfer_flowprofile.csv $log "No profile for transfer flow limits included."
 ;
 parameter transfer_flowProfileIn(timeData,linksData,years,transfer_techs,pc_transfer_flowProfile);
 option transfer_flowProfileIn < transfer_flowProfileLoad;
@@ -202,7 +202,7 @@ $if not exist %gams.scrDir%/transfer_lengthparam.csv $log "No lengths for links 
 * // {table_transfer_gridSegments}
 set pc_transfer_gridSegments
     /
-    useDCopf            "Use DC optimal power flow | Use DC optimal power flow for the grid segment with all contained link and link-technology combinations | | boolean | {none}| OEO_00000339:program parameter"
+    useDCopf            "Use DC optimal power flow | Use DC optimal power flow for the grid segment with all contained link and transfer-technology combinations | | boolean | {none}| OEO_00000339:program parameter"
     /;
 table transfer_gridSegmentsLoad(gridSegments,linksData,transfer_techs,pc_transfer_gridSegments)
 $onDelim
@@ -643,7 +643,7 @@ equations
 * ==== equation definition ====
 * // ## Equations
 * // ### Transfer Links Balance
-* // Ensures that the link between nodes is balanced.
+* // Ensures that the transfer between nodes is balanced.
 * // {Eq_transfer_linksBalance}
 Eq_transfer_linksBalance(linksModelToCalc,yearsSel,transfer_techs,vintage)
     $((transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
@@ -825,7 +825,7 @@ $offVerbatim
 
 * ==== model definition ====
 
-Model M_link
+Model M_transfer
 /
   Eq_transfer_linksBalance
   Eq_transfer_linksFixedDecom

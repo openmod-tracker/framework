@@ -26,14 +26,14 @@
 #
 # ## Part a: setting up the model
 #
-# In this tutorial we have a closer look at **link technologies**.
+# In this tutorial we have a closer look at **transfer technologies**.
 # In the second tutorial we had added technologies to store the electrical
 # energy from the volatile renewable sources.
-# As a next step, in this tutorial we include the possibility to link
+# As a next step, in this tutorial we include the possibility to transfer
 # energy between the model nodes.
 #
 # As done before, we will use the previous tutorial_102 as a base model by
-# reading its files into an Instance object `m` and adding a link
+# reading its files into an Instance object `m` and adding a transfer
 # technology to it.
 
 # %%
@@ -56,14 +56,14 @@ m.datadir = "./data"
 # define often-used shortcut
 idx = pd.IndexSlice
 # %% [markdown]
-# ### Adding a link technology
+# ### Adding a transfer technology
 #
 # After loading the model and dependencies from our base model, we can now
-# simply add the components of the link technology.
+# simply add the components of the transfer technology.
 # In this tutorial, this will be a high-voltage direct current ("HVDC") grid.
 
 # %% [markdown]
-# First we need to set up the link connections in the data by defining the
+# First we need to set up the transfer connections in the data by defining the
 # starting and ending node of each link
 # %%
 # "transfer_startEnd"

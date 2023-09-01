@@ -687,10 +687,10 @@ accounting_sourcesinkFlow.loc[idx["Carbon", :], "perFlow"] = 0.2016  # ktonnes/G
 m.parameter.add(accounting_sourcesinkFlow, "accounting_sourcesinkflow")
 accounting_sourcesinkFlow
 # %% [markdown]
-# ### Adding a link technology
+# ### Adding a transfer technology
 #
 # %% [markdown]
-# We need to set up the link connections in the data by defining the
+# We need to set up the transfer connections in the data by defining the
 # starting and ending node of each link
 # %%
 # "transfer_startEnd"
