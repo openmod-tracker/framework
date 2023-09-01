@@ -35,12 +35,12 @@ $iftheni.gdx_mipconverter %gdx_mipconverter%==1
     converter_unitStartups
 $endif.gdx_mipconverter
 
-    link_caps
-    link_lines
-    link_flows
-    link_flows_annual
-    link_losses
-    link_losses_annual
+    transfer_caps
+    transfer_links
+    transfer_flows
+    transfer_flows_annual
+    transfer_losses
+    transfer_losses_annual
 
     storage_caps
     storage_units

@@ -66,106 +66,108 @@ idx = pd.IndexSlice
 # First we need to set up the link connections in the data by defining the
 # starting and ending node of each link
 # %%
-# "link_startEnd"
-link_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
+# "transfer_startEnd"
+transfer_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
 data_nodes = m.set.nodesdata
 
-link_connections = pd.DataFrame(
-    index=pd.MultiIndex.from_product([link_names, data_nodes])
+transfer_connections = pd.DataFrame(
+    index=pd.MultiIndex.from_product([transfer_names, data_nodes])
 )
-link_connections.loc[idx["R1__R2", "R1_data"], ["start"]] = 1
-link_connections.loc[idx["R1__R2", "R2_data"], ["end"]] = 1
-link_connections.loc[idx["R2__R3", "R2_data"], ["start"]] = 1
-link_connections.loc[idx["R2__R3", "R3_data"], ["end"]] = 1
-link_connections.loc[idx["R1__R3", "R1_data"], ["start"]] = 1
-link_connections.loc[idx["R1__R3", "R3_data"], ["end"]] = 1
-link_connections.loc[idx["R3__R4", "R3_data"], ["start"]] = 1
-link_connections.loc[idx["R3__R4", "R4_data"], ["end"]] = 1
-link_connections = link_connections.dropna(how="all").fillna(0)
+transfer_connections.loc[idx["R1__R2", "R1_data"], ["start"]] = 1
+transfer_connections.loc[idx["R1__R2", "R2_data"], ["end"]] = 1
+transfer_connections.loc[idx["R2__R3", "R2_data"], ["start"]] = 1
+transfer_connections.loc[idx["R2__R3", "R3_data"], ["end"]] = 1
+transfer_connections.loc[idx["R1__R3", "R1_data"], ["start"]] = 1
+transfer_connections.loc[idx["R1__R3", "R3_data"], ["end"]] = 1
+transfer_connections.loc[idx["R3__R4", "R3_data"], ["start"]] = 1
+transfer_connections.loc[idx["R3__R4", "R4_data"], ["end"]] = 1
+transfer_connections = transfer_connections.dropna(how="all").fillna(0)
 
-m.parameter.add(link_connections, "link_startend")
-link_connections
+m.parameter.add(transfer_connections, "transfer_startend")
+transfer_connections
 # %% [markdown]
 # Next we define the lengths for each corridor.
 # We can use different link types.
 # %%
-# "link_lengthParam"
+# "transfer_lengthParam"
 link_types = ["land", "sea"]
 
-link_lengths = pd.DataFrame(index=pd.MultiIndex.from_product([link_names, link_types]))
-link_lengths.loc[idx["R1__R2", "land"], ["length"]] = 1006.3
-link_lengths.loc[idx["R2__R3", "land"], ["length"]] = 660.1
-link_lengths.loc[idx["R1__R3", "land"], ["length"]] = 528.8
-link_lengths.loc[idx["R3__R4", "land"], ["length"]] = 630.0
-link_lengths.loc[idx["R1__R2", "sea"], ["length"]] = 0.0
-link_lengths.loc[idx["R2__R3", "sea"], ["length"]] = 0.0
-link_lengths.loc[idx["R1__R3", "sea"], ["length"]] = 0.0
-link_lengths.loc[idx["R3__R4", "sea"], ["length"]] = 0.0
-# link_lengths = link_lengths.dropna()
+transfer_lengths = pd.DataFrame(
+    index=pd.MultiIndex.from_product([transfer_names, link_types])
+)
+transfer_lengths.loc[idx["R1__R2", "land"], ["length"]] = 1006.3
+transfer_lengths.loc[idx["R2__R3", "land"], ["length"]] = 660.1
+transfer_lengths.loc[idx["R1__R3", "land"], ["length"]] = 528.8
+transfer_lengths.loc[idx["R3__R4", "land"], ["length"]] = 630.0
+transfer_lengths.loc[idx["R1__R2", "sea"], ["length"]] = 0.0
+transfer_lengths.loc[idx["R2__R3", "sea"], ["length"]] = 0.0
+transfer_lengths.loc[idx["R1__R3", "sea"], ["length"]] = 0.0
+transfer_lengths.loc[idx["R3__R4", "sea"], ["length"]] = 0.0
+# transfer_lengths = transfer_lengths.dropna()
 
-m.parameter.add(link_lengths, "link_lengthparam")
+m.parameter.add(transfer_lengths, "transfer_lengthparam")
 # %% [markdown]
-# With the line corridors now defined, we can start adding lines to be optimized
+# With the line corridors now defined, we can start adding links to be optimized
 # to the model.
 # %%
-# "link_linesParam"
-link_techs = ["HVDC"]
+# "transfer_linksParam"
+transfer_techs = ["HVDC"]
 
-link_caps = pd.DataFrame(
-    index=pd.MultiIndex.from_product([link_names, m.set.yearssel, link_techs])
+transfer_caps = pd.DataFrame(
+    index=pd.MultiIndex.from_product([transfer_names, m.set.yearssel, transfer_techs])
 )
-link_caps.loc[
-    :, ["linesUpperLimit"]
+transfer_caps.loc[
+    :, ["linksUpperLimit"]
 ] = 100  # Allow to build 100 GW for all links as the upper limit
 
-m.parameter.add(link_caps, "link_linesparam")
-link_caps
+m.parameter.add(transfer_caps, "transfer_linksparam")
+transfer_caps
 # %% [markdown]
 # Define the technology information of the network
 # %%
-# "link_techParam"
+# "transfer_techParam"
 tech_params = pd.DataFrame(
-    index=pd.MultiIndex.from_product([link_techs, m.set.yearssel])
+    index=pd.MultiIndex.from_product([transfer_techs, m.set.yearssel])
 )
 tech_params.loc[:, "lifeTime"] = 40
 tech_params.loc[:, "flowUpperLimit"] = 1
 
-m.parameter.add(tech_params, "link_techparam")
+m.parameter.add(tech_params, "transfer_techparam")
 tech_params
 # %% [markdown]
 # Define the commodity and rated capacity of the network technology
 # %%
-# "link_coefficient"
+# "transfer_coefficient"
 commodity = ["Elec"]
 
-link_coefficient = pd.DataFrame(
-    index=pd.MultiIndex.from_product([link_techs, m.set.yearssel, commodity])
+transfer_coefficient = pd.DataFrame(
+    index=pd.MultiIndex.from_product([transfer_techs, m.set.yearssel, commodity])
 )
-link_coefficient["coefficient"] = 1  # GWh / h
+transfer_coefficient["coefficient"] = 1  # GWh / h
 
-m.parameter.add(link_coefficient, "link_coefficient")
-link_coefficient
+m.parameter.add(transfer_coefficient, "transfer_coefficient")
+transfer_coefficient
 # %% [markdown]
 # Define the losses for the converter stations
 # %%
-# "link_coefPerFlow"
+# "transfer_coefPerFlow"
 coef_per_flow = pd.DataFrame(
-    index=pd.MultiIndex.from_product([link_techs, m.set.yearssel, commodity])
+    index=pd.MultiIndex.from_product([transfer_techs, m.set.yearssel, commodity])
 )
 coef_per_flow[
     "coefPerFlow"
 ] = -0.014  # electrical losses of 14 MWh/h for each flow of 1 GWh/h
 
-m.parameter.add(coef_per_flow, "link_coefperflow")
+m.parameter.add(coef_per_flow, "transfer_coefperflow")
 coef_per_flow
 
 # %% [markdown]
-# Define the losses for the lines per km
+# Define the losses for the links per km
 # %%
-# "link_coefPerDistance"
+# "transfer_coefPerDistance"
 coef_per_dist = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [link_techs, m.set.yearssel, commodity, link_types]
+        [transfer_techs, m.set.yearssel, commodity, link_types]
     )
 )
 coef_per_dist.loc[
@@ -175,7 +177,7 @@ coef_per_dist.loc[
 )  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km length
 coef_per_dist.loc[idx[:, :, :, "sea"], idx["coefPerDistance"]] = -0.00003
 
-m.parameter.add(coef_per_dist, "link_coefperdistance")
+m.parameter.add(coef_per_dist, "transfer_fer_coefperdistance")
 coef_per_dist
 # %% [markdown]
 # Define indicators for each line built
@@ -186,20 +188,20 @@ coef_per_dist
 cost_indicators = ["Invest", "OMFix"]
 area = ["global"]
 
-link_indicators = pd.DataFrame(
+transfer_indicators = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, link_techs, m.set.yearssel]
+        [cost_indicators, area, transfer_techs, m.set.yearssel]
     )
 )
-link_indicators.loc[idx["Invest", "global"], "perLineBuild"] = 180
-link_indicators.loc[idx["Invest", "global"], "interest"] = 0.06
-link_indicators.loc[idx["Invest", "global"], "amorTime"] = 40
-link_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
-link_indicators.loc[idx["OMFix", "global"], "perLineTotal"] = 1.8
-link_indicators = link_indicators.fillna(0)
+transfer_indicators.loc[idx["Invest", "global"], "perLineBuild"] = 180
+transfer_indicators.loc[idx["Invest", "global"], "interest"] = 0.06
+transfer_indicators.loc[idx["Invest", "global"], "amorTime"] = 40
+transfer_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
+transfer_indicators.loc[idx["OMFix", "global"], "perLineTotal"] = 1.8
+transfer_indicators = transfer_indicators.fillna(0)
 
-m.parameter.add(link_indicators, "accounting_linkline")
-link_indicators
+m.parameter.add(transfer_indicators, "accounting_linkline")
+transfer_indicators
 # %% [markdown]
 # Define indicators for each line-km built (this needs the additional set for
 # length-type modifiers, such as land and sea)
@@ -207,7 +209,7 @@ link_indicators
 # "accounting_linkDistance"
 indicators_length = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, link_techs, m.set.yearssel, link_types]
+        [cost_indicators, area, transfer_techs, m.set.yearssel, link_types]
     )
 )
 indicators_length.loc[idx["Invest", "global", :, :, "land"], "perDistanceBuild"] = 0.544

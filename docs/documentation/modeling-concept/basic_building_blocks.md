@@ -29,7 +29,7 @@ other commodities.
 Indicators are used for accounting purposes (e.g., costs, firm capacities,
 land use, CO<sub>2</sub>, etc.).
 They typically account for non-physical or non-restricted flows and are
-calculated based on associated units, lines, activities, etc.
+calculated based on associated units, links, activities, etc.
 Indicators can be balanced across single model nodes, globally or according to
 custom regions.
 Similarly, they can account for individual years or planning horizons.

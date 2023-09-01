@@ -176,7 +176,7 @@ def read_dat(file: str):
     if (len(df.index) == 0) and (len(df.columns) == 2):
         # special case of a list with one item and comments
         df = pd.read_csv(file, header=None)
-        df[0] = df[0].astype(str).str.split("\"")
+        df[0] = df[0].astype(str).str.split('"')
         df[0] = df[0][0][0].strip()
         df = df.set_index(0)
 
@@ -209,7 +209,9 @@ def to_dat(df: pd.DataFrame, fname: str, float_format=None):
     # else:
     #     float_format = None
     if not df.empty:
-        contents = df_out.to_string(index_names=False, sparsify=False, float_format=float_format)
+        contents = df_out.to_string(
+            index_names=False, sparsify=False, float_format=float_format
+        )
     else:
         if len(df.index) > 0 and len(df.columns) == 0:
             setlist = df.index.tolist()
@@ -232,7 +234,7 @@ pd.DataFrame.to_dat = to_dat
 
 
 def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x: None):
-    """Limit a DataFrame to 80,000 lines.
+    """Limit a DataFrame to 80,000 links.
 
     Parameters
     ----------
@@ -246,7 +248,7 @@ def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x
     Returns
     -------
     pandas.DataFrame
-        Rounded data conform with the 80,000 lines limit of GAMS.
+        Rounded data conform with the 80,000 links limit of GAMS.
     """
     for digits in [None, 4, 3, 2, 1, 0]:
         textbuf = StringIO()
@@ -314,13 +316,14 @@ def read_remix_csv(file, schema=None):
             try:
                 df = df.set_index(index_columns)
             except KeyError:
-                index_columns = [ix for ix in index_columns if ix.lower() not in ["timedata"]]
+                index_columns = [
+                    ix for ix in index_columns if ix.lower() not in ["timedata"]
+                ]
                 df = df.set_index(index_columns)
 
         else:
             msg = "The provided schema must be a dictionary."
             raise TypeError(msg)
-
 
         for i in range(len(df.index.levels)):
             idx = df.index.levels[i].astype(str)

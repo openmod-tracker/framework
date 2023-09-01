@@ -35,7 +35,7 @@ Figure: Dispatch optimization with minimum up- and down-times.
 
 Especially the operation of large thermal power plants is subject to technical constraints such as ramping or minimum down-times (time duration for which a power plant must be turned off). To perform a dispatch optimization with respect to these constraints, one needs to use integer variables. The associated unit commitment problems are a very common problem class in the field of electrical power engineering and optimal scheduling of power plant portfolios of utilities. Solving such mixed-integer linear optimization problems is particularly useful when distinct power plant units should be explicitly modeled. Hence, if you have a world model where Europe is a single model region, unit commitment is just overkill.
 
-### Energy transport
+### Energy transfer
 
 Usually, models created with REMix are multi-regional. Thus, you define so-called nodes (or model regions) which exchange energy or other commodities with each other (load-balancing in space) over so-called links. However, defining a number of nodes (>=1) is up to your choice.
 
@@ -45,7 +45,7 @@ The optimal power flow in particular refers to power transmission problems in el
 
 ### Expansion planning
 
-By expansion planning we usually refer to an extension of the capacities of converters, transmission lines and storage units. In other words, in addition to dispatch optimization you allow the increase of the upper limits that constrain the converter activity, flow and reservoir size, respectively. This increase is usually subject to costs, i.e. investment costs for building new or extending existing energy infrastructure. Accordingly, the result of a classical expansion planning for converters would be a least-cost power plant portfolio.
+By expansion planning we usually refer to an extension of the capacities of converters, transmission links and storage units. In other words, in addition to dispatch optimization you allow the increase of the upper limits that constrain the converter activity, flow and reservoir size, respectively. This increase is usually subject to costs, i.e. investment costs for building new or extending existing energy infrastructure. Accordingly, the result of a classical expansion planning for converters would be a least-cost power plant portfolio.
 
 #### Integer capacity expansion
 

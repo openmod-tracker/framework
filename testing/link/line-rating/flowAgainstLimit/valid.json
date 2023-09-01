@@ -30,12 +30,12 @@
     "OMVar.R1_model.2030.HVDC": 217.647,
     "OMVar.R2_model.2030.HVDC": 217.647
   },
-  "link_caps": {
+  "transfer_caps": {
     "R1_model.R2_model.link1.2030.HVDC.Elec.build": 200.0,
     "R1_model.R2_model.link1.2030.HVDC.Elec.total": 200.0,
     "R1_model.R2_model.link1.2030.HVDC.Elec.upperLimit": 1000.0
   },
-  "link_flows_annual": {
+  "transfer_flows_annual": {
     "R1_model.R2_model.link1.2030.HVDC.Elec.netto": 65.2941,
     "R1_model.R2_model.link1.2030.HVDC.Elec.brutto": 435.294,
     "R1_model.R2_model.link1.2030.HVDC.Elec.positive": 250.294,

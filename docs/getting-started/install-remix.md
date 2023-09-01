@@ -183,7 +183,7 @@ In Windows, you can do that by adding a line to `Path` containing `%GAMS_DIR%`
 
 To check if GAMS is correctly installed on your machine, you can open a Git
 Bash and enter `gams`.
-This should prompt something similar to the following lines of code:
+This should prompt something similar to the following links of code:
 
 ``` bash
 --- Job ? Start 03/24/23 12:16:07 41.1.0 1682d454 WEX-WEI x86 64bit/MS Windows

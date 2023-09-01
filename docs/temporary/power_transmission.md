@@ -39,40 +39,40 @@ Example: GER-FR, GER-NL, GER-BE, FR-BE, FR-LU, BE-NL, BE-LU
 
 Having both nodesData and linksData defined, we can define the network. Therefore, we make sure that each link exactly connects two nodes.
 
-**link_startEnd.dat**
+**transfer_startEnd.dat**
 
-| link_startEnd_parameter | Example |
+| transfer_startEnd_parameter | Example |
 | ------ | ------ |
 | start | Set to 1, if the direction of a dedicated transmission line is so that it starts at the dedicated node.  |
 | end | Set to 1, if the direction of a dedicated transmission line is so that it ends at the dedicated node.  |
 
 For modeling power transmission we also define at least one technology. (Opposed to this example, in tutorial 5 the technology is defined as "HVDC".)
 
-**set_link_techs.dat**
-Example: cross_border_lines
+**set_transfer_techs.dat**
+Example: cross_border_links
 
-Each of the lines may have a length provided with **link_lengthParam.dat**. However, for our purpose, where we do not model physical lines, this is not of relevant.
+Each of the links may have a length provided with **transfer_lengthParam.dat**. However, for our purpose, where we do not model physical links, this is not of relevant.
 
 Next, we define the technology's features.
 
-**link_techParam.dat**
+**transfer_techParam.dat**
 
-| link_techParam_parameter | Example |
+| transfer_techParam_parameter | Example |
 | ------ | ------ |
-| lifeTime           | Set to 30 to indicate a technical life time of the lines for calculating decommissioning. |
-| freeDecom          | Set to 0 to disable decommissioning of the lines before the end of the technical life time. |
-| mipLines           | Set to 0 to allow any value for capacity expansion the lines of this technology |
+| lifeTime           | Set to 30 to indicate a technical life time of the links for calculating decommissioning. |
+| freeDecom          | Set to 0 to disable decommissioning of the links before the end of the technical life time. |
+| mipLinks           | Set to 0 to allow any value for capacity expansion the links of this technology |
 | flowUpperLimit     | Set to 0.9 to consider a security margin for the maximal power exchange |
 
 After providing information on the technology, we specify the parameters of each individual line.
 
-**link_linesParam.dat**
-| link_linesParam | Example |
+**transfer_linksParam.dat**
+| transfer_linksParam | Example |
 | ------ | ------ |
-| linesLowerLimit | Set to the NTC published by ENTSO-E to indicate the intially possible power exchange|
-| linesBuild      | Do not provide this parameter to indicate that it is equal to linesLowerLimit |
-| linesUpperLimit | Set to 15 to allow a maximal capacity expansion for each line up to 15 GW |
-| linesDelta      | Do not provide this parameter to indicate any delta |
+| linksLowerLimit | Set to the NTC published by ENTSO-E to indicate the intially possible power exchange|
+| linksBuild      | Do not provide this parameter to indicate that it is equal to linksLowerLimit |
+| linksUpperLimit | Set to 15 to allow a maximal capacity expansion for each line up to 15 GW |
+| linksDelta      | Do not provide this parameter to indicate any delta |
 | noExpansion     | Set to 1, if you like to enable capacity expansion for the dedicated line |
 | circuits        | Do not provide this parameter since it is not needed for simple transport models |
 
@@ -80,9 +80,9 @@ After providing information on the technology, we specify the parameters of each
 ## Additional power-flow contraints
 
 For performing a LOPF with DC-power flow contraints, we have to provide the reactance of each line. In
-**link_reactPerDistance.dat** we indicate the specific reactance per length for which the typical unit of
+**transfer_reactPerDistance.dat** we indicate the specific reactance per length for which the typical unit of
 Ohms/km.
 
-Furthermore, it is necessary to specify **link_gridSegments.dat**, where we indicate for which gridSegment we want
-to perform consider the LOPF by setting **useDCopf** to 1. In **link_linesParam.dat** the **circuits** indicate
+Furthermore, it is necessary to specify **transfer_gridSegments.dat**, where we indicate for which gridSegment we want
+to perform consider the LOPF by setting **useDCopf** to 1. In **transfer_linksParam.dat** the **circuits** indicate
 the number of electrical circuits used for the LOPF.

@@ -680,7 +680,7 @@
     "global.2050.GreenImport.CH4.total": 167.527,
     "global.2050.GreenImport.CH4.upperLimit": 190.0
   },
-  "link_caps": {
+  "transfer_caps": {
     "DE.FR.link3.2020.HVDC.Elec.build": 6.0,
     "DE.FR.link3.2020.HVDC.Elec.total": 6.0,
     "DE.FR.link3.2020.HVDC.Elec.upperLimit": 6.0,
@@ -715,7 +715,7 @@
     "FR.IT_CH.link4.2050.HVDC.Elec.total": 8.0,
     "FR.IT_CH.link4.2050.HVDC.Elec.upperLimit": 8.0
   },
-  "link_flows_annual": {
+  "transfer_flows_annual": {
     "DE.FR.link3.2020.HVDC.Elec.netto": 33277.1,
     "DE.FR.link3.2020.HVDC.Elec.brutto": 33695.7,
     "DE.FR.link3.2020.HVDC.Elec.positive": 33486.4,

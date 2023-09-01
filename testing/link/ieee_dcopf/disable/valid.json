@@ -57,7 +57,7 @@
     "global.2020.gen5.Elec.lowerLimit": 600.0,
     "global.2020.gen5.Elec.upperLimit": 600.0
   },
-  "link_caps": {
+  "transfer_caps": {
     "A.B.link1.2020.AC.Elec.build": 400.0,
     "A.B.link1.2020.AC.Elec.total": 400.0,
     "A.B.link1.2020.AC.Elec.lowerLimit": 400.0,
@@ -83,7 +83,7 @@
     "D.E.link6.2020.AC.Elec.lowerLimit": 240.0,
     "D.E.link6.2020.AC.Elec.upperLimit": 240.0
   },
-  "link_flows_annual": {
+  "transfer_flows_annual": {
     "A.B.link1.2020.AC.Elec.netto": 170.0,
     "A.B.link1.2020.AC.Elec.brutto": 170.0,
     "A.B.link1.2020.AC.Elec.positive": 170.0,

@@ -60,7 +60,7 @@ technologies.
 Indicators are used for accounting purposes (e.g., costs, firm capacities,
 land use, CO<sub>2</sub>, etc.).
 They typically account for non-physical or non-restricted flows and are
-calculated based on associated units, lines, activities, etc.
+calculated based on associated units, links, activities, etc.
 Indicators can be balanced across single model nodes, globally or according to
 custom regions.
 Similarly, they can account for individual years or planning horizons.
@@ -88,9 +88,9 @@ power and generation of heat).
 Storage technologies can store commodities and therefore introduce a temporal
 shift between supply and generation or demand and consumption.
 
-### Link
+### Transfer
 
-Links allow the transport of commodities between different model nodes:
+Transfer links allow the transport of commodities between different model nodes:
 while conversion of commodities can only happen within the same respective node
 of the model (e.g. from fuel to electricity at model node A), links
 can ship fuel from model node B to A, which could then be converted to

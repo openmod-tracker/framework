@@ -33,26 +33,26 @@ same commodity and are connected with a link as shown in the figure
 below.
 
 - The link has a specific transport capacity.
-- The energy is transported in either direction with the `link_flows`.
-- Energy losses (`link_losses`) may occur, e.g. due to voltage
+- The energy is transported in either direction with the `transfer_flows`.
+- Energy losses (`transfer_losses`) may occur, e.g. due to voltage
   transformation, electrical resistance or leakage of a pipeline.
 - Investments in new links or decommissioning can be done.
 - Marginal cost can be accounted for.
 
-```{figure} /img/REMix_link_general.svg
+```{figure} /img/REMix_transfer_general.svg
 :align: center
 Figure: Abstract modeling concept for links.
 ```
 
 Each link can be built from smaller segments as shown in the next
 figure.
-Each segment has a specific link_type `T` and a respective length `L`.
+Each segment has a specific transfer_type `T` and a respective length `L`.
 For example, energy losses can be associated with the `length` in each segment
 and the link's `flow`.
 Or, investment in the capacity of the link can be specific to the length of
 the segments.
 
-```{figure} /img/REMix_link_segments.svg
+```{figure} /img/REMix_transfer_segments.svg
 :align: center
 Figure: Segments of a link.
 ```
@@ -89,7 +89,7 @@ c_\text{loss} = \sum_{i \in \text{ls}} \left( c_{\text{pD,}i} \cdot D_i \right) 
 
 The figure below illustrates this mathematical formulation:
 
-```{figure} /img/REMix_link_losses.svg
+```{figure} /img/REMix_transfer_losses.svg
 :align: center
 Figure: Illustration of the energy losses over a link.
 ```
@@ -155,8 +155,8 @@ c_\text{loss} &= \frac{2 \cdot \left( 1 - \eta\right)}{1 + \eta}\\
 ## Modeling electrical power flow in REMix
 
 Actual real-world power transmission systems often consist of both HVAC and HVDC
-transmission lines.
-To model power flows in HVDC lines or in spatially strongly aggregated HVAC
+transmission links.
+To model power flows in HVDC links or in spatially strongly aggregated HVAC
 systems (e.g., power markets) it is usually sufficient to model electrical power
 flow with the generic link model.
 Modeling power flows in (roughly aggregated) electricity transmission networks
@@ -175,7 +175,7 @@ flows is defined by distribution factors.
 These factors are not part of the optimization.
 They are usually pre-processed either by a linearization of pre-executed AC
 power-flow simulations or based on electrical properties of the transmission
-lines.
+links.
 Accordingly, you may provide additional technical parameters, such as the
 reactance per distance for specified transmission technologies (i.e., conductor
 types).

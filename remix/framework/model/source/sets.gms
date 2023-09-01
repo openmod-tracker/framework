@@ -255,7 +255,7 @@ alias (commodity,commodity_a)
 * ==== indicators ====
 * Developer note: Indicators are rather wildcards, the OEO does not work well with abstract objects. The most general assignment is quantity value.
 ** // SET: indicator | Indicators | OEO_00000350:quantity value | set_indicators.csv
-set indicator(*) "Indicator describes techno-economic parameters for units, lines and activities, which are balanced across temporal and spatial scales." /
+set indicator(*) "Indicator describes techno-economic parameters for units, links and activities, which are balanced across temporal and spatial scales." /
 $onDelim
 $if exist %gams.scrDir%/set_indicators.csv $include %gams.scrDir%/set_indicators.csv
 $offDelim
@@ -274,7 +274,7 @@ set techs(*) /
 $if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
 /
 set techs(*) /
-$if exist %gams.scrDir%/set_link_techs.csv $include %gams.scrDir%/set_link_techs.csv
+$if exist %gams.scrDir%/set_transfer_techs.csv $include %gams.scrDir%/set_transfer_techs.csv
 /
 set techs(*) /
 $if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
@@ -290,11 +290,11 @@ set storage_techs(techs) "Storage techs describes the storage technologies in th
 $if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
 $if not exist %gams.scrDir%/set_storage_techs.csv $log "No set elements for storage technologies included."
 /;
-* Developer Note: Link techs are grid components, there is no class that contains both lines and gas pipelines.
-** // SET: link_techs | Link technologies | OEO_00020006:grid component | set_link_techs.csv
-set link_techs(techs) "Link techs describes the link technologies in the model." /
-$if exist %gams.scrDir%/set_link_techs.csv $include %gams.scrDir%/set_link_techs.csv
-$if not exist %gams.scrDir%/set_link_techs.csv $log "No set elements for link technologies included."
+* Developer Note: Transfer techs are grid components, there is no class that contains both links and gas pipelines.
+** // SET: transfer_techs | Transfer technologies | OEO_00020006:grid component | set_transfer_techs.csv
+set transfer_techs(techs) "Transfer techs describes the link technologies in the model." /
+$if exist %gams.scrDir%/set_transfer_techs.csv $include %gams.scrDir%/set_transfer_techs.csv
+$if not exist %gams.scrDir%/set_transfer_techs.csv $log "No set elements for link technologies included."
 /;
 ** // SET: sourcesink_techs | Source and Sink technologies | OEO_00020102:energy transformation unit | set_sourcesink_techs.csv
 set sourcesink_techs(techs) "Sources and sinks describes the source and sink technologies in the model." /
@@ -326,60 +326,60 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 /;
 
 * ==== links aggregation ====
-** // INPUT: link_startEnd | IAO:0000100:data set
-* // ### link_startEnd
-* // Title: Link Start to End
+** // INPUT: transfer_startEnd | IAO:0000100:data set
+* // ### transfer_startEnd
+* // Title: Transfer Link Start to End
 * // Description: Definition of the start and end model nodes of each link.
-* // {table_link_startEnd}
-set pc_link_startEnd
+* // {table_transfer_startEnd}
+set pc_transfer_startEnd
     /
-    start               "Link start | Region where the link connection starts | | boolean | {none} | OEO_00000339:program parameter"
-    end                 "Link end | Region where the link connection ends | | boolean | {none} | OEO_00000339:program parameter"
+    start               "Transfer link start | Region where the link connection starts | | boolean | {none} | OEO_00000339:program parameter"
+    end                 "Transfer link end | Region where the link connection ends | | boolean | {none} | OEO_00000339:program parameter"
     /;
-table link_startEndLoad(linksData,nodesData,pc_link_startEnd)
+table transfer_startEndLoad(linksData,nodesData,pc_transfer_startEnd)
 $onDelim
-$if exist %gams.scrDir%/link_startend.csv $include %gams.scrDir%/link_startend.csv
+$if exist %gams.scrDir%/transfer_startend.csv $include %gams.scrDir%/transfer_startend.csv
 $offDelim
-$if not exist %gams.scrDir%/link_startend.csv $log "No start-end mapping for links included - this deactivates all links!"
+$if not exist %gams.scrDir%/transfer_startend.csv $log "No start-end mapping for links included - this deactivates all links!"
 ;
-parameter link_startEndIn(nodesData,linksData,pc_link_startEnd);
-option link_startEndIn < link_startEndLoad;
+parameter transfer_startEndIn(nodesData,linksData,pc_transfer_startEnd);
+option transfer_startEndIn < transfer_startEndLoad;
 
 set check_linkStartEnd(linksData);
 check_linkStartEnd(linksData)
-    $( sum(nodesData$link_startEndIn(nodesData,linksData,"start"), 1) <> 1
-        or sum(nodesData$link_startEndIn(nodesData,linksData,"end"), 1) <> 1 )
+    $( sum(nodesData$transfer_startEndIn(nodesData,linksData,"start"), 1) <> 1
+        or sum(nodesData$transfer_startEndIn(nodesData,linksData,"end"), 1) <> 1 )
     = yes;
 
-abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Link: One or more links do not have exactly one starting and one ending node"
+abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Transfer: One or more links do not have exactly one starting and one ending node"
 
-parameter link_startEnd(nodesModel,linksData,pc_link_startEnd);
-$batinclude %aggregateNodes% link_startEnd(nodesModel,linksData,pc_link_startEnd) link_startEndIn(nodesData,linksData,pc_link_startEnd) sum
+parameter transfer_startEnd(nodesModel,linksData,pc_transfer_startEnd);
+$batinclude %aggregateNodes% transfer_startEnd(nodesModel,linksData,pc_transfer_startEnd) transfer_startEndIn(nodesData,linksData,pc_transfer_startEnd) sum
 
 
-parameter link_incidenceData(nodesModel,linksData);
-link_incidenceData(nodesModel,linksData)
+parameter transfer_incidenceData(nodesModel,linksData);
+transfer_incidenceData(nodesModel,linksData)
     $( nodesModelToCalc(nodesModel)
-        and (link_startEnd(nodesModel,linksData,"start")
-                xor link_startEnd(nodesModel,linksData,"end"))
-        and link_startEnd(nodesModel,linksData,"end"))
+        and (transfer_startEnd(nodesModel,linksData,"start")
+                xor transfer_startEnd(nodesModel,linksData,"end"))
+        and transfer_startEnd(nodesModel,linksData,"end"))
     = 1;
 
-link_incidenceData(nodesModel,linksData)
+transfer_incidenceData(nodesModel,linksData)
     $( nodesModelToCalc(nodesModel)
-        and (link_startEnd(nodesModel,linksData,"start")
-                xor link_startEnd(nodesModel,linksData,"end"))
-        and link_startEnd(nodesModel,linksData,"start"))
+        and (transfer_startEnd(nodesModel,linksData,"start")
+                xor transfer_startEnd(nodesModel,linksData,"end"))
+        and transfer_startEnd(nodesModel,linksData,"start"))
     = -1;
 
-* 1: do not flip lines, -1: flip lines based on nodesmodel ordering
-parameter link_incidenceData_flip(linksData);
-link_incidenceData_flip(linksData) = 1;
-link_incidenceData_flip(linksData)
+* 1: do not flip links, -1: flip links based on nodesmodel ordering
+parameter transfer_incidenceData_flip(linksData);
+transfer_incidenceData_flip(linksData) = 1;
+transfer_incidenceData_flip(linksData)
     $sum((nodesModel,nodesModel_a)
             $(ord(nodesModel) > ord(nodesModel_a)
-                and link_incidenceData(nodesModel,linksData) < 0
-                and link_incidenceData(nodesModel_a,linksData) > 0), 1)
+                and transfer_incidenceData(nodesModel,linksData) < 0
+                and transfer_incidenceData(nodesModel_a,linksData) > 0), 1)
     = -1;
 
 $onVerbatim
@@ -391,8 +391,8 @@ set map_linksDataToNodes(linksData,nodesModel,nodesModel);
 map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
     $( nodesModelToCalc(nodesModel)
         and nodesModelToCalc(nodesModel_a)
-        and link_incidenceData(nodesModel,linksData) = 1
-        and link_incidenceData(nodesModel_a,linksData) = -1 )
+        and transfer_incidenceData(nodesModel,linksData) = 1
+        and transfer_incidenceData(nodesModel_a,linksData) = -1 )
     = yes;
 
 
@@ -437,22 +437,22 @@ alias (map_linksModel, links_aggregate);
 set aggregateLinksModel(linksData,linksModel);
 option aggregateLinksModel < links_aggregate;
 
-parameter link_incidenceModel(nodesModel,linksModel);
-link_incidenceModel(nodesModelToCalc,linksModel)
+parameter transfer_incidenceModel(nodesModel,linksModel);
+transfer_incidenceModel(nodesModelToCalc,linksModel)
     = sum(linksData$links_aggregate(linksModel,linksData),
-            link_incidenceData_flip(linksData)
-            * link_incidenceData(nodesModelToCalc,linksData));
+            transfer_incidenceData_flip(linksData)
+            * transfer_incidenceData(nodesModelToCalc,linksData));
 
-link_incidenceModel(nodesModelToCalc,linksModel)
-    $(link_incidenceModel(nodesModelToCalc,linksModel) < 0)
+transfer_incidenceModel(nodesModelToCalc,linksModel)
+    $(transfer_incidenceModel(nodesModelToCalc,linksModel) < 0)
     = -1;
 
-link_incidenceModel(nodesModelToCalc,linksModel)
-    $(link_incidenceModel(nodesModelToCalc,linksModel) > 0)
+transfer_incidenceModel(nodesModelToCalc,linksModel)
+    $(transfer_incidenceModel(nodesModelToCalc,linksModel) > 0)
     = 1;
 
 set linksModelToCalc(linksModel) "Links in which the model will calculate indicators." ;
-option linksModelToCalc < link_incidenceModel;
+option linksModelToCalc < transfer_incidenceModel;
 
 $onMulti
 * ==== sets and mappings for aggregations ====

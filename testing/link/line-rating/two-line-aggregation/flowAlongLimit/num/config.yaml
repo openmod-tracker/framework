@@ -9,4 +9,4 @@ metrics:
   runtime: <=23
 
 check_symbols:
-  - link_caps
+  - traasfersfer_caps

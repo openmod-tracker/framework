@@ -8,6 +8,6 @@ metrics:
   runtime: <=23
 
 check_symbols:
-  - link_caps
-  - link_losses
-  - link_losses_annual
+  - transfer_caps
+  - transfer_losses
+  - transfer_losses_annual

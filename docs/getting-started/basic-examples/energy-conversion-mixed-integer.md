@@ -495,9 +495,9 @@ We can extract the number of online units from the results and plot them:
 >>> l1 = ax[0].step(np.arange(1, 16), online_units, label="Online Units")
 >>> l2 = axtwins[0].step(np.arange(1, 16), demand, "--", color="tab:orange", label="Demand")
 
->>> lines = l1 + l2
->>> labels = [l.get_label() for l in lines]
->>> _ = ax[0].legend(lines, labels)
+>>> links = l1 + l2
+>>> labels = [l.get_label() for l in links]
+>>> _ = ax[0].legend(links, labels)
 >>> _ = ax[0].set_ylabel("no violations")
 
 ```

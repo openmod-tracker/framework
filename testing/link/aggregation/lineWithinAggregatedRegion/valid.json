@@ -155,7 +155,7 @@
     "global.2020.PV.Elec.upperLimit": 62.4,
     "global.2020.Wind_onshore.Elec.upperLimit": 79.9
   },
-  "link_caps": {
+  "transfer_caps": {
     "CH.DE_DK.link2.2020.HVDC.Elec.build": 30.0,
     "CH.DE_DK.link2.2020.HVDC.Elec.total": 30.0,
     "CH.DE_DK.link2.2020.HVDC.Elec.upperLimit": 30.0,
@@ -170,7 +170,7 @@
     "DE_DK.FR.link3.2020.HVDC.Elec.total": 7.99206,
     "DE_DK.FR.link3.2020.HVDC.Elec.upperLimit": 15.0
   },
-  "link_flows_annual": {
+  "transfer_flows_annual": {
     "CH.DE_DK.link2.2020.HVDC.Elec.netto": 1056.76,
     "CH.DE_DK.link2.2020.HVDC.Elec.brutto": 1056.76,
     "CH.DE_DK.link2.2020.HVDC.Elec.positive": 1056.76,

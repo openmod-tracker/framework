@@ -3,8 +3,8 @@ check_symbols:
   - commodity_balance_annual
   - indicator_accounting
   - indicator_accounting_detailed
-  - link_caps
-  - link_flows_annual
+  - transfer_caps
+  - transfer_flows_annual
   - storage_caps
   - storage_flows_annual
   - marginals_sourcesink_sum

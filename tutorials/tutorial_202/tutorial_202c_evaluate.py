@@ -41,9 +41,9 @@ caps.loc[idx[:, "2050", :, "Elec", "total"], :].round(2)
 # model nodes. This is done in a similar fashion as with the converter
 # capacities.
 # %%
-link_caps = results_loose["link_caps"]
+transfer_caps = results_loose["transfer_caps"]
 
-link_caps.loc[idx[:, :, :, "2050", :, "Elec", "total"], :].round(2)
+transfer_caps.loc[idx[:, :, :, "2050", :, "Elec", "total"], :].round(2)
 # %% [markdown]
 #
 # To get a feeling on where we benefit from the electrical network, we can check
@@ -58,16 +58,16 @@ link_caps.loc[idx[:, :, :, "2050", :, "Elec", "total"], :].round(2)
 # (flh = brutto / line capacity).
 
 # %%
-link_flows = results_loose["link_flows_annual"]
-link_flows = link_flows[
-    link_flows.abs() > 0.1
+transfer_flows = results_loose["transfer_flows_annual"]
+transfer_flows = transfer_flows[
+    transfer_flows.abs() > 0.1
 ].dropna()  # Remove all flows with less than 0.1 GWh
 
-link_flows = (
-    link_flows.loc[idx[:, :, :, :, :, "Elec", "netto"], :].div(1e3).round(2)
+transfer_flows = (
+    transfer_flows.loc[idx[:, :, :, :, :, "Elec", "netto"], :].div(1e3).round(2)
 )  # Convert to TWh
 
-link_flows
+transfer_flows
 # %% [markdown]
 #  We identified `R1_model` as the main importing model region, so we can
 # further check the behavior of the hourly electricity supply.
@@ -188,7 +188,7 @@ def plot_generation_flows(df_annual):
             for node in map_wind.index.values
         ]
     )
-    n2n_flow = results_loose["link_flows_annual"]
+    n2n_flow = results_loose["transfer_flows_annual"]
     n2n_flow = (
         n2n_flow.reset_index()
         # .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})

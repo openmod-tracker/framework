@@ -75,13 +75,15 @@ def example_dataframes():
 
 @pytest.fixture
 def example_dataframes_link_types(example_dataframes):
-    link_coefperdistance = DataFrame(
+    transfer_coefperdistance = DataFrame(
         columns=["coefPerDistance"],
         index=MultiIndex.from_product(
             [["tech_a"], ["2050"], ["commodity_a"], ["sea", "land"]]
         ),
     ).fillna(0)
-    example_dataframes["parameters"]["link_coefperdistance"] = link_coefperdistance
+    example_dataframes["parameters"][
+        "transfer_coefperdistance"
+    ] = transfer_coefperdistance
 
     return example_dataframes
 
@@ -222,24 +224,34 @@ def csv_tall_normal_maps_path(tmp_path_factory):
         assert set(first_line.strip().split(",")) == {"nodesData", "nodesModel"}
     with open(this_path.joinpath("converter_activityprofile.csv"), "r") as check_file:
         first_line = check_file.readline()
-        assert set(first_line.strip().split(",") ) == {'nodesData', 'timeData', 'profileTypes', 'converter_techs', 'Value', 'years'}
+        assert set(first_line.strip().split(",")) == {
+            "nodesData",
+            "timeData",
+            "profileTypes",
+            "converter_techs",
+            "Value",
+            "years",
+        }
     return this_path
 
 
 def _count_non_empty_files_in_dir(dir):
-    return len([
-        f for f in os.listdir(dir)
-        if os.path.isfile(os.path.join(dir, f))
-        and os.stat(os.path.join(dir, f)).st_size > 0
-    ])
+    return len(
+        [
+            f
+            for f in os.listdir(dir)
+            if os.path.isfile(os.path.join(dir, f))
+            and os.stat(os.path.join(dir, f)).st_size > 0
+        ]
+    )
 
 
 def _get_files_by_prefix_exclusion(path, non_prefixes):
     return [
-        fil for fil in Path(path).iterdir()
-        if all([prefix not in fil.name for prefix in non_prefixes])
-        and not fil.is_dir()
-     ]
+        fil
+        for fil in Path(path).iterdir()
+        if all([prefix not in fil.name for prefix in non_prefixes]) and not fil.is_dir()
+    ]
 
 
 class TestDataset:
@@ -298,7 +310,9 @@ class TestDataset:
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="dat")
-        assert _count_non_empty_files_in_dir(tp) == _count_non_empty_files_in_dir(MINIMAL_LP_PATH)
+        assert _count_non_empty_files_in_dir(tp) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_PATH
+        )
 
     def test_write_with_support_sets(self, tmp_path):
         scenario = DirectoryDataset.from_path(
@@ -420,7 +434,9 @@ class TestDataset:
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="csv")
-        assert  _count_non_empty_files_in_dir(tp) ==  _count_non_empty_files_in_dir(MINIMAL_LP_PATH)
+        assert _count_non_empty_files_in_dir(tp) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_PATH
+        )
 
         scenario_csv = DirectoryDataset.from_path(
             tp, parent_files=None, version="latest", name="."
@@ -462,11 +478,24 @@ class TestDataset:
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="csv", profile_format="tall")
         scenario_tall = DirectoryDataset.from_path(
-                    tp, parent_files=None, version="latest", name=".", inherit=True
-                )
-        scenario_tall.write(output_path=tmp_path, profile_format="tall", fileformat="csv")
-        converter_activity_profile = read_csv(tmp_path.joinpath("converter_activityprofile.csv"))
-        assert set(converter_activity_profile.columns) == set(['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeData', 'Value'])
+            tp, parent_files=None, version="latest", name=".", inherit=True
+        )
+        scenario_tall.write(
+            output_path=tmp_path, profile_format="tall", fileformat="csv"
+        )
+        converter_activity_profile = read_csv(
+            tmp_path.joinpath("converter_activityprofile.csv")
+        )
+        assert set(converter_activity_profile.columns) == set(
+            [
+                "nodesData",
+                "years",
+                "converter_techs",
+                "profileTypes",
+                "timeData",
+                "Value",
+            ]
+        )
 
     def test_write_csv_from_list(self, tmp_path, temporary_dat_files):
         scenario = DirectoryDataset.from_path(
@@ -943,7 +972,9 @@ class TestInstance:
 class TestTransform:
     def test_transform_dat_to_no_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv", no_sets=True)
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(MINIMAL_LP_PATH)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_PATH
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
@@ -955,7 +986,9 @@ class TestTransform:
 
     def test_transform_dat_to_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(MINIMAL_LP_PATH)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_PATH
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
@@ -979,7 +1012,9 @@ class TestTransform:
 
     def test_transform_no_index_csv_to_dat(self, tmp_path):
         transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="dat")
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(MINIMAL_LP_CSV_PATH)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_CSV_PATH
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
             dat_in_name = ".dat" in _file.as_posix()
@@ -991,7 +1026,9 @@ class TestTransform:
 
     def test_add_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="csv")
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(MINIMAL_LP_CSV_PATH)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_CSV_PATH
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
@@ -1002,7 +1039,9 @@ class TestTransform:
                 assert names, f"Error at {_file}"
 
     def test_remove_index_csv(self, tmp_path):
-        transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv", no_sets=True)
+        transform_dataset(
+            MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv", no_sets=True
+        )
         assert _count_non_empty_files_in_dir(tmp_path) == 21
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
@@ -1017,7 +1056,9 @@ class TestTransform:
         self, csv_tall_normal_maps_path, tmp_path
     ):
         transform_dataset(csv_tall_normal_maps_path, tmp_path, outformat="dat")
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(csv_tall_normal_maps_path)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            csv_tall_normal_maps_path
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
             dat_in_name = ".dat" in _file.as_posix()
@@ -1029,7 +1070,9 @@ class TestTransform:
 
     def test_transform_dat_to_csv_scenarios(self, tmp_path):
         transform_dataset(MINIMAL_LP_SUBSCENARIOS_PATH, tmp_path, outformat="csv")
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(MINIMAL_LP_SUBSCENARIOS_PATH)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_SUBSCENARIOS_PATH
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         scenario_dirs = [fil for fil in Path(tmp_path).iterdir() if fil.is_dir()]
         for _file in non_set_map:
@@ -1068,4 +1111,11 @@ class TestTransform:
             tmp_path.joinpath("converter_activityprofile.csv"), "r"
         ) as check_file:
             first_line = check_file.readline()
-            assert set(first_line.strip().split(",")) == {'nodesData', 'timeData', 'profileTypes', 'converter_techs', 'Value', 'years'}
+            assert set(first_line.strip().split(",")) == {
+                "nodesData",
+                "timeData",
+                "profileTypes",
+                "converter_techs",
+                "Value",
+                "years",
+            }

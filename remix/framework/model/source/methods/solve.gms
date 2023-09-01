@@ -224,28 +224,28 @@ loop ( optiframeToCalc,
         = storage_unitsTotal.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
 
-    link_linesDelta(linksModelToCalc,yearsToFix,link_techs)
+    transfer_linksDelta(linksModelToCalc,yearsToFix,transfer_techs)
         $(sum(yearsToCalc$sameas(yearsToFix, yearsToCalc), 1))
-        = sum(vintage, link_linesTotal.l(linksModelToCalc,yearsToFix,link_techs,vintage))
-            - link_linesParam(linksModelToCalc,yearsToFix,link_techs,"linesUpperLimit");
-    link_linesDelta(linksModelToCalc,yearsToFix,link_techs)
-        $(link_linesDelta(linksModelToCalc,yearsToFix,link_techs) < 0) = 0;
+        = sum(vintage, transfer_linksTotal.l(linksModelToCalc,yearsToFix,transfer_techs,vintage))
+            - transfer_linksParam(linksModelToCalc,yearsToFix,transfer_techs,"linksUpperLimit");
+    transfer_linksDelta(linksModelToCalc,yearsToFix,transfer_techs)
+        $(transfer_linksDelta(linksModelToCalc,yearsToFix,transfer_techs) < 0) = 0;
 
-    link_linesBuild.l(linksModelToCalc,yearsToFix,link_techs,vintage)
-        $link_availTech(linksModelToCalc,yearsToFix,link_techs,vintage)
-        = link_linesBuild.l(linksModelToCalc,yearsToFix,link_techs,vintage)
-            - link_linesDelta(linksModelToCalc,yearsToFix,link_techs);
+    transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        $transfer_availTech(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+            - transfer_linksDelta(linksModelToCalc,yearsToFix,transfer_techs);
 
-    link_linesBuild.l(linksModelToCalc,yearsToFix,link_techs,vintage)
-        $(link_linesBuild.l(linksModelToCalc,yearsToFix,link_techs,vintage) < 0) = 0;
-    link_linesBuild.fx(linksModelToCalc,yearsToFix,link_techs,vintage)
-        = link_linesBuild.l(linksModelToCalc,yearsToFix,link_techs,vintage);
-    link_linesDecom.l(linksModelToCalc,yearsToFix,link_techs,vintage)
-        $(link_linesDecom.l(linksModelToCalc,yearsToFix,link_techs,vintage) < 0) = 0;
-    link_linesDecom.fx(linksModelToCalc,yearsToFix,link_techs,vintage)
-        = link_linesDecom.l(linksModelToCalc,yearsToFix,link_techs,vintage);
-    link_linesTotal.fx(linksModelToCalc,yearsToFix,link_techs,vintage)
-        = link_linesTotal.l(linksModelToCalc,yearsToFix,link_techs,vintage);
+    transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        $(transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage) < 0) = 0;
+    transfer_linksBuild.fx(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage);
+    transfer_linksDecom.l(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        $(transfer_linksDecom.l(linksModelToCalc,yearsToFix,transfer_techs,vintage) < 0) = 0;
+    transfer_linksDecom.fx(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksDecom.l(linksModelToCalc,yearsToFix,transfer_techs,vintage);
+    transfer_linksTotal.fx(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksTotal.l(linksModelToCalc,yearsToFix,transfer_techs,vintage);
 
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);

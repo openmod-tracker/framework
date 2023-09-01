@@ -25,7 +25,7 @@
     "global.2020.PV.Elec.upperLimit": 62.4,
     "global.2020.Wind_onshore.Elec.upperLimit": 79.9
   },
-  "link_caps": {
+  "transfer_caps": {
     "DE_CH.DK.link6.2020.HVDC.Elec.lowerLimit": 5.0,
     "DE_CH.DK.link6.2020.HVDC.Elec.upperLimit": 15.0,
     "DE_CH.FR.link3.2020.HVDC.Elec.lowerLimit": 3.0,

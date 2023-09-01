@@ -35,36 +35,36 @@ accounting_annuityFactor_storage(indicator,nodesModelToCalc,storage_techs,vintag
         ** accounting_storageUnits(indicator,nodesModelToCalc,storage_techs,vintage,"amorTime") - 1);
 
 
-abort$(sum((indicator,linksModelToCalc,link_techs,vintage)
-        $(accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"useAnnuity") = 1
-        and accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"amorTime") < 1), 1) > 0 )
+abort$(sum((indicator,linksModelToCalc,transfer_techs,vintage)
+        $(accounting_linkLine(indicator,linksModelToCalc,transfer_techs,vintage,"useAnnuity") = 1
+        and accounting_linkLine(indicator,linksModelToCalc,transfer_techs,vintage,"amorTime") < 1), 1) > 0 )
     "Accounting: Some link technologies use annuities but have no amortization time"
 
-parameter accounting_annuityFactor_linkLine(indicator,linksModel,link_techs,vintage);
-accounting_annuityFactor_linkLine(indicator,linksModelToCalc,link_techs,vintage)
-    $accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"useAnnuity")
+parameter accounting_annuityFactor_linkLine(indicator,linksModel,transfer_techs,vintage);
+accounting_annuityFactor_linkLine(indicator,linksModelToCalc,transfer_techs,vintage)
+    $accounting_linkLine(indicator,linksModelToCalc,transfer_techs,vintage,"useAnnuity")
     = 
-    accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"interest")
-        * (1 + accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"interest"))
-        ** accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"amorTime")
-    / ((1 + accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"interest"))
-        ** accounting_linkLine(indicator,linksModelToCalc,link_techs,vintage,"amorTime") - 1);
+    accounting_linkLine(indicator,linksModelToCalc,transfer_techs,vintage,"interest")
+        * (1 + accounting_linkLine(indicator,linksModelToCalc,transfer_techs,vintage,"interest"))
+        ** accounting_linkLine(indicator,linksModelToCalc,transfer_techs,vintage,"amorTime")
+    / ((1 + accounting_linkLine(indicator,linksModelToCalc,transfer_techs,vintage,"interest"))
+        ** accounting_linkLine(indicator,linksModelToCalc,transfer_techs,vintage,"amorTime") - 1);
 
 
 
-abort$(sum((indicator,linksModelToCalc,link_techs,vintage,link_types)
-        $(accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"useAnnuity") = 1
-        and accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"amorTime") < 1), 1) > 0 )
+abort$(sum((indicator,linksModelToCalc,transfer_techs,vintage,link_types)
+        $(accounting_linkDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"useAnnuity") = 1
+        and accounting_linkDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"amorTime") < 1), 1) > 0 )
     "Accounting: Some link distance technologies use annuities but have no amortization time"
 
-parameter accounting_annuityFactor_linkDistance(indicator,linksModel,link_techs,vintage,link_types);
-accounting_annuityFactor_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types) = 1;
+parameter accounting_annuityFactor_linkDistance(indicator,linksModel,transfer_techs,vintage,link_types);
+accounting_annuityFactor_linkDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types) = 1;
     
-accounting_annuityFactor_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types)
-    $accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"useAnnuity")
+accounting_annuityFactor_linkDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types)
+    $accounting_linkDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"useAnnuity")
     = 
-    accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"interest")
-        * (1 + accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"interest"))
-        ** accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"amorTime")
-    / ((1 + accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"interest"))
-        ** accounting_linkDistance(indicator,linksModelToCalc,link_techs,vintage,link_types,"amorTime") - 1);
+    accounting_linkDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"interest")
+        * (1 + accounting_linkDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"interest"))
+        ** accounting_linkDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"amorTime")
+    / ((1 + accounting_linkDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"interest"))
+        ** accounting_linkDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"amorTime") - 1);

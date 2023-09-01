@@ -148,7 +148,7 @@ def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: str) -> pd.Da
     Parameters
     ----------
     df : pandas.DataFrame
-        Pandas DataFrame containing time series result data, e.g. commodity_balance, or link_flows.
+        Pandas DataFrame containing time series result data, e.g. commodity_balance, or transfer_flows.
     timemodel : pandas.DataFrame
         Pandas DataFrame with either the timeModel or preferrably the timeModelToCalc.
 

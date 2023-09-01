@@ -8,12 +8,12 @@ $iftheni.cfgdx not %capsfromgdx%==None
 $log "Loading capacities from file %capsfromgdx%"
 
 $gdxin %capsfromgdx%
-$load converter_units, storage_units, link_lines
+$load converter_units, storage_units, transfer_links
 
 converter_units(%selscen%accNodesModel,accYears,converter_techs,vintage,capType)
     = ceil(converter_units(%selscen%accNodesModel,accYears,converter_techs,vintage,capType) * 1e3) / 1e3;
 storage_units(%selscen%accNodesModel,accYears,storage_techs,vintage,capType)
     = ceil(storage_units(%selscen%accNodesModel,accYears,storage_techs,vintage,capType) * 1e3) / 1e3;
-link_lines(%selscen%linksModel,years,link_techs,vintage,capType)
-    = ceil(link_lines(%selscen%linksModel,years,link_techs,vintage,capType) * 1e3) / 1e3;
+transfer_links(%selscen%linksModel,years,transfer_techs,vintage,capType)
+    = ceil(transfer_links(%selscen%linksModel,years,transfer_techs,vintage,capType) * 1e3) / 1e3;
 $endif.cfgdx

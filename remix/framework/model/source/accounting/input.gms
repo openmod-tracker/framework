@@ -92,7 +92,7 @@ $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for 
 
 ** // INPUT: accounting_linkLine | IAO:0000100:data set
 * // ### accounting_linkLine
-* // Title: Accounting Link Per Line
+* // Title: Accounting Transfer Per Line
 * // Description: Comprises coefficients to account for costs arising from building and using links per line built.
 * // {table_accounting_linkLine}
 set pc_accounting_linkLine
@@ -107,7 +107,7 @@ set pc_accounting_linkLine
     amorTime            "Amortisation Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
-table accounting_linkLineIn(indicator,accLinksData,link_techs,vintage,pc_accounting_linkLine)
+table accounting_linkLineIn(indicator,accLinksData,transfer_techs,vintage,pc_accounting_linkLine)
 $onDelim
 $if exist %gams.scrDir%/accounting_linkline.csv $include %gams.scrDir%/accounting_linkline.csv
 $offDelim
@@ -116,7 +116,7 @@ $if not exist %gams.scrDir%/accounting_linkline.csv $log "No accounting for link
 
 ** // INPUT: accounting_linkDistance | IAO:0000100:data set
 * // ### accounting_linkDistance
-* // Title: Accounting Link Per Distance
+* // Title: Accounting Transfer Per Distance
 * // Description: Comprises coefficients to account for costs arising from building and using links relative to the line lengths.
 * // {table_accounting_linkDistance}
 set pc_accounting_linkDistance
@@ -131,7 +131,7 @@ set pc_accounting_linkDistance
     amorTime            "Amortization Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
-table accounting_linkDistanceIn(indicator,accLinksData,link_techs,vintage,link_types,pc_accounting_linkDistance)
+table accounting_linkDistanceIn(indicator,accLinksData,transfer_techs,vintage,link_types,pc_accounting_linkDistance)
 $onDelim
 $if exist %gams.scrDir%/accounting_linkdistance.csv $include %gams.scrDir%/accounting_linkdistance.csv
 $offDelim
@@ -227,8 +227,8 @@ $batinclude %aggregateAccountingMean% accounting_converterUnits indicator nodes 
 $batinclude %aggregateAccountingMean% accounting_converterActivity indicator nodes converter_techs,vintage,activity 0
 $batinclude %aggregateAccountingMean% accounting_converterStartup indicator nodes converter_techs,vintage 0
 $batinclude %aggregateAccountingMean% accounting_storageUnits indicator nodes storage_techs,vintage 1
-$batinclude %aggregateAccountingMean% accounting_linkLine indicator links link_techs,vintage 1
-$batinclude %aggregateAccountingMean% accounting_linkDistance indicator links link_techs,vintage,link_types 1
+$batinclude %aggregateAccountingMean% accounting_linkLine indicator links transfer_techs,vintage 1
+$batinclude %aggregateAccountingMean% accounting_linkDistance indicator links transfer_techs,vintage,link_types 1
 $batinclude %aggregateAccountingMean% accounting_sourcesinkFlow indicator nodes years,sourcesink_techs,commodity 0
 
 parameter accounting_indicatorBounds_links(linksModel,years,indicator,pc_accounting_indicatorBounds_links);

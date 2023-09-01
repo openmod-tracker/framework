@@ -10,4 +10,4 @@ metrics:
   runtime: <=10
 
 check_symbols:
-  - link_flows_annual
+  - transfer_flows_annual
