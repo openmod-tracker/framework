@@ -50,7 +50,7 @@ class TestMGA:
 
 
 @pytest.mark.skip(reason="Not implemented")
-class TestLink:
+class TestTransfer:
     def test_build_cmat():
         raise NotImplementedError
 
