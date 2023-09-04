@@ -92,17 +92,17 @@ $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for 
 
 ** // INPUT: accounting_transferLink | IAO:0000100:data set
 * // ### accounting_transferLink
-* // Title: Accounting Transfer Per Line
-* // Description: Comprises coefficients to account for costs arising from building and using links per line built.
+* // Title: Accounting Transfer Per Link
+* // Description: Comprises coefficients to account for costs arising from building and using transfers per link built.
 * // {table_accounting_transferLink}
 set pc_accounting_transferLink
     /
-    perLinkBuild        "Indicator per new line | Indicator coefficient per new line | | number | {indicator} | OEO_00000350:quantity value"
-    perLinkDecom        "Indicator per decommissioned line | Indicator coefficient per decommissioned line | | number | {indicator} | OEO_00000350:quantity value"
-    perLinkTotal        "Indicator per existing line | Indicator coefficient per existing line | | number | {indicator} | OEO_00000350:quantity value"
-    perFlow             "Indicator per flow on a line | Indicator coefficient per flow on a line independent of direction | | number | {indicator} | OEO_00000350:quantity value"
-    perFlowAlong        "Indicator per flow along the line | Indicator coefficient per flow along the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
-    perFlowAgainst      "Indicator per flow against the line | Indicator coefficient per flow against the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
+    perLinkBuild        "Indicator per new link | Indicator coefficient per new link | | number | {indicator} | OEO_00000350:quantity value"
+    perLinkDecom        "Indicator per decommissioned link | Indicator coefficient per decommissioned link | | number | {indicator} | OEO_00000350:quantity value"
+    perLinkTotal        "Indicator per existing link | Indicator coefficient per existing link | | number | {indicator} | OEO_00000350:quantity value"
+    perFlow             "Indicator per flow on a link | Indicator coefficient per flow on a link independent of direction | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAlong        "Indicator per flow along the link | Indicator coefficient per flow along the direction of the link | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAgainst      "Indicator per flow against the link | Indicator coefficient per flow against the direction of the link | | number | {indicator} | OEO_00000350:quantity value"
     useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339:program parameter"
     amorTime            "Amortisation Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
@@ -111,22 +111,22 @@ table accounting_transferLinkIn(indicator,accLinksData,transfer_techs,vintage,pc
 $onDelim
 $if exist %gams.scrDir%/accounting_transferlink.csv $include %gams.scrDir%/accounting_transferlink.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_transferlink.csv $log "No accounting for links per line included"
+$if not exist %gams.scrDir%/accounting_transferlink.csv $log "No accounting for transfers per link included"
 ;
 
 ** // INPUT: accounting_transferDistance | IAO:0000100:data set
 * // ### accounting_transferDistance
 * // Title: Accounting Transfer Per Distance
-* // Description: Comprises coefficients to account for costs arising from building and using links relative to the line lengths.
+* // Description: Comprises coefficients to account for costs arising from building and using transfers relative to the link lengths.
 * // {table_accounting_transferDistance}
 set pc_accounting_transferDistance
     /
-    perDistanceBuild    "Indicator per new line and distance | Indicator coefficient per new line times distance | | number | {indicator} | OEO_00000350:quantity value"
-    perDistanceDecom    "Indicator per decommissioned line and distance | Indicator coefficient per decommissioned line times distance | | number | {indicator} | OEO_00000350:quantity value"
-    perDistanceTotal    "Indicator per existing line and distance | Indicator coefficient per existing line times distance | | number | {indicator} | OEO_00000350:quantity value"
-    perFlow             "Indicator per flow and distance on a line | Indicator coefficient per flow times distance on a line independent of direction | | number | {indicator} | OEO_00000350:quantity value"
-    perFlowAlong        "Indicator per flow and distance along the line | Indicator coefficient per flow times distance along the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
-    perFlowAgainst      "Indicator per flow and distance against the line | Indicator coefficient per flow times distance against the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
+    perDistanceBuild    "Indicator per new link and distance | Indicator coefficient per new link times distance | | number | {indicator} | OEO_00000350:quantity value"
+    perDistanceDecom    "Indicator per decommissioned link and distance | Indicator coefficient per decommissioned link times distance | | number | {indicator} | OEO_00000350:quantity value"
+    perDistanceTotal    "Indicator per existing link and distance | Indicator coefficient per existing link times distance | | number | {indicator} | OEO_00000350:quantity value"
+    perFlow             "Indicator per flow and distance on a link | Indicator coefficient per flow times distance on a link independent of direction | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAlong        "Indicator per flow and distance along the link | Indicator coefficient per flow times distance along the direction of the link | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAgainst      "Indicator per flow and distance against the link | Indicator coefficient per flow times distance against the direction of the link | | number | {indicator} | OEO_00000350:quantity value"
     useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339:program parameter"
     amorTime            "Amortization Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
