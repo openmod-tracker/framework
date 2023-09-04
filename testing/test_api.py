@@ -614,7 +614,7 @@ class TestDataset:
 
         assert set(sets) == {"DE_BW", "FR", "IT"}
 
-    def test_load_package_fron_string(self, temporary_dat_files):
+    def test_load_package_from_string(self, temporary_dat_files):
         dp = DataPackage(str(temporary_dat_files))
         dataframes = dp.inherit_scenario(".")
 
