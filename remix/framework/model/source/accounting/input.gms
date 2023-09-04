@@ -94,8 +94,8 @@ $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for 
 * // ### accounting_transferLink
 * // Title: Accounting Transfer Per Line
 * // Description: Comprises coefficients to account for costs arising from building and using links per line built.
-* // {table_accounting_linkLine}
-set pc_accounting_linkLine
+* // {table_accounting_transferLink}
+set pc_accounting_transferLink
     /
     perLinkBuild        "Indicator per new line | Indicator coefficient per new line | | number | {indicator} | OEO_00000350:quantity value"
     perLinkDecom        "Indicator per decommissioned line | Indicator coefficient per decommissioned line | | number | {indicator} | OEO_00000350:quantity value"
@@ -107,7 +107,7 @@ set pc_accounting_linkLine
     amorTime            "Amortisation Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
-table accounting_linkLineIn(indicator,accLinksData,transfer_techs,vintage,pc_accounting_linkLine)
+table accounting_transferLinkIn(indicator,accLinksData,transfer_techs,vintage,pc_accounting_transferLink)
 $onDelim
 $if exist %gams.scrDir%/accounting_transferlink.csv $include %gams.scrDir%/accounting_transferlink.csv
 $offDelim
@@ -118,8 +118,8 @@ $if not exist %gams.scrDir%/accounting_transferlink.csv $log "No accounting for 
 * // ### accounting_transferDistance
 * // Title: Accounting Transfer Per Distance
 * // Description: Comprises coefficients to account for costs arising from building and using links relative to the line lengths.
-* // {table_accounting_linkDistance}
-set pc_accounting_linkDistance
+* // {table_accounting_transferDistance}
+set pc_accounting_transferDistance
     /
     perDistanceBuild    "Indicator per new line and distance | Indicator coefficient per new line times distance | | number | {indicator} | OEO_00000350:quantity value"
     perDistanceDecom    "Indicator per decommissioned line and distance | Indicator coefficient per decommissioned line times distance | | number | {indicator} | OEO_00000350:quantity value"
@@ -131,7 +131,7 @@ set pc_accounting_linkDistance
     amorTime            "Amortization Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
-table accounting_linkDistanceIn(indicator,accLinksData,transfer_techs,vintage,link_types,pc_accounting_linkDistance)
+table accounting_transferDistanceIn(indicator,accLinksData,transfer_techs,vintage,link_types,pc_accounting_transferDistance)
 $onDelim
 $if exist %gams.scrDir%/accounting_transferdistance.csv $include %gams.scrDir%/accounting_transferdistance.csv
 $offDelim
