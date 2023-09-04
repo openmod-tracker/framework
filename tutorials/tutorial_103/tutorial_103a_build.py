@@ -177,7 +177,7 @@ coef_per_dist.loc[
 )  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km  length ~ 24 MWh / h for 600 km length
 coef_per_dist.loc[idx[:, :, :, "sea"], idx["coefPerDistance"]] = -0.00003
 
-m.parameter.add(coef_per_dist, "transfer_fer_coefperdistance")
+m.parameter.add(coef_per_dist, "transfer_coefperdistance")
 coef_per_dist
 # %% [markdown]
 # Define indicators for each  built
