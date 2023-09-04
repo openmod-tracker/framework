@@ -35,7 +35,7 @@
     "R1_model.R2_model.link1.2030.HVDC.Elec.total": 180.392,
     "R1_model.R2_model.link1.2030.HVDC.Elec.upperLimit": 2000.0
   },
-  "transfer_fer_flows_annual": {
+  "transfer_flows_annual": {
     "R1_model.R2_model.link1.2030.HVDC.Elec.netto": -49.7059,
     "R1_model.R2_model.link1.2030.HVDC.Elec.brutto": 550.294,
     "R1_model.R2_model.link1.2030.HVDC.Elec.positive": 250.294,
