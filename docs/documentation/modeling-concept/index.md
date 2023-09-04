@@ -161,9 +161,9 @@ An overview of the specific data domains is given in the respective subsections
 :hidden:
 
 commodities
-indicators
 converters
 sources-sinks
 storages
 transport
+indicators
 ```

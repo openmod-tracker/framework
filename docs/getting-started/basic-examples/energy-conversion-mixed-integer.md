@@ -3,7 +3,7 @@ title: "Mixed-Integer Energy Conversion Units"
 lang: en-US
 ---
 
-(explanations_mip_label)=
+(mip_example_label)=
 
 # Mixed-Integer Energy Conversion Units
 
