@@ -84,7 +84,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
                     and accounting_transferLink(indicator,linksModel,transfer_techs,vintage,"useAnnuity") = 0),
         0.5
         * transfer_linksBuild.l(linksModel,yearsToCalc,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModel,transfer_techs,vintage,"perLineBuild") )
+        * accounting_transferLink(indicator,linksModel,transfer_techs,vintage,"perLinkBuild") )
 
     + sum ((linksModel,years_a,transfer_techs(techs),vintage)
                 $(transfer_availTech(linksModel,yearsToCalc,transfer_techs,vintage)
@@ -95,8 +95,8 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
                     and years_a.val <= yearsToCalc.val ),
         0.5
         * transfer_linksBuild.l(linksModel,years_a,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModel,transfer_techs,vintage,"perLineBuild")
-        * accounting_annuityFactor_linkLine(indicator,linksModel,transfer_techs,vintage) )
+        * accounting_transferLink(indicator,linksModel,transfer_techs,vintage,"perLinkBuild")
+        * accounting_annuityFactor_transferLink(indicator,linksModel,transfer_techs,vintage) )
 
     + sum ((linksModel,transfer_techs(techs),vintage,link_types)
                 $(transfer_availTech(linksModel,yearsToCalc,transfer_techs,vintage)
@@ -127,11 +127,11 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
                     and transfer_incidenceModel(nodesModelToCalc,linksModel) <> 0 ),
         0.5
         * transfer_linksDecom.l(linksModel,yearsToCalc,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModel,transfer_techs,vintage,"perLineDecom")
+        * accounting_transferLink(indicator,linksModel,transfer_techs,vintage,"perLinkDecom")
 
         + 0.5
         * transfer_linksTotal.l(linksModel,yearsToCalc,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModel,transfer_techs,vintage,"perLineTotal")
+        * accounting_transferLink(indicator,linksModel,transfer_techs,vintage,"perLinkTotal")
 
         + 0.5
         * sum (link_types,
@@ -228,7 +228,7 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
                 $(transfer_availTech(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
                     and accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"useAnnuity") = 0),
         transfer_linksBuild.l(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLineBuild") )
+        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLinkBuild") )
 
     + sum ((years_a,transfer_techs(techs),vintage)
                 $(transfer_availTech(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
@@ -236,8 +236,8 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
                     and years_a.val + accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"amorTime") > yearsToCalc.val
                     and years_a.val <= yearsToCalc.val ),
         transfer_linksBuild.l(linksModelToCalc,years_a,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLineBuild")
-        * accounting_annuityFactor_linkLine(indicator,linksModelToCalc,transfer_techs,vintage) )
+        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLinkBuild")
+        * accounting_annuityFactor_transferLink(indicator,linksModelToCalc,transfer_techs,vintage) )
 
     + sum ((transfer_techs(techs),vintage,link_types)
                 $(transfer_availTech(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
@@ -259,10 +259,10 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
     + sum ((transfer_techs(techs),vintage)
                 $(transfer_usedTech(linksModelToCalc,yearsToCalc,transfer_techs,vintage)),
         transfer_linksDecom.l(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLineDecom")
+        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLinkDecom")
 
         + transfer_linksTotal.l(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLineTotal")
+        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLinkTotal")
 
         + sum (link_types,
             transfer_linksDecom.l(linksModelToCalc,yearsToCalc,transfer_techs,vintage)

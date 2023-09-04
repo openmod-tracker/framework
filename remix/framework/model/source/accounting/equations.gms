@@ -192,7 +192,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
                         and accounting_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage,"useAnnuity") = 0),
             0.5
             * transfer_linksBuild(linksModelToCalc,yearsSel,transfer_techs,vintage)
-            * accounting_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage,"perLineBuild") )
+            * accounting_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage,"perLinkBuild") )
 
         + sum ((linksModelToCalc,years_a,transfer_techs,vintage)
                     $(transfer_availTech(linksModelToCalc,years_a,transfer_techs,vintage)
@@ -203,8 +203,8 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
                         and years_a.val <= yearsSel.val ),
             0.5
             * transfer_linksBuild(linksModelToCalc,years_a,transfer_techs,vintage)
-            * accounting_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage,"perLineBuild")
-            * accounting_annuityFactor_linkLine(indicator_a,linksModelToCalc,transfer_techs,vintage) )
+            * accounting_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage,"perLinkBuild")
+            * accounting_annuityFactor_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage) )
 
         + sum ((linksModelToCalc,yearsToCalc,transfer_techs,vintage)
                     $(transfer_availTech(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
@@ -215,8 +215,8 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
                         and yearsToCalc.val <= yearsSel.val ),
             0.5
             * transfer_linksBuild(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
-            * accounting_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage,"perLineBuild")
-            * accounting_annuityFactor_linkLine(indicator_a,linksModelToCalc,transfer_techs,vintage) )
+            * accounting_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage,"perLinkBuild")
+            * accounting_annuityFactor_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage) )
 
         + sum ((linksModelToCalc,transfer_techs,vintage,link_types)
                     $(transfer_availTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
@@ -258,11 +258,11 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
                         and transfer_incidenceModel(nodesModelSel,linksModelToCalc) <> 0 ),
             0.5
             * transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
-            * accounting_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage,"perLineDecom")
+            * accounting_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage,"perLinkDecom")
 
             + 0.5
             * transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
-            * accounting_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage,"perLineTotal")
+            * accounting_transferLink(indicator_a,linksModelToCalc,transfer_techs,vintage,"perLinkTotal")
 
             + 0.5
             * sum (link_types,
@@ -329,7 +329,7 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
                 $(transfer_availTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
                     and accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"useAnnuity") = 0),
         transfer_linksBuild(linksModelToCalc,yearsSel,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLineBuild") )
+        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLinkBuild") )
 
     + sum ((years_a,transfer_techs,vintage)
                 $(transfer_availTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
@@ -337,8 +337,8 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
                     and years_a.val + accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"amorTime") > yearsSel.val
                     and years_a.val <= yearsSel.val ),
         transfer_linksBuild(linksModelToCalc,years_a,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLineBuild")
-        * accounting_annuityFactor_linkLine(indicator,linksModelToCalc,transfer_techs,vintage) )
+        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLinkBuild")
+        * accounting_annuityFactor_transferLink(indicator,linksModelToCalc,transfer_techs,vintage) )
 
     + sum ((transfer_techs,vintage,link_types)
                 $(transfer_availTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
@@ -360,10 +360,10 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
     + sum ((transfer_techs,vintage)
                 $(transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)),
         transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLineDecom")
+        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLinkDecom")
 
         + transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
-        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLineTotal")
+        * accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"perLinkTotal")
 
         + sum (link_types,
             transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)

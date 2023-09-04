@@ -97,9 +97,9 @@ $if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for 
 * // {table_accounting_linkLine}
 set pc_accounting_linkLine
     /
-    perLineBuild        "Indicator per new line | Indicator coefficient per new line | | number | {indicator} | OEO_00000350:quantity value"
-    perLineDecom        "Indicator per decommissioned line | Indicator coefficient per decommissioned line | | number | {indicator} | OEO_00000350:quantity value"
-    perLineTotal        "Indicator per existing line | Indicator coefficient per existing line | | number | {indicator} | OEO_00000350:quantity value"
+    perLinkBuild        "Indicator per new line | Indicator coefficient per new line | | number | {indicator} | OEO_00000350:quantity value"
+    perLinkDecom        "Indicator per decommissioned line | Indicator coefficient per decommissioned line | | number | {indicator} | OEO_00000350:quantity value"
+    perLinkTotal        "Indicator per existing line | Indicator coefficient per existing line | | number | {indicator} | OEO_00000350:quantity value"
     perFlow             "Indicator per flow on a line | Indicator coefficient per flow on a line independent of direction | | number | {indicator} | OEO_00000350:quantity value"
     perFlowAlong        "Indicator per flow along the line | Indicator coefficient per flow along the direction of the line | | number | {indicator} | OEO_00000350:quantity value"
     perFlowAgainst      "Indicator per flow against the line | Indicator coefficient per flow against the direction of the line | | number | {indicator} | OEO_00000350:quantity value"

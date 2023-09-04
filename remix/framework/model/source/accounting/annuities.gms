@@ -40,8 +40,8 @@ abort$(sum((indicator,linksModelToCalc,transfer_techs,vintage)
         and accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"amorTime") < 1), 1) > 0 )
     "Accounting: Some transfer technologies use annuities but have no amortization time"
 
-parameter accounting_annuityFactor_linkLine(indicator,linksModel,transfer_techs,vintage);
-accounting_annuityFactor_linkLine(indicator,linksModelToCalc,transfer_techs,vintage)
+parameter accounting_annuityFactor_transferLink(indicator,linksModel,transfer_techs,vintage);
+accounting_annuityFactor_transferLink(indicator,linksModelToCalc,transfer_techs,vintage)
     $accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"useAnnuity")
     = 
     accounting_transferLink(indicator,linksModelToCalc,transfer_techs,vintage,"interest")

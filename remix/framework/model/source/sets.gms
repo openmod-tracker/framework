@@ -325,7 +325,7 @@ $offDelim
 $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 /;
 
-* ==== links aggregation ====
+* ==== transfer links aggregation ====
 ** // INPUT: transfer_linkStartEnd | IAO:0000100:data set
 * // ### transfer_linkStartEnd
 * // Title: Transfer Link Start to End

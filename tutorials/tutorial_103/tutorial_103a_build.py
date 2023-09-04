@@ -193,11 +193,11 @@ transfer_indicators = pd.DataFrame(
         [cost_indicators, area, transfer_techs, m.set.yearssel]
     )
 )
-transfer_indicators.loc[idx["Invest", "global"], "perLineBuild"] = 180
+transfer_indicators.loc[idx["Invest", "global"], "perLinkBuild"] = 180
 transfer_indicators.loc[idx["Invest", "global"], "interest"] = 0.06
 transfer_indicators.loc[idx["Invest", "global"], "amorTime"] = 40
 transfer_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
-transfer_indicators.loc[idx["OMFix", "global"], "perLineTotal"] = 1.8
+transfer_indicators.loc[idx["OMFix", "global"], "perLinkTotal"] = 1.8
 transfer_indicators = transfer_indicators.fillna(0)
 
 m.parameter.add(transfer_indicators, "accounting_transferlink")
