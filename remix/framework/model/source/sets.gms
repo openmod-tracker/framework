@@ -331,30 +331,30 @@ $if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
 * // Title: Transfer Link Start to End
 * // Description: Definition of the start and end model nodes of each link.
 * // {table_transfer_startEnd}
-set pc_transfer_startEnd
+set pc_transfer_linkStartEnd
     /
     start               "Transfer link start | Region where the transfer connection starts | | boolean | {none} | OEO_00000339:program parameter"
     end                 "Transfer link end | Region where the transfer connection ends | | boolean | {none} | OEO_00000339:program parameter"
     /;
-table transfer_startEndLoad(linksData,nodesData,pc_transfer_startEnd)
+table transfer_linkStartEndLoad(linksData,nodesData,pc_transfer_linkStartEnd)
 $onDelim
 $if exist %gams.scrDir%/transfer_linkstartend.csv $include %gams.scrDir%/transfer_linkstartend.csv
 $offDelim
 $if not exist %gams.scrDir%/transfer_linkstartend.csv $log "No start-end mapping for links included - this deactivates all links!"
 ;
-parameter transfer_startEndIn(nodesData,linksData,pc_transfer_startEnd);
-option transfer_startEndIn < transfer_startEndLoad;
+parameter transfer_linkStartEndIn(nodesData,linksData,pc_transfer_linkStartEnd);
+option transfer_linkStartEndIn < transfer_linkStartEndLoad;
 
 set check_linkStartEnd(linksData);
 check_linkStartEnd(linksData)
-    $( sum(nodesData$transfer_startEndIn(nodesData,linksData,"start"), 1) <> 1
-        or sum(nodesData$transfer_startEndIn(nodesData,linksData,"end"), 1) <> 1 )
+    $( sum(nodesData$transfer_linkStartEndIn(nodesData,linksData,"start"), 1) <> 1
+        or sum(nodesData$transfer_linkStartEndIn(nodesData,linksData,"end"), 1) <> 1 )
     = yes;
 
 abort$(sum(check_linkStartEnd(linksData), 1) > 0) "Transfer: One or more links do not have exactly one starting and one ending node"
 
-parameter transfer_linkStartEnd(nodesModel,linksData,pc_transfer_startEnd);
-$batinclude %aggregateNodes% transfer_linkStartEnd(nodesModel,linksData,pc_transfer_startEnd) transfer_startEndIn(nodesData,linksData,pc_transfer_startEnd) sum
+parameter transfer_linkStartEnd(nodesModel,linksData,pc_transfer_linkStartEnd);
+$batinclude %aggregateNodes% transfer_linkStartEnd(nodesModel,linksData,pc_transfer_linkStartEnd) transfer_linkStartEndIn(nodesData,linksData,pc_transfer_linkStartEnd) sum
 
 
 parameter transfer_incidenceData(nodesModel,linksData);
