@@ -57,7 +57,7 @@ Additionally, it is possible to limit availability.
 Storage technologies can store commodities and therefore introduce a temporal
 shift between supply or generation and demand or consumption.
 
-## Links (energy transportation)
+## Transfer (energy transportation)
 
 Links allow the transport of a single commodity between different model nodes:
 while conversion of commodities can only happen within the same respective node

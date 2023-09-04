@@ -20,7 +20,7 @@
 # For the general structure of REMix tutorials have a look at the README.
 #
 # We build a first base model to be used in later tutorials to build up on and include other energy system
-# components (like energy storage and transportation) as well as technologies (e.g. electric vehicles) and concepts
+# components (like energy storage and transfer) as well as technologies (e.g. electric vehicles) and concepts
 # (e.g. demand response).
 
 # %% [markdown]

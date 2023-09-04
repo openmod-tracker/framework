@@ -25,7 +25,7 @@ To indicate the intended aggregation the mapping has to be explicitely provided.
 **map_accNodes.dat**
 Example: Germany.GerLux, France.France, Belgium.Belgium, Louxemburg.GerLux, Netherlands.Netherlands
 
-### Transport
+### Transfer
 
 Now we are creating a network, which may consist of several sub-networks or sub-transmission systems. However, at least we define one grid segment
 
