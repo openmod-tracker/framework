@@ -206,7 +206,7 @@ parameter r2a_converter_avail_profile_ext(timeModel,accNodesModel,nodesModel,acc
 ** // OUTPUT: r2a_storage_e2p | OEO_00000350:quantity value
 * // ### r2a_storage_e2p
 * // Title: E2P Storage
-parameter r2a_storage_e2p(%scenidx%accNodesModel,accYears,techs,vintage,commodity,capType);
+parameter r2a_storage_e2p(%scenidx%accNodesModel,accYears,techs,vintage,commodity,capType) "Energy-to-power ratio" ;
 * //
 ** // OUTPUT: r2a_storage_selfdischarge | OEO_00000350:quantity value
 * // ### r2a_storage_selfdischarge
