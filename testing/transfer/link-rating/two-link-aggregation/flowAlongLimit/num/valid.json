@@ -30,7 +30,7 @@
     "OMVar.R1_model.2030.HVDC": 275.147,
     "OMVar.R2_model.2030.HVDC": 275.147
   },
-  "traasfersfer_caps": {
+  "transfer_caps": {
     "R1_model.R2_model.link1.2030.HVDC.Elec.build": 180.392,
     "R1_model.R2_model.link1.2030.HVDC.Elec.total": 180.392,
     "R1_model.R2_model.link1.2030.HVDC.Elec.upperLimit": 2000.0
