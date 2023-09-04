@@ -160,14 +160,14 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
             transfer_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage)
             * timeLength(timeModelToCalc)
             * transfer_lengthParam(linksModel,link_types,"length")
-            * (accounting_transportDistance(indicator,linksModel,transfer_techs,vintage,link_types,"perFlow")
-                + accounting_transportDistance(indicator,linksModel,transfer_techs,vintage,link_types,"perFlowAlong"))
+            * (accounting_transferDistance(indicator,linksModel,transfer_techs,vintage,link_types,"perFlow")
+                + accounting_transferDistance(indicator,linksModel,transfer_techs,vintage,link_types,"perFlowAlong"))
 
             + transfer_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage)
             * timeLength(timeModelToCalc)
             * transfer_lengthParam(linksModel,link_types,"length")
-            * (accounting_transportDistance(indicator,linksModel,transfer_techs,vintage,link_types,"perFlow")
-                + accounting_transportDistance(indicator,linksModel,transfer_techs,vintage,link_types,"perFlowAgainst"))))
+            * (accounting_transferDistance(indicator,linksModel,transfer_techs,vintage,link_types,"perFlow")
+                + accounting_transferDistance(indicator,linksModel,transfer_techs,vintage,link_types,"perFlowAgainst"))))
 
 
 * == sources / sinks ==
@@ -288,14 +288,14 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
             transfer_flowAlong.l(timeModelToCalc,linksModelToCalc,yearsToCalc,transfer_techs,vintage)
             * timeLength(timeModelToCalc)
             * transfer_lengthParam(linksModelToCalc,link_types,"length")
-            * (accounting_transportDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perFlow")
-                + accounting_transportDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perFlowAlong"))
+            * (accounting_transferDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perFlow")
+                + accounting_transferDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perFlowAlong"))
 
             + transfer_flowAgainst.l(timeModelToCalc,linksModelToCalc,yearsToCalc,transfer_techs,vintage)
             * timeLength(timeModelToCalc)
             * transfer_lengthParam(linksModelToCalc,link_types,"length")
-            * (accounting_transportDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perFlow")
-                + accounting_transportDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perFlowAgainst")))
+            * (accounting_transferDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perFlow")
+                + accounting_transferDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perFlowAgainst")))
     );
 
 
