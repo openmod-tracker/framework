@@ -3,7 +3,7 @@ remix_parameters:
   debug: 2
   roundts: 1
   datadir: ../../../data
-  scendir: ./two-line-aggregation/flowAgainstLimit/inf
+  scendir: ./two-link-aggregation/flowAgainstLimit/inf
 
 metrics:
   runtime: <=23
