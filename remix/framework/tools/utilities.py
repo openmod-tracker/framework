@@ -234,7 +234,7 @@ pd.DataFrame.to_dat = to_dat
 
 
 def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x: None):
-    """Limit a DataFrame to 80,000 links.
+    """Limit a DataFrame to 80,000 lines.
 
     Parameters
     ----------

@@ -211,9 +211,9 @@ $if not exist %gams.scrDir%/set_gridsegments.csv $log "No set elements for grid 
 /;
 
 
-* ==== links ====
+* ==== transfer links ====
 ** // SET: linksData | Links data | BFO_0000026:one-dimensional spatial region | set_linksdata.csv
-set linksData(*) "Links data describes the links in the data." /
+set linksData(*) "Links data describes the transfer links in the data." /
 $onDelim
 $if exist %gams.scrDir%/set_linksdata.csv $include %gams.scrDir%/set_linksdata.csv
 $offDelim
@@ -224,7 +224,7 @@ alias (linksData, linksData_a)
 
 $eval maxlinks card(linksData)
 ** // SET: linksModel | Links Model| OEO_00000255:grid component link | set_linksmodel.csv
-set linksModel "Links model describes the links of the model. " / link1*link%maxlinks% /;
+set linksModel "Links model describes the transfer links of the model. " / link1*link%maxlinks% /;
 
 $eval maxcycle card(linksModel)
 set cycles / c1*c%maxcycle% /;
@@ -340,7 +340,7 @@ table transfer_linkStartEndLoad(linksData,nodesData,pc_transfer_linkStartEnd)
 $onDelim
 $if exist %gams.scrDir%/transfer_linkstartend.csv $include %gams.scrDir%/transfer_linkstartend.csv
 $offDelim
-$if not exist %gams.scrDir%/transfer_linkstartend.csv $log "No start-end mapping for links included - this deactivates all links!"
+$if not exist %gams.scrDir%/transfer_linkstartend.csv $log "No start-end mapping for transfer links included - this deactivates all links!"
 ;
 parameter transfer_linkStartEndIn(nodesData,linksData,pc_transfer_linkStartEnd);
 option transfer_linkStartEndIn < transfer_linkStartEndLoad;

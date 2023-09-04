@@ -43,7 +43,7 @@ parameter indicator_accounting_detailed(%scenidx%indicator,nodesModel,years,tech
 * //
 ** // OUTPUT: indicator_accounting_links | OEO_00000350:quantity value
 * // ### indicator_accounting_links
-* // Title: Accounting indicators per transfer
+* // Title: Accounting indicators per link
 parameter indicator_accounting_links(%scenidx%indicator,nodesModel,nodesModel_a,linksModel,years,techs) "Indicator accounting of transfer technologies" ;
 * //
 parameter converter_ratedInput(techs,vintage,commodity);
@@ -70,7 +70,7 @@ parameter min_transfer_coefficient(techs,commodity);
 ** // OUTPUT: transfer_links | OEO_00000350:quantity value
 * // ### transfer_links
 * // Title: Transfer post-calculation
-parameter transfer_links(%scenidx%linksModel,years,techs,vintage,capType) "Links" ;
+parameter transfer_links(%scenidx%linksModel,years,techs,vintage,capType) "Transfer links" ;
 * //
 ** // OUTPUT: transfer_caps | OEO_00010257:power capacity
 * // ### transfer_caps
