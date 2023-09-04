@@ -17263,12 +17263,12 @@
     "DE.2030.LiIon.Elec_LiIon.brutto": 4.82252,
     "DE.2030.LiIon.Elec_LiIon.positive": 5.87652,
     "DE.2030.LiIon.Elec_LiIon.negative": -1.054,
-    "DE.2030.LiIon.Elec_LiIon.flh": 0.820642,
+    "DE.2030.LiIon.Elec_LiIon.flh": 0.410321,
     "global.2030.LiIon.Elec_LiIon.netto": 4.82252,
     "global.2030.LiIon.Elec_LiIon.brutto": 4.82252,
     "global.2030.LiIon.Elec_LiIon.positive": 5.87652,
     "global.2030.LiIon.Elec_LiIon.negative": -1.054,
-    "global.2030.LiIon.Elec_LiIon.flh": 0.820642
+    "global.2030.LiIon.Elec_LiIon.flh": 0.410321
   },
   "storage_unitsSoC": {
     "DE.2030.LiIon.2030.low.level": [
