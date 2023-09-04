@@ -19,7 +19,7 @@ Figure: Illustration of the structure of a REMix model.
 ## Concept
 
 REMix is built on data nodes, typically considered as geographical regions.
-Different data nodes can be interconnected by transport corridors, which allow
+Different data nodes can be interconnected by transfer links, which allow
 the transport of one or multiple commodities between data nodes, for example
 of gas via pipelines or electricity via AC or DC links.
 The demand and supply of commodities, the conversion of one commodity to a
@@ -35,14 +35,14 @@ either with a myopic approach or using pathway optimization.
 The user has access to the following building blocks to create an energy system
 model:
 
-- `sourcesink` for exogenous demand or supply of commodities
-- `converter` for the conversion and endogenous supply of commodities
-- `storage` to store commodities over a period of time
-- `transfer` to transport commodities from one region to another
+- `sourcesink` for exogenous demand or supply of commodities,
+- `converter` for the conversion and endogenous supply of commodities,
+- `storage` to store commodities over a period of time,
+- `transfer` to transport commodities from one region to another.
 
 The most important ideas of these building blocks as well as the commodity and
-the indicator terms are listed below. More detailed explanations are given on
-the respective subpages.
+the indicator terms are listed below.
+More detailed explanations are given on the respective subpages.
 
 ### Commodities
 
@@ -52,7 +52,7 @@ They need to have dedicated sources and sinks if any exogenous demand or supply
 is given.
 Inside the system boundaries of a model node they can be supplied from a source,
 used to meet demand, stored and converted into other commodities.
-Between nodes of the system, commodities are exchanged by transport
+Between nodes of the system, commodities are exchanged by transfer
 technologies.
 
 ### Indicators
@@ -145,7 +145,7 @@ Finally, the time series for the capacity factor is defined by
 - the profile type (lower or upper value or a fixed capacity factor).
 ```
 
-The same concept applies to sources, sinks, storage and transport in similar
+The same concept applies to sources, sinks, storage and transfer in similar
 ways.
 In order to stick to the uniform data structure, the data always has to
 be provided with the respective domains, even in case there is only a single
