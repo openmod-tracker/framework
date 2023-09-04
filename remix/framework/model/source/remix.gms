@@ -29,7 +29,7 @@ $include %sourcedir%/loadgdx.gms
 
 $include %sourcedir%/core/converter.gms
 $include %sourcedir%/core/storage.gms
-$include %sourcedir%/core/link.gms
+$include %sourcedir%/core/transfer.gms
 $include %sourcedir%/core/sourcesink.gms
 $include %sourcedir%/core/balance.gms
 
@@ -39,7 +39,7 @@ $include %sourcedir%/optiframe.gms
 Model remix /
   M_converter
   M_storage
-  M_link
+  M_transfer
   M_sourcesink
   M_balance
   M_accounting
