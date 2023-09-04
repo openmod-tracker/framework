@@ -27,6 +27,7 @@ $if not set barorder        $set barorder        0
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
+$if not set scaind          $set scaind          0
 $if not set predual         $set predual         -1
 $if not set parallel        $set parallel        1
 $if not set baralg          $set baralg          0
@@ -74,6 +75,7 @@ $ife %barrier%=1 put "lpmethod 4" /;
 $ife %barrier%=0 put "lpmethod %lpmethod%" /;
 put "barorder %barorder%" /;
 put "preind %preind%" /;
+put "scaind %scaind%" /;
 put "predual %predual%" /;
 put "baralg %baralg%" /;
 put "barstartalg %barstartalg%" /;
