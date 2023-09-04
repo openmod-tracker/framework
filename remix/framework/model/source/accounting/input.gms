@@ -135,7 +135,7 @@ table accounting_transferDistanceIn(indicator,accLinksData,transfer_techs,vintag
 $onDelim
 $if exist %gams.scrDir%/accounting_transferdistance.csv $include %gams.scrDir%/accounting_transferdistance.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_transferdistance.csv $log "No accounting for links per distance included"
+$if not exist %gams.scrDir%/accounting_transferdistance.csv $log "No accounting for transfers per distance included"
 ;
 
 ** // INPUT: accounting_sourcesinkFlow | IAO:0000100:data set

@@ -43,7 +43,7 @@ parameter indicator_accounting_detailed(%scenidx%indicator,nodesModel,years,tech
 * //
 ** // OUTPUT: indicator_accounting_links | OEO_00000350:quantity value
 * // ### indicator_accounting_links
-* // Title: Accounting indicators per link
+* // Title: Accounting indicators per transfer link
 parameter indicator_accounting_links(%scenidx%indicator,nodesModel,nodesModel_a,linksModel,years,techs) "Indicator accounting of transfer technologies" ;
 * //
 parameter converter_ratedInput(techs,vintage,commodity);
