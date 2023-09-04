@@ -166,9 +166,6 @@
     "global.2020.gen5.Elec.brutto": 466.505,
     "global.2020.gen5.Elec.positive": 466.505,
     "global.2020.gen5.Elec.flh": 0.777509,
-    "global.2020.AC.Elec.netto": 5.68434e-14,
-    "global.2020.AC.Elec.brutto": 5.68434e-14,
-    "global.2020.AC.Elec.positive": 5.68434e-14,
     "global.2020.Demand.Elec.netto": -1000.0,
     "global.2020.Demand.Elec.brutto": 1000.0,
     "global.2020.Demand.Elec.negative": -1000.0
