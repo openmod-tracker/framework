@@ -80,22 +80,22 @@ parameter transfer_caps(%scenidx%nodesModel_start,nodesModel_end,linksModel,year
 ** // OUTPUT: transfer_flows | OEO_00050019:energy amount value
 * // ### transfer_flows
 * // Title: Transfer hourly flows
-parameter transfer_flows(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line flows" ;
+parameter transfer_flows(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly link flows" ;
 * //
 ** // OUTPUT: transfer_flows_annual | OEO_00050019:energy amount value
 * // ### transfer_flows_annual
 * // Title: Transfer annual flows
-parameter transfer_flows_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual line flows" ;
+parameter transfer_flows_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual link flows" ;
 * //
 ** // OUTPUT: transfer_losses | OEO_00050019:energy amount value
 * // ### transfer_losses
 * // Title: Transfer hourly losses
-parameter transfer_losses(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line losses" ;
+parameter transfer_losses(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly link losses" ;
 * //
 ** // OUTPUT: transfer_losses_annual | OEO_00050019:energy amount value
 * // ### transfer_losses_annual
 * // Title: Transfer annual losses
-parameter transfer_losses_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual line losses" ;
+parameter transfer_losses_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual link losses" ;
 * //
 parameter storage_size_max(nodesModel,years,techs,commodity);
 parameter storage_size_min(nodesModel,years,techs,commodity);

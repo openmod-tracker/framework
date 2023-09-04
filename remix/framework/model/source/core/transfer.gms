@@ -38,9 +38,9 @@ positive variables
     ) "Total number of active links in the system"
 
   transfer_flowAlong(timeModel,linksModel,years,transfer_techs,vintage
-    ) "Flow along the line for each time step"
+    ) "Flow along the  for each time step"
   transfer_flowAgainst(timeModel,linksModel,years,transfer_techs,vintage
-    ) "Flow against the line for each time step (for bidirectional links)"
+    ) "Flow against the  for each time step (for bidirectional links)"
 
 variables
   transfer_dcopf_voltageAngle(timeModel,nodesModel,years,gridSegments
@@ -106,7 +106,7 @@ set pc_transfer_techParam
     lifeTime            "Technical lifetime | Technical life time of the unit for calculating decommissioning | minimum:0 | integer | {span} | OEO_00000339:operational life time"
     freeDecom           "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} | OEO_00000339:program parameter"
     mipLinks            "MIP links | Model the links of the technology as integer values | | boolean | {none} | OEO_00000339:program parameter"
-    flowUpperLimit      "Flow upper limit | Upper limit for the flow factor per line | minimum:0;default:'inf' | number | {none} | OEO_00000104:constraint"
+    flowUpperLimit      "Flow upper limit | Upper limit for the flow factor per  | minimum:0;default:'inf' | number | {none} | OEO_00000104:constraint"
     /;
 table transfer_techParam(transfer_techs,vintage,pc_transfer_techParam)
 $onDelim
@@ -122,7 +122,7 @@ $if not exist %gams.scrDir%/transfer_techparam.csv $log "No technology parameter
 * // {table_transfer_coefficient}
 set pc_transfer_coefficient
     /
-    coefficient         "Coefficient | Coefficient for maximum commodity flow per line | minimum:0 | number | {rate} | MISSING_TERM:transmission coefficient"
+    coefficient         "Coefficient | Coefficient for maximum commodity flow per  | minimum:0 | number | {rate} | MISSING_TERM:transmission coefficient"
     /;
 table transfer_coefficient(transfer_techs,vintage,commodity,pc_transfer_coefficient)
 $ondelim
@@ -264,13 +264,13 @@ transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_te
 option clear = transfer_flowProfileIn;
 
 
-set transfer_finiteLineLimit(linksModel,years,transfer_techs);
-transfer_finiteLineLimit(linksModelToCalc,yearsToCalc,transfer_techs)
+set transfer_finiteLinkLimit(linksModel,years,transfer_techs);
+transfer_finiteLinkLimit(linksModelToCalc,yearsToCalc,transfer_techs)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"linksUpperLimit")) > 0
         and sum(linksData$links_aggregate(linksModelToCalc,linksData), transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"linksUpperLimit")) < inf;
 
-set transfer_infiniteLineLimit(linksModel,years,transfer_techs);
-transfer_infiniteLineLimit(linksModelToCalc,yearsToCalc,transfer_techs)
+set transfer_infiniteLinkLimit(linksModel,years,transfer_techs);
+transfer_infiniteLinkLimit(linksModelToCalc,yearsToCalc,transfer_techs)
     = sum(linksData$links_aggregate(linksModelToCalc,linksData), transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"linksUpperLimit")) = inf;
 $offEmpty
 
@@ -352,7 +352,7 @@ transfer_decomTech(linksModel,yearsToCalc,transfer_techs,vintage)
 parameter transfer_flowProfile(timeModel,linksModel,years,transfer_techs,vintage,pc_transfer_flowProfile);
 
 transfer_flowProfile(timeModelToCalc,linksModelToCalc,yearsToCalc,transfer_techs,vintage,"along")
-    $transfer_finiteLineLimit(linksModelToCalc,yearsToCalc,transfer_techs)
+    $transfer_finiteLinkLimit(linksModelToCalc,yearsToCalc,transfer_techs)
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transfer_incidenceData_flip(linksData) = 1),
             transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,"along")
@@ -365,7 +365,7 @@ transfer_flowProfile(timeModelToCalc,linksModelToCalc,yearsToCalc,transfer_techs
             transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"linksUpperLimit"));
 
 transfer_flowProfile(timeModelToCalc,linksModelToCalc,yearsToCalc,transfer_techs,vintage,"against")
-    $transfer_finiteLineLimit(linksModelToCalc,yearsToCalc,transfer_techs)
+    $transfer_finiteLinkLimit(linksModelToCalc,yearsToCalc,transfer_techs)
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transfer_incidenceData_flip(linksData) = 1),
             transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,"against")
@@ -378,7 +378,7 @@ transfer_flowProfile(timeModelToCalc,linksModelToCalc,yearsToCalc,transfer_techs
             transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"linksUpperLimit"));
 
 transfer_flowProfile(timeModelToCalc,linksModelToCalc,yearsToCalc,transfer_techs,vintage,"along")
-    $transfer_infiniteLineLimit(linksModelToCalc,yearsToCalc,transfer_techs)
+    $transfer_infiniteLinkLimit(linksModelToCalc,yearsToCalc,transfer_techs)
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transfer_incidenceData_flip(linksData) = 1
                      and transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"linksUpperLimit") = inf ),
@@ -392,7 +392,7 @@ transfer_flowProfile(timeModelToCalc,linksModelToCalc,yearsToCalc,transfer_techs
             1);
 
 transfer_flowProfile(timeModelToCalc,linksModelToCalc,yearsToCalc,transfer_techs,vintage,"against")
-    $transfer_infiniteLineLimit(linksModelToCalc,yearsToCalc,transfer_techs)
+    $transfer_infiniteLinkLimit(linksModelToCalc,yearsToCalc,transfer_techs)
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transfer_incidenceData_flip(linksData) = 1
                      and transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"linksUpperLimit") = inf ),
@@ -409,7 +409,7 @@ option clear = transfer_flowProfileIn_aggTime;
 * Orientation of links affects the flowAlongLimit/flowAgainstLimit
 
 transfer_linksParam(linksModelToCalc,years,transfer_techs,"flowAlongLimit")
-    $transfer_finiteLineLimit(linksModelToCalc,years,transfer_techs)
+    $transfer_finiteLinkLimit(linksModelToCalc,years,transfer_techs)
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transfer_incidenceData_flip(linksData) = 1),
             transfer_linksParamIn(linksData,years,transfer_techs,"flowAlongLimit")
@@ -422,7 +422,7 @@ transfer_linksParam(linksModelToCalc,years,transfer_techs,"flowAlongLimit")
             transfer_linksParamIn(linksData,years,transfer_techs,"linksUpperLimit"));
 
 transfer_linksParam(linksModelToCalc,years,transfer_techs,"flowAgainstLimit")
-    $transfer_finiteLineLimit(linksModelToCalc,years,transfer_techs)
+    $transfer_finiteLinkLimit(linksModelToCalc,years,transfer_techs)
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transfer_incidenceData_flip(linksData) = -1),
             transfer_linksParamIn(linksData,years,transfer_techs,"flowAlongLimit")
@@ -435,7 +435,7 @@ transfer_linksParam(linksModelToCalc,years,transfer_techs,"flowAgainstLimit")
             transfer_linksParamIn(linksData,years,transfer_techs,"linksUpperLimit"));
 
 transfer_linksParam(linksModelToCalc,years,transfer_techs,"flowAlongLimit")
-    $transfer_infiniteLineLimit(linksModelToCalc,years,transfer_techs)
+    $transfer_infiniteLinkLimit(linksModelToCalc,years,transfer_techs)
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transfer_incidenceData_flip(linksData) = 1
                      and transfer_linksParamIn(linksData,years,transfer_techs,"linksUpperLimit") = inf),
@@ -449,7 +449,7 @@ transfer_linksParam(linksModelToCalc,years,transfer_techs,"flowAlongLimit")
             1);
 
 transfer_linksParam(linksModelToCalc,years,transfer_techs,"flowAgainstLimit")
-    $transfer_infiniteLineLimit(linksModelToCalc,years,transfer_techs)
+    $transfer_infiniteLinkLimit(linksModelToCalc,years,transfer_techs)
     = (sum(linksData$(links_aggregate(linksModelToCalc,linksData)
                      and transfer_incidenceData_flip(linksData) = -1
                      and transfer_linksParamIn(linksData,years,transfer_techs,"linksUpperLimit") = inf),
@@ -580,8 +580,8 @@ transfer_linksTotal.l(linksModel,years,transfer_techs,vintage)
   = transfer_linksPlanned(linksModel,years,transfer_techs,vintage)
 
 * Calculate if planned links expansion is bounded by upper and lower limits
-set transfer_lineBoundsFixed(linksModel,years,transfer_techs);
-transfer_lineBoundsFixed(linksModel,years,transfer_techs)
+set transfer_linkBoundsFixed(linksModel,years,transfer_techs);
+transfer_linkBoundsFixed(linksModel,years,transfer_techs)
   $(sum(vintage$transfer_usedTech(linksModel,years,transfer_techs,vintage),
         transfer_linksPlanned(linksModel,years,transfer_techs,vintage))
     = transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit")
@@ -593,15 +593,15 @@ transfer_lineBoundsFixed(linksModel,years,transfer_techs)
 * Fix linksBuild, linksDecom, linksTotal if levels are predetermined by upper and lower limits
 transfer_linksBuild.fx(linksModel,years,transfer_techs,vintage)
   $(transfer_availTech(linksModel,years,transfer_techs,vintage)
-    and transfer_lineBoundsFixed(linksModel,years,transfer_techs))
+    and transfer_linkBoundsFixed(linksModel,years,transfer_techs))
   = transfer_linksBuild.l(linksModel,years,transfer_techs,vintage);
 transfer_linksDecom.fx(linksModel,years,transfer_techs,vintage)
   $(transfer_usedTech(linksModel,years,transfer_techs,vintage)
-    and transfer_lineBoundsFixed(linksModel,years,transfer_techs))
+    and transfer_linkBoundsFixed(linksModel,years,transfer_techs))
   = transfer_linksDecom.l(linksModel,years,transfer_techs,vintage);
 transfer_linksTotal.fx(linksModel,years,transfer_techs,vintage)
   $(transfer_usedTech(linksModel,years,transfer_techs,vintage)
-    and transfer_lineBoundsFixed(linksModel,years,transfer_techs))
+    and transfer_linkBoundsFixed(linksModel,years,transfer_techs))
   = transfer_linksTotal.l(linksModel,years,transfer_techs,vintage);
 
 transfer_linksTotal_MIP.up(linksModel,years,transfer_techs,vintage)
@@ -648,7 +648,7 @@ equations
 Eq_transfer_linksBalance(linksModelToCalc,yearsSel,transfer_techs,vintage)
     $((transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
           or sum(years$sameas(years,yearsSel), transfer_usedTech(linksModelToCalc,years-1,transfer_techs,vintage)))
-        and not transfer_lineBoundsFixed(linksModelToCalc,yearsSel,transfer_techs))
+        and not transfer_linkBoundsFixed(linksModelToCalc,yearsSel,transfer_techs))
     ..
     transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
     =e=
@@ -665,12 +665,12 @@ Eq_transfer_linksBalance(linksModelToCalc,yearsSel,transfer_techs,vintage)
         $transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage);
 
 * // ### Transfer Links Fixed Decommissioning
-* // Balances fixed line decommissioning.
+* // Balances fixed link decommissioning.
 * // {Eq_transfer_linksFixedDecom}
 Eq_transfer_linksFixedDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
     $(transfer_decomTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
         and not transfer_techParam(transfer_techs,vintage,"freeDecom") = 1
-        and not transfer_lineBoundsFixed(linksModelToCalc,yearsSel,transfer_techs))
+        and not transfer_linkBoundsFixed(linksModelToCalc,yearsSel,transfer_techs))
     ..
     transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
     =e=
@@ -681,7 +681,7 @@ Eq_transfer_linksFixedDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
         transfer_linksBuild(linksModelToCalc,years,transfer_techs,vintage));
 
 * // ### Transfer Links Free Decommissioning
-* // Balances free line decommissioning.
+* // Balances free link decommissioning.
 * // {Eq_transfer_linksFreeDecom}
 Eq_transfer_linksFreeDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
     $((transfer_decomTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
@@ -711,7 +711,7 @@ Eq_transfer_linksFreeDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
         transfer_linksBuild(linksModelToCalc,yearsToCalc,transfer_techs,vintage));
 
 * // ### Transfer Links Lower Limit
-* // Ensures line capacity lower limits.
+* // Ensures link capacity lower limits.
 * // {Eq_transfer_linksLowerLimit}
 Eq_transfer_linksLowerLimit(linksModelToCalc,yearsSel,transfer_techs)
     $(transfer_linksParam(linksModelToCalc,yearsSel,transfer_techs,'linksLowerLimit') > 0 )
@@ -722,7 +722,7 @@ Eq_transfer_linksLowerLimit(linksModelToCalc,yearsSel,transfer_techs)
     transfer_linksParam(linksModelToCalc,yearsSel,transfer_techs,"linksLowerLimit");
 
 * // ### Transfer Links Upper Limit
-* // Ensures line capacity upper limits.
+* // Ensures link capacity upper limits.
 * // {Eq_transfer_linksUpperLimit}
 Eq_transfer_linksUpperLimit(linksModelToCalc,yearsSel,transfer_techs)
     $(transfer_linksParam(linksModelToCalc,yearsSel,transfer_techs,'linksUpperLimit') >= 0

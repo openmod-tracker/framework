@@ -218,7 +218,7 @@ indicator_accounting_ref(%selscen%accNodesModel,accYears,indicator)
     $accounting_indicator.l(accNodesModel,accYears,indicator)
     = accounting_indicator.l(accNodesModel,accYears,indicator);
 
-* ==== line specific indicator accounting ====
+* ==== link-specific indicator accounting ====
 
 indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_a,linksModelToCalc,yearsToCalc,techs)
     $(transfer_incidenceModel(nodesModelToCalc,linksModelToCalc) < 0

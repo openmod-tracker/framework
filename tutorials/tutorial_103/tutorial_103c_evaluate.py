@@ -48,8 +48,8 @@ transfer_caps.loc[idx[:, :, :, "2030", :, "Elec", "total"], :].round(2)
 # With the "balanceType" entry we can check for the individual flows from A to
 # B (positive), flows from B to A (negative), annual sum of directed flows
 # (netto = positive + negative), annual sum of energy transferred
-# (brutto = positive - negative), or line utilization
-# (flh = brutto / line capacity).
+# (brutto = positive - negative), or link utilization
+# (flh = brutto / link capacity).
 
 # %%
 transfer_flows = results["transfer_flows_annual"]

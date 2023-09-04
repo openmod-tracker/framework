@@ -107,7 +107,7 @@ transfer_lengths.loc[idx["R3__R4", "sea"], ["length"]] = 0.0
 
 m.parameter.add(transfer_lengths, "transfer_lengthparam")
 # %% [markdown]
-# With the line corridors now defined, we can start adding links to be optimized
+# With the  corridors now defined, we can start adding links to be optimized
 # to the model.
 # %%
 # "transfer_linksParam"
@@ -174,15 +174,15 @@ coef_per_dist.loc[
     idx[:, :, :, "land"], idx["coefPerDistance"]
 ] = (
     -0.00004
-)  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km length
+)  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km  length ~ 24 MWh / h for 600 km length
 coef_per_dist.loc[idx[:, :, :, "sea"], idx["coefPerDistance"]] = -0.00003
 
 m.parameter.add(coef_per_dist, "transfer_fer_coefperdistance")
 coef_per_dist
 # %% [markdown]
-# Define indicators for each line built
+# Define indicators for each  built
 # (for HVDC this is an AC/DC converter station at the beginning and end of the
-# line)
+# )
 # %%
 # "accounting_transferLink"
 cost_indicators = ["Invest", "OMFix"]
@@ -203,7 +203,7 @@ transfer_indicators = transfer_indicators.fillna(0)
 m.parameter.add(transfer_indicators, "accounting_transferlink")
 transfer_indicators
 # %% [markdown]
-# Define indicators for each line-km built (this needs the additional set for
+# Define indicators for each -km built (this needs the additional set for
 # length-type modifiers, such as land and sea)
 # %%
 # "accounting_transferDistance"
