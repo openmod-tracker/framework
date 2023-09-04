@@ -15,15 +15,9 @@ skip = [
     "dist"
 ]
 
-[tool.setuptools]
-include-package-data = true
-
-[tool.setuptools.package-data]
-mypkg = ["**/*.gms"]
-
 [project]
 name = "remix.framework"
-version = "0.8.2.dev0"
+version = "0.9.1.dev0"
 description = "REMix framework"
 keywords = []
 readme = "README.md"
@@ -111,7 +105,7 @@ docs = [
     "nbconvert",
     "pandoc",
     "pydata-sphinx-theme<=0.10.1",
-    "sphinx",
+    "sphinx<7",
     "sphinx-autobuild",
     "sphinx-copybutton",
     "sphinx-design",
@@ -126,7 +120,28 @@ remix = "remix.framework.cli.main:program"
 run = "remix.framework.cli.run:program_run"
 test = "remix.framework.cli.test:program_test"
 transform = "remix.framework.cli.transform:program_transform"
+build_schemas = "remix.framework.cli.build_schemas:program_build_schemas"
 
 [build-system]
 requires = ["flit_core >=3.2,<4"]
 build-backend = "flit_core.buildapi"
+
+[tool.flit.sdist]
+exclude = [
+    "docs/_build",
+    "*/**/*.gdx",
+    "*/**/diff.json",
+    "*/**/check.json",
+    "*/**/*.lst",
+    "*/**/cplex.o*",
+    "*/**/*.log",
+    "*/**/*.gsp",
+    "tutorials/**/data/"
+]
+include = [
+    "LICENSE*",
+    "docs/",
+    "testing/",
+    "tutorials/",
+    "*/**/valid.json"
+]

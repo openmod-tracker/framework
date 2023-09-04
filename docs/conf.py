@@ -60,7 +60,7 @@ html_css_files = ["css/custom.css"]
 
 
 # Define the json_url for our version switcher.
-##### for the open repo (starting 01.01.2100) #####
+##### for the open repo (starting 06.09.2023) #####
 # json_url = "https://dlr-ve.gitlab.io/esy/remix/framework/_static/versions.json"
 json_url = "https://remix.pages.gitlab.dlr.de/framework/_static/versions.json"
 

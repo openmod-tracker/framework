@@ -12,9 +12,9 @@ In order to introduce a temporal buffer into the energy balance, energy storages
 is an entity that receives a medium, holds it for a specified duration, and then releases it subsequently. The storage
 can be charged in times of abundance and discharged when needed. The available amount of storage can be pre-existing or
 additionally built. The storable amount of commodity depends on the size of the storage, storage level limits and
-advanced features such as degredation. Several types of losses can occur: charging and discharging as well as
-self-discharging losses. They can give an indication if a storage is rather used as short-, medium- or longterm
-flexility option.
+advanced features such as degradation. Several types of losses can occur: charging and discharging as well as
+self-discharging losses. They can give an indication if a storage is rather used as short-, medium- or long term
+flexibility option.
 
 
 ## Storages in linear ESM`s
@@ -30,14 +30,14 @@ Figure: Schema of a storage unit in ESM´s.
 
 The storage reservoir is defined by a maximum {math}`\text{SoC}_\text{max}` and
 minimum {math}`\text{SoC}_\text{min}` filling level.
-The reservoir level *SOC* (state of charge) at a certain timestep *t* must be
+The reservoir level *SOC* (state of charge) at a certain time step *t* must be
 within these bounds.
 
 ```{math}
 \text{SoC}_\text{min} \leq \text{SoC}_\text{t} \leq \text{SoC}_\text{max}
 ```
 
-The storage filling level per timestep results from the storage filling level of
+The storage filling level per time step results from the storage filling level of
 the previous time step {math}`\text{SoC}_\text{t-1}` increased by the energy
 stored {math}`\text{P}_\text{input}` and reduced by the energy discharged
 {math}`\text{P}_\text{output}`. In addition, the storage losses

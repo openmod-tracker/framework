@@ -78,6 +78,7 @@ setup-tests:
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-test
     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
     - pip install -e .[dev,polars,excel]
+    - remix build_schemas
   rules:
     - !reference [.test_gams_rules, rules]
     - !reference [.test_python_rules, rules]

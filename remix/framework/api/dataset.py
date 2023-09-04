@@ -109,7 +109,7 @@ class Dataset:
             os.makedirs(output_path)
         if support_sets:
             # FIXME: We could use the schemas not to hard code this
-            sets["set_timemodel"] = build_timeseries_range()
+            sets["set_timedata"] = build_timeseries_range()
             sets["set_profiletypes"] = ["lower", "fixed", "upper"]
             sets["set_accnodesdata"] = list(set(dataframes["sets"].get("set_nodesdata", []) + dataframes["sets"].get("set_accnodes", []) + ["global"]))
             sets["set_linksdata"] = list(set(dataframes["sets"].get("set_linksdata", []) + ["global"]))
@@ -182,7 +182,12 @@ class Dataset:
             if (map_format == "dat") | (extension == ".dat"):
                 to_dat(data, join(parent, filename), float_format=float_format)
             else:
-                data.to_csv(join(parent, filename))
+                no_sets = kwargs.get("no_sets", False)
+                if no_sets:
+                    data.index.names = len(data.index.names) * [""]
+                    data.to_csv(join(parent, filename))
+                else:
+                    data.to_csv(join(parent, filename))
 
     def write_set_file(self, data, parent, name, extension, **kwargs):
         """Write a set file.
@@ -233,9 +238,14 @@ class Dataset:
                     old_index = list(data.index.names)
                     data = DataFrame({"Value": data.stack()})
                     if any(old_index):
-                        old_index.append("timeModel")
+                        old_index.append("timeData")
                         data.index.names = old_index
-                data.to_csv(join(parent, filename))
+                no_sets = kwargs.get("no_sets", False)
+                if no_sets:
+                    data.index.names = len(data.index.names) * [""]
+                    data.to_csv(join(parent, filename))
+                else:
+                    data.to_csv(join(parent, filename))
 
     @classmethod
     def from_dataframes(cls, dataframes: dict, version="latest", name="default", **kwargs):
@@ -755,20 +765,21 @@ class DataPackage:
         profile_format : str, optional
             "tall" or "wide" time series format, by default "wide".
         support_sets : bool, optional
-            If true, timemodel and profile types will be part of the model, by default False.
+            If true, timedata and profile types will be part of the model, by default False.
         """
         # export base scenario first
         if not self.scenarios["."].ready:
             self.scenarios["."].inherit()
         self.scenarios["."].write(
-                output_path=output_path,
-                inspect=False,
-                fileformat=fileformat,
-                map_format=map_format,
-                profile_format=profile_format,
-                support_sets=support_sets,
-                **kwargs
-            )
+            output_path=output_path,
+            inspect=False,
+            fileformat=fileformat,
+            map_format=map_format,
+            profile_format=profile_format,
+            support_sets=support_sets,
+            **kwargs
+        )
+
         for k in self.scenarios:
             if k != ".":
                 scenario_folder = Path(output_path).joinpath(k)

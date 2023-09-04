@@ -123,7 +123,7 @@ We can see that the number of units is a floating point number since we have lin
 #### MIP Capacity Expansion
 
 To activate the MIP expansion feature, we have to set `mipUnits` to `True`.
-We run the model again and can see that since a the maximum demand (150 units of electricity) cannot be met by a single unit a second full unit needs to be built.
+We run the model again and can see that since the maximum demand (150 units of electricity) cannot be met by a single unit a second full unit needs to be built.
 
 ```python
 >>> m.parameter.converter_techparam.loc[("CCGT", "2030"), "mipUnits"] = True
@@ -147,7 +147,7 @@ The `coefficient`, `minLoad`, `maxLoad` and `constant` for each technology and a
 In the following example, we show three different approaches using this information to model part load operation:
 
 1. Use `minLoad` to model part load with a constant efficiency.
-2. Use `minLoad` with multiple activities to model part load with piecewise-constant efficiency.
+2. Use `minLoad` with multiple activities to model part load with piece wise constant efficiency.
 3. Use `constant` which applies an offset to generation or consumption and results in nonlinear efficiency.
 
 Additionally, we compare the outcome of the MIP models with a full linear model.
@@ -300,7 +300,7 @@ Next, we introduce a minimum load (and constant efficiency) using the `mipDispat
 
 ```
 
-#### Piecewise-constant efficiency
+#### Piece wise constant efficiency
 
 Furthermore, with a MIP model it is possible to subdivide a converter into smaller units, each corresponding to a part-load range using the above approach.
 For example, we distribute the loads on three different activities:
@@ -345,11 +345,11 @@ Also, this setup increases the calculation time significantly.
 
 #### Offset-converter with nonlinear efficiency
 
-The last two variants use single acitivies again but instead the `constant` parameter is introduced to model an offset.
+The last two variants use single activities again but instead the `constant` parameter is introduced to model an offset.
 The two subplots to the right show the result in the third approach:
 Here the minimum load point is defined with the `constant` parameter, which applies the desired efficiency at the minimum load point.
 The `coefficient` parameter then determines the slope of the line in the upper plot to match the maximum load restriction.
-The loadoffset is the change of load relative to the constant load point.
+The load-offset is the change of load relative to the constant load point.
 
 ```{math}
 \eta = \frac{\text{constant}_\text{input} + \text{coefficient}_\text{input} \cdot \text{loadoffset}}
@@ -504,7 +504,7 @@ We can extract the number of online units from the results and plot them:
 
 #### Downtime violation
 
-We modify the time series, so we can construct a case where an downtime violation appears. We do this by adding additional demand on time step `t0009`:
+We modify the time series (so we can construct a case where a downtime violation appears) by adding additional demand on time step `t0009`:
 
 ```python
 >>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), "t0001":"t0015"] = [0, 0, 0, -50, -120, -300, -100, 0, -30, -30, -30, -30, 0, 0, 0]
@@ -561,9 +561,9 @@ By changing this, it is impossible to operate two or more units in `t0005` and `
 Figure: Illustration of uptime and downtime violations.
 ```
 
-## Key Take Aways
+## Key Take Away
 
-- REMix allows to model conversion with mixed-integer (MIP) approaches.
+- REMix allows modeling conversion with mixed-integer (MIP) approaches.
 - You can optimize the investment into a number of units in discrete steps in MIP models, but you cannot optimize the size of each unit.
 - Different approaches to part-load modeling are available for converter units.
-- In case multiple units of a technology are available, the MIP approach allows to determine how many integer units of a technology are operational per time step and for each unit at which part load.
+- In case multiple units of a technology are available, the MIP approach allows determining how many integer units of a technology are operational per time step and for each unit at which part load.

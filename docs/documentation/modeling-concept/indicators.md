@@ -8,7 +8,7 @@ lang: en-US
 ## General concept
 
 The accounting module has a system of abstraction called indicators.
-Indicators are the accounting variables in REMix. They are used to associate relative
+Indicators are the accounting variables in REMix. They are used to associating relative
 values to the decision variables in a model. One or more indicators or decision variables
 can be mapped to another indicator. The user can decide the extent to which each indicator
 or variable should be factored in the other indicator. The desired value of each indicator
@@ -36,8 +36,8 @@ and are useful as backstop variables for other indicators. An example
 application are slack variables. Sometimes models are not solvable because of
 inherent conditions like not enough supply possible for a given demand. In such
 cases the solver will immediately tell that the problem is infeasible and will
-not try to solve it. In some cases, it is still interesting  to see how such a
+not try to solve it. In some cases, it is still interesting to see how such a
 system would develop, so we can set a slack variable that will complement the
-instability so the model is still solvable. A practical example of this
+instability, so the model is still solvable. A practical example of this
 application can be seen in the basic example {ref}`slack variables
 <slack_variables_label>`.

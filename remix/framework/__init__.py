@@ -1,12 +1,12 @@
 # -*- coding: utf-8
-__version__ = '0.8.2 - dev'
+__version__ = '0.9.1 - dev'
 
 
 import importlib.resources
 import os
 
 __gamscode__ = os.path.join(importlib.resources.files("remix.framework"), "model")
-__testingpath__ = os.path.normpath(__gamscode__ + "../../../../testing/")
+__testingpath__ = os.path.relpath(__gamscode__ + "../../../../testing/")
 __remixhome__ = os.path.join(os.path.expanduser("~"), ".remix")
 __versionhome__ = os.path.join(os.path.expanduser("~"), ".remix", __version__)
 

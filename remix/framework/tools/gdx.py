@@ -10,6 +10,7 @@ class GAMSVersionError(Exception):
     """Exeption for newer GAMS Versions."""
     pass
 
+
 try:
     import gamstransfer as gt
 except ModuleNotFoundError:
@@ -101,6 +102,7 @@ def select_from_dataframe(df: pd.DataFrame, sel_dict: dict) -> pd.DataFrame:
             df = df.loc[indexer, slice(None)]
     return df
 
+
 def write_gdx_symbol_as_csv(gdx: str, symbol: str, directory: str):
     """GDX symbol translation function
 
@@ -124,6 +126,7 @@ def write_gdx_symbol_as_csv(gdx: str, symbol: str, directory: str):
     else:
         if not df.empty:
             df.to_csv(os.path.join(directory, f"{symbol}.csv"))
+
 
 def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: str) -> pd.DataFrame:
     """Fill missing values (0.0) in timeseries.
@@ -287,7 +290,7 @@ class GDXEval:
 
         return df
 
-    def export(self, directory: str = ".", keys: list = [], format: str = "csv", sel_dict=None, stacked=False ):
+    def export(self, directory: str = ".", keys: list = [], format: str = "csv", sel_dict=None, stacked=False):
         """Export gdx files to the given format.
 
         Args:
