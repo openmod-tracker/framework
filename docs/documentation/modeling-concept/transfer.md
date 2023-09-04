@@ -41,7 +41,7 @@ below.
 
 ```{figure} /img/REMix_transfer_general.svg
 :align: center
-Figure: Abstract modeling concept for links.
+Figure: Abstract modeling concept for transfer.
 ```
 
 Each link can be built from smaller segments as shown in the next
@@ -54,7 +54,7 @@ the segments.
 
 ```{figure} /img/REMix_transfer_segments.svg
 :align: center
-Figure: Segments of a link.
+Figure: Segments of a transfer link.
 ```
 
 ```{note}
@@ -91,7 +91,7 @@ The figure below illustrates this mathematical formulation:
 
 ```{figure} /img/REMix_transfer_losses.svg
 :align: center
-Figure: Illustration of the energy losses over a link.
+Figure: Illustration of the energy losses over a transfer link.
 ```
 
 The losses are equally distributed to both regions. That means that the region
