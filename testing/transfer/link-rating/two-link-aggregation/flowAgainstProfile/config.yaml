@@ -2,7 +2,7 @@ remix_parameters:
   crossover: 1
   debug: 2
   roundts: 1
-  datadir: ../../../data
+  datadir: ../../data
   scendir: ./two-link-aggregation/flowAgainstProfile
 
 metrics:
