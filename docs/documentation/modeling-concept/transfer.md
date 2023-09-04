@@ -1,18 +1,18 @@
 ---
-title: Links (energy transport)
+title: Transfer
 lang: en-US
 ---
 
 (remix_explanations_energy_transport)=
 
-# Links (energy transport)
+# Transfer
 
 ## General concept
 
 Commodity transportation from one region to another is implemented in REMix with the name `transfer`.
 Links are associated with different parameters such as length and capacity.
-The transport can be realized uni- or bidirectionally.
-The amount of commodity that can be transported at each point in time depends on
+The transfer can be realized uni- or bidirectionally.
+The amount of commodity that can be transferred at each point in time depends on
 flow limits and the size of the transfer, which can be pre-existing or
 newly built.
 Additionally, losses during the transportation can be considered.
@@ -32,8 +32,8 @@ First, consider a two different model nodes (regions R1 and R2) which have the
 same commodity and are connected with a link as shown in the figure
 below.
 
-- The link has a specific transport capacity.
-- The energy is transported in either direction with the `transfer_flows`.
+- The link has a specific transfer capacity.
+- The energy is transferred in either direction with the `transfer_flows`.
 - Energy losses (`transfer_losses`) may occur, e.g. due to voltage
   transformation, electrical resistance or leakage of a pipeline.
 - Investments in new links or decommissioning can be done.
