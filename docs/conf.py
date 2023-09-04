@@ -19,6 +19,7 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_design",
     "sphinxcontrib.bibtex",
+    "sphinxcontrib.jquery",
     "sphinx.ext.mathjax",
     "sphinx_multiversion",
 ]
