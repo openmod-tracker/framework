@@ -104,7 +104,7 @@ class TestUtilities:
 
 @pytest.mark.skipif(
     IS_GITLAB,
-    reason="Gitlab has weird interactions with pytest temporary directories. These won't run there",
+    reason="GitLab has weird interactions with pytest temporary directories, which is why TestGDX won't run there.",
 )
 class TestGDX:
     def test_read_gdx_symbol(self, example_gdx):
@@ -171,11 +171,11 @@ class TestGDX:
         gd = GDXEval(example_gdx)
         gd["commodity_balance_annual"]
         assert (
-            len(gd.get_metadata(example_gdx)) == 38
-        ), "The amount of symbols in the test gdx has differed."
+            len(gd.get_metadata(example_gdx)) == 39
+        ), "The amount of symbols in the test gdx differ."
         gd.export(tmp_path)
         assert (
-            len(list(tmp_path.iterdir())) == 35
+            len(list(tmp_path.iterdir())) == 36
         ), "The export csv function did not work properly."
 
     def test_gdx_eval_init_from_dict(self, example_gdx, tmp_path):
