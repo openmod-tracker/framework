@@ -12,7 +12,7 @@ $if not set opfmethod        $setglobal opfmethod         angle
 $iftheni.opfmethod %opfmethod%==kirchhoff
 $log Transfer: Using Kirchhoff DC optimal power flow
 $elseifi.opfmethod %opfmethod%==angle
-$log Transfer: Using voltage angle based DC optimal power flow
+$log Transfer: Using voltage angle-based DC optimal power flow
 $elseifi.opfmethod %opfmethod%==disable
 $log Transfer: Using DC Transfer instead of DC optimal power flow
 $else.opfmethod
@@ -31,20 +31,20 @@ integer variables
 
 positive variables
   transfer_linksBuild(linksModel,years,transfer_techs,vintage
-    ) "Number of links built"
+    ) "Number of transfer links built"
   transfer_linksDecom(linksModel,years,transfer_techs,vintage
-    ) "Number of links decommissioned"
+    ) "Number of transfer links decommissioned"
   transfer_linksTotal(linksModel,years,transfer_techs,vintage
-    ) "Total number of active links in the system"
+    ) "Total number of active transfer links in the system"
 
   transfer_flowAlong(timeModel,linksModel,years,transfer_techs,vintage
-    ) "Flow along the  for each time step"
+    ) "Flow along the transfer link for each time step"
   transfer_flowAgainst(timeModel,linksModel,years,transfer_techs,vintage
-    ) "Flow against the  for each time step (for bidirectional links)"
+    ) "Flow against the transfer link for each time step (for bidirectional links)"
 
 variables
   transfer_dcopf_voltageAngle(timeModel,nodesModel,years,gridSegments
-    ) "Net import / export to the grid segment modelled as DC optimal power flow"
+    ) "Net import / export to the grid segment modeled as DC optimal power flow"
 ;
 
 * The table headers in the parameter input sets represent the following:
@@ -496,13 +496,13 @@ parameter transfer_Cmat(cycles,linksModel,years,gridSegments);
 embeddedCode Python:
 
     try:
-        from remix.framework.tools.link import build_cmat
+        from remix.framework.tools.transfer import build_cmat
     except ImportError:
         from sys import path
         model_dir = Path(r'%sourcedir% '.strip()).parents[3].as_posix()
         if model_dir not in path:
             path.append(model_dir)
-        from remix.framework.tools.link import build_cmat
+        from remix.framework.tools.transfer import build_cmat
 
     inc = gams.get("transfer_incidenceSegments")
     C_mat = build_cmat(inc)
@@ -561,7 +561,7 @@ transfer_linksDecom.lo(linksModel,yearsToCalc,transfer_techs,vintage)
         and not transfer_techParam(transfer_techs,vintage,"freeDecom"))
     = transfer_linksDecom.l(linksModel,yearsToCalc,transfer_techs,vintage)
 
-* Calculate planned links expansion
+* Calculate planned transfer links expansion
 parameter transfer_linksPlanned(linksModel,years,transfer_techs,vintage);
 transfer_linksPlanned(linksModel,years,transfer_techs,vintage) = 0;
 loop(years,
@@ -579,7 +579,7 @@ loop(years,
 transfer_linksTotal.l(linksModel,years,transfer_techs,vintage)
   = transfer_linksPlanned(linksModel,years,transfer_techs,vintage)
 
-* Calculate if planned links expansion is bounded by upper and lower limits
+* Calculate if planned links expansion is bound by upper and lower limits
 set transfer_linkBoundsFixed(linksModel,years,transfer_techs);
 transfer_linkBoundsFixed(linksModel,years,transfer_techs)
   $(sum(vintage$transfer_usedTech(linksModel,years,transfer_techs,vintage),
@@ -630,9 +630,9 @@ equations
     ) "Fixes the total number of links to the corresponding integer variable."
 
   Eq_transfer_flowAlongUpperLimit(timeModel,linksModel,years,transfer_techs,vintage
-    ) "Upper bound for the flow along the links."
+    ) "Upper bound for the flow along the transfer links."
   Eq_transfer_flowAgainstUpperLimit(timeModel,linksModel,years,transfer_techs,vintage
-    ) "Upper bound for the total flow."
+    ) "Upper bound for the flow against the transfer links."
   Eq_transfer_dcopf_angleFlows(timeModel,linksModel,years,gridSegments
     )
   Eq_transfer_dcopf_cycleFlows(timeModel,years,cycles,gridSegments
