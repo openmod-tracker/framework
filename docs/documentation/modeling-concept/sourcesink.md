@@ -7,17 +7,19 @@ lang: en-US
 
 ## General concept
 
-Sources and Sinks are used to model commodity flow crossing the system's boundary. Sources can be used to provide a
-commodity in a specific or all considered regions. Sinks consume commodities. The available and consumable amount of
-commodities by sources and sinks can be indicated or limited by a profile or annual sum.
+Sources and Sinks are used to model commodity flow crossing the system's boundary.
+Sources can be used to provide a commodity in a specific or all considered regions.
+Sinks consume commodities.
+The available and consumable amount of commodities by sources and sinks can be
+indicated or limited by a profile or annual sum.
 
-For example, exogenous demand like
-household heating or industrial gas demand or supply of energy like imports from non-modeled regions can be modeled
+For example, exogenous demand like household heating or industrial gas demand or
+supply of energy like imports from non-modeled regions can be modeled
 with this component.
 
 A source or a sink is always linked to a commodity within the nodal balance as
 shown in the figure below.
-It cannot be directly associated with a converter, storage or transfer.
+It cannot be directly associated with a converter, storage or transfer link.
 
 ```{figure} /img/REMix_sources-sinks.svg
 :align: center
@@ -72,7 +74,6 @@ That means, depending on your modeling goal, you need to choose the approach.
 Figure: Illustration of a Source and a Sink with a single commodity in REMix.
 ```
 
-
 ## General concept
 
 The goal of an energy system model is to meet an externally specified demand for
@@ -92,6 +93,7 @@ Figure: Schema of a simple ESM.
 ```
 
 ## Mathematical formulation
+
 Sinks and sources can either be specified by an hourly flow or limited in their
 annual sum:
 
