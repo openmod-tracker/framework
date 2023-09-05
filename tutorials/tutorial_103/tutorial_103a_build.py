@@ -67,11 +67,11 @@ idx = pd.IndexSlice
 # starting and ending node of each link
 # %%
 # "transfer_linkStartEnd"
-transfer_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
+link_names = ["R1__R2", "R2__R3", "R1__R3", "R3__R4"]
 data_nodes = m.set.nodesdata
 
 transfer_connections = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transfer_names, data_nodes])
+    index=pd.MultiIndex.from_product([link_names, data_nodes])
 )
 transfer_connections.loc[idx["R1__R2", "R1_data"], ["start"]] = 1
 transfer_connections.loc[idx["R1__R2", "R2_data"], ["end"]] = 1
@@ -93,7 +93,7 @@ transfer_connections
 link_types = ["land", "sea"]
 
 transfer_lengths = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transfer_names, link_types])
+    index=pd.MultiIndex.from_product([link_names, link_types])
 )
 transfer_lengths.loc[idx["R1__R2", "land"], ["length"]] = 1006.3
 transfer_lengths.loc[idx["R2__R3", "land"], ["length"]] = 660.1
@@ -114,7 +114,7 @@ m.parameter.add(transfer_lengths, "transfer_lengthparam")
 transfer_techs = ["HVDC"]
 
 transfer_caps = pd.DataFrame(
-    index=pd.MultiIndex.from_product([transfer_names, m.set.yearssel, transfer_techs])
+    index=pd.MultiIndex.from_product([link_names, m.set.yearssel, transfer_techs])
 )
 transfer_caps.loc[
     :, ["linksUpperLimit"]
