@@ -119,7 +119,7 @@ information:
       This will help the reviewers to better understand your changes.
    -  For `Assignee` put at least one of the REMix release managers.
    -  For `Reviewers` put someone who also works with REMix and is familiar with
-      either your or similar topics (e.g. transportation networks).
+      either your or similar topics (e.g. transfer networks).
    -  `Milestones` and `Labels` are currently not required.
 
 3. After submitting the merge request GitLab will automatically try to

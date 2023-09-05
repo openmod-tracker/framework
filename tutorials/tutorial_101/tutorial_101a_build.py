@@ -59,7 +59,7 @@ idx = pd.IndexSlice
 #
 # Not all of the lists initialized with the Instance `m` will be filled in this
 # first tutorial.
-# This is especially true for storage technologies and energy transportation.
+# This is especially true for storage technologies and energy transfer.
 # These two concepts (and more) will be introduced in later tutorials.
 #
 # One more note: if you do not provide a feature (i.e. fill an empty list),

@@ -1,7 +1,7 @@
 # %% [markdown]
 # (tutorial_103_label)=
 #
-# # Tutorial 103 - Inter-regional energy transportation
+# # Tutorial 103 - Inter-regional energy transfer
 #
 # The image below shows the overview of different regions, that will be modeled
 # in this tutorial.
