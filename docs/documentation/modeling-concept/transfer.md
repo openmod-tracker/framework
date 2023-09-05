@@ -1,11 +1,11 @@
 ---
-title: Transfer
+title: Energy transfer
 lang: en-US
 ---
 
-(remix_explanations_energy_transport)=
+(remix_explanations_energy_transfer)=
 
-# Transfer
+# Energy transfer
 
 ## General concept
 
