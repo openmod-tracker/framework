@@ -19,7 +19,8 @@ energy system designs and analysis of interactions between technologies.
 This will allow system analysts to inform policy makers and technology
 researchers to gain a better understanding of both the system and individual
 components.
-Some key features include:
+
+Do not hesitate to ask questions about REMix at the [openmod-Forum](https://forum.openmod.org/tag/remix)
 
 (remix_key_features)=
 
