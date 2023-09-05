@@ -228,7 +228,7 @@ pages:
     - git checkout "$CHECKOUT_BRANCH"
     - git branch --set-upstream-to=origin/$CHECKOUT_BRANCH $CHECKOUT_BRANCH
     - git rebase
-    - echo "Building documentation for: $CHECKOUT_BRANCH"
+    - echo "Building documentation for $CHECKOUT_BRANCH"
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
     - python ./docs/scripts/remove_unused_pages.py
