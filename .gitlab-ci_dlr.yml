@@ -226,7 +226,7 @@ pages:
     - git fetch --all
     - CHECKOUT_BRANCH=$([ $DOCS_ON_DEMAND != "0" ] && echo "$DOCS_ON_DEMAND" || echo "$CI_COMMIT_REF_NAME")
     - git checkout "$CHECKOUT_BRANCH"
-    - git branch --set-upstream-to=origin/$CI_COMMIT_REF_NAME $CI_COMMIT_REF_NAME
+    - git branch --set-upstream-to=origin/$CHECKOUT_BRANCH $CHECKOUT_BRANCH
     - git rebase
     - echo "$CI_COMMIT_REF_NAME"
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
