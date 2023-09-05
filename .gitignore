@@ -20,7 +20,6 @@ metrics.txt
 /*
 *.egg-info
 !valid.json
-!setup.py
 !pyproject.toml
 !/.gitlab
 !/cla
