@@ -14,13 +14,7 @@ from remix.framework.tools.gdx import write_gdx_symbol_as_csv
 from remix.framework.tools.inheritance import main_inheritance
 from remix.framework.tools.utilities import to_dat
 
-IS_GITLAB = os.getenv("GITLAB_CI", default="false").lower() in [
-    "true",
-    "1",
-    "t",
-    "y",
-    "yes",
-]
+IS_GITLAB = os.getenv("GITLAB_CI", default="false").lower() in ["true", "1", "t", "y", "yes"]
 
 
 class TestInheritance:
@@ -68,24 +62,9 @@ class TestUtilities:
 
     def test_to_dat(self, tmp_path_factory):
         temporary = tmp_path_factory.mktemp("tmp")
-        df1 = pd.DataFrame(
-            {"A": [0.12345678, 0.12345691, 0.12345, 0.1234, 0.123, 0.12, 0.1, 0]}
-        )
+        df1 = pd.DataFrame({"A": [0.12345678, 0.12345691, 0.12345, 0.1234, 0.123, 0.12, 0.1, 0]})
         to_dat(df1, temporary / "test1.dat")
-        df2 = pd.DataFrame(
-            {
-                "A": [
-                    0.1234567891234,
-                    0.123456,
-                    0.12345,
-                    0.1234,
-                    158888880.123,
-                    0.12,
-                    0.1,
-                    np.inf,
-                ]
-            }
-        )
+        df2 = pd.DataFrame({"A": [0.1234567891234, 0.123456, 0.12345, 0.1234, 158888880.123, 0.12, 0.1, np.inf]})
         to_dat(df2, temporary / "test2.dat")
         # TODO: Do a reasonable test of this feature
 
