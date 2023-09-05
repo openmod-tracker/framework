@@ -184,7 +184,7 @@ coef_per_dist
 # (for HVDC this is an AC/DC converter station at the beginning and end of the
 # )
 # %%
-# "accounting_transferLink"
+# "accounting_transferLinks"
 cost_indicators = ["Invest", "OMFix"]
 area = ["global"]
 
@@ -200,13 +200,13 @@ transfer_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
 transfer_indicators.loc[idx["OMFix", "global"], "perLinkTotal"] = 1.8
 transfer_indicators = transfer_indicators.fillna(0)
 
-m.parameter.add(transfer_indicators, "accounting_transferlink")
+m.parameter.add(transfer_indicators, "accounting_transferlinks")
 transfer_indicators
 # %% [markdown]
 # Define indicators for each -km built (this needs the additional set for
 # length-type modifiers, such as land and sea)
 # %%
-# "accounting_transferDistance"
+# "accounting_transferPerLength"
 indicators_length = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [cost_indicators, area, transfer_techs, m.set.yearssel, link_types]
@@ -227,7 +227,7 @@ indicators_length.loc[idx["Invest", "global", :, :, "sea"], "useAnnuity"] = 1
 indicators_length.loc[idx["OMFix", "global", :, :, "sea"], "perDistanceTotal"] = 0.00975
 indicators_length = indicators_length.fillna(0)
 
-m.parameter.add(indicators_length, "accounting_transferdistance")
+m.parameter.add(indicators_length, "accounting_transferperlength")
 indicators_length
 # %% [markdown]
 # ### Adding additional demand and converters to the model

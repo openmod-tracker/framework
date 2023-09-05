@@ -797,7 +797,7 @@ coef_per_dist
 # (for HVDC this is an AC/DC converter station at the beginning and end of the
 # line)
 # %%
-# "accounting_transferLink"
+# "accounting_transferLinks"
 area = ["global"]
 
 transfer_indicators = pd.DataFrame(
@@ -812,13 +812,13 @@ transfer_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
 transfer_indicators.loc[idx["OMFix", "global"], "perLinkTotal"] = 1.8
 transfer_indicators = transfer_indicators.fillna(0)
 
-m.parameter.add(transfer_indicators, "accounting_transferlink")
+m.parameter.add(transfer_indicators, "accounting_transferlinks")
 transfer_indicators
 # %% [markdown]
 # Define indicators for each line-km built (this needs the additional set for
 # length-type modifiers, such as land and sea)
 # %%
-# "accounting_transferDistance"
+# "accounting_transferPerLength"
 indicators_length = pd.DataFrame(
     index=pd.MultiIndex.from_product(
         [["Invest", "OMFix", "OMVar"], area, transfer_techs, ["2020"], link_types]
@@ -839,7 +839,7 @@ indicators_length.loc[idx["OMFix", "global", :, :, "sea"], "perDistanceTotal"] =
 indicators_length.loc[idx["OMVar", "global", :, :, "sea"], "perFlow"] = 0.00002
 indicators_length = indicators_length.fillna(0)
 
-m.parameter.add(indicators_length, "accounting_transferdistance")
+m.parameter.add(indicators_length, "accounting_transferperlength")
 indicators_length
 # %% [markdown]
 # #### The storage reservoir
