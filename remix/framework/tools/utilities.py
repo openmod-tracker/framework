@@ -248,7 +248,7 @@ def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x
     Returns
     -------
     pandas.DataFrame
-        Rounded data conform with the 80,000 links limit of GAMS.
+        Rounded data conform with the 80,000 lines limit of GAMS.
     """
     for digits in [None, 4, 3, 2, 1, 0]:
         textbuf = StringIO()
