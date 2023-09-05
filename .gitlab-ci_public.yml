@@ -226,7 +226,7 @@ pages:
     - !reference [.doc_rules, before_script]
   script:
     - git fetch --all
-    - CHECKOUT_BRANCH=$([ $DOCS_ON_DEMAND != "0" ] && echo "$DOCS_ON_DEMAND" || "$CI_COMMIT_REF_NAME")
+    - CHECKOUT_BRANCH=$([ $DOCS_ON_DEMAND != "0" ] && echo "$DOCS_ON_DEMAND" || echo "$CI_COMMIT_REF_NAME")
     - git checkout "$CHECKOUT_BRANCH"
     - git branch --set-upstream-to=origin/$CI_COMMIT_REF_NAME $CI_COMMIT_REF_NAME
     - git rebase

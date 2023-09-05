@@ -224,7 +224,7 @@ pages:
     - !reference [.doc_rules, before_script]
   script:
     - git fetch --all
-    - CHECKOUT_BRANCH=$([ $DOCS_ON_DEMAND != "0" ] && echo "$DOCS_ON_DEMAND" || "$CI_COMMIT_REF_NAME")
+    - CHECKOUT_BRANCH=$([ $DOCS_ON_DEMAND != "0" ] && echo "$DOCS_ON_DEMAND" || echo "$CI_COMMIT_REF_NAME")
     - git checkout "$CHECKOUT_BRANCH"
     - git branch --set-upstream-to=origin/$CI_COMMIT_REF_NAME $CI_COMMIT_REF_NAME
     - git rebase
@@ -232,7 +232,6 @@ pages:
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
     - python ./docs/scripts/remove_unused_pages.py
-    - FORCED_DOCS=$([ $DOCS_ON_DEMAND != "0" ] && echo "--forced $DOCS_ON_DEMAND" || "")
     - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py --script ./docs/scripts/parse_tutorial_mds.py --forced "$CHECKOUT_BRANCH" --log-level debug
     - | # Add index.html to public root to redirect to $CI_DEFAULT_BRANCH/index.html
       cat >public/index.html << EOF
