@@ -1,6 +1,5 @@
 variables:
   DOCS_ON_DEMAND:
-    value: null
     description: "Set to branch or tag to re-build docs from GitLab"
   PRUNE_GIT_BRANCHES:
     value: "0"
