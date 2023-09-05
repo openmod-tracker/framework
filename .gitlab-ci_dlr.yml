@@ -1,6 +1,6 @@
 variables:
   DOCS_ON_DEMAND:
-    value: "0"
+    value: null
     description: "Set to true to build docs from GitLab"
   PRUNE_GIT_BRANCHES:
     value: "0"
@@ -56,7 +56,7 @@ stages:
   before_script:
     - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
   rules:
-    - if: $DOCS_ON_DEMAND == "1"
+    - if: $DOCS_ON_DEMAND != null
       when: always
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
@@ -231,7 +231,7 @@ pages:
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
     - python ./docs/scripts/remove_unused_pages.py
-    - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py --script ./docs/scripts/parse_tutorial_mds.py --forced "$CI_COMMIT_REF_NAME" --log-level debug
+    - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py --script ./docs/scripts/parse_tutorial_mds.py --forced "$CI_COMMIT_REF_NAME" --log-level debug "${DOCS_ON_DEMAND:+--forced $DOCS_ON_DEMAND}"
     - | # Add index.html to public root to redirect to $CI_DEFAULT_BRANCH/index.html
       cat >public/index.html << EOF
       <!DOCTYPE html>
