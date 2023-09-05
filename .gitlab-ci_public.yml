@@ -228,8 +228,8 @@ pages:
     - git fetch --all
     - CHECKOUT_BRANCH=$([ $DOCS_ON_DEMAND != "0" ] && echo "$DOCS_ON_DEMAND" || echo "$CI_COMMIT_REF_NAME")
     - git checkout "$CHECKOUT_BRANCH"
-    - git branch --set-upstream-to=origin/$CHECKOUT_BRANCH $CHECKOUT_BRANCH
-    - git rebase
+    - ([ $DOCS_ON_DEMAND != "0" ] && echo "$DOCS_ON_DEMAND" || git branch --set-upstream-to=origin/$CI_COMMIT_REF_NAME $CI_COMMIT_REF_NAME)
+    - ([ $DOCS_ON_DEMAND != "0" ] && echo "$DOCS_ON_DEMAND" || git rebase)
     - echo "Building documentation for $CHECKOUT_BRANCH"
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
