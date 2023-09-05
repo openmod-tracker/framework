@@ -151,7 +151,7 @@ class TestGDX:
         gd["commodity_balance_annual"]
         assert (
             len(gd.get_metadata(example_gdx)) == 39
-        ), "The amount of symbols in the test gdx differ."
+        ), "The amount of symbols in the test gdx differs."
         gd.export(tmp_path)
         assert (
             len(list(tmp_path.iterdir())) == 36
