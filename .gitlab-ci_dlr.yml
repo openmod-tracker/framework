@@ -1,5 +1,6 @@
 variables:
   DOCS_ON_DEMAND:
+    value: "0"
     description: "Set to true to build docs from GitLab"
   PRUNE_GIT_BRANCHES:
     value: "0"
@@ -17,7 +18,7 @@ stages:
   before_script:
     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
   rules:
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH && $DOCS_ON_DEMAND != "1"
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH && $DOCS_ON_DEMAND == "0"
       changes:
         - testing/test_instances.py
         - testing/*/**/*
@@ -26,7 +27,7 @@ stages:
         - .gitlab-ci_dlr.yml
         - setup.py
 
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND != "1"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND == "0"
       changes:
         - testing/test_instances.py
         - testing/*/**/*
@@ -39,12 +40,12 @@ stages:
   before_script:
     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
   rules:
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH && $DOCS_ON_DEMAND != "1"
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH && $DOCS_ON_DEMAND == "0"
       changes:
         - testing/*.py
         - remix/framework/**/*
         - .gitlab-ci_dlr.yml
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND != "1"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND == "0"
       changes:
         - testing/*.py
         - remix/framework/**/*
@@ -55,7 +56,7 @@ stages:
   before_script:
     - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
   rules:
-    - if: $DOCS_ON_DEMAND != null
+    - if: $DOCS_ON_DEMAND != "0"
       when: always
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
@@ -230,7 +231,8 @@ pages:
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
     - python ./docs/scripts/remove_unused_pages.py
-    - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py --script ./docs/scripts/parse_tutorial_mds.py --forced "$CI_COMMIT_REF_NAME" --log-level debug ${DOCS_ON_DEMAND:+"--forced"} ${DOCS_ON_DEMAND:+"$DOCS_ON_DEMAND"}
+    - FORCED_DOCS=$([ $DOCS_ON_DEMAND != "0" ] && echo "--forced $DOCS_ON_DEMAND" || "")
+    - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py --script ./docs/scripts/parse_tutorial_mds.py --forced "$CI_COMMIT_REF_NAME" --log-level debug $FORCED_DOCS
     - | # Add index.html to public root to redirect to $CI_DEFAULT_BRANCH/index.html
       cat >public/index.html << EOF
       <!DOCTYPE html>
