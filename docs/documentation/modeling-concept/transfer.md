@@ -9,13 +9,13 @@ lang: en-US
 
 ## General concept
 
-Commodity transportation from one region to another is implemented in REMix with the name `transfer`.
+Commodity transfer from one region to another is implemented in REMix as `transfer`.
 Links are associated with different parameters such as length and capacity.
 The transfer can be realized uni- or bidirectionally.
-The amount of commodity that can be transferred at each point in time depends on
-flow limits and the size of the transfer, which can be pre-existing or
+The amount of a commodity that can be transferred at each point in time depends
+on flow limits and the size of the transfer, which can be pre-existing or
 newly built.
-Additionally, losses during the transportation can be considered.
+Additionally, losses during the transfer can be considered.
 In this section, the general approach is described and its particularities highlighted.
 
 ```{tip}
