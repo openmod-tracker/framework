@@ -163,16 +163,16 @@ $offdelim
 $if not exist %gams.scrDir%/transfer_coefperlength.csv $log "No coefficients for losses and gains per flow times length included"
 ;
 
-** // INPUT: transfer_reactPerDistance | IAO:0000100:data set
-* // ### transfer_reactPerDistance
+** // INPUT: transfer_reactPerLength | IAO:0000100:data set
+* // ### transfer_reactPerLength
 * // Title: Transfer Reactance per Distance
 * // Description: Transfer reactance per length can be given for electrical power links.
-* // {table_transfer_reactPerDistance}
-set pc_transfer_reactPerDistance
+* // {table_transfer_reactPerLength}
+set pc_transfer_reactPerLength
     /
-    reactPerDistance    "Reactance per length | Electrical reactance per length | minimum:0 | number | {rate} | OEO_00030019:process attribute"
+    reactPerLength    "Reactance per length | Electrical reactance per length | minimum:0 | number | {rate} | OEO_00030019:process attribute"
     /;
-table transfer_reactPerDistance(transfer_techs,vintage,link_types,pc_transfer_reactPerDistance)
+table transfer_reactPerLength(transfer_techs,vintage,link_types,pc_transfer_reactPerLength)
 $ondelim
 $if exist %gams.scrDir%/transfer_reactperlength.csv $include %gams.scrDir%/transfer_reactperlength.csv
 $offdelim
@@ -287,12 +287,12 @@ parameter transfer_dcopf_Xtech(linksModel,years,transfer_techs,vintage,gridSegme
 transfer_dcopf_Xtech(linksModelToCalc,yearsToCalc,transfer_techs,vintage,gridSegments)
     $(transfer_gridSegments(linksModelToCalc,transfer_techs,gridSegments,"useDCopf")
         and transfer_linksParam(linksModelToCalc,yearsToCalc,transfer_techs,"circuits") > 0
-        and sum(link_types, transfer_reactPerDistance(transfer_techs,vintage,link_types,"reactPerDistance")) > 0 )
+        and sum(link_types, transfer_reactPerLength(transfer_techs,vintage,link_types,"reactPerLength")) > 0 )
     = (1 / sum(linksData
                 $links_aggregate(linksModelToCalc,linksData),
             1 / ( sum(link_types,
                         transfer_lengthParamIn(linksData,link_types,"length")
-                        * transfer_reactPerDistance(transfer_techs,vintage,link_types,"reactPerDistance"))
+                        * transfer_reactPerLength(transfer_techs,vintage,link_types,"reactPerLength"))
                     / transfer_linksParam(linksModelToCalc,yearsToCalc,transfer_techs,"circuits"))));
 
 set transfer_hasflowProfile(linksModel,years,transfer_techs,pc_transfer_flowProfile);
