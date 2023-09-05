@@ -28,7 +28,7 @@ stages:
 #         - remix/framework/model/**/*
 #         - remix/framework/tools/**/*
 #         - .gitlab-ci_public.yml
-#         - setup.py
+#         - pyproject.toml
 #
 #     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND == "0"
 #       changes:
@@ -37,7 +37,7 @@ stages:
 #         - remix/framework/model/**/*
 #         - remix/framework/tools/**/*
 #         - .gitlab-ci_public.yml
-#         - setup.py
+#         - pyproject.toml
 
 # .test_python_rules:
 #   before_script:
@@ -53,7 +53,7 @@ stages:
 #         - testing/*.py
 #         - remix/framework/**/*
 #         - .gitlab-ci_public.yml
-#         - setup.py
+#         - pyproject.toml
 
 .doc_rules:
   before_script:
