@@ -13,6 +13,8 @@ Some key features include:
 
 The documentation of REMix is hosted online on https://dlr-ve.gitlab.io/esy/remix/framework/.
 
+Do not hesitate to ask questions about REMix at the [openMod-Forum](https://forum.openmod.org/tag/remix)
+
 ## How to use
 
 To run a REMix model, users need a recent [GAMS](https://www.gams.com/)
