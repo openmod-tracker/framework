@@ -80,7 +80,7 @@ After providing information on the technology, we specify the parameters of each
 ## Additional power-flow contraints
 
 For performing a LOPF with DC-power flow contraints, we have to provide the reactance of each line. In
-**transfer_reactPerDistance.dat** we indicate the specific reactance per length for which the typical unit of
+**transfer_reactPerLength.dat** we indicate the specific reactance per length for which the typical unit of
 Ohms/km.
 
 Furthermore, it is necessary to specify **transfer_gridSegments.dat**, where we indicate for which gridSegment we want

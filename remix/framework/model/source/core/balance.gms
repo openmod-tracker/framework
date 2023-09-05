@@ -119,7 +119,7 @@ $endif.pips
         * timeLength(timeModelSel)
         * ( transfer_coefPerFlow(transfer_techs,vintage,commodity,"coefPerFlow")
             + sum(link_types,
-                transfer_coefPerDistance(transfer_techs,vintage,commodity,link_types,"coefPerDistance")
+                transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,"coefPerLength")
                 * transfer_lengthParam(linksModel,link_types,"length"))))
 
 * sourcesink

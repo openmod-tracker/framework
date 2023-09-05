@@ -147,36 +147,36 @@ $offdelim
 $if not exist %gams.scrDir%/transfer_coefperflow.csv $log "No coefficients for losses and gains per flow included"
 ;
 
-** // INPUT: transfer_coefPerDistance | IAO:0000100:data set
-* // ### transfer_coefPerDistance
+** // INPUT: transfer_coefPerLength | IAO:0000100:data set
+* // ### transfer_coefPerLength
 * // Title: Transfer Coefficients per Distance
-* // Description: Transfer coefficients per distance describe the effect of flow events on links as function of the distance.
-* // {table_transfer_coefPerDistance}
-set pc_transfer_coefPerDistance
+* // Description: Transfer coefficients per length describe the effect of flow events on links as function of the length.
+* // {table_transfer_coefPerLength}
+set pc_transfer_coefPerLength
     /
-    coefPerDistance     "Coefficient per distance | Coefficients for losses and gains per flow times distance | maximum:0 | number | {rate} | OEO_00030019:process attribute"
+    coefPerLength     "Coefficient per length | Coefficients for losses and gains per flow times length | maximum:0 | number | {rate} | OEO_00030019:process attribute"
     /;
-table transfer_coefPerDistance(transfer_techs,vintage,commodity,link_types,pc_transfer_coefPerDistance)
+table transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,pc_transfer_coefPerLength)
 $ondelim
-$if exist %gams.scrDir%/transfer_coefperdistance.csv $include %gams.scrDir%/transfer_coefperdistance.csv
+$if exist %gams.scrDir%/transfer_coefperlength.csv $include %gams.scrDir%/transfer_coefperlength.csv
 $offdelim
-$if not exist %gams.scrDir%/transfer_coefperdistance.csv $log "No coefficients for losses and gains per flow times distance included"
+$if not exist %gams.scrDir%/transfer_coefperlength.csv $log "No coefficients for losses and gains per flow times length included"
 ;
 
 ** // INPUT: transfer_reactPerDistance | IAO:0000100:data set
 * // ### transfer_reactPerDistance
 * // Title: Transfer Reactance per Distance
-* // Description: Transfer reactance per distance can be given for electrical power links.
+* // Description: Transfer reactance per length can be given for electrical power links.
 * // {table_transfer_reactPerDistance}
 set pc_transfer_reactPerDistance
     /
-    reactPerDistance    "Reactance per distance | Electrical reactance per distance | minimum:0 | number | {rate} | OEO_00030019:process attribute"
+    reactPerDistance    "Reactance per length | Electrical reactance per length | minimum:0 | number | {rate} | OEO_00030019:process attribute"
     /;
 table transfer_reactPerDistance(transfer_techs,vintage,link_types,pc_transfer_reactPerDistance)
 $ondelim
-$if exist %gams.scrDir%/transfer_reactperdistance.csv $include %gams.scrDir%/transfer_reactperdistance.csv
+$if exist %gams.scrDir%/transfer_reactperlength.csv $include %gams.scrDir%/transfer_reactperlength.csv
 $offdelim
-$if not exist %gams.scrDir%/transfer_reactperdistance.csv $log "No electrical reactance per distance included"
+$if not exist %gams.scrDir%/transfer_reactperlength.csv $log "No electrical reactance per length included"
 ;
 
 ** // INPUT: transfer_lengthParam | IAO:0000100:data set

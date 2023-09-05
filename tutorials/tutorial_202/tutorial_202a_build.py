@@ -779,19 +779,19 @@ coef_per_flow
 # %% [markdown]
 # Define the losses for the links per km
 # %%
-# "transfer_coefPerDistance"
-coef_per_dist = pd.DataFrame(
+# "transfer_coefPerLength"
+coef_per_len = pd.DataFrame(
     index=pd.MultiIndex.from_product([transfer_techs, ["2020"], commodity, link_types])
 )
-coef_per_dist.loc[
-    idx[:, :, :, "land"], idx["coefPerDistance"]
+coef_per_len.loc[
+    idx[:, :, :, "land"], idx["coefPerLength"]
 ] = (
     -0.00004
 )  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km length
-coef_per_dist.loc[idx[:, :, :, "sea"], idx["coefPerDistance"]] = -0.00003
+coef_per_len.loc[idx[:, :, :, "sea"], idx["coefPerLength"]] = -0.00003
 
-m.parameter.add(coef_per_dist, "transfer_coefperdistance")
-coef_per_dist
+m.parameter.add(coef_per_len, "transfer_coefperlength")
+coef_per_len
 # %% [markdown]
 # Define indicators for each line built
 # (for HVDC this is an AC/DC converter station at the beginning and end of the
@@ -824,18 +824,18 @@ indicators_length = pd.DataFrame(
         [["Invest", "OMFix", "OMVar"], area, transfer_techs, ["2020"], link_types]
     )
 )
-indicators_length.loc[idx["Invest", "global", :, :, "land"], "perDistanceBuild"] = 0.2
+indicators_length.loc[idx["Invest", "global", :, :, "land"], "perLengthBuild"] = 0.2
 indicators_length.loc[idx["Invest", "global", :, :, "land"], "interest"] = 0.06
 indicators_length.loc[idx["Invest", "global", :, :, "land"], "amorTime"] = 40
 indicators_length.loc[idx["Invest", "global", :, :, "land"], "useAnnuity"] = 1
-indicators_length.loc[idx["OMFix", "global", :, :, "land"], "perDistanceTotal"] = 0.004
+indicators_length.loc[idx["OMFix", "global", :, :, "land"], "perLengthTotal"] = 0.004
 indicators_length.loc[idx["OMVar", "global", :, :, "land"], "perFlow"] = 0.00002
 
-indicators_length.loc[idx["Invest", "global", :, :, "sea"], "perDistanceBuild"] = 0.4
+indicators_length.loc[idx["Invest", "global", :, :, "sea"], "perLengthBuild"] = 0.4
 indicators_length.loc[idx["Invest", "global", :, :, "sea"], "interest"] = 0.06
 indicators_length.loc[idx["Invest", "global", :, :, "sea"], "amorTime"] = 40
 indicators_length.loc[idx["Invest", "global", :, :, "sea"], "useAnnuity"] = 1
-indicators_length.loc[idx["OMFix", "global", :, :, "sea"], "perDistanceTotal"] = 0.005
+indicators_length.loc[idx["OMFix", "global", :, :, "sea"], "perLengthTotal"] = 0.005
 indicators_length.loc[idx["OMVar", "global", :, :, "sea"], "perFlow"] = 0.00002
 indicators_length = indicators_length.fillna(0)
 

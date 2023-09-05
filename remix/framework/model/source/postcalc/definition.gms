@@ -106,7 +106,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         0.5
         * transfer_linksBuild.l(linksModel,yearsToCalc,transfer_techs,vintage)
         * transfer_lengthParam(linksModel,link_types,"length")
-        * accounting_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types,"perDistanceBuild") )
+        * accounting_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types,"perLengthBuild") )
 
     + sum ((linksModel,years_a,transfer_techs(techs),vintage,link_types)
                 $(transfer_availTech(linksModel,yearsToCalc,transfer_techs,vintage)
@@ -118,7 +118,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         0.5
         * transfer_linksBuild.l(linksModel,years_a,transfer_techs,vintage)
         * transfer_lengthParam(linksModel,link_types,"length")
-        * accounting_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types,"perDistanceBuild")
+        * accounting_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types,"perLengthBuild")
         * accounting_annuityFactor_transferDistance(indicator,linksModel,transfer_techs,vintage,link_types) )
 
     + sum ((linksModel,transfer_techs(techs),vintage)
@@ -137,11 +137,11 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         * sum (link_types,
             transfer_linksDecom.l(linksModel,yearsToCalc,transfer_techs,vintage)
             * transfer_lengthParam(linksModel,link_types,"length")
-            * accounting_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types,"perDistanceDecom")
+            * accounting_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types,"perLengthDecom")
 
             + transfer_linksTotal.l(linksModel,yearsToCalc,transfer_techs,vintage)
             * transfer_lengthParam(linksModel,link_types,"length")
-            * accounting_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types,"perDistanceTotal"))
+            * accounting_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types,"perLengthTotal"))
 
         + 0.5
         * sum (timeModelToCalc,
@@ -244,7 +244,7 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
                     and accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"useAnnuity") = 0 ),
         transfer_linksBuild.l(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
         * transfer_lengthParam(linksModelToCalc,link_types,"length")
-        * accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perDistanceBuild") )
+        * accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perLengthBuild") )
 
     + sum ((years_a,transfer_techs(techs),vintage,link_types)
                 $(transfer_availTech(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
@@ -253,7 +253,7 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
                     and years_a.val <= yearsToCalc.val ),
         transfer_linksBuild.l(linksModelToCalc,years_a,transfer_techs,vintage)
         * transfer_lengthParam(linksModelToCalc,link_types,"length")
-        * accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perDistanceBuild")
+        * accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perLengthBuild")
         * accounting_annuityFactor_transferDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types) )
 
     + sum ((transfer_techs(techs),vintage)
@@ -267,11 +267,11 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
         + sum (link_types,
             transfer_linksDecom.l(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
             * transfer_lengthParam(linksModelToCalc,link_types,"length")
-            * accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perDistanceDecom")
+            * accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perLengthDecom")
 
             + transfer_linksTotal.l(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
             * transfer_lengthParam(linksModelToCalc,link_types,"length")
-            * accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perDistanceTotal"))
+            * accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perLengthTotal"))
 
         + sum (timeModelToCalc,
             transfer_flowAlong.l(timeModelToCalc,linksModelToCalc,yearsToCalc,transfer_techs,vintage)
@@ -463,7 +463,7 @@ transfer_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc
             - transfer_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage) )
         * ( transfer_coefPerFlow(transfer_techs,vintage,commodity,"coefPerFlow")
             + sum(link_types,
-                transfer_coefPerDistance(transfer_techs,vintage,commodity,link_types,"coefPerDistance")
+                transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,"coefPerLength")
                 * transfer_lengthParam(linksModel,link_types,"length")))))
         * timeLength(timeModelToCalc);
 
@@ -679,7 +679,7 @@ commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesMode
                     * timeLength(timeModelToCalc)
                     * ( transfer_coefPerFlow(transfer_techs,vintage,commodity,"coefPerFlow")
                         + sum(link_types,
-                            transfer_coefPerDistance(transfer_techs,vintage,commodity,link_types,"coefPerDistance")
+                            transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,"coefPerLength")
                             * transfer_lengthParam(linksModel,link_types,"length")))))
     ;
 

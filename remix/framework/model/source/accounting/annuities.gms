@@ -55,7 +55,7 @@ accounting_annuityFactor_transferLink(indicator,linksModelToCalc,transfer_techs,
 abort$(sum((indicator,linksModelToCalc,transfer_techs,vintage,link_types)
         $(accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"useAnnuity") = 1
         and accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"amorTime") < 1), 1) > 0 )
-    "Accounting: Some transfer-per-distance technologies use annuities but have no amortization time"
+    "Accounting: Some transfer-per-length technologies use annuities but have no amortization time"
 
 parameter accounting_annuityFactor_transferDistance(indicator,linksModel,transfer_techs,vintage,link_types);
 accounting_annuityFactor_transferDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types) = 1;

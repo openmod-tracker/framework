@@ -116,17 +116,17 @@ $if not exist %gams.scrDir%/accounting_transferlinks.csv $log "No accounting for
 
 ** // INPUT: accounting_transferPerLength | IAO:0000100:data set
 * // ### accounting_transferPerLength
-* // Title: Accounting Transfer Per Distance
+* // Title: Accounting Transfer Per Length
 * // Description: Comprises coefficients to account for costs arising from building and using transfers relative to the link lengths.
 * // {table_accounting_transferPerLength}
 set pc_accounting_transferPerLength
     /
-    perDistanceBuild    "Indicator per new link and distance | Indicator coefficient per new link times distance | | number | {indicator} | OEO_00000350:quantity value"
-    perDistanceDecom    "Indicator per decommissioned link and distance | Indicator coefficient per decommissioned link times distance | | number | {indicator} | OEO_00000350:quantity value"
-    perDistanceTotal    "Indicator per existing link and distance | Indicator coefficient per existing link times distance | | number | {indicator} | OEO_00000350:quantity value"
-    perFlow             "Indicator per flow and distance on a link | Indicator coefficient per flow times distance on a link independent of direction | | number | {indicator} | OEO_00000350:quantity value"
-    perFlowAlong        "Indicator per flow and distance along the link | Indicator coefficient per flow times distance along the direction of the link | | number | {indicator} | OEO_00000350:quantity value"
-    perFlowAgainst      "Indicator per flow and distance against the link | Indicator coefficient per flow times distance against the direction of the link | | number | {indicator} | OEO_00000350:quantity value"
+    perLengthBuild    "Indicator per new link and length | Indicator coefficient per new link times length | | number | {indicator} | OEO_00000350:quantity value"
+    perLengthDecom    "Indicator per decommissioned link and length | Indicator coefficient per decommissioned link times length | | number | {indicator} | OEO_00000350:quantity value"
+    perLengthTotal    "Indicator per existing link and length | Indicator coefficient per existing link times length | | number | {indicator} | OEO_00000350:quantity value"
+    perFlow             "Indicator per flow and length on a link | Indicator coefficient per flow times length on a link independent of direction | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAlong        "Indicator per flow and length along the link | Indicator coefficient per flow times length along the direction of the link | | number | {indicator} | OEO_00000350:quantity value"
+    perFlowAgainst      "Indicator per flow and length against the link | Indicator coefficient per flow times length against the direction of the link | | number | {indicator} | OEO_00000350:quantity value"
     useAnnuity          "Use Annuity | Specify if the cost should be calculated as annuities instead of absolute cost | | boolean | {none} | OEO_00000339:program parameter"
     amorTime            "Amortization Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
@@ -135,7 +135,7 @@ table accounting_transferPerLengthIn(indicator,accLinksData,transfer_techs,vinta
 $onDelim
 $if exist %gams.scrDir%/accounting_transferperlength.csv $include %gams.scrDir%/accounting_transferperlength.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_transferperlength.csv $log "No accounting for transfers per distance included"
+$if not exist %gams.scrDir%/accounting_transferperlength.csv $log "No accounting for transfers per length included"
 ;
 
 ** // INPUT: accounting_sourcesinkFlow | IAO:0000100:data set

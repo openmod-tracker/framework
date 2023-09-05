@@ -67,7 +67,7 @@ Apart from the segments of the link, general transfer parameters can be specifie
 to characterize the model.
 These parameters are mostly related to the link's capacity and the actual flow
 of energy.
-For example, distance-independent energy losses per flow or marginal cost per
+For example, length-independent energy losses per flow or marginal cost per
 flow in the transfer.
 In the following sections, the modeling approach for the energy losses and the
 accounting are described in detail.
@@ -77,8 +77,8 @@ accounting are described in detail.
 The total energy loss {math}`\dot{E}_\text{loss}` of a transfer is the
 product of the flow {math}`\dot{E}_\text{transfer}` with the total loss
 coefficient {math}`c_\text{loss}`.
-The loss coefficient itself consists of the sum of all coefficients per distance
-`coefPerDistance` {math}`c_\text{pD}` per link segment (ls) {math}`i`
+The loss coefficient itself consists of the sum of all coefficients per length
+`coefPerLength` {math}`c_\text{pL}` per link segment (ls) {math}`i`
 multiplied with its `length` {math}`D_i` plus the general loss coefficient
 `coefPerFlow` of the transfer {math}`c_\text{pF}`:
 
@@ -177,7 +177,7 @@ They are usually pre-processed either by a linearization of pre-executed AC
 power-flow simulations or based on electrical properties of the transmission
 links.
 Accordingly, you may provide additional technical parameters, such as the
-reactance per distance for specified transmission technologies (i.e., conductor
+reactance per length for specified transmission technologies (i.e., conductor
 types).
 
 The following flow-chart might help you to decide which modeling approach to use

@@ -75,15 +75,13 @@ def example_dataframes():
 
 @pytest.fixture
 def example_dataframes_link_types(example_dataframes):
-    transfer_coefperdistance = DataFrame(
-        columns=["coefPerDistance"],
+    transfer_coefperlength = DataFrame(
+        columns=["coefPerLength"],
         index=MultiIndex.from_product(
             [["tech_a"], ["2050"], ["commodity_a"], ["sea", "land"]]
         ),
     ).fillna(0)
-    example_dataframes["parameters"][
-        "transfer_coefperdistance"
-    ] = transfer_coefperdistance
+    example_dataframes["parameters"]["transfer_coefperlength"] = transfer_coefperlength
 
     return example_dataframes
 
