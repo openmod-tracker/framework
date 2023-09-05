@@ -108,6 +108,7 @@ docs = [
     "sphinx<7",
     "sphinx-autobuild",
     "sphinx-copybutton",
+    "sphinxcontrib-jquery",
     "sphinx-design",
     "sphinx-multiversion @ git+https://github.com/areleu/sphinx-multiversion.git",
     "sphinxcontrib.bibtex",
