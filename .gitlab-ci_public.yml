@@ -39,21 +39,21 @@ stages:
 #         - .gitlab-ci_public.yml
 #         - pyproject.toml
 
-# .test_python_rules:
-#   before_script:
-#     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
-#   rules:
-#     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH && $DOCS_ON_DEMAND == "0"
-#       changes:
-#         - testing/*.py
-#         - remix/framework/**/*
-#         - .gitlab-ci_public.yml
-#     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND == "0"
-#       changes:
-#         - testing/*.py
-#         - remix/framework/**/*
-#         - .gitlab-ci_public.yml
-#         - pyproject.toml
+.test_python_rules:
+  before_script:
+    - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH && $DOCS_ON_DEMAND == "0"
+      changes:
+        - testing/*.py
+        - remix/framework/**/*
+        - .gitlab-ci_public.yml
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $DOCS_ON_DEMAND == "0"
+      changes:
+        - testing/*.py
+        - remix/framework/**/*
+        - .gitlab-ci_public.yml
+        - pyproject.toml
 
 .doc_rules:
   before_script:
