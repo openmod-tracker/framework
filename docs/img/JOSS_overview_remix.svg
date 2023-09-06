@@ -7,7 +7,7 @@
    viewBox="0 0 490.00006 574.99999"
    version="1.1"
    id="svg5"
-   inkscape:version="1.2.2 (732a01da63, 2022-12-09)"
+   inkscape:version="1.3 (0e150ed6c4, 2023-07-21)"
    sodipodi:docname="JOSS_overview_remix.svg"
    xml:space="preserve"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
@@ -26,11 +26,11 @@
      showgrid="true"
      inkscape:snap-bbox="true"
      inkscape:zoom="0.70710678"
-     inkscape:cx="1134.9064"
-     inkscape:cy="1652.5086"
-     inkscape:window-width="2400"
-     inkscape:window-height="1271"
-     inkscape:window-x="2391"
+     inkscape:cx="959.5439"
+     inkscape:cy="1727.4619"
+     inkscape:window-width="1920"
+     inkscape:window-height="1001"
+     inkscape:window-x="-9"
      inkscape:window-y="-9"
      inkscape:window-maximized="1"
      inkscape:current-layer="layer1"
@@ -46,7 +46,8 @@
        dotted="true"
        units="mm"
        spacingx="0.99999997"
-       spacingy="0.99999997" /><sodipodi:guide
+       spacingy="0.99999997"
+       visible="true" /><sodipodi:guide
        position="180.99579,67.763912"
        orientation="0,-1"
        id="guide2031"
@@ -449,33 +450,26 @@
          d="M 5.77,0 -2.88,5 V -5 Z"
          id="path6862-2-2-0-7-2-5-8-6-4-4-3-9-8-3-9" /></marker><style
        type="text/css"
-       id="style10265">
-   <![CDATA[
+       id="style10265">&#10;   <![CDATA[
     .fil0 {fill:#6898D1}
-   ]]>
-  </style><style
+   ]]>&#10;  </style><style
        type="text/css"
-       id="style12462">
-   <![CDATA[
+       id="style12462">&#10;   <![CDATA[
     .str0 {stroke:#ACC2E6;stroke-width:399.999;stroke-linecap:round;stroke-linejoin:round}
     .fil2 {fill:none}
     .fil1 {fill:#0075BB}
     .fil0 {fill:#6898D1}
-   ]]>
-  </style><clipPath
+   ]]>&#10;  </style><clipPath
        clipPathUnits="userSpaceOnUse"
        id="clipEmfPath1-6-6"><path
          d="M 4.4797673,4.4797673 H 61.916784 V 54.237183 H 4.4797673 Z"
          id="path53194-67-5" /></clipPath><style
        type="text/css"
-       id="style2">
-   <![CDATA[
+       id="style2">&#10;   <![CDATA[
     .fil0 {fill:#B33F3D}
-   ]]>
-  </style><style
+   ]]>&#10;  </style><style
        id="style2-2"
-       type="text/css">
-   <![CDATA[
+       type="text/css">&#10;   <![CDATA[
     .str0 {stroke:#2B2A29;stroke-width:23.4335}
     .fil4 {fill:black}
     .fil0 {fill:#0075BB}
@@ -494,8 +488,7 @@
     .fil7 {fill:#7D7D7D}
     .fil6 {fill:#B2B3B3}
     .fil3 {fill:#FEFEFE}
-   ]]>
-  </style><marker
+   ]]>&#10;  </style><marker
        style="overflow:visible"
        id="TriangleOutL-4-3-8-6-3-4-5-27-4-1"
        refX="0"
@@ -2053,7 +2046,7 @@
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.76111px;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="1178.3827"
          y="592.67157"
-         id="tspan2087">Emissions</tspan></text><text
+         id="tspan2087">emissions</tspan></text><text
        xml:space="preserve"
        style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.76111px;line-height:1.25;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke:none;stroke-width:0.264583"
        x="1178.3827"
@@ -2068,7 +2061,7 @@
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.76111px;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="1178.3827"
          y="512.67157"
-         id="tspan35497">Demand</tspan></text><text
+         id="tspan35497">demand</tspan></text><text
        xml:space="preserve"
        style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.29167px;line-height:1.25;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke:none;stroke-width:0.264583"
        x="1188.3827"
@@ -2083,7 +2076,7 @@
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.29167px;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="1188.3827"
          y="541.86713"
-         id="tspan35497-3">Commodity in</tspan><tspan
+         id="tspan35497-3">commodity in</tspan><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.29167px;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="1188.3827"
@@ -2098,19 +2091,17 @@
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.29167px;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="913.38275"
          y="542.97015"
-         id="tspan35491-0-2">CH<tspan
-   style="font-size:65%;baseline-shift:sub"
-   id="tspan7292">4</tspan></tspan><tspan
+         id="tspan35491-0-2">Gas</tspan><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.29167px;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="913.38275"
          y="549.58472"
-         id="tspan35497-3-4">Commodity in</tspan><tspan
+         id="tspan35497-3-4">commodity in</tspan><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.29167px;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="913.38275"
          y="556.19934"
-         id="tspan7049-4">other Region</tspan></text><text
+         id="tspan7049-4">other region</tspan></text><text
        xml:space="preserve"
        style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.76111px;line-height:1.25;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke:none;stroke-width:0.264583"
        x="928.38275"
@@ -2120,14 +2111,12 @@
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.76111px;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="928.38275"
          y="577.97015"
-         id="tspan44689-4-9"> CH<tspan
-   style="font-size:65%;baseline-shift:sub;fill:#0a1935;fill-opacity:1"
-   id="tspan2093">4</tspan> </tspan><tspan
+         id="tspan44689-4-9"> Gas </tspan><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.76111px;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="928.38275"
          y="587.67157"
-         id="tspan645125">Import</tspan></text><text
+         id="tspan645125">import</tspan></text><text
        xml:space="preserve"
        style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8.46667px;line-height:1.25;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke:none;stroke-width:0.264583"
        x="848.52667"
@@ -2157,7 +2146,7 @@
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8.46667px;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="922.11346"
          y="339.97791"
-         id="tspan31318-2-9-5">Power and Gas Network</tspan><tspan
+         id="tspan31318-2-9-5">Power and gas network</tspan><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8.46667px;font-family:Frutiger;-inkscape-font-specification:Frutiger;text-align:center;text-anchor:middle;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="922.11346"
@@ -2197,68 +2186,54 @@
          transform="translate(675.27607,24.351758)"><tspan
            x="57.810993"
            y="247.90057"
-           id="tspan9950">Solar 
-</tspan><tspan
+           id="tspan1">Solar &#10;</tspan><tspan
            x="57.810993"
            y="257.60196"
-           id="tspan9952">Photovoltaic</tspan></text><g
+           id="tspan2">photovoltaic</tspan></text><g
          style="clip-rule:evenodd;fill-rule:evenodd;image-rendering:optimizeQuality;shape-rendering:geometricPrecision;text-rendering:geometricPrecision"
          id="g10307-2"
          transform="matrix(0.02019245,0,0,0.02309457,687.31358,267.54175)"><g
            id="Ebene_x0020_1-2"
            inkscape:label="Ebene 1"
-           inkscape:groupmode="layer">
-  <metadata
-   id="CorelCorpID_0Corel-Layer-9" />
-  <g
-   id="_677434592-3">
-   <path
+           inkscape:groupmode="layer">&#10;  <metadata
+   id="CorelCorpID_0Corel-Layer-9" />&#10;  <g
+   id="_677434592-3">&#10;   <path
    class="fil0"
    d="m 728,407 h 197 c 1,-1 2,-2 4,-2 3,0 5,3 5,6 0,2 -1,4 -2,5 L 775,571 c -2,4 -7,7 -12,7 -2,0 -4,0 -6,-1 v 0 H 561 v 0 c -1,1 -2,1 -3,1 -4,0 -6,-2 -6,-6 0,-3 2,-5 6,-5 L 712,413 c 2,-4 7,-7 12,-7 2,0 3,0 4,1 z"
    id="path10270-7"
-   style="fill:#0075bb" />
-   <path
+   style="fill:#0075bb" />&#10;   <path
    class="fil0"
    d="m 452,407 h 197 c 1,0 2,-1 4,-1 3,0 6,3 6,6 0,2 -1,4 -3,5 L 499,571 c -2,5 -7,8 -12,8 -2,0 -4,0 -6,-1 v 0 H 285 v 0 c -1,1 -2,1 -3,1 -4,0 -6,-3 -6,-6 0,-3 2,-6 6,-6 L 436,414 c 2,-4 7,-7 12,-7 2,0 3,0 4,0 z"
    id="path10272-0"
-   style="fill:#0075bb" />
-   <path
+   style="fill:#0075bb" />&#10;   <path
    class="fil0"
    d="m 177,408 h 196 c 1,-1 3,-1 4,-1 3,0 6,3 6,6 0,2 -1,3 -3,5 L 223,572 c -2,5 -7,8 -12,8 -2,0 -4,0 -6,-1 v 0 H 9 v 0 c -1,0 -2,1 -3,1 -3,0 -6,-3 -6,-6 0,-3 3,-6 6,-6 L 160,415 c 2,-4 7,-8 12,-8 2,0 3,1 5,1 z"
    id="path10274-5"
-   style="fill:#0075bb" />
-   <path
+   style="fill:#0075bb" />&#10;   <path
    class="fil0"
    d="m 929,204 h 196 c 1,-1 2,-1 4,-1 3,0 6,2 6,6 0,1 -1,3 -3,4 L 975,368 c -2,5 -7,8 -12,8 -2,0 -4,-1 -6,-1 v 0 H 761 v -1 c -1,1 -2,2 -3,2 -4,0 -6,-3 -6,-6 0,-3 2,-6 6,-6 L 912,211 c 2,-5 7,-8 12,-8 2,0 3,0 5,1 z"
    id="path10276-0"
-   style="fill:#0075bb" />
-   <path
+   style="fill:#0075bb" />&#10;   <path
    class="fil0"
    d="m 653,205 h 196 c 1,-1 3,-2 4,-2 3,0 6,3 6,6 0,2 -1,4 -3,5 L 699,369 c -2,4 -7,7 -12,7 -2,0 -4,0 -6,-1 v 0 H 485 v 0 c -1,1 -2,1 -3,1 -3,0 -6,-2 -6,-5 0,-4 3,-6 6,-6 L 636,211 c 2,-4 7,-7 12,-7 2,0 3,0 5,1 z"
    id="path10278-2"
-   style="fill:#0075bb" />
-   <path
+   style="fill:#0075bb" />&#10;   <path
    class="fil0"
    d="m 377,205 h 197 c 1,0 2,-1 3,-1 3,0 6,3 6,6 0,2 -1,4 -2,5 L 423,370 c -2,4 -6,7 -12,7 -2,0 -4,0 -5,-1 v 0 H 210 v 0 c -1,1 -3,1 -4,1 -3,0 -6,-2 -6,-6 0,-3 3,-5 6,-5 L 360,212 c 3,-4 7,-7 13,-7 1,0 3,0 4,0 z"
    id="path10280-2"
-   style="fill:#0075bb" />
-   <path
+   style="fill:#0075bb" />&#10;   <path
    class="fil0"
    d="m 1129,1 h 196 c 1,-1 3,-1 4,-1 3,0 6,3 6,6 0,2 -1,4 -3,5 l -157,154 c -2,5 -7,8 -12,8 -2,0 -4,0 -6,-1 v 0 H 961 v 0 c -1,1 -2,1 -3,1 -3,0 -6,-3 -6,-6 0,-3 3,-6 6,-6 L 1112,8 c 3,-4 7,-7 12,-7 2,0 3,0 5,0 z"
    id="path10282-8"
-   style="fill:#0075bb" />
-   <path
+   style="fill:#0075bb" />&#10;   <path
    class="fil0"
    d="m 853,2 h 197 c 1,-1 2,-1 3,-1 3,0 6,2 6,6 0,2 -1,3 -2,4 L 900,166 c -3,5 -7,8 -13,8 -2,0 -4,-1 -5,-1 v 0 H 686 v 0 c -1,0 -3,1 -4,1 -3,0 -6,-3 -6,-6 0,-3 3,-6 6,-6 L 836,9 c 3,-5 7,-8 13,-8 1,0 3,1 4,1 z"
    id="path10284-2"
-   style="fill:#0075bb" />
-   <path
+   style="fill:#0075bb" />&#10;   <path
    class="fil0"
    d="m 577,3 h 197 c 1,-1 2,-1 3,-1 4,0 6,2 6,5 0,2 -1,4 -2,5 L 624,167 c -3,4 -7,8 -13,8 -2,0 -3,-1 -5,-2 v 0 H 410 v 0 c -1,1 -2,2 -4,2 -3,0 -6,-3 -6,-6 0,-4 3,-6 6,-6 L 561,10 c 2,-5 7,-8 12,-8 1,0 3,0 4,1 z"
    id="path10286-3"
-   style="fill:#0075bb" />
-  </g>
- </g></g></g><rect
+   style="fill:#0075bb" />&#10;  </g>&#10; </g></g></g><rect
        style="fill:#fffaeb;fill-opacity:0;stroke:#726769;stroke-width:0.385051;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        id="rect38575-6-2-9-8-1-7"
        width="70.000008"
@@ -2494,13 +2469,12 @@
        transform="translate(1015.9486,352.92752)"><tspan
          x="57.28389"
          y="247.90057"
-         id="tspan9954">Gas 
-</tspan><tspan
+         id="tspan3">Gas &#10;</tspan><tspan
          x="57.28389"
          y="257.60196"
-         id="tspan9956">Turbine<tspan
+         id="tspan4">turbine<tspan
    y="257.60196"
-   id="tspan9958"> </tspan></tspan></text><path
+   id="tspan5"> </tspan></tspan></text><path
        style="fill:none;stroke:#a617f4;stroke-width:0.6;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:4.8, 4.8;stroke-dashoffset:0;stroke-opacity:0.992157;marker-end:url(#TriangleOutL-4-3-8-6-3-4-5-27-3_Fnone_S-a617f4)"
        d="m 928.38276,614.97016 v 103"
        id="path47938-8-4-9"
@@ -2678,24 +2652,18 @@
        transform="translate(1025.5722,292.88095)"><tspan
          x="57.810993"
          y="247.90057"
-         id="tspan9960">Battery<tspan
+         id="tspan6">Battery<tspan
    y="247.90057"
-   id="tspan9962"> </tspan></tspan><tspan
+   id="tspan7"> </tspan></tspan><tspan
          x="57.810993"
          y="257.60196"
-         id="tspan9964">Controller<tspan
+         id="tspan8">controller<tspan
    y="257.60196"
-   id="tspan9966"> </tspan></tspan></text><g
+   id="tspan9"> </tspan></tspan></text><g
        id="Ebene_x0020_1-0-5"
        transform="matrix(0.01000029,0,0,0.01000029,1014.7752,516.7826)"
-       style="clip-rule:evenodd;fill-rule:evenodd;image-rendering:optimizeQuality;shape-rendering:geometricPrecision;text-rendering:geometricPrecision">
-  <metadata
-   id="CorelCorpID_0Corel-Layer-7-8" />
-  
-  
-  
-  
-  <g
+       style="clip-rule:evenodd;fill-rule:evenodd;image-rendering:optimizeQuality;shape-rendering:geometricPrecision;text-rendering:geometricPrecision">&#10;  <metadata
+   id="CorelCorpID_0Corel-Layer-7-8" />&#10;  &#10;  &#10;  &#10;  &#10;  <g
    id="g13452-5"
    transform="matrix(0.18461881,0,0,0.1915183,3481.3282,1614.0704)"><path
      class="fil0"
@@ -2726,8 +2694,7 @@
      x2="3437"
      y2="9397"
      id="line12475-9"
-     style="fill:#acc2e6;stroke:#000080;stroke-width:23.4335;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" /></g>
- </g><g
+     style="fill:#acc2e6;stroke:#000080;stroke-width:23.4335;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" /></g>&#10; </g><g
        id="g77248-9"
        transform="matrix(1.2761822,0,0,1.8197182,937.69086,366.09497)"
        style="fill:#e4d1ee;fill-opacity:0.5;stroke:#726769;stroke-opacity:1"><g
@@ -2765,7 +2732,7 @@
          id="tspan17943-0-0-9-9-0-4-9"
          style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.29167px;font-family:Frutiger;-inkscape-font-specification:'Frutiger Italic';fill:#0a1935;fill-opacity:1;stroke-width:0.289713"
          x="1036.4365"
-         y="409.3996">Technical System Boundaries of selected Region</tspan></text><path
+         y="409.3996">Technical system boundaries of selected region</tspan></text><path
        d="m 872.09644,341.92661 c 0.26817,2.02617 2.41349,5.95188 2.68167,7.21823 0.40229,3.03928 -3.88842,5.06542 -2.94982,7.47153 0.53632,1.51962 5.6315,2.15278 5.6315,4.05234 0,1.89954 -1.60901,2.53272 -0.40225,3.92572 0.40225,0.63317 1.34084,0.88643 1.60901,1.64625 0.40224,0.63319 -0.13412,1.51964 0,2.15282 0.13407,0.37989 0.67043,0.25327 0.8045,0.50654 0.67042,0.88647 -0.93859,3.03924 -1.34083,3.79907 -0.80451,1.13972 1.20676,1.77291 1.609,2.91264 0.26814,0.63317 -0.67042,1.39299 -0.26818,1.89952 0.53632,0.75982 1.74308,0.50654 2.27941,1.01309 1.87718,1.64628 1.07268,10.89068 -0.53633,11.14396 -1.74308,0.37989 -4.55883,-6.58507 -6.03374,-2.65937 -0.26818,0.63318 2.14533,1.13973 1.60898,1.51963 -1.60898,1.26637 -3.88841,1.39302 -5.49741,2.27945 -0.26818,0.12665 0,0.75983 -0.26818,0.88645 -1.07268,0.50654 -2.5476,-0.25327 -3.35209,0.3799 -0.67042,0.50654 -0.40223,1.51963 -1.07267,2.02617 -0.26817,0.25328 -0.53633,-0.63318 -0.93857,-0.50654 -1.20678,0.25328 -1.34084,1.7729 -2.14535,2.27944 -0.40223,0.37991 -1.20675,-0.25326 -1.60899,0.12663 -0.40224,0.25328 0,1.0131 -0.40224,1.393 -0.53634,0.63317 -2.01127,-0.50656 -2.41353,-0.50656 -3.35207,0.50656 -3.88841,2.91263 -4.96106,4.9388 -0.26818,0.50656 -0.26818,-1.26634 -0.80452,-1.64628 -0.40225,-0.50651 -1.20675,-0.63317 -1.87716,-0.75979 -1.20677,-0.25331 1.34083,3.79909 4.0225,5.44532 0.26818,0.12665 1.20676,0.25332 1.34084,1.0131 0.40224,1.77291 -1.34084,1.13973 -1.60901,2.53274 -0.1341,0.37998 2.81576,5.06542 3.21801,5.44532 2.27941,2.1528 2.81576,0.63317 4.29068,2.02618 0.93857,0.88645 1.07265,2.27946 2.01124,3.03924 2.14535,1.393 7.91094,3.29257 7.77686,6.58509 -0.13412,3.41914 -0.93858,2.65935 -3.75435,2.02616 -0.26818,0 -0.53633,0.12667 -0.6704,0.37999 -0.26818,1.26639 0.53633,2.65935 -0.80451,3.67242 -1.20676,0.88648 -6.83826,2.15283 -6.97236,4.17902 0,0 3.21801,4.17897 3.21801,4.30558 0.13408,0.12665 -1.74309,1.64628 -1.07266,2.15284 1.47492,1.26635 2.94983,-0.63318 1.74308,3.5458 0,0.2533 -0.26813,0.63316 -0.53634,0.63316 -4.29067,-1.13971 -0.93857,-3.16589 -2.94984,-3.29251 -1.07266,0 -2.01124,0.88645 -3.08391,0.75979 -0.53633,-0.12666 -0.40225,-1.01307 -0.8045,-1.13969 -0.8045,-0.25332 -1.60901,0.37998 -2.27943,0.12666 -0.26816,-0.12666 0.26818,-0.88645 0,-0.88645 -1.609,0.12666 -0.13411,2.15279 -0.53634,2.27941 -1.87716,0.50655 -4.96108,-0.25331 -6.70417,0.37997 -0.53634,0.25333 -0.26817,1.13974 -0.8045,1.39301 -0.53632,0.37998 -1.20674,-0.25331 -1.74307,0.12666 -0.40229,0.12666 0.13406,0.75983 -0.13408,1.01311 -0.13409,0.12666 -4.69292,1.26635 -5.22927,1.01307 -0.26814,-0.25332 0,-0.88645 -0.26814,-1.13973 -0.13411,-0.25331 -0.80451,-0.25331 -0.93859,-0.50652 -0.13408,-0.25331 0.67042,-0.12666 0.53634,-0.37998 -0.53634,-1.64627 -4.29068,0.37998 -5.36335,-0.75982 0,0 0.26818,-0.12666 0.26818,-0.25332 -0.80449,-0.50655 0,1.64629 -0.26818,2.53273 0,0.50652 -2.54758,3.41919 -3.48619,2.53269 -0.53632,-0.50651 0.93861,-1.26634 0.53636,-1.77289 -0.13411,-0.12667 -0.53636,0.37997 -0.80452,0.37997 -0.26816,0 -0.67041,-0.12665 -0.80449,-0.37997 -0.26817,-0.37998 0.67041,-0.88645 0,-1.39302 -0.53632,-0.37996 -0.8045,-1.01306 -1.34084,-1.26629 -0.40223,-0.25332 -0.93858,0.37997 -1.47492,0.25331 -0.26817,-0.25331 0,-0.88649 -0.26817,-1.13977 -0.67042,-0.50651 -0.53634,1.77291 -2.68168,1.13977 -1.47491,-0.50659 -2.4135,-1.89956 -3.88842,-2.27945 -0.13406,0 -4.55883,0.25331 -4.55883,0.25331 -0.53634,-0.25331 -0.53634,-1.13973 -1.07268,-1.39299 -0.1341,-0.25333 0.26818,0.63316 0,0.75981 -0.26817,0.12667 -0.8045,0 -0.93858,-0.2533 -0.13408,-0.37998 0.53634,-0.88645 0.26817,-1.13977 -2.01128,-1.89952 -4.29068,1.51967 -3.88844,1.64628 0.8045,0.12666 1.609,-0.12665 2.41349,0 0.53634,0.12666 -0.93857,0.25331 -1.34082,0.50655 -0.26818,0.12666 0.13406,0.75984 0,0.88645 -3.35209,1.64625 -0.93858,-0.75983 -3.62025,-0.63317 -0.40225,0 -6.57011,1.39301 -6.97235,0.63317 -0.13407,-0.25332 0.8045,-0.37997 0.6704,-0.50655 -1.20673,-0.88645 -1.74307,2.91262 -1.74307,-1.51963 -0.13406,-1.77289 1.20674,-3.41913 1.34084,-5.19204 0,-0.25332 -0.53634,-0.25332 -0.53634,-0.63321 -0.13407,-0.63317 0.13411,-1.26634 0.40223,-1.89952 0,0 1.87718,-2.91262 1.87718,-2.91262 0.13406,-0.75984 0.26817,-3.5458 0.67042,-4.43225 1.07265,-2.02618 3.75431,-3.54581 5.22925,-5.95187 0.53633,-0.8865 -7.50869,-1.77295 -8.04503,-2.15284 -0.40224,-0.37997 -0.1341,-1.13972 -0.53633,-1.51963 -0.67043,-0.50655 -4.9611,1.13973 -5.22925,0.75984 -0.1341,-0.37998 0.40224,-0.88649 0.13407,-1.13974 -4.0225,-3.41917 -1.34082,1.77291 -2.94984,0.12666 -1.34082,-1.26638 -2.01126,-4.179 -3.0839,-4.81217 -0.40228,-0.37998 -1.20676,0 -1.47493,-0.37998 -1.47492,-2.53273 3.88841,-3.54583 2.01125,-5.69864 -0.26817,-0.37997 -3.48617,-0.63317 -4.15659,-3.29252 -1.20675,-4.68557 4.96109,-4.43226 3.08392,-7.34488 -0.40223,-0.63319 -1.609,-0.50655 -1.87716,-1.26637 -0.13412,-0.50654 0.93858,-1.01308 0.80449,-1.51963 0,-0.3799 -0.80449,0.12665 -1.07267,-0.12663 -0.13407,-0.12665 -2.01125,-2.78599 -1.87717,-3.1659 0.13407,-0.50653 1.07267,-0.50653 1.20676,-1.01308 0.40223,-2.15281 -3.48617,-2.91263 -2.27942,-3.16589 0.40223,-0.12665 0.67042,0.3799 0.93858,0.3799 0,0 2.54759,-2.15281 2.54759,-2.15281 0.13407,-0.63317 -1.60901,0.12662 -1.07267,-0.88645 0.40227,-0.88644 1.34082,-1.51961 1.74309,-2.40607 1.20673,-2.78599 -1.74309,-4.81217 -2.5476,-6.20517 -0.13406,-0.25327 0.13411,-0.63317 0.26817,-0.88644 0,-0.25327 -0.26817,-0.63318 0,-0.75981 0.67044,-0.3799 1.47492,0 2.27943,-0.25328 0.26817,-0.12662 -0.26818,-0.88645 0,-0.75982 0.80449,0.25329 1.34083,1.13973 2.27942,1.13973 0.93859,0.12666 4.55883,-1.01308 4.96109,-1.89953 0.40224,-0.88646 -2.54759,-1.01309 -1.34084,-1.77289 2.14533,-1.39301 4.69292,-1.89956 4.15659,-5.06546 -0.13406,-1.77288 -5.09517,-1.01308 -3.88841,-2.91261 0.13406,-0.3799 0.80451,0 0.80451,-0.25329 0.13406,-0.37988 -0.53635,-0.7598 -0.40229,-1.13971 0,-0.25329 0.40229,-0.25329 0.67042,-0.25329 0.93857,0 1.74308,0.37991 2.68167,0.37991 1.07266,0 0.13407,-2.02618 0.53633,-3.03926 0.26818,-0.88647 2.54759,-4.93882 2.27943,-7.09163 0.40223,-0.12665 0.8045,-0.37989 1.20673,-0.88645 0.53635,-0.50655 -0.6704,-0.25327 -1.87714,-0.25327 0,0 0,0 0,0 -0.26817,-0.25328 -0.67043,-0.12662 -0.93859,-0.12662 -0.26817,0 -0.40224,-0.12666 -0.53635,-0.25328 -1.07266,-1.26635 1.87719,-5.19205 2.94985,-5.6986 0.6704,-0.37993 1.47491,0.3799 2.14533,0.3799 10.05626,-0.3799 -10.45852,-1.13972 4.82699,-0.75982 0.13412,0 0.53634,0.12662 0.67045,0.25328 0.80449,1.393 1.34083,7.21825 4.69291,5.95189 1.07267,-0.37989 -1.07267,-9.11778 2.01124,-9.11778 0.26818,0 0.26818,0.75982 0.67044,0.88645 0.40223,0.25328 1.07267,0.25328 1.60899,0.25328 1.34084,0.25328 2.81576,-1.01308 4.02252,-0.50654 0.93857,0.3799 0.93857,1.64626 1.47492,2.40606 0.67041,1.0131 4.29067,7.47153 4.29067,3.1659 0,-0.88645 -2.01127,-0.63318 -2.81575,-1.393 -1.34085,-1.13971 -1.07269,-4.05234 -3.62027,-4.43224 -0.40224,0 -3.48615,0.63318 -3.21799,-1.13972 0.13409,-1.13974 2.01123,-4.68552 0.80448,-6.07854 -0.40226,-0.37988 -3.35209,1.0131 -3.75433,-0.37988 -0.1341,-0.25329 0.80449,0 0.93859,-0.25329 0.26817,-0.25327 -0.93859,-0.75982 -0.67043,-0.75982 1.34085,-0.37988 3.62027,0.88646 4.02251,-1.64625 0,-0.25328 -3.08391,-3.41918 -3.35208,-3.92571 -0.40228,-0.88646 -0.53635,-1.89955 -0.53635,-2.786 0.9386,0.12666 2.54761,0 2.94985,0 1.74309,0.25327 3.48618,1.13972 5.22927,1.393 -0.13411,0.3799 -0.13411,0.50654 0.13406,0.3799 0.53636,-0.3799 0.8045,-1.01309 1.34085,-1.13974 0.26818,0 -0.13411,0.63319 0,0.88646 0.40224,0.25328 0.93859,0.12662 1.34084,0.25328 0.93858,0.12662 1.87715,0.12662 2.54759,0.50653 0.40223,0.25329 0.53633,0.75981 0.53633,1.13971 0,0.12663 -0.26817,0 -0.26817,0 -0.26818,0.12663 -0.80451,0.3799 -0.53634,0.50656 0.13406,0.25327 0.80451,-0.25328 0.93857,0 0.40224,0.63318 0.26821,1.393 0,2.02617 -0.26813,0.63317 -2.14532,1.01308 -1.60898,1.64628 0.67041,0.88645 3.21799,-1.39301 3.35207,-0.25328 0.1341,0.75982 -1.34084,2.15281 -0.53633,2.40607 0.93858,0.37989 0.93858,-1.77288 1.87716,-1.89952 0.80451,-0.12666 3.88845,2.40609 4.55885,2.1528 0.13412,0 2.81576,-2.91261 3.75435,-1.393 1.87717,3.29255 -7.50869,6.7117 -2.41352,7.21825 1.07267,0.12662 1.87719,-1.13973 2.94987,-1.13973 1.34082,0.12667 -0.13412,3.79909 2.81575,1.89955 0.6704,-0.37991 1.07266,-3.5458 2.27941,-4.17899 1.74308,-0.88644 3.62025,-1.26635 4.42475,0.50653 -0.13407,-0.37988 -0.26817,-1.01306 -0.13407,-1.13971 0.8045,-0.88644 1.87718,-1.26636 2.54758,-2.02618 0.80451,-0.88643 0.9386,-2.27944 1.74309,-3.16589 0.26818,-0.25327 2.01126,0.3799 3.62025,0.88645 0.67042,-0.12661 1.34085,-0.25327 1.60901,-0.25327 0.93859,0 0.40225,1.77289 0.93859,2.5327 0.40223,0.50657 1.34083,0.25328 1.74309,0.75983 0.80449,0.63318 1.20675,2.40606 2.41349,2.27945 0.93859,0 2.01127,-0.63318 3.08392,-0.37989 0.40225,0.12662 -0.53632,0.75982 -0.53632,1.13973 0.1341,1.01306 0.53632,2.02617 0.93858,3.03925 0.40223,1.01309 1.74308,1.393 2.81576,1.77291 0.80449,0.25328 1.34084,0.37989 1.74307,0.25328 z m -12.2016,-9.75095 c 0.26818,-1.13974 -0.26817,-2.53273 0.13411,-3.67246 0.40224,-1.13972 4.42473,2.1528 3.62024,1.01309 -0.53632,-0.75982 -2.27941,-0.3799 -2.68165,-1.26635 -0.13411,-0.75984 1.07265,-1.39301 1.609,-2.02618 0.53633,-0.37989 -0.40224,1.51962 0.13407,1.64627 0.93857,0.25328 1.87716,-0.12666 2.68166,0.12661 0.80449,0.25328 -1.07266,1.26636 -0.8045,2.02619 0.26818,0.88645 1.47492,1.01308 1.87717,1.89952 0.26817,0.25328 -1.47493,1.51963 -3.62026,2.02617 -1.07267,0.3799 -2.01125,-1.13971 -2.94984,-1.77287 z"
        id="de-1-2"
        style="opacity:0.72;fill:#e3fcf8;fill-opacity:0.721569;stroke:#000000;stroke-width:1.39508;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.721569"
@@ -2993,7 +2960,7 @@
          id="tspan76759-9-8-7-2"
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:Frutiger;-inkscape-font-specification:Frutiger;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="803.38275"
-         y="834.97015">Gas transport line</tspan></text><text
+         y="834.97015">Gas transfer</tspan></text><text
        xml:space="preserve"
        style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;line-height:1.25;font-family:Frutiger;-inkscape-font-specification:Frutiger;fill:#0a1935;fill-opacity:1;stroke:none;stroke-width:0.264583"
        x="803.38275"
@@ -3003,7 +2970,7 @@
          id="tspan76759-9-8-7-2-3"
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:Frutiger;-inkscape-font-specification:Frutiger;fill:#0a1935;fill-opacity:1;stroke-width:0.264583"
          x="803.38275"
-         y="849.97015">Electricity transmission</tspan></text><text
+         y="849.97015">Electricity transfer</tspan></text><text
        xml:space="preserve"
        style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:7.05556px;line-height:1.25;font-family:Frutiger;-inkscape-font-specification:'Frutiger Bold';fill:#0a1935;fill-opacity:1;stroke:none;stroke-width:0.264583"
        x="988.38275"
