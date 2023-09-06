@@ -13,7 +13,7 @@ default:
   image: gams/gams:44.1.1
 
 stages:
-#  - test
+  - test
   - docs
   - release
 
@@ -72,18 +72,18 @@ stages:
         - remix/framework/**/*
         - tutorials/**/*
 
-# setup-tests:
-#   stage: test
-#   before_script:
-#     - echo "Setting up ci-remix-test environment"
-#   script:
-#     - rm -rf /tmp/gitlab-runner/envs/ci-remix-test
-#     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-test
-#     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
-#     - pip install -e .[dev,polars,excel]
-#   rules:
+setup-tests:
+  stage: test
+  before_script:
+    - echo "Setting up ci-remix-test environment"
+  script:
+    - rm -rf /tmp/gitlab-runner/envs/ci-remix-test
+    - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-test
+    - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
+    - pip install -e .[dev,polars,excel]
+  rules:
 #     - !reference [.test_gams_rules, rules]
-#     - !reference [.test_python_rules, rules]
+    - !reference [.test_python_rules, rules]
 
 setup-docs:
   stage: docs
