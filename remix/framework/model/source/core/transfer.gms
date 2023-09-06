@@ -106,7 +106,7 @@ set pc_transfer_techParam
     lifeTime            "Technical lifetime | Technical life time of the unit for calculating decommissioning | minimum:0 | integer | {span} | OEO_00000339:operational life time"
     freeDecom           "Free decommissioning | Allow decommissioning of the unit before the end of the technical life time | | boolean | {none} | OEO_00000339:program parameter"
     mipLinks            "MIP links | Model the links of the technology as integer values | | boolean | {none} | OEO_00000339:program parameter"
-    flowUpperLimit      "Flow upper limit | Upper limit for the flow factor per  | minimum:0;default:'inf' | number | {none} | OEO_00000104:constraint"
+    flowUpperLimit      "Flow upper limit | Upper limit for the flow factor per  | minimum:0;default:1 | number | {none} | OEO_00000104:constraint"
     /;
 table transfer_techParam(transfer_techs,vintage,pc_transfer_techParam)
 $onDelim
