@@ -20,8 +20,6 @@ This will allow system analysts to inform policy makers and technology
 researchers to gain a better understanding of both the system and individual
 components.
 
-Do not hesitate to ask questions about REMix at the [openmod-Forum](https://forum.openmod.org/tag/remix)
-
 (remix_key_features)=
 
 ## Key Features
@@ -106,6 +104,10 @@ pip install -e ./framework
 -   [Gils et al. (2022): "Model-related outcome differences in power system models with sector coupling - quantification and drivers"](https://doi.org/10.1016/j.rser.2022.112177)[^1]
 -   [Gils et al. (2021): "Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany"](https://doi.org/10.1016/j.renene.2021.08.016)[^1]
 -   [Sasanpour et al. (2021): "Strategic policy targets and the contribution of hydrogen in a 100% renewable European power system"](https://doi.org/10.1016/j.egyr.2021.07.005)[^1]
+
+## Contact
+
+Do not hesitate to ask questions about REMix in the [openmod forum](https://forum.openmod.org/tag/remix).
 
 ## License
 

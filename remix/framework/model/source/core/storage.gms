@@ -222,6 +222,7 @@ $if not exist %gams.scrDir%/storage_levelprofile.csv $log "No profile for storag
 ;
 parameter storage_levelProfileIn(timeData,nodesData,years,storage_techs,pc_storage_levelProfile);
 option storage_levelProfileIn < storage_levelProfileLoad;
+option clear = storage_levelProfileLoad;
 
 $offEmpty
 $onListing
@@ -415,8 +416,8 @@ storage_unitsDecom.l(nodesModel,years,storage_techs,vintage)
     $(storage_decomTech(nodesModel,years,storage_techs,vintage)
       and years.val < sum(yearsToCalc$(ord(yearsToCalc) = 1), yearsToCalc.val))
     = sum((years_a,years_aa)$(sameas(years-1, years_aa)
-                      and years_a.val > years_aa.val - storage_techParam(storage_techs,vintage,'LifeTime')
-                      and years_a.val <= years.val - storage_techParam(storage_techs,vintage,'LifeTime')
+                      and years_a.val > years_aa.val - storage_techParam(storage_techs,vintage,'lifeTime')
+                      and years_a.val <= years.val - storage_techParam(storage_techs,vintage,'lifeTime')
                       and storage_availTech(nodesModel,years_a,storage_techs,vintage)),
         storage_unitsBuild.l(nodesModel,years_a,storage_techs,vintage));
 
@@ -425,14 +426,14 @@ storage_unitsDecom.l(nodesModel,yearsToCalc,storage_techs,vintage)
   = sum(years$
         (years.val < sum(yearsToCalc_a$(ord(yearsToCalc_a) = 1), yearsToCalc_a.val)
           and storage_availTech(nodesModel,years,storage_techs,vintage)
-          and years.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - storage_techParam(storage_techs,vintage,'LifeTime')
-          and years.val <= yearsToCalc.val - storage_techParam(storage_techs,vintage,'LifeTime')),
+          and years.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - storage_techParam(storage_techs,vintage,'lifeTime')
+          and years.val <= yearsToCalc.val - storage_techParam(storage_techs,vintage,'lifeTime')),
       storage_unitsBuild.l(nodesModel,years,storage_techs,vintage))
     + sum(yearsToCalc_a$
         (yearsToCalc_a.val < sum(yearsToCalc_aa$(ord(yearsToCalc_aa) > 1), yearsToCalc_a.val)
           and storage_availTech(nodesModel,yearsToCalc_a,storage_techs,vintage)
-          and yearsToCalc_a.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - storage_techParam(storage_techs,vintage,'LifeTime')
-          and yearsToCalc_a.val <= yearsToCalc.val - storage_techParam(storage_techs,vintage,'LifeTime')),
+          and yearsToCalc_a.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - storage_techParam(storage_techs,vintage,'lifeTime')
+          and yearsToCalc_a.val <= yearsToCalc.val - storage_techParam(storage_techs,vintage,'lifeTime')),
       storage_unitsBuild.l(nodesModel,yearsToCalc_a,storage_techs,vintage));
       ;
 
@@ -598,8 +599,8 @@ Eq_storage_unitsFixedDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
     sum(years$
         (storage_availTech(nodesModelSel,years,storage_techs,vintage)
-          and years.val > sum(yearsToCalc$sameas(yearsToCalc+1, yearsSel), yearsToCalc.val) - storage_techParam(storage_techs,vintage,'LifeTime')
-          and years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')),
+          and years.val > sum(yearsToCalc$sameas(yearsToCalc+1, yearsSel), yearsToCalc.val) - storage_techParam(storage_techs,vintage,'lifeTime')
+          and years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'lifeTime')),
       storage_unitsBuild(nodesModelSel,years,storage_techs,vintage));
 
 * // ### Storage Units Free Decomission
@@ -624,12 +625,12 @@ Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     =g=
     sum(years$
           (storage_availTech(nodesModelSel,years,storage_techs,vintage)
-            and years.val < sum(yearsToCalc$(ord(yearsToCalc)=1), yearsToCalc.val) - storage_techParam(storage_techs,vintage,'LifeTime')),
+            and years.val < sum(yearsToCalc$(ord(yearsToCalc)=1), yearsToCalc.val) - storage_techParam(storage_techs,vintage,'lifeTime')),
         storage_unitsBuild(nodesModelSel,years,storage_techs,vintage))
     + sum(yearsToCalc$
           (storage_availTech(nodesModelSel,yearsToCalc,storage_techs,vintage)
             and yearsToCalc.val >= sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
-            and yearsToCalc.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')),
+            and yearsToCalc.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'lifeTime')),
         storage_unitsBuild(nodesModelSel,yearsToCalc,storage_techs,vintage));
 
 * // ### Storage Units Lower Limit

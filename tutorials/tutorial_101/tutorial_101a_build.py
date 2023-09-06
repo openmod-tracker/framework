@@ -20,7 +20,7 @@
 # For the general structure of REMix tutorials have a look at the README.
 #
 # We build a first base model to be used in later tutorials to build up on and include other energy system
-# components (like energy storage and transportation) as well as technologies (e.g. electric vehicles) and concepts
+# components (like energy storage and transfer) as well as technologies (e.g. electric vehicles) and concepts
 # (e.g. demand response).
 
 # %% [markdown]
@@ -59,7 +59,7 @@ idx = pd.IndexSlice
 #
 # Not all of the lists initialized with the Instance `m` will be filled in this
 # first tutorial.
-# This is especially true for storage technologies and energy transportation.
+# This is especially true for storage technologies and energy transfer.
 # These two concepts (and more) will be introduced in later tutorials.
 #
 # One more note: if you do not provide a feature (i.e. fill an empty list),

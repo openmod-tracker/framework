@@ -8,6 +8,7 @@ import pandas as pd
 
 class GAMSVersionError(Exception):
     """Exeption for newer GAMS Versions."""
+
     pass
 
 
@@ -22,28 +23,33 @@ except ModuleNotFoundError:
     if 37 <= version < 42:
         import gamstransfer as gt
     elif version < 37:
-        raise GAMSVersionError("The REMix Python API is not compatible with GAMS versions below 37, \
-                                you can still run your models using \"gams path/to/remix/framework/model/run_remix.gms\" \
-                                but you might get unexpected problems.")
+        raise GAMSVersionError(
+            'The REMix Python API is not compatible with GAMS versions below 37, \
+            you can still run your models using "gams path/to/remix/framework/model/run_remix.gms" \
+            but you might get unexpected problems.'
+        )
     else:
         try:
             import gams.transfer as gt
         except ModuleNotFoundError:
-            raise GAMSVersionError("It seems that you are using a GAMS version higher than 41, \
-            please install the API as instructed in \
-                https://www.gams.com/latest/docs/API_PY_GETTING_STARTED.html#PY_PIP_INSTALL_BDIST")
+            raise GAMSVersionError(
+                "It seems that you are using a GAMS version higher than 41, \
+                please install the API as instructed in \
+                https://www.gams.com/latest/docs/API_PY_GETTING_STARTED.html#PY_PIP_INSTALL_BDIST"
+            )
 
 
 symbols_without_time = [
-        "indicator_accounting",
-        "indicator_accounting_comp",
-        "indicator_accounting_detailed",
-        "commodity_balance_annual",
-        "transport_line_flows_annual",
-        "storage_flows_annual",
-        "converter_caps",
-        "transport_line_caps",
-        "storage_caps"]
+    "indicator_accounting",
+    "indicator_accounting_comp",
+    "indicator_accounting_detailed",
+    "commodity_balance_annual",
+    "transfer_flows_annual",
+    "storage_flows_annual",
+    "converter_caps",
+    "transfer_caps",
+    "storage_caps"
+]
 
 
 def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) -> pd.DataFrame:
@@ -69,7 +75,7 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) 
 
     if df is None:
         return pd.DataFrame()
-    new_cols = {col: re.sub(r"\_(\d+)$", "",col) for col in df.columns if "_" in col}
+    new_cols = {col: re.sub(r"\_(\d+)$", "", col) for col in df.columns if "_" in col}
     if len(new_cols.values()) != len(set(new_cols.values())):
         unique_cols = {}
         counter = {}
@@ -124,12 +130,16 @@ def write_gdx_symbol_as_csv(gdx: str, symbol: str, directory: str):
         directory (str): Main directory to save gdx file
     """
     df = read_gdx_symbol(gdx, symbol)
-    gams_43 = all(title in df.reset_index().columns for title in ["uni", "element_text"])
+    gams_43 = all(
+        title in df.reset_index().columns for title in ["uni", "element_text"]
+    )
     gams_older = all(title in df.reset_index().columns for title in ["uni", "element"])
     if gams_older or gams_43:
         output = df.index.to_list()
         if len(output) > 0:
-            with open(os.path.join(directory, f"set_{symbol}.csv"), "w", encoding="UTF-8") as out_data:
+            with open(
+                os.path.join(directory, f"set_{symbol}.csv"), "w", encoding="UTF-8"
+            ) as out_data:
                 for element in output:
                     out_data.write(str(element) + "\n")
     elif "element" in df.columns:
@@ -149,7 +159,7 @@ def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: str) -> pd.Da
     Parameters
     ----------
     df : pandas.DataFrame
-        Pandas DataFrame containing time series result data, e.g. commodity_balance, or transport_flows.
+        Pandas DataFrame containing time series result data, e.g. commodity_balance, or transfer_flows.
     timemodel : pandas.DataFrame
         Pandas DataFrame with either the timeModel or preferrably the timeModelToCalc.
 
@@ -172,11 +182,15 @@ def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: str) -> pd.Da
     lvl_post = list(range(len(df.index.names))[df.index.names.index("timeModel") :][1:])
     lvl_reorder = lvl_time + lvl_pre + lvl_post
 
-    mi = pd.MultiIndex.from_product([timemodel.index, df.index.droplevel(lvl_time).unique().to_list()])
+    mi = pd.MultiIndex.from_product(
+        [timemodel.index, df.index.droplevel(lvl_time).unique().to_list()]
+    )
     mi_time = mi.get_level_values(0)
     mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
 
-    idx_new = pd.MultiIndex.from_arrays([mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))])
+    idx_new = pd.MultiIndex.from_arrays(
+        [mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))]
+    )
     idx_new = idx_new.reorder_levels(lvl_reorder)
     idx_new.names = df.index.names
     df = df.reindex(idx_new).fillna(0).sort_index()
@@ -185,7 +199,14 @@ def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: str) -> pd.Da
 
 
 class GDXEval:
-    def __init__(self, gdx: Union[str, dict], fill_ts=True, lazy=True, parallel=True, processes=None) -> None:
+    def __init__(
+        self,
+        gdx: Union[str, dict],
+        fill_ts=True,
+        lazy=True,
+        parallel=True,
+        processes=None,
+    ) -> None:
         """_summary_
 
         Args:
@@ -215,7 +236,9 @@ class GDXEval:
         Returns:
             str: List of available symbols.
         """
-        return "Available symbols:\n" + "\n".join([f"{m}" for m in sorted(self._symbols)])
+        return "Available symbols:\n" + "\n".join(
+            [f"{m}" for m in sorted(self._symbols)]
+        )
 
     def __getitem__(self, key: str) -> pd.DataFrame:
         """Returns the cached Dataframe or loads it from the gdx file in case of lazy loading.
@@ -283,7 +306,10 @@ class GDXEval:
                 with Pool(processes=self._processes) as p:
                     df_list = p.starmap(read_gdx_symbol, arg_list)
             else:
-                df_list = [read_gdx_symbol(pth, key, sel_dict) for pth, key, sel_dict in arg_list]
+                df_list = [
+                    read_gdx_symbol(pth, key, sel_dict)
+                    for pth, key, sel_dict in arg_list
+                ]
 
             # Concat dataframes with additional scenario index
             df_list = [d for d in df_list if not d.empty]
@@ -294,7 +320,11 @@ class GDXEval:
         else:
             df = read_gdx_symbol(self._gdx, key)
 
-        if self._fill_ts and "timeModel" in df.index.names and key not in ["timeModel", "timeModelToCalc"]:
+        if (
+            self._fill_ts
+            and "timeModel" in df.index.names
+            and key not in ["timeModel", "timeModelToCalc"]
+        ):
             if "timeModelToCalc" in self._symbols:
                 df = fill_missing_values_in_timeseries(df, self["timeModelToCalc"])
             elif "timeModel" in self._symbols:
@@ -302,7 +332,14 @@ class GDXEval:
 
         return df
 
-    def export(self, directory: str = ".", keys: list = [], format: str = "csv", sel_dict=None, stacked=False):
+    def export(
+        self,
+        directory: str = ".",
+        keys: list = [],
+        format: str = "csv",
+        sel_dict=None,
+        stacked=False,
+    ):
         """Export gdx files to the given format.
 
         Args:
@@ -333,8 +370,8 @@ class GDXEval:
             if format == "csv":
                 for k in keys:
                     write_gdx_symbol_as_csv(self._gdx, k, directory)
-
-            raise IOError(f"Format {format} is invalid, aborting.")
+            else:
+                raise IOError(f"Format {format} is invalid, aborting.")
 
     def to_xlsx(self, filename="results.xlsx"):
         """Export gdx symbols to xlsx file.

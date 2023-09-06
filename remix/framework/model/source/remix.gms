@@ -29,7 +29,7 @@ $include %sourcedir%/loadgdx.gms
 
 $include %sourcedir%/core/converter.gms
 $include %sourcedir%/core/storage.gms
-$include %sourcedir%/core/transport.gms
+$include %sourcedir%/core/transfer.gms
 $include %sourcedir%/core/sourcesink.gms
 $include %sourcedir%/core/balance.gms
 
@@ -39,7 +39,7 @@ $include %sourcedir%/optiframe.gms
 Model remix /
   M_converter
   M_storage
-  M_transport
+  M_transfer
   M_sourcesink
   M_balance
   M_accounting
@@ -79,7 +79,7 @@ $include %sourcedir%/methods/solve.gms
 * if method is pareto solve the model once and afterwards run multiple points along the pareto front
 $include %sourcedir%/methods/pareto.gms
 
-* if method is mga solve the model once and afterwards maximize the distance metric of indicators
+* if method is mga solve the model once and afterwards maximize the length metric of indicators
 $include %sourcedir%/methods/mga.gms
 
 * if method is iternodes run the model by iterating through all nodesToCalc
