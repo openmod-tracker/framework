@@ -370,8 +370,8 @@ class GDXEval:
             if format == "csv":
                 for k in keys:
                     write_gdx_symbol_as_csv(self._gdx, k, directory)
-
-            raise IOError(f"Format {format} is invalid, aborting.")
+            else:
+                raise IOError(f"Format {format} is invalid, aborting.")
 
     def to_xlsx(self, filename="results.xlsx"):
         """Export gdx symbols to xlsx file.
