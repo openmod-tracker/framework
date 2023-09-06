@@ -25,7 +25,7 @@ set %paramName%Chk(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramName%);
                 and %paramName%Nonzero(%paramIdxPre%,acc%accType%Data,%paramIdxPost%)), 
         %paramName%In(%paramIdxPre%,acc%accType%Data,%paramIdxPost%,"useAnnuity"));
 
-abort$sum(%paramName%Chk(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramName%), 1) "Cannot aggregate technologies with diffrent useAnnuity values."
+abort$sum(%paramName%Chk(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramName%), 1) "Cannot aggregate technologies with different useAnnuity values."
 $endif.checkAnnuity
 
 parameter %paramName%Agg(%paramIdxPre%,%accType%Model,%paramIdxPost%,pc_%paramName%);

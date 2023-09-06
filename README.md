@@ -6,9 +6,9 @@ energy system designs and analysis of interactions between technologies. This
 will allow system analysts to inform policy makers and technology researchers
 to gain a better understanding of both the system and individual components.
 
-The documentation of REMix is hosted online on https://dlr-ve.gitlab.io/esy/remix/framework/.
+The documentation of REMix is hosted online: [REMix docu](https://dlr-ve.gitlab.io/esy/remix/framework/).
 
-Do not hesitate to ask questions about REMix at the [openmod-Forum](https://forum.openmod.org/tag/remix)
+Do not hesitate to ask questions about REMix in the [openmod forum](https://forum.openmod.org/tag/remix).
 
 ## Key Features
 
