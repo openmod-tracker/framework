@@ -22,7 +22,7 @@ readme = "README.md"
 authors = [
     {name = "REMix Developers", email = "remix@dlr.de"},
 ]
-license = {file = LICENSE}
+license = {file = "LICENSE"}
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
