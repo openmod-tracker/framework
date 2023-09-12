@@ -94,6 +94,7 @@ setup-docs:
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-docs
     - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
     - pip install -e .[docs,tutorials]
+    - pip install git+https://github.com/areleu/sphinx-multiversion.git
   rules:
     - !reference [.doc_rules, rules]
 
