@@ -35,7 +35,7 @@ project = "REMix"
 year = "2023"
 author = "DLR"
 copyright = "{0} {1}".format(author, year)
-version, release = __version__.split(" - ")
+version = __version__
 
 extlinks = {
     "issue": ("https://gitlab.com/dlr-ve/esy/remix/framework/-/issues/%s", "#%s"),
