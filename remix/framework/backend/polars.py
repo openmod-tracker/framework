@@ -214,7 +214,7 @@ class PolarsDataset(DirectoryDataset):
             dataframe = pl.read_csv(_input, has_header=has_header, new_columns=columns)
         return dataframe
 
-    def write(self, output_path=None, inspect=False, map_format="dat", profile_format="wide", **kwargs):
+    def write(self, output_path=None, inspect=False, map_format="csv", profile_format="wide", **kwargs):
         """Main inheritance method. Converts DataFrames into .csv files.
 
         Parameters

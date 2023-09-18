@@ -29,9 +29,9 @@ set pc_accounting_converterUnits
     /;
 table accounting_converterUnitsIn(indicator,accNodesData,converter_techs,vintage,pc_accounting_converterUnits)
 $onDelim
-$if exist %gams.scrDir%/accounting_converterunits.csv $include %gams.scrDir%/accounting_converterunits.csv
+$if exist %instancedir%/accounting_converterunits.csv $include %instancedir%/accounting_converterunits.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_converterunits.csv $log "No accounting for converter units included"
+$if not exist %instancedir%/accounting_converterunits.csv $log "No accounting for converter units included"
 ;
 
 ** // INPUT: accounting_converterActivity | IAO:0000100:data set
@@ -45,9 +45,9 @@ set pc_accounting_converterActivity
     /;
 table accounting_converterActivityIn(indicator,accNodesData,converter_techs,vintage,activity,pc_accounting_converterActivity)
 $onDelim
-$if exist %gams.scrDir%/accounting_converteractivity.csv $include %gams.scrDir%/accounting_converteractivity.csv
+$if exist %instancedir%/accounting_converteractivity.csv $include %instancedir%/accounting_converteractivity.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_converteractivity.csv $log "No accounting for converter activities included"
+$if not exist %instancedir%/accounting_converteractivity.csv $log "No accounting for converter activities included"
 ;
 
 ** // INPUT: accounting_converterStartup | IAO:0000100:data set
@@ -64,9 +64,9 @@ set pc_accounting_converterStartup
     /;
 table accounting_converterStartupIn(indicator,accNodesData,converter_techs,vintage,pc_accounting_converterStartup)
 $onDelim
-$if exist %gams.scrDir%/accounting_converterstartup.csv $include %gams.scrDir%/accounting_converterstartup.csv
+$if exist %instancedir%/accounting_converterstartup.csv $include %instancedir%/accounting_converterstartup.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_converterstartup.csv $log "No accounting for converter startups included"
+$if not exist %instancedir%/accounting_converterstartup.csv $log "No accounting for converter startups included"
 ;
 
 ** // INPUT: accounting_storageUnits | IAO:0000100:data set
@@ -85,9 +85,9 @@ set pc_accounting_storageUnits
     /;
 table accounting_storageUnitsIn(indicator,accNodesData,storage_techs,vintage,pc_accounting_storageUnits)
 $onDelim
-$if exist %gams.scrDir%/accounting_storageunits.csv $include %gams.scrDir%/accounting_storageunits.csv
+$if exist %instancedir%/accounting_storageunits.csv $include %instancedir%/accounting_storageunits.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_storageunits.csv $log "No accounting for storage units included"
+$if not exist %instancedir%/accounting_storageunits.csv $log "No accounting for storage units included"
 ;
 
 ** // INPUT: accounting_transferLinks | IAO:0000100:data set
@@ -109,9 +109,9 @@ set pc_accounting_transferLinks
     /;
 table accounting_transferLinksIn(indicator,accLinksData,transfer_techs,vintage,pc_accounting_transferLinks)
 $onDelim
-$if exist %gams.scrDir%/accounting_transferlinks.csv $include %gams.scrDir%/accounting_transferlinks.csv
+$if exist %instancedir%/accounting_transferlinks.csv $include %instancedir%/accounting_transferlinks.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_transferlinks.csv $log "No accounting for transfers per link included"
+$if not exist %instancedir%/accounting_transferlinks.csv $log "No accounting for transfers per link included"
 ;
 
 ** // INPUT: accounting_transferPerLength | IAO:0000100:data set
@@ -133,9 +133,9 @@ set pc_accounting_transferPerLength
     /;
 table accounting_transferPerLengthIn(indicator,accLinksData,transfer_techs,vintage,link_types,pc_accounting_transferPerLength)
 $onDelim
-$if exist %gams.scrDir%/accounting_transferperlength.csv $include %gams.scrDir%/accounting_transferperlength.csv
+$if exist %instancedir%/accounting_transferperlength.csv $include %instancedir%/accounting_transferperlength.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_transferperlength.csv $log "No accounting for transfers per length included"
+$if not exist %instancedir%/accounting_transferperlength.csv $log "No accounting for transfers per length included"
 ;
 
 ** // INPUT: accounting_sourcesinkFlow | IAO:0000100:data set
@@ -150,9 +150,9 @@ set pc_accounting_sourcesinkFlow
     /;
 table accounting_sourcesinkFlowIn(indicator,accNodesData,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
 $onDelim
-$if exist %gams.scrDir%/accounting_sourcesinkflow.csv $include %gams.scrDir%/accounting_sourcesinkflow.csv
+$if exist %instancedir%/accounting_sourcesinkflow.csv $include %instancedir%/accounting_sourcesinkflow.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_sourcesinkflow.csv $log "No accounting for sourcesink flows included"
+$if not exist %instancedir%/accounting_sourcesinkflow.csv $log "No accounting for sourcesink flows included"
 ;
 
 ** // INPUT: accounting_perIndicator | IAO:0000100:data set
@@ -166,9 +166,9 @@ set pc_accounting_perIndicator
     /;
 table accounting_perIndicatorIn(indicator,indicator,accNodesData,accYears,pc_accounting_perIndicator)
 $onDelim
-$if exist %gams.scrDir%/accounting_perindicator.csv $include %gams.scrDir%/accounting_perindicator.csv
+$if exist %instancedir%/accounting_perindicator.csv $include %instancedir%/accounting_perindicator.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_perindicator.csv $log "No accounting for indicator based indicators included"
+$if not exist %instancedir%/accounting_perindicator.csv $log "No accounting for indicator based indicators included"
 ;
 
 ** // INPUT: accounting_indicatorBounds | IAO:0000100:data set
@@ -194,9 +194,9 @@ set pc_accounting_indicatorBounds
     /;
 table accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds)
 $onDelim
-$if exist %gams.scrDir%/accounting_indicatorbounds.csv $include %gams.scrDir%/accounting_indicatorbounds.csv
+$if exist %instancedir%/accounting_indicatorbounds.csv $include %instancedir%/accounting_indicatorbounds.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_indicatorbounds.csv $log "No bounds for indicator included - no objective function set!"
+$if not exist %instancedir%/accounting_indicatorbounds.csv $log "No bounds for indicator included - no objective function set!"
 ;
 
 ** // INPUT: accounting_indicatorBounds_links | IAO:0000100:data set
@@ -215,9 +215,9 @@ set pc_accounting_indicatorBounds_links
     /;
 table accounting_indicatorBounds_linksIn(linksData,years,indicator,pc_accounting_indicatorBounds_links)
 $onDelim
-$if exist %gams.scrDir%/accounting_indicatorbounds_links.csv $include %gams.scrDir%/accounting_indicatorbounds_links.csv
+$if exist %instancedir%/accounting_indicatorbounds_links.csv $include %instancedir%/accounting_indicatorbounds_links.csv
 $offDelim
-$if not exist %gams.scrDir%/accounting_indicatorbounds_links.csv $log "No bounds for indicator per links included"
+$if not exist %instancedir%/accounting_indicatorbounds_links.csv $log "No bounds for indicator per links included"
 ;
 $offEmpty
 $onListing

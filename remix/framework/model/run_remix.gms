@@ -8,6 +8,7 @@ $setglobal remixversion 0.9.2
 $if not set sourcedir           $setglobal sourcedir                 %gams.workdir%%system.dirsep%source
 $if not set datadir             $setglobal datadir                   %gams.workdir%
 $if not set scendir             $setglobal scendir                   .
+$if not set instancedir         $setglobal instancedir               %gams.scrdir%
 
 $if not dexist %datadir%/%scendir% $abort "Error: Data directory %datadir%/%scendir% not found!"
 
