@@ -67,7 +67,7 @@ class Dataset:
         self.logger = lambda x: None
         self.ready = False
 
-    def write(self, output_path=None, inspect=False, fileformat="csv", map_format="csv", profile_format="wide", support_sets=False, **kwargs):
+    def write(self, output_path=None, inspect=False, fileformat="csv", map_format="dat", profile_format="wide", support_sets=False, **kwargs):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Parameters
