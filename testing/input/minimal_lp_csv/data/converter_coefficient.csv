@@ -1,4 +1,4 @@
-,,,,coefficient
+converter_techs,vintage,activity,commodity,coefficient
 CCGT_CH4,2020,Powergen,CH4,-1.587
 CCGT_CH4,2020,Powergen,CO2,0.32
 CCGT_CH4,2020,Powergen,Elec,1.0
