@@ -47,6 +47,8 @@ remix run <argument>
 
 | argument | meaning |
 |:-------- |:------- |
+| `gdx=...` | if argument given, e.g. gdx="all_symbols", will give out an extra *.gdx file with all existing symbols in model, not only those specified in postprocessing |
+| `iis=...` | *.gdx file with all infeasible equations (if any), default 0 |
 | `keep=...` | Keep the scratch directory (e.g. `/225a`) containing files used for the optimization run (usually deleted after a model run), default 0 |
 | `lo=...` | 'log option' of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=3`; `lo=4` will write out a log file). |
 | `profile=...` | activates GAMS profiling to show how long an assignment takes, gives out 10 most computing-expensive operations at the end of the *.lst file |
