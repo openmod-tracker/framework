@@ -24,7 +24,7 @@ keywords as provided in the list below without the prefixing dashes, e.g.
 remix run <argument>
 ```
 
-## REMix specific arguments
+## REMix-specific arguments
 
 | argument | meaning |
 |:-------- |:------- |
@@ -35,9 +35,10 @@ remix run <argument>
 | `--resultfile=...` | Name of the result file. |
 | `--timestart=...` | First time step for the optimization, default 1 |
 | `--timeend=...` | Last time step for the optimization, default 8760 |
+| `--timeres=...` | "time resolution", e.g. timeres=24 aggregates hourly data to daily resolution, default 1 |
 | `--postcalc=...` | Run post-processing of the results (enabled by default) |
 | `--roundts=...` | Automatically round after-comma digits in large profile files where necessary to successfully read them. |
-| `--equlist=...` | Write all equations with all variables in the output remix.lst file, can be helpful for model debugging |
+| `--equlist=...` | Write all equations with all variables in the output remix.lst file, can be helpful for model debugging, should only be used if very few time steps, otherwise GB-sized txt file, default 0 |
 | `--method=...` | Choose method: "solve" run the model with commercial solvers, "pareto" solves the REMix model once and afterwards run multiple points along the pareto front, "mga" solve the model once and afterwards maximize the distance metric of indicators, "iternodes" run the model by iterating through all individual nodes while all connections between nodes are ignored, "pips" builds a annotated gdx file for PIPS-IPM++ |
 | `--gdx_mipconverter=...` | Write the MIP features for converters into the results file |
 | `--gdx_mipstorage=...` | Write the MIP features for storage technologies into the results file |
@@ -48,6 +49,7 @@ remix run <argument>
 |:-------- |:------- |
 | `keep=...` | Keep the scratch directory (e.g. `/225a`) containing files used for the optimization run (usually deleted after a model run), default 0 |
 | `lo=...` | 'log option' of GAMS; ensures that the output from GAMS will be visible in the terminal (`lo=3`; `lo=4` will write out a log file). |
+| `profile=...` | activates GAMS profiling to show how long an assignment takes, gives out 10 most computing-expensive operations at the end of the *.lst file |
 
 ## Important Solver arguments
 
