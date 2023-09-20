@@ -62,7 +62,6 @@ class Dataset:
         self.name = kwargs.get("name", ".")
         self.parent_files = kwargs.get("parent_files", [])
         self.path = kwargs.get("path", None)
-        self.roundts = kwargs.get("roundts", 0)
         self.version = kwargs.get("version", "latest")
 
         self.logger = lambda x: None
@@ -227,6 +226,10 @@ class Dataset:
         filename = name + extension
         if isinstance(data, list):
             data = self._merge_dfs(data)
+
+        roundts = kwargs.get("roundts", 0)
+        if roundts:
+            data = get_limited_df(data, name, _logger=self.logger)
         if not data.empty:
             self.logger(f"Inheriting data for file {name}")
             float_format = kwargs.get("float_format", None)
@@ -465,8 +468,6 @@ class DirectoryDataset(Dataset):
             df_list = [frame for frame in df_list if frame is not None]
             file_schema = self._get_file_schema(path_list[0])
             dataframe = self._merge_dfs(df_list, file_schema)
-            if self.roundts:
-                dataframe = self._get_limited_df(dataframe, name, _logger=self.logger, file_schema=file_schema)
             files[name.replace(".dat", "").replace(".csv", "").lower()] = dataframe
         return files
 
@@ -513,7 +514,7 @@ class DirectoryDataset(Dataset):
             dataframe.columns = dataframe.columns.get_level_values(1)
         return dataframe
 
-    def _get_limited_df(self, df, file, _logger=None, file_schema=None):
+    def _get_limited_df(self, df, file, _logger=None):
         """Placeholder method to get a limited DataFrame.
 
         This method pipes the default :code:`get_limited_df` functionality from
@@ -633,7 +634,6 @@ class DataPackage:
     def __init__(self, path=None, version="latest", **kwargs):
         self.path = path
         self.version = version
-        self.roundts = kwargs.get("roundts", "0")
         self.logger = kwargs.get("logger", lambda x: None)
         self.scenarios = kwargs.get("scenarios", {})
         if isinstance(self.path, str):
@@ -676,7 +676,6 @@ class DataPackage:
         current = self.dataset_class.from_path(
             self.path,
             version=self.version,
-            roundts=self.roundts,
             logger=self.logger,
             inherit=False,
         )
@@ -695,12 +694,11 @@ class DataPackage:
                 parent_files=parent.files,
                 version=self.version,
                 name=name,
-                roundts=self.roundts,
                 logger=self.logger,
                 inherit=False,
             )
 
-    def inherit_scenario(self, scenario, output_path=None, fileformat="dat"):
+    def inherit_scenario(self, scenario, output_path=None, fileformat="dat", roundts=0):
         """Inherit one scenario of the input files.
 
         Parameters
@@ -721,13 +719,13 @@ class DataPackage:
             self.scenarios[scenario].inherit()
         if output_path is not None:
             dataframes = self.scenarios[scenario].write(
-                output_path=output_path, inspect=True, fileformat=fileformat
+                output_path=output_path, inspect=True, fileformat=fileformat, roundts=roundts
             )
         else:
             dataframes = self.scenarios[scenario].dataframes
         return dataframes
 
-    def inherit_all(self, output_path, fileformat="dat"):
+    def inherit_all(self, output_path, fileformat="dat", roundts=0):
         """Inherit all scenarios in the package to individual directories.
 
         Parameters
@@ -748,7 +746,7 @@ class DataPackage:
             if not exists(scenario_output):
                 Path(scenario_output).mkdir(parents=True, exist_ok=True)
             self.inherit_scenario(
-                scenario=scenario, output_path=scenario_output, fileformat=fileformat
+                scenario=scenario, output_path=scenario_output, fileformat=fileformat, roundts=roundts
             )
 
     def export(self, output_path, fileformat="csv", map_format="dat", profile_format="wide", support_sets=False, **kwargs):
@@ -789,7 +787,6 @@ class DataPackage:
                     parent_files=[],
                     version=self.version,
                     name=k,
-                    roundts=self.roundts,
                     logger=self.logger,
                     inherit=True,
                     **kwargs

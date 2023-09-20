@@ -17,7 +17,7 @@ $offListing
 ** // SET: timeData | Time data | OEO_00140043:time stamp | set_timedata.csv
 set timeData   "Time data describes the time steps of the input data." / t0001*t8760 /;
 
-$ifthen.timemap not exist %gams.scrDir%/map_aggregatetimemodel.csv
+$ifthen.timemap not exist %instancedir%/map_aggregatetimemodel.csv
 
 $if not set timeres        $setglobal timeres              1
 $eval timeModelSteps ceil(card(timeData)/%timeres%)
@@ -54,14 +54,14 @@ $offVerbatim
 $else.timemap
 set timeModel(*) /
 $onDelim
-$if exist %gams.scrDir%/set_timemodel.csv $include %gams.scrDir%/set_timemodel.csv
+$if exist %instancedir%/set_timemodel.csv $include %instancedir%/set_timemodel.csv
 $offDelim
-$if not exist %gams.scrDir%/set_timemodel.csv $log "No set elements for timeModel included."
+$if not exist %instancedir%/set_timemodel.csv $log "No set elements for timeModel included."
 /;
 
 set timeModelToCalc(timeModel) /
 $onDelim
-$if exist %gams.scrDir%/set_timemodel.csv $include %gams.scrDir%/set_timemodel.csv
+$if exist %instancedir%/set_timemodel.csv $include %instancedir%/set_timemodel.csv
 $offDelim
 /;
 
@@ -71,9 +71,9 @@ $offDelim
 * // Description: Aggregate time model describes the mapping between model time and data time.
 set timeMapping(timeData, timeModel) /
 $onDelim
-$if exist %gams.scrDir%/map_aggregatetimemodel.csv $include %gams.scrDir%/map_aggregatetimemodel.csv
+$if exist %instancedir%/map_aggregatetimemodel.csv $include %instancedir%/map_aggregatetimemodel.csv
 $offDelim
-$if not exist %gams.scrDir%/map_aggregatetimemodel.csv $log "No set elements for timeData to timeModel mapping included, automatic mapping."
+$if not exist %instancedir%/map_aggregatetimemodel.csv $log "No set elements for timeData to timeModel mapping included, automatic mapping."
 /;
 $offDelim
 
@@ -94,28 +94,28 @@ $if not set aggregatelinks   $setglobal aggregatelinks    1
 ** // SET: nodesModel | Nodes model | BFO_0000006:spatial region | set_nodesmodel.csv
 set nodesModel(*) "Nodes model describes the model regions." /
 $onDelim
-$if exist %gams.scrDir%/set_nodesmodel.csv $include %gams.scrDir%/set_nodesmodel.csv
+$if exist %instancedir%/set_nodesmodel.csv $include %instancedir%/set_nodesmodel.csv
 $offDelim
-$if not exist %gams.scrDir%/set_nodesmodel.csv $log "No set elements for nodesModel included - you need to specify regions in order to run the model!"
+$if not exist %instancedir%/set_nodesmodel.csv $log "No set elements for nodesModel included - you need to specify regions in order to run the model!"
 /;
 alias (nodesModel,nodesModel_a,nodesModel_start,nodesModel_end)
 * Developer note: Nodes data can consist of OEO_00020036 and OEO_00020034:study subregion  almost never from OEO_00020032 and OEO_00020035 unless they are the same, so one model region models.
 ** // SET: nodesData | Nodes data | BFO_0000006:spatial region | set_nodesdata.csv
 set nodesData(*) "Nodes data describes the model data nodes." /
 $onDelim
-$if exist %gams.scrDir%/set_nodesdata.csv $include %gams.scrDir%/set_nodesdata.csv
+$if exist %instancedir%/set_nodesdata.csv $include %instancedir%/set_nodesdata.csv
 $offDelim
-$if not exist %gams.scrDir%/set_nodesdata.csv $log "No set elements for nodesData included - you need to specify regions in order to run the model!"
+$if not exist %instancedir%/set_nodesdata.csv $log "No set elements for nodesData included - you need to specify regions in order to run the model!"
 /;
 
 ** // SET: nodesModelToCalc | Nodes Model Selected | OEO_00020034:study subregion | set_nodesmodelsel.csv
 set nodesModelToCalc(nodesModel) "Nodes model to calculate describes the model data nodes to be accounted for." /
 $onDelim
-$if exist %gams.scrDir%/set_nodesmodelsel.csv $include %gams.scrDir%/set_nodesmodelsel.csv
+$if exist %instancedir%/set_nodesmodelsel.csv $include %instancedir%/set_nodesmodelsel.csv
 $offDelim
-$if not exist %gams.scrDir%/set_nodesmodelsel.csv $log "No set elements for nodesModelSel included, using all elements in nodesModel."
+$if not exist %instancedir%/set_nodesmodelsel.csv $log "No set elements for nodesModelSel included, using all elements in nodesModel."
 $offDelim
-$if not exist %gams.scrDir%/set_nodesmodelsel.csv #nodesModel
+$if not exist %instancedir%/set_nodesmodelsel.csv #nodesModel
 /;
 alias (nodesModelToCalc,nodesModelToCalc_a,nodesModelToCalc_start,nodesModelToCalc_end)
 
@@ -128,12 +128,12 @@ alias (nodesModelSel,nodesModelSel_a)
 * // Description: Aggregate nodes model describes the mapping between model nodes and data nodes.
 set aggregateNodesModel(nodesData,nodesModel)  /
 $onDelim
-$if exist %gams.scrDir%/map_aggregatenodesmodel.csv $include %gams.scrDir%/map_aggregatenodesmodel.csv
+$if exist %instancedir%/map_aggregatenodesmodel.csv $include %instancedir%/map_aggregatenodesmodel.csv
 $offDelim
-$if not exist %gams.scrDir%/map_aggregatenodesmodel.csv $log "No set elements for nodesData to nodesModel mapping included, automatic mapping based on same names."
+$if not exist %instancedir%/map_aggregatenodesmodel.csv $log "No set elements for nodesData to nodesModel mapping included, automatic mapping based on same names."
 /;
 $offDelim
-$if not exist %gams.scrDir%/map_aggregatenodesmodel.csv aggregateNodesModel(nodesData,nodesModel)$(sameas(nodesData,nodesModel)) = yes;
+$if not exist %instancedir%/map_aggregatenodesmodel.csv aggregateNodesModel(nodesData,nodesModel)$(sameas(nodesData,nodesModel)) = yes;
 set map_nodesModel(nodesModel,nodesData) "Map between link and data nodes";
 option map_nodesModel < aggregateNodesModel;
 
@@ -156,9 +156,9 @@ set dummy_year_ordering          / 1900*2200 /;
 ** // SAME: vintage | years
 set vintage(*) "Vintage describes the technologies vintage classes." /
 $onDelim
-$if exist %gams.scrDir%/set_years.csv $include %gams.scrDir%/set_years.csv
+$if exist %instancedir%/set_years.csv $include %instancedir%/set_years.csv
 $offDelim
-$if not exist %gams.scrDir%/set_years.csv $log "No set elements for vintage included - you need to specify years in order to run the model!"
+$if not exist %instancedir%/set_years.csv $log "No set elements for vintage included - you need to specify years in order to run the model!"
 /;
 alias (vintage,vintage_a);
 * Developer note: years contains both OEO_00020097:scenario year (Scenario Year) and OEO_00020098 (Scenario Horizon) but the data input comprises only of OEO_00020097:scenario year
@@ -167,17 +167,17 @@ alias (vintage,vintage_a);
 ** // SET: years | Years | OEO_00020097:scenario year | set_years.csv
 set years(*) "Years describes the modelling years." /
 $onDelim
-$if exist %gams.scrDir%/set_years.csv $include %gams.scrDir%/set_years.csv
+$if exist %instancedir%/set_years.csv $include %instancedir%/set_years.csv
 $offDelim
-$if not exist %gams.scrDir%/set_years.csv $log "No set elements for years included - you need to specify years in order to run the model!"
+$if not exist %instancedir%/set_years.csv $log "No set elements for years included - you need to specify years in order to run the model!"
 /;
 * Developer note: Missing concept for study year.
 ** // SET: yearsToCalc | Years to calculate | OEO_00020097:scenario year | set_yearssel.csv
 set yearsToCalc(years) "Years to calculate describes the subset of years the model calculates." /
 $onDelim
-$if exist %gams.scrDir%/set_yearssel.csv $include %gams.scrDir%/set_yearssel.csv
+$if exist %instancedir%/set_yearssel.csv $include %instancedir%/set_yearssel.csv
 $offDelim
-$if not exist %gams.scrDir%/set_yearssel.csv $log "No set elements for yearsSel included - you need to specify years in order to run the model!"
+$if not exist %instancedir%/set_yearssel.csv $log "No set elements for yearsSel included - you need to specify years in order to run the model!"
 /;
 alias (years,years_a,years_aa);
 ** // SAME: yearsCom | years
@@ -195,9 +195,9 @@ yearsLen(yearsToCalc)
 ** // SET: activity | Activities | BFO_0000015:process | set_activities.csv
 set activity(*) "Activity describes the storage and converter activities." /
 $onDelim
-$if exist %gams.scrDir%/set_activities.csv $include %gams.scrDir%/set_activities.csv
+$if exist %instancedir%/set_activities.csv $include %instancedir%/set_activities.csv
 $offDelim
-$if not exist %gams.scrDir%/set_activities.csv $log "No set elements for activities included."
+$if not exist %instancedir%/set_activities.csv $log "No set elements for activities included."
 /;
 
 * ==== grid segments ====
@@ -205,9 +205,9 @@ $if not exist %gams.scrDir%/set_activities.csv $log "No set elements for activit
 ** // SET: gridSegments | Grid segments | BFO_0000026:one-dimensional spatial region | set_gridsegments.csv
 set gridSegments(*) "Grid segments" /
 $onDelim
-$if exist %gams.scrDir%/set_gridsegments.csv $include %gams.scrDir%/set_gridsegments.csv
+$if exist %instancedir%/set_gridsegments.csv $include %instancedir%/set_gridsegments.csv
 $offDelim
-$if not exist %gams.scrDir%/set_gridsegments.csv $log "No set elements for grid segments included."
+$if not exist %instancedir%/set_gridsegments.csv $log "No set elements for grid segments included."
 /;
 
 
@@ -215,9 +215,9 @@ $if not exist %gams.scrDir%/set_gridsegments.csv $log "No set elements for grid 
 ** // SET: linksData | Links data | BFO_0000026:one-dimensional spatial region | set_linksdata.csv
 set linksData(*) "Links data describes the transfer links in the data." /
 $onDelim
-$if exist %gams.scrDir%/set_linksdata.csv $include %gams.scrDir%/set_linksdata.csv
+$if exist %instancedir%/set_linksdata.csv $include %instancedir%/set_linksdata.csv
 $offDelim
-$if not exist %gams.scrDir%/set_linksdata.csv $log "No set elements for linksData included."
+$if not exist %instancedir%/set_linksdata.csv $log "No set elements for linksData included."
 /;
 
 alias (linksData, linksData_a)
@@ -235,9 +235,9 @@ set cycles / c1*c%maxcycle% /;
 ** // SET: link_types | Link types | OEO_00000331:portion of matter | set_link_types.csv
 set link_types(*) "Link types" /
 $onDelim
-$if exist %gams.scrDir%/set_link_types.csv $include %gams.scrDir%/set_link_types.csv
+$if exist %instancedir%/set_link_types.csv $include %instancedir%/set_link_types.csv
 $offDelim
-$if not exist %gams.scrDir%/set_link_types.csv $log "No set elements for link types included."
+$if not exist %instancedir%/set_link_types.csv $log "No set elements for link types included."
 /;
 
 
@@ -246,9 +246,9 @@ $if not exist %gams.scrDir%/set_link_types.csv $log "No set elements for link ty
 ** // SET: commodity | Commodities | OEO_00020067:commodity | set_commodities.csv
 set commodity(*) "Commodity describes the energy carriers (e.g. electricity, heat, fuel)." /
 $onDelim
-$if exist %gams.scrDir%/set_commodities.csv $include %gams.scrDir%/set_commodities.csv
+$if exist %instancedir%/set_commodities.csv $include %instancedir%/set_commodities.csv
 $offDelim
-$if not exist %gams.scrDir%/set_commodities.csv $log "No set elements for commodities included."
+$if not exist %instancedir%/set_commodities.csv $log "No set elements for commodities included."
 /;
 alias (commodity,commodity_a)
 
@@ -257,9 +257,9 @@ alias (commodity,commodity_a)
 ** // SET: indicator | Indicators | OEO_00000350:quantity value | set_indicators.csv
 set indicator(*) "Indicator describes techno-economic parameters for units, links and activities, which are balanced across temporal and spatial scales." /
 $onDelim
-$if exist %gams.scrDir%/set_indicators.csv $include %gams.scrDir%/set_indicators.csv
+$if exist %instancedir%/set_indicators.csv $include %instancedir%/set_indicators.csv
 $offDelim
-$if not exist %gams.scrDir%/set_indicators.csv $log "No set elements for indicators included."
+$if not exist %instancedir%/set_indicators.csv $log "No set elements for indicators included."
 /;
 alias (indicator,indicator_a,indicator_aa)
 
@@ -268,38 +268,38 @@ alias (indicator,indicator_a,indicator_aa)
 * ==== technologies ====
 $onMulti
 set techs(*) "Techs describes the converter, sources and sinks, storage and transfer technologies." /
-$if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
+$if exist %instancedir%/set_converter_techs.csv $include %instancedir%/set_converter_techs.csv
 /
 set techs(*) /
-$if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
+$if exist %instancedir%/set_storage_techs.csv $include %instancedir%/set_storage_techs.csv
 /
 set techs(*) /
-$if exist %gams.scrDir%/set_transfer_techs.csv $include %gams.scrDir%/set_transfer_techs.csv
+$if exist %instancedir%/set_transfer_techs.csv $include %instancedir%/set_transfer_techs.csv
 /
 set techs(*) /
-$if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
+$if exist %instancedir%/set_sourcesink_techs.csv $include %instancedir%/set_sourcesink_techs.csv
 /;
 $offMulti
 ** // SET: converter_techs | Converter technologies | OEO_00020102:energy transformation unit | set_converter_techs.csv
 set converter_techs(techs) "Converter techs describes the converter technologies in the model." /
-$if exist %gams.scrDir%/set_converter_techs.csv $include %gams.scrDir%/set_converter_techs.csv
-$if not exist %gams.scrDir%/set_converter_techs.csv $log "No set elements for converter technologies included."
+$if exist %instancedir%/set_converter_techs.csv $include %instancedir%/set_converter_techs.csv
+$if not exist %instancedir%/set_converter_techs.csv $log "No set elements for converter technologies included."
 /;
 ** // SET: storage_techs | Storage technologies | OEO_00000159:energy storage object | set_storage_techs.csv
 set storage_techs(techs) "Storage techs describes the storage technologies in the model." /
-$if exist %gams.scrDir%/set_storage_techs.csv $include %gams.scrDir%/set_storage_techs.csv
-$if not exist %gams.scrDir%/set_storage_techs.csv $log "No set elements for storage technologies included."
+$if exist %instancedir%/set_storage_techs.csv $include %instancedir%/set_storage_techs.csv
+$if not exist %instancedir%/set_storage_techs.csv $log "No set elements for storage technologies included."
 /;
 * Developer Note: Transfer techs are grid components, there is no class that contains both links and gas pipelines.
 ** // SET: transfer_techs | Transfer technologies | OEO_00020006:grid component | set_transfer_techs.csv
 set transfer_techs(techs) "Transfer techs describes the transfer technologies in the model." /
-$if exist %gams.scrDir%/set_transfer_techs.csv $include %gams.scrDir%/set_transfer_techs.csv
-$if not exist %gams.scrDir%/set_transfer_techs.csv $log "No set elements for transfer technologies included."
+$if exist %instancedir%/set_transfer_techs.csv $include %instancedir%/set_transfer_techs.csv
+$if not exist %instancedir%/set_transfer_techs.csv $log "No set elements for transfer technologies included."
 /;
 ** // SET: sourcesink_techs | Source and Sink technologies | OEO_00020102:energy transformation unit | set_sourcesink_techs.csv
 set sourcesink_techs(techs) "Sources and sinks describes the source and sink technologies in the model." /
-$if exist %gams.scrDir%/set_sourcesink_techs.csv $include %gams.scrDir%/set_sourcesink_techs.csv
-$if not exist %gams.scrDir%/set_sourcesink_techs.csv $log "No set elements for source and sink technologies included."
+$if exist %instancedir%/set_sourcesink_techs.csv $include %instancedir%/set_sourcesink_techs.csv
+$if not exist %instancedir%/set_sourcesink_techs.csv $log "No set elements for source and sink technologies included."
 /;
 
 * Developer note: Degradation states and vintaging. We are missing concepts to represent age of technologies in the system.
@@ -309,9 +309,9 @@ set degradation_states "storage degradation unit states" / new "Default state. N
 $onmulti
 Set degradation_states "user definded unit states" /
 $ondelim
-$if exist %gams.scrDir%/set_degradation_states.csv $include %gams.scrDir%/set_degradation_states.csv
+$if exist %instancedir%/set_degradation_states.csv $include %instancedir%/set_degradation_states.csv
 $offdelim
-$if not exist %gams.scrDir%/set_degradation_states.csv $log "No set elements for storage degradation states included."
+$if not exist %instancedir%/set_degradation_states.csv $log "No set elements for storage degradation states included."
 /;
 $offmulti
 
@@ -320,9 +320,9 @@ $offmulti
 set soc_statesIn(*) "States of charge."
 /
 $onDelim
-$if exist %gams.scrDir%/set_soc.csv $include %gams.scrDir%/set_soc.csv
+$if exist %instancedir%/set_soc.csv $include %instancedir%/set_soc.csv
 $offDelim
-$if not exist %gams.scrDir%/set_soc.csv $log "No set elements for SoC included."
+$if not exist %instancedir%/set_soc.csv $log "No set elements for SoC included."
 /;
 
 * ==== transfer links aggregation ====
@@ -338,9 +338,9 @@ set pc_transfer_linkStartEnd
     /;
 table transfer_linkStartEndLoad(linksData,nodesData,pc_transfer_linkStartEnd)
 $onDelim
-$if exist %gams.scrDir%/transfer_linkstartend.csv $include %gams.scrDir%/transfer_linkstartend.csv
+$if exist %instancedir%/transfer_linkstartend.csv $include %instancedir%/transfer_linkstartend.csv
 $offDelim
-$if not exist %gams.scrDir%/transfer_linkstartend.csv $log "No start-end mapping for transfer links included - this deactivates all links!"
+$if not exist %instancedir%/transfer_linkstartend.csv $log "No start-end mapping for transfer links included - this deactivates all links!"
 ;
 parameter transfer_linkStartEndIn(nodesData,linksData,pc_transfer_linkStartEnd);
 option transfer_linkStartEndIn < transfer_linkStartEndLoad;
@@ -461,9 +461,9 @@ set accNodesLoad(*) "Accounting nodes are the model accounting regions."
 /
   global
 $onDelim
-$if exist %gams.scrDir%/set_accnodes.csv $include %gams.scrDir%/set_accnodes.csv
+$if exist %instancedir%/set_accnodes.csv $include %instancedir%/set_accnodes.csv
 $offDelim
-$if not exist %gams.scrDir%/set_accnodes.csv $log "No set elements for accounting nodes included."
+$if not exist %instancedir%/set_accnodes.csv $log "No set elements for accounting nodes included."
 /;
 ** // UNION: accNodesData | Accounting and data nodes | BFO_0000006:spatial region | set_accnodesdata.csv
 set accNodesData "Accounting nodes data describes the nodes to be accounted for in the data."
@@ -528,9 +528,9 @@ $offMulti
 set map_accNodesLoad(nodesData,accNodesModel)
 /
 $onDelim
-$if exist %gams.scrDir%/map_accnodes.csv $include %gams.scrDir%/map_accnodes.csv
+$if exist %instancedir%/map_accnodes.csv $include %instancedir%/map_accnodes.csv
 $offDelim
-$if not exist %gams.scrDir%/map_accnodes.csv $log "No set elements for nodesData to nodesAcc mapping included."
+$if not exist %instancedir%/map_accnodes.csv $log "No set elements for nodesData to nodesAcc mapping included."
 /;
 $onListing
 $offEmpty

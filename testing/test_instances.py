@@ -202,6 +202,8 @@ class ModelRun:
         self.remix_parameters["logfile"] = os.path.join(tc_path, self.remix_parameters["logfile"])
         self.remix_parameters["output"] = os.path.join(tc_path, self.remix_parameters["output"])
         self.remix_parameters["optdir"] = os.path.join(tc_path, self.remix_parameters["optdir"])
+        if "instancedir" in self.remix_parameters:
+            self.remix_parameters["instancedir"] = os.path.join(tc_path, self.remix_parameters["instancedir"])
 
     def exec(self):
         self.check_files()
