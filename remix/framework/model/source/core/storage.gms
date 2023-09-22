@@ -3,6 +3,10 @@
 
 * // # core_storage
 * // The equations in this file describe the storages in the model.
+$onVerbatim
+$if not set cyclicstor        $setglobal cyclicstor         1
+$offVerbatim
+
 
 * // ## Variables
 * // {special_table_storage_variables}
@@ -85,6 +89,8 @@ set pc_storage_reservoirParam
     unitsLowerLimit     "Units Lower Limit | Lower limit on total number of units for all vintage classes | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'] | number | {units} | OEO_00000104:constraint",
     unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units for all vintage classes | minimum:0;moreThan:['unitsBuild'];default:'inf' | number | {units} | OEO_00000104:constraint",
     noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} | OEO_00000339:program parameter"
+    nonCyclic           "Non-cyclic storage level | Do not link storage level before first hour to last hour | | boolean | {none} | OEO_00000339:program parameter"
+    initialLevel        "No Expansion | Relative storage level before first timestep in case of non-cyclic storage  |  minimum:0;lessThan:1 | number | {none} | MISSING_TERM:State of charge"
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $onDelim
