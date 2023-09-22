@@ -150,7 +150,7 @@ def write_gdx_symbol_as_csv(gdx: str, symbol: str, directory: str):
             df.to_csv(os.path.join(directory, f"{symbol}.csv"))
 
 
-def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: str) -> pd.DataFrame:
+def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: pd.DataFrame) -> pd.DataFrame:
     """Fill missing values (0.0) in timeseries.
 
     GAMS truncates the result data where a value is equal to 0. In time series plotting, this is disadvantagous,
@@ -329,6 +329,8 @@ class GDXEval:
                 df = fill_missing_values_in_timeseries(df, self["timeModelToCalc"])
             elif "timeModel" in self._symbols:
                 df = fill_missing_values_in_timeseries(df, self["timeModel"])
+            else:
+                df = fill_missing_values_in_timeseries(df, pd.DataFrame(index=df.index.get_level_values("timeModel").unique()))
 
         return df
 
