@@ -236,7 +236,7 @@ class ModelRun:
             raise RuntimeError("Suspiciously few .dat/.csv files!")
 
     def read_cfg(self):
-        cfg_files = [__testingpath__ + '/testing_global.yaml']
+        cfg_files = [__testingpath__.as_posix() + '/testing_global.yaml']
         if self.config_file is not None:
             cfg_files.append(self.tc_path + '/' + self.config_file)
         for cfg_file in cfg_files:
