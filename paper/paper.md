@@ -63,13 +63,13 @@ bibliography: paper.bib
 
 ---
 
-# Summary 
+# Summary
 
 REMix is a framework for modeling energy systems of almost any temporal, spatial, and technological scale and detail. It can be used to model processes of extraction, storage, conversion, transfer
 and demand for any commodity, usually representing energy carriers such as electricity, gases, or heat, and to flexibly link them with each other. All processes can be characterized by indicators
 such as costs or CO<sub>2</sub> emissions. The mathematical core of the framework allows integer and continuous decision variables and the objective function includes one or more indicators. Energy
 system infrastructures can be considered for both economic dispatch as well as capacity expansion planning along either single target years or full infrastructure pathways. Research subjects are
-usually regional to continental systems, and their transformation to a climate-neutral energy supply. 
+usually regional to continental systems, and their transformation to a climate-neutral energy supply.
 
 # Statement of need
 
@@ -83,7 +83,7 @@ Earlier versions of the framework were used to build numerous energy system mode
 They form the basis for the version published here. Its novelty consists in the combination of multiple features required to address current challenges of energy systems research [@Pfenninger2014].
 These include the integrative optimization of consistent transformation pathways of sector-coupled systems, multi-criteria optimization and evaluation, and the ability to efficiently compute models
 of ever-increasing complexity by its link to the parallel solver PIPS-IPM++ for High Performance Computing. This version of REMix is used in numerous ongoing research projects, including
-[@Sesame2022; @UNSEEN2022; @ReMo2022]. Resulting publications include [@Wetzel2022; @Manjunath2020].
+[@Sesame2022; @UNSEEN2022; @ReMo2022]. Resulting publications include [@Wetzel2023; @Manjunath2020].
 
 ![Classification of REMix in the categories of energy system models according to @Cao2021b.](ESOM_scope.pdf)
 
@@ -105,7 +105,7 @@ modules feature techno-economic parameters, limit the technology activity and al
 Sources and sinks allow for flows of commodities into and out of a model's boundaries, e.g. representing exogenous demands, fuel imports, and emissions. Converters allow for the transformation
 of any number of input commodities into any number of output commodities. Converters can be given activity profiles to model time-constraint activities such as the availability of variable
 renewable energy sources. In contrast to converters, storage reservoirs are defined for one specific commodity. They are usually set up with one or more converters that fill and empty the storage.
-The transfer module enables commodity flows between model regions. For electric grids, direct-current optimal power flow (DC-OPF) is implemented as a way of modeling alternating current grids. 
+The transfer module enables commodity flows between model regions. For electric grids, direct-current optimal power flow (DC-OPF) is implemented as a way of modeling alternating current grids.
 The technology modules are complemented by a balance module that employs a conservation equation for every commodity bus across all model regions and time steps.
 
 ### Indicator accounting
@@ -128,6 +128,6 @@ any indicators the objective function is automatically reformulated to a single 
 The development of REMix was financed through numerous projects. The most important third-party funded projects include UNSEEN (FKZ 03EI1004A), Sesame Seed (FKZ 03EI1021B), ReMoDigital (FKZ 03EI1020B),
 Fahrplan Gaswende (FKZ 03EI1030B), Ariadne (FKZ 03SFK5B0), MuSeKo (FKZ 03ET4038B), INTEEVER-II (FKZ 03ET4069A), START (FKZ 03EK3046D), and BEAM-ME (FKZ 03ET4023A), for which we thank the German Federal
 Ministry of Economics and Climate Protection and the German Federal Ministry of Education and Research. In addition, funding was provided through various projects implemented as part of the basic funding
-of the Helmholtz Association's Energy System Design research program. 
+of the Helmholtz Association's Energy System Design research program.
 
 # References
