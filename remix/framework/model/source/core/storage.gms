@@ -796,6 +796,14 @@ Eq_storage_cRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,stora
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    - storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    - (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic")
+            and ord(timeModelToCalc)=1)
     =l=
     storage_techParam(storage_techs,vintage,"maxCRate")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
@@ -810,6 +818,14 @@ Eq_storage_eRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,stora
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    - storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    - (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic")
+            and ord(timeModelToCalc)=1)
     =g=
     - storage_techParam(storage_techs,vintage,"maxERate")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
@@ -825,7 +841,15 @@ Eq_storage_charge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     storage_charge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =g=
     storage_level(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    - storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    - (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic")
+            and ord(timeModelToCalc)=1);
 
 * // ### Storage Discharging
 * // Decreases in storage levels are accounted as discharging amounts.
@@ -837,6 +861,14 @@ Eq_storage_discharge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storag
     storage_discharge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =g=
     storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    + storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    + (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic")
+            and ord(timeModelToCalc)=1)
     - storage_level(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
 
 * // ### Storage Level Sum (degradation)
@@ -996,6 +1028,14 @@ Eq_storage_cRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,s
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    - storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    - (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic")
+            and ord(timeModelToCalc)=1)
     =l=
     storage_sizeParam(storage_techs,vintage,commodity,"size")
     * sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states),
@@ -1012,6 +1052,14 @@ Eq_storage_eRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,s
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    - storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+    - (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic")
+            and ord(timeModelToCalc)=1)
     =g=
     - storage_sizeParam(storage_techs,vintage,commodity,"size")
     * sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states),
