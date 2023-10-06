@@ -770,7 +770,7 @@ Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     ..
     storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =e=
-    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+    - storage_level(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
       * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
     + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs")
     + (storage_techParam(storage_techs,vintage,"chargingLoss")
@@ -783,7 +783,7 @@ Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     - storage_sizeParam(storage_techs,vintage,commodity,"size")
       * sum(soc_states$(storage_usedTechSoCState(storage_techs,vintage,soc_states)
                         and storage_validSoCRange(storage_techs,vintage)),
-            storage_unitsSoC(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
+            storage_unitsSoC(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
             * storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
             * storage_SoCParam(storage_techs,vintage,soc_states,"selfdischarge"));
 
