@@ -15,7 +15,8 @@ On top of that, you can find the source code documentation:
 :hidden:
 
 modeling-concept/index
-tech-docs/index
 cli-arguments
+debugging-hints
+tech-docs/index
 ../zliterature
 ```

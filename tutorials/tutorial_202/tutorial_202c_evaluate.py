@@ -324,7 +324,7 @@ plot_total_capacities(
 plt.legend(loc="upper left")
 plt.ylabel("Total capacity in GW")
 plt.title("Installed generator capacities of R1_model: Infinite")
-# Medium
+# Loose
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
@@ -333,7 +333,7 @@ plot_total_capacities(
 )
 plt.legend(loc="upper left")
 plt.ylabel("Total capacity in GW")
-plt.title("Installed generator capacities of R1_model: Medium")
+plt.title("Installed generator capacities of R1_model: Loose")
 # Tight
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)

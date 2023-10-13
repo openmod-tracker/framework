@@ -10,11 +10,11 @@ $onVerbatim
 $if not set opfmethod        $setglobal opfmethod         angle
 
 $iftheni.opfmethod %opfmethod%==kirchhoff
-$log Transfer: Using Kirchhoff DC optimal power flow
+$log Transfer: Using Kirchhoff DC optimal power flow (for AC links)
 $elseifi.opfmethod %opfmethod%==angle
-$log Transfer: Using voltage angle-based DC optimal power flow
+$log Transfer: Using voltage angle-based DC optimal power flow (for AC links)
 $elseifi.opfmethod %opfmethod%==disable
-$log Transfer: Using DC Transfer instead of DC optimal power flow
+$log Transfer: Using DC Transfer instead of DC optimal power flow (for AC links)
 $else.opfmethod
 $abort Transfer: No valid DC optimal power flow method
 $endif.opfmethod
@@ -160,7 +160,7 @@ table transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,pc_tran
 $ondelim
 $if exist %instancedir%/transfer_coefperlength.csv $include %instancedir%/transfer_coefperlength.csv
 $offdelim
-$if not exist %instancedir%/transfer_coefperlength.csv $log "No coefficients for losses and gains per flow times length included"
+$if not exist %instancedir%/transfer_coefperlength.csv $log "No coefficients for losses and gains per flow and length included"
 ;
 
 ** // INPUT: transfer_reactPerLength | IAO:0000100:data set
