@@ -16,7 +16,7 @@ $if not set pathopt         $set pathopt         foresight
 
 * ==== general solver options ====
 $if not set barrier         $set barrier         1
-$if not set lpmethod        $set lpmethod        5
+$if not set lpmethod        $set lpmethod        6
 $if not set crossover       $set crossover       0
 $if not set threads         $set threads         4
 $if not set accuracy        $set accuracy        1e-6
