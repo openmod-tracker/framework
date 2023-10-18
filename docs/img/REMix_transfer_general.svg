@@ -7,7 +7,7 @@
    viewBox="-5 -5 80 40"
    version="1.1"
    id="svg5"
-   inkscape:version="1.2.1 (9c6d41e410, 2022-07-14)"
+   inkscape:version="1.3 (0e150ed6c4, 2023-07-21)"
    sodipodi:docname="REMix_transfer_general.svg"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
@@ -25,12 +25,12 @@
      showgrid="true"
      inkscape:snap-bbox="true"
      inkscape:zoom="1.4467453"
-     inkscape:cx="267.15138"
-     inkscape:cy="97.805744"
-     inkscape:window-width="2400"
-     inkscape:window-height="1271"
-     inkscape:window-x="2391"
-     inkscape:window-y="-9"
+     inkscape:cx="267.49698"
+     inkscape:cy="98.151347"
+     inkscape:window-width="1780"
+     inkscape:window-height="1046"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
      inkscape:window-maximized="1"
      inkscape:current-layer="layer1"
      inkscape:object-paths="true"
@@ -48,7 +48,8 @@
        spacingy="1"
        dotted="true"
        originx="-4.9999989"
-       originy="6.7683714e-07" />
+       originy="6.7683714e-07"
+       visible="true" />
     <sodipodi:guide
        position="4.9999998,39.999996"
        orientation="1,0"
@@ -1187,7 +1188,7 @@
          style="font-size:2.82222px;text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="40"
          y="30"
-         id="tspan12696-1-08-3">transport</tspan><tspan
+         id="tspan12696-1-08-3">transfer</tspan><tspan
          sodipodi:role="line"
          style="font-size:2.82222px;text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="40"
@@ -1207,12 +1208,12 @@
          sodipodi:role="line"
          style="font-size:2.82222px;text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="40"
-         y="3.527776"
-         id="tspan6730-9">line capacity</tspan><tspan
+         y="3.5277758"
+         id="tspan6730-9">link capacity</tspan><tspan
          sodipodi:role="line"
          style="font-size:2.82222px;text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="40"
-         y="7.0555506"
+         y="7.0555511"
          id="tspan15149">and flows</tspan></text>
     <path
        id="rect868-9-4-7-5-4"

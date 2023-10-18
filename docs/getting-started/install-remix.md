@@ -149,7 +149,7 @@ Branches available are:
 These branches are typically under active development and are not ensured (see
 below to get the list of branches available).
 
-- specific version: You can check out a specific version of REMix, e.g. `0.9.2`.
+- specific version: You can check out a specific version of REMix, e.g. `0.9.3`.
 
 Check out any branch by using
 

@@ -26,7 +26,7 @@ The indicator module allows for a very flexible definition of what contributes t
 
 **Flexible modeling**:
 There is not a single way of modeling technologies in REMix.
-With the {ref}`core modules<modeling_concept_label>` you can find the best way of integrating your modeling needs.
+With the flexible [modelling concept](https://dlr-ve.gitlab.io/esy/remix/framework/dev/documentation/modeling-concept/index.html) you can find the best way of integrating your modeling needs.
 
 **Multi-criteria optimization**:
 Apart from running a cost minimization, also other criteria like ecological or resilience indicators can be taken into account in the objective function.
