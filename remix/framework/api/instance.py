@@ -482,8 +482,13 @@ def container_factory(descriptor, name="Container"):
             # Enforce dataframes have only Strings as index
             if isinstance(new_data, DataFrame):
                 new_data = new_data.copy()
-                for i, j in enumerate(new_data.index.levels):
-                    new_data.index = new_data.index.set_levels(j.astype(str), level=i)
+                if len(new_data.index) > 0:
+                    if isinstance(new_data.index, MultiIndex):
+                        for i, j in enumerate(new_data.index.levels):
+                            new_data.index = new_data.index.set_levels(j.astype(str), level=i)
+                    else:
+                        new_data.index = new_data.index.astype(str)
+
             elif isinstance(new_data, list):
                 new_data = [str(i) for i in new_data]
 
