@@ -246,9 +246,9 @@ class Dataset:
                 no_sets = kwargs.get("no_sets", False)
                 if no_sets:
                     data.index.names = len(data.index.names) * [""]
-                    data.to_csv(join(parent, filename))
+                    data.to_csv(join(parent, filename), float_format=float_format)
                 else:
-                    data.to_csv(join(parent, filename))
+                    data.to_csv(join(parent, filename), float_format=float_format)
 
     @classmethod
     def from_dataframes(cls, dataframes: dict, version="latest", name="default", **kwargs):
