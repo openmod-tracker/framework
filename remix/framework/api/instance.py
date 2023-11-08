@@ -485,7 +485,7 @@ def container_factory(descriptor, name="Container"):
                 for i, j in enumerate(new_data.index.levels):
                     new_data.index = new_data.index.set_levels(j.astype(str), level=i)
             elif isinstance(new_data, list):
-                [str(i) for i in new_data]
+                new_data = [str(i) for i in new_data]
 
             current_data = getattr(self, f"_{label}")
             self._add(current_data, new_data, label)
