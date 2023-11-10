@@ -10,7 +10,7 @@ lang: en-US
 In this section you will learn how to set up your local machine to create and
 run REMix models. For the installation, you need:
 
-- a Python installation (>=3.7), for example managed with mamba.
+- a Python installation (>=3.9), for example managed with mamba.
 - a recent [GAMS](https://www.gams.com/products/gams/gams-language/)
 installation (version 37 or above), which is in your PATH in the environment
 variables (more detailed explanation below),
@@ -49,7 +49,7 @@ When wanting to install the `remix.framework` package from PyPI, you can do as
 follows:
 
 ```bash
-mamba create -n remix-env python=3.10 # Be aware that the recent GAMS version hasn't a python api newer than 3.10
+mamba create -n remix-env python
 mamba activate remix-env
 pip install remix.framework
 ```
@@ -59,7 +59,6 @@ Please make sure that the installed Python version is supported by your
 installed GAMS version. You can check
 [on the GAMS website](https://www.gams.com/latest/docs/API_PY_OVERVIEW.html) if
 that is the case.
-
 ```
 
 You can also create a REMix environment after having cloned or downloaded the
