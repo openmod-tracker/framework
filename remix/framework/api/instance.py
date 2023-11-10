@@ -584,9 +584,9 @@ def container_factory(descriptor, name="Container"):
                 if not set(new_data.columns).issubset(legal) and len(legal) > 0:
                     illegal = list(set(new_data.columns) - set(legal))
                     msg = (
-                        'You have provided the following illegal column names: "'
+                        'The following column names were provided, but are not available: "'
                         + '", "'.join(illegal)
-                        + f'". The list of available column names for {label} are: "'
+                        + f'". The available column names for {label} are: "'
                         + '", "'.join(legal)
                         + '".'
                     )
