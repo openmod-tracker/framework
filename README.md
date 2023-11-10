@@ -22,33 +22,48 @@ This means high spatial and technological resolutions.
 Multi-year analyses are built into the framework.
 
 **Custom accounting approaches**:
-The indicator module allows for a very flexible definition of what contributes to the objective functions.
+The indicator module allows for a very flexible definition of what contributes
+to the objective functions.
 
 **Flexible modeling**:
 There is not a single way of modeling technologies in REMix.
 With the flexible [modelling concept](https://dlr-ve.gitlab.io/esy/remix/framework/dev/documentation/modeling-concept/index.html) you can find the best way of integrating your modeling needs.
 
 **Multi-criteria optimization**:
-Apart from running a cost minimization, also other criteria like ecological or resilience indicators can be taken into account in the objective function.
+Apart from running a cost minimization, also other criteria like ecological or
+resilience indicators can be taken into account in the objective function.
 
 ## How to use
 
 To run a REMix model, users need a recent [GAMS](https://www.gams.com/)
 installation (version 37 or above).
 
-To install REMix, clone this repository, create a new Python environment and install it through pip.
+To use REMix, clone this repository, create a new Python environment and
+install remix.framework through pip.
 
-Clone with ssh:
+Either clone with ssh:
 
 ```bash
 git clone git@gitlab.com:dlr-ve/esy/remix/framework.git
 ```
 
-Clone with https:
+Or clone with https:
 
 ```bash
 git clone https://gitlab.com/dlr-ve/esy/remix/framework.git
 ```
+
+For the installation of the `remix.framework` package, you have two options:
+
+1. install from PyPI:
+
+```bash
+mamba create -n remix-env python  # make sure the Python version matches your GAMS version
+mamba activate remix-env
+pip install remix.framework
+```
+
+2. install from the cloned repository:
 
 ```bash
 cd framework
