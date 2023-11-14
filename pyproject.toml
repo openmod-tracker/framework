@@ -71,31 +71,25 @@ polars = [
 excel = [
     "openpyxl",
 ]
-tutorials = [
-    "basemap",
+plotting = [
+    "cartopy",
+    "shapely",
     "ipykernel",
     "matplotlib",
 ]
+tutorials = [
+    "remix.framework[plotting]",
+    ] 
 all = [
-    "basemap",
-    "black",
-    "coverage",
-    "flake8",
-    "ipykernel",
-    "isort",
-    "matplotlib",
-    "openpyxl",
-    "polars",
-    "py",
-    "pytest",
-    "pytest-cov",
-    "pytest-parallel",
+    "remix.framework[dev]",
+    "remix.framework[polars]",
+    "remix.framework[excel]",
+    "remix.framework[plotting]",
+    "remix.framework[docs]",
 ]
 docs = [
-    "basemap",
-    "ipykernel",
+    "remix.framework[plotting]",
     "jupytext",
-    "matplotlib",
     "myst_parser",
     "nbconvert",
     "pandoc",
@@ -107,6 +101,7 @@ docs = [
     "sphinx-design",
     "sphinxcontrib.bibtex",
 ]
+
 
 [project.scripts]
 remix = "remix.framework.cli.main:program"
