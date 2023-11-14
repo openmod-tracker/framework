@@ -73,6 +73,7 @@ excel = [
 ]
 plotting = [
     "cartopy",
+    "fiona",
     "shapely",
     "ipykernel",
     "matplotlib",
