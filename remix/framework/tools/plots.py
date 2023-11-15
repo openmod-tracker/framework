@@ -73,6 +73,8 @@ def plot_lines(ax, data, patch_coll, cmap, limits):
         else:
             print(f"Dataframe index {ikey} has no corresponding shape")
 
+    return ax
+
 
 def plot_patches(ax, data, patch_coll, cmap, limits):
     for ikey in data.index.values:
@@ -88,6 +90,8 @@ def plot_patches(ax, data, patch_coll, cmap, limits):
             )
         else:
             print(f"Dataframe index {ikey} has no corresponding shape")
+
+    return ax
 
 
 def plot_background(ax, data, patch_coll):
@@ -106,9 +110,11 @@ def plot_background(ax, data, patch_coll):
             print(f"Dataframe index {ikey} has no corresponding shape")
 
 def plot_choropleth(
-    data, shp, shp_attr, ax=None, background=True, lat=None, lon=None, limits=None, cmap="viridis", cbar=True, clabel=None
+    data, shp, shp_attr, ax=None, background=True, lat=None, lon=None, limits=None, cmap="viridis", cbar=True, clabel=None, patch_coll=None
 ):
-    patch_coll = load_polypatches(shp, shp_attr)
+    if patch_coll is None:
+        patch_coll = load_polypatches(shp, shp_attr)
+
     idx_match = [i for i in set(data.index.get_level_values(0)) if i in list(patch_coll.keys())]
     data = data.loc[idx[idx_match]]
 
@@ -118,11 +124,11 @@ def plot_choropleth(
 
     if background:
         ax.add_feature(cfeature.NaturalEarthFeature('physical', 'land', '10m', edgecolor='face', facecolor="#e0e0e0"))
-        ax.add_feature(cfeature.NaturalEarthFeature('physical', 'lakes', '10m', edgecolor='face', facecolor="#ffffff"))
+        # ax.add_feature(cfeature.NaturalEarthFeature('physical', 'lakes', '10m', edgecolor='face', facecolor="#ffffff"))
 
     cmap, limits = get_cmap(cmap, data, limits)
 
-    plot_patches(ax, data, patch_coll, cmap, limits)
+    ax = plot_patches(ax, data, patch_coll, cmap, limits)
 
     if cbar:
         cax1 = ax.inset_axes([1.03, 0.0, 0.07, 1.0])
@@ -148,16 +154,23 @@ def plot_network(
     cmap="viridis",
     cbar=True,
     clabel=None,
+    patch_coll=None,
 ):
-    patch_coll = load_polypatches(shp, shp_attr)
+    # Take abs for undirected flow volumes
+    data = data.abs()
+
+    if patch_coll is None:
+        patch_coll = load_polypatches(shp, shp_attr)
+
     if backgr_shp is not None and backgr_attr is not None:
         backgr_coll = load_polypatches(backgr_shp, backgr_attr)
+
     idx_match = [i for i in set(data.index.get_level_values(0)) if i in list(patch_coll.keys())]
     data = data.loc[idx[idx_match]]
 
     if ax is None:
         fig = plt.figure(figsize=[6, 8])
-        ax = fig.add_axes([0.02, 0.02, 0.96, 0.96])
+        ax = fig.add_axes([0.02, 0.02, 0.96, 0.96], projection=ccrs.epsg(3857))
 
     if background:
         ax.add_feature(cfeature.NaturalEarthFeature('physical', 'land', '10m', edgecolor='face', facecolor="#e0e0e0"))
@@ -168,7 +181,7 @@ def plot_network(
     if backgr_shp is not None and backgr_attr is not None:
         plot_background(ax, data, backgr_coll)
 
-    plot_lines(ax, data, patch_coll, cmap, limits)
+    ax = plot_lines(ax, data, patch_coll, cmap, limits)
 
     if cbar:
         cax1 = ax.inset_axes([1.03, 0.0, 0.07, 1.0])
@@ -176,6 +189,7 @@ def plot_network(
         scamap = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
         cbar = plt.colorbar(scamap, cax=cax1, orientation="vertical", label=clabel)
 
+    ax.set_extent([*lon, *lat])
     return fig, ax
 
 
@@ -194,16 +208,18 @@ def generate_choropleths(cfg_choro, gdxeval=None):
     assert "gdx" in cfg_choro and "shp" in cfg_choro and "shp_attr" in cfg_choro
     gdx = cfg_choro["gdx"]
     shp = cfg_choro["shp"]
-    print(shp)
     shp_attr = cfg_choro["shp_attr"]
-    lat = cfg_choro["lat"] if "lat" in cfg_choro else None
-    lon = cfg_choro["lon"] if "lon" in cfg_choro else None
+    patch_coll = load_polypatches(shp, shp_attr)
+
     if gdxeval is None:
         res_gdx = GDXEval(gdx)
     else:
         res_gdx=gdxeval
 
-    if "plots" in cfg_choro:
+    lat = cfg_choro["lat"] if "lat" in cfg_choro else None
+    lon = cfg_choro["lon"] if "lon" in cfg_choro else None
+
+    if "plots" in cfg_choro and cfg_choro["plots"] is not None:
         for k, cfg_plot in cfg_choro["plots"].items():
             assert "symbol" in cfg_plot
             scale = cfg_plot["scale"] if "scale" in cfg_plot else 1
@@ -229,7 +245,7 @@ def generate_choropleths(cfg_choro, gdxeval=None):
                 data_plt = data_plt.groupby(spatial).sum()
 
                 # print(f"Creating choropleth plot {k} for year {y}")
-                fig, ax = plot_choropleth(data_plt, shp, shp_attr, lat=lat, lon=lon, clabel=label)
+                fig, ax = plot_choropleth(data_plt, shp, shp_attr, lat=lat, lon=lon, clabel=label, patch_coll=patch_coll)
                 plot_dir = Path("plots", "choropleth")
                 plot_dir.mkdir(exist_ok=True, parents=True)
                 plt.savefig(f"{plot_dir}/{k}_{y}.png", bbox_inches="tight", dpi=300)
@@ -243,12 +259,15 @@ def generate_networks(cfg_netw, gdxeval=None):
     gdx = cfg_netw["gdx"]
     shp = cfg_netw["shp"]
     shp_attr = cfg_netw["shp_attr"]
-    lat = cfg_netw["lat"] if "lat" in cfg_netw else None
-    lon = cfg_netw["lon"] if "lon" in cfg_netw else None
+    patch_coll = load_polypatches(shp, shp_attr)
+
     if gdxeval is None:
         res_gdx = GDXEval(gdx)
     else:
         res_gdx=gdxeval
+
+    lat = cfg_netw["lat"] if "lat" in cfg_netw else None
+    lon = cfg_netw["lon"] if "lon" in cfg_netw else None
 
     if "plots" in cfg_netw:
         for k, cfg_plot in cfg_netw["plots"].items():
@@ -273,12 +292,14 @@ def generate_networks(cfg_netw, gdxeval=None):
                 data_plt = filter_dataframe(data, {years: y})
                 data_plt = data_plt.groupby("link").sum()
 
-                print(f"Creating network plot {k} for year {y}")
-                fig, ax = plot_network(data_plt, shp, shp_attr, lat=lat, lon=lon) # backgr_shp=backgr_shp, backgr_attr=backgr_attr,
+                # print(f"Creating network plot {k} for year {y}")
+                fig, ax = plot_network(data_plt, shp, shp_attr, lat=lat, lon=lon, patch_coll=patch_coll)#, backgr_shp=backgr_shp, backgr_attr=backgr_attr)
                 plot_dir = Path("plots", "network")
                 plot_dir.mkdir(exist_ok=True, parents=True)
+                plt.savefig("test.png", bbox_inches="tight", dpi=300)
                 plt.savefig(f"{plot_dir}/{k}_{y}.png", bbox_inches="tight", dpi=300)
                 plt.savefig(f"{plot_dir}/{k}_{y}.svg", bbox_inches="tight")
+                print(f"Saved network plot {plot_dir}/{k}_{y}.png")
 
 
 def run_plotting(yml):
