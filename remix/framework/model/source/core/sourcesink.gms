@@ -35,9 +35,9 @@ set pc_sourcesink_config
     /;
 table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config)
 $onDelim
-$if exist %instancedir%/sourcesink_config.csv $include %instancedir%/sourcesink_config.csv
+$if exist "%instancedir%/sourcesink_config.csv" $include "%instancedir%/sourcesink_config.csv"
 $offDelim
-$if not exist %instancedir%/sourcesink_config.csv $log "No config for sources and sinks included"
+$if not exist "%instancedir%/sourcesink_config.csv" $log "No config for sources and sinks included"
 ;
 
 parameter sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config);
@@ -59,11 +59,11 @@ set pc_sourcesink_profile
     /;
 table sourcesink_profileLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile,timeData)
 $onDelim
-$if exist %instancedir%/sourcesink_profile.csv $include %instancedir%/sourcesink_profile.csv
-$if not exist %instancedir%/sourcesink_profile.csv $if exist %instancedir%/sourcesink_timeseries.csv $include %instancedir%/sourcesink_timeseries.csv
-$if not exist %instancedir%/sourcesink_profile.csv $if exist %instancedir%/sourcesink_timeseries.csv $log "Project is still using the old file name sourcesink_timeseries.dat, please change it to sourcesink_profile.dat in the future."
+$if exist "%instancedir%/sourcesink_profile.csv" $include "%instancedir%/sourcesink_profile.csv"
+$if not exist "%instancedir%/sourcesink_profile.csv" $if exist "%instancedir%/sourcesink_timeseries.csv" $include "%instancedir%/sourcesink_timeseries.csv"
+$if not exist "%instancedir%/sourcesink_profile.csv" $if exist "%instancedir%/sourcesink_timeseries.csv" $log "Project is still using the old file name sourcesink_timeseries.dat, please change it to sourcesink_profile.dat in the future."
 $offdelim
-$if not exist %instancedir%/sourcesink_profile.csv $if not exist %instancedir%/sourcesink_timeseries.csv $log "No profile for sources and sinks included."
+$if not exist "%instancedir%/sourcesink_profile.csv" $if not exist "%instancedir%/sourcesink_timeseries.csv" $log "No profile for sources and sinks included."
 ;
 
 parameter sourcesink_profileIn(timeData,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile);
@@ -83,9 +83,9 @@ set pc_sourcesink_annualSum
     /;
 table sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
 $onDelim
-$if exist %instancedir%/sourcesink_annualsum.csv $include %instancedir%/sourcesink_annualsum.csv
+$if exist "%instancedir%/sourcesink_annualsum.csv" $include "%instancedir%/sourcesink_annualsum.csv"
 $offDelim
-$if not exist %instancedir%/sourcesink_annualsum.csv $log "No annual sums for sources and sinks included"
+$if not exist "%instancedir%/sourcesink_annualsum.csv" $log "No annual sums for sources and sinks included"
 ;
 parameter sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum);
 $batinclude %aggregateNodes% sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sum

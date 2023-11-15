@@ -14,7 +14,7 @@ $if not set gdx_mipconverter $setglobal gdx_mipconverter        0
 $if not set gdx_mipstorage   $setglobal gdx_mipstorage          0
 $if not set gdx_r2a          $setglobal gdx_r2a                 0
 
-$if not dexist %resultdir% put_utility 'exec' / 'mkdir -p %resultdir%'
+$if not dexist "%resultdir%" put_utility 'exec' / 'mkdir -p %resultdir%'
 
 set capType / "build", "decom", "total", "lowerLimit", "upperLimit", "total_degraded" /;
 set balanceType / "netto", "brutto", "positive", "negative", "flh" /;

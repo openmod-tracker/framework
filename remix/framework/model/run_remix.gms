@@ -10,20 +10,20 @@ $if not set datadir             $setglobal datadir                   %gams.workd
 $if not set scendir             $setglobal scendir                   .
 $if not set instancedir         $setglobal instancedir               %gams.scrdir%
 
-$if not dexist %datadir%/%scendir% $abort "Error: Data directory %datadir%/%scendir% not found!"
+$if not dexist "%datadir%/%scendir%" $abort "Error: Data directory %datadir%/%scendir% not found!"
 
 * ==== write metadata and inherit dataset ====
-$include %sourcedir%/metadata.gms
-$include %sourcedir%/data_inheritance.gms
+$include "%sourcedir%/metadata.gms"
+$include "%sourcedir%/data_inheritance.gms"
 
 * ==== run remix ====
 $onVerbatim
 $iftheni.test_inputdata %test%==inputdata
 $log "Testing input data, model will not be solved"
-$include %sourcedir%/methods/test_inputdata.gms
+$include "%sourcedir%/methods/test_inputdata.gms"
 $else.test_inputdata
 $offVerbatim
-$include %sourcedir%/remix.gms
+$include "%sourcedir%/remix.gms"
 $onVerbatim
 $endif.test_inputdata
 $offVerbatim
