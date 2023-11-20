@@ -258,10 +258,15 @@ transfer_flowProfileIn(timeData,linksData,years,transfer_techs,"against")
 * aggregate time dimension
 parameter transfer_flowProfileIn_aggTime(timeModel,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile);
 transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
-  = sum(timeData$timeMapping(timeData,timeModelToCalc),
+    $transfer_hasflowProfileIn(linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
+    = sum(timeData$timeMapping(timeData,timeModelToCalc),
           transfer_flowProfileIn(timeData,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
           / timeLength(timeModelToCalc));
 option clear = transfer_flowProfileIn;
+
+transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
+    $(not transfer_hasflowProfileIn(linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile))
+    = 1;
 
 
 set transfer_finiteLinkLimit(linksModel,years,transfer_techs);
