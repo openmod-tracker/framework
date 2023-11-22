@@ -156,7 +156,7 @@ put 'gams/interactive = "write prob remix.cip quit"' /;
 putclose;
 
 $else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, COPT, Convert,  HiGHS, or SCIP."
+$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, COPT, Convert, HiGHS, or SCIP."
 
 $endif.solver
 
