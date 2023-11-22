@@ -81,6 +81,7 @@ put "baralg %baralg%" /;
 put "barstartalg %barstartalg%" /;
 put "barepcomp %accuracy%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
+$if set datacheck put "datacheck %datacheck%" /;
 put "startalg 4" /;
 put "epgap %epgap%" /;
 put "quality 1" /;
