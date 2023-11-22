@@ -17,10 +17,6 @@ In case you do not find a solution that works for you here, you can also resort
 to writing an issue or ask in the
 [REMix section of the openmod forum](https://forum.openmod.org/tag/remix).
 
-## Common mistakes using the REMix.Instance class
-
-- years are sometimes given as integers, sometimes as strings
-
 ## Common model infeasibilities with REMix/GAMS
 
 If you encounter an infeasibility during the solution process of your model, you
@@ -60,7 +56,7 @@ helpful for pinpointing the actual issue.
 - ii. `lo=4` : writes log of REMix run in a dedicated `*.log` file (instead of
 terminal)
 - iii. `keep=1` : keeps temporary folder with `*.csv` files built during the
-model run, might be interesting for debugging purposes; REMix default: 0 
+model run, might be interesting for debugging purposes; REMix default: 0
 - iv. `gdx="default"` : writes out an additional `*.gdx` file containing all
 symbols
 - v. `iis=1` : "irreducible infeasible subsystem", writes out minimal
