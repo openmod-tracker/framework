@@ -258,11 +258,26 @@ transfer_flowProfileIn(timeData,linksData,years,transfer_techs,"against")
 * aggregate time dimension
 parameter transfer_flowProfileIn_aggTime(timeModel,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile);
 transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
-  = sum(timeData$timeMapping(timeData,timeModelToCalc),
+    $transfer_hasflowProfileIn(linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
+    = sum(timeData$timeMapping(timeData,timeModelToCalc),
           transfer_flowProfileIn(timeData,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
           / timeLength(timeModelToCalc));
 option clear = transfer_flowProfileIn;
 
+transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
+    $(not transfer_hasflowProfileIn(linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile) and
+      not transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"limitFlows"))
+    = 1;
+
+transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,"along")
+    $(not transfer_hasflowProfileIn(linksData,yearsToCalc,transfer_techs,"along") and
+      transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"limitFlows"))
+    = transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"flowAlongLimit");
+
+transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,"against")
+    $(not transfer_hasflowProfileIn(linksData,yearsToCalc,transfer_techs,"against") and 
+      transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"limitFlows"))
+    = transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"flowAgainstLimit");
 
 set transfer_finiteLinkLimit(linksModel,years,transfer_techs);
 transfer_finiteLinkLimit(linksModelToCalc,yearsToCalc,transfer_techs)
