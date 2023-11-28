@@ -4,7 +4,7 @@
 $onVerbatim
 $iftheni.method %method%==mga
 
-$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
+$ifi not "%gams.optdir%"=="" $if not dexist "%gams.optdir%" put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
 $if not set solver        $set solver            cplex
@@ -139,7 +139,7 @@ put_utility 'log' / 'Running base optimization ';
 
 );
 
-$include %sourcedir%/postcalc/definition.gms
+$include "%sourcedir%/postcalc/definition.gms"
 mga_comp(mga)$mga_act(mga) = yes;
 mga_act(mga) = no;
 
@@ -391,12 +391,12 @@ put_utility 'log' / 'Running MGA point ' (ord(mga)-1):0:0 ;
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"))
     = accounting_indicator.l(accNodesModel,accYears,indicator);
 
-$include %sourcedir%/postcalc/definition.gms
+$include "%sourcedir%/postcalc/definition.gms"
     mga_comp(mga) = yes;
     mga_act(mga) = no;
 );
 
-$include %sourcedir%/postcalc/writegdx.gms
+$include "%sourcedir%/postcalc/writegdx.gms"
 $setglobal run_postcalc 0
 
 $onVerbatim
