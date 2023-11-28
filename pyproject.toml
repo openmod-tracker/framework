@@ -56,6 +56,7 @@ Changelog = "https://gitlab.com/dlr-ve/esy/remix/framework/-/releases"
 
 [project.optional-dependencies]
 dev = [
+    "remix.framework[plotting]",
     "black",
     "coverage",
     "flake8",
