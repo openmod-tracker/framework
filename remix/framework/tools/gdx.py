@@ -52,7 +52,7 @@ symbols_without_time = [
 ]
 
 
-def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) -> pd.DataFrame:
+def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None, fill_ts=True) -> pd.DataFrame:
     """Read in gdx files into pandas.DataFrames with GAMS Transfer.
 
     Parameters
@@ -63,18 +63,25 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) 
         String of gdx_symbol in REMix model output, e.g. "converter_caps", "commodity_balance", ...
     sel_dict : dict
         Optional dictionary to use for data selection.
+    fill_ts: bool
+        Try to automatically fill gaps in the time index created by GAMS when squeezing zeros.
 
     Returns
     -------
     pandas.DataFrame
         DataFrame with the result data from the gdx_symbol.
     """
+    cont_meta = gt.Container()
+    cont_meta.read(gdx_path, records=False)
+    time_symbols = [t for t in ["timeModel", "timeModelToCalc"] if t in cont_meta.listSymbols()]
+
     cont = gt.Container()
-    cont.read(gdx_path, gdx_symbol)
+    cont.read(gdx_path, [gdx_symbol] + time_symbols)
     df = cont.data[gdx_symbol].records
 
     if df is None:
         return pd.DataFrame()
+
     new_cols = {col: re.sub(r"\_(\d+)$", "", col) for col in df.columns if "_" in col}
     if len(new_cols.values()) != len(set(new_cols.values())):
         unique_cols = {}
@@ -97,6 +104,14 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None) 
 
     if isinstance(sel_dict, dict):
         df = select_from_dataframe(df, sel_dict)
+
+    if fill_ts and "timeModel" in df.index.names:
+        if "timeModelToCalc" in cont.listSymbols():
+            df = fill_missing_values_in_timeseries(df, cont.data["timeModelToCalc"].records.set_index("timeModel"))
+        elif "timeModel" in cont.listSymbols():
+            df = fill_missing_values_in_timeseries(df, cont.data["timeModel"].records.set_index("timeModel"))
+        else:
+            df = fill_missing_values_in_timeseries(df, pd.DataFrame(index=df.index.get_level_values("timeModel").unique()))
 
     return df
 
@@ -183,7 +198,7 @@ def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: pd.DataFrame)
     lvl_reorder = lvl_time + lvl_pre + lvl_post
 
     mi = pd.MultiIndex.from_product(
-        [timemodel.index, df.index.droplevel(lvl_time).unique().to_list()]
+        [timemodel.index.to_list(), df.index.droplevel(lvl_time).unique().to_list()]
     )
     mi_time = mi.get_level_values(0)
     mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
@@ -206,6 +221,7 @@ class GDXEval:
         lazy=True,
         parallel=True,
         processes=None,
+        scen_names=["scenario"],
     ) -> None:
         """_summary_
 
@@ -215,6 +231,7 @@ class GDXEval:
             lazy (bool, optional): Specify if loading of symbols should be done lazily. Defaults to True.
             parallel (bool, optional): Specify if multiprocessing should be used when loading from multiple gdx files. Defaults to True.
             processes (int, optional): Number of parallel processes to use for parallel reading. Defaults to CPU count.
+            scen_names (list, optional): List of scenario names for multi-index keys. Defaults to ["scenario"].
         """
         self._fill_ts = fill_ts
         self._lazy = lazy
@@ -223,6 +240,7 @@ class GDXEval:
         self._gdx_dict = isinstance(gdx, dict)
         self._gdx = self.filter_scens(gdx)
         self._symbols = self.get_metadata(self._gdx)
+        self._scen_names = scen_names
         self._dfs = {}
         if not self._lazy:
             c = gt.Container()
@@ -250,7 +268,7 @@ class GDXEval:
             pd.DataFrame: Dataframe containing the results.
         """
         if key not in self._dfs.keys():
-            self._dfs[key] = self.get_symbol(key)
+            self._dfs[key] = self.get_symbol(key, scen_names=self._scen_names)
         return self._dfs[key]
 
     def filter_scens(self, gdx: Union[str, dict]) -> Union[str, dict]:
@@ -287,7 +305,7 @@ class GDXEval:
             c.read(gdx, records=False)
         return list(c.data)
 
-    def get_symbol(self, key: str, sel_dict=None) -> pd.DataFrame:
+    def get_symbol(self, key: str, scen_names, sel_dict=None) -> pd.DataFrame:
         """Provide the dataframe based on the symbol name. An additional index is prepended in case of a gdx dictionary.
 
         Args:
@@ -315,22 +333,11 @@ class GDXEval:
             df_list = [d for d in df_list if not d.empty]
             df = pd.concat(df_list, keys=self._gdx.keys())
             idxn = list(df.index.names)
-            idxn[0] = "scenario"
+            for i,j in enumerate(scen_names):
+                idxn[i] = j
             df.index.names = idxn
         else:
             df = read_gdx_symbol(self._gdx, key)
-
-        if (
-            self._fill_ts
-            and "timeModel" in df.index.names
-            and key not in ["timeModel", "timeModelToCalc"]
-        ):
-            if "timeModelToCalc" in self._symbols:
-                df = fill_missing_values_in_timeseries(df, self["timeModelToCalc"])
-            elif "timeModel" in self._symbols:
-                df = fill_missing_values_in_timeseries(df, self["timeModel"])
-            else:
-                df = fill_missing_values_in_timeseries(df, pd.DataFrame(index=df.index.get_level_values("timeModel").unique()))
 
         return df
 
@@ -375,7 +382,7 @@ class GDXEval:
             else:
                 raise IOError(f"Format {format} is invalid, aborting.")
 
-    def to_xlsx(self, filename="results.xlsx"):
+    def to_xlsx(self, filename="results.xlsx", sel_dict=None):
         """Export gdx symbols to xlsx file.
 
         Args:
@@ -384,4 +391,7 @@ class GDXEval:
         with pd.ExcelWriter(filename, engine="openpyxl") as writer:
             for i in symbols_without_time:
                 if i in self._symbols:
-                    self[i].to_excel(writer, sheet_name=i, merge_cells=False)
+                    df = self[i]
+                    if sel_dict is not None:
+                        df = select_from_dataframe(df, sel_dict)
+                    df.to_excel(writer, sheet_name=i, merge_cells=False)
