@@ -47,7 +47,7 @@ root_doc = "index"
 pygments_style = "trac"
 
 html_theme = "pydata_sphinx_theme"
-html_favicon = "_static/images/DLR_Logo_REMix_no_text.svg"
+html_favicon = "_static/images/DLR_Logo_REMix_short-name-only.svg"
 html_sourcelink_suffix = ""
 
 smartquotes = False
@@ -85,9 +85,9 @@ html_theme_options = {
     "gitlab_url": "https://gitlab.com/dlr-ve/esy/remix/framework/",
     "header_links_before_dropdown": 6,
     "logo": {
-        "text": "REMix",
-        "image_light": "images/DLR_Logo_REMix_no_text.svg",
-        "image_dark": "images/DLR_Logo_REMix_no_text.svg"
+        "text": "",
+        "image_light": "images/DLR_Logo_REMix_short-name-only.svg",
+        "image_dark": "images/DLR_Logo_REMix_short-name-only.svg"
     },
     "use_edit_page_button": True,
     "show_toc_level": 4,
