@@ -63,6 +63,8 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None, 
         String of gdx_symbol in REMix model output, e.g. "converter_caps", "commodity_balance", ...
     sel_dict : dict
         Optional dictionary to use for data selection.
+    fill_ts: bool
+        Try to automatically fill gaps in the time index created by GAMS when squeezing zeros.
 
     Returns
     -------
