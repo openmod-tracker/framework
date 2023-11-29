@@ -57,13 +57,13 @@ $setenv GDXCOMPRESS 1
 option mip = %solver%;
 option reslim = 604800;
 option optcr = %epgap%;
-remix.threads=%threads%;
+remix.threads = %threads%;
 remix.optFile = %optfile%;
 remix.solveLink = %solvelink%;
 remix.holdFixed = %holdfixed%;
 
 
-* ==== configure optionfiles ====
+* ==== configure option files ====
 
 $iftheni.solver %solver%==cplex
 file opt / "%gams.optdir%cplex.opt" /;
@@ -81,6 +81,7 @@ put "baralg %baralg%" /;
 put "barstartalg %barstartalg%" /;
 put "barepcomp %accuracy%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
+$if set datacheck put "datacheck %datacheck%" /;
 put "startalg 4" /;
 put "epgap %epgap%" /;
 put "quality 1" /;
@@ -155,7 +156,7 @@ put 'gams/interactive = "write prob remix.cip quit"' /;
 putclose;
 
 $else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert."
+$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, COPT, Convert, HiGHS, or SCIP."
 
 $endif.solver
 

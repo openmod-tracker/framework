@@ -62,8 +62,35 @@ symbols
 - v. `iis=1` : "irreducible infeasible subsystem", writes out minimal
 combination of variables in conflict
 
-### Common infeasibilities and how to fix them
+### Common issues and how to fix them aka REMix debugging FAQ
 
-| error / infeasibility | meaning | approach to fix |
-|-----------------------|---------|-----------------|
-|                       |         |                 |
+The following is a collection of more or less common issues that may occur when
+creating and solving a REMix model.
+
+#### Common mistakes using the REMix.Instance class
+
+- years are sometimes given as integers, sometimes as strings
+
+#### Numerical difficulties
+
+##### issue / problem indication in `*.lst` file:
+
+"Solution available but not proven optimal due to numerical difficulties"
+
+##### how to get more information on the issue:
+
+Have a look at the "Range statistics".
+These should be in a range of 1e+4 and 1e-4 for numerical stability.
+If you find that your LP lies outside these boundaries, this will probably be
+your problem.
+Turn on the GAMS equation listing by specifying `equlist=1` in
+{class}`remix.framework.cli.run`.
+Find the highest and/or lowest values in your model (e.g., by searching for
+`E-7` in the `*.lst` file) to get an idea, where the issue may arise.
+
+##### possible approaches
+
+- change your output units (for large-scale problems consider using "GW(h)" as
+power/energy unit, "MEUR" as cost unit and "Mt" as mass unit)
+- round values before running the model (e.g. to four digits)
+- have a closer look at your renewable potentials (=activity profiles); they might lead to the problem combined with small capacities
