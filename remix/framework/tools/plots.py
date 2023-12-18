@@ -111,7 +111,8 @@ def plot_background(ax, data, patch_coll):
 
 def plot_choropleth(
     data, shp, shp_attr, ax=None, background=True, lat=None, lon=None, limits=None, cmap="viridis", cbar=True, clabel=None, patch_coll=None
-):
+):  
+    fig =None
     if patch_coll is None:
         patch_coll = load_polypatches(shp, shp_attr)
 
@@ -156,6 +157,7 @@ def plot_network(
     clabel=None,
     patch_coll=None,
 ):
+    fig = None
     # Take abs for undirected flow volumes
     data = data.abs()
 
