@@ -24,7 +24,7 @@ except ModuleNotFoundError:
         import gamstransfer as gt
     elif version < 37:
         raise GAMSVersionError(
-            'The REMix Python API is not compatible with GAMS versions below 37, \
+            f'The REMix Python API is not compatible with GAMS version {version} or antyhing below 37, \
             you can still run your models using "gams path/to/remix/framework/model/run_remix.gms" \
             but you might get unexpected problems.'
         )
@@ -33,9 +33,9 @@ except ModuleNotFoundError:
             import gams.transfer as gt
         except ModuleNotFoundError:
             raise GAMSVersionError(
-                "It seems that you are using a GAMS version higher than 41, \
+                f"It seems that you are using a GAMS version {version} which is higher than 41, \
                 please install the API as instructed in \
-                https://www.gams.com/latest/docs/API_PY_GETTING_STARTED.html#PY_PIP_INSTALL_BDIST"
+                https://www.gams.com/{version}/docs/API_PY_GETTING_STARTED.html#PY_PIP_INSTALL_BDIST"
             )
 
 
