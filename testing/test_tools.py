@@ -81,7 +81,6 @@ class TestUtilities:
     #     raise NotImplementedError
 
 
-
 @pytest.mark.skipif(
     IS_GITLAB,
     reason="GitLab has weird interactions with pytest temporary directories, which is why TestGDX won't run there.",
