@@ -100,9 +100,9 @@ set pc_converter_capacityParam
     /;
 table converter_capacityParamIn(nodesData,years,converter_techs,pc_converter_capacityParam)
 $onDelim
-$if exist %instancedir%/converter_capacityparam.csv $include %instancedir%/converter_capacityparam.csv
+$if exist "%instancedir%/converter_capacityparam.csv" $include "%instancedir%/converter_capacityparam.csv"
 $offDelim
-$if not exist %instancedir%/converter_capacityparam.csv $log "No bounds for converter units included"
+$if not exist "%instancedir%/converter_capacityparam.csv" $log "No bounds for converter units included"
 ;
 * // ```%curly_open%note%curly_close%
 * // unitsLowerLimit are the minimum number of units that need to be expanded by the optimizer.
@@ -134,9 +134,9 @@ set pc_converter_techParam
     /;
 table converter_techParam(converter_techs,vintage,pc_converter_techParam)
 $onDelim
-$if exist %instancedir%/converter_techparam.csv $include %instancedir%/converter_techparam.csv
+$if exist "%instancedir%/converter_techparam.csv" $include "%instancedir%/converter_techparam.csv"
 $offDelim
-$if not exist %instancedir%/converter_techparam.csv $log "No technology parameters for converter units included"
+$if not exist "%instancedir%/converter_techparam.csv" $log "No technology parameters for converter units included"
 ;
 * // ```%curly_open%note%curly_close%
 * //  A life time of zero means that the technology is not available.
@@ -158,10 +158,10 @@ set pc_converter_activityProfile
     /;
 table converter_activityProfileLoad(nodesData,years,converter_techs,pc_converter_activityProfile,timeData)
 $onDelim
-$if exist %instancedir%/converter_activityprofile.csv $include %instancedir%/converter_activityprofile.csv
-$if exist %instancedir%/converter_activityprofile.csv $log "Converter activity profiles given. Warning: will overwrite activity limits for respective technologies"
+$if exist "%instancedir%/converter_activityprofile.csv" $include "%instancedir%/converter_activityprofile.csv"
+$if exist "%instancedir%/converter_activityprofile.csv" $log "Converter activity profiles given. Warning: will overwrite activity limits for respective technologies"
 $offDelim
-$if not exist %instancedir%/converter_activityprofile.csv $log "No profile for converter activity limits included."
+$if not exist "%instancedir%/converter_activityprofile.csv" $log "No profile for converter activity limits included."
 ;
 parameter converter_activityProfileIn(timeData,nodesData,years,converter_techs,pc_converter_activityProfile);
 option converter_activityProfileIn < converter_activityProfileLoad;
@@ -181,11 +181,11 @@ set pc_converter_coefficient
     /;
 table converter_coefficient(converter_techs,vintage,activity,commodity,pc_converter_coefficient)
 $ondelim
-$if exist %instancedir%/converter_coefficient.csv $include %instancedir%/converter_coefficient.csv
-$if not exist %instancedir%/converter_coefficient.csv $if exist %instancedir%/converter_activityparam.csv $include %instancedir%/converter_activityparam.csv
-$if not exist %instancedir%/converter_coefficient.csv $if exist %instancedir%/converter_activityparam.csv $log "Project is still using the old file name converter_activityParam.dat, please change it to converter_coefficient.dat in the future."
+$if exist "%instancedir%/converter_coefficient.csv" $include "%instancedir%/converter_coefficient.csv"
+$if not exist "%instancedir%/converter_coefficient.csv" $if exist "%instancedir%/converter_activityparam.csv" $include "%instancedir%/converter_activityparam.csv"
+$if not exist "%instancedir%/converter_coefficient.csv" $if exist "%instancedir%/converter_activityparam.csv" $log "Project is still using the old file name converter_activityParam.dat, please change it to converter_coefficient.dat in the future."
 $offdelim
-$if not exist %instancedir%/converter_coefficient.csv $if not exist %instancedir%/converter_activityparam.csv $log "No coefficients for converter activities included"
+$if not exist "%instancedir%/converter_coefficient.csv" $if not exist "%instancedir%/converter_activityparam.csv" $log "No coefficients for converter activities included"
 ;
 * // ```%curly_open%note%curly_close%
 * //  In converter coeffiecients, negative values indicate inputs, positive values outputs.
@@ -197,10 +197,10 @@ $if not exist %instancedir%/converter_coefficient.csv $if not exist %instancedir
 * // Description: Converter coefficient profiles are used to assign coefficient values to individual time steps.
 table converter_coefficientProfileLoad(nodesData,years,converter_techs,vintage,activity,commodity,timeData)
 $ondelim
-$if exist %instancedir%/converter_coefficientprofile.csv $include %instancedir%/converter_coefficientprofile.csv
-$if exist %instancedir%/converter_coefficientprofile.csv $log "Converter coefficient profiles given. Warning: will overwrite coefficients for respective technologies"
+$if exist "%instancedir%/converter_coefficientprofile.csv" $include "%instancedir%/converter_coefficientprofile.csv"
+$if exist "%instancedir%/converter_coefficientprofile.csv" $log "Converter coefficient profiles given. Warning: will overwrite coefficients for respective technologies"
 $offdelim
-$if not exist %instancedir%/converter_coefficientprofile.csv $log "No time-dependent coefficients for converter activities included"
+$if not exist "%instancedir%/converter_coefficientprofile.csv" $log "No time-dependent coefficients for converter activities included"
 ;
 parameter converter_coefficientProfileIn(timeData,nodesData,years,converter_techs,vintage,activity,commodity);
 option converter_coefficientProfileIn < converter_coefficientProfileLoad;
@@ -371,6 +371,13 @@ converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter
     $converter_activity_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,"fixed")
     = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"fixed");
 
+$ifthene.roundcoefs %roundcoefs%==1
+converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
+  = round(converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile), 3);
+converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
+  $(converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile) < 1e-3)
+  = 0;
+$endif.roundcoefs
 
 * weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
 parameter converter_coefficientProfile(timeModel,nodesModel,years,converter_techs,vintage,activity,commodity);
@@ -398,6 +405,15 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
               / timeLength(timeModelToCalc))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ), 1);
+
+$ifthene.roundcoefs %roundcoefs%==1
+converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
+  = round(converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity), 3);
+converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
+  $(converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity) < 1e-3
+        and converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity) > -1e-3)
+  = 0;
+$endif.roundcoefs
 
 * ==== prepare partial load behavior parameters ====
 

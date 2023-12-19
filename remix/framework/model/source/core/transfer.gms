@@ -70,9 +70,9 @@ set pc_transfer_linksParam
     /;
 table transfer_linksParamIn(linksData,years,transfer_techs,pc_transfer_linksParam)
 $onDelim
-$if exist %instancedir%/transfer_linksparam.csv $include %instancedir%/transfer_linksparam.csv
+$if exist "%instancedir%/transfer_linksparam.csv" $include "%instancedir%/transfer_linksparam.csv"
 $offDelim
-$if not exist %instancedir%/transfer_linksparam.csv $log "No bounds for links included"
+$if not exist "%instancedir%/transfer_linksparam.csv" $log "No bounds for links included"
 ;
 
 ** // INPUT: transfer_flowProfile | IAO:0000100:data set
@@ -88,9 +88,9 @@ set pc_transfer_flowProfile
 
 table transfer_flowProfileLoad(linksData,years,transfer_techs,pc_transfer_flowProfile,timeData)
 $onDelim
-$if exist %instancedir%/transfer_flowprofile.csv $include %instancedir%/transfer_flowprofile.csv
+$if exist "%instancedir%/transfer_flowprofile.csv" $include "%instancedir%/transfer_flowprofile.csv"
 $offDelim
-$if not exist %instancedir%/transfer_flowprofile.csv $log "No profile for transfer flow limits included."
+$if not exist "%instancedir%/transfer_flowprofile.csv" $log "No profile for transfer flow limits included."
 ;
 parameter transfer_flowProfileIn(timeData,linksData,years,transfer_techs,pc_transfer_flowProfile);
 option transfer_flowProfileIn < transfer_flowProfileLoad;
@@ -110,9 +110,9 @@ set pc_transfer_techParam
     /;
 table transfer_techParam(transfer_techs,vintage,pc_transfer_techParam)
 $onDelim
-$if exist %instancedir%/transfer_techparam.csv $include %instancedir%/transfer_techparam.csv
+$if exist "%instancedir%/transfer_techparam.csv" $include "%instancedir%/transfer_techparam.csv"
 $offDelim
-$if not exist %instancedir%/transfer_techparam.csv $log "No technology parameters for links included"
+$if not exist "%instancedir%/transfer_techparam.csv" $log "No technology parameters for links included"
 ;
 
 ** // INPUT: transfer_coefficient | IAO:0000100:data set
@@ -126,9 +126,9 @@ set pc_transfer_coefficient
     /;
 table transfer_coefficient(transfer_techs,vintage,commodity,pc_transfer_coefficient)
 $ondelim
-$if exist %instancedir%/transfer_coefficient.csv $include %instancedir%/transfer_coefficient.csv
+$if exist "%instancedir%/transfer_coefficient.csv" $include "%instancedir%/transfer_coefficient.csv"
 $offdelim
-$if not exist %instancedir%/transfer_coefficient.csv $log "No coefficients for maximum commodity flow included"
+$if not exist "%instancedir%/transfer_coefficient.csv" $log "No coefficients for maximum commodity flow included"
 ;
 
 ** // INPUT: transfer_coefPerFlow | IAO:0000100:data set
@@ -142,9 +142,9 @@ set pc_transfer_coefPerFlow
     /;
 table transfer_coefPerFlow(transfer_techs,vintage,commodity,pc_transfer_coefPerFlow)
 $ondelim
-$if exist %instancedir%/transfer_coefperflow.csv $include %instancedir%/transfer_coefperflow.csv
+$if exist "%instancedir%/transfer_coefperflow.csv" $include "%instancedir%/transfer_coefperflow.csv"
 $offdelim
-$if not exist %instancedir%/transfer_coefperflow.csv $log "No coefficients for losses and gains per flow included"
+$if not exist "%instancedir%/transfer_coefperflow.csv" $log "No coefficients for losses and gains per flow included"
 ;
 
 ** // INPUT: transfer_coefPerLength | IAO:0000100:data set
@@ -158,9 +158,9 @@ set pc_transfer_coefPerLength
     /;
 table transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,pc_transfer_coefPerLength)
 $ondelim
-$if exist %instancedir%/transfer_coefperlength.csv $include %instancedir%/transfer_coefperlength.csv
+$if exist "%instancedir%/transfer_coefperlength.csv" $include "%instancedir%/transfer_coefperlength.csv"
 $offdelim
-$if not exist %instancedir%/transfer_coefperlength.csv $log "No coefficients for losses and gains per flow and length included"
+$if not exist "%instancedir%/transfer_coefperlength.csv" $log "No coefficients for losses and gains per flow and length included"
 ;
 
 ** // INPUT: transfer_reactPerLength | IAO:0000100:data set
@@ -174,9 +174,9 @@ set pc_transfer_reactPerLength
     /;
 table transfer_reactPerLength(transfer_techs,vintage,link_types,pc_transfer_reactPerLength)
 $ondelim
-$if exist %instancedir%/transfer_reactperlength.csv $include %instancedir%/transfer_reactperlength.csv
+$if exist "%instancedir%/transfer_reactperlength.csv" $include "%instancedir%/transfer_reactperlength.csv"
 $offdelim
-$if not exist %instancedir%/transfer_reactperlength.csv $log "No electrical reactance per length included"
+$if not exist "%instancedir%/transfer_reactperlength.csv" $log "No electrical reactance per length included"
 ;
 
 ** // INPUT: transfer_lengthParam | IAO:0000100:data set
@@ -190,9 +190,9 @@ set pc_transfer_lengthParam
     /;
 table transfer_lengthParamIn(linksData,link_types,pc_transfer_lengthParam)
 $onDelim
-$if exist %instancedir%/transfer_lengthparam.csv $include %instancedir%/transfer_lengthparam.csv
+$if exist "%instancedir%/transfer_lengthparam.csv" $include "%instancedir%/transfer_lengthparam.csv"
 $offDelim
-$if not exist %instancedir%/transfer_lengthparam.csv $log "No lengths for links included"
+$if not exist "%instancedir%/transfer_lengthparam.csv" $log "No lengths for links included"
 ;
 
 ** // INPUT: transfer_gridSegments | IAO:0000100:data set
@@ -206,9 +206,9 @@ set pc_transfer_gridSegments
     /;
 table transfer_gridSegmentsLoad(gridSegments,linksData,transfer_techs,pc_transfer_gridSegments)
 $onDelim
-$if exist %instancedir%/transfer_gridsegments.csv $include %instancedir%/transfer_gridsegments.csv
+$if exist "%instancedir%/transfer_gridsegments.csv" $include "%instancedir%/transfer_gridsegments.csv"
 $offDelim
-$if not exist %instancedir%/transfer_gridsegments.csv $log "No grid segments for links included"
+$if not exist "%instancedir%/transfer_gridsegments.csv" $log "No grid segments for links included"
 ;
 parameter transfer_gridSegmentsIn(linksData,transfer_techs,gridSegments,pc_transfer_gridSegments);
 option transfer_gridSegmentsIn < transfer_gridSegmentsLoad;
@@ -258,11 +258,26 @@ transfer_flowProfileIn(timeData,linksData,years,transfer_techs,"against")
 * aggregate time dimension
 parameter transfer_flowProfileIn_aggTime(timeModel,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile);
 transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
-  = sum(timeData$timeMapping(timeData,timeModelToCalc),
+    $transfer_hasflowProfileIn(linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
+    = sum(timeData$timeMapping(timeData,timeModelToCalc),
           transfer_flowProfileIn(timeData,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
           / timeLength(timeModelToCalc));
 option clear = transfer_flowProfileIn;
 
+transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile)
+    $(not transfer_hasflowProfileIn(linksData,yearsToCalc,transfer_techs,pc_transfer_flowProfile) and
+      not transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"limitFlows"))
+    = 1;
+
+transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,"along")
+    $(not transfer_hasflowProfileIn(linksData,yearsToCalc,transfer_techs,"along") and
+      transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"limitFlows"))
+    = transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"flowAlongLimit");
+
+transfer_flowProfileIn_aggTime(timeModelToCalc,linksData,yearsToCalc,transfer_techs,"against")
+    $(not transfer_hasflowProfileIn(linksData,yearsToCalc,transfer_techs,"against") and 
+      transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"limitFlows"))
+    = transfer_linksParamIn(linksData,yearsToCalc,transfer_techs,"flowAgainstLimit");
 
 set transfer_finiteLinkLimit(linksModel,years,transfer_techs);
 transfer_finiteLinkLimit(linksModelToCalc,yearsToCalc,transfer_techs)

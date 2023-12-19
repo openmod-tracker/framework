@@ -4,7 +4,7 @@
 $onVerbatim
 $iftheni.method %method%==pareto
 
-$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
+$ifi not "%gams.optdir%"=="" $if not dexist "%gams.optdir%" put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
 $if not set solver        $set solver            cplex
@@ -137,7 +137,7 @@ put_utility 'log' / 'Running base optimization ';
 
 );
 
-$include %sourcedir%/postcalc/definition.gms
+$include "%sourcedir%/postcalc/definition.gms"
 
 
 * ==== modify the model and solve for pareto points ====
@@ -190,11 +190,11 @@ put_utility 'log' / 'Running pareto point ' (ord(pareto)-1):0:0 ;
 
     solve remix_pareto maximizing pareto_objective using %modeltype%;
 
-$include %sourcedir%/postcalc/definition.gms
+$include "%sourcedir%/postcalc/definition.gms"
     pareto_act(pareto) = no;
 );
 
-$include %sourcedir%/postcalc/writegdx.gms
+$include "%sourcedir%/postcalc/writegdx.gms"
 $setglobal run_postcalc 0
 
 $onVerbatim

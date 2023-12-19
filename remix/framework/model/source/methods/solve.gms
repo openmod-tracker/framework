@@ -4,7 +4,7 @@
 $onVerbatim
 $iftheni.method %method%==solve
 
-$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
+$ifi not "%gams.optdir%"=="" $if not dexist "%gams.optdir%" put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
 $if not set solver          $set solver          cplex
@@ -16,7 +16,7 @@ $if not set pathopt         $set pathopt         foresight
 
 * ==== general solver options ====
 $if not set barrier         $set barrier         1
-$if not set lpmethod        $set lpmethod        5
+$if not set lpmethod        $set lpmethod        6
 $if not set crossover       $set crossover       0
 $if not set threads         $set threads         4
 $if not set accuracy        $set accuracy        1e-6
@@ -57,13 +57,13 @@ $setenv GDXCOMPRESS 1
 option mip = %solver%;
 option reslim = 604800;
 option optcr = %epgap%;
-remix.threads=%threads%;
+remix.threads = %threads%;
 remix.optFile = %optfile%;
 remix.solveLink = %solvelink%;
 remix.holdFixed = %holdfixed%;
 
 
-* ==== configure optionfiles ====
+* ==== configure option files ====
 
 $iftheni.solver %solver%==cplex
 file opt / "%gams.optdir%cplex.opt" /;
@@ -81,6 +81,7 @@ put "baralg %baralg%" /;
 put "barstartalg %barstartalg%" /;
 put "barepcomp %accuracy%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
+$if set datacheck put "datacheck %datacheck%" /;
 put "startalg 4" /;
 put "epgap %epgap%" /;
 put "quality 1" /;
@@ -155,7 +156,7 @@ put 'gams/interactive = "write prob remix.cip quit"' /;
 putclose;
 
 $else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert."
+$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, COPT, Convert, HiGHS, or SCIP."
 
 $endif.solver
 
