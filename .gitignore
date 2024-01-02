@@ -2,6 +2,7 @@
 225*/
 node_modules/
 *.gdx
+*.gsp
 *.opt
 *.o99
 *.lst
