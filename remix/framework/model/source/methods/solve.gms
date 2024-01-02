@@ -23,7 +23,7 @@ $if not set accuracy        $set accuracy        1e-6
 $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
-$if not set barorder        $set barorder        0
+$if not set barorder        $set barorder        -2
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
@@ -73,6 +73,7 @@ $ife %rerun%=0 put "rerun no" /;
 $ife %iis%=1 put "iis 1" /;
 $ife %barrier%=1 put "lpmethod 4" /;
 $ife %barrier%=0 put "lpmethod %lpmethod%" /;
+$ife %barorder%=-2 $set barorder 3 /;
 put "barorder %barorder%" /;
 put "preind %preind%" /;
 put "scaind %scaind%" /;
@@ -99,6 +100,7 @@ $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
 $ife %barrier%=1 put "method 2" /;
 $ife %iis%=1 put "iis 1" /;
+$ife %barorder%=-2 $set barorder 1 /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
 put "mipgap %epgap%" /;
@@ -114,6 +116,7 @@ $ife %barrier%=1 put 'lpmethod 2' /;
 $ife %crossover%=0 put "crossover 0" /;
 put "absgap 1e-4" /;
 put "relgap %accuracy%" /;
+$ife %barorder%=-2 $set barorder 1 /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
 put "dualize %dualize%" /;
@@ -156,7 +159,7 @@ put 'gams/interactive = "write prob remix.cip quit"' /;
 putclose;
 
 $else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, COPT, Convert, HiGHS, or SCIP."
+$abort "No valid solver specified. Available solvers are CPLEX, Gurobi, XPRESS, COPT, Convert, HiGHS, or SCIP."
 
 $endif.solver
 
