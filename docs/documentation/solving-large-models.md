@@ -62,3 +62,13 @@ If you find the number of dense columns (given in the output file) suspiciously
 small, you might want to try out this argument.
 Reasonable values for "barcolnz" for our kinds of problems seem to lie between
 60 and 80.
+
+## Floating point operations to factor
+
+The floating point operations needed to calculate a factor in one iteration is
+given as an estimation by the solvers.
+With CPLEX, e.g., this is called "Total FP ops to factor", with Gurobi it is
+"Factor Ops". These can give an estimate about how long your model will need to
+be solved.
+Usually, the solution of a model takes 80 to 180 iterations, depending on model
+size.
