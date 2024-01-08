@@ -27,7 +27,7 @@ after six and a half hours.
 
 ## Threads
 
-The default number of threads used in GAMS is four.
+The default number of threads used in REMix is four.
 Reasonable values until which performance increases seem to lie between twelve
 and sixteen threads.
 You can just give, e.g., `threads=16` as an argument to `remix run ...`.
