@@ -19,12 +19,11 @@ some scopes smaller.
 
 ## The solver
 
-Although for smaller REMix instances the CPLEX solver seems to be a good or even
-the most performant choice, it seems to run into problems with (very) large
-models.
-By just exchanging the solver, a large model (100 technologies, 70 regions) that
-could not solve even after seven days with CPLEX, was solved with Gurobi after
-six and a half hours.
+It has shown that a mere change of solvers can affect the solvability of a model
+a lot.
+In one instance, e.g., for a large model (100 technologies, 70 regions) that
+could not be solved even after seven days by one solver, solved with another
+after six and a half hours.
 
 ## Threads
 
