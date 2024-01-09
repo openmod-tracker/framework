@@ -19,6 +19,9 @@ result_dir = "./results"
 
 # define often-used shortcut
 idx = pd.IndexSlice
+
+# deciding on coordinate reference system to plot transfer on maps
+crs = 3857
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
 results = GDXEval(f"{result_dir}/tutorial_103.gdx")
@@ -169,21 +172,22 @@ map_wind = (
 
 fig = plt.figure(figsize=figsize_dual)
 fig.patch.set_facecolor(background_color)
-ax1 = fig.add_subplot(121,projection=ccrs.epsg(3857))
+ax1 = fig.add_subplot(121, projection=ccrs.epsg(crs))
 ax1.set_facecolor("#F0F8FF")
 plot_choropleth(
     map_pv,
     shp_file,
     shp_attrcol,
+    fig=fig,
     ax=ax1,
     lat=lat,
     lon=lon,
-    # title="Power generation from PV",
+    title="Power generation from PV",
     clabel="Energy in TWh",
     cmap="Oranges",
-
 )
-ax2 = fig.add_subplot(122, projection=ccrs.epsg(3857))
+
+ax2 = fig.add_subplot(122, projection=ccrs.epsg(crs))
 ax2.set_facecolor("#F0F8FF")
 plot_choropleth(
     map_wind,
@@ -191,12 +195,13 @@ plot_choropleth(
     shp_attrcol,
     lat=lat,
     lon=lon,
+    fig=fig,
     ax=ax2,
-    # title="Power generation from wind",
+    title="Power generation from wind",
     clabel="Energy in TWh",
     cmap="Blues",
-
 )
+
 # %%
 # visualization of energy flows between model regions
 n2n_flow = results["transfer_flows_annual"]
@@ -232,34 +237,36 @@ flow_flh = flow_flh[flow_flh > 10]
 
 fig = plt.figure(figsize=figsize_dual)
 fig.patch.set_facecolor(background_color)
-ax1 = fig.add_subplot(121, projection=ccrs.epsg(3857))
+ax1 = fig.add_subplot(121, projection=ccrs.epsg(crs))
 ax1.set_facecolor("#F0F8FF")
 plot_network(
-    flow_elec,
-    shp_file,
-    shp_attrcol,
+    data=flow_elec,
+    backgr_shp=shp_file,
+    backgr_attr=shp_attrcol,
     lat=lat,
     lon=lon,
-    # centroids=centroids,
-    # title="Annual netto transmission",
+    centroids=centroids,
+    title="Annual netto transmission",
     clabel="Energy in TWh",
     cmap="Greens",
+    fig=fig,
     ax=ax1,
     cbar=True,
 )
 
-ax2 = fig.add_subplot(122, projection=ccrs.epsg(3857))
+ax2 = fig.add_subplot(122, projection=ccrs.epsg(crs))
 ax2.set_facecolor("#F0F8FF")
 plot_network(
-    flow_flh,
-    shp_file,
-    shp_attrcol,
+    data=flow_flh,
+    backgr_shp=shp_file,
+    backgr_attr=shp_attrcol,
     lat=lat,
     lon=lon,
-    # centroids=centroids,
-    # title="Annual full load hours",
+    centroids=centroids,
+    title="Annual full load hours",
     clabel="Full load hours",
     cmap="Reds",
+    fig=fig,
     ax=ax2,
     cbar=True,
     limits=[0, 8760],
