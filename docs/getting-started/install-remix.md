@@ -78,7 +78,7 @@ In order to successfully run the tutorials some additional packages are needed.
 They can be installed as follows
 
 ```bash
-pip install remix[tutorials]
+pip install remix.framework[tutorials]
 ```
 
 from PyPI or, after cloning the repository, you can also do
