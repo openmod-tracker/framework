@@ -106,7 +106,7 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None, 
         df = select_from_dataframe(df, sel_dict)
 
     if fill_ts and ("timeModel" in df.index.names) and isinstance(df.index, pd.MultiIndex):
-        if "timeModelToCalc" in cont.listSymbols() :
+        if "timeModelToCalc" in cont.listSymbols():
             timetocalc_records = cont.data["timeModelToCalc"].records
             timetocalc_records.columns = [re.sub("_\d+$", "", c) for c in timetocalc_records.columns]
             df = fill_missing_values_in_timeseries(df, timetocalc_records.set_index("timeModel"))
@@ -337,7 +337,7 @@ class GDXEval:
             df_list = [d for d in df_list if not d.empty]
             df = pd.concat(df_list, keys=self._gdx.keys())
             idxn = list(df.index.names)
-            for i,j in enumerate(scen_names):
+            for i, j in enumerate(scen_names):
                 idxn[i] = j
             df.index.names = idxn
         else:
