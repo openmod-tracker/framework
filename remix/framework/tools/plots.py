@@ -25,7 +25,7 @@ def make_geo_valid(ob):
     return ob if ob.is_valid else make_valid(ob.geoms)
 
 
-def load_polypatches(shp, shp_attr, crs):
+def load_polypatches(shp, shp_attr, crs=3857):
     coll = {}
     with fiona.open(shp, "r") as f:
         project = transform_from_latlon(crs)
@@ -60,18 +60,18 @@ def get_cmap(cmap, data, limits):
     return cmap, limits
 
 
-def build_linestrings(centroids):
+def build_linestrings(centroids: dict):
     return {(i, j): LineString((i_pos, j_pos)) for i, i_pos in centroids.items() for j, j_pos in centroids.items() if i != j}
 
 
-def transform_from_latlon(crs):
+def transform_from_latlon(crs: int = 3857):
     crs_source = pyproj.CRS("EPSG:4326")  # lat-lon coord system
     crs_target = pyproj.CRS(f"EPSG:{crs}")
 
     return pyproj.Transformer.from_crs(crs_source, crs_target, always_xy=True).transform
 
 
-def plot_lines(ax, data, patch_coll, cmap, limits, crs):
+def plot_lines(ax, data: pd.DataFrame, patch_coll, cmap, limits, crs: int = 3857):
     trans = transform_from_latlon(crs)
     for ikey in data.index.values:
         if ikey in patch_coll:
@@ -126,7 +126,21 @@ def plot_background(ax, data, patch_coll):
 
 
 def plot_choropleth(
-    data, shp, shp_attr, fig=None, ax=None, background=True, lat=None, lon=None, limits=None, cmap="viridis", cbar=True, clabel=None, patch_coll=None, title=None, crs=3857, **kwargs
+    data,
+    shp,
+    shp_attr,
+    fig=None,
+    ax=None,
+    title: Optional[str] = None,
+    background: bool = True,
+    lat=None,
+    lon=None,
+    limits=None,
+    cmap: str = "viridis",
+    cbar: bool = True,
+    clabel: Optional[str] = None,
+    patch_coll=None,
+    crs: int = 3857,
 ):
     if patch_coll is None:
         patch_coll = load_polypatches(shp, shp_attr, crs)
@@ -144,6 +158,9 @@ def plot_choropleth(
 
     cmap, limits = get_cmap(cmap, data, limits)
 
+    if title is not None:
+        ax.set_title(title)
+
     ax = plot_patches(ax, data, patch_coll, cmap, limits)
 
     if cbar:
@@ -153,8 +170,6 @@ def plot_choropleth(
         cbar = plt.colorbar(scamap, cax=cax1, orientation="vertical", label=clabel)
 
     ax.set_extent([*lon, *lat])
-    if title is not None:
-        ax.set_title(title)
 
     return fig, ax
 
@@ -166,19 +181,18 @@ def plot_network(
     centroids: Optional[dict] = None,
     fig=None,
     ax=None,
-    title="",
-    background=True,
+    title: Optional[str] = None,
+    background: bool = True,
     backgr_shp=None,
     backgr_attr=None,
     lat=None,
     lon=None,
     limits=None,
-    cmap="viridis",
+    cmap: str = "viridis",
     cbar=True,
     clabel=None,
     patch_coll=None,
-    crs=3857,
-    **kwargs,
+    crs: int = 3857,
 ):
     # Take abs for undirected flow volumes
     data = data.abs()
@@ -230,7 +244,8 @@ def plot_network(
 
     return fig, ax
 
-def filter_dataframe(df, filter):
+
+def filter_dataframe(df: pd.DataFrame, filter) -> pd.DataFrame:
     for idx, sel in filter.items():
         if idx in df.index.names:
             _indexer = [slice(None)] * len(df.index.levels)
@@ -241,7 +256,7 @@ def filter_dataframe(df, filter):
     return df
 
 
-def generate_choropleths(cfg_choro, gdxeval=None, crs=3857):
+def generate_choropleths(cfg_choro, gdxeval=None, crs: int = 3857) -> None:
     assert "gdx" in cfg_choro and "shp" in cfg_choro and "shp_attr" in cfg_choro
     gdx = cfg_choro["gdx"]
     shp = cfg_choro["shp"]
@@ -290,7 +305,7 @@ def generate_choropleths(cfg_choro, gdxeval=None, crs=3857):
                 print(f"Saved choropleth plot {plot_dir}/{k}_{y}.png")
 
 
-def generate_networks(cfg_netw, gdxeval=None, crs=3857):
+def generate_networks(cfg_netw, gdxeval=None, crs: int = 3857) -> None:
     assert "gdx" in cfg_netw and "shp" in cfg_netw and "shp_attr" in cfg_netw
     gdx = cfg_netw["gdx"]
     shp = cfg_netw["shp"]
@@ -338,7 +353,7 @@ def generate_networks(cfg_netw, gdxeval=None, crs=3857):
                 print(f"Saved network plot {plot_dir}/{k}_{y}.png")
 
 
-def run_plotting(yml):
+def run_plotting(yml) -> None:
     with open(yml, "r") as yf:
         cfg = yaml.load(yf, Loader=yaml.FullLoader)
 
