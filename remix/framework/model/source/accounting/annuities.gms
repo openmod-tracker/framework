@@ -57,10 +57,10 @@ abort$(sum((indicator,linksModelToCalc,transfer_techs,vintage,link_types)
         and accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"amorTime") < 1), 1) > 0 )
     "Accounting: Some transfer-per-length technologies use annuities but have no amortization time"
 
-parameter accounting_annuityFactor_transferDistance(indicator,linksModel,transfer_techs,vintage,link_types);
-accounting_annuityFactor_transferDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types) = 1;
+parameter accounting_annuityFactor_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types);
+accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types) = 1;
     
-accounting_annuityFactor_transferDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types)
+accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types)
     $accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"useAnnuity")
     = 
     accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"interest")
@@ -70,12 +70,12 @@ accounting_annuityFactor_transferDistance(indicator,linksModelToCalc,transfer_te
         ** accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"amorTime") - 1);
 
 $ifthene.roundcoefs %roundcoefs%=1
-accounting_annuityFactor_converter(indicator,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-    = round(accounting_annuityFactor_converter(indicator,nodesModelToCalc,yearsToCalc,converter_techs,vintage), 5);
-accounting_annuityFactor_storage(indicator,nodesModelToCalc,yearsToCalc,storage_techs,vintage)
-    = round(accounting_annuityFactor_storage(indicator,nodesModelToCalc,yearsToCalc,storage_techs,vintage), 5);
-accounting_annuityFactor_transferLink(indicator,linksModelToCalc,yearsToCalc,transfer_techs,vintage)
-    = round(accounting_annuityFactor_transferLink(indicator,linksModelToCalc,yearsToCalc,transfer_techs,vintage), 5);
-accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,yearsToCalc,transfer_techs,vintage,link_types)
-    = round(accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,yearsToCalc,transfer_techs,vintage,link_types), 5);
+accounting_annuityFactor_converter(indicator,nodesModelToCalc,converter_techs,vintage)
+    = round(accounting_annuityFactor_converter(indicator,nodesModelToCalc,converter_techs,vintage), 5);
+accounting_annuityFactor_storage(indicator,nodesModelToCalc,storage_techs,vintage)
+    = round(accounting_annuityFactor_storage(indicator,nodesModelToCalc,storage_techs,vintage), 5);
+accounting_annuityFactor_transferLink(indicator,linksModelToCalc,transfer_techs,vintage)
+    = round(accounting_annuityFactor_transferLink(indicator,linksModelToCalc,transfer_techs,vintage), 5);
+accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types)
+    = round(accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types), 5);
 $endif.roundcoefs
