@@ -101,7 +101,7 @@ docs = [
     "sphinx-copybutton",
     "sphinxcontrib-jquery",
     "sphinx-design",
-    "sphinx-multiversion",
+    "sphinx-multiversion @ git+https://github.com/areleu/sphinx-multiversion.git",
     "sphinxcontrib.bibtex",
 ]
 
