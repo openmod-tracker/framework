@@ -101,6 +101,7 @@ docs = [
     "sphinx-copybutton",
     "sphinxcontrib-jquery",
     "sphinx-design",
+    "sphinx-multiversion",
     "sphinxcontrib.bibtex",
 ]
 
