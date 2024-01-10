@@ -149,8 +149,8 @@ def plot_choropleth(
     data = data.loc[idx[idx_match]]
 
     if ax is None:
-        fig = plt.figure(figsize=[6, 8], projection=ccrs.epsg(crs))
-        ax = fig.add_axes([0.02, 0.02, 0.96, 0.96])
+        fig = plt.figure(figsize=[6, 8])
+        ax = fig.add_axes([0.02, 0.02, 0.96, 0.96], projection=ccrs.epsg(crs))
 
     if background:
         ax.add_feature(cfeature.NaturalEarthFeature('physical', 'land', '10m', edgecolor='face', facecolor="#e0e0e0"))
@@ -217,8 +217,8 @@ def plot_network(
     data = data.loc[idx[idx_match]]
 
     if ax is None:
-        fig = plt.figure(figsize=[6, 8], projection=ccrs.epsg(crs))
-        ax = fig.add_axes([0.02, 0.02, 0.96, 0.96])
+        fig = plt.figure(figsize=[6, 8])
+        ax = fig.add_axes([0.02, 0.02, 0.96, 0.96], projection=ccrs.epsg(crs))
 
     if background:
         ax.add_feature(cfeature.NaturalEarthFeature('physical', 'land', '10m', edgecolor='face', facecolor="#e0e0e0"))
