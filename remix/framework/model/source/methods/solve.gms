@@ -23,7 +23,7 @@ $if not set accuracy        $set accuracy        1e-6
 $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
-$if not set barorder        $set barorder        0
+$if not set barorder        $set barorder        -2
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
@@ -34,6 +34,9 @@ $if not set baralg          $set baralg          0
 $if not set barstartalg     $set barstartalg     1
 $if not set barcolnz        $set barcolnz        0
 $if not set rerun           $set rerun           0
+
+* ==== gurobi options ====
+
 
 * ==== copt options ====
 $if not set dualize         $set dualize         -1
@@ -55,7 +58,7 @@ else
 $setenv GDXCOMPRESS 1
 
 option mip = %solver%;
-option reslim = 604800;
+option reslim = 1209600;
 option optcr = %epgap%;
 remix.threads = %threads%;
 remix.optFile = %optfile%;
@@ -66,11 +69,13 @@ remix.holdFixed = %holdfixed%;
 * ==== configure option files ====
 
 $iftheni.solver %solver%==cplex
+$ife %barorder%=-2 $set barorder 3 /;
+
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
 $ife %names%=0 put "names no" /;
 $ife %rerun%=0 put "rerun no" /;
-$ife %iis%=1 put "iis 1" /;
+$ife %iis%>0 put "iis %iis%" /;
 $ife %barrier%=1 put "lpmethod 4" /;
 $ife %barrier%=0 put "lpmethod %lpmethod%" /;
 put "barorder %barorder%" /;
@@ -93,12 +98,14 @@ $if set cpumask put "cpumask %cpumask%" /;
 putclose;
 
 $elseifi.solver %solver%==gurobi
+$ife %barorder%=-2 $set barorder 1
+
 file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
 $ife %barrier%=1 put "method 2" /;
-$ife %iis%=1 put "iis 1" /;
+$ife %iis%>0 put "iis %iis%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
 put "mipgap %epgap%" /;
@@ -108,6 +115,8 @@ put "barconvtol %accuracy%" /;
 putclose;
 
 $elseifi.solver %solver%==copt
+$ife %barorder%=-2 $set barorder 1
+
 file opt / "%gams.optdir%copt.opt" /;
 put opt;
 $ife %barrier%=1 put 'lpmethod 2' /;
@@ -156,7 +165,7 @@ put 'gams/interactive = "write prob remix.cip quit"' /;
 putclose;
 
 $else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, COPT, Convert, HiGHS, or SCIP."
+$abort "No valid solver specified. Available solvers are CPLEX, Gurobi, XPRESS, COPT, Convert, HiGHS, or SCIP."
 
 $endif.solver
 
