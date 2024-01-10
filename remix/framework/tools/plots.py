@@ -49,7 +49,7 @@ def load_polypatches(shp, shp_attr, crs=3857):
     return patch_coll
 
 
-def get_cmap(cmap, data, limits):
+def get_cmap(cmap, data, limits: Optional[list[int | float]] = None):
     cmap = matplotlib.cm.get_cmap(cmap)
     if limits is None:
         limits = [None, None]
@@ -71,15 +71,21 @@ def transform_from_latlon(crs: int = 3857):
     return pyproj.Transformer.from_crs(crs_source, crs_target, always_xy=True).transform
 
 
-def plot_lines(ax, data: pd.DataFrame, patch_coll, cmap, limits, crs: int = 3857):
+def plot_lines(ax, data: pd.DataFrame, patch_coll, cmap, limits: Optional[list[int | float]] = None, crs: int = 3857):
     trans = transform_from_latlon(crs)
     for ikey in data.index.values:
         if ikey in patch_coll:
+            if limits is not None:
+                edgecolor = cmap(float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0])))
+                lwidth = float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0]))
+            else:
+                edgecolor = "Reds"
+                lwidth = 1/8
             seg_in_metres = transform(trans, patch_coll[ikey])
             line_segments = LineCollection(
                     segments=[list(seg_in_metres.coords)],
-                    edgecolor=cmap(float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0]))),
-                    linewidths=8 * float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0])),
+                    edgecolor=edgecolor,
+                    linewidths=8 * lwidth,
                     zorder=2,
                 )
 
@@ -90,13 +96,18 @@ def plot_lines(ax, data: pd.DataFrame, patch_coll, cmap, limits, crs: int = 3857
     return ax
 
 
-def plot_patches(ax, data, patch_coll, cmap, limits):
+def plot_patches(ax, data, patch_coll, cmap, limits: Optional[list[int | float]] = None):
     for ikey in data.index.values:
         if ikey in patch_coll:
+            if limits is not None:
+                facecolor = cmap(float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0])))
+            else:
+                facecolor = "Reds"
+
             ax.add_collection(
                 PatchCollection(
                     patch_coll[ikey],
-                    facecolor=cmap(float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0]))),
+                    facecolor=facecolor,
                     edgecolor="k",
                     linewidths=0.3,
                     zorder=2,
@@ -135,7 +146,7 @@ def plot_choropleth(
     background: bool = True,
     lat=None,
     lon=None,
-    limits=None,
+    limits: Optional[list[int | float]] = None,
     cmap: str = "viridis",
     cbar: bool = True,
     clabel: Optional[str] = None,
@@ -165,7 +176,7 @@ def plot_choropleth(
 
     if cbar:
         cax1 = ax.inset_axes([1.03, 0.0, 0.07, 1.0])
-        norm = matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1])
+        norm = matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1]) if limits is not None else None
         scamap = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
         cbar = plt.colorbar(scamap, cax=cax1, orientation="vertical", label=clabel)
 
@@ -187,7 +198,7 @@ def plot_network(
     backgr_attr=None,
     lat=None,
     lon=None,
-    limits=None,
+    limits: Optional[list[int | float]] = None,
     cmap: str = "viridis",
     cbar=True,
     clabel=None,
@@ -236,7 +247,7 @@ def plot_network(
 
     if cbar:
         cax1 = ax.inset_axes([1.03, 0.0, 0.07, 1.0])
-        norm = matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1])
+        norm = matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1]) if limits is not None else None
         scamap = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
         cbar = plt.colorbar(scamap, cax=cax1, orientation="vertical", label=clabel)
 
