@@ -70,11 +70,11 @@ class PolarsDataset(DirectoryDataset):
                 df_out = df_out.pivot(values="Value", index=index_columns[:-1], columns=index_columns[-1], aggregate_function="first")
             if len(value_columns) != 0:
                 if "t0001" not in df_out.columns:
-                    df_out.groupby(by=index_columns).agg(value_columns)
+                    df_out.group_by(by=index_columns).agg(value_columns)
                 else:
                     index_columns = [ix for ix in index_columns if ix.lower() not in ["timedata"]]
                     value_columns = [pl.col(vc).last() for vc in build_timeseries_range()]
-                    df_out.groupby(by=index_columns).agg(value_columns)
+                    df_out.group_by(by=index_columns).agg(value_columns)
                 df_out = df_out.fill_nan(0)
         else:
             df_out = pl.DataFrame()
@@ -147,7 +147,7 @@ class PolarsDataset(DirectoryDataset):
             data = data.with_columns(pl.lit(" . ").alias("middle"))
             data = data.select(pl.concat_str([data.columns[0], data.columns[2], data.columns[1]]))
             data.columns = [""]
-        data.write_csv(join(parent, filename), has_header=True)
+        data.write_csv(join(parent, filename), include_header=True)
 
     def write_parameter_file(self, data, parent, name, extension, **kwargs):
         """Write a parameter file.
@@ -200,7 +200,7 @@ class PolarsDataset(DirectoryDataset):
                 dataframe.columns = ["map"]
                 dataframe = dataframe.with_columns([
                     pl.col('map'),
-                    *[pl.col('map').apply(lambda s, i=i: s.split(' . ')[i]).alias(col_name)
+                    *[pl.col('map').map_elements(lambda s, i=i: s.split(' . ')[i]).alias(col_name)
                         for i, col_name in enumerate(index_columns)]
                 ])
                 dataframe = dataframe.select(index_columns)

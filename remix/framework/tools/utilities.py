@@ -1,6 +1,5 @@
 # collection of functions to evaluate REMix results
 import os
-import warnings
 from collections.abc import Mapping
 from copy import deepcopy
 from io import StringIO
@@ -28,6 +27,9 @@ def merge_dfs(df_list: list):
         single pandas.DataFrame.
     """
     if len(df_list) > 0:
+    #    df_list = [df for df in df_list if (not df.empty) | (len(df.index) != 0) | (len(df.columns) != 0)]
+    #    if not len(df_list) > 0:
+    #        return pd.DataFrame()
         df_out = pd.concat(df_list, axis=0)
         df_out.index.names = df_list[0].index.names
         df_out = df_out.groupby(level=list(range(df_out.index.nlevels))).agg("last")

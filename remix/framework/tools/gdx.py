@@ -24,7 +24,7 @@ except ModuleNotFoundError:
         import gamstransfer as gt
     elif version < 37:
         raise GAMSVersionError(
-            'The REMix Python API is not compatible with GAMS versions below 37, \
+            f'The REMix Python API is not compatible with GAMS version {version} or anything below 37, \
             you can still run your models using "gams path/to/remix/framework/model/run_remix.gms" \
             but you might get unexpected problems.'
         )
@@ -33,9 +33,9 @@ except ModuleNotFoundError:
             import gams.transfer as gt
         except ModuleNotFoundError:
             raise GAMSVersionError(
-                "It seems that you are using a GAMS version higher than 41, \
+                f"It seems that you are using a GAMS version {version} which is higher than 41, \
                 please install the API as instructed in \
-                https://www.gams.com/latest/docs/API_PY_GETTING_STARTED.html#PY_PIP_INSTALL_BDIST"
+                https://www.gams.com/{version}/docs/API_PY_GETTING_STARTED.html#PY_PIP_INSTALL_BDIST"
             )
 
 
@@ -105,11 +105,15 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None, 
     if isinstance(sel_dict, dict):
         df = select_from_dataframe(df, sel_dict)
 
-    if fill_ts and "timeModel" in df.index.names:
+    if fill_ts and ("timeModel" in df.index.names) and isinstance(df.index, pd.MultiIndex):
         if "timeModelToCalc" in cont.listSymbols():
-            df = fill_missing_values_in_timeseries(df, cont.data["timeModelToCalc"].records.set_index("timeModel"))
+            timetocalc_records = cont.data["timeModelToCalc"].records
+            timetocalc_records.columns = [re.sub("_\d+$", "", c) for c in timetocalc_records.columns]
+            df = fill_missing_values_in_timeseries(df, timetocalc_records.set_index("timeModel"))
         elif "timeModel" in cont.listSymbols():
-            df = fill_missing_values_in_timeseries(df, cont.data["timeModel"].records.set_index("timeModel"))
+            timemodel_records = cont.data["timeModel"].records
+            timemodel_records.columns = [re.sub("_\d+$", "", c) for c in timemodel_records.columns]
+            df = fill_missing_values_in_timeseries(df, timemodel_records.set_index("timeModel"))
         else:
             df = fill_missing_values_in_timeseries(df, pd.DataFrame(index=df.index.get_level_values("timeModel").unique()))
 
@@ -333,7 +337,7 @@ class GDXEval:
             df_list = [d for d in df_list if not d.empty]
             df = pd.concat(df_list, keys=self._gdx.keys())
             idxn = list(df.index.names)
-            for i,j in enumerate(scen_names):
+            for i, j in enumerate(scen_names):
                 idxn[i] = j
             df.index.names = idxn
         else:

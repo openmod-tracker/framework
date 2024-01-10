@@ -119,7 +119,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         * transfer_linksBuild.l(linksModel,years_a,transfer_techs,vintage)
         * transfer_lengthParam(linksModel,link_types,"length")
         * accounting_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types,"perLengthBuild")
-        * accounting_annuityFactor_transferDistance(indicator,linksModel,transfer_techs,vintage,link_types) )
+        * accounting_annuityFactor_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types) )
 
     + sum ((linksModel,transfer_techs(techs),vintage)
                 $(transfer_usedTech(linksModel,yearsToCalc,transfer_techs,vintage)
@@ -254,7 +254,7 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
         transfer_linksBuild.l(linksModelToCalc,years_a,transfer_techs,vintage)
         * transfer_lengthParam(linksModelToCalc,link_types,"length")
         * accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perLengthBuild")
-        * accounting_annuityFactor_transferDistance(indicator,linksModelToCalc,transfer_techs,vintage,link_types) )
+        * accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types) )
 
     + sum ((transfer_techs(techs),vintage)
                 $(transfer_usedTech(linksModelToCalc,yearsToCalc,transfer_techs,vintage)),
