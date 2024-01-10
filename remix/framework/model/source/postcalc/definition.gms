@@ -399,7 +399,7 @@ transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"decom")
 transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"total")
     = transfer_linksTotal.l(linksModel,years,transfer_techs,vintage);
 
-transfer_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transfer_techs,commodity,capType)
+transfer_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transfer_techs(techs),commodity,capType)
     $(transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transfer_techs)
         and sum(vintage$(transfer_usedTech(linksModel,years,transfer_techs,vintage)
                             and transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")), 1))
