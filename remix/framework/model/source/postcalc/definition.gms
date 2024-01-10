@@ -384,6 +384,11 @@ min_transfer_coefficient(transfer_techs(techs),commodity)
 	$(smin(vintage, transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")) > 0)
 	= smin(vintage, transfer_coefficient(transfer_techs,vintage,commodity,"coefficient"));
 
+transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transfer_techs)
+    $(transfer_incidenceModel(nodesModelToCalc_start,linksModel) < 0
+        and transfer_incidenceModel(nodesModelToCalc_end,linksModel) > 0
+        and sum(vintage$transfer_usedTech(linksModel,years,transfer_techs,vintage), 1))
+    = yes;
 
 transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"build")
     = transfer_linksBuild.l(linksModel,years,transfer_techs,vintage);
@@ -395,25 +400,22 @@ transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"total")
     = transfer_linksTotal.l(linksModel,years,transfer_techs,vintage);
 
 transfer_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transfer_techs(techs),commodity,capType)
-    $(transfer_incidenceModel(nodesModelToCalc_start,linksModel) < 0
-        and transfer_incidenceModel(nodesModelToCalc_end,linksModel) > 0)
+    $(transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transfer_techs)
+        and sum(vintage$(transfer_usedTech(linksModel,years,transfer_techs,vintage)
+                            and transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")), 1))
     = sum(vintage,
         transfer_links(%selscen%linksModel,years,transfer_techs,vintage,capType)
         * transfer_coefficient(transfer_techs,vintage,commodity,"coefficient"));
 
 transfer_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transfer_techs(techs),commodity,"lowerLimit")
-    $(transfer_linksParam(linksModel,years,transfer_techs,'linksLowerLimit') > 0
-        and transfer_incidenceModel(nodesModelToCalc_start,linksModel) < 0
-        and transfer_incidenceModel(nodesModelToCalc_end,linksModel) > 0
+    $(transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transfer_techs)
         and sum(vintage$(transfer_usedTech(linksModel,years,transfer_techs,vintage)
                             and transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")), 1))
     = transfer_linksParam(linksModel,years,transfer_techs,'linksLowerLimit')
         * min_transfer_coefficient(transfer_techs,commodity);
 
 transfer_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transfer_techs(techs),commodity,"upperLimit")
-    $(transfer_linksParam(linksModel,years,transfer_techs,'linksUpperLimit') < inf
-        and transfer_incidenceModel(nodesModelToCalc_start,linksModel) < 0
-        and transfer_incidenceModel(nodesModelToCalc_end,linksModel) > 0
+    $(transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,years,transfer_techs)
         and sum(vintage$(transfer_usedTech(linksModel,years,transfer_techs,vintage)
                             and transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")), 1))
     = transfer_linksParam(linksModel,years,transfer_techs,'linksUpperLimit')
@@ -423,8 +425,7 @@ transfer_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,ye
 * ==== transfer flows ====
 
 transfer_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs(techs),commodity)
-    $(transfer_incidenceModel(nodesModelToCalc_start,linksModel) < 0
-        and transfer_incidenceModel(nodesModelToCalc_end,linksModel) > 0)
+    $transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs)
     = sum(vintage,
         ( transfer_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage)
             - transfer_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage) )
@@ -432,32 +433,38 @@ transfer_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_
         * transfer_coefficient(transfer_techs,vintage,commodity,"coefficient"));
 
 transfer_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs(techs),commodity,"netto")
+    $transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs)
     = sum(timeModelToCalc,
         transfer_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity));
 
 transfer_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs(techs),commodity,"positive")
+    $transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs)
     = sum(timeModelToCalc
             $(transfer_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity) > 0),
         transfer_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity));
 
 transfer_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs(techs),commodity,"negative")
+    $transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs)
     = sum(timeModelToCalc
             $(transfer_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity) < 0),
         transfer_flows(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity));
 
 transfer_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs(techs),commodity,"brutto")
+    $transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs)
     = transfer_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity,"positive")
         - transfer_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity,"negative");
 
 transfer_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs(techs),commodity,"flh")
-    $(transfer_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity,"brutto") > 0
+    $(transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs)
+        and transfer_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity,"brutto") > 0
         and transfer_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity,"total") > 0)
     = transfer_flows_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity,"brutto")
         / transfer_caps(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity,"total");
 
 transfer_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs(techs),commodity)
-    $(transfer_incidenceModel(nodesModelToCalc_start,linksModel) < 0
-        and transfer_incidenceModel(nodesModelToCalc_end,linksModel) > 0)
+    $(transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs)
+        and (sum(vintage$transfer_coefPerFlow(transfer_techs,vintage,commodity,"coefPerFlow"), 1)
+            or sum((vintage, link_types)$transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,"coefPerLength"), 1)))
     = -1 * abs(sum(vintage,
         ( transfer_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage)
             - transfer_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage) )
@@ -468,6 +475,9 @@ transfer_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc
         * timeLength(timeModelToCalc);
 
 transfer_losses_annual(%selscen%nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs(techs),commodity,"netto")
+    $(transfer_usedStartEnd(nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs)
+        and (sum(vintage$transfer_coefPerFlow(transfer_techs,vintage,commodity,"coefPerFlow"), 1)
+            or sum((vintage, link_types)$transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,"coefPerLength"), 1)))
     = sum(timeModelToCalc,
         transfer_losses(%selscen%timeModelToCalc,nodesModelToCalc_start,nodesModelToCalc_end,linksModel,yearsToCalc,transfer_techs,commodity));
 

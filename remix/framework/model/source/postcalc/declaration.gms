@@ -65,6 +65,7 @@ parameter converter_units(%scenidx%accNodesModel,accYears,techs,vintage,capType)
 * //
 parameter converter_units_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,vintage,capType);
 
+set transfer_usedStartEnd(nodesModel,nodesModel,linksModel,years,techs);
 parameter max_transfer_coefficient(techs,commodity);
 parameter min_transfer_coefficient(techs,commodity);
 ** // OUTPUT: transfer_links | OEO_00000350:quantity value
