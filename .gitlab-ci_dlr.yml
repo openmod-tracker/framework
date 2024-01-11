@@ -8,6 +8,7 @@ variables:
   CLEAR_METADATA:
     value: "0"
     description: "Set to true to remove the .remix folder"
+  CI_INSTANCE: "dlr"
 
 stages:
   - test

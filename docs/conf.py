@@ -62,8 +62,11 @@ html_css_files = ["css/custom.css"]
 
 # Define the json_url for our version switcher.
 ##### for the open repo (starting 06.09.2023) #####
-json_url = "https://dlr-ve.gitlab.io/esy/remix/framework/_static/versions.json"
-# json_url = "https://remix.pages.gitlab.dlr.de/framework/_static/versions.json"
+if os.environ.get('CI_INSTANCE', '') == "dlr":
+    json_url = "https://remix.pages.gitlab.dlr.de/framework/_static/versions.json"
+else:
+    json_url = "https://dlr-ve.gitlab.io/esy/remix/framework/_static/versions.json"
+# 
 
 # Set up the version switcher.  The versions.json is stored in the doc repo.
 if os.environ.get('CIRCLE_JOB', False) and \
