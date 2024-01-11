@@ -1,13 +1,12 @@
 import os
 import json
 import urllib.parse
-import sys
 
 with open("docs/scripts/smv_versions.json") as f:
     svm_versions = json.load(f)
 
 # Define the base_url for our version switcher.
-if (len(sys.argv) > 1) and (sys.argv[1] == "internal"):
+if os.environ.get('CI_INSTANCE', '') == "dlr":
     base_url = 'https://remix.pages.gitlab.dlr.de/framework/'
 else:
     base_url = 'https://dlr-ve.gitlab.io/esy/remix/framework/'
