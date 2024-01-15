@@ -82,6 +82,7 @@ setup-tests:
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-test
     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
     - pip install -e .[dev,polars,excel]
+    - pip install gams[transfer] --find-links /opt/dlr/software/GAMS/gams44.4_linux_x64_64_sfx/api/python/bdist
   rules:
 #     - !reference [.test_gams_rules, rules]
     - !reference [.test_python_rules, rules]
@@ -95,6 +96,7 @@ setup-docs:
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-docs
     - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
     - pip install -e .[docs,tutorials]
+    - pip install gams[transfer] --find-links /opt/dlr/software/GAMS/gams44.4_linux_x64_64_sfx/api/python/bdist
     - pip install git+https://github.com/areleu/sphinx-multiversion.git
   rules:
     - !reference [.doc_rules, rules]
