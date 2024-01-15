@@ -61,7 +61,6 @@ html_css_files = ["css/custom.css"]
 
 
 # Define the json_url for our version switcher.
-##### for the open repo (starting 06.09.2023) #####
 if os.environ.get('CI_INSTANCE', '') == "dlr":
     json_url = "https://remix.pages.gitlab.dlr.de/framework/_static/versions.json"
 else:
