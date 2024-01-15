@@ -82,10 +82,10 @@ setup-tests:
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-test
     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
     - pip install -e .[dev,polars,excel]
-    - pip install gams[transfer] --find-links /opt/dlr/software/GAMS/gams44.4_linux_x64_64_sfx/api/python/bdist
+    - pip install gams[transfer] --find-links "$(which gams | xargs dirname)/api/python/bdist"
     - remix build_schemas
   rules:
-#     - !reference [.test_gams_rules, rules]
+    #     - !reference [.test_gams_rules, rules]
     - !reference [.test_python_rules, rules]
 
 setup-docs:
@@ -97,7 +97,7 @@ setup-docs:
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-docs
     - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
     - pip install -e .[docs,tutorials]
-    - pip install gams[transfer] --find-links /opt/dlr/software/GAMS/gams44.4_linux_x64_64_sfx/api/python/bdist
+    - pip install gams[transfer] --find-links "$(which gams | xargs dirname)/api/python/bdist"
     - pip install git+https://github.com/areleu/sphinx-multiversion.git
   rules:
     - !reference [.doc_rules, rules]
@@ -111,7 +111,7 @@ setup-release:
     - mamba create -y -n remix-ci python=3.9
     - mamba activate remix-ci
     - pip install -e .[all,docs]
-    - pip install gams[transfer] --find-links /opt/dlr/software/GAMS/gams44.4_linux_x64_64_sfx/api/python/bdist
+    - pip install gams[transfer] --find-links "$(which gams | xargs dirname)/api/python/bdist"
   rules:
     - if: $CI_COMMIT_TAG
 
@@ -207,7 +207,7 @@ model2tex:
   artifacts:
     expire_in: 1 day
     paths:
-    - docs/scripts/remix.tex
+      - docs/scripts/remix.tex
 
 tech-docs:
   stage: docs
@@ -222,7 +222,7 @@ tech-docs:
   artifacts:
     expire_in: 1 day
     paths:
-    - docs/reference/remix.model/*.md
+      - docs/reference/remix.model/*.md
 
 pages:
   stage: docs
@@ -258,9 +258,9 @@ pages:
   artifacts:
     expire_in: 1 hour
     paths:
-    - public
-    - docs/scripts/smv_versions.json
-    - public/_static/versions.json
+      - public
+      - docs/scripts/smv_versions.json
+      - public/_static/versions.json
   cache:
     - key: pages-cache
       paths:
@@ -293,18 +293,17 @@ no-changes:
 
 prune-git:
   rules:
-  - if: $PRUNE_GIT_BRANCHES == "1"
-    when: always
+    - if: $PRUNE_GIT_BRANCHES == "1"
+      when: always
   script:
     - git fetch -p ; git branch -r | awk '{print $1}' | egrep -v -f /dev/fd/0 <(git branch -vv | grep origin) | awk '{print $1}' | xargs -n 1 -r git branch -D
 
 clear-metadata:
   rules:
-  - if: $CLEAR_METADATA == "1"
-    when: always
+    - if: $CLEAR_METADATA == "1"
+      when: always
   script:
     - rm -r ~/.remix
-
 # Build juypter notebooks along release - currently the keyword assets is not supported
 #build-notebooks:
 #  stage: release
