@@ -1,8 +1,8 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * ==== REMix version number ====
-$setglobal remixversion 0.9.4
+$setglobal remixversion 0.9.5
 
 * ==== global settings ====
 $if not set sourcedir           $setglobal sourcedir                 %gams.workdir%%system.dirsep%source

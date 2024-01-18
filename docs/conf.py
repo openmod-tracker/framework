@@ -32,7 +32,7 @@ myst_enable_extensions = [
 source_suffix = [".md", ".rst"]
 master_doc = "index"
 project = "REMix"
-year = "2023"
+year = "2024"
 author = "DLR"
 copyright = "{0} {1}".format(author, year)
 version = __version__
@@ -61,7 +61,6 @@ html_css_files = ["css/custom.css"]
 
 
 # Define the json_url for our version switcher.
-##### for the open repo (starting 06.09.2023) #####
 if os.environ.get('CI_INSTANCE', '') == "dlr":
     json_url = "https://remix.pages.gitlab.dlr.de/framework/_static/versions.json"
 else:
