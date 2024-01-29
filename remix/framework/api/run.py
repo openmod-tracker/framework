@@ -66,9 +66,14 @@ def _find_gams_pythonapi():
     if os.getenv("GMSPYTHONLIB") is None:
         if os.name == "posix":
             pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
-            os.environ["GMSPYTHONLIB"] = os.path.join(
-                sysconfig.get_config_var("LIBDIR"), f"libpython{pyver}.so"
-            )
+            if sys.platform.startswith("darwin"):
+                os.environ["GMSPYTHONLIB"] = os.path.join(
+                    sysconfig.get_config_var("LIBDIR"), f"libpython{pyver}.dylib"
+                )
+            else:
+                os.environ["GMSPYTHONLIB"] = os.path.join(
+                    sysconfig.get_config_var("LIBDIR"), f"libpython{pyver}.so"
+                )
         else:
             pyver = f"{sys.version_info.major}{sys.version_info.minor}"
             os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")
