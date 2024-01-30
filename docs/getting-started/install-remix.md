@@ -89,6 +89,15 @@ pip install -e .[tutorials]
 
 in your environment and framework directory similar to above.
 
+## Use of GAMS/Python API depending on installed GAMS version
+
+Depending on which version of GAMS you have installed on your machine, different
+steps are needed to be executed in your REMix environment.
+
+- GAMS 37-41: no further action needed
+- GAMS 42-44: `pip install gams[transfer] --find-links [PATH TO GAMS]\api\python\bdist`
+- since GAMS 45: `pip install 'gamsapi[transfer]'==<version_number>.y.z`
+
 ## Create and run a REMix model
 
 To create and run REMix models after the installation, you will need to
