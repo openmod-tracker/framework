@@ -8,6 +8,7 @@ variables:
   CLEAR_METADATA:
     value: "0"
     description: "Set to true to remove the .remix folder"
+  CI_INSTANCE: "dlr"
 
 stages:
   - test
@@ -78,6 +79,7 @@ setup-tests:
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-test
     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
     - pip install -e .[dev,polars,excel]
+    - pip install gams[transfer] --find-links "$(which gams | xargs dirname)/api/python/bdist"
     - remix build_schemas
   rules:
     - !reference [.test_gams_rules, rules]
@@ -92,6 +94,8 @@ setup-docs:
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-docs
     - source /tmp/gitlab-runner/envs/ci-remix-docs/bin/activate
     - pip install -e .[docs,tutorials]
+    - pip install gams[transfer] --find-links "$(which gams | xargs dirname)/api/python/bdist"
+    - pip install git+https://github.com/areleu/sphinx-multiversion.git
   rules:
     - !reference [.doc_rules, rules]
 
@@ -104,6 +108,7 @@ setup-release:
     - mamba create -y -n remix-ci python=3.9
     - mamba activate remix-ci
     - pip install -e .[all,docs]
+    - pip install gams[transfer] --find-links "$(which gams | xargs dirname)/api/python/bdist"
   rules:
     - if: $CI_COMMIT_TAG
 
@@ -232,7 +237,8 @@ pages:
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
     - python ./docs/scripts/remove_unused_pages.py
-    - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py --script ./docs/scripts/parse_tutorial_mds.py --forced "$CHECKOUT_BRANCH" --log-level debug
+    - FORCED_DOCS=$([ $DOCS_ON_DEMAND != "0" ] && echo "--forced $DOCS_ON_DEMAND" || echo "")
+    - sphinx-multiversion docs public --script ./docs/scripts/model_to_tex.py --script ./docs/scripts/parse_model_markdown.py --script ./docs/scripts/parse_tutorial_mds.py --forced "$CI_COMMIT_REF_NAME" --log-level debug $FORCED_DOCS
     - | # Add index.html to public root to redirect to $CI_DEFAULT_BRANCH/index.html
       cat >public/index.html << EOF
       <!DOCTYPE html>
@@ -250,9 +256,9 @@ pages:
   artifacts:
     expire_in: 1 hour
     paths:
-    - public
-    - docs/scripts/smv_versions.json
-    - public/_static/versions.json
+      - public
+      - docs/scripts/smv_versions.json
+      - public/_static/versions.json
   cache:
     - key: pages-cache
       paths:
@@ -285,15 +291,15 @@ no-changes:
 
 prune-git:
   rules:
-  - if: $PRUNE_GIT_BRANCHES == "1"
-    when: always
+    - if: $PRUNE_GIT_BRANCHES == "1"
+      when: always
   script:
     - git fetch -p ; git branch -r | awk '{print $1}' | egrep -v -f /dev/fd/0 <(git branch -vv | grep origin) | awk '{print $1}' | xargs -n 1 -r git branch -D
 
 clear-metadata:
   rules:
-  - if: $CLEAR_METADATA == "1"
-    when: always
+    - if: $CLEAR_METADATA == "1"
+      when: always
   script:
     - rm -r ~/.remix
 # Build juypter notebooks along release - currently the keyword assets is not supported

@@ -3,6 +3,7 @@ import re
 import shutil
 import site
 import sys
+import sysconfig
 from subprocess import PIPE
 from subprocess import Popen
 
@@ -37,6 +38,7 @@ default_run_remix_help = {
     "postcalc": "Run a post calculation.",
     "roundts": "Automatically round after-comma digits in large profile files where "
     "necessary to successfully read them.",
+    "roundcoefs": "Automatically round profiles and remove values smaller 1e-3.",
     "keep": "Instruct GAMS to keep the scratch directory (225a) after the run is "
     "finished.",
 }
@@ -64,9 +66,14 @@ def _find_gams_pythonapi():
     if os.getenv("GMSPYTHONLIB") is None:
         if os.name == "posix":
             pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
-            os.environ["GMSPYTHONLIB"] = os.path.join(
-                pydir, "lib", f"libpython{pyver}.so"
-            )
+            if sys.platform.startswith("darwin"):
+                os.environ["GMSPYTHONLIB"] = os.path.join(
+                    sysconfig.get_config_var("LIBDIR"), f"libpython{pyver}.dylib"
+                )
+            else:
+                os.environ["GMSPYTHONLIB"] = os.path.join(
+                    sysconfig.get_config_var("LIBDIR"), f"libpython{pyver}.so"
+                )
         else:
             pyver = f"{sys.version_info.major}{sys.version_info.minor}"
             os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")

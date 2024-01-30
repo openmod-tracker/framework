@@ -80,7 +80,7 @@ Furthermore, we define values for the efficiency of the power plant as well as t
 
 ## Discrete Investment Decisions
 
-The discrete expansion feature can be used for converter and transport technologies.
+The discrete expansion feature can be used for converter and transfer technologies.
 In this example we show how to use it for energy conversion units.
 The expansion of a technology can only be realized unit-wise in each region if this feature is activated.
 The total installed capacity in a region therefore consists of a discrete number of units, each with a predefined capacity.
@@ -495,9 +495,9 @@ We can extract the number of online units from the results and plot them:
 >>> l1 = ax[0].step(np.arange(1, 16), online_units, label="Online Units")
 >>> l2 = axtwins[0].step(np.arange(1, 16), demand, "--", color="tab:orange", label="Demand")
 
->>> lines = l1 + l2
->>> labels = [l.get_label() for l in lines]
->>> _ = ax[0].legend(lines, labels)
+>>> links = l1 + l2
+>>> labels = [l.get_label() for l in links]
+>>> _ = ax[0].legend(links, labels)
 >>> _ = ax[0].set_ylabel("no violations")
 
 ```

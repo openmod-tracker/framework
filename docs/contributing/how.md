@@ -119,7 +119,7 @@ information:
       This will help the reviewers to better understand your changes.
    -  For `Assignee` put at least one of the REMix release managers.
    -  For `Reviewers` put someone who also works with REMix and is familiar with
-      either your or similar topics (e.g. transportation networks).
+      either your or similar topics (e.g. transfer networks).
    -  `Milestones` and `Labels` are currently not required.
 
 3. After submitting the merge request GitLab will automatically try to
@@ -338,7 +338,7 @@ To reference sections in the GAMS code documentation (`remix.framework.model`
 code) there are default anchors for every page following this structure:
 
 ``` {ref}`Text for link <remix_model_{FEATURE}_label>` ``` where `{FEATURE}` has
-to be replaced with `core_transport`, `core_sets`, etc.
+to be replaced with `core_transfer`, `core_sets`, etc.
 If you want to include new labels for subsections of the documentation, you have
 to create a new label inside the docstrings of the GAMS code.
 

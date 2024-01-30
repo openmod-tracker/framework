@@ -41,9 +41,9 @@ caps.loc[idx[:, "2050", :, "Elec", "total"], :].round(2)
 # model nodes. This is done in a similar fashion as with the converter
 # capacities.
 # %%
-transport_caps = results_loose["transport_caps"]
+transfer_caps = results_loose["transfer_caps"]
 
-transport_caps.loc[idx[:, :, :, "2050", :, "Elec", "total"], :].round(2)
+transfer_caps.loc[idx[:, :, :, "2050", :, "Elec", "total"], :].round(2)
 # %% [markdown]
 #
 # To get a feeling on where we benefit from the electrical network, we can check
@@ -58,16 +58,16 @@ transport_caps.loc[idx[:, :, :, "2050", :, "Elec", "total"], :].round(2)
 # (flh = brutto / line capacity).
 
 # %%
-transport_flows = results_loose["transport_flows_annual"]
-transport_flows = transport_flows[
-    transport_flows.abs() > 0.1
+transfer_flows = results_loose["transfer_flows_annual"]
+transfer_flows = transfer_flows[
+    transfer_flows.abs() > 0.1
 ].dropna()  # Remove all flows with less than 0.1 GWh
 
-transport_flows = (
-    transport_flows.loc[idx[:, :, :, :, :, "Elec", "netto"], :].div(1e3).round(2)
+transfer_flows = (
+    transfer_flows.loc[idx[:, :, :, :, :, "Elec", "netto"], :].div(1e3).round(2)
 )  # Convert to TWh
 
-transport_flows
+transfer_flows
 # %% [markdown]
 #  We identified `R1_model` as the main importing model region, so we can
 # further check the behavior of the hourly electricity supply.
@@ -188,7 +188,7 @@ def plot_generation_flows(df_annual):
             for node in map_wind.index.values
         ]
     )
-    n2n_flow = results_loose["transport_flows_annual"]
+    n2n_flow = results_loose["transfer_flows_annual"]
     n2n_flow = (
         n2n_flow.reset_index()
         # .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
@@ -294,12 +294,18 @@ def plot_total_capacities(df, ax, nodesData, techs, years, upper=800):
     if len(techs) == 1:
         generation_capacities = generation_capacities.droplevel("techs")
         generation_capacities = generation_capacities.unstack()
-        generation_capacities.columns = generation_capacities.columns.get_level_values(1)
-        generation_capacities.plot.bar(stacked=False, ax=ax, color=["#cd7f32", "#b7410e", "#465945", "#7ba05b"])
+        generation_capacities.columns = generation_capacities.columns.get_level_values(
+            1
+        )
+        generation_capacities.plot.bar(
+            stacked=False, ax=ax, color=["#cd7f32", "#b7410e", "#465945", "#7ba05b"]
+        )
         plt.xticks(rotation=0)
     else:
         generation_capacities = generation_capacities.unstack()
-        generation_capacities.columns = generation_capacities.columns.get_level_values(1)
+        generation_capacities.columns = generation_capacities.columns.get_level_values(
+            1
+        )
         generation_capacities.plot.bar(stacked=True, ax=ax, color=technology_colors)
         # plt.xticks(rotation=0)
     plt.ylim(bottom=0, top=upper)
@@ -318,7 +324,7 @@ plot_total_capacities(
 plt.legend(loc="upper left")
 plt.ylabel("Total capacity in GW")
 plt.title("Installed generator capacities of R1_model: Infinite")
-# Medium
+# Loose
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
 ax1.set_facecolor(background_color)
@@ -327,7 +333,7 @@ plot_total_capacities(
 )
 plt.legend(loc="upper left")
 plt.ylabel("Total capacity in GW")
-plt.title("Installed generator capacities of R1_model: Medium")
+plt.title("Installed generator capacities of R1_model: Loose")
 # Tight
 fig, ax1 = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor(background_color)
@@ -383,10 +389,9 @@ def plot_year_generation(df, ax, nodesData, techs, commodity, years, upper=600):
         .agg({"value": sum})
     )
     if len(generation_capacities.index.levels[0]) == 1:
-        generation_capacities = (
-        generation_capacities.groupby(["accYears", "techs"])
-        .agg({"value": sum})
-    )
+        generation_capacities = generation_capacities.groupby(
+            ["accYears", "techs"]
+        ).agg({"value": sum})
     generation_capacities = generation_capacities.unstack() / 1000
     generation_capacities.columns = generation_capacities.columns.get_level_values(1)
 

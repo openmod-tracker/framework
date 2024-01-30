@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # balance
@@ -16,14 +16,14 @@ balance_techComm(converter_techs(techs),commodity)
     $sum((vintage,activity)$converter_coefficient(converter_techs,vintage,activity,commodity,"coefficient"), 1) = yes;
 balance_techComm(storage_techs(techs),commodity)
     $sum((vintage)$storage_sizeParam(storage_techs,vintage,commodity,"size"), 1) = yes;
-balance_techComm(transport_techs(techs),commodity)
-    $sum((vintage)$transport_coefficient(transport_techs,vintage,commodity,"coefficient"), 1) = yes;
+balance_techComm(transfer_techs(techs),commodity)
+    $sum((vintage)$transfer_coefficient(transfer_techs,vintage,commodity,"coefficient"), 1) = yes;
 balance_techComm(sourcesink_techs(techs),commodity)
     $sum((nodesModelToCalc,yearsToCalc)$sourcesink_enabled(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 1) = yes;
 
 set balance_usedConverter(nodesModel,years,commodity);
 set balance_usedStorage(nodesModel,years,commodity);
-set balance_usedTransport(nodesModel,years,commodity);
+set balance_usedTransfer(nodesModel,years,commodity);
 set balance_usedSourceSink(nodesModel,years,commodity);
 set balance_usedBalance(nodesModel,years,commodity);
 
@@ -37,17 +37,17 @@ balance_usedStorage(nodesModel,years,commodity)
             $(storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
                 and storage_usedTech(nodesModel,years,storage_techs,vintage) ), 1);
 
-balance_usedTransport(nodesModel,years,commodity)
-    = sum ((linksModel,transport_techs,vintage)
-            $(transport_coefficient(transport_techs,vintage,commodity,"coefficient") <> 0
-                and transport_incidenceModel(nodesModel,linksModel) <> 0), 1);
+balance_usedTransfer(nodesModel,years,commodity)
+    = sum ((linksModel,transfer_techs,vintage)
+            $(transfer_coefficient(transfer_techs,vintage,commodity,"coefficient") <> 0
+                and transfer_incidenceModel(nodesModel,linksModel) <> 0), 1);
 
 option balance_usedSourceSink < sourcesink_enabled;
 
 balance_usedBalance(nodesModel,years,commodity)
     $(balance_usedConverter(nodesModel,years,commodity)
         or balance_usedStorage(nodesModel,years,commodity)
-        or balance_usedTransport(nodesModel,years,commodity)
+        or balance_usedTransfer(nodesModel,years,commodity)
         or balance_usedSourceSink(nodesModel,years,commodity) )
     = yes;
 
@@ -88,39 +88,39 @@ $else.pips
 $endif.pips
         )
 
-* transport
-    + sum((linksModel,transport_techs,vintage)
-            $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
+* transfer
+    + sum((linksModel,transfer_techs,vintage)
+            $(transfer_usedTech(linksModel,yearsSel,transfer_techs,vintage)
                 and linksModelToCalc(linksModel)),
-        (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
-                $(transport_incidenceModel(nodesModelSel,linksModel) > 0)
-          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
-                $(transport_incidenceModel(nodesModelSel,linksModel) < 0) )
-        * transport_coefficient(transport_techs,vintage,commodity,"coefficient")
+        (   transfer_flowAlong(timeModelSel,linksModel,yearsSel,transfer_techs,vintage)
+                $(transfer_incidenceModel(nodesModelSel,linksModel) > 0)
+          + transfer_flowAgainst(timeModelSel,linksModel,yearsSel,transfer_techs,vintage)
+                $(transfer_incidenceModel(nodesModelSel,linksModel) < 0) )
+        * transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")
         * timeLength(timeModelSel))
 
-    - sum((linksModel,transport_techs,vintage)
-            $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
+    - sum((linksModel,transfer_techs,vintage)
+            $(transfer_usedTech(linksModel,yearsSel,transfer_techs,vintage)
                 and linksModelToCalc(linksModel)),
-        (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
-                $(transport_incidenceModel(nodesModelSel,linksModel) < 0)
-          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
-                $(transport_incidenceModel(nodesModelSel,linksModel) > 0) )
-        * transport_coefficient(transport_techs,vintage,commodity,"coefficient")
+        (   transfer_flowAlong(timeModelSel,linksModel,yearsSel,transfer_techs,vintage)
+                $(transfer_incidenceModel(nodesModelSel,linksModel) < 0)
+          + transfer_flowAgainst(timeModelSel,linksModel,yearsSel,transfer_techs,vintage)
+                $(transfer_incidenceModel(nodesModelSel,linksModel) > 0) )
+        * transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")
         * timeLength(timeModelSel))
 
-    + 0.5 * sum((linksModel,transport_techs,vintage)
-            $(transport_usedTech(linksModel,yearsSel,transport_techs,vintage)
+    + 0.5 * sum((linksModel,transfer_techs,vintage)
+            $(transfer_usedTech(linksModel,yearsSel,transfer_techs,vintage)
                 AND linksModelToCalc(linksModel)),
-        (   transport_flowAlong(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
-                $(transport_incidenceModel(nodesModelSel,linksModel) <> 0)
-          + transport_flowAgainst(timeModelSel,linksModel,yearsSel,transport_techs,vintage)
-                $(transport_incidenceModel(nodesModelSel,linksModel) <> 0) )
+        (   transfer_flowAlong(timeModelSel,linksModel,yearsSel,transfer_techs,vintage)
+                $(transfer_incidenceModel(nodesModelSel,linksModel) <> 0)
+          + transfer_flowAgainst(timeModelSel,linksModel,yearsSel,transfer_techs,vintage)
+                $(transfer_incidenceModel(nodesModelSel,linksModel) <> 0) )
         * timeLength(timeModelSel)
-        * ( transport_coefPerFlow(transport_techs,vintage,commodity,"coefPerFlow")
-            + sum(distanceType,
-                transport_coefPerDistance(transport_techs,vintage,commodity,distanceType,"coefPerDistance")
-                * transport_distanceParam(linksModel,distanceType,"distance"))))
+        * ( transfer_coefPerFlow(transfer_techs,vintage,commodity,"coefPerFlow")
+            + sum(link_types,
+                transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,"coefPerLength")
+                * transfer_lengthParam(linksModel,link_types,"length"))))
 
 * sourcesink
     + sum((sourcesink_techs)

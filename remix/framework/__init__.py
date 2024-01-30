@@ -1,12 +1,14 @@
 # -*- coding: utf-8
-__version__ = '0.9.1 - dev'
+"""REMix energy system optimization framework"""
+__version__ = '0.9.5'
 
 
 import importlib.resources
 import os
+from pathlib import Path
 
 __gamscode__ = os.path.join(importlib.resources.files("remix.framework"), "model")
-__testingpath__ = os.path.relpath(__gamscode__ + "../../../../testing/")
+__testingpath__ = Path(__gamscode__).parent.parent.parent / "testing"
 __remixhome__ = os.path.join(os.path.expanduser("~"), ".remix")
 __versionhome__ = os.path.join(os.path.expanduser("~"), ".remix", __version__)
 

@@ -10,7 +10,7 @@ lang: en-US
 In this section you will learn how to set up your local machine to create and
 run REMix models. For the installation, you need:
 
-- a Python installation (>=3.7), for example managed with mamba.
+- a Python installation (>=3.9), for example managed with mamba.
 - a recent [GAMS](https://www.gams.com/products/gams/gams-language/)
 installation (version 37 or above), which is in your PATH in the environment
 variables (more detailed explanation below),
@@ -49,7 +49,7 @@ When wanting to install the `remix.framework` package from PyPI, you can do as
 follows:
 
 ```bash
-mamba create -n remix-env python=3.10 # Be aware that the recent GAMS version hasn't a python api newer than 3.10
+mamba create -n remix-env python
 mamba activate remix-env
 pip install remix.framework
 ```
@@ -59,7 +59,6 @@ Please make sure that the installed Python version is supported by your
 installed GAMS version. You can check
 [on the GAMS website](https://www.gams.com/latest/docs/API_PY_OVERVIEW.html) if
 that is the case.
-
 ```
 
 You can also create a REMix environment after having cloned or downloaded the
@@ -79,7 +78,7 @@ In order to successfully run the tutorials some additional packages are needed.
 They can be installed as follows
 
 ```bash
-pip install remix[tutorials]
+pip install remix.framework[tutorials]
 ```
 
 from PyPI or, after cloning the repository, you can also do
@@ -149,7 +148,7 @@ Branches available are:
 These branches are typically under active development and are not ensured (see
 below to get the list of branches available).
 
-- specific version: You can check out a specific version of REMix, e.g. `0.9.1`.
+- specific version: You can check out a specific version of REMix, e.g. `0.9.4`.
 
 Check out any branch by using
 
@@ -183,7 +182,7 @@ In Windows, you can do that by adding a line to `Path` containing `%GAMS_DIR%`
 
 To check if GAMS is correctly installed on your machine, you can open a Git
 Bash and enter `gams`.
-This should prompt something similar to the following lines of code:
+This should prompt something similar to the following links of code:
 
 ``` bash
 --- Job ? Start 03/24/23 12:16:07 41.1.0 1682d454 WEX-WEI x86 64bit/MS Windows

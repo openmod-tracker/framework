@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * ==== global settings ====
@@ -8,12 +8,12 @@ $iftheni.cfgdx not %capsfromgdx%==None
 $log "Loading capacities from file %capsfromgdx%"
 
 $gdxin %capsfromgdx%
-$load converter_units, storage_units, transport_lines
+$load converter_units, storage_units, transfer_links
 
 converter_units(%selscen%accNodesModel,accYears,converter_techs,vintage,capType)
     = ceil(converter_units(%selscen%accNodesModel,accYears,converter_techs,vintage,capType) * 1e3) / 1e3;
 storage_units(%selscen%accNodesModel,accYears,storage_techs,vintage,capType)
     = ceil(storage_units(%selscen%accNodesModel,accYears,storage_techs,vintage,capType) * 1e3) / 1e3;
-transport_lines(%selscen%linksModel,years,transport_techs,vintage,capType)
-    = ceil(transport_lines(%selscen%linksModel,years,transport_techs,vintage,capType) * 1e3) / 1e3;
+transfer_links(%selscen%linksModel,years,transfer_techs,vintage,capType)
+    = ceil(transfer_links(%selscen%linksModel,years,transfer_techs,vintage,capType) * 1e3) / 1e3;
 $endif.cfgdx

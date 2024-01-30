@@ -10,6 +10,11 @@
 	max-width: 70em; /* default 60em */
 }
 
+figure {
+	margin-bottom: 0;
+	padding: 0; /* default 60em */
+}
+
 div.highlight-none {
 	max-height: 24em;
 	overflow-y: auto;

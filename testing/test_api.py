@@ -28,6 +28,7 @@ MINIMAL_LP_SUBSCENARIOS_PATH = Path(r"testing/instances/minimal_lp_with_scenario
 MINIMAL_LP_CSV_PATH = Path(r"testing/input/minimal_lp_csv/data")
 MININAL_LP_NAMED_CSV_PATH = Path(r"testing/input/named_csv_input/data")
 
+
 @pytest.fixture
 def example_dataframes():
     sets = {
@@ -35,7 +36,7 @@ def example_dataframes():
         "set_nodesdata": ["DE_BW"],
         "set_years": ["2050"],
         "set_indicators": ["SystemCost"],
-        "set_accnodes": ["Europe"]
+        "set_accnodes": ["Europe"],
     }
     index = MultiIndex.from_product([["DE_BW"], ["2050"], ["tech_a"]])
     accounting_indicatorbounds = DataFrame(
@@ -53,9 +54,16 @@ def example_dataframes():
         index=MultiIndex.from_product([["DE_BW"], ["2050"], ["tech_a"], ["upper"]]),
     ).fillna(0)
     timeseries = {"converter_activityprofile": converter_activityprofile}
-    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")]))
-    map_accnodes = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "Europe"), ("DE_BA", "Europe")]))
-    maps = {"map_aggregatenodesmodel": map_aggregatenodesmodel, "map_accnodes": map_accnodes}
+    map_aggregatenodesmodel = DataFrame(
+        index=MultiIndex.from_tuples([("DE_BW", "DE"), ("DE_BA", "DE")])
+    )
+    map_accnodes = DataFrame(
+        index=MultiIndex.from_tuples([("DE_BW", "Europe"), ("DE_BA", "Europe")])
+    )
+    maps = {
+        "map_aggregatenodesmodel": map_aggregatenodesmodel,
+        "map_accnodes": map_accnodes,
+    }
     dataframes = {
         "sets": sets,
         "parameters": parameters,
@@ -66,14 +74,17 @@ def example_dataframes():
 
 
 @pytest.fixture
-def example_dataframes_distancetypes(example_dataframes):
-    transport_coefperdistance = DataFrame(
-        columns=["coefPerDistance"],
-        index=MultiIndex.from_product([["tech_a"], ["2050"], ["commodity_a"], ["sea", "land"]]),
+def example_dataframes_link_types(example_dataframes):
+    transfer_coefperlength = DataFrame(
+        columns=["coefPerLength"],
+        index=MultiIndex.from_product(
+            [["tech_a"], ["2050"], ["commodity_a"], ["sea", "land"]]
+        ),
     ).fillna(0)
-    example_dataframes["parameters"]["transport_coefperdistance"] = transport_coefperdistance
+    example_dataframes["parameters"]["transfer_coefperlength"] = transfer_coefperlength
 
     return example_dataframes
+
 
 @pytest.fixture
 def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
@@ -87,16 +98,18 @@ def example_multiscenario_datfiles(tmp_path_factory, example_dataframes):
     set_nodesdata = deepcopy(sets["set_nodesdata"])
     set_nodesdata.extend(["FR", "IT"])
     index = MultiIndex.from_product([set_nodesdata, ["2050"], ["tech_a"]])
-    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE_BW"), ("DE_BA", "DE_BA")]))
+    map_aggregatenodesmodel = DataFrame(
+        index=MultiIndex.from_tuples([("DE_BW", "DE_BW"), ("DE_BA", "DE_BA")])
+    )
     subscenario = {
         "sets": {
             "set_nodesdata": set_nodesdata,
         },
         "parameters": {
-        "converter_capacityparam": DataFrame(
-            {"unitsLowerLimit": 0, "unitsUpperLimit": 1}, index=index
-        ),
-    },
+            "converter_capacityparam": DataFrame(
+                {"unitsLowerLimit": 0, "unitsUpperLimit": 1}, index=index
+            ),
+        },
         "maps": {"map_aggregatenodesmodel": map_aggregatenodesmodel},
         "timeseries": {},
     }
@@ -158,7 +171,9 @@ def example_multiscenario_csvfiles(tmp_path_factory, example_dataframes):
     sets = example_dataframes["sets"]
     set_nodesdata = deepcopy(sets["set_nodesdata"])
     set_nodesdata.extend(["FR", "IT"])
-    map_aggregatenodesmodel = DataFrame(index=MultiIndex.from_tuples([("DE_BW", "DE_BW"), ("DE_BA", "DE_BA")]))
+    map_aggregatenodesmodel = DataFrame(
+        index=MultiIndex.from_tuples([("DE_BW", "DE_BW"), ("DE_BA", "DE_BA")])
+    )
     subscenario = {
         "sets": {
             "set_nodesdata": set_nodesdata,
@@ -182,6 +197,7 @@ def temporary_dat_files(tmp_path_factory, example_dataframes):
     scen.write(temporary_dat_files, fileformat="dat")
     return temporary_dat_files
 
+
 @pytest.fixture
 def temporary_csv_files(tmp_path_factory, example_dataframes):
     temporary_csv_files = tmp_path_factory.mktemp("tmp")
@@ -190,33 +206,50 @@ def temporary_csv_files(tmp_path_factory, example_dataframes):
     scen.write(temporary_csv_files, fileformat="csv")
     return temporary_csv_files
 
+
 @pytest.fixture
 def csv_tall_normal_maps_path(tmp_path_factory):
     this_path = tmp_path_factory.mktemp("data")
-    transform_dataset(MINIMAL_LP_PATH, this_path, outformat="csv", mapformat="csv", profileformat="tall")
+    transform_dataset(
+        MINIMAL_LP_PATH,
+        this_path,
+        outformat="csv",
+        mapformat="csv",
+        profileformat="tall",
+    )
     with open(this_path.joinpath("map_aggregatenodesmodel.csv"), "r") as check_file:
         first_line = check_file.readline()
-        assert set(first_line.strip().split(",") )== {'nodesData', 'nodesModel'}
+        assert set(first_line.strip().split(",")) == {"nodesData", "nodesModel"}
     with open(this_path.joinpath("converter_activityprofile.csv"), "r") as check_file:
         first_line = check_file.readline()
-        assert set(first_line.strip().split(",") ) == {'nodesData', 'timeData', 'profileTypes', 'converter_techs', 'Value', 'years'}
+        assert set(first_line.strip().split(",")) == {
+            "nodesData",
+            "timeData",
+            "profileTypes",
+            "converter_techs",
+            "Value",
+            "years",
+        }
     return this_path
 
 
 def _count_non_empty_files_in_dir(dir):
-    return len([
-        f for f in os.listdir(dir)
-        if os.path.isfile(os.path.join(dir, f))
-        and os.stat(os.path.join(dir, f)).st_size > 0
-    ])
+    return len(
+        [
+            f
+            for f in os.listdir(dir)
+            if os.path.isfile(os.path.join(dir, f))
+            and os.stat(os.path.join(dir, f)).st_size > 0
+        ]
+    )
 
 
 def _get_files_by_prefix_exclusion(path, non_prefixes):
     return [
-        fil for fil in Path(path).iterdir()
-        if all([prefix not in fil.name for prefix in non_prefixes])
-        and not fil.is_dir()
-     ]
+        fil
+        for fil in Path(path).iterdir()
+        if all([prefix not in fil.name for prefix in non_prefixes]) and not fil.is_dir()
+    ]
 
 
 class TestDataset:
@@ -230,7 +263,10 @@ class TestDataset:
             scenario, DirectoryDataset
         ), "Something went wrong during the from dataframes construction"
 
-        assert scenario.dataframes["sets"]["set_converter_techs"] == ["tech_a", "tech_b"]
+        assert scenario.dataframes["sets"]["set_converter_techs"] == [
+            "tech_a",
+            "tech_b",
+        ]
         assert scenario.dataframes["sets"]["set_nodesdata"] == ["DE_BW"]
         assert scenario.dataframes["sets"]["set_years"] == ["2050"]
         assert scenario.dataframes["sets"]["set_indicators"] == ["SystemCost"]
@@ -272,7 +308,9 @@ class TestDataset:
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="dat")
-        assert _count_non_empty_files_in_dir(tp) == _count_non_empty_files_in_dir(MINIMAL_LP_PATH)
+        assert _count_non_empty_files_in_dir(tp) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_PATH
+        )
 
     def test_write_with_support_sets(self, tmp_path):
         scenario = DirectoryDataset.from_path(
@@ -394,7 +432,9 @@ class TestDataset:
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="csv")
-        assert  _count_non_empty_files_in_dir(tp) ==  _count_non_empty_files_in_dir(MINIMAL_LP_PATH)
+        assert _count_non_empty_files_in_dir(tp) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_PATH
+        )
 
         scenario_csv = DirectoryDataset.from_path(
             tp, parent_files=None, version="latest", name="."
@@ -407,30 +447,53 @@ class TestDataset:
                     assert set(value) == set(scenario_csv.dataframes[attribute][key])
                 else:
                     if len(value.index) > 0:
-                        assert set(value.index) == set(scenario_csv.dataframes[attribute][key].index)
+                        assert set(value.index) == set(
+                            scenario_csv.dataframes[attribute][key].index
+                        )
                     if len(value.columns) > 0:
-                        assert set(value.columns) == set(scenario_csv.dataframes[attribute][key].columns)
+                        assert set(value.columns) == set(
+                            scenario_csv.dataframes[attribute][key].columns
+                        )
 
     def test_named_csvs_input(self):
         scenario = DirectoryDataset.from_path(
-            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="."
+            "testing/input/named_csv_input/data",
+            parent_files=None,
+            version="latest",
+            name=".",
         )
         scenario.inherit()
 
     def test_write_tall_timeseries_with_name(self, tmp_path):
         scenario = DirectoryDataset.from_path(
-            "testing/input/named_csv_input/data", parent_files=None, version="latest", name="."
+            "testing/input/named_csv_input/data",
+            parent_files=None,
+            version="latest",
+            name=".",
         )
         scenario.inherit()
         tp = tmp_path / "data"
         tp.mkdir()
         scenario.write(tp, inspect=False, fileformat="csv", profile_format="tall")
         scenario_tall = DirectoryDataset.from_path(
-                    tp, parent_files=None, version="latest", name=".", inherit=True
-                )
-        scenario_tall.write(output_path=tmp_path, profile_format="tall", fileformat="csv")
-        converter_activity_profile = read_csv(tmp_path.joinpath("converter_activityprofile.csv"))
-        assert set(converter_activity_profile.columns) == set(['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeData', 'Value'])
+            tp, parent_files=None, version="latest", name=".", inherit=True
+        )
+        scenario_tall.write(
+            output_path=tmp_path, profile_format="tall", fileformat="csv"
+        )
+        converter_activity_profile = read_csv(
+            tmp_path.joinpath("converter_activityprofile.csv")
+        )
+        assert set(converter_activity_profile.columns) == set(
+            [
+                "nodesData",
+                "years",
+                "converter_techs",
+                "profileTypes",
+                "timeData",
+                "Value",
+            ]
+        )
 
     def test_write_csv_from_list(self, tmp_path, temporary_dat_files):
         scenario = DirectoryDataset.from_path(
@@ -483,11 +546,18 @@ class TestDataset:
         df = read_dat(sub_path / "converter_capacityparam.dat")
 
         assert set(sets) == {"DE_BW", "FR", "IT"}
-        assert tuple(df.index) == (('DE_BW', '2050', 'tech_a'), ('FR', '2050', 'tech_a'), ('IT', '2050', 'tech_a'))
+        assert tuple(df.index) == (
+            ("DE_BW", "2050", "tech_a"),
+            ("FR", "2050", "tech_a"),
+            ("IT", "2050", "tech_a"),
+        )
 
         aggregate_nodesmodel = read_dat(sub_path / "map_aggregatenodesmodel.dat")
 
-        assert tuple(aggregate_nodesmodel.index) == (('DE_BW', 'DE_BW'), ('DE_BA', 'DE_BA'))
+        assert tuple(aggregate_nodesmodel.index) == (
+            ("DE_BW", "DE_BW"),
+            ("DE_BA", "DE_BA"),
+        )
 
     def test_threescenario_dat_package(
         self, example_three_level_multiscenario, tmp_path
@@ -518,7 +588,7 @@ class TestDataset:
 
         assert set(sets) == {"DE_BW", "FR", "IT", "ES"}
 
-    def test_inherit_all_package(self,  example_three_level_multiscenario, tmp_path):
+    def test_inherit_all_package(self, example_three_level_multiscenario, tmp_path):
         dp = DataPackage(example_three_level_multiscenario)
         dp.inherit_all(tmp_path)
 
@@ -542,7 +612,7 @@ class TestDataset:
 
         assert set(sets) == {"DE_BW", "FR", "IT"}
 
-    def test_load_package_fron_string(self, temporary_dat_files):
+    def test_load_package_from_string(self, temporary_dat_files):
         dp = DataPackage(str(temporary_dat_files))
         dataframes = dp.inherit_scenario(".")
 
@@ -570,9 +640,8 @@ class TestDataset:
 
 
 class TestRunner:
-
     def test_normal_run(self, tmp_path):
-        results = tmp_path/"results"
+        results = tmp_path / "results"
         results.mkdir()
         code = run_remix(datadir=MINIMAL_LP_PATH, resultdir=results, resultfile="remix")
 
@@ -580,14 +649,14 @@ class TestRunner:
         assert (tmp_path / "results" / "remix.gdx").exists
 
     def test_failing_run(self, tmp_path):
-        results = tmp_path/"results"
+        results = tmp_path / "results"
         results.mkdir()
         code = run_remix(datadir=tmp_path, resultdir=results, resultfile="remix")
 
         assert code == 3
 
-class TestInstance:
 
+class TestInstance:
     def test_container_factory_sets_repr(self):
         MyClass = container_factory({"attribute": [1]}, "Sets")
         instance = MyClass()
@@ -684,10 +753,14 @@ class TestInstance:
 
         assert set(inst_from_path.set.serialize()) == set(inst.set.serialize())
         assert set(inst_from_path.map.serialize()) == set(inst.map.serialize())
-        assert set(inst_from_path.parameter.serialize()) == set(inst.parameter.serialize())
+        assert set(inst_from_path.parameter.serialize()) == set(
+            inst.parameter.serialize()
+        )
         assert set(inst_from_path.profile.serialize()) == set(inst.profile.serialize())
 
-    def test_writing_columns_with_only_default_values_but_explicitly_set_by_user(self, example_dataframes, tmp_path_factory):
+    def test_writing_columns_with_only_default_values_but_explicitly_set_by_user(
+        self, example_dataframes, tmp_path_factory
+    ):
         inst = Instance.from_dataframes(example_dataframes)
 
         temporary_dat_path = tmp_path_factory.mktemp("tmp")
@@ -695,26 +768,34 @@ class TestInstance:
 
         # add a new converter with unitsUpperLimit
         index = MultiIndex.from_product([["DE_SH"], ["2050"], ["tech_a", "tech_b"]])
-        df = DataFrame(
-            {"unitsUpperLimit": 1}, index=index
-        )
+        df = DataFrame({"unitsUpperLimit": 1}, index=index)
         inst.parameter.add(df, "converter_capacityparam")
 
         # the written data must have the "unitsLowerLimit" column, as the value 0.0 is explicitly set in the default dataframes
         inst.write(fileformat="dat")
-        datcontents = read_dat(os.path.join(inst.datadir, "converter_capacityparam.dat"))
+        datcontents = read_dat(
+            os.path.join(inst.datadir, "converter_capacityparam.dat")
+        )
         assert "unitsLowerLimit" in datcontents.columns
 
         # now the column "unitsLowerLimit" should vanish: all data nan, all defaults zero
-        inst.parameter.converter_capacityparam.loc[idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"] = np.nan
+        inst.parameter.converter_capacityparam.loc[
+            idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"
+        ] = np.nan
         inst.write(fileformat="dat")
-        datcontents = read_dat(os.path.join(inst.datadir, "converter_capacityparam.dat"))
+        datcontents = read_dat(
+            os.path.join(inst.datadir, "converter_capacityparam.dat")
+        )
         assert "unitsLowerLimit" not in datcontents.columns
 
         # now we want to get back that column, with setting one value that is equal to the default (0.0)
-        inst.parameter.converter_capacityparam.loc[idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"] = 0.0
+        inst.parameter.converter_capacityparam.loc[
+            idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"
+        ] = 0.0
         inst.write(fileformat="dat")
-        datcontents = read_dat(os.path.join(inst.datadir, "converter_capacityparam.dat"))
+        datcontents = read_dat(
+            os.path.join(inst.datadir, "converter_capacityparam.dat")
+        )
         assert "unitsLowerLimit" in datcontents.columns
 
     def test_sorted_inference_of_sets(self, example_dataframes):
@@ -726,10 +807,18 @@ class TestInstance:
 
         # make two more additions to the instance
         converter_capacityparam = deepcopy(model.parameter.converter_capacityparam)
-        converter_capacityparam.index = converter_capacityparam.index.set_levels(["FR"], level=0)
-        model.parameter.add(deepcopy(converter_capacityparam), "converter_capacityparam")
-        converter_capacityparam.index = converter_capacityparam.index.set_levels([["DE"], ["tech_b"]], level=[0, 2])
-        model.parameter.add(deepcopy(converter_capacityparam), "converter_capacityparam")
+        converter_capacityparam.index = converter_capacityparam.index.set_levels(
+            ["FR"], level=0
+        )
+        model.parameter.add(
+            deepcopy(converter_capacityparam), "converter_capacityparam"
+        )
+        converter_capacityparam.index = converter_capacityparam.index.set_levels(
+            [["DE"], ["tech_b"]], level=[0, 2]
+        )
+        model.parameter.add(
+            deepcopy(converter_capacityparam), "converter_capacityparam"
+        )
 
         # generate sets and write to dataframes
         model.infer_set_data()
@@ -738,25 +827,39 @@ class TestInstance:
         # compare values of model.set and model.dataframe["sets"]
         for _key in model.set._attrs:
             if len(model.set.__dict__[f"_{_key}"]) > 0:
-                assert model.set.__dict__[f"_{_key}"] == model.dataframes["sets"][f"set_{_key}"]
+                assert (
+                    model.set.__dict__[f"_{_key}"]
+                    == model.dataframes["sets"][f"set_{_key}"]
+                )
 
     def test_custom_defaults(self, example_dataframes, tmp_path_factory):
-        model = Instance.from_dataframes(example_dataframes, custom_defaults={"converter_capacityparam": {"unitsBuild": 0.5}})
+        model = Instance.from_dataframes(
+            example_dataframes,
+            custom_defaults={"converter_capacityparam": {"unitsBuild": 0.5}},
+        )
         assert model.parameter.defaults["converter_capacityparam"]["unitsBuild"] == 0.5
 
         model.datadir = tmp_path_factory.mktemp("tmp")
         model.write(fileformat="dat")
-        datcontents = read_dat(os.path.join(model.datadir, "converter_capacityparam.dat"))
+        datcontents = read_dat(
+            os.path.join(model.datadir, "converter_capacityparam.dat")
+        )
 
         assert datcontents.loc[idx["DE_BW", "2050", "tech_a"], "unitsBuild"] == 0.5
 
     def test_invalid_custom_defaults(self):
         # test errors first level
         with pytest.raises(AttributeError):
-            Instance.from_dataframes(example_dataframes, custom_defaults={"converter_capacitypasam": {"unitsBuild": 0.5}})
+            Instance.from_dataframes(
+                example_dataframes,
+                custom_defaults={"converter_capacitypasam": {"unitsBuild": 0.5}},
+            )
         # and in second level, however it is weird that this is an error, any idea why @wetz_mn?
         with pytest.raises(AttributeError):
-            Instance.from_dataframes(example_dataframes, custom_defaults={"converter_capacityparam": {"unitsBuilt": 0.5}})
+            Instance.from_dataframes(
+                example_dataframes,
+                custom_defaults={"converter_capacityparam": {"unitsBuilt": 0.5}},
+            )
 
     def test_wrong_dtypes(self, example_dataframes, tmp_path_factory):
         model = Instance.from_dataframes(example_dataframes)
@@ -799,7 +902,9 @@ class TestInstance:
     def test_adding_nonsupported_type(self):
         inst = Instance()
         with pytest.raises(TypeError):
-            inst.parameter.add("adding string datatype should not work", "converter_capacityparam")
+            inst.parameter.add(
+                "adding string datatype should not work", "converter_capacityparam"
+            )
         # add a list to the parameters
         # this is currently possible, so it should throw errors, we can revive the test, once list support is dropped
         # with pytest.raises(TypeError):
@@ -816,7 +921,10 @@ class TestInstance:
             columns={"unitsUpperLimit": "unitsUpperLmit"}, inplace=True
         )
         with pytest.raises(ValueError):
-            inst.parameter.add(modified_df["parameters"]["converter_capacityparam"], "converter_capacityparam")
+            inst.parameter.add(
+                modified_df["parameters"]["converter_capacityparam"],
+                "converter_capacityparam",
+            )
 
     @pytest.mark.skip(reason="Not implemented")
     def test_adding_mismatched_indices(self):
@@ -824,7 +932,9 @@ class TestInstance:
 
     def test_adding_nonexistingkeyword(self):
         inst = Instance()
-        placeholder = "It should not matter what the data looks like, keyword is checked first!"
+        placeholder = (
+            "It should not matter what the data looks like, keyword is checked first!"
+        )
         with pytest.raises(AttributeError):
             inst.set.add(placeholder, "name")
 
@@ -848,8 +958,8 @@ class TestInstance:
 
         m = Instance.from_path(MINIMAL_LP_PATH)
         some_idx = m.parameter.converter_coefficient.index
-        m.parameter.converter_coefficient.index = (
-            some_idx.set_levels(some_idx.levels[1].astype(int), level=1)
+        m.parameter.converter_coefficient.index = some_idx.set_levels(
+            some_idx.levels[1].astype(int), level=1
         )
         years = m.set.years.copy()
         m.datadir = tmp_path
@@ -860,7 +970,9 @@ class TestInstance:
 class TestTransform:
     def test_transform_dat_to_no_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv", no_sets=True)
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(MINIMAL_LP_PATH)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_PATH
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
@@ -872,7 +984,9 @@ class TestTransform:
 
     def test_transform_dat_to_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_PATH, tmp_path, outformat="csv")
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(MINIMAL_LP_PATH)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_PATH
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
@@ -896,7 +1010,9 @@ class TestTransform:
 
     def test_transform_no_index_csv_to_dat(self, tmp_path):
         transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="dat")
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(MINIMAL_LP_CSV_PATH)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_CSV_PATH
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
             dat_in_name = ".dat" in _file.as_posix()
@@ -908,7 +1024,9 @@ class TestTransform:
 
     def test_add_index_csv(self, tmp_path):
         transform_dataset(MINIMAL_LP_CSV_PATH, tmp_path, outformat="csv")
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(MINIMAL_LP_CSV_PATH)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_CSV_PATH
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
             csv_in_name = ".csv" in _file.as_posix()
@@ -919,7 +1037,9 @@ class TestTransform:
                 assert names, f"Error at {_file}"
 
     def test_remove_index_csv(self, tmp_path):
-        transform_dataset(MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv", no_sets=True)
+        transform_dataset(
+            MININAL_LP_NAMED_CSV_PATH, tmp_path, outformat="csv", no_sets=True
+        )
         assert _count_non_empty_files_in_dir(tmp_path) == 21
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
@@ -930,9 +1050,13 @@ class TestTransform:
                 no_names = bool(re.search(r"\,\,+", first_line))
                 assert no_names, f"Error at {_file}"
 
-    def test_transform_from_tall_normal_maps_to_dat(self, csv_tall_normal_maps_path, tmp_path):
+    def test_transform_from_tall_normal_maps_to_dat(
+        self, csv_tall_normal_maps_path, tmp_path
+    ):
         transform_dataset(csv_tall_normal_maps_path, tmp_path, outformat="dat")
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(csv_tall_normal_maps_path)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            csv_tall_normal_maps_path
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         for _file in non_set_map:
             dat_in_name = ".dat" in _file.as_posix()
@@ -944,7 +1068,9 @@ class TestTransform:
 
     def test_transform_dat_to_csv_scenarios(self, tmp_path):
         transform_dataset(MINIMAL_LP_SUBSCENARIOS_PATH, tmp_path, outformat="csv")
-        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(MINIMAL_LP_SUBSCENARIOS_PATH)
+        assert _count_non_empty_files_in_dir(tmp_path) == _count_non_empty_files_in_dir(
+            MINIMAL_LP_SUBSCENARIOS_PATH
+        )
         non_set_map = _get_files_by_prefix_exclusion(tmp_path, ["set_", "map_"])
         scenario_dirs = [fil for fil in Path(tmp_path).iterdir() if fil.is_dir()]
         for _file in non_set_map:
@@ -979,6 +1105,15 @@ class TestTransform:
                 names = not bool(re.search(r"\,\,+", first_line))
                 assert names, f"Error at {_file}"
 
-        with open(tmp_path.joinpath("converter_activityprofile.csv"), "r") as check_file:
+        with open(
+            tmp_path.joinpath("converter_activityprofile.csv"), "r"
+        ) as check_file:
             first_line = check_file.readline()
-            assert set(first_line.strip().split(",")) == {'nodesData', 'timeData', 'profileTypes', 'converter_techs', 'Value', 'years'}
+            assert set(first_line.strip().split(",")) == {
+                "nodesData",
+                "timeData",
+                "profileTypes",
+                "converter_techs",
+                "Value",
+                "years",
+            }

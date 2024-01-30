@@ -182,12 +182,6 @@ class Instance(DirectoryDataset):
                         element[parameter] = element[parameter]
                     if isinstance(element[parameter].index, MultiIndex):
                         for i in range(len(element[parameter].index.levels)):
-                            if parameter_sets[i] == "set_years":
-                                element[parameter].index = (
-                                    element[parameter].index.set_levels(
-                                        element[parameter].index.levels[i].astype(str), level=i
-                                    )
-                                )
                             level = element[parameter].index.get_level_values(i).unique()
                             current_level = [l for l in level if l not in ["global", "horizon"]]
                             if parameter_sets[i] not in infer_sets:
@@ -485,6 +479,19 @@ def container_factory(descriptor, name="Container"):
             self._check_label_on_add(label)
             self._check_datatype_on_add(new_data)
 
+            # Enforce dataframes have only Strings as index
+            if isinstance(new_data, DataFrame):
+                new_data = new_data.copy()
+                if len(new_data.index) > 0:
+                    if isinstance(new_data.index, MultiIndex):
+                        for i, j in enumerate(new_data.index.levels):
+                            new_data.index = new_data.index.set_levels(j.astype(str), level=i)
+                    else:
+                        new_data.index = new_data.index.astype(str)
+
+            elif isinstance(new_data, list):
+                new_data = [str(i) for i in new_data]
+
             current_data = getattr(self, f"_{label}")
             self._add(current_data, new_data, label)
 
@@ -509,7 +516,7 @@ def container_factory(descriptor, name="Container"):
                     setattr(self, "_" + key.lower(), value)
                 else:
                     wrong_type = type(value)
-                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, use a lists instead.")
+                    raise TypeError(f"The element {k} has type {wrong_type} which is not valid, use a list instead.")
 
             self._make_attrs()
 
@@ -584,9 +591,9 @@ def container_factory(descriptor, name="Container"):
                 if not set(new_data.columns).issubset(legal) and len(legal) > 0:
                     illegal = list(set(new_data.columns) - set(legal))
                     msg = (
-                        'You have provided the following illegal column names: "'
+                        'The following column names were provided, but are not available: "'
                         + '", "'.join(illegal)
-                        + f'". The list of available column names for {label} are: "'
+                        + f'". The available column names for {label} are: "'
                         + '", "'.join(legal)
                         + '".'
                     )

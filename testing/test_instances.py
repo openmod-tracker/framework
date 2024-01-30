@@ -19,12 +19,12 @@ from remix.framework.tools.utilities import merge_dicts
 def pytest_generate_tests(metafunc):
     if 'testcase_path' in metafunc.fixturenames:
         tc_list = [os.path.join(root, cur_dir)
-             for root, dirs, files in os.walk(__testingpath__)
-             for cur_dir in dirs
-             if (
-                 os.path.isfile(os.path.join(root, cur_dir, 'valid.json'))
-                 and os.path.isfile(os.path.join(root, cur_dir, 'config.yaml'))
-                )]
+                   for root, dirs, files in os.walk(__testingpath__)
+                   for cur_dir in dirs
+                   if (
+                       os.path.isfile(os.path.join(root, cur_dir, 'valid.json'))
+                       and os.path.isfile(os.path.join(root, cur_dir, 'config.yaml')))
+                   ]
         tc_filter = metafunc.config.getoption("--specific")
         timelimit = metafunc.config.getoption("--timelimit")
         mode = metafunc.config.getoption("--mode")
@@ -43,6 +43,7 @@ def pytest_generate_tests(metafunc):
         metafunc.parametrize('keep', [keep])
         metafunc.parametrize('tc_filter', [tc_filter])
         metafunc.parametrize('timelimit', [timelimit])
+
 
 def gdx_to_json(gdxfile, check_symbols, round=1):
     m = gt.Container(gdxfile)
@@ -120,6 +121,7 @@ def gdx_to_json(gdxfile, check_symbols, round=1):
     with open(gdxfile.replace(".gdx", ".json"), "w") as outfile:
         json.dump(valid_dict, outfile, indent=2)
 
+
 def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
 
     gfunc = lambda x: float('%.8g' % x)
@@ -153,12 +155,12 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
                     continue
 
             if isinstance(v, list):
-                if len([(i,j) for i,j in zip(v, check[sym][k]) if abs(i - j) > eps]) > 0:
+                if len([(i, j) for i, j in zip(v, check[sym][k]) if abs(i - j) > eps]) > 0:
                     errors.append("Timeseries {}({}) differs from valid (absolute)\n".format(sym, k))
-                    diff[sym][k] = [gfunc(j-i) for i,j in zip(v, check[sym][k])]
-                if len([(i,j) for i,j in zip(v, check[sym][k]) if i != 0 if abs(i - j)/abs(i) > relEps]) > 0:
+                    diff[sym][k] = [gfunc(j - i) for i, j in zip(v, check[sym][k])]
+                if len([(i, j) for i, j in zip(v, check[sym][k]) if i != 0 if abs(i - j) / abs(i) > relEps]) > 0:
                     errors.append("Timeseries {}({}) differs from valid (relative)\n".format(sym, k))
-                    diff[sym][k] = [gfunc(j-i) for i,j in zip(v, check[sym][k])]
+                    diff[sym][k] = [gfunc(j - i) for i, j in zip(v, check[sym][k])]
             else:
                 if abs(v - check[sym][k]) > eps:
                     errors.append("Element {}({}) differs from valid (absolute)\n".format(sym, k))
@@ -168,12 +170,13 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
                         errors.append("Element {}({}) differs from valid (relative)\n".format(sym, k))
                         diff[sym][k] = gfunc(check[sym][k] - v)
 
-    diff = {i:j for i,j in diff.items() if len(j) > 0}
+    diff = {i: j for i, j in diff.items() if len(j) > 0}
     if len(diff) > 0:
         with open(vfile.replace("valid", "diff"), "w") as outfile:
             json.dump(diff, outfile, indent=2)
 
     return errors
+
 
 class ModelRun:
     def __init__(self, tc_path: str, mode: str, keep: int, tc_filter: str, timelimit: int):
@@ -199,7 +202,8 @@ class ModelRun:
         self.remix_parameters["logfile"] = os.path.join(tc_path, self.remix_parameters["logfile"])
         self.remix_parameters["output"] = os.path.join(tc_path, self.remix_parameters["output"])
         self.remix_parameters["optdir"] = os.path.join(tc_path, self.remix_parameters["optdir"])
-
+        if "instancedir" in self.remix_parameters:
+            self.remix_parameters["instancedir"] = os.path.join(tc_path, self.remix_parameters["instancedir"])
 
     def exec(self):
         self.check_files()
@@ -226,13 +230,13 @@ class ModelRun:
     def check_files(self):
         dat_ctr = 0
         for dat_file in os.listdir(self.remix_parameters["datadir"]):
-            if dat_file.endswith('.dat') or dat_file.endswith('.csv') :
+            if dat_file.endswith('.dat') or dat_file.endswith('.csv'):
                 dat_ctr += 1
         if dat_ctr < 5:
             raise RuntimeError("Suspiciously few .dat/.csv files!")
 
     def read_cfg(self):
-        cfg_files = [__testingpath__ + '/testing_global.yaml']
+        cfg_files = [__testingpath__.as_posix() + '/testing_global.yaml']
         if self.config_file is not None:
             cfg_files.append(self.tc_path + '/' + self.config_file)
         for cfg_file in cfg_files:
@@ -269,10 +273,10 @@ class ModelRun:
     def compare_results(self):
         if self.trusted_result_file is not None:
             if 'round' in self.gdx_json_parameters:
-                gdx_to_json("{}/check.gdx".format(self.tc_path), self.check_symbols, round=self.gdx_json_parameters['round'])
+                gdx_to_json(f"{self.tc_path}/check.gdx", self.check_symbols, round=self.gdx_json_parameters['round'])
             else:
-                gdx_to_json("{}/check.gdx".format(self.tc_path), self.check_symbols)
-            error_list = diff_json("{}/valid.json".format(self.tc_path), "{}/check.json".format(self.tc_path), **self.diff_parameters)
+                gdx_to_json(f"{self.tc_path}/check.gdx", self.check_symbols)
+            error_list = diff_json(f"{self.tc_path}/valid.json", f"{self.tc_path}/check.json", **self.diff_parameters)
 
             error_report = ''
             for err in error_list:
@@ -291,12 +295,12 @@ class ModelRun:
                 if cur_metric.find(metric) == 0 and cur_metric.find('{{tc="{}"}}'.format(self.tc_path)) == len(metric):
                     metric_found = True
                     space_pos = cur_metric.find(' ')
-                    recorded_metric_val = cur_metric[space_pos+1:-1]
+                    recorded_metric_val = cur_metric[space_pos + 1:-1]
                     comp_op = 'eq'
                     try:
                         recorded_metric_val = float(recorded_metric_val)
                     except ValueError:
-                        raise ValueError("Metric value {} in metrics.txt cannot be converted to float.".format(recorded_metric_val))
+                        raise ValueError(f"Metric value {recorded_metric_val} in metrics.txt cannot be converted to float.")
 
                     for i in range(1, 3):
                         try:
@@ -305,9 +309,9 @@ class ModelRun:
                             break
                         except ValueError:
                             if i == 2:
-                                raise Exception("Could not translate {} into valid metric criterion".format(metric_requirement))
+                                raise Exception(f"Could not translate {metric_requirement} into valid metric criterion")
 
-                    msg = f"Metric requirement for test is {metric_requirement}, recorded value is {recorded_metric_val}. "
+                    msg = f"Metric requirement for test is {metric_requirement}, recorded value is {recorded_metric_val}."
                     if comp_op in ['eq', '=', '==']:
                         expr = recorded_metric_val == metric_requirement
                         msg += "The values must be equal."
@@ -326,7 +330,8 @@ class ModelRun:
                     assert expr, msg
 
             if not metric_found:
-                raise Exception('Could not find {}{{tc="{}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.'.format(metric, self.tc_path))
+                raise Exception(f'Could not find {metric}{{tc="{self.tc_path}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.')
+
 
 def testcase(testcase_path, mode, keep, tc_filter, timelimit):
     try:

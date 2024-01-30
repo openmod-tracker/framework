@@ -13,11 +13,15 @@ from remix.framework.tools.gdx import GDXEval
 from remix.framework.tools.plots import plot_network, plot_choropleth
 import pandas as pd
 import matplotlib.pyplot as plt
+import cartopy.crs as ccrs
 
 result_dir = "./results"
 
 # define often-used shortcut
 idx = pd.IndexSlice
+
+# deciding on coordinate reference system to plot transfer on maps
+crs = 3857
 # %%
 # read in the output `*.gdx` file from the optimization in GAMS
 results = GDXEval(f"{result_dir}/tutorial_103.gdx")
@@ -35,9 +39,9 @@ caps.loc[idx[:, "2030", :, "Elec", "total"], :].round(2)
 # model nodes.
 # This is done in a similar fashion as with the converter capacities.
 # %%
-transport_caps = results["transport_caps"]
+transfer_caps = results["transfer_caps"]
 
-transport_caps.loc[idx[:, :, :, "2030", :, "Elec", "total"], :].round(2)
+transfer_caps.loc[idx[:, :, :, "2030", :, "Elec", "total"], :].round(2)
 # %% [markdown]
 # To get a feeling on where we benefit from the electrical network, we can check
 # the annual transferred energy between model nodes.
@@ -48,20 +52,20 @@ transport_caps.loc[idx[:, :, :, "2030", :, "Elec", "total"], :].round(2)
 # With the "balanceType" entry we can check for the individual flows from A to
 # B (positive), flows from B to A (negative), annual sum of directed flows
 # (netto = positive + negative), annual sum of energy transferred
-# (brutto = positive - negative), or line utilization
-# (flh = brutto / line capacity).
+# (brutto = positive - negative), or link utilization
+# (flh = brutto / link capacity).
 
 # %%
-transport_flows = results["transport_flows_annual"]
-transport_flows = transport_flows[
-    transport_flows.abs() > 0.1
+transfer_flows = results["transfer_flows_annual"]
+transfer_flows = transfer_flows[
+    transfer_flows.abs() > 0.1
 ].dropna()  # Remove all flows with less than 0.1 GWh
 
-transport_flows = (
-    transport_flows.loc[idx[:, :, :, :, :, "Elec", "netto"], :].div(1e3).round(2)
+transfer_flows = (
+    transfer_flows.loc[idx[:, :, :, :, :, "Elec", "netto"], :].div(1e3).round(2)
 )  # Convert to TWh
 
-transport_flows
+transfer_flows
 # %% [markdown]
 #  We identified `R3_model` as the main importing model region, so we can
 # further check the behavior of the hourly electricity supply.
@@ -125,7 +129,7 @@ ax2.set_ylim(ax1.get_ylim())
 fig.subplots_adjust(bottom=0.1 * demand_R3.index.nlevels)
 # %%
 # map defaults and options
-shp_file = "../_input/shp_file/tutorial"
+shp_file = "../_input/tutorial.geojson"
 shp_attrcol = "ISO"
 
 lat = [35.0, 57.0]
@@ -168,35 +172,39 @@ map_wind = (
 
 fig = plt.figure(figsize=figsize_dual)
 fig.patch.set_facecolor(background_color)
-ax1 = fig.add_subplot(121)
+ax1 = fig.add_subplot(121, projection=ccrs.epsg(crs))
 ax1.set_facecolor("#F0F8FF")
 plot_choropleth(
     map_pv,
     shp_file,
     shp_attrcol,
-    lat,
-    lon,
+    fig=fig,
+    ax=ax1,
+    lat=lat,
+    lon=lon,
     title="Power generation from PV",
     clabel="Energy in TWh",
     cmap="Oranges",
-    ax=ax1,
 )
-ax2 = fig.add_subplot(122)
+
+ax2 = fig.add_subplot(122, projection=ccrs.epsg(crs))
 ax2.set_facecolor("#F0F8FF")
 plot_choropleth(
     map_wind,
     shp_file,
     shp_attrcol,
-    lat,
-    lon,
+    lat=lat,
+    lon=lon,
+    fig=fig,
+    ax=ax2,
     title="Power generation from wind",
     clabel="Energy in TWh",
     cmap="Blues",
-    ax=ax2,
 )
+
 # %%
 # visualization of energy flows between model regions
-n2n_flow = results["transport_flows_annual"]
+n2n_flow = results["transfer_flows_annual"]
 n2n_flow = (
     n2n_flow.reset_index()
     .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
@@ -229,34 +237,36 @@ flow_flh = flow_flh[flow_flh > 10]
 
 fig = plt.figure(figsize=figsize_dual)
 fig.patch.set_facecolor(background_color)
-ax1 = fig.add_subplot(121)
+ax1 = fig.add_subplot(121, projection=ccrs.epsg(crs))
 ax1.set_facecolor("#F0F8FF")
 plot_network(
-    flow_elec,
-    shp_file,
-    shp_attrcol,
-    lat,
-    lon,
+    data=flow_elec,
+    backgr_shp=shp_file,
+    backgr_attr=shp_attrcol,
+    lat=lat,
+    lon=lon,
     centroids=centroids,
     title="Annual netto transmission",
     clabel="Energy in TWh",
     cmap="Greens",
+    fig=fig,
     ax=ax1,
     cbar=True,
 )
 
-ax2 = fig.add_subplot(122)
+ax2 = fig.add_subplot(122, projection=ccrs.epsg(crs))
 ax2.set_facecolor("#F0F8FF")
 plot_network(
-    flow_flh,
-    shp_file,
-    shp_attrcol,
-    lat,
-    lon,
+    data=flow_flh,
+    backgr_shp=shp_file,
+    backgr_attr=shp_attrcol,
+    lat=lat,
+    lon=lon,
     centroids=centroids,
     title="Annual full load hours",
     clabel="Full load hours",
     cmap="Reds",
+    fig=fig,
     ax=ax2,
     cbar=True,
     limits=[0, 8760],
@@ -266,5 +276,5 @@ plt.show()
 # %% [markdown]
 #
 # This concludes the tutorial. You should now have a fundamental understanding
-# on how to use sources, sinks, converters, storages and transport networks in
+# on how to use sources, sinks, converters, storage technologies and links in
 # REMix. These build the basis for working with energy system models.

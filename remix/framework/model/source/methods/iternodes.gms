@@ -1,10 +1,10 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 $onVerbatim
 $iftheni.method %method%==iternodes
 
-$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
+$ifi not "%gams.optdir%"=="" $if not dexist "%gams.optdir%" put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
 $if not set solver     $set solver            cplex
@@ -57,9 +57,9 @@ $offVerbatim
 * ==== solve the problem ====
 
 * mapping from optimization frame to years
-parameter h(nodesModel); 
+parameter h(nodesModel);
 h(nodesModel) = 0;
-parameter sol(nodesModel); 
+parameter sol(nodesModel);
 sol(nodesModel) = 0;
 scalar submit;
 submit = 0;
@@ -78,8 +78,8 @@ loop ( optiframeToCalc,
     accYearsToFix(accYears)$(sum(years$(sameas(years,accYears) and years.val < smin(years_a$yearsSel(years_a), years_a.val)), 1) > 0) = yes;
     timeModelSel(timeModel) = no;
     timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
-    
-* Fix decision for years previously optimized in case of myopic or foresight 
+
+* Fix decision for years previously optimized in case of myopic or foresight
     converter_unitsBuild.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
         = converter_unitsBuild.l(nodesModelToCalc,yearsToFix,converter_techs,vintage);
     converter_unitsDecom.fx(nodesModelToCalc,yearsToFix,converter_techs,vintage)
@@ -90,10 +90,10 @@ loop ( optiframeToCalc,
     storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
-    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+    transfer_linksBuild.fx(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage);
+    transfer_linksDecom.fx(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksDecom.l(linksModelToCalc,yearsToFix,transfer_techs,vintage);
 
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
@@ -103,19 +103,19 @@ loop ( optiframeToCalc,
         loop(nodesModel$(nodesModelToCalc(nodesModel) and h(nodesModel) = 0 and sol(nodesModel) = 0),
             if ((sum(nodesModel_a$h(nodesModel_a), 1) < %submits% and submit < 2),
                 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
-        
+
                 if (opti_sense < 0,
                 solve remix minimizing accounting_objective using mip;
                 else
                 solve remix maximizing accounting_objective using mip;
                 );
-        
+
                 nodesModelSel(nodesModel) = no;
                 h(nodesModel) = remix.handle;
                 submit = submit + 1;
             );
         );
-        
+
         loop(nodesModel$handleCollect(h(nodesModel)),
             display$handleDelete(h(nodesModel)) 'trouble deleting handles' ;
             h(nodesModel) = 0;

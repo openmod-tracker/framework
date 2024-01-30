@@ -1,10 +1,10 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 $onVerbatim
 $iftheni.method %method%==pareto
 
-$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
+$ifi not "%gams.optdir%"=="" $if not dexist "%gams.optdir%" put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
 $if not set solver        $set solver            cplex
@@ -113,10 +113,10 @@ loop ( optiframeToCalc,
     storage_unitsDecom.fx(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsDecom.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
-    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+    transfer_linksBuild.fx(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage);
+    transfer_linksDecom.fx(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksDecom.l(linksModelToCalc,yearsToFix,transfer_techs,vintage);
 
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
@@ -137,7 +137,7 @@ put_utility 'log' / 'Running base optimization ';
 
 );
 
-$include %sourcedir%/postcalc/definition.gms
+$include "%sourcedir%/postcalc/definition.gms"
 
 
 * ==== modify the model and solve for pareto points ====
@@ -190,11 +190,11 @@ put_utility 'log' / 'Running pareto point ' (ord(pareto)-1):0:0 ;
 
     solve remix_pareto maximizing pareto_objective using %modeltype%;
 
-$include %sourcedir%/postcalc/definition.gms
+$include "%sourcedir%/postcalc/definition.gms"
     pareto_act(pareto) = no;
 );
 
-$include %sourcedir%/postcalc/writegdx.gms
+$include "%sourcedir%/postcalc/writegdx.gms"
 $setglobal run_postcalc 0
 
 $onVerbatim

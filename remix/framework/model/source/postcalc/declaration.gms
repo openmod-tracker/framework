@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 * // # Output data
 * // This is the reference data model of the REMix output.
@@ -14,7 +14,7 @@ $if not set gdx_mipconverter $setglobal gdx_mipconverter        0
 $if not set gdx_mipstorage   $setglobal gdx_mipstorage          0
 $if not set gdx_r2a          $setglobal gdx_r2a                 0
 
-$if not dexist %resultdir% put_utility 'exec' / 'mkdir -p %resultdir%'
+$if not dexist "%resultdir%" put_utility 'exec' / 'mkdir -p %resultdir%'
 
 set capType / "build", "decom", "total", "lowerLimit", "upperLimit", "total_degraded" /;
 set balanceType / "netto", "brutto", "positive", "negative", "flh" /;
@@ -24,12 +24,12 @@ set r2a_has_converter_cost(indicator,nodesModel,years,techs,vintage,commodity);
 ** // OUTPUT: indicator_accounting | OEO_00000350:quantity value
 * // ### indicator_accounting
 * // Title: Accounting indicators Post-calculation
-parameter indicator_accounting(%scenidx%accNodesModel,accYears,indicator) "Post-calculation aggregated indicator accounting." ;
+parameter indicator_accounting(%scenidx%accNodesModel,accYears,indicator) "Post-calculation aggregated indicator accounting" ;
 * //
 ** // OUTPUT: indicator_accounting_ref | OEO_00000350:quantity value
 * // ### indicator_accounting_ref
 * // Title: Accounting indicators reference
-parameter indicator_accounting_ref(%scenidx%accNodesModel,accYears,indicator) "Indicator accounting optimization levels." ;
+parameter indicator_accounting_ref(%scenidx%accNodesModel,accYears,indicator) "Indicator accounting optimization levels" ;
 * //
 ** // OUTPUT: indicator_accounting_comp | OEO_00000350:quantity value
 * // ### indicator_accounting_comp
@@ -43,8 +43,8 @@ parameter indicator_accounting_detailed(%scenidx%indicator,nodesModel,years,tech
 * //
 ** // OUTPUT: indicator_accounting_links | OEO_00000350:quantity value
 * // ### indicator_accounting_links
-* // Title: Accounting indicators per link
-parameter indicator_accounting_links(%scenidx%indicator,nodesModel,nodesModel_a,linksModel,years,techs) "Indicator accounting of transport technologies" ;
+* // Title: Accounting indicators per transfer link
+parameter indicator_accounting_links(%scenidx%indicator,nodesModel,nodesModel_a,linksModel,years,techs) "Indicator accounting of transfer technologies" ;
 * //
 parameter converter_ratedInput(techs,vintage,commodity);
 parameter converter_ratedOutput(techs,vintage,commodity);
@@ -65,37 +65,38 @@ parameter converter_units(%scenidx%accNodesModel,accYears,techs,vintage,capType)
 * //
 parameter converter_units_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,vintage,capType);
 
-parameter max_transport_coefficient(techs,commodity);
-parameter min_transport_coefficient(techs,commodity);
-** // OUTPUT: transport_lines | OEO_00000350:quantity value
-* // ### transport_lines
-* // Title: Transport line post-calculation
-parameter transport_lines(%scenidx%linksModel,years,techs,vintage,capType) "Transport lines" ;
+set transfer_usedStartEnd(nodesModel,nodesModel,linksModel,years,techs);
+parameter max_transfer_coefficient(techs,commodity);
+parameter min_transfer_coefficient(techs,commodity);
+** // OUTPUT: transfer_links | OEO_00000350:quantity value
+* // ### transfer_links
+* // Title: Transfer post-calculation
+parameter transfer_links(%scenidx%linksModel,years,techs,vintage,capType) "Transfer links" ;
 * //
-** // OUTPUT: transport_caps | OEO_00010257:power capacity
-* // ### transport_caps
-* // Title: Transport line capacities post-calculation
-parameter transport_caps(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,capType) "Transport capacities, aggregated total" ;
+** // OUTPUT: transfer_caps | OEO_00010257:power capacity
+* // ### transfer_caps
+* // Title: Transfer capacities post-calculation
+parameter transfer_caps(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,capType) "Transfer capacities, aggregated total" ;
 * //
-** // OUTPUT: transport_flows | OEO_00050019:energy amount value
-* // ### transport_flows
-* // Title: Transport line hourly flows
-parameter transport_flows(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line flows" ;
+** // OUTPUT: transfer_flows | OEO_00050019:energy amount value
+* // ### transfer_flows
+* // Title: Transfer hourly flows
+parameter transfer_flows(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly link flows" ;
 * //
-** // OUTPUT: transport_flows_annual | OEO_00050019:energy amount value
-* // ### transport_flows_annual
-* // Title: Transport line annual flows
-parameter transport_flows_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual line flows" ;
+** // OUTPUT: transfer_flows_annual | OEO_00050019:energy amount value
+* // ### transfer_flows_annual
+* // Title: Transfer annual flows
+parameter transfer_flows_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual link flows" ;
 * //
-** // OUTPUT: transport_losses | OEO_00050019:energy amount value
-* // ### transport_losses
-* // Title: Transport line hourly losses
-parameter transport_losses(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly line losses" ;
+** // OUTPUT: transfer_losses | OEO_00050019:energy amount value
+* // ### transfer_losses
+* // Title: Transfer hourly losses
+parameter transfer_losses(%scenidx%timeModel,nodesModel_start,nodesModel_end,linksModel,years,techs,commodity) "Hourly link losses" ;
 * //
-** // OUTPUT: transport_losses_annual | OEO_00050019:energy amount value
-* // ### transport_losses_annual
-* // Title: Transport line annual losses
-parameter transport_losses_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual line losses" ;
+** // OUTPUT: transfer_losses_annual | OEO_00050019:energy amount value
+* // ### transfer_losses_annual
+* // Title: Transfer annual losses
+parameter transfer_losses_annual(%scenidx%nodesModel_start,nodesModel_end,linksModel,years,techs,commodity,balanceType) "Annual link losses" ;
 * //
 parameter storage_size_max(nodesModel,years,techs,commodity);
 parameter storage_size_min(nodesModel,years,techs,commodity);
@@ -114,7 +115,7 @@ parameter storage_caps_ext(%scenidx%accNodesModel,nodesModel,accYears,years,tech
 ** // OUTPUT: storage_level_out | OEO_00330012:energy storage content
 * // ### storage_level_out
 * // Title: Storage level
-parameter storage_level_out(%scenidx%timeModel,accNodesModel,accYears,techs,commodity) "Storage Level per time step" ;
+parameter storage_level_out(%scenidx%timeModel,accNodesModel,accYears,techs,commodity) "Storage level per time step" ;
 * //
 parameter storage_level_out_ext(%scenidx%timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity);
 ** // OUTPUT: storage_flows | OEO_00050019:energy amount value
@@ -152,17 +153,17 @@ parameter commodity_balance_annual(%scenidx%accNodesModel,accYears,techs,commodi
 ** // OUTPUT: marginals_sourcesink_profile | OEO_00040008:marginal cost
 * // ### marginals_sourcesink_profile
 * // Title: Source-sink marginals
-parameter marginals_sourcesink_profile(%scenidx%timeModel,nodesModel,years,techs,commodity) "Source and sink flow marginal values";
+parameter marginals_sourcesink_profile(%scenidx%timeModel,nodesModel,years,techs,commodity) "Source and sink flow marginal values" ;
 * //
 ** // OUTPUT: marginals_balance | OEO_00040008:marginal cost
 * // ### marginals_balance
 * // Title: Nodel balance marginals
-parameter marginals_balance(%scenidx%timeModel,nodesModel,years,commodity) "Nodal balance marginal values";
+parameter marginals_balance(%scenidx%timeModel,nodesModel,years,commodity) "Nodal balance marginal values" ;
 * //
 ** // OUTPUT: marginals_sourcesink_sum | OEO_00040008:marginal cost
 * // ### marginals_sourcesink_sum
 * // Title: Source-sink annual marginals
-parameter marginals_sourcesink_sum(%scenidx%nodesModel,years,techs,commodity) "Annual source and sink flow marginal values";
+parameter marginals_sourcesink_sum(%scenidx%nodesModel,years,techs,commodity) "Annual source and sink flow marginal values" ;
 * //
 ** // OUTPUT: marginals_indicator_bounds | OEO_00040008:marginal cost
 * // ### marginals_indicator_bounds
@@ -184,7 +185,7 @@ parameter r2a_spec_cost_converter(indicator,accNodesModel,accYears,techs,vintage
 ** // OUTPUT: r2a_spec_cost_fuel | OEO_00040009:cost
 * // ### r2a_spec_cost_fuel
 * // Title: Commodity specific cost
-parameter r2a_spec_cost_fuel(indicator,accNodesModel,accYears,techs,commodity) "Specific cost of commodities, used particularly for fuels." ;
+parameter r2a_spec_cost_fuel(indicator,accNodesModel,accYears,techs,commodity) "Specific cost of commodities, used particularly for fuels" ;
 * //
 ** // OUTPUT: r2a_spec_cost_indicator | OEO_00040009:cost
 * // ### r2a_spec_cost_indicator
@@ -194,19 +195,19 @@ parameter r2a_spec_cost_indicator(indicator,indicator_a,accNodesModel,accYears) 
 ** // OUTPUT: r2a_converter_efficiencies | OEO_00140050:efficiency value
 * // ### r2a_converter_efficiencies
 * // Title: Indicator specific cost
-parameter r2a_converter_efficiencies(techs,vintage,activity,commodity,commodity_a) "Converter specific efficiency." ;
+parameter r2a_converter_efficiencies(techs,vintage,activity,commodity,commodity_a) "Converter-specific efficiency" ;
 * //
 ** // OUTPUT: r2a_converter_avail_factor | OEO_00000350:quantity value
 * // ### r2a_converter_avail_factor
 * // Title: Converter availability factor
-parameter r2a_converter_avail_factor(accNodesModel,accYears,techs,vintage) "Availibility factor of converter technologies." ;
-parameter r2a_converter_avail_profile(timeModel,accNodesModel,accYears,techs,commodity,profileType) "Availibility of converter technologies." ;
+parameter r2a_converter_avail_factor(accNodesModel,accYears,techs,vintage) "Availability factor of converter technologies" ;
+parameter r2a_converter_avail_profile(timeModel,accNodesModel,accYears,techs,commodity,profileType) "Availability of converter technologies" ;
 parameter r2a_converter_avail_profile_ext(timeModel,accNodesModel,nodesModel,accYears,years,techs,vintage,commodity,profileType);
 * //
 ** // OUTPUT: r2a_storage_e2p | OEO_00000350:quantity value
 * // ### r2a_storage_e2p
 * // Title: E2P Storage
-parameter r2a_storage_e2p(%scenidx%accNodesModel,accYears,techs,vintage,commodity,capType) "E2P Storage, What is this?" ;
+parameter r2a_storage_e2p(%scenidx%accNodesModel,accYears,techs,vintage,commodity,capType) "Energy-to-power ratio" ;
 * //
 ** // OUTPUT: r2a_storage_selfdischarge | OEO_00000350:quantity value
 * // ### r2a_storage_selfdischarge

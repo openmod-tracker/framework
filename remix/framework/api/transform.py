@@ -61,7 +61,7 @@ def transform_dataset(datadir, outputdir, outformat="dat", mapformat="dat", prof
     in_format = list(in_format)[0]
     # check if we are dealing with non-named csvs
     if in_format == ".csv":
-        non_set_map = [fil for fil in Path(datadir).iterdir() if ((not "set_" in fil.name) and (not "map_" in fil.name))]
+        non_set_map = [fil for fil in Path(datadir).iterdir() if (("set_" not in fil.name) and ("map_" not in fil.name))]
         with open(non_set_map[0], "r") as check_file:
             first_line = check_file.readline()
             no_names = bool(re.search(r"\,\,+", first_line)) or bool(re.search(r"\,\s+\,\s+", first_line))

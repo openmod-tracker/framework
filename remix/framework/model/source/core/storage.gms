@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # core_storage
@@ -88,9 +88,9 @@ set pc_storage_reservoirParam
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $onDelim
-$if exist %gams.scrDir%/storage_reservoirparam.csv $include %gams.scrDir%/storage_reservoirparam.csv
+$if exist "%instancedir%/storage_reservoirparam.csv" $include "%instancedir%/storage_reservoirparam.csv"
 $offDelim
-$if not exist %gams.scrDir%/storage_reservoirparam.csv $log "No bounds for storage units included"
+$if not exist "%instancedir%/storage_reservoirparam.csv" $log "No bounds for storage units included"
 ;
 
 parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam);
@@ -121,9 +121,9 @@ set pc_storage_techParam
     /;
 table storage_techParam(storage_techs,vintage,pc_storage_techParam)
 $onDelim
-$if exist %gams.scrDir%/storage_techparam.csv $include %gams.scrDir%/storage_techparam.csv
+$if exist "%instancedir%/storage_techparam.csv" $include "%instancedir%/storage_techparam.csv"
 $offDelim
-$if not exist %gams.scrDir%/storage_techparam.csv $log "No technology parameters for storage units included"
+$if not exist "%instancedir%/storage_techparam.csv" $log "No technology parameters for storage units included"
 ;
 set storage_hasDegradation(storage_techs,vintage);
 storage_hasDegradation(storage_techs,vintage)
@@ -144,9 +144,9 @@ set pc_storage_sizeParam
     /;
 table storage_sizeParam(storage_techs,vintage,commodity,pc_storage_sizeParam)
 $onDelim
-$if exist %gams.scrDir%/storage_sizeparam.csv $include %gams.scrDir%/storage_sizeparam.csv
+$if exist "%instancedir%/storage_sizeparam.csv" $include "%instancedir%/storage_sizeparam.csv"
 $offDelim
-$if not exist %gams.scrDir%/storage_sizeparam.csv $log "No reservoir capacities and losses for storage units included"
+$if not exist "%instancedir%/storage_sizeparam.csv" $log "No reservoir capacities and losses for storage units included"
 ;
 $onempty
 ** // INPUT: storage_SoCParam | IAO:0000100:data set
@@ -163,9 +163,9 @@ set pc_storage_SoCParam
     /;
 table storage_socparam(storage_techs,vintage,soc_statesIn,pc_storage_SoCParam)
 $ondelim
-$if exist %gams.scrDir%/storage_socparam.csv $include %gams.scrDir%/storage_socparam.csv
+$if exist "%instancedir%/storage_socparam.csv" $include "%instancedir%/storage_socparam.csv"
 $offdelim
-$if not exist %gams.scrDir%/storage_socparam.csv $log "No reservoir state of charge dependent information included"
+$if not exist "%instancedir%/storage_socparam.csv" $log "No reservoir state of charge dependent information included"
 ;
 
 set soc_states(soc_statesIn);
@@ -184,9 +184,9 @@ set pc_storage_degradationParam
     /;
 table storage_degradationParam(storage_techs,vintage,degradation_states,pc_storage_degradationParam)
 $ondelim
-$if exist %gams.scrDir%/storage_degradationparam.csv $include %gams.scrDir%/storage_degradationparam.csv
+$if exist "%instancedir%/storage_degradationparam.csv" $include "%instancedir%/storage_degradationparam.csv"
 $offdelim
-$if not exist %gams.scrDir%/storage_degradationparam.csv $log "No reservoir degradation states included"
+$if not exist "%instancedir%/storage_degradationparam.csv" $log "No reservoir degradation states included"
 ;
 
 * Set default new state parameters if no usable states are present
@@ -215,13 +215,14 @@ set pc_storage_levelProfile
     /;
 table storage_levelProfileLoad(nodesData,years,storage_techs,pc_storage_levelProfile,timeData)
 $onDelim
-$if exist %gams.scrDir%/storage_levelprofile.csv $include %gams.scrDir%/storage_levelprofile.csv
-$if exist %gams.scrDir%/storage_levelprofile.csv $log "Storage level profiles given. Warning: will overwrite level limits for respective technologies."
+$if exist "%instancedir%/storage_levelprofile.csv" $include "%instancedir%/storage_levelprofile.csv"
+$if exist "%instancedir%/storage_levelprofile.csv" $log "Storage level profiles given. Warning: will overwrite level limits for respective technologies."
 $offDelim
-$if not exist %gams.scrDir%/storage_levelprofile.csv $log "No profile for storage level limits included"
+$if not exist "%instancedir%/storage_levelprofile.csv" $log "No profile for storage level limits included"
 ;
 parameter storage_levelProfileIn(timeData,nodesData,years,storage_techs,pc_storage_levelProfile);
 option storage_levelProfileIn < storage_levelProfileLoad;
+option clear = storage_levelProfileLoad;
 
 $offEmpty
 $onListing
@@ -415,8 +416,8 @@ storage_unitsDecom.l(nodesModel,years,storage_techs,vintage)
     $(storage_decomTech(nodesModel,years,storage_techs,vintage)
       and years.val < sum(yearsToCalc$(ord(yearsToCalc) = 1), yearsToCalc.val))
     = sum((years_a,years_aa)$(sameas(years-1, years_aa)
-                      and years_a.val > years_aa.val - storage_techParam(storage_techs,vintage,'LifeTime')
-                      and years_a.val <= years.val - storage_techParam(storage_techs,vintage,'LifeTime')
+                      and years_a.val > years_aa.val - storage_techParam(storage_techs,vintage,'lifeTime')
+                      and years_a.val <= years.val - storage_techParam(storage_techs,vintage,'lifeTime')
                       and storage_availTech(nodesModel,years_a,storage_techs,vintage)),
         storage_unitsBuild.l(nodesModel,years_a,storage_techs,vintage));
 
@@ -425,14 +426,14 @@ storage_unitsDecom.l(nodesModel,yearsToCalc,storage_techs,vintage)
   = sum(years$
         (years.val < sum(yearsToCalc_a$(ord(yearsToCalc_a) = 1), yearsToCalc_a.val)
           and storage_availTech(nodesModel,years,storage_techs,vintage)
-          and years.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - storage_techParam(storage_techs,vintage,'LifeTime')
-          and years.val <= yearsToCalc.val - storage_techParam(storage_techs,vintage,'LifeTime')),
+          and years.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - storage_techParam(storage_techs,vintage,'lifeTime')
+          and years.val <= yearsToCalc.val - storage_techParam(storage_techs,vintage,'lifeTime')),
       storage_unitsBuild.l(nodesModel,years,storage_techs,vintage))
     + sum(yearsToCalc_a$
         (yearsToCalc_a.val < sum(yearsToCalc_aa$(ord(yearsToCalc_aa) > 1), yearsToCalc_a.val)
           and storage_availTech(nodesModel,yearsToCalc_a,storage_techs,vintage)
-          and yearsToCalc_a.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - storage_techParam(storage_techs,vintage,'LifeTime')
-          and yearsToCalc_a.val <= yearsToCalc.val - storage_techParam(storage_techs,vintage,'LifeTime')),
+          and yearsToCalc_a.val > sum(years_a$sameas(years_a, yearsToCalc-1), years_a.val) - storage_techParam(storage_techs,vintage,'lifeTime')
+          and yearsToCalc_a.val <= yearsToCalc.val - storage_techParam(storage_techs,vintage,'lifeTime')),
       storage_unitsBuild.l(nodesModel,yearsToCalc_a,storage_techs,vintage));
       ;
 
@@ -598,8 +599,8 @@ Eq_storage_unitsFixedDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
     sum(years$
         (storage_availTech(nodesModelSel,years,storage_techs,vintage)
-          and years.val > sum(yearsToCalc$sameas(yearsToCalc+1, yearsSel), yearsToCalc.val) - storage_techParam(storage_techs,vintage,'LifeTime')
-          and years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')),
+          and years.val > sum(yearsToCalc$sameas(yearsToCalc+1, yearsSel), yearsToCalc.val) - storage_techParam(storage_techs,vintage,'lifeTime')
+          and years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'lifeTime')),
       storage_unitsBuild(nodesModelSel,years,storage_techs,vintage));
 
 * // ### Storage Units Free Decomission
@@ -624,12 +625,12 @@ Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     =g=
     sum(years$
           (storage_availTech(nodesModelSel,years,storage_techs,vintage)
-            and years.val < sum(yearsToCalc$(ord(yearsToCalc)=1), yearsToCalc.val) - storage_techParam(storage_techs,vintage,'LifeTime')),
+            and years.val < sum(yearsToCalc$(ord(yearsToCalc)=1), yearsToCalc.val) - storage_techParam(storage_techs,vintage,'lifeTime')),
         storage_unitsBuild(nodesModelSel,years,storage_techs,vintage))
     + sum(yearsToCalc$
           (storage_availTech(nodesModelSel,yearsToCalc,storage_techs,vintage)
             and yearsToCalc.val >= sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
-            and yearsToCalc.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'LifeTime')),
+            and yearsToCalc.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'lifeTime')),
         storage_unitsBuild(nodesModelSel,yearsToCalc,storage_techs,vintage));
 
 * // ### Storage Units Lower Limit

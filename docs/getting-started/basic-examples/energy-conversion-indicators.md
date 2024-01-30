@@ -46,7 +46,7 @@ to our REMix model:
 
 For the fuel we want to make sure it can only be imported.
 We therefore set a lower value to the flow of 0.0 GW.
-For example in case you have a networked system with transport and do not want
+For example in case you have a networked system with links and do not want
 to allow selling of fuel this is an important setting.
 In this example this constraint is not strictly required, but we still introduce
 it to show how it can be applied.

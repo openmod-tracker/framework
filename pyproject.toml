@@ -17,31 +17,26 @@ skip = [
 
 [project]
 name = "remix.framework"
-version = "0.9.1.dev0"
-description = "REMix framework"
 keywords = []
 readme = "README.md"
 authors = [
     {name = "REMix Developers", email = "remix@dlr.de"},
 ]
+license = {file = "LICENSE"}
 classifiers = [
     "Development Status :: 5 - Production/Stable",
-    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
     "License :: OSI Approved :: BSD License",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX",
     "Operating System :: Unix",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: Implementation :: CPython",
-    "Programming Language :: Python :: Implementation :: PyPy",
-    "Topic :: Utilities",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Scientific/Engineering",
 ]
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 dependencies = [
     "jsonschema",
     "networkx",
@@ -51,16 +46,17 @@ dependencies = [
     "requests",
     "typer",
 ]
-license = {text = "BSD-3-Clause"}
+dynamic = ["version", "description"]
 
 [project.urls]
 Homepage = "https://gitlab.com/dlr-ve/esy/remix/framework"
+Repository = "https://gitlab.com/dlr-ve/esy/remix/framework.git"
 Documentation = "https://dlr-ve.gitlab.io/esy/remix/framework/"
 Changelog = "https://gitlab.com/dlr-ve/esy/remix/framework/-/releases"
-"Issue Tracker" = "https://gitlab.com/dlr-ve/esy/remix/framework/-/issues"
 
 [project.optional-dependencies]
 dev = [
+    "remix.framework[plotting]",
     "black",
     "coverage",
     "flake8",
@@ -76,31 +72,26 @@ polars = [
 excel = [
     "openpyxl",
 ]
-tutorials = [
-    "basemap",
+plotting = [
+    "cartopy",
+    "fiona",
+    "shapely",
     "ipykernel",
     "matplotlib",
 ]
+tutorials = [
+    "remix.framework[plotting]",
+    ] 
 all = [
-    "basemap",
-    "black",
-    "coverage",
-    "flake8",
-    "ipykernel",
-    "isort",
-    "matplotlib",
-    "openpyxl",
-    "polars",
-    "py",
-    "pytest",
-    "pytest-cov",
-    "pytest-parallel",
+    "remix.framework[dev]",
+    "remix.framework[polars]",
+    "remix.framework[excel]",
+    "remix.framework[plotting]",
+    "remix.framework[docs]",
 ]
 docs = [
-    "basemap",
-    "ipykernel",
+    "remix.framework[plotting]",
     "jupytext",
-    "matplotlib",
     "myst_parser",
     "nbconvert",
     "pandoc",
@@ -113,6 +104,7 @@ docs = [
     "sphinx-multiversion @ git+https://github.com/areleu/sphinx-multiversion.git",
     "sphinxcontrib.bibtex",
 ]
+
 
 [project.scripts]
 remix = "remix.framework.cli.main:program"

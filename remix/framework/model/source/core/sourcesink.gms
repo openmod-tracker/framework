@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # core_sourcesink
@@ -35,9 +35,9 @@ set pc_sourcesink_config
     /;
 table sourcesink_configIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_config)
 $onDelim
-$if exist %gams.scrDir%/sourcesink_config.csv $include %gams.scrDir%/sourcesink_config.csv
+$if exist "%instancedir%/sourcesink_config.csv" $include "%instancedir%/sourcesink_config.csv"
 $offDelim
-$if not exist %gams.scrDir%/sourcesink_config.csv $log "No config for sources and sinks included"
+$if not exist "%instancedir%/sourcesink_config.csv" $log "No config for sources and sinks included"
 ;
 
 parameter sourcesink_config(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_config);
@@ -59,11 +59,11 @@ set pc_sourcesink_profile
     /;
 table sourcesink_profileLoad(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile,timeData)
 $onDelim
-$if exist %gams.scrDir%/sourcesink_profile.csv $include %gams.scrDir%/sourcesink_profile.csv
-$if not exist %gams.scrDir%/sourcesink_profile.csv $if exist %gams.scrDir%/sourcesink_timeseries.csv $include %gams.scrDir%/sourcesink_timeseries.csv
-$if not exist %gams.scrDir%/sourcesink_profile.csv $if exist %gams.scrDir%/sourcesink_timeseries.csv $log "Project is still using the old file name sourcesink_timeseries.dat, please change it to sourcesink_profile.dat in the future."
+$if exist "%instancedir%/sourcesink_profile.csv" $include "%instancedir%/sourcesink_profile.csv"
+$if not exist "%instancedir%/sourcesink_profile.csv" $if exist "%instancedir%/sourcesink_timeseries.csv" $include "%instancedir%/sourcesink_timeseries.csv"
+$if not exist "%instancedir%/sourcesink_profile.csv" $if exist "%instancedir%/sourcesink_timeseries.csv" $log "Project is still using the old file name sourcesink_timeseries.dat, please change it to sourcesink_profile.dat in the future."
 $offdelim
-$if not exist %gams.scrDir%/sourcesink_profile.csv $if not exist %gams.scrDir%/sourcesink_timeseries.csv $log "No profile for sources and sinks included."
+$if not exist "%instancedir%/sourcesink_profile.csv" $if not exist "%instancedir%/sourcesink_timeseries.csv" $log "No profile for sources and sinks included."
 ;
 
 parameter sourcesink_profileIn(timeData,nodesData,years,sourcesink_techs,commodity,pc_sourcesink_profile);
@@ -83,9 +83,9 @@ set pc_sourcesink_annualSum
     /;
 table sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum)
 $onDelim
-$if exist %gams.scrDir%/sourcesink_annualsum.csv $include %gams.scrDir%/sourcesink_annualsum.csv
+$if exist "%instancedir%/sourcesink_annualsum.csv" $include "%instancedir%/sourcesink_annualsum.csv"
 $offDelim
-$if not exist %gams.scrDir%/sourcesink_annualsum.csv $log "No annual sums for sources and sinks included"
+$if not exist "%instancedir%/sourcesink_annualsum.csv" $log "No annual sums for sources and sinks included"
 ;
 parameter sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum);
 $batinclude %aggregateNodes% sourcesink_annualSum(nodesModel,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sourcesink_annualSumIn(nodesData,years,sourcesink_techs,commodity,pc_sourcesink_annualSum) sum
@@ -172,6 +172,15 @@ option clear = sourcesink_profileIn_aggTime;
 set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
 
+$ifthene.roundcoefs %roundcoefs%==1
+sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
+  = round(sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile), 3);
+
+sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
+  $(sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile) < 1e-3
+        and sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile) > -1e-3)
+  = 0;
+$endif.roundcoefs
 
 * ==== declaration of variables ====
 * // ## Bounding of variables

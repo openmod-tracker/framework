@@ -28,5 +28,5 @@ def main_inheritance(
         A logging function that takes strings as input, by default lambda x: None.
     """
     scenario = Path(scen_dir).as_posix()
-    data_package = DataPackage(base_path, roundts=roundts, logger=_logger)
-    data_package.inherit_scenario(scenario, scr_dir, fileformat="csv")
+    data_package = DataPackage(base_path, logger=_logger)
+    data_package.inherit_scenario(scenario, scr_dir, fileformat="csv", roundts=roundts)

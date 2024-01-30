@@ -1,6 +1,5 @@
 # collection of functions to evaluate REMix results
 import os
-import warnings
 from collections.abc import Mapping
 from copy import deepcopy
 from io import StringIO
@@ -28,6 +27,9 @@ def merge_dfs(df_list: list):
         single pandas.DataFrame.
     """
     if len(df_list) > 0:
+    #    df_list = [df for df in df_list if (not df.empty) | (len(df.index) != 0) | (len(df.columns) != 0)]
+    #    if not len(df_list) > 0:
+    #        return pd.DataFrame()
         df_out = pd.concat(df_list, axis=0)
         df_out.index.names = df_list[0].index.names
         df_out = df_out.groupby(level=list(range(df_out.index.nlevels))).agg("last")
@@ -176,7 +178,7 @@ def read_dat(file: str):
     if (len(df.index) == 0) and (len(df.columns) == 2):
         # special case of a list with one item and comments
         df = pd.read_csv(file, header=None)
-        df[0] = df[0].astype(str).str.split("\"")
+        df[0] = df[0].astype(str).str.split('"')
         df[0] = df[0][0][0].strip()
         df = df.set_index(0)
 
@@ -209,7 +211,9 @@ def to_dat(df: pd.DataFrame, fname: str, float_format=None):
     # else:
     #     float_format = None
     if not df.empty:
-        contents = df_out.to_string(index_names=False, sparsify=False, float_format=float_format)
+        contents = df_out.to_string(
+            index_names=False, sparsify=False, float_format=float_format
+        )
     else:
         if len(df.index) > 0 and len(df.columns) == 0:
             setlist = df.index.tolist()
@@ -314,13 +318,14 @@ def read_remix_csv(file, schema=None):
             try:
                 df = df.set_index(index_columns)
             except KeyError:
-                index_columns = [ix for ix in index_columns if ix.lower() not in ["timedata"]]
+                index_columns = [
+                    ix for ix in index_columns if ix.lower() not in ["timedata"]
+                ]
                 df = df.set_index(index_columns)
 
         else:
             msg = "The provided schema must be a dictionary."
             raise TypeError(msg)
-
 
         for i in range(len(df.index.levels)):
             idx = df.index.levels[i].astype(str)

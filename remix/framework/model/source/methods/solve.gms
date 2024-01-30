@@ -1,10 +1,10 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 $onVerbatim
 $iftheni.method %method%==solve
 
-$ifi not "%gams.optdir%"=="" $if not dexist %gams.optdir% put_utility 'exec' / 'mkdir -p %gams.optdir%'
+$ifi not "%gams.optdir%"=="" $if not dexist "%gams.optdir%" put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
 $if not set solver          $set solver          cplex
@@ -16,14 +16,14 @@ $if not set pathopt         $set pathopt         foresight
 
 * ==== general solver options ====
 $if not set barrier         $set barrier         1
-$if not set lpmethod        $set lpmethod        5
+$if not set lpmethod        $set lpmethod        6
 $if not set crossover       $set crossover       0
 $if not set threads         $set threads         4
 $if not set accuracy        $set accuracy        1e-6
 $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
-$if not set barorder        $set barorder        0
+$if not set barorder        $set barorder        -2
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
@@ -34,6 +34,9 @@ $if not set baralg          $set baralg          0
 $if not set barstartalg     $set barstartalg     1
 $if not set barcolnz        $set barcolnz        0
 $if not set rerun           $set rerun           0
+
+* ==== gurobi options ====
+
 
 * ==== copt options ====
 $if not set dualize         $set dualize         -1
@@ -55,22 +58,24 @@ else
 $setenv GDXCOMPRESS 1
 
 option mip = %solver%;
-option reslim = 604800;
+option reslim = 1209600;
 option optcr = %epgap%;
-remix.threads=%threads%;
+remix.threads = %threads%;
 remix.optFile = %optfile%;
 remix.solveLink = %solvelink%;
 remix.holdFixed = %holdfixed%;
 
 
-* ==== configure optionfiles ====
+* ==== configure option files ====
 
 $iftheni.solver %solver%==cplex
+$ife %barorder%=-2 $set barorder 3 /;
+
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
 $ife %names%=0 put "names no" /;
 $ife %rerun%=0 put "rerun no" /;
-$ife %iis%=1 put "iis 1" /;
+$ife %iis%>0 put "iis %iis%" /;
 $ife %barrier%=1 put "lpmethod 4" /;
 $ife %barrier%=0 put "lpmethod %lpmethod%" /;
 put "barorder %barorder%" /;
@@ -81,6 +86,7 @@ put "baralg %baralg%" /;
 put "barstartalg %barstartalg%" /;
 put "barepcomp %accuracy%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
+$if set datacheck put "datacheck %datacheck%" /;
 put "startalg 4" /;
 put "epgap %epgap%" /;
 put "quality 1" /;
@@ -92,12 +98,14 @@ $if set cpumask put "cpumask %cpumask%" /;
 putclose;
 
 $elseifi.solver %solver%==gurobi
+$ife %barorder%=-2 $set barorder 1
+
 file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
 $ife %names%=0 put "names no" /;
 $ife %rerun%=1 put "rerun 1" /;
 $ife %barrier%=1 put "method 2" /;
-$ife %iis%=1 put "iis 1" /;
+$ife %iis%>0 put "iis %iis%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
 put "mipgap %epgap%" /;
@@ -107,6 +115,8 @@ put "barconvtol %accuracy%" /;
 putclose;
 
 $elseifi.solver %solver%==copt
+$ife %barorder%=-2 $set barorder 1
+
 file opt / "%gams.optdir%copt.opt" /;
 put opt;
 $ife %barrier%=1 put 'lpmethod 2' /;
@@ -155,7 +165,7 @@ put 'gams/interactive = "write prob remix.cip quit"' /;
 putclose;
 
 $else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert."
+$abort "No valid solver specified. Available solvers are CPLEX, Gurobi, XPRESS, COPT, Convert, HiGHS, or SCIP."
 
 $endif.solver
 
@@ -226,28 +236,28 @@ loop ( optiframeToCalc,
         = storage_unitsTotal.l(nodesModelToCalc,yearsToFix,storage_techs,vintage);
 
 
-    transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs)
+    transfer_linksDelta(linksModelToCalc,yearsToFix,transfer_techs)
         $(sum(yearsToCalc$sameas(yearsToFix, yearsToCalc), 1))
-        = sum(vintage, transport_linesTotal.l(linksModelToCalc,yearsToFix,transport_techs,vintage))
-            - transport_linesParam(linksModelToCalc,yearsToFix,transport_techs,"linesUpperLimit");
-    transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs)
-        $(transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs) < 0) = 0;
+        = sum(vintage, transfer_linksTotal.l(linksModelToCalc,yearsToFix,transfer_techs,vintage))
+            - transfer_linksParam(linksModelToCalc,yearsToFix,transfer_techs,"linksUpperLimit");
+    transfer_linksDelta(linksModelToCalc,yearsToFix,transfer_techs)
+        $(transfer_linksDelta(linksModelToCalc,yearsToFix,transfer_techs) < 0) = 0;
 
-    transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        $transport_availTech(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage)
-            - transport_linesDelta(linksModelToCalc,yearsToFix,transport_techs);
+    transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        $transfer_availTech(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+            - transfer_linksDelta(linksModelToCalc,yearsToFix,transfer_techs);
 
-    transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        $(transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage) < 0) = 0;
-    transport_linesBuild.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        = transport_linesBuild.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-    transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        $(transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage) < 0) = 0;
-    transport_linesDecom.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        = transport_linesDecom.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
-    transport_linesTotal.fx(linksModelToCalc,yearsToFix,transport_techs,vintage)
-        = transport_linesTotal.l(linksModelToCalc,yearsToFix,transport_techs,vintage);
+    transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        $(transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage) < 0) = 0;
+    transfer_linksBuild.fx(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage);
+    transfer_linksDecom.l(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        $(transfer_linksDecom.l(linksModelToCalc,yearsToFix,transfer_techs,vintage) < 0) = 0;
+    transfer_linksDecom.fx(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksDecom.l(linksModelToCalc,yearsToFix,transfer_techs,vintage);
+    transfer_linksTotal.fx(linksModelToCalc,yearsToFix,transfer_techs,vintage)
+        = transfer_linksTotal.l(linksModelToCalc,yearsToFix,transfer_techs,vintage);
 
     accounting_indicator.fx(accNodesModel,accYearsToFix,indicator)
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);

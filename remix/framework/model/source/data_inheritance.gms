@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 $onVerbatim
@@ -21,12 +21,14 @@ $onEmbeddedCode  Python:
         if model_dir not in path:
             path.append(model_dir)
         from remix.framework.tools.inheritance import main_inheritance
-        
+
     scr_dir = Path(r'%gams.scrDir% '.strip()).as_posix()
+    instance_dir = Path(r'%instancedir% '.strip()).as_posix()
     base_path = Path(r'%datadir% '.strip()).as_posix()
     scen_dir = Path(r'%scendir% '.strip()).as_posix()
 
-    main_inheritance(scr_dir, base_path, scen_dir, roundts=%roundts%,  _logger=gams.printLog)
+    if instance_dir == scr_dir:
+        main_inheritance(instance_dir, base_path, scen_dir, roundts=%roundts%, _logger=gams.printLog)
 
 $offEmbeddedCode
 ;

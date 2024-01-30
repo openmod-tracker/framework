@@ -22,10 +22,10 @@
    :show-inheritance:
 ```
 
-## remix.framework.tools.transport module
+## remix.framework.tools.transfer module
 
 ```{eval-rst}
-.. automodule:: remix.framework.tools.transport
+.. automodule:: remix.framework.tools.transfer
    :members:
    :undoc-members:
    :show-inheritance:
