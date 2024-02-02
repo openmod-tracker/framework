@@ -266,7 +266,7 @@ class Instance(DirectoryDataset):
         """
         sets = self.set.serialize()
         sets = {f"set_{k}": v for k, v in sets.items()}
-        parameters = self.parameter.get_dataframes_with_defaults()
+        parameters = self.parameter.serialize()
         timeseries = self.profile.serialize()
         maps = self.map.serialize()
         maps = {f"map_{k}": v for k, v in maps.items()}

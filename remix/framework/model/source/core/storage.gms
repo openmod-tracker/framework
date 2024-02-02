@@ -90,7 +90,7 @@ set pc_storage_reservoirParam
     unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units for all vintage classes | minimum:0;moreThan:['unitsBuild'];default:'inf' | number | {units} | OEO_00000104:constraint",
     noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} | OEO_00000339:program parameter"
     nonCyclic           "Non-cyclic storage level | Do not link storage level before first hour to last hour | | boolean | {none} | OEO_00000339:program parameter"
-    initialLevel        "No Expansion | Relative storage level before first timestep in case of non-cyclic storage  |  minimum:0;lessThan:1 | number | {none} | MISSING_TERM:State of charge"
+    initialLevel        "Initial storage level | Relative storage level before first timestep in case of non-cyclic storage  |  minimum:0;lessThan:1 | number | {none} | MISSING_TERM:State of charge"
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $onDelim
@@ -101,7 +101,8 @@ $if not exist "%instancedir%/storage_reservoirparam.csv" $log "No bounds for sto
 
 parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam);
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam) storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam) sum
-$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")            smin
+$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")              smin
+$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"nonCyclic")            storage_reservoirParamIn(nodesData,years,storage_techs,"nonCyclic")                  smax
 
 ** // INPUT: storage_techParam | IAO:0000100:data set
 * // ### storage_techParam
@@ -394,6 +395,26 @@ storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,
     $storage_level_hasProfile(nodesModelToCalc,yearsToCalc,storage_techs,"fixed")
     = storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"fixed");
 
+* storage initial level
+
+storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"initialLevel")
+    $( storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCyclic")
+        and storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs))
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+          storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"initialLevel")
+            * storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"))
+    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"));
+
+storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"initialLevel")
+    $( storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCyclic")
+        and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+                    storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) = inf )
+    = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
+          storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"initialLevel"))
+    / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ), 1);
 
 * ==== parameter modifications ====
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")

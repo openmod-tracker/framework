@@ -13,8 +13,7 @@ $if not set instancedir         $setglobal instancedir               %gams.scrdi
 $if not dexist "%datadir%/%scendir%" $abort "Error: Data directory %datadir%/%scendir% not found!"
 
 * ==== write metadata and inherit dataset ====
-$include "%sourcedir%/metadata.gms"
-$include "%sourcedir%/data_inheritance.gms"
+$include %sourcedir%/data_inheritance.gms
 
 * ==== run remix ====
 $onVerbatim
