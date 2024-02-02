@@ -12,7 +12,7 @@ program = Typer()
 
 CLI_PLUGINS = {
     entry_point.name: entry_point.load()
-    for entry_point in entry_points()["remix.plugins"]
+    for entry_point in entry_points().select(group="remix.plugins")
 }
 CONTEXT_SETTINGS = {
     "allow_extra_args": True,
