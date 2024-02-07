@@ -122,7 +122,7 @@ $if not exist "%instancedir%/transfer_techparam.csv" $log "No technology paramet
 * // {table_transfer_coefficient}
 set pc_transfer_coefficient
     /
-    coefficient         "Coefficient | Coefficient for maximum commodity flow per  | minimum:0 | number | {rate} | MISSING_TERM:transmission coefficient"
+    coefficient         "Coefficient | Coefficient for maximum commodity flow | minimum:0 | number | {rate} | MISSING_TERM:transmission coefficient"
     /;
 table transfer_coefficient(transfer_techs,vintage,commodity,pc_transfer_coefficient)
 $ondelim
@@ -138,7 +138,7 @@ $if not exist "%instancedir%/transfer_coefficient.csv" $log "No coefficients for
 * // {table_transfer_coefPerFlow}
 set pc_transfer_coefPerFlow
     /
-    coefPerFlow         "Coefficient per flow | Coefficients for losses and gains per flow | maximum:0 | number | {rate} | MISSING_TERM:transmission coefficient"
+    coefPerFlow         "Coefficient per flow | Coefficients for losses and gains per flow | default:0 | number | {rate} | MISSING_TERM:transmission coefficient"
     /;
 table transfer_coefPerFlow(transfer_techs,vintage,commodity,pc_transfer_coefPerFlow)
 $ondelim
@@ -154,7 +154,7 @@ $if not exist "%instancedir%/transfer_coefperflow.csv" $log "No coefficients for
 * // {table_transfer_coefPerLength}
 set pc_transfer_coefPerLength
     /
-    coefPerLength     "Coefficient per length | Coefficients for losses and gains per flow times length | maximum:0 | number | {rate} | OEO_00030019:process attribute"
+    coefPerLength     "Coefficient per length | Coefficients for losses and gains per flow times length | default:0 | number | {rate} | OEO_00030019:process attribute"
     /;
 table transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,pc_transfer_coefPerLength)
 $ondelim
