@@ -14,3 +14,4 @@ __versionhome__ = os.path.join(os.path.expanduser("~"), ".remix", __version__)
 
 # put imports of api commands to remix.framework top level
 from .api.run import run_remix  # noqa: F401
+from .api.instance import Instance
