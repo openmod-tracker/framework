@@ -113,7 +113,8 @@ Do not hesitate to ask questions about REMix in the [openmod forum](https://foru
 
 ```{eval-rst}
 .. include:: /../LICENSE
-``` (https://opensource.org/license/BSD-3-clause/)
+``` 
+(https://opensource.org/license/BSD-3-clause/)
 
 ```{toctree}
 :maxdepth: 3
