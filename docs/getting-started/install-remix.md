@@ -45,11 +45,11 @@ manually and unzipping the content to a system folder of your choice.
 The following steps are shown with Mamba as example, but should work analogously
 with other Python environment managers like ``virtualenv`` or ``conda``.
 
-When wanting to install the `remix.framework` package from PyPI, you can do as
-follows:
+When wanting to install the `remix.framework` package from PyPI, you can do,
+e.g., as follows:
 
 ```bash
-mamba create -n remix-env python
+mamba create -n remix-env python=3.10
 mamba activate remix-env
 pip install remix.framework
 ```
