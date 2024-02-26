@@ -96,7 +96,7 @@ steps are needed to be executed in your REMix environment.
 
 - GAMS 37-41: no further action needed
 - GAMS 42-44: `pip install gams[transfer] --find-links [PATH TO GAMS]\api\python\bdist`
-- since GAMS 45: `pip install 'gamsapi[transfer]'==<version_number>.y.z`
+- since GAMS 45: `pip install gamsapi[transfer]==<version_number>.y.z`
 
 ## Create and run a REMix model
 
