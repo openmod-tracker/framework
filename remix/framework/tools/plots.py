@@ -267,7 +267,7 @@ def filter_dataframe(df: pd.DataFrame, filter) -> pd.DataFrame:
     return df
 
 
-def generate_choropleths(cfg_choro, gdxeval=None, crs: int = 3857) -> None:
+def generate_choropleths(cfg_choro: dict, gdxeval=None, crs: int = 3857) -> None:
     assert "gdx" in cfg_choro and "shp" in cfg_choro and "shp_attr" in cfg_choro
     gdx = cfg_choro["gdx"]
     shp = cfg_choro["shp"]
@@ -316,7 +316,7 @@ def generate_choropleths(cfg_choro, gdxeval=None, crs: int = 3857) -> None:
                 print(f"Saved choropleth plot {plot_dir}/{k}_{y}.png")
 
 
-def generate_networks(cfg_netw, gdxeval=None, crs: int = 3857) -> None:
+def generate_networks(cfg_netw: dict, gdxeval=None, crs: int = 3857) -> None:
     assert "gdx" in cfg_netw and "shp" in cfg_netw and "shp_attr" in cfg_netw
     gdx = cfg_netw["gdx"]
     shp = cfg_netw["shp"]
@@ -364,7 +364,7 @@ def generate_networks(cfg_netw, gdxeval=None, crs: int = 3857) -> None:
                 print(f"Saved network plot {plot_dir}/{k}_{y}.png")
 
 
-def run_plotting(yml) -> None:
+def run_plotting(yml: str) -> None:
     with open(yml, "r") as yf:
         cfg = yaml.load(yf, Loader=yaml.FullLoader)
 
