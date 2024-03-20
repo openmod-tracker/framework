@@ -3,7 +3,7 @@
 #
 # %%
 # importing dependencies
-from remix.framework.tools.gdx import GDXEval
+from remix.framework import GDXEval
 import pandas as pd
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -153,6 +153,7 @@ plt.rcParams.update({"axes.labelsize": 18})  # label size colormap
 
 figsize_dual = (13.0, 6)
 figsize_single = (7.5, 6)
+
 
 # %%
 # visualization of energy generation and flows between model regions
@@ -378,6 +379,7 @@ plt.legend(loc="upper left")
 plt.ylabel("Total storage capacity in GWh")
 plt.title("Installed storage capacities: Tight")
 years = ["2020", "2030", "2040", "2050"]
+
 
 # %%
 def plot_year_generation(df, ax, nodesData, techs, commodity, years, upper=600):
