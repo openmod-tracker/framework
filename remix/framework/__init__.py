@@ -15,3 +15,6 @@ __versionhome__ = os.path.join(os.path.expanduser("~"), ".remix", __version__)
 # put imports of api commands to remix.framework top level
 from .api.run import run_remix  # noqa: F401
 from .api.instance import Instance
+from .tools.gdx import GDXEval
+from .tools.plots import plot_network, plot_choropleth
+from .tools.utilities import read_dat

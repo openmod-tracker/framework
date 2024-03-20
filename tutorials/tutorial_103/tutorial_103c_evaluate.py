@@ -9,8 +9,8 @@
 
 # %%
 # importing dependencies
-from remix.framework.tools.gdx import GDXEval
-from remix.framework.tools.plots import plot_network, plot_choropleth
+from remix.framework import GDXEval
+from remix.framework import plot_network, plot_choropleth
 import pandas as pd
 import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
