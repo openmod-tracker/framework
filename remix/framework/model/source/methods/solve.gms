@@ -69,7 +69,7 @@ remix.holdFixed = %holdfixed%;
 * ==== configure option files ====
 
 $iftheni.solver %solver%==cplex
-$ife %barorder%=-2 $set barorder 3 /;
+$ife %barorder%=-2 $set barorder 3
 
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
