@@ -1,22 +1,30 @@
 import yaml
-import fiona
-import pyproj
+
 import numpy as np
 import pandas as pd
 from pathlib import Path
-from shapely.validation import make_valid
-from shapely.geometry import Polygon, MultiPolygon, LineString, shape
-from shapely.ops import transform
-import matplotlib
-from matplotlib import pyplot as plt
-from matplotlib.patches import Polygon as PolyPatch
-from matplotlib.collections import PatchCollection, LineCollection
 from remix.framework.tools.gdx import GDXEval
-import cartopy.crs as ccrs
-import cartopy.feature as cfeature
 import itertools
-
 from typing import Optional
+import logging
+
+try:
+    import cartopy.crs as ccrs
+    import cartopy.feature as cfeature
+    import matplotlib
+    from matplotlib import pyplot as plt
+    from matplotlib.patches import Polygon as PolyPatch
+    from matplotlib.collections import PatchCollection, LineCollection
+    import fiona
+    import pyproj
+    from shapely.validation import make_valid
+    from shapely.geometry import Polygon, MultiPolygon, LineString, shape
+    from shapely.ops import transform
+except ImportError as e:
+    logging.warning(
+        "To use REMix plotting functions you need multiple packages not included in the default installation. Tip: use pip install remix.framework[plotting]"
+    )
+
 
 idx = pd.IndexSlice
 
@@ -37,9 +45,14 @@ def load_polypatches(shp, shp_attr, crs=3857):
     patch_coll = {}
     for k, i in coll.items():
         if isinstance(i, MultiPolygon):
-            patch_coll[k] = [PolyPatch(xy=np.array(j.exterior.coords.xy).T, closed=True) for j in i.geoms]
+            patch_coll[k] = [
+                PolyPatch(xy=np.array(j.exterior.coords.xy).T, closed=True)
+                for j in i.geoms
+            ]
         elif isinstance(i, Polygon):
-            patch_coll[k] = [PolyPatch(xy=np.array(i.exterior.coords.xy).T, closed=True)]
+            patch_coll[k] = [
+                PolyPatch(xy=np.array(i.exterior.coords.xy).T, closed=True)
+            ]
         elif isinstance(i, LineString):
             patch_coll[k] = [np.array(i.coords.xy).T]
             if "__" in k:
@@ -61,7 +74,12 @@ def get_cmap(cmap, data, limits: Optional[list[int | float]] = None):
 
 
 def build_linestrings(centroids: dict):
-    return {(i, j): LineString((i_pos, j_pos)) for i, i_pos in centroids.items() for j, j_pos in centroids.items() if i != j}
+    return {
+        (i, j): LineString((i_pos, j_pos))
+        for i, i_pos in centroids.items()
+        for j, j_pos in centroids.items()
+        if i != j
+    }
 
 
 def transform_from_latlon(crs: int = 3857):
@@ -71,23 +89,32 @@ def transform_from_latlon(crs: int = 3857):
     return pyproj.Transformer.from_crs(crs_source, crs_target, always_xy=True).transform
 
 
-def plot_lines(ax, data: pd.DataFrame, patch_coll, cmap, limits: Optional[list[int | float]] = None, crs: int = 3857):
+def plot_lines(
+    ax,
+    data: pd.DataFrame,
+    patch_coll,
+    cmap,
+    limits: Optional[list[int | float]] = None,
+    crs: int = 3857,
+):
     trans = transform_from_latlon(crs)
     for ikey in data.index.values:
         if ikey in patch_coll:
             if limits is not None:
-                edgecolor = cmap(float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0])))
+                edgecolor = cmap(
+                    float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0]))
+                )
                 lwidth = float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0]))
             else:
                 edgecolor = "Reds"
-                lwidth = 1/8
+                lwidth = 1 / 8
             seg_in_metres = transform(trans, patch_coll[ikey])
             line_segments = LineCollection(
-                    segments=[list(seg_in_metres.coords)],
-                    edgecolor=edgecolor,
-                    linewidths=8 * lwidth,
-                    zorder=2,
-                )
+                segments=[list(seg_in_metres.coords)],
+                edgecolor=edgecolor,
+                linewidths=8 * lwidth,
+                zorder=2,
+            )
 
             ax.add_collection(line_segments)
         else:
@@ -96,11 +123,15 @@ def plot_lines(ax, data: pd.DataFrame, patch_coll, cmap, limits: Optional[list[i
     return ax
 
 
-def plot_patches(ax, data, patch_coll, cmap, limits: Optional[list[int | float]] = None):
+def plot_patches(
+    ax, data, patch_coll, cmap, limits: Optional[list[int | float]] = None
+):
     for ikey in data.index.values:
         if ikey in patch_coll:
             if limits is not None:
-                facecolor = cmap(float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0])))
+                facecolor = cmap(
+                    float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0]))
+                )
             else:
                 facecolor = "Reds"
 
@@ -156,7 +187,9 @@ def plot_choropleth(
     if patch_coll is None:
         patch_coll = load_polypatches(shp, shp_attr, crs)
 
-    idx_match = [i for i in set(data.index.get_level_values(0)) if i in list(patch_coll.keys())]
+    idx_match = [
+        i for i in set(data.index.get_level_values(0)) if i in list(patch_coll.keys())
+    ]
     data = data.loc[idx[idx_match]]
 
     if ax is None:
@@ -164,7 +197,11 @@ def plot_choropleth(
         ax = fig.add_axes([0.02, 0.02, 0.96, 0.96], projection=ccrs.epsg(crs))
 
     if background:
-        ax.add_feature(cfeature.NaturalEarthFeature('physical', 'land', '10m', edgecolor='face', facecolor="#e0e0e0"))
+        ax.add_feature(
+            cfeature.NaturalEarthFeature(
+                "physical", "land", "10m", edgecolor="face", facecolor="#e0e0e0"
+            )
+        )
         # ax.add_feature(cfeature.NaturalEarthFeature('physical', 'lakes', '10m', edgecolor='face', facecolor="#ffffff"))
 
     cmap, limits = get_cmap(cmap, data, limits)
@@ -176,7 +213,11 @@ def plot_choropleth(
 
     if cbar:
         cax1 = ax.inset_axes([1.03, 0.0, 0.07, 1.0])
-        norm = matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1]) if limits is not None else None
+        norm = (
+            matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1])
+            if limits is not None
+            else None
+        )
         scamap = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
         cbar = plt.colorbar(scamap, cax=cax1, orientation="vertical", label=clabel)
 
@@ -224,7 +265,9 @@ def plot_network(
     if backgr_shp is not None and backgr_attr is not None:
         backgr_coll = load_polypatches(backgr_shp, backgr_attr, crs)
 
-    idx_match = [i for i in set(data.index.to_flat_index()) if i in list(patch_coll.keys())]
+    idx_match = [
+        i for i in set(data.index.to_flat_index()) if i in list(patch_coll.keys())
+    ]
     data = data.loc[idx[idx_match]]
 
     if ax is None:
@@ -232,7 +275,11 @@ def plot_network(
         ax = fig.add_axes([0.02, 0.02, 0.96, 0.96], projection=ccrs.epsg(crs))
 
     if background:
-        ax.add_feature(cfeature.NaturalEarthFeature('physical', 'land', '10m', edgecolor='face', facecolor="#e0e0e0"))
+        ax.add_feature(
+            cfeature.NaturalEarthFeature(
+                "physical", "land", "10m", edgecolor="face", facecolor="#e0e0e0"
+            )
+        )
         # ax.add_feature(cfeature.NaturalEarthFeature('physical', 'lakes', '10m', edgecolor='face', facecolor="#ffffff"))
 
     cmap, limits = get_cmap(cmap, data, limits)
@@ -247,7 +294,11 @@ def plot_network(
 
     if cbar:
         cax1 = ax.inset_axes([1.03, 0.0, 0.07, 1.0])
-        norm = matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1]) if limits is not None else None
+        norm = (
+            matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1])
+            if limits is not None
+            else None
+        )
         scamap = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
         cbar = plt.colorbar(scamap, cax=cax1, orientation="vertical", label=clabel)
 
@@ -308,7 +359,15 @@ def generate_choropleths(cfg_choro: dict, gdxeval=None, crs: int = 3857) -> None
                 data_plt = data_plt.groupby(spatial).sum()
 
                 # print(f"Creating choropleth plot {k} for year {y}")
-                fig, ax = plot_choropleth(data_plt, shp, shp_attr, lat=lat, lon=lon, clabel=label, patch_coll=patch_coll)
+                fig, ax = plot_choropleth(
+                    data_plt,
+                    shp,
+                    shp_attr,
+                    lat=lat,
+                    lon=lon,
+                    clabel=label,
+                    patch_coll=patch_coll,
+                )
                 plot_dir = Path("plots", "choropleth")
                 plot_dir.mkdir(exist_ok=True, parents=True)
                 plt.savefig(f"{plot_dir}/{k}_{y}.png", bbox_inches="tight", dpi=300)
@@ -338,7 +397,11 @@ def generate_networks(cfg_netw: dict, gdxeval=None, crs: int = 3857) -> None:
             label = cfg_plot["label"] if "label" in cfg_plot else None
 
             data = res_gdx[cfg_plot["symbol"]] * float(scale)
-            data["link"] = data.index.get_level_values(0).astype(str) + "__" + data.index.get_level_values(1).astype(str)
+            data["link"] = (
+                data.index.get_level_values(0).astype(str)
+                + "__"
+                + data.index.get_level_values(1).astype(str)
+            )
             data = data.droplevel(["nodesModel_start", "nodesModel_end", "linksModel"])
             data = data.set_index("link", append=True)
 
@@ -355,7 +418,9 @@ def generate_networks(cfg_netw: dict, gdxeval=None, crs: int = 3857) -> None:
                 data_plt = data_plt.groupby("link").sum()
 
                 # print(f"Creating network plot {k} for year {y}")
-                fig, ax = plot_network(data_plt, shp, shp_attr, lat=lat, lon=lon, patch_coll=patch_coll)#, backgr_shp=backgr_shp, backgr_attr=backgr_attr)
+                fig, ax = plot_network(
+                    data_plt, shp, shp_attr, lat=lat, lon=lon, patch_coll=patch_coll
+                )  # , backgr_shp=backgr_shp, backgr_attr=backgr_attr)
                 plot_dir = Path("plots", "network")
                 plot_dir.mkdir(exist_ok=True, parents=True)
                 plt.savefig("test.png", bbox_inches="tight", dpi=300)
