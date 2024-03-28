@@ -1,30 +1,22 @@
 import yaml
+import fiona
+import pyproj
 import numpy as np
 import pandas as pd
 from pathlib import Path
+from shapely.validation import make_valid
+from shapely.geometry import Polygon, MultiPolygon, LineString, shape
+from shapely.ops import transform
+import matplotlib
+from matplotlib import pyplot as plt
+from matplotlib.patches import Polygon as PolyPatch
+from matplotlib.collections import PatchCollection, LineCollection
 from remix.framework.tools.gdx import GDXEval
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
 import itertools
+
 from typing import Optional
-import logging
-
-try:
-    import cartopy.crs as ccrs
-    import cartopy.feature as cfeature
-    import matplotlib
-    from matplotlib import pyplot as plt
-    from matplotlib.patches import Polygon as PolyPatch
-    from matplotlib.collections import PatchCollection, LineCollection
-    import fiona
-    import pyproj
-    from shapely.validation import make_valid
-    from shapely.geometry import Polygon, MultiPolygon, LineString, shape
-    from shapely.ops import transform
-except ImportError:
-
-    logging.warning(
-        "To use REMix plotting functions you need multiple packages not included in the default installation. Tip: use pip install remix.framework[plotting]"
-    )
-
 
 idx = pd.IndexSlice
 
