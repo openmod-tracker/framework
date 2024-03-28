@@ -76,7 +76,7 @@ Please find the extensive [installation instructions in the online documentation
 
 Additionally, a data project is required which contains the parametrization of
 the model scope and technologies. We provide
-[example projects](https://gitlab.com/dlr-ve/remix/projects), which can be used
+[example projects](https://gitlab.com/dlr-ve/esy/remix/projects), which can be used
 to gain first experience with running the REMix optimization model.
 
 To run your model, you can use the command line interface:
