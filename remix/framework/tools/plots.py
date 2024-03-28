@@ -19,7 +19,8 @@ try:
     from shapely.validation import make_valid
     from shapely.geometry import Polygon, MultiPolygon, LineString, shape
     from shapely.ops import transform
-except ImportError as e:
+except ImportError:
+
     logging.warning(
         "To use REMix plotting functions you need multiple packages not included in the default installation. Tip: use pip install remix.framework[plotting]"
     )
