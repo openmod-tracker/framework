@@ -5,7 +5,10 @@ $onVerbatim
 $ifthene.run_postcalc %run_postcalc%
 
 execute_unload "%resultdir%%system.dirsep%%resultfile%.gdx"
+$iftheni.gdx_metadata %metadata% == 0
+$elseIf.gdx_metadata a == a
     metadata
+$endif.gdx_metadata
     timeModel
     timeModelToCalc
     nodesModel
