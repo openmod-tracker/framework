@@ -290,16 +290,16 @@ class GDXEval:
         """
         if key not in self._dfs.keys():
             self._dfs[key] = self.get_symbol(key, scen_names=self._scen_names)
+        if isinstance(self._dfs[key].index, pd.MultiIndex):
+            if ("timeModel" in self._dfs[key].index.names) & (
+                isinstance(self._dfs[key].index.levels[0].values[0], str)
+            ):
+                self._dfs[key].index = self._dfs[key].index.set_levels(
+                    self._dfs[key].index.levels[0].str.strip("tm").astype(int),
+                    level="timeModel",
+                )
 
-        if ("timeModel" in self._dfs[key].index.names) & (
-            isinstance(self._dfs[key].index.levels[0].values[0], str)
-        ):
-            self._dfs[key].index = self._dfs[key].index.set_levels(
-                self._dfs[key].index.levels[0].str.strip("tm").astype(int),
-                level="timeModel",
-            )
-
-            self._dfs[key] = self._dfs[key].sort_index()
+                self._dfs[key] = self._dfs[key].sort_index()
 
         return self._dfs[key]
 
