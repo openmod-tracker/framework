@@ -356,7 +356,6 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
     = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                 and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf),
               converter_activityProfileIn_aggTime(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile))
-* //              * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
             1);
