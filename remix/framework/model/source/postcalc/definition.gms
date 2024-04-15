@@ -932,4 +932,10 @@ marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCa
     = round(marginals_sourcesink_profile(%selscen%timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity), 6);
 $endif.roundts
 
+* ==== Dump diagnostics ====
+
+diagnostics("variables") = remix.numVar;
+diagnostics("equations") = remix.numEqu;
+diagnostics("iterations") = remix.iterUsd;
+
 $endif.run_postcalc
