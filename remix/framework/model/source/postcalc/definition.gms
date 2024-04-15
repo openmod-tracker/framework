@@ -634,10 +634,10 @@ commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesMode
         and balance_usedConverter(nodesModelToCalc,yearsToCalc,commodity))
     = sum((activity)
             $(converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity)),
-        converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        converter_activity.l(timeModelToCalc--converter_coefficient(converter_techs,vintage,activity,commodity,"delay"),nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
             * timeLength(timeModelToCalc)
             * converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity)
-        + converter_unitsUsingActivity_MIP.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
+        + converter_unitsUsingActivity_MIP.l(timeModelToCalc--converter_coefficient(converter_techs,vintage,activity,commodity,"delay"),nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
             * timeLength(timeModelToCalc)
             * converter_coefficient(converter_techs,vintage,activity,commodity,"constant"));
 
@@ -668,13 +668,15 @@ commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesMode
                 and transfer_usedTech(linksModel,yearsToCalc,transfer_techs,vintage)
                 and transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")),
 
-            (transfer_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage)
+* incoming transfer flows
+            (transfer_flowAlong.l(timeModelToCalc--transfer_delay(linksModel,transfer_techs,vintage,commodity),linksModel,yearsToCalc,transfer_techs,vintage)
                     $(transfer_incidenceModel(nodesModelToCalc,linksModel) > 0)
-              + transfer_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage)
+              + transfer_flowAgainst.l(timeModelToCalc--transfer_delay(linksModel,transfer_techs,vintage,commodity),linksModel,yearsToCalc,transfer_techs,vintage)
                     $(transfer_incidenceModel(nodesModelToCalc,linksModel) < 0))
             * timeLength(timeModelToCalc)
             * transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")
 
+* outgoing transfer flows
             - (transfer_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage)
                     $(transfer_incidenceModel(nodesModelToCalc,linksModel) < 0)
               + transfer_flowAgainst.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage)

@@ -1,0 +1,4 @@
+                         linksUpperLimit
+R1__R2 . 2030 . Truck             1000.0
+R1__Ship . 2030 . Port            1000.0
+R2__Ship . 2030 . Port            1000.0

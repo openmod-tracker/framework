@@ -178,7 +178,7 @@ set pc_converter_coefficient
     constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load. | | number | {none} | OEO_00030019:process attribute"
     minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity. | | number | {rate} | OEO_00000339:program parameter"
     maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity. | | number | {rate} | OEO_00000339:program parameter"
-    delay               "Delay | Delay in hours between the activity and the output of the selected commodity. | | number | {none} | OEO_00000339:process attribute"
+    delay               "Commodity delay | Delay in hours between the activity and the output of the selected commodity. | | number | {none} | OEO_00000339:process attribute"
     /;
 table converter_coefficient(converter_techs,vintage,activity,commodity,pc_converter_coefficient)
 $ondelim
@@ -380,11 +380,6 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
   = 0;
 $endif.roundcoefs
 
-* reduce coefficient delay based on time resolution 
-converter_coefficient(converter_techs,vintage,activity,commodity,"delay")
-  $(converter_coefficient(converter_techs,vintage,activity,commodity,"delay") > 0)
-  = ceil(converter_coefficient(converter_techs,vintage,activity,commodity,"delay") / %timeres%);
-
 * weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
 parameter converter_coefficientProfile(timeModel,nodesModel,years,converter_techs,vintage,activity,commodity);
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
@@ -420,6 +415,11 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
         and converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity) > -1e-3)
   = 0;
 $endif.roundcoefs
+
+* reduce coefficient delay based on time resolution 
+converter_coefficient(converter_techs,vintage,activity,commodity,"delay")
+  $(converter_coefficient(converter_techs,vintage,activity,commodity,"delay"))
+  = ceil(converter_coefficient(converter_techs,vintage,activity,commodity,"delay") / %timeres%);
 
 * ==== prepare partial load behavior parameters ====
 

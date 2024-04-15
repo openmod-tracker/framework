@@ -88,17 +88,18 @@ $else.pips
 $endif.pips
         )
 
-* transfer
+* incoming transfer
     + sum((linksModel,transfer_techs,vintage)
             $(transfer_usedTech(linksModel,yearsSel,transfer_techs,vintage)
                 and linksModelToCalc(linksModel)),
-        (   transfer_flowAlong(timeModelSel,linksModel,yearsSel,transfer_techs,vintage)
+        (   transfer_flowAlong(timeModelToCalc--transfer_delay(linksModel,transfer_techs,vintage,commodity),linksModel,yearsSel,transfer_techs,vintage)
                 $(transfer_incidenceModel(nodesModelSel,linksModel) > 0)
-          + transfer_flowAgainst(timeModelSel,linksModel,yearsSel,transfer_techs,vintage)
+          + transfer_flowAgainst(timeModelToCalc--transfer_delay(linksModel,transfer_techs,vintage,commodity),linksModel,yearsSel,transfer_techs,vintage)
                 $(transfer_incidenceModel(nodesModelSel,linksModel) < 0) )
         * transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")
-        * timeLength(timeModelSel))
+        * timeLength(timeModelToCalc))
 
+* outgoing transfer
     - sum((linksModel,transfer_techs,vintage)
             $(transfer_usedTech(linksModel,yearsSel,transfer_techs,vintage)
                 and linksModelToCalc(linksModel)),
@@ -109,6 +110,7 @@ $endif.pips
         * transfer_coefficient(transfer_techs,vintage,commodity,"coefficient")
         * timeLength(timeModelSel))
 
+* transfer losses
     + 0.5 * sum((linksModel,transfer_techs,vintage)
             $(transfer_usedTech(linksModel,yearsSel,transfer_techs,vintage)
                 AND linksModelToCalc(linksModel)),
