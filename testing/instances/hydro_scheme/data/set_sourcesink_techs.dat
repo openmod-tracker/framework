@@ -1,0 +1,5 @@
+Demand "energy demand MWh"
+Emission "emissions ton"
+FuelImport "fuel import MWh"
+Inflow "hydro inflow mcm"
+Outflow "hydro outflow mcm"
