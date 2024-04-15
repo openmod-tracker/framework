@@ -81,6 +81,7 @@ $iftheni.r2a %gdx_r2a%==1
     r2a_storage_selfdischarge
     r2a_storage_e2p
 $endif.r2a
+    diagnostics
     ;
 $endif.run_postcalc
 $offVerbatim
