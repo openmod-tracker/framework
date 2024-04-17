@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # core_converter
@@ -355,8 +355,7 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
         and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
     = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                 and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf),
-              converter_activityProfileIn_aggTime(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile)
-              * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
+              converter_activityProfileIn_aggTime(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
             1);

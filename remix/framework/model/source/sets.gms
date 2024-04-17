@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # sets
@@ -386,15 +386,17 @@ $onVerbatim
 $ifthene.aggregateLinks %aggregatelinks%=1
 $offVerbatim
 
+parameter transfer_incidenceData_t(linksData,nodesModel);
+option transfer_incidenceData_t < transfer_incidenceData;
+
 * find all links connected to each model node
 set map_linksDataToNodes(linksData,nodesModel,nodesModel);
 map_linksDataToNodes(linksData,nodesModel,nodesModel_a)
-    $( nodesModelToCalc(nodesModel)
-        and nodesModelToCalc(nodesModel_a)
-        and transfer_incidenceData(nodesModel,linksData) = 1
-        and transfer_incidenceData(nodesModel_a,linksData) = -1 )
+    $(transfer_incidenceData_t(linksData,nodesModel) > 0
+        and transfer_incidenceData_t(linksData,nodesModel_a) < 0 
+        and nodesModelToCalc(nodesModel)
+        and nodesModelToCalc(nodesModel_a))
     = yes;
-
 
 * first calculate the min ordinate for each node node combination then assign the corresponding link model
 parameter linkOrdNodesNodes(nodesModel,nodesModel);

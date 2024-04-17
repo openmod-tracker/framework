@@ -58,6 +58,7 @@ Changelog = "https://gitlab.com/dlr-ve/esy/remix/framework/-/releases"
 dev = [
     "remix.framework[plotting]",
     "black",
+    "build",
     "coverage",
     "flake8",
     "isort",
@@ -65,6 +66,7 @@ dev = [
     "pytest",
     "pytest-cov",
     "pytest-parallel",
+    "twine",
 ]
 polars = [
     "polars",
@@ -81,7 +83,7 @@ plotting = [
 ]
 tutorials = [
     "remix.framework[plotting]",
-    ] 
+    ]
 all = [
     "remix.framework[dev]",
     "remix.framework[polars]",

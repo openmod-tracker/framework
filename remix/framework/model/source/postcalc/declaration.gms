@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 * // # Output data
 * // This is the reference data model of the REMix output.
@@ -65,6 +65,7 @@ parameter converter_units(%scenidx%accNodesModel,accYears,techs,vintage,capType)
 * //
 parameter converter_units_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,vintage,capType);
 
+set transfer_usedStartEnd(nodesModel,nodesModel,linksModel,years,techs);
 parameter max_transfer_coefficient(techs,commodity);
 parameter min_transfer_coefficient(techs,commodity);
 ** // OUTPUT: transfer_links | OEO_00000350:quantity value
@@ -212,6 +213,15 @@ parameter r2a_storage_e2p(%scenidx%accNodesModel,accYears,techs,vintage,commodit
 * // ### r2a_storage_selfdischarge
 * // Title: Storage self discharge rates
 parameter r2a_storage_selfdischarge(accNodesModel,accYears,techs,vintage,commodity);
+
+set attribute(*)
+     /
+    "variables"
+    "equations"
+    "iterations"
+    /;
+
+parameter diagnostics(attribute);
 
 $endif.run_postcalc
 $offVerbatim
