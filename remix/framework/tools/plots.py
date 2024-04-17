@@ -54,9 +54,9 @@ def get_cmap(cmap, data, limits: Optional[list[int | float]] = None):
     if limits is None:
         limits = [None, None]
     if limits[0] is None:
-        limits[0] = float(data.min())
+        limits[0] = data.min().iloc[0]
     if limits[1] is None:
-        limits[1] = float(data.max())
+        limits[1] = data.max().iloc[0]
     return cmap, limits
 
 
@@ -76,8 +76,8 @@ def plot_lines(ax, data: pd.DataFrame, patch_coll, cmap, limits: Optional[list[i
     for ikey in data.index.values:
         if ikey in patch_coll:
             if limits is not None:
-                edgecolor = cmap(float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0])))
-                lwidth = float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0]))
+                edgecolor = cmap((data.loc[ikey, "value"] - limits[0]) / (limits[1] - limits[0]))
+                lwidth = (data.loc[ikey, "value"] - limits[0]) / (limits[1] - limits[0])
             else:
                 edgecolor = "Reds"
                 lwidth = 1/8
@@ -100,7 +100,7 @@ def plot_patches(ax, data, patch_coll, cmap, limits: Optional[list[int | float]]
     for ikey in data.index.values:
         if ikey in patch_coll:
             if limits is not None:
-                facecolor = cmap(float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0])))
+                facecolor = cmap((data.loc[ikey, "value"] - limits[0]) / (limits[1] - limits[0]))
             else:
                 facecolor = "Reds"
 
