@@ -44,8 +44,9 @@ abort$(%timestart% > %timeend%)
 
 set timeModelToCalc(timeModel) "Time steps to be calculated"  / tm%timestart%*tm%timeend% /;
 
-parameter timeRatio  "The ratio of yearly hours to be calculated"   ;
-timeRatio = (%timeend%-%timestart%+1)/8760 ;
+scalar timefrac;
+timefrac = card(timeModelToCalc)/card(timeModel) ;
+
 $onVerbatim
 
 set timeMappingHelper(timeData, timeModel, timeHelper) / #timeData : (#timeModel . #timeHelper) /;

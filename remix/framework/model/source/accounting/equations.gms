@@ -21,28 +21,28 @@ accounting_indicator.l(accNodesModel,accYears,indicator)
 
 accounting_indicator.lo(accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0 )
-    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"lowerValue") * timeRatio;
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"lowerValue") * timefrac;
 
 accounting_indicator.up(accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
-    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"upperValue") * timeRatio;
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"upperValue") * timefrac;
 
 accounting_indicator.fx(accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0 )
-    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"fixedValue") * timeRatio;
+    = accounting_indicatorBounds(accNodesModel,accYears,indicator,"fixedValue") * timefrac;
 
 
 accounting_indicator_links.lo(linksModelToCalc,yearsToCalc,indicator)
     $(accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useLower") <> 0 )
-    = accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"lowerValue") * timeRatio;
+    = accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"lowerValue") * timefrac;
 
 accounting_indicator_links.up(linksModelToCalc,yearsToCalc,indicator)
     $(accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useUpper") <> 0 )
-    = accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"upperValue") * timeRatio;
+    = accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"upperValue") * timefrac;
 
 accounting_indicator_links.fx(linksModelToCalc,yearsToCalc,indicator)
     $(accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useFixed") <> 0 )
-    = accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"fixedValue") * timeRatio;
+    = accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"fixedValue") * timefrac;
 
 
 * ==== declaration of equations ====
