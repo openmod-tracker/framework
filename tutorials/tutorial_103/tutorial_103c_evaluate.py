@@ -162,10 +162,10 @@ df_annual = (
 )
 df_annual = df_annual.loc[idx[["DE", "CH", "FR", "IT"], "2030", :, "Elec", "netto"]]
 
-map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
+map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel", observed=True).sum().div(1e3)
 map_wind = (
     df_annual.loc[idx[:, :, "WindOnshore"], idx[:]]
-    .groupby("accNodesModel")
+    .groupby("accNodesModel", observed=True)
     .sum()
     .div(1e3)
 )
@@ -217,7 +217,7 @@ flow_elec = (
     n2n_flow[n2n_flow != 0]
     .loc[idx[:, :, :, :, :, "Elec", "netto"]]
     .dropna()
-    .groupby(["nodesModel_start", "nodesModel_end"])
+    .groupby(["nodesModel_start", "nodesModel_end"], observed=True)
     .sum()
     .div(1e3)
     .abs()
@@ -228,7 +228,7 @@ flow_flh = (
     n2n_flow[n2n_flow != 0]
     .loc[idx[:, :, :, :, :, "Elec", "flh"]]
     .dropna()
-    .groupby(["nodesModel_start", "nodesModel_end"])
+    .groupby(["nodesModel_start", "nodesModel_end"], observed=True)
     .sum()
     .abs()
 )
