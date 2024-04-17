@@ -52,6 +52,7 @@ def example_dataframes():
     converter_activityprofile = DataFrame(
         columns=build_timeseries_range(),
         index=MultiIndex.from_product([["DE_BW"], ["2050"], ["tech_a"], ["upper"]]),
+        dtype=float,
     ).fillna(0)
     timeseries = {"converter_activityprofile": converter_activityprofile}
     map_aggregatenodesmodel = DataFrame(
