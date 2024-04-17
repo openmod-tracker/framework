@@ -76,8 +76,8 @@ def plot_lines(ax, data: pd.DataFrame, patch_coll, cmap, limits: Optional[list[i
     for ikey in data.index.values:
         if ikey in patch_coll:
             if limits is not None:
-                edgecolor = cmap((data.loc[ikey, "value"] - limits[0]) / (limits[1] - limits[0]))
-                lwidth = (data.loc[ikey, "value"] - limits[0]) / (limits[1] - limits[0])
+                edgecolor = cmap((data.loc[ikey].iloc[0] - limits[0]) / (limits[1] - limits[0]))
+                lwidth = (data.loc[ikey].iloc[0] - limits[0]) / (limits[1] - limits[0])
             else:
                 edgecolor = "Reds"
                 lwidth = 1/8
