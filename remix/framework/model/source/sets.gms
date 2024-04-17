@@ -43,6 +43,9 @@ abort$(%timestart% > %timeend%)
       "Specified start time must be smaller or equal to end time."
 
 set timeModelToCalc(timeModel) "Time steps to be calculated"  / tm%timestart%*tm%timeend% /;
+
+parameter timeRatio  "The ratio of yearly hours to be calculated"   ;
+timeRatio = (%timeend%-%timestart%+1)/8760 ;
 $onVerbatim
 
 set timeMappingHelper(timeData, timeModel, timeHelper) / #timeData : (#timeModel . #timeHelper) /;
