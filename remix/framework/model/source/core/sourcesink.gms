@@ -228,7 +228,7 @@ Eq_sourcesink_useFixedSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)
         sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
         * timeLength(timeModelSel))
     =e=
-    sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"fixed")
+    sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"fixed") * timeRatio
     ;
 
 * // ### Lower annual sums for sources and sinks
@@ -243,7 +243,7 @@ Eq_sourcesink_useLowerSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)
         sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
         * timeLength(timeModelSel))
     =g=
-    sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"lower")
+    sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"lower") * timeRatio
     ;
 
 * // ### Upper annual sums for sources and sinks
@@ -258,7 +258,7 @@ Eq_sourcesink_useUpperSum(nodesModelSel,yearsSel,sourcesink_techs,commodity)
         sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
         * timeLength(timeModelSel))
     =l=
-    sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper")
+    sourcesink_annualSum(nodesModelSel,yearsSel,sourcesink_techs,commodity,"upper") * timeRatio
     ;
 
 
