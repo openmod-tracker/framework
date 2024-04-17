@@ -155,14 +155,21 @@ figsize_single = (7.5, 6)
 # %%
 # visualization of renewable generation per model region
 df_annual = results["commodity_balance_annual"]
-df_annual = (
-    df_annual.reset_index()
-    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
-    .set_index(df_annual.index.names)
+
+df_annual.index = df_annual.index.set_levels(
+    df_annual.index.levels[0].rename_categories(
+        {"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"}
+    ),
+    level="accNodesModel",
 )
 df_annual = df_annual.loc[idx[["DE", "CH", "FR", "IT"], "2030", :, "Elec", "netto"]]
 
-map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel", observed=True).sum().div(1e3)
+map_pv = (
+    df_annual.loc[idx[:, :, "PV"], idx[:]]
+    .groupby("accNodesModel", observed=True)
+    .sum()
+    .div(1e3)
+)
 map_wind = (
     df_annual.loc[idx[:, :, "WindOnshore"], idx[:]]
     .groupby("accNodesModel", observed=True)
