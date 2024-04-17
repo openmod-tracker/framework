@@ -212,10 +212,11 @@ plot_choropleth(
 # %%
 # visualization of energy flows between model regions
 n2n_flow = results["transfer_flows_annual"]
-n2n_flow = (
-    n2n_flow.reset_index()
-    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
-    .set_index(n2n_flow.index.names)
+n2n_flow.index = n2n_flow.index.set_levels(
+    n2n_flow.index.levels[0].rename_categories(
+        {"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"}
+    ),
+    level="accNodesModel",
 )
 
 n2n_flow = n2n_flow[n2n_flow != 0].dropna(how="all")
