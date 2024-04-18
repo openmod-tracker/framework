@@ -45,7 +45,7 @@ abort$(%timestart% > %timeend%)
 set timeModelToCalc(timeModel) "Time steps to be calculated"  / tm%timestart%*tm%timeend% /;
 
 scalar timefrac;
-timefrac = card(timeModelToCalc)/card(timeModel) ;
+timefrac = card(timeModelToCalc) / card(timeData) ;
 
 $onVerbatim
 
