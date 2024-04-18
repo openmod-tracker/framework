@@ -491,7 +491,8 @@ storage_unitsTotal_MIP.up(nodesModel,years,storage_techs,vintage)
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
 
 * Add parameter for fixing capacities during myopic runs
-parameter storage_unitsDelta(nodesModel,years,storage_techs);
+parameter storage_unitsDelta_upper(nodesModel,years,storage_techs);
+parameter storage_unitsDelta_lower(nodesModel,years,storage_techs);
 
 
 * ==== declaration of equations ====
