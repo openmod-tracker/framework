@@ -34,6 +34,8 @@ $ife %DEBUG%=2             $setglobal timeend             48
 
 $if not set timestart      $setglobal timestart            1
 
+$if not set scaletimefraction $setglobal scaletimefraction 1
+
 $if set timeend            $setglobal timeendreal          %timeend%
 $if not set timeend        $setglobal timeendreal          8760
 
@@ -49,7 +51,11 @@ abort$(%timestart% > %timeend%)
 set timeModelToCalc(timeModel) "Time steps to be calculated"  / tm%timestart%*tm%timeend% /;
 
 scalar timefrac;
+$ifThenE %scaletimefraction%
 timefrac = (%timeendreal% - %timestart% + 1) / card(timeData) ;
+$else 
+timefrac = 1 ;
+$endif
 
 $onVerbatim
 
