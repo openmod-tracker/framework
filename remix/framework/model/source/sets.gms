@@ -34,10 +34,6 @@ $ife %DEBUG%=2             $setglobal timeend             48
 
 $if not set timestart      $setglobal timestart            1
 
-** // INPUT: scaletimefrac
-* // ### scaletimefrac
-* // Title: Scale time fraction
-* // Description: Scaling of time-dependent accounting indicators and source/sink annual sums according the timeslice calculated based on timestart and timeend
 $if not set scaletimefrac  $setglobal scaletimefrac        1
 
 $if set timeend            $setglobal timeendreal          %timeend%
