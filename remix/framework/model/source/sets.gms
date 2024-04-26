@@ -34,6 +34,7 @@ $ife %DEBUG%=2             $setglobal timeend             48
 
 $if not set timestart      $setglobal timestart            1
 
+* 
 $if not set scaletimefrac  $setglobal scaletimefrac        1
 
 $if set timeend            $setglobal timeendreal          %timeend%
