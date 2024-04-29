@@ -666,7 +666,7 @@ accounting_sourcesinkFlow = pd.DataFrame(
         [["FuelCost", "Carbon"], ["global"], m.set.yearssel, ["FuelImport"], ["CH4"]]
     )
 )
-accounting_sourcesinkFlow["perFlow"] = 0
+accounting_sourcesinkFlow["perFlow"] = 0.0
 accounting_sourcesinkFlow.loc[
     idx["FuelCost", :, "2020", :], "perFlow"
 ] = 0.0306  # Mio EUR per GWh_ch CH4
