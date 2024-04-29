@@ -55,7 +55,7 @@ scalar timefrac;
 $ifthene %scaletimefrac%
 timefrac = (%timeendreal% - %timestart% + 1) / card(timeData) ;
 $else 
-timefrac = 1 ;
+timefrac = 1;
 $endif
 
 $onVerbatim
@@ -91,6 +91,9 @@ $offDelim
 $if not exist "%instancedir%/map_aggregatetimemodel.csv" $log "No set elements for timeData to timeModel mapping included, automatic mapping."
 /;
 $offDelim
+
+scalar timefrac;
+timefrac = 1;
 
 $endif.timemap
 alias(timeModel, timeModel_a);
