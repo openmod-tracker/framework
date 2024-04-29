@@ -898,8 +898,8 @@ $endif.pips
 $iftheni.pips %method%==pips
 $else.pips
 
-* // ### Converter MIP Units Online
-* // Restrict ramping up of unit activity.
+* // ### Converter Units Online
+* // Set converter units online to total converter units for non-MIP case.
 * // {Eq_converter_unitsOnline}
 Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
