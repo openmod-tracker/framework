@@ -155,17 +155,24 @@ figsize_single = (7.5, 6)
 # %%
 # visualization of renewable generation per model region
 df_annual = results["commodity_balance_annual"]
-df_annual = (
-    df_annual.reset_index()
-    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
-    .set_index(df_annual.index.names)
+
+df_annual.index = df_annual.index.set_levels(
+    df_annual.index.levels[0].rename_categories(
+        {"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"}
+    ),
+    level="accNodesModel",
 )
 df_annual = df_annual.loc[idx[["DE", "CH", "FR", "IT"], "2030", :, "Elec", "netto"]]
 
-map_pv = df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
+map_pv = (
+    df_annual.loc[idx[:, :, "PV"], idx[:]]
+    .groupby("accNodesModel", observed=True)
+    .sum()
+    .div(1e3)
+)
 map_wind = (
     df_annual.loc[idx[:, :, "WindOnshore"], idx[:]]
-    .groupby("accNodesModel")
+    .groupby("accNodesModel", observed=True)
     .sum()
     .div(1e3)
 )
@@ -205,11 +212,13 @@ plot_choropleth(
 # %%
 # visualization of energy flows between model regions
 n2n_flow = results["transfer_flows_annual"]
-n2n_flow = (
-    n2n_flow.reset_index()
-    .replace({"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"})
-    .set_index(n2n_flow.index.names)
-)
+for level in ["nodesModel_start", "nodesModel_end"]:
+    n2n_flow.index = n2n_flow.index.set_levels(
+        n2n_flow.index.levels[0].rename_categories(
+            {"R3_model": "CH", "R1_model": "DE", "R2_model": "FR", "R4_model": "IT"}
+        ),
+        level=level,
+    )
 
 n2n_flow = n2n_flow[n2n_flow != 0].dropna(how="all")
 
@@ -217,7 +226,7 @@ flow_elec = (
     n2n_flow[n2n_flow != 0]
     .loc[idx[:, :, :, :, :, "Elec", "netto"]]
     .dropna()
-    .groupby(["nodesModel_start", "nodesModel_end"])
+    .groupby(["nodesModel_start", "nodesModel_end"], observed=True)
     .sum()
     .div(1e3)
     .abs()
@@ -228,7 +237,7 @@ flow_flh = (
     n2n_flow[n2n_flow != 0]
     .loc[idx[:, :, :, :, :, "Elec", "flh"]]
     .dropna()
-    .groupby(["nodesModel_start", "nodesModel_end"])
+    .groupby(["nodesModel_start", "nodesModel_end"], observed=True)
     .sum()
     .abs()
 )
