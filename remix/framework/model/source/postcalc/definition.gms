@@ -36,11 +36,13 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         converter_activity.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
         * timeLength(timeModelToCalc)
         * accounting_converterActivity(indicator,nodesModelToCalc,converter_techs,vintage,activity,"perActivity") )
+        / timefrac
 
     + sum ((timeModelToCalc,converter_techs(techs),vintage)
                 $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),
         converter_unitStartups.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         * accounting_converterStartup(indicator,nodesModelToCalc,converter_techs,vintage,"perStartup") )
+        / timefrac
 
     + sum ((timeModelToCalc,converter_techs(techs),vintage)
                 $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),
@@ -51,6 +53,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         + converter_rampNeg.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         * (accounting_converterStartup(indicator,nodesModelToCalc,converter_techs,vintage,"perRamp")
             + accounting_converterStartup(indicator,nodesModelToCalc,converter_techs,vintage,"perRampNeg")))
+        / timefrac
 
 * == storage ==
     + sum ((storage_techs(techs),vintage)
@@ -154,7 +157,8 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
             * timeLength(timeModelToCalc)
             * ( accounting_transferLinks(indicator,linksModel,transfer_techs,vintage,"perFlow")
                 + accounting_transferLinks(indicator,linksModel,transfer_techs,vintage,"perFlowAgainst")))
-
+            / timefrac
+        
         + 0.5
         * sum ((timeModelToCalc, link_types),
             transfer_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage)
@@ -168,6 +172,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
             * transfer_lengthParam(linksModel,link_types,"length")
             * (accounting_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types,"perFlow")
                 + accounting_transferPerLength(indicator,linksModel,transfer_techs,vintage,link_types,"perFlowAgainst"))))
+            / timefrac
 
 
 * == sources / sinks ==
@@ -176,6 +181,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         sourcesink_flow.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
         * timeLength(timeModelToCalc)
         * accounting_sourcesinkFlow(indicator,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,"perFlow"))
+        / timefrac
     ;
 
 
@@ -283,6 +289,7 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
             * timeLength(timeModelToCalc)
             * ( accounting_transferLinks(indicator,linksModelToCalc,transfer_techs,vintage,"perFlow")
                 + accounting_transferLinks(indicator,linksModelToCalc,transfer_techs,vintage,"perFlowAgainst")))
+            / timefrac
 
         + sum ((timeModelToCalc, link_types),
             transfer_flowAlong.l(timeModelToCalc,linksModelToCalc,yearsToCalc,transfer_techs,vintage)
@@ -296,6 +303,7 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
             * transfer_lengthParam(linksModelToCalc,link_types,"length")
             * (accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perFlow")
                 + accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"perFlowAgainst")))
+            / timefrac
     );
 
 
