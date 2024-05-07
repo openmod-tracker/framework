@@ -115,7 +115,7 @@ skip = [
 ]
 
 [tool.pytest.ini_options]
-addopts="-n auto"
+addopts="-n auto --basetemp=tmp_pytest"
 pythonpath = [
   "remix"
 ]
