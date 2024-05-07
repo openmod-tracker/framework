@@ -8,11 +8,11 @@ authors:
   - name: "REMix Developers"
     affiliation: "German Aerospace Center (DLR), Institute of Networked Energy Systems, Curiestr. 4, 70563 Stuttgart, Germany"
 contact:
-  - email: remix@dlr.de
-    name: "REMix Developers"
+  - email: "hans-christian.gils@dlr.de"
+    name: "Hans Christian Gils"
     affiliation: "German Aerospace Center (DLR), Institute of Networked Energy Systems, Curiestr. 4, 70563 Stuttgart, Germany"
 type: software
-version: 0.8.2
+version: 0.9.7
 keywords: 
   - "energy systems modeling"
   - optimization
