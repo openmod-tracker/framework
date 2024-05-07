@@ -1,0 +1,7 @@
+                    start  end
+R1__R2 . R1             1    0
+R1__R2 . R2             0    1
+R1__Ship . R1           1    0
+R1__Ship . Ship_R12     0    1
+R2__Ship . R2           1    0
+R2__Ship . Ship_R12     0    1
