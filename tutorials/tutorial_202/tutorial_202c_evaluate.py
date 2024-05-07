@@ -168,11 +168,14 @@ def plot_generation_flows(df_annual):
     ]
 
     map_pv = (
-        df_annual.loc[idx[:, :, "PV"], idx[:]].groupby("accNodesModel").sum().div(1e3)
+        df_annual.loc[idx[:, :, "PV"], idx[:]]
+        .groupby("accNodesModel", observed=True)
+        .sum()
+        .div(1e3)
     )
     map_wind = (
         df_annual.loc[idx[:, :, "WindOnshore"], idx[:]]
-        .groupby("accNodesModel")
+        .groupby("accNodesModel", observed=True)
         .sum()
         .div(1e3)
     )
@@ -200,7 +203,7 @@ def plot_generation_flows(df_annual):
         n2n_flow[n2n_flow != 0]
         .loc[idx[:, :, :, :, :, "Elec", "net"]]
         .dropna()
-        .groupby(["nodesModel_start", "nodesModel_end"])
+        .groupby(["nodesModel_start", "nodesModel_end"], observed=True)
         .sum()
         .div(1e3)
         .abs()
@@ -211,7 +214,7 @@ def plot_generation_flows(df_annual):
         n2n_flow[n2n_flow != 0]
         .loc[idx[:, :, :, :, :, "Elec", "flh"]]
         .dropna()
-        .groupby(["nodesModel_start", "nodesModel_end"])
+        .groupby(["nodesModel_start", "nodesModel_end"], observed=True)
         .sum()
         .abs()
     )
@@ -286,8 +289,8 @@ def plot_total_capacities(df, ax, nodesData, techs, years, upper=800):
     generation_capacities = df.loc[idx[nodesData, years, techs, :, "total"]]
     generation_capacities = (
         generation_capacities.reset_index()
-        .groupby(["accNodesModel", "accYears", "techs"])
-        .agg({"value": sum})
+        .groupby(["accNodesModel", "accYears", "techs"], observed=True)
+        .agg({"value": "sum"}, observed=True)
         .loc[idx[nodesData, years, techs], :]
     )
     if len(techs) == 1:
@@ -386,12 +389,12 @@ def plot_year_generation(df, ax, nodesData, techs, commodity, years, upper=600):
         generation_capacities.reset_index()
         .astype({col: object for col in generation_capacities.index.names})
         .groupby(["accNodesModel", "accYears", "techs"])
-        .agg({"value": sum})
+        .agg({"value": "sum"})
     )
     if len(generation_capacities.index.levels[0]) == 1:
         generation_capacities = generation_capacities.groupby(
             ["accYears", "techs"]
-        ).agg({"value": sum})
+        ).agg({"value": "sum"})
     generation_capacities = generation_capacities.unstack() / 1000
     generation_capacities.columns = generation_capacities.columns.get_level_values(1)
 
@@ -508,7 +511,7 @@ def plot_emissions_by_node(df, ax, nodesModel, years, indicator):
         emissions.reset_index()
         .astype({col: object for col in emissions.index.names})
         .groupby(["accNodesModel_a", "accYears_a"])
-        .agg({"value": sum})
+        .agg({"value": "sum"})
         / 1000
     )["value"].unstack()
     emissions.index.name = "Accounting Node"
@@ -606,7 +609,7 @@ def filter_emissions(df):
             ],
             "value",
         ]
-        .groupby("accYears")
+        .groupby("accYears", observed=True)
         .sum()
     )
     return df

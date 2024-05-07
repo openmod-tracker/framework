@@ -214,5 +214,14 @@ parameter r2a_storage_e2p(%scenidx%accNodesModel,accYears,techs,vintage,commodit
 * // Title: Storage self discharge rates
 parameter r2a_storage_selfdischarge(accNodesModel,accYears,techs,vintage,commodity);
 
+set attribute(*)
+     /
+    "variables"
+    "equations"
+    "iterations"
+    /;
+
+parameter diagnostics(attribute);
+
 $endif.run_postcalc
 $offVerbatim
