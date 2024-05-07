@@ -1,0 +1,4 @@
+                                  usesFixedProfile  usesLowerProfile  usesUpperProfile
+R1 . 2030 . FuelImport . SynFuel                 0                 1                 0
+R2 . 2030 . FuelImport . SynFuel                 0                 1                 1
+R2 . 2030 . Demand . SynFuel                     1                 0                 0

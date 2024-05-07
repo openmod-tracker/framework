@@ -17,9 +17,11 @@ $offListing
 ** // SET: timeData | Time data | OEO_00140043:time stamp | set_timedata.csv
 set timeData   "Time data describes the time steps of the input data." / t0001*t8760 /;
 
-$ifthen.timemap not exist "%instancedir%/map_aggregatetimemodel.csv"
 
 $if not set timeres        $setglobal timeres              1
+
+$ifthen.timemap not exist "%instancedir%/map_aggregatetimemodel.csv"
+
 $eval timeModelSteps ceil(card(timeData)/%timeres%)
 
 ** // SET: timeModel | Time model | OEO_00140043:time stamp | set_timemodel.csv
