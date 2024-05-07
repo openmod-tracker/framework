@@ -22,17 +22,17 @@
     "FuelCost.R1_model.2030.FuelImport": -8760.0
   },
   "commodity_balance_annual": {
-    "R1_model.2030.Demand.Elec.netto": 7.0,
-    "R1_model.2030.Demand.Elec.brutto": 7.0,
+    "R1_model.2030.Demand.Elec.net": 7.0,
+    "R1_model.2030.Demand.Elec.gross": 7.0,
     "R1_model.2030.Demand.Elec.positive": 7.0,
-    "R1_model.2030.FuelImport.Elec.netto": -7.0,
-    "R1_model.2030.FuelImport.Elec.brutto": 7.0,
+    "R1_model.2030.FuelImport.Elec.net": -7.0,
+    "R1_model.2030.FuelImport.Elec.gross": 7.0,
     "R1_model.2030.FuelImport.Elec.negative": -7.0,
-    "global.2030.Demand.Elec.netto": 7.0,
-    "global.2030.Demand.Elec.brutto": 7.0,
+    "global.2030.Demand.Elec.net": 7.0,
+    "global.2030.Demand.Elec.gross": 7.0,
     "global.2030.Demand.Elec.positive": 7.0,
-    "global.2030.FuelImport.Elec.netto": -7.0,
-    "global.2030.FuelImport.Elec.brutto": 7.0,
+    "global.2030.FuelImport.Elec.net": -7.0,
+    "global.2030.FuelImport.Elec.gross": 7.0,
     "global.2030.FuelImport.Elec.negative": -7.0
   }
 }

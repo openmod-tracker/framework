@@ -31,4 +31,3 @@ Turb_Co . 2020 . Powergen . Hydro_C         -1.000     0
 Turb_Co . 2020 . Powergen . Hydro_o          1.000     2
 Turb_Co . 2020 . Spill . Hydro_C           -20.000     0
 Turb_Co . 2020 . Spill . Hydro_o            20.000     2
-Wind_onshore . 2020 . Powergen . Elec        1.000     0

@@ -53,9 +53,9 @@ transfer_caps.loc[idx[:, :, :, "2050", :, "Elec", "total"], :].round(2)
 # (nodesModel_a) is defined as positive, whereas the flow from B to A is
 # accounted negative. With the "balanceType" entry we can check for the
 # individual flows from A to B (positive), flows from B to A (negative), annual
-# sum of directed flows (netto = positive + negative), annual sum of energy
-# transferred (brutto = positive - negative), or line utilization
-# (flh = brutto / line capacity).
+# sum of directed flows (net = positive + negative), annual sum of energy
+# transferred (gross = positive - negative), or line utilization
+# (flh = gross / line capacity).
 
 # %%
 transfer_flows = results_loose["transfer_flows_annual"]
@@ -64,7 +64,7 @@ transfer_flows = transfer_flows[
 ].dropna()  # Remove all flows with less than 0.1 GWh
 
 transfer_flows = (
-    transfer_flows.loc[idx[:, :, :, :, :, "Elec", "netto"], :].div(1e3).round(2)
+    transfer_flows.loc[idx[:, :, :, :, :, "Elec", "net"], :].div(1e3).round(2)
 )  # Convert to TWh
 
 transfer_flows
@@ -164,9 +164,7 @@ def plot_generation_flows(df_annual):
         .set_index(df_annual.index.names)
     )
     df_annual = df_annual.loc[
-        idx[
-            ["R1_model", "R2_model", "R3_model", "R4_model"], "2050", :, "Elec", "netto"
-        ]
+        idx[["R1_model", "R2_model", "R3_model", "R4_model"], "2050", :, "Elec", "net"]
     ]
 
     map_pv = (
@@ -203,7 +201,7 @@ def plot_generation_flows(df_annual):
 
     flow_elec = (
         n2n_flow[n2n_flow != 0]
-        .loc[idx[:, :, :, :, :, "Elec", "netto"]]
+        .loc[idx[:, :, :, :, :, "Elec", "net"]]
         .dropna()
         .groupby(["nodesModel_start", "nodesModel_end"], observed=True)
         .sum()
@@ -386,7 +384,7 @@ years = ["2020", "2030", "2040", "2050"]
 
 # %%
 def plot_year_generation(df, ax, nodesData, techs, commodity, years, upper=600):
-    generation_capacities = df.loc[idx[nodesData, years, techs, commodity, "netto"]]
+    generation_capacities = df.loc[idx[nodesData, years, techs, commodity, "net"]]
     generation_capacities = (
         generation_capacities.reset_index()
         .astype({col: object for col in generation_capacities.index.names})
