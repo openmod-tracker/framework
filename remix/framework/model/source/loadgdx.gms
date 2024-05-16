@@ -2,7 +2,13 @@
 * SPDX-License-Identifier: BSD-3-Clause
 
 * ==== global settings ====
-$if not set capsfromgdx     $setglobal capsfromgdx       None
+$if not set fixedcapsfromgdx    $setglobal fixedcapsfromgdx     None
+
+$iftheni.fcfgdx not %fixedcapsfromgdx%==None
+$setglobal capsfromgdx          %fixedcapsfromgdx%
+$endif.fcfgdx
+
+$if not set capsfromgdx         $setglobal capsfromgdx          None
 
 $iftheni.cfgdx not %capsfromgdx%==None
 $log "Loading capacities from file %capsfromgdx%"
