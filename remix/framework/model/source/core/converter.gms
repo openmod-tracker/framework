@@ -218,6 +218,9 @@ converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild")
   = sum((accNodesModel,accYears,vintage)
           $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
         converter_units(accNodesModel,accYears,converter_techs,vintage,"build"));
+$endif.cfgdx
+
+$iftheni.fcfgdx not %fixedcapsfromgdx%==None
 converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit")
   = sum((accNodesModel,accYears,vintage)
           $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
@@ -226,7 +229,7 @@ converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit")
   = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 converter_capacityParam(nodesModel,years,converter_techs,"noExpansion")
   = yes;
-$endif.cfgdx
+$endif.fcfgdx
 
 * ==== calculation of mappings ====
 
