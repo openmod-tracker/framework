@@ -48,7 +48,6 @@ dev = [
     "py",
     "pytest",
     "pytest-cov",
-    "pytest-xdist",
     "twine",
 ]
 polars = [
@@ -115,7 +114,6 @@ skip = [
 ]
 
 [tool.pytest.ini_options]
-addopts="-n auto --basetemp=tmp_pytest"
 pythonpath = [
   "remix"
 ]
