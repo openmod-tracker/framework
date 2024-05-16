@@ -1,0 +1,11 @@
+remix_parameters:
+  fixedcapsfromgdx: ./testing/instances/loadgdx_fixedcapsfromgdx/caps.gdx
+  names: 1
+  timestart: 10
+  timeend: 11
+  holdfixed: 0
+
+check_symbols:
+  - converter_caps
+  - storage_caps
+  - transfer_caps
