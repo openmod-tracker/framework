@@ -225,6 +225,9 @@ $iftheni.cfgdx not %capsfromgdx%==None
 transfer_linksParam(linksModel,years,transfer_techs,"linksBuild")
   = sum(vintage,
         transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"build"));
+$endif.cfgdx
+
+$iftheni.fcfgdx not %fixedcapsfromgdx%==None
 transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit")
   = sum(vintage,
         transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"total"));
@@ -232,8 +235,7 @@ transfer_linksParam(linksModel,years,transfer_techs,"linksLowerLimit")
   = transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit");
 transfer_linksParam(linksModel,years,transfer_techs,"noExpansion")
   = yes;
-$endif.cfgdx
-
+$endif.fcfgdx
 
 set transfer_hasflowProfileIn(linksData,years,transfer_techs,pc_transfer_flowProfile);
 option transfer_hasflowProfileIn < transfer_flowProfileIn;
