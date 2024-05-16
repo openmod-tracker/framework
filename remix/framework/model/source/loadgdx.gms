@@ -17,9 +17,9 @@ $gdxin %capsfromgdx%
 $load converter_units, storage_units, transfer_links
 
 converter_units(%selscen%accNodesModel,accYears,converter_techs,vintage,capType)
-    = ceil(converter_units(%selscen%accNodesModel,accYears,converter_techs,vintage,capType) * 1e3) / 1e3;
+    = ceil(converter_units(%selscen%accNodesModel,accYears,converter_techs,vintage,capType) * 1e6) / 1e6;
 storage_units(%selscen%accNodesModel,accYears,storage_techs,vintage,capType)
-    = ceil(storage_units(%selscen%accNodesModel,accYears,storage_techs,vintage,capType) * 1e3) / 1e3;
+    = ceil(storage_units(%selscen%accNodesModel,accYears,storage_techs,vintage,capType) * 1e6) / 1e6;
 transfer_links(%selscen%linksModel,years,transfer_techs,vintage,capType)
-    = ceil(transfer_links(%selscen%linksModel,years,transfer_techs,vintage,capType) * 1e3) / 1e3;
+    = ceil(transfer_links(%selscen%linksModel,years,transfer_techs,vintage,capType) * 1e6) / 1e6;
 $endif.cfgdx
