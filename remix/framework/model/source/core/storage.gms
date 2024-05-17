@@ -330,17 +330,6 @@ storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild")
         storage_units(accNodesModel,accYears,storage_techs,vintage,"build"));
 $endif.cfgdx
 
-$iftheni.fcfgdx not %fixedcapsfromgdx%==None
-storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
-  = sum((accNodesModel,accYears,vintage)
-          $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
-        storage_units(accNodesModel,accYears,storage_techs,vintage,"total"));
-storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
-  = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
-storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")
-  = yes;
-$endif.fcfgdx
-
 * ==== aggregation of profiles ====
 * derive upper and lower profiles then aggregate
 set storage_level_hasProfileIn(nodesData,years,storage_techs,pc_storage_levelProfile);
