@@ -699,8 +699,8 @@ Eq_converter_unitsBalance(nodesModelSel,yearsSel,converter_techs,vintage)
     - converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)
         $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage);
 
-* // ### Converter Units Fixed Decommission
-* // Restricts the fixed decommissioning of units over the planning period.
+* // ### Converter Units Forced Decommission
+* // Restricts the forced decommissioning of units after the end of their life time.
 * // {Eq_converter_unitsFixedDecom}
 Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_decomTech(nodesModelSel,yearsSel,converter_techs,vintage)
