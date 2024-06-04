@@ -42,10 +42,12 @@ $if not set rerun           $set rerun           0
 $if not set dualize         $set dualize         -1
 $if not set barhomogeneous  $set barhomogeneous  -1
 $if not set presolve        $set presolve        -1
+$if not set scaling         $set scaling         -1
 
 * ==== debug options ====
 $ife %debug%<>0             $set barrier         0
 $ife %debug%<>0             $set names           1
+$ife %barrier%=1            $set lpmethod        4
 
 
 * ==== setup optimization ====
@@ -102,11 +104,16 @@ $ife %barorder%=-2 $set barorder 1
 
 file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
-$ife %names%=0 put "names no" /;
+$ife %names%=0 put "names 0" /;
 $ife %rerun%=1 put "rerun 1" /;
+$ife %iis%>0 put "iis %iis%" /;
 $ife %barrier%=1 put "method 2" /;
+$ife %lpmethod%=1 put 'method 0' /;
+$ife %lpmethod%=2 put 'method 1' /;
+$ife %lpmethod%=3 put 'method 5' /;
 $ife %iis%>0 put "iis %iis%" /;
 put "barorder %barorder%" /;
+put "predual %predual%" /;
 put "presolve %presolve%" /;
 put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
@@ -119,35 +126,68 @@ $ife %barorder%=-2 $set barorder 1
 
 file opt / "%gams.optdir%copt.opt" /;
 put opt;
+$ife %iis%>0 put "iis %iis%" /;
 $ife %barrier%=1 put 'lpmethod 2' /;
+$ife %barrier%=0 put 'lpmethod %lpmethod%' /;
 $ife %crossover%=0 put "crossover 0" /;
 put "absgap 1e-4" /;
 put "relgap %accuracy%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
+put "scaling %scaling%" /;
 put "dualize %dualize%" /;
 put "barhomogeneous %barhomogeneous%" /;
 put "threads %threads%" /;
 putclose;
 
 $elseifi.solver %solver%==xpress
+$ife %barorder%=-2 $set barorder 3
+
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
-$ife %rerun%=1 put "rerun 1" /;
-$ife %barrier%=1 put "algorithm barrier" /;
-$ife %crossover%=0 put "crossover 0" /;
+$ife %rerun%=1      put "rerun 1" /;
+$ife %barrier%=1    put "algorithm barrier" /;
+$ife %crossover%=0  put "crossover 0" /;
+put "barorder %barorder%" /;
+put "autoscaling %scaling%" /;
+put "presolve %presolve%" /;
 put "threads %threads%" /;
 put "barGapStop %accuracy%" /;
+put "dualize %dualize%" /;
+put "mipRelStop %epgap%" /;
 putclose;
 
 $elseifi.solver %solver%==highs
 file opt / "%gams.optdir%highs.opt" /;
 put opt;
 $ife %barrier%=1 put 'solver = ipm' /;
+$ife %lpmethod%=1 put 'solver = simplex' /;
+$ife %lpmethod%=2 put 'solver = simplex' /;
+$ife %lpmethod%=3 put 'solver = simplex' /;
 put 'ipm_optimality_tolerance = %accuracy%' /;
+put 'mip_feasibility_tolerance = %epgap%' /;
 $ife %crossover%=0 put 'run_crossover = false' /;
+$ife %presolve%=0 put 'presolve = off' /;
+$ife %presolve%=1 put 'presolve = on' /;
 put "threads = %threads%" /;
 put "parallel = on" /;
+putclose;
+
+$elseifi.solver %solver%==mosek
+file opt / "%gams.optdir%mosek.opt" /;
+put opt;
+$ife %barrier%=1    put 'MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_INTPNT' /;
+$ife %lpmethod%=1   put 'MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_PRIMAL_SIMPLEX' /;
+$ife %lpmethod%=2   put 'MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_DUAL_SIMPLEX' /;
+$ife %lpmethod%=3   put 'MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_FREE_SIMPLEX' /;
+$ife %presolve%=1   put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_ON" /;
+$ife %presolve%=0   put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_OFF" /;
+$ife %scaling%=0    put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_NONE" /;
+$ife %scaling%<>0   put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_FREE" /;
+put "MSK_DPAR_MIO_TOL_REL_GAP %epgap%" /;
+put 'MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%' /;
+* $ife %crossover%=0 put 'crossover %crossover%' /;
+put "MSK_IPAR_NUM_THREADS %threads%" /;
 putclose;
 
 $elseifi.solver %solver%==convert
