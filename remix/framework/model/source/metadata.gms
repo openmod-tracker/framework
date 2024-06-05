@@ -1,4 +1,5 @@
 $log ### Metadata ###
+$onVerbatim
 $log Using REMix version %remixversion%
 $log Using GAMS version %system.GamsReleaseMaint%
 $log Using data directory %datadir% and scenario directory %scendir%
@@ -57,3 +58,4 @@ $call 'printf "\n" >> %gams.scrdir%%system.dirsep%metadata';
 set metadata(*) /
 $include "%gams.scrdir%%system.dirsep%metadata"
 /;
+$offVerbatim

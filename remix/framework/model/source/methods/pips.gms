@@ -35,6 +35,7 @@ set yearsBlockMappingHelper(yearsBlocks, yearsHelper, years) / ( #yearsBlocks . 
 set yearsBlockMapping(yearsBlocks, years);
 option yearsBlockMapping<yearsBlockMappingHelper;
 
+$onVerbatim
 $eval numberTimeBlocksEval ceil(%timeBlocks%)
 $eval timeModelBlockSize card(timeModel)/%timeBlocks%
 set timeModelBlocks / tmB1*tmB%numberTimeBlocksEval% /;
@@ -46,6 +47,7 @@ $eval lastBlock %numberTimeBlocksEval%*%numberYearBlocksEval%
 set blocks / bl1*bl%lastBlock% /;
 set blocksToCalc(blocks) / bl1*bl%lastBlock% /;
 set blockSelected(blocks);
+$offVerbatim
 
 set blockMapping(blocks,yearsBlocks,timeModelBlocks) / #blocks : ( #yearsBlocks . #timeModelBlocks ) /;
 set blockAssignmentsHelper(blocks,yearsBlocks,timeModelBlocks,years,timeModel);
@@ -298,11 +300,13 @@ yearsSel(years)$yearsToCalc(years) = yes;
 timeModelSel(timeModel)$timeModelToCalc(timeModel) = yes;
 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
+$onVerbatim
 if ((sum(nodesModelToCalc, 1)>40 or sum(timeModelToCalc, 1)>50) and not %equlist%,
    option limRow=0, limCol=0, solPrint=off;
 else
    option limRow=100000, limCol=100000, solPrint=on;
 );
+$offVerbatim
 
 $setenv GDXCOMPRESS 1
 

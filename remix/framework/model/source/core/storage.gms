@@ -1026,10 +1026,12 @@ Model M_storage
   Eq_storage_unitsTotalMIP
   Eq_storage_levelLowerLimit
   Eq_storage_levelUpperLimit
+$onVerbatim
 $iftheni.pips %method%==pips
 $else.pips
   Eq_storage_losses
 $endif.pips
+$offVerbatim
   Eq_storage_unitsBalanceStates
   Eq_storage_unitsUpperLimitPerState
   Eq_storage_unitsStatesNoRecovery
