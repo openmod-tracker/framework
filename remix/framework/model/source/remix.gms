@@ -12,13 +12,14 @@ $if not set selscen         $setglobal selscen
 
 $setglobal run_postcalc                                  1
 $if set postcalc            $setglobal run_postcalc      %postcalc%
-
 $offVerbatim
 
 $setglobal aggregateNodes          %sourcedir%/battools/aggregateNodes.gms
 $setglobal aggregateAccountingMean %sourcedir%/battools/aggregateAccountingMean.gms
 
+$onVerbatim
 $ifthene.pre %pre%=1
+$offVerbatim
 * ==== include modules ====
 $include "%sourcedir%/sets.gms"
 $include "%sourcedir%/accounting/input.gms"
@@ -47,14 +48,15 @@ Model remix /
   M_accounting
 /;
 
+$onVerbatim
 $endif.pre
+$offVerbatim
 
 * ==== include methods  ====
-
+$onVerbatim
 $ifthene.solve %solve%=1
 
 * check if the method is valid
-$onVerbatim
 $iftheni.method %method%==solve
 $log "Solving the REMix model"
 $elseifi.method %method%==pareto
@@ -94,6 +96,6 @@ $include "%sourcedir%/methods/iternodes.gms"
 $include "%sourcedir%/postcalc/definition.gms"
 $include "%sourcedir%/postcalc/writegdx.gms"
 
+$onVerbatim
 $endif.solve
-
-
+$offVerbatim

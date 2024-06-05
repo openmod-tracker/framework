@@ -105,9 +105,9 @@ timeLength(timeModel) = sum(timeData$timeMapping(timeData,timeModel), 1);
 
 set timeModelSel(timeModel) "Selected timesteps"
 
-
+$onVerbatim
 $if not set aggregatelinks   $setglobal aggregatelinks    1
-
+$offVerbatim
 
 * ==== model regions ====
 * Developer note: Nodes model comprises of OEO_00020035 (considered region i.e. Europe) OEO_00020032 (study region i.e. Germany)  OEO_00020036 (interacting region i.e. France) and OEO_00020034:study subregion (study subregion i.e. Baden-Württemberg)
