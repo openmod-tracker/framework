@@ -101,6 +101,7 @@ loop ( optiframeToCalc,
     repeat
         submit = 0;
         loop(nodesModel$(nodesModelToCalc(nodesModel) and h(nodesModel) = 0 and sol(nodesModel) = 0),
+$onVerbatim
             if ((sum(nodesModel_a$h(nodesModel_a), 1) < %submits% and submit < 2),
                 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
@@ -114,6 +115,7 @@ loop ( optiframeToCalc,
                 h(nodesModel) = remix.handle;
                 submit = submit + 1;
             );
+$offVerbatim
         );
 
         loop(nodesModel$handleCollect(h(nodesModel)),

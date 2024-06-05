@@ -372,6 +372,7 @@ converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter
     $converter_activity_hasProfile(nodesModelToCalc,yearsToCalc,converter_techs,"fixed")
     = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"fixed");
 
+$onVerbatim
 $ifthene.roundcoefs %roundcoefs%==1
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
   = round(converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile), 3);
@@ -379,6 +380,7 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
   $(converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile) < 1e-3)
   = 0;
 $endif.roundcoefs
+$offVerbatim
 
 * weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
 parameter converter_coefficientProfile(timeModel,nodesModel,years,converter_techs,vintage,activity,commodity);
@@ -407,6 +409,7 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ), 1);
 
+$onVerbatim
 $ifthene.roundcoefs %roundcoefs%==1
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
   = round(converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity), 3);
@@ -420,6 +423,7 @@ $endif.roundcoefs
 converter_coefficient(converter_techs,vintage,activity,commodity,"delay")
   $(converter_coefficient(converter_techs,vintage,activity,commodity,"delay"))
   = ceil(converter_coefficient(converter_techs,vintage,activity,commodity,"delay") / %timeres%);
+$offVerbatim
 
 * ==== prepare partial load behavior parameters ====
 
@@ -815,11 +819,13 @@ Eq_converter_activityLowerLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =g=
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"lower")
+$onVerbatim
 $iftheni.pips %method%==pips
     * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
 $else.pips
     * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
 $endif.pips
+$offVerbatim
 
 * // ### Converter Activity Upper Limit
 * // Upper limit on the activity.
@@ -835,11 +841,13 @@ Eq_converter_activityUpperLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =l=
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper")
+$onVerbatim
 $iftheni.pips %method%==pips
     * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
 $else.pips
     * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
 $endif.pips
+$offVerbatim
 
 Eq_converter_activityFixedLimit(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
@@ -851,11 +859,13 @@ Eq_converter_activityFixedLimit(timeModelSel,nodesModelSel,yearsSel,converter_te
     )
     =e=
     converter_activityProfile(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,"upper")
+$onVerbatim
 $iftheni.pips %method%==pips
     * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
 $else.pips
     * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
 $endif.pips
+$offVerbatim
 
 * // ### Converter Positive Ramping
 * // Positive ramping of unit activity.
@@ -895,13 +905,15 @@ Eq_converter_rampLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,conv
             - converter_activity(timeModelToCalc--1,nodesModelSel,yearsSel,converter_techs,vintage,activity))
   =l=
   converter_techParam(converter_techs,vintage,"activityRampLimit")
+$onVerbatim
 $iftheni.pips %method%==pips
     * converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage);
 $else.pips
     * converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage);
 $endif.pips
+$offVerbatim
 
-
+$onVerbatim
 $iftheni.pips %method%==pips
 $else.pips
 
@@ -929,6 +941,7 @@ Eq_converter_unitsOnlineUC(timeModelSel,nodesModelSel,yearsSel,converter_techs,v
   converter_unitsTotal(nodesModelSel,yearsSel,converter_techs,vintage)
     ;
 $endif.pips
+$offVerbatim
 
 * // ### Converter Activity Startups
 * // Variable counting the number of unit startups.
@@ -1159,11 +1172,13 @@ Model M_converter
   Eq_converter_rampPos
   Eq_converter_rampNeg
   Eq_converter_rampLimit
+$onVerbatim
 $iftheni.pips %method%==pips
 $else.pips
   Eq_converter_unitsOnline
   Eq_converter_unitsOnlineUC
 $endif.pips
+$offVerbatim
   Eq_converter_activityStartups
   Eq_converter_activityShutdowns
   Eq_converter_limitStartups
