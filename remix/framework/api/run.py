@@ -182,6 +182,10 @@ def run_remix(**kwargs):
         "optdir",
         "output",
         "profile",
+        "s",
+        "r",
+        "save",
+        "restart",
     ]
 
     for key, val in remix_parameters.items():
