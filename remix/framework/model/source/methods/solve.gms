@@ -220,7 +220,7 @@ $else.solver
 $abort "No valid solver specified. Available solvers are CPLEX, Gurobi, XPRESS, COPT, Convert, HiGHS, or SCIP."
 
 $endif.solver
-
+$offVerbatim
 
 * ==== solve the problem ====
 

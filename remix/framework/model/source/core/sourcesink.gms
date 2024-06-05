@@ -172,6 +172,7 @@ option clear = sourcesink_profileIn_aggTime;
 set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
 
+$onVerbatim
 $ifthene.roundcoefs %roundcoefs%==1
 sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
   = round(sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile), 3);
@@ -181,6 +182,7 @@ sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs
         and sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile) > -1e-3)
   = 0;
 $endif.roundcoefs
+$offVerbatim
 
 * ==== declaration of variables ====
 * // ## Bounding of variables
