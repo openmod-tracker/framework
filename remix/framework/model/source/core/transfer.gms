@@ -236,7 +236,6 @@ transfer_linksParam(linksModel,years,transfer_techs,"noExpansion")
   = yes;
 $endif.cfgdx
 
-
 set transfer_hasflowProfileIn(linksData,years,transfer_techs,pc_transfer_flowProfile);
 option transfer_hasflowProfileIn < transfer_flowProfileIn;
 
@@ -319,6 +318,7 @@ transfer_hasflowProfile(linksModelToCalc,yearsToCalc,transfer_techs,pc_transfer_
 
 * aggregate coefficient delays per line and reduce based on time resolution 
 parameter transfer_delay(linksModel,transfer_techs,vintage,commodity);
+$onVerbatim
 transfer_delay(linksModel,transfer_techs,vintage,commodity)
   $(transfer_coefficient(transfer_techs,vintage,commodity,"delay")
     or sum(link_types, 
@@ -328,6 +328,7 @@ transfer_delay(linksModel,transfer_techs,vintage,commodity)
               transfer_lengthParam(linksModel,link_types,"length")
               * transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,"delayperlength")))
           / %timeres%);
+$offVerbatim
 
 * ==== parameter modifications ====
 transfer_linksParam(linksModelToCalc,yearsToCalc,transfer_techs,"linksLowerLimit")
@@ -495,11 +496,13 @@ transfer_linksParam(linksModelToCalc,years,transfer_techs,"flowAgainstLimit")
 set gridSegments_dcopf(linksModel,transfer_techs,gridSegments);
 gridSegments_dcopf(linksModelToCalc,transfer_techs,gridSegments)
     $transfer_gridSegments(linksModelToCalc,transfer_techs,gridSegments,"useDCopf")
+$onVerbatim
 $iftheni.opfmethod %opfmethod%==disable
     = no;
 $else.opfmethod
     = yes;
 $endif.opfmethod
+$offVerbatim
 
 * Ensure each grid segment uses exactly one commodity
 parameter checkGridSegmentCommodities(gridSegments);

@@ -17,3 +17,4 @@ set mga_comp(mga);
 
 mga_act(mga)$(ord(mga) = 1) = yes;
 $endif.method
+$offVerbatim

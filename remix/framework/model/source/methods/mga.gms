@@ -85,7 +85,7 @@ $else.solver
 $abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert"
 
 $endif.solver
-
+$offVerbatim
 
 * ==== initial solution ====
 
@@ -124,7 +124,9 @@ loop ( optiframeToCalc,
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 * Optimize and log values
+$onVerbatim
     remix.holdFixed = %holdfixed%;
+$offVerbatim
 
 put_utility 'log' / 'Running base optimization ';
 
@@ -163,11 +165,12 @@ Eq_mga_limitObjective(accNodesModel,accYears,indicator)
     ..
     accounting_indicator(accNodesModel,accYears,indicator)
     =l=
+$onVerbatim
     accounting_objective.l * %mgafactor%;
-
 
 $iftheni.mgamethod %mgamethod%==linear
 * LINEAR FORMULATION, PUSHES TOWARDS HIGHER INDICATORS
+$offVerbatim
 
 equation Eq_mga_obj;
 Eq_mga_obj
@@ -201,8 +204,9 @@ model remix_mga
 
 $set modeltype LP
 
-
+$onVerbatim
 $elseifi.mgamethod %mgamethod%==binary
+$offVerbatim
 * BINARY FORMULATION, DISTANCE AS ABSOLUTE VALUE
 binary variable mga_dist_bool(mga,accNodesModel,accYears,indicator);
 
@@ -258,8 +262,9 @@ model remix_mga
 
 $set modeltype MIP
 
-
+$onVerbatim
 $elseifi.mgamethod %mgamethod%==quadratic
+$offVerbatim
 * QUADRATIC FORMULATION, DISTANCE AS SQUARE VALUE
 
 mga_indicatorPoints(mga,accNodesModel,accYears,indicator)
@@ -319,9 +324,9 @@ model remix_mga
 
 $set modeltype QCP
 
-
+$onVerbatim
 $elseifi.mgamethod %mgamethod%==hypersphere
-
+$offVerbatim
 set mga_indicators(indicator);
 mga_indicators(indicator)
     $sum((accNodesModel,accYears)$accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"), 1)
@@ -369,7 +374,7 @@ model remix_mga
     /;
 
 $set modeltype MIP
-
+$onVerbatim
 $endif.mgamethod
 
 
@@ -379,13 +384,16 @@ option %modeltype% = %solver%;
 
 remix_mga.holdFixed = %holdfixed%;
 remix_mga.optfile = 99;
+$offVerbatim
 
 loop(mga$(ord(mga) > 1),
     mga_act(mga) = yes;
 
 put_utility 'log' / 'Running MGA point ' (ord(mga)-1):0:0 ;
 
+$onVerbatim
     solve remix_mga maximizing mga_objective using %modeltype%;
+$offVerbatim
 
     mga_indicatorPoints(mga,accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga"))

@@ -83,7 +83,7 @@ $else.solver
 $abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert"
 
 $endif.solver
-
+$offVerbatim
 
 * ==== initial solution ====
 
@@ -122,7 +122,9 @@ loop ( optiframeToCalc,
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 * Optimize and log values
+$onVerbatim
     remix.holdFixed = %holdfixed%;
+$offVerbatim
 
 put_utility 'log' / 'Running base optimization ';
 
@@ -148,7 +150,9 @@ pareto_act(pareto) = no;
 variable pareto_objective;
 
 parameter pareto_points(pareto);
+$onVerbatim
 pareto_points(pareto) = (%paretofactor% - 1) / %paretopoints% * (ord(pareto) - 1);
+$offVerbatim
 
 equation Eq_pareto_limitObjective(accNodesModel,accYears,indicator);
 Eq_pareto_limitObjective(accNodesModel,accYears,indicator)
@@ -178,9 +182,11 @@ model remix_pareto
 
 $set modeltype MIP
 
+$onVerbatim
 option %modeltype% = %solver%;
 
 remix_pareto.holdFixed = %holdfixed%;
+$offVerbatim
 remix_pareto.optfile = 99;
 
 loop(pareto$(ord(pareto) > 1),
@@ -188,7 +194,9 @@ loop(pareto$(ord(pareto) > 1),
 
 put_utility 'log' / 'Running pareto point ' (ord(pareto)-1):0:0 ;
 
+$onVerbatim
     solve remix_pareto maximizing pareto_objective using %modeltype%;
+$offVerbatim
 
 $include "%sourcedir%/postcalc/definition.gms"
     pareto_act(pareto) = no;
