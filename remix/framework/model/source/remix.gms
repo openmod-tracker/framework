@@ -18,6 +18,7 @@ $offVerbatim
 $setglobal aggregateNodes          %sourcedir%/battools/aggregateNodes.gms
 $setglobal aggregateAccountingMean %sourcedir%/battools/aggregateAccountingMean.gms
 
+$ifthene.pre %pre%=1
 * ==== include modules ====
 $include "%sourcedir%/sets.gms"
 $include "%sourcedir%/accounting/input.gms"
@@ -46,8 +47,11 @@ Model remix /
   M_accounting
 /;
 
+$endif.pre
 
 * ==== include methods  ====
+
+$ifthene.solve %solve%=1
 
 * check if the method is valid
 $onVerbatim
@@ -89,3 +93,7 @@ $include "%sourcedir%/methods/iternodes.gms"
 * if postcalc is one write the results gdx
 $include "%sourcedir%/postcalc/definition.gms"
 $include "%sourcedir%/postcalc/writegdx.gms"
+
+$endif.solve
+
+
