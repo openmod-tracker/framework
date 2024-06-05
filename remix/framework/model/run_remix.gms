@@ -28,7 +28,6 @@ $log "Parsing run metadata"
 $ife %buildmodel%=1 $setglobal metadatalog 1
 $include "%sourcedir%/metadata.gms"
 $endif.metadata
-
 $include "%sourcedir%/data_inheritance.gms"
 
 * ==== run remix ====
