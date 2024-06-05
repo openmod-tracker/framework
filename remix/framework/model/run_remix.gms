@@ -9,9 +9,9 @@ $if not set sourcedir           $setglobal sourcedir                 %gams.workd
 $if not set datadir             $setglobal datadir                   %gams.workdir%
 $if not set scendir             $setglobal scendir                   .
 $if not set instancedir         $setglobal instancedir               %gams.scrdir%
+$onVerbatim
 $if not set pre                 $setglobal pre                       1
 $if not set solve               $setglobal solve                     1
-$onVerbatim
 $if not set metadata            $setglobal metadata                  1
 $ife %pre%=0                    $setglobal metadata                  0
 $offVerbatim
@@ -20,21 +20,21 @@ $if not dexist "%datadir%/%scendir%" $abort "Error: Data directory %datadir%/%sc
 
 * ==== write metadata and inherit dataset ====
 
-$onVerbatim
 $iftheni.metadata %metadata%==0
 $log "Skipping metadata parsing"
 $else.metadata
 $log "Parsing run metadata"
 $include "%sourcedir%/metadata.gms"
 $endif.metadata
-$offVerbatim
 $include "%sourcedir%/data_inheritance.gms"
 
 * ==== run remix ====
 $onVerbatim
 $iftheni.test_inputdata %test%==inputdata
+$offVerbatim
 $log "Testing input data, model will not be solved"
 $include "%sourcedir%/methods/test_inputdata.gms"
+$onVerbatim
 $else.test_inputdata
 $offVerbatim
 $include "%sourcedir%/remix.gms"
