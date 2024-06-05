@@ -178,7 +178,7 @@ $ife %lpmethod%=2 put 'solver = simplex' /;
 $ife %lpmethod%=3 put 'solver = simplex' /;
 put 'ipm_optimality_tolerance = %accuracy%' /;
 put 'mip_feasibility_tolerance = %epgap%' /;
-$ife %crossover%=0 put 'run_crossover = false' /;
+$ife %crossover%=0 put 'run_crossover = off' /;
 $ife %presolve%=0 put 'presolve = off' /;
 $ife %presolve%=1 put 'presolve = on' /;
 put "threads = %threads%" /;
