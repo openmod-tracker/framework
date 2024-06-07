@@ -18,7 +18,7 @@ $setglobal aggregateNodes          %sourcedir%/battools/aggregateNodes.gms
 $setglobal aggregateAccountingMean %sourcedir%/battools/aggregateAccountingMean.gms
 
 $onVerbatim
-$ifthene.pre %pre%=1
+$ifthene.build %buildmodel%=1
 $offVerbatim
 * ==== include modules ====
 $include "%sourcedir%/sets.gms"
@@ -49,12 +49,12 @@ Model remix /
 /;
 
 $onVerbatim
-$endif.pre
+$endif.build
 $offVerbatim
 
 * ==== include methods  ====
 $onVerbatim
-$ifthene.solve %solve%=1
+$ifthene.solve %solvemodel%=1
 
 * check if the method is valid
 $iftheni.method %method%==solve
