@@ -170,6 +170,7 @@ put "mipRelStop %epgap%" /;
 putclose;
 
 $elseifi.solver %solver%==highs
+
 file opt / "%gams.optdir%highs.opt" /;
 put opt;
 $ife %barrier%=1 put 'solver = ipm' /;
@@ -197,7 +198,7 @@ $ife %presolve%=1   put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_ON" /;
 $ife %presolve%=0   put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_OFF" /;
 $ife %scaling%=0    put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_NONE" /;
 $ife %scaling%<>0   put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_FREE" /;
-$ife %crossover%=0 put "MSK_IPAR_INTPNT_BASIS MSK_BI_NEVER" /;
+$ife %crossover%=0  put "MSK_IPAR_INTPNT_BASIS MSK_BI_NEVER" /;
 put "MSK_DPAR_MIO_TOL_REL_GAP %epgap%" /;
 put "MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%" /;
 put "MSK_IPAR_NUM_THREADS %threads%" /;
