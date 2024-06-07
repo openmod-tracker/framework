@@ -13,7 +13,7 @@ $onVerbatim
 $if not set buildmodel          $setglobal buildmodel                1
 $if not set solvemodel          $setglobal solvemodel                1
 $if not set metadata            $setglobal metadata                  1
-$ife %pre%=0                    $setglobal metadata                  0
+$ife %buildmodel%=0             $setglobal metadata                  0
 $offVerbatim
 
 $if not dexist "%datadir%/%scendir%" $abort "Error: Data directory %datadir%/%scendir% not found!"
