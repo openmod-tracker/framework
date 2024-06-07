@@ -186,6 +186,7 @@ def run_remix(**kwargs):
         "r",
         "save",
         "restart",
+        "filestem",
     ]
 
     for key, val in remix_parameters.items():
