@@ -10,8 +10,8 @@ $if not set datadir             $setglobal datadir                   %gams.workd
 $if not set scendir             $setglobal scendir                   .
 $if not set instancedir         $setglobal instancedir               %gams.scrdir%
 $onVerbatim
-$if not set pre                 $setglobal pre                       1
-$if not set solve               $setglobal solve                     1
+$if not set buildmodel          $setglobal buildmodel                1
+$if not set solvemodel          $setglobal solvemodel                1
 $if not set metadata            $setglobal metadata                  1
 $ife %pre%=0                    $setglobal metadata                  0
 $offVerbatim
