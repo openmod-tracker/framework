@@ -115,10 +115,13 @@ $ife %lpmethod%=2 put 'method 1' /;
 $ife %lpmethod%=3 put 'method 5' /;
 $ife %iis%>0 put "iis %iis%" /;
 put "barorder %barorder%" /;
-put "predual %predual%" /;
+put "predual %dualize%" /;
 put "presolve %presolve%" /;
+<<<<<<< HEAD
 $if set predual put "predual %predual%" /;
 $if set aggfill put "aggfill %aggfill%" /;
+=======
+>>>>>>> be94dbe3 (edited and added solver options)
 put "scaleflag %scaling%" /;
 put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
