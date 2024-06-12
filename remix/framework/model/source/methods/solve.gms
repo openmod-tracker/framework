@@ -199,6 +199,7 @@ $ife %presolve%=0   put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_OFF" /;
 $ife %scaling%=0    put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_NONE" /;
 $ife %scaling%<>0   put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_FREE" /;
 $ife %crossover%=0  put "MSK_IPAR_INTPNT_BASIS MSK_BI_NEVER" /;
+$ife %presolve%=1   put "MSK_IPAR_LOG_PRESOLVE 10" /;
 put "MSK_DPAR_MIO_TOL_REL_GAP %epgap%" /;
 put "MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%" /;
 put "MSK_IPAR_NUM_THREADS %threads%" /;
