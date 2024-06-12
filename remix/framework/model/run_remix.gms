@@ -13,6 +13,7 @@ $onVerbatim
 $if not set buildmodel          $setglobal buildmodel                1
 $if not set solvemodel          $setglobal solvemodel                1
 $if not set metadata            $setglobal metadata                  1
+$if not set metadatalog         $setglobal metadatalog               0
 $ife %buildmodel%=0             $setglobal metadata                  0
 $offVerbatim
 
@@ -24,8 +25,10 @@ $iftheni.metadata %metadata%==0
 $log "Skipping metadata parsing"
 $else.metadata
 $log "Parsing run metadata"
+$ife %buildmodel%=1 $setglobal metadatalog 1
 $include "%sourcedir%/metadata.gms"
 $endif.metadata
+
 $include "%sourcedir%/data_inheritance.gms"
 
 * ==== run remix ====
