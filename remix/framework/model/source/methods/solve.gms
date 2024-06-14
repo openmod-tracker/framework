@@ -114,7 +114,7 @@ put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %threads%" /;
 put "barconvtol %accuracy%" /;
-readparams bardensethresh.prm
+readparams bardensethresh.prm /;
 putclose;
 
 $elseifi.solver %solver%==copt
