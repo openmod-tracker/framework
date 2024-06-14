@@ -35,6 +35,9 @@ $if not set barstartalg     $set barstartalg     1
 $if not set barcolnz        $set barcolnz        0
 $if not set rerun           $set rerun           0
 
+* ==== gurobi options ====
+$if not set bardense        $set bardense        200
+
 * ==== copt options ====
 $if not set dualize         $set dualize         -1
 $if not set barhomogeneous  $set barhomogeneous  -1
