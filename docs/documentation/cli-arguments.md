@@ -44,6 +44,7 @@ remix run <argument>
 | `--method=...` | Choose method: "solve" = run the model with commercial solvers, "pareto" = solve the REMix model once and afterwards run multiple points along the pareto front, "mga" = solve the model once and afterwards maximize the distance metric of indicators, "iternodes" = run the model by iterating through all individual nodes while all connections between nodes are ignored, "pips" = build an annotated *.gdx file for PIPS-IPM++, default "solve" |
 | `--gdx_mipconverter=...` | Write the MIP features for converters into the results file |
 | `--gdx_mipstorage=...` | Write the MIP features for storage technologies into the results file |
+| `--bardense=...` | Number of non-zero entries above which Gurobi solver will treat columns as dense, not set by default |
 
 ## Important GAMS arguments
 
@@ -62,11 +63,13 @@ remix run <argument>
 | `--datacheck=...` | datacheck=2 will make CPLEX give out warnings about disproportionate values (which lead to numerical difficulties = non-optimal solutions) at the beginning of the optimization, default 0 |
 | `--iis=...` | *.gdx file with all infeasible equations (if any), default 0 |
 | `--names=...` | Write out actual variable names into *.lst file in case of error, default 0 |
+| `--barcolnz=...` | Number of non-zero entries above which CPLEX solver will treat columns as dense, default 0 (which means parameter is determined dynamically) |
 
 ```{note}
 Full list of available command-line arguments for
 
 - [GAMS core parameters](https://www.gams.com/latest/docs/UG_GamsCall.html#UG_GamsCall_ListOfCommandLineParameters)
 - [CPLEX solver](https://www.gams.com/latest/docs/S_CPLEX.html)
+- [Gurobi solver](https://www.gams.com/latest/docs/S_GUROBI.html)
 - [XPRESS solver](https://www.gams.com/latest/docs/S_XPRESS.html)
 ```
