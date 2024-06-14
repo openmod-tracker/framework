@@ -114,11 +114,8 @@ put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %threads%" /;
 put "barconvtol %accuracy%" /;
+put readparams bardensethresh.prm /;
 putclose;
-
-$onEcho.guro_par >> "%gams.optdir%gurobi.opt"
-readparams bardensethresh.prm
-$offEcho.guro_par
 
 $elseifi.solver %solver%==copt
 $ife %barorder%=-2 $set barorder 1
