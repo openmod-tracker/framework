@@ -36,7 +36,9 @@ $if not set barcolnz        $set barcolnz        0
 $if not set rerun           $set rerun           0
 
 * ==== gurobi options ====
-
+$onEcho.bardensethresh > bardensethresh.prm
+GURO_PAR_BARDENSETHRESH                          200
+$offEcho.bardensethresh
 
 * ==== copt options ====
 $if not set dualize         $set dualize         -1
@@ -112,6 +114,7 @@ put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %threads%" /;
 put "barconvtol %accuracy%" /;
+readparams bardensethresh.prm
 putclose;
 
 $elseifi.solver %solver%==copt
