@@ -35,11 +35,6 @@ $if not set barstartalg     $set barstartalg     1
 $if not set barcolnz        $set barcolnz        0
 $if not set rerun           $set rerun           0
 
-* ==== gurobi options ====
-$onEcho.bardensethresh > bardensethresh.prm
-GURO_PAR_BARDENSETHRESH                          200
-$offEcho.bardensethresh
-
 * ==== copt options ====
 $if not set dualize         $set dualize         -1
 $if not set barhomogeneous  $set barhomogeneous  -1
@@ -114,11 +109,15 @@ put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %threads%" /;
 put "barconvtol %accuracy%" /;
+$if set bardense put "readparams %gams.optdir%gurobi.prm" /;
 putclose;
 
-$onEcho.guro_par >> "%gams.optdir%gurobi.opt"
-readparams bardensethresh.prm
-$offEcho.guro_par
+$ifthen.bardense set bardense
+file prm / "%gams.optdir%gurobi.prm" /;
+put prm;
+put "GURO_PAR_BARDENSETHRESH %bardense%" /;
+putclose;
+$endif.bardense
 
 $elseifi.solver %solver%==copt
 $ife %barorder%=-2 $set barorder 1
