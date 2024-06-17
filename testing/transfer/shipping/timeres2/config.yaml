@@ -1,0 +1,12 @@
+remix_parameters:
+  crossover: 1
+  roundts: 1
+  timeend: 12
+  datadir: ../data
+  timeres: 2
+
+metrics:
+  runtime: <=50
+
+check_symbols:
+  - commodity_balance

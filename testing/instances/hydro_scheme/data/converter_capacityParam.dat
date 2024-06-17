@@ -1,0 +1,10 @@
+                          unitsUpperLimit
+DE . 2020 . CCGT_CH4                  0.0
+DE . 2020 . GT_CH4                    0.0
+DE . 2020 . LiIon                     inf
+DE . 2020 . PV                      400.0
+DE . 2020 . Wind_onshore            240.0
+DE . 2020 . Turb_AB                  50.0
+DE . 2020 . Turb_AC                 200.0
+DE . 2020 . Turb_BC                  50.0
+DE . 2020 . Turb_Co                  30.0

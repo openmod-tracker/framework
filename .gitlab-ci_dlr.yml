@@ -79,6 +79,7 @@ setup-tests:
     - python -m virtualenv /tmp/gitlab-runner/envs/ci-remix-test
     - source /tmp/gitlab-runner/envs/ci-remix-test/bin/activate
     - pip install -e .[dev,polars,excel]
+    - pip install pytest-xdist
     - pip install gams[transfer] --find-links "$(which gams | xargs dirname)/api/python/bdist"
     - remix build_schemas
   rules:
@@ -120,7 +121,7 @@ unit-tests:
   before_script:
     - !reference [.test_python_rules, before_script]
   script:
-    - coverage run --source=remix -m pytest --basetemp=temp testing --mode=solve -k "not instances and not tutorials" remix --doctest-modules
+    - coverage run --source=remix -m pytest -n auto --basetemp=tmp_pytest testing --mode=solve -k "not instances and not tutorials" remix --doctest-modules
     - coverage report
     - coverage xml
   rules:
@@ -140,7 +141,7 @@ test-remix:
   before_script:
     - !reference [.test_gams_rules, before_script]
   script:
-    - remix test
+    - pytest -n auto --basetemp=tmp_pytest testing/test_instances.py
   rules:
     - !reference [.test_gams_rules, rules]
   artifacts:
