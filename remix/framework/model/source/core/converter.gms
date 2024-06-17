@@ -606,6 +606,7 @@ converter_unitsUsingActivity_MIP.up(timeModelToCalc,nodesModel,years,converter_t
 * Add parameter for fixing capacities during myopic runs
 parameter converter_unitsDelta_upper(nodesModel,years,converter_techs);
 parameter converter_unitsDelta_lower(nodesModel,years,converter_techs);
+parameter converter_unitsDelta_decom(nodesModel,years,converter_techs,vintage);
 
 * ==== declaration of equations ====
 
@@ -695,7 +696,10 @@ Eq_converter_unitsBalance(nodesModelSel,yearsSel,converter_techs,vintage)
     + converter_unitsBuild(nodesModelSel,yearsSel,converter_techs,vintage)
         $converter_availTech(nodesModelSel,yearsSel,converter_techs,vintage)
     - converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)
-        $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage);
+        $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+    + converter_unitsDelta_decom(nodesModelSel,yearsSel,converter_techs,vintage)
+        $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+        ;
 
 * // ### Converter Units Fixed Decommission
 * // Restricts the fixed decommissioning of units over the planning period.
