@@ -107,6 +107,8 @@ $ife %barrier%=1 put "method 2" /;
 $ife %iis%>0 put "iis %iis%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
+$if set predual put "predual %predual%" /;
+$if set aggfill put "aggfill %aggfill%" /;
 put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %threads%" /;
