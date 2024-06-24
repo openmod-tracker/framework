@@ -18,7 +18,12 @@ from remix.framework.schema.parser import main as parse
 LATEST = Path(__versionhome__).joinpath("schema").joinpath("input").joinpath("json")
 METADATA_EXISTS = LATEST.exists()
 METADATA_ISEMPTY = not any(LATEST.iterdir()) if METADATA_EXISTS else True
-LOCAL_PROFILE = Path(__remixhome__).joinpath("specifications").joinpath("frictionless").joinpath("table-schema.json")
+LOCAL_PROFILE = (
+    Path(__remixhome__)
+    .joinpath("specifications")
+    .joinpath("frictionless")
+    .joinpath("table-schema.json")
+)
 PROFILE = "https://specs.frictionlessdata.io/schemas/table-schema.json"
 
 
@@ -45,7 +50,7 @@ class Manager:
                 response = requests.get(PROFILE)
                 if response.status_code == 200:
                     validation_profile = response.json()
-                    with open(LOCAL_PROFILE, "w") as fp:
+                    with open(LOCAL_PROFILE, "w", encoding="utf-8") as fp:
                         json.dump(validation_profile, fp)
                 else:
                     logging.INFO(
@@ -53,7 +58,7 @@ class Manager:
                     )
                     return
             else:
-                with open(LOCAL_PROFILE, "r") as fp:
+                with open(LOCAL_PROFILE, "r", encoding="utf-8") as fp:
                     validation_profile = json.load(fp)
             validator_class = jsonschema.validators.validator_for(validation_profile)
             validator = validator_class(validation_profile)
@@ -100,7 +105,12 @@ class Manager:
             If an invalid version is given.
         """
         available_versions = list(Path(__remixhome__).iterdir())
-        available_versions = [s for s in available_versions if (bool(re.search(r"\d*\.\d*\.\d*", str(s)))) or (f"{__version__}" in str(s))]
+        available_versions = [
+            s
+            for s in available_versions
+            if (bool(re.search(r"\d*\.\d*\.\d*", str(s))))
+            or (f"{__version__}" in str(s))
+        ]
         schema_dict = {PurePath(s).parts[-1]: s for s in available_versions}
         latest_version = LATEST.as_posix()
 
@@ -192,7 +202,7 @@ class Manager:
         dict
             Dictionary with a single schema information.
         """
-        with open(os.path.join(path), "rb") as f:
+        with open(os.path.join(path), "rb", encoding="utf-8") as f:
             schema = json.loads(f.read())
         return schema
 
