@@ -202,7 +202,7 @@ class Manager:
         dict
             Dictionary with a single schema information.
         """
-        with open(os.path.join(path), "rb", encoding="utf-8") as f:
+        with open(os.path.join(path), "r", encoding="utf-8") as f:
             schema = json.loads(f.read())
         return schema
 
