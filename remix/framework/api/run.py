@@ -201,11 +201,10 @@ def run_remix(**kwargs):
 
     # Poll process.stdout to show stdout live
     while True:
-        output = process.stdout.readline()
-        if process.poll() is not None:
+        text = process.stdout.readline().decode("utf-8", "ignore")
+        if not text:
             break
-        if output:
-            print(output.strip().decode("ascii"))
+        print(text, end='', flush=True)
 
     # success
     return process.returncode
