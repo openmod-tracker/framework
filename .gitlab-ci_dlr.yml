@@ -121,7 +121,7 @@ unit-tests:
   before_script:
     - !reference [.test_python_rules, before_script]
   script:
-    - coverage run --source=remix -m pytest -n auto --dist=loadfile --basetemp=tmp_pytest testing --mode=solve -k "not instances and not tutorials" remix --doctest-modules
+    - coverage run --source=remix -m pytest --basetemp=tmp_pytest testing --mode=solve -k "not instances and not tutorials" remix --doctest-modules
     - coverage report
     - coverage xml
   rules:
