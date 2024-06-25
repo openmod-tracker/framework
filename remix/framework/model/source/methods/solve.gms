@@ -23,12 +23,12 @@ $if not set accuracy        $set accuracy        1e-6
 $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
-$if not set barorder        $set barorder        -2
+$if not set barorder        $set barorder       -2
+$if not set predual         $set predual        -2
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
 $if not set scaind          $set scaind          0
-$if not set predual         $set predual         -1
 $if not set parallel        $set parallel        1
 $if not set baralg          $set baralg          0
 $if not set barstartalg     $set barstartalg     1
@@ -69,6 +69,7 @@ remix.holdFixed = %holdfixed%;
 
 $iftheni.solver %solver%==cplex
 $ife %barorder%=-2 $set barorder 3
+$ife %predual%=-2 $set predual -1
 
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
@@ -98,6 +99,7 @@ putclose;
 
 $elseifi.solver %solver%==gurobi
 $ife %barorder%=-2 $set barorder 1
+$ife %predual%=-2 $set predual 0
 
 file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
