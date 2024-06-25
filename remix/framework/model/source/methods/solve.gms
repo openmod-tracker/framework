@@ -23,12 +23,12 @@ $if not set accuracy        $set accuracy        1e-6
 $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
-$if not set barorder        $set barorder        -2
+$if not set barorder        $set barorder       -2
+$if not set predual         $set predual        -2
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
 $if not set scaind          $set scaind          0
-$if not set predual         $set predual         -1
 $if not set parallel        $set parallel        1
 $if not set baralg          $set baralg          0
 $if not set barstartalg     $set barstartalg     1
@@ -36,7 +36,6 @@ $if not set barcolnz        $set barcolnz        0
 $if not set rerun           $set rerun           0
 
 * ==== gurobi options ====
-
 
 * ==== copt options ====
 $if not set dualize         $set dualize         -1
@@ -70,6 +69,7 @@ remix.holdFixed = %holdfixed%;
 
 $iftheni.solver %solver%==cplex
 $ife %barorder%=-2 $set barorder 3
+$ife %predual%=-2 $set predual -1
 
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
@@ -99,6 +99,7 @@ putclose;
 
 $elseifi.solver %solver%==gurobi
 $ife %barorder%=-2 $set barorder 1
+$ife %predual%=-2 $set predual 0
 
 file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
@@ -108,11 +109,21 @@ $ife %barrier%=1 put "method 2" /;
 $ife %iis%>0 put "iis %iis%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
+$if set predual put "predual %predual%" /;
+$if set aggfill put "aggfill %aggfill%" /;
 put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %threads%" /;
 put "barconvtol %accuracy%" /;
+$if set bardense put "readparams %gams.optdir%gurobi.prm" /;
 putclose;
+
+$ifthen.bardense set bardense
+file prm / "%gams.optdir%gurobi.prm" /;
+put prm;
+put "GURO_PAR_BARDENSETHRESH %bardense%" /;
+putclose;
+$endif.bardense
 
 $elseifi.solver %solver%==copt
 $ife %barorder%=-2 $set barorder 1
