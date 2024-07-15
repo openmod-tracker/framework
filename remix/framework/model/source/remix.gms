@@ -38,6 +38,7 @@ $include "%sourcedir%/core/balance.gms"
 
 $include "%sourcedir%/accounting/equations.gms"
 $include "%sourcedir%/optiframe.gms"
+$include "%sourcedir%/model_properties.gms"
 
 Model remix /
   M_converter
