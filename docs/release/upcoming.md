@@ -2,7 +2,20 @@ Major update with new features and some breakout changes to input.
 
 ## Feature changes:
 
+* If you use the `Instance.parameter.add()` method, the list of available names
+  is included in the error message, in case you specify a name, which is not
+  available (useful, if you had a typo). (!415)
+* If you are using gurobi as a solver, you can now specify the amount of
+  non-zeros above which a column will be treated as dense. (!410)
+
 ## Technical changes:
+
+* pytest-xdist is only applied in the testing of gitlab-ci and not for local
+  installation. (!408)
+* numpy was constrained to `<2.0` because of incompatibility issues of a couple
+  of dependencies. (!411)
+* If very long filepaths and the Gurobi solver with the dense columns option are
+  used REMix crashed during decode("ascii"), "utf-8" is now used instead. (!412)
 
 ## Breaking changes to input:
 
