@@ -13,3 +13,8 @@
 ## Updated test cases
 
 (Please indicate here if any test cases have been manually updated and the necessity to do so)
+
+## Updated the release notes
+
+- [ ] I updated the **upcoming.md** file in the `docs/release/` path with the
+  changes and a link to this merge request.
