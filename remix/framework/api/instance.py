@@ -456,12 +456,14 @@ def container_factory(descriptor, name="Container"):
             Raises
             ------
             AttributeError
-                If the label is available.
+                If the label is not valid.
             """
             if label not in self._attrs:
                 msg = (
-                    f"The Instance {self.name} does not have any data with the label '{label}'. Please check, if you "
-                    "specified the correct label."
+                    f"The Instance '{self.name}' does not have any data with "
+                    f"the label '{label}'. Please check if you specified the "
+                    "correct label. The following labels are available: \n"
+                    f"{', '.join(self._attrs)}"
                 )
                 raise AttributeError(msg)
 
