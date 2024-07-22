@@ -120,7 +120,7 @@ class Instance(DirectoryDataset):
             self.result = GDXEval(f"{resultdir}/{resultfile}.gdx")
         return status
 
-    def write(self, output_path=None, inspect=False, fileformat="csv", infer=True, reassign=False, **kwargs):
+    def write(self, output_path=None, inspect=False, fileformat="csv", infer=True, reassign=False, fill_missing_with_defaults=False, **kwargs):
         """Main inheritance method. Converts dataframes into .csv or .dat files.
 
         Other parameters available are documented in the method of the parent class:
@@ -154,7 +154,7 @@ class Instance(DirectoryDataset):
                 self.datadir = output_path
         if not os.path.exists(output_path):
             os.makedirs(output_path)
-        dataframes = self.build_dataframes_to_write()
+        dataframes = self.build_dataframes_to_write(fill_missing_with_defaults)
         dataframes = super().write(output_path, inspect=inspect, fileformat=fileformat, dataframes=dataframes, **kwargs)
 
         return dataframes
@@ -254,7 +254,7 @@ class Instance(DirectoryDataset):
         }
         self.dataframes = dataframes
 
-    def build_dataframes_to_write(self):
+    def build_dataframes_to_write(self, fill_missing_with_defaults):
         """Build the DataFrames before writing.
 
         This method allows to fill missing values with default values and checking for datatypes.
@@ -266,7 +266,12 @@ class Instance(DirectoryDataset):
         """
         sets = self.set.serialize()
         sets = {f"set_{k}": v for k, v in sets.items()}
-        parameters = self.parameter.get_dataframes_with_defaults()
+
+        if fill_missing_with_defaults:
+            parameters = self.parameter.get_dataframes_with_defaults()
+        else:
+            parameters = self.parameter.serialize()
+
         timeseries = self.profile.serialize()
         maps = self.map.serialize()
         maps = {f"map_{k}": v for k, v in maps.items()}
