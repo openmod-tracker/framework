@@ -1,8 +1,9 @@
 cff-version: 1.2.0
-message: "Please cite this software using the metadata from 'preferred-citation'."
+message: "If you use this software, please cite our article in the Journal of Open Source Software."
 title: "REMix - Renewable Energy Mix"
 repository: "https://gitlab.com/dlr-ve/esy/remix/framework"
 url: "https://dlr-ve.gitlab.io/esy/remix/framework/dev/index.html"
+doi: 10.5281/zenodo.11653916
 license: BSD-3-Clause
 authors:
   - name: "REMix Developers"
@@ -12,58 +13,71 @@ contact:
     name: "Hans Christian Gils"
     affiliation: "German Aerospace Center (DLR), Institute of Networked Energy Systems, Curiestr. 4, 70563 Stuttgart, Germany"
 type: software
-version: 0.9.7
+version: 0.10.1
 keywords: 
   - "energy systems modeling"
   - optimization
   - renewable
   - "energy systems"
 preferred-citation:
-  title: "REMix: A GAMS-based framework for energy system optimization models."
-  type: article
-  year: 2023
   authors:
-    - family-names: Wetzel
-      given-names: Manuel
-      orcid: https://orcid.org/0000-0001-7838-2414
-    - family-names: "Arellano Ruiz"
-      given-names: "Eugenio Salvador"
-      orcid: https://orcid.org/0000-0003-2508-3976
-    - family-names: Witte
-      given-names: Francesco
-      orcid: https://orcid.org/0000-0003-4019-039
-    - family-names: Schmugge
-      given-names: Jens
-      orcid: https://orcid.org/0000-0002-8889-682X
-    - family-names: Sasanpour
-      given-names: Shima
-      orcid: https://orcid.org/0000-0002-7502-6841
-    - family-names: Yeligeti
-      given-names: Madhura
-      orcid: https://orcid.org/0000-0002-9643-465X
-    - family-names: Miorelli
-      given-names: Fabia
-      orcid: https://orcid.org/0000-0001-5095-5401
-    - family-names: Buschmann
-      given-names: Jan
-    - family-names: Cao
-      given-names: Karl-Kiên
-      orcid: https://orcid.org/0000-0002-9720-0337
-    - family-names: Wulff
-      given-names: Niklas
-      orcid: https://orcid.org/0000-0002-4659-6984
-    - family-names: Gardian
-      given-names: Hedda
-      orcid: https://orcid.org/0000-0003-1113-0225
-    - family-names: Rubbert
-      given-names: Alexander
-      orcid: https://orcid.org/0000-0001-6621-9900
-    - family-names: Fuchs
-      given-names: Benjamin
-      orcid: https://orcid.org/0000-0002-7820-851X
-    - family-names: Scholz
-      given-names: Yvonne
-      orcid: https://orcid.org/0000-0002-1633-3825
-    - family-names: Gils
-      given-names: "Hans Christian"
-      orcid: https://orcid.org/0000-0001-6745-6609
+  - family-names: Wetzel
+    given-names: Manuel
+    orcid: "https://orcid.org/0000-0001-7838-2414"
+  - family-names: Ruiz
+    given-names: Eugenio Salvador Arellano
+    orcid: "https://orcid.org/0000-0003-2508-3976"
+  - family-names: Witte
+    given-names: Francesco
+    orcid: "https://orcid.org/0000-0003-4019-0390"
+  - family-names: Schmugge
+    given-names: Jens
+    orcid: "https://orcid.org/0000-0002-8889-682X"
+  - family-names: Sasanpour
+    given-names: Shima
+    orcid: "https://orcid.org/0000-0002-7502-6841"
+  - family-names: Yeligeti
+    given-names: Madhura
+    orcid: "https://orcid.org/0000-0002-9643-465X"
+  - family-names: Miorelli
+    given-names: Fabia
+    orcid: "https://orcid.org/0000-0001-5095-5401"
+  - family-names: Buschmann
+    given-names: Jan
+    orcid: "https://orcid.org/0009-0002-8626-8413"
+  - family-names: Cao
+    given-names: Karl-Kiên
+    orcid: "https://orcid.org/0000-0002-9720-0337"
+  - family-names: Wulff
+    given-names: Niklas
+    orcid: "https://orcid.org/0000-0002-4659-6984"
+  - family-names: Gardian
+    given-names: Hedda
+    orcid: "https://orcid.org/0000-0003-1113-0225"
+  - family-names: Rubbert
+    given-names: Alexander
+    orcid: "https://orcid.org/0000-0001-6621-9900"
+  - family-names: Fuchs
+    given-names: Benjamin
+    orcid: "https://orcid.org/0000-0002-7820-851X"
+  - family-names: Scholz
+    given-names: Yvonne
+    orcid: "https://orcid.org/0000-0002-1633-3825"
+  - family-names: Gils
+    given-names: Hans Christian
+    orcid: "https://orcid.org/0000-0001-6745-6609"
+  date-published: 2024-07-08
+  doi: 10.21105/joss.06330
+  issn: 2475-9066
+  issue: 99
+  journal: Journal of Open Source Software
+  publisher:
+    name: Open Journals
+  start: 6330
+  title: "REMix: A GAMS-based framework for optimizing energy system
+    models"
+  type: article
+  url: "https://joss.theoj.org/papers/10.21105/joss.06330"
+  volume: 9
+title: "REMix: A GAMS-based framework for optimizing energy system
+  models"
