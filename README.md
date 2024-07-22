@@ -91,7 +91,8 @@ in the [technical documentation](https://dlr-ve.gitlab.io/esy/remix/framework/de
 
 ## Citing REMix
 
-[![DOI](https://joss.theoj.org/papers/10.21105/joss.06330/status.svg)](https://doi.org/10.21105/joss.06330)
+* [Wetzel et al. (2024): "REMix: A GAMS-based framework for optimizing energy system models"](https://doi.org/10.21105/joss.06330)
+
 
 ## Latest publications using REMix
 
