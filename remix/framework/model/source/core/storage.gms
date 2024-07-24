@@ -298,7 +298,7 @@ storage_decomTech(nodesModel,years,storage_techs,vintage)
   $(sum(years_a$storage_usedTech(nodesModel,years_a,storage_techs,vintage), 1)
     and sum(yearsToCalc
       $(sameas(years, yearsToCalc)
-        and yearsToCalc.val >= smin(years_a$storage_availTech(nodesModel,years_a,storage_techs,vintage), years_a.val) + storage_techParam(storage_techs,vintage,"lifeTime")
+        and yearsToCalc.val >= smin(years_a$storage_availTech(nodesModel,years_a,storage_techs,vintage), years_a.val)
         and yearsToCalc.val <= smax(years_a$storage_availTech(nodesModel,years_a,storage_techs,vintage), years_a.val) + storage_techParam(storage_techs,vintage,"lifeTime")), 1))
   = yes;
 
