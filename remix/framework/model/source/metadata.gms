@@ -58,7 +58,8 @@ $log ### Metadata ###
 $offVerbatim
 $log Using REMix version %remixversion%
 $log Using GAMS version %system.GamsReleaseMaint%
-$log Using data directory %datadir% and scenario directory %scendir%
+$log Using data directory %datadir% 
+$log Using scenario directory %scendir%
 $log Using framework path %sourcedir%
 $log Using project path %datadir%%scendir%
 $log Using instance directory %instancedir%
