@@ -16,5 +16,5 @@
 
 ## Updated the release notes
 
-- [ ] I updated the **upcoming.md** file in the `docs/release/` path with the
+- [ ] I updated the **upcoming.md** file in the `docs/releases/` path with the
   changes and a link to this merge request.
