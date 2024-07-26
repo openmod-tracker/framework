@@ -773,7 +773,7 @@ class TestInstance:
         inst.parameter.add(df, "converter_capacityparam")
 
         # the written data must have the "unitsLowerLimit" column, as the value 0.0 is explicitly set in the default dataframes
-        inst.write(fileformat="dat")
+        inst.write(fileformat="dat", fill_missing_with_defaults=True)
         datcontents = read_dat(
             os.path.join(inst.datadir, "converter_capacityparam.dat")
         )
@@ -783,7 +783,7 @@ class TestInstance:
         inst.parameter.converter_capacityparam.loc[
             idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"
         ] = np.nan
-        inst.write(fileformat="dat")
+        inst.write(fileformat="dat", fill_missing_with_defaults=True)
         datcontents = read_dat(
             os.path.join(inst.datadir, "converter_capacityparam.dat")
         )
@@ -793,7 +793,7 @@ class TestInstance:
         inst.parameter.converter_capacityparam.loc[
             idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"
         ] = 0.0
-        inst.write(fileformat="dat")
+        inst.write(fileformat="dat", fill_missing_with_defaults=True)
         datcontents = read_dat(
             os.path.join(inst.datadir, "converter_capacityparam.dat")
         )
@@ -841,7 +841,7 @@ class TestInstance:
         assert model.parameter.defaults["converter_capacityparam"]["unitsBuild"] == 0.5
 
         model.datadir = tmp_path_factory.mktemp("tmp")
-        model.write(fileformat="dat")
+        model.write(fileformat="dat", fill_missing_with_defaults=True)
         datcontents = read_dat(
             os.path.join(model.datadir, "converter_capacityparam.dat")
         )
@@ -868,7 +868,7 @@ class TestInstance:
         model.parameter.converter_capacityparam.loc[:, "noExpansion"] = np.inf
         model.datadir = tmp_path_factory.mktemp("tmp")
         with pytest.raises(IntCastingNaNError):
-            model.write(fileformat="dat")
+            model.write(fileformat="dat", fill_missing_with_defaults=True)
 
     def test_sorted_sets(self):
         model = Instance()
