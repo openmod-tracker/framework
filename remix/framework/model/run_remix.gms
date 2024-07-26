@@ -2,7 +2,7 @@
 * SPDX-License-Identifier: BSD-3-Clause
 
 * ==== REMix version number ====
-$setglobal remixversion 0.10.0
+$setglobal remixversion 0.11.0
 
 * ==== global settings ====
 $if not set sourcedir           $setglobal sourcedir                 %gams.workdir%%system.dirsep%source
