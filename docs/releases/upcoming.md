@@ -17,6 +17,8 @@ Small update with a few changes and a breaking change to input.
   of dependencies. (!411)
 * If very long filepaths and the Gurobi solver with the dense columns option are
   used, REMix crashed during decode("ascii"), "utf-8" is now used instead. (!412)
+* Previous template "merge_request" is now "Default" when opening up a new Merge
+Request on GitLab. (!421)
 
 ## Breaking changes to input:
 
