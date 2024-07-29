@@ -9,8 +9,8 @@ Small update with a few changes and a breaking change to input.
   non-zeros above which a column will be treated as dense via the new "bardense"
   argument. (!410)
 * Bugfix: The '_fill_ts': boolean variable in GDXEval.get_symbol can now be passed
-  down to read_gdx_symol and is not alwaly True. This decreases the loading time 
-  significantl. (!420)
+  down to read_gdx_symol and is not always True. This decreases the loading time
+  significantly. (!420)
 
 
 ## Technical changes:
@@ -19,7 +19,7 @@ Small update with a few changes and a breaking change to input.
   installation. (!408)
 * `numpy` was constrained to `<2.0` because of incompatibility issues of a couple
   of dependencies. (!411)
-* If very long filepaths and the Gurobi solver with the dense columns option are
+* If very long file paths and the Gurobi solver with the dense columns option are
   used, REMix crashed during decode("ascii"), "utf-8" is now used instead. (!412)
 
 ## Breaking changes to input:
