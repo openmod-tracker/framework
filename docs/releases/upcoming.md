@@ -8,6 +8,10 @@ Small update with a few changes and a breaking change to input.
 * If you are using Gurobi as your solver, you can now specify the amount of
   non-zeros above which a column will be treated as dense via the new "bardense"
   argument. (!410)
+* Bugfix: The '_fill_ts': boolean variable in GDXEval.get_symbol can now be passed
+  down to read_gdx_symol and is not alwaly True. This decreases the loading time 
+  significantl. (!420)
+
 
 ## Technical changes:
 
