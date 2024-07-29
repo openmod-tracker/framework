@@ -6,13 +6,13 @@
     "D.2020.GT_CH4.Elec.build": 120.0,
     "D.2020.GT_CH4.Elec.decom": 120.0,
     "D.2020.GT_CH4.Elec.total": 120.0,
-    "D.2020.GT_CH4.Elec.upperLimit": 240.0,
+    "D.2020.GT_CH4.Elec.upperLimit": 120.0,
     "global.2010.GT_CH4.Elec.build": 120.0,
     "global.2010.GT_CH4.Elec.total": 120.0,
     "global.2010.GT_CH4.Elec.upperLimit": 120.0,
     "global.2020.GT_CH4.Elec.build": 120.0,
     "global.2020.GT_CH4.Elec.decom": 120.0,
     "global.2020.GT_CH4.Elec.total": 120.0,
-    "global.2020.GT_CH4.Elec.upperLimit": 240.0
+    "global.2020.GT_CH4.Elec.upperLimit": 120.0
   }
 }
