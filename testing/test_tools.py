@@ -132,7 +132,7 @@ class TestGDX:
         ).exists(), "the map symbol was not exported correctly"
 
     def test_fill_missing_values_in_timeseries(self, example_gdx):
-        commodity_balance = read_gdx_symbol(example_gdx, "commodity_balance")
+        commodity_balance = read_gdx_symbol(example_gdx, "commodity_balance", fill_ts=False)
         timeModeltoCalc = read_gdx_symbol(example_gdx, "timeModeltoCalc")
         filled = fill_missing_values_in_timeseries(commodity_balance, timeModeltoCalc)
         pv_example = filled.loc[:, "CH_IT", "2020", "PV", "Elec"]
