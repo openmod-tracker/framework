@@ -11,6 +11,9 @@ Small update with a few changes and a breaking change to input.
 * Bugfix: The '_fill_ts': boolean variable in GDXEval.get_symbol can now be passed
   down to read_gdx_symol and is not always True. This decreases the loading time
   significantly. (!420)
+* The "barcolnz" parameter of the CPLEX solver is set to "bardense" if given
+  (previously only worked with Gurobi solver). It is overwriting the "barcolnz"
+  parameter if both are given. (!419)
 
 
 ## Technical changes:
