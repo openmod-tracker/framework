@@ -1,0 +1,4 @@
+                          usesFixedProfile  usesLowerProfile  usesUpperSum
+D . 2020 . Demand . Elec               1.0               0.0           0.0
+D . 2020 . Import . CH4                0.0               1.0           1.0
+D . 2020 . Slack . Elec                0.0               1.0           1.0

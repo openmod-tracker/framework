@@ -1,0 +1,14 @@
+{
+  "storage_caps": {
+    "D.2010.LiIonBattery.Elec_LiIon.build": 50.0,
+    "D.2010.LiIonBattery.Elec_LiIon.total": 50.0,
+    "D.2010.LiIonBattery.Elec_LiIon.upperLimit": 50.0,
+    "D.2020.LiIonBattery.Elec_LiIon.total": 50.0,
+    "D.2020.LiIonBattery.Elec_LiIon.upperLimit": 50.0,
+    "global.2010.LiIonBattery.Elec_LiIon.build": 50.0,
+    "global.2010.LiIonBattery.Elec_LiIon.total": 50.0,
+    "global.2010.LiIonBattery.Elec_LiIon.upperLimit": 50.0,
+    "global.2020.LiIonBattery.Elec_LiIon.total": 50.0,
+    "global.2020.LiIonBattery.Elec_LiIon.upperLimit": 50.0
+  }
+}

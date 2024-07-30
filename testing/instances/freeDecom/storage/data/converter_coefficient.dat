@@ -1,0 +1,13 @@
+                                              coefficient
+GT_CH4 . 2010 . Powergen . CH4                     -2.000
+GT_CH4 . 2010 . Powergen . Elec                     1.000
+GT_CH4 . 2020 . Powergen . CH4                     -2.000
+GT_CH4 . 2020 . Powergen . Elec                     1.000
+LiIonBattery . 2010 . Charge . Elec                -1.000
+LiIonBattery . 2010 . Charge . Elec_LiIon           0.949
+LiIonBattery . 2010 . Discharge . Elec              1.000
+LiIonBattery . 2010 . Discharge . Elec_LiIon       -1.054
+LiIonBattery . 2020 . Charge . Elec                -1.000
+LiIonBattery . 2020 . Charge . Elec_LiIon           0.949
+LiIonBattery . 2020 . Discharge . Elec              1.000
+LiIonBattery . 2020 . Discharge . Elec_LiIon       -1.054
