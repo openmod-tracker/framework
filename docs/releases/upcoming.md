@@ -1,0 +1,38 @@
+Small update with a few changes and a breaking change to input.
+
+## Feature changes:
+
+* If you use the `Instance.parameter.add()` method, the list of available names
+  is now included in the error message, in case you specify a name, which is not
+  available (useful if you had a typo). (!415)
+* If you are using Gurobi as your solver, you can now specify the amount of
+  non-zeros above which a column will be treated as dense via the new "bardense"
+  argument. (!410)
+* Bugfix: The '_fill_ts': boolean variable in GDXEval.get_symbol can now be passed
+  down to read_gdx_symol and is not always True. This decreases the loading time
+  significantly. (!420)
+
+
+## Technical changes:
+
+* `pytest-xdist` is only applied in the testing of `gitlab-ci` and not for local
+  installation. (!408)
+* `numpy` was constrained to `<2.0` because of incompatibility issues of a couple
+  of dependencies. (!411)
+* If very long file paths and the Gurobi solver with the dense columns option are
+  used, REMix crashed during decode("ascii"), "utf-8" is now used instead. (!412)
+
+## Breaking changes to input:
+
+* The `Instance` class does not fill missing values with the default ones
+  anymore. Missing values are treated as 0 by GAMS. To retain the old behavior
+  of the `Instance` class, pass `fill_missing_with_defaults` to the `write`
+  method:
+
+  ```instance.write(fill_missing_with_defaults=True)```
+
+  (!416)
+
+## Breaking changes to output:
+
+## Manually updated tests:
