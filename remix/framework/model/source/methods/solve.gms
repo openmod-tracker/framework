@@ -115,7 +115,7 @@ $ife %lpmethod%=2 put 'method 1' /;
 $ife %lpmethod%=3 put 'method 5' /;
 $ife %iis%>0 put "iis %iis%" /;
 put "barorder %barorder%" /;
-put "predual %dualize%" /;
+put "predual %predual%" /;
 put "presolve %presolve%" /;
 <<<<<<< HEAD
 $if set predual put "predual %predual%" /;
@@ -154,7 +154,7 @@ put "relgap %accuracy%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
 put "scaling %scaling%" /;
-put "dualize %dualize%" /;
+put "dualize %predual%" /;
 put "barhomogeneous %barhomogeneous%" /;
 put "threads %threads%" /;
 putclose;
@@ -176,7 +176,11 @@ put "presolve %presolve%" /;
 put "dualize %dualize%" /;
 put "threads %threads%" /;
 put "barGapStop %accuracy%" /;
+<<<<<<< HEAD
 
+=======
+put "dualize %predual%" /;
+>>>>>>> 49442436 (harmonize solver options for predual)
 put "mipRelStop %epgap%" /;
 putclose;
 
