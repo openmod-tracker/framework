@@ -18,6 +18,7 @@ $if not set pathopt         $set pathopt         foresight
 $if not set barrier         $set barrier         1
 $if not set lpmethod        $set lpmethod        6
 $if not set crossover       $set crossover       0
+$if not set predual         $set predual         -1
 $if not set threads         $set threads         4
 $if not set accuracy        $set accuracy        1e-6
 $if not set names           $set names           0
@@ -39,7 +40,6 @@ $if not set rerun           $set rerun           0
 * ==== gurobi options ====
 
 * ==== copt options ====
-$if not set dualize         $set dualize         -1
 $if not set barhomogeneous  $set barhomogeneous  -1
 $if not set presolve        $set presolve        -1
 $if not set scaling         $set scaling         -1
@@ -115,7 +115,7 @@ $ife %lpmethod%=2 put 'method 1' /;
 $ife %lpmethod%=3 put 'method 5' /;
 $ife %iis%>0 put "iis %iis%" /;
 put "barorder %barorder%" /;
-put "predual %dualize%" /;
+put "predual %predual%" /;
 put "presolve %presolve%" /;
 $if set predual put "predual %predual%" /;
 $if set aggfill put "aggfill %aggfill%" /;
@@ -148,7 +148,7 @@ put "relgap %accuracy%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
 put "scaling %scaling%" /;
-put "dualize %dualize%" /;
+put "dualize %predual%" /;
 put "barhomogeneous %barhomogeneous%" /;
 put "threads %threads%" /;
 putclose;
@@ -166,7 +166,7 @@ put "autoscaling %scaling%" /;
 put "presolve %presolve%" /;
 put "threads %threads%" /;
 put "barGapStop %accuracy%" /;
-put "dualize %dualize%" /;
+put "dualize %predual%" /;
 put "mipRelStop %epgap%" /;
 putclose;
 
@@ -201,9 +201,9 @@ $ife %scaling%=0    put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_NONE" /;
 $ife %scaling%<>0   put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_FREE" /;
 $ife %crossover%=0  put "MSK_IPAR_INTPNT_BASIS MSK_BI_NEVER" /;
 $ife %presolve%=1   put "MSK_IPAR_LOG_PRESOLVE 10" /;
-$ife %dualize%=-1   put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_FREE"/;
-$ife %dualize%=0    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_PRIMAL"/;
-$ife %dualize%=1    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_DUAL"/;
+$ife %predual%=-1   put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_FREE"/;
+$ife %predual%=0    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_PRIMAL"/;
+$ife %predual%=1    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_DUAL"/;
 put "MSK_DPAR_MIO_TOL_REL_GAP %epgap%" /;
 put "MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%" /;
 put "MSK_IPAR_NUM_THREADS %threads%" /;
