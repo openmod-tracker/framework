@@ -25,6 +25,9 @@ $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
 $if not set barorder        $set barorder        -2
+$ife %predual%=0            $set dualize         -1
+$ife %predual%=-1           $set dualize         0
+$ife %predual%=1            $set dualize         1
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
@@ -135,7 +138,7 @@ put "relgap %accuracy%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
 put "scaling %scaling%" /;
-put "dualize %predual%" /;
+put "dualize %dualize%" /;
 put "barhomogeneous %barhomogeneous%" /;
 put "threads %threads%" /;
 putclose;
@@ -151,9 +154,10 @@ $ife %crossover%=0  put "crossover 0" /;
 put "barorder %barorder%" /;
 put "autoscaling %scaling%" /;
 put "presolve %presolve%" /;
+put "dualize %dualize%" /;
 put "threads %threads%" /;
 put "barGapStop %accuracy%" /;
-put "dualize %predual%" /;
+
 put "mipRelStop %epgap%" /;
 putclose;
 
