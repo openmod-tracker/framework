@@ -211,7 +211,7 @@ $ife %presolve%=1   put "MSK_IPAR_LOG_PRESOLVE 10" /;
 $ife %predual%=-1   put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_FREE"/;
 $ife %predual%=0    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_PRIMAL"/;
 $ife %predual%=1    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_DUAL"/;
-$ife %iis%<>0 put "iis %iis%" /;
+$ife %iis%<>0       put "MSK_IPAR_INFEAS_REPORT_AUTO MSK_ON"/;
 put "MSK_DPAR_MIO_TOL_REL_GAP %epgap%" /;
 put "MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%" /;
 put "MSK_IPAR_NUM_THREADS %threads%" /;
