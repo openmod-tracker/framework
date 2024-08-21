@@ -15,7 +15,6 @@ Small update with a few changes and a breaking change to input.
   (previously only worked with Gurobi solver). It is overwriting the "barcolnz"
   parameter if both are given. (!419)
 
-
 ## Technical changes:
 
 * `pytest-xdist` is only applied in the testing of `gitlab-ci` and not for local
@@ -43,5 +42,13 @@ Request on GitLab. (!421)
   (!416)
 
 ## Breaking changes to output:
+
+* Previously, units and links could be decommissioned before the end of their
+  lifeTime in certain cases. This is not possible anymore and alters model
+  output wherever it was cheaper to decommission technologies with must-run
+  capacities in favour of expanding other technologies before. (!418)
+* Upper and lower limits of converter, storage and transfer link capacities are
+  now reported correctly, also for more than one vintage year. This was not the
+  case previously. (!418)
 
 ## Manually updated tests:
