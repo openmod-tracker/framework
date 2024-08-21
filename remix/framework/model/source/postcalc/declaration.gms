@@ -113,6 +113,7 @@ parameter storage_units_ext(%scenidx%accNodesModel,nodesModel,accYears,years,tec
 parameter storage_caps(%scenidx%accNodesModel,accYears,techs,commodity,capType) "Storage capacities, aggregated total" ;
 * //
 parameter storage_caps_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,vintage,commodity,capType);
+parameter storage_caps_novintage_ext(%scenidx%accNodesModel,nodesModel,accYears,years,techs,commodity,capType);
 ** // OUTPUT: storage_level_out | OEO_00330012:energy storage content
 * // ### storage_level_out
 * // Title: Storage level
