@@ -27,8 +27,11 @@ Small update with a few changes and a breaking change to input.
 Request on GitLab. (!421)
 * The obsolete parameter "linksDelta" is removed from the parameter list of
   "transfer_linksparam", because it is not part of the framework anymore. The
-  same functionality can be achieved by using an indicator in 
+  same functionality can be achieved by using an indicator in
   "accounting_indicatorbounds_links".
+* New parameters "converter_caps_novintage_ext" and "storage_caps_novintage_ext"
+  are defined to allow reporting of capacity limits correctly irrespective of
+  amount of vintage years.
 
 ## Breaking changes to input:
 
@@ -45,10 +48,10 @@ Request on GitLab. (!421)
 
 * Previously, units and links could be decommissioned before the end of their
   lifeTime in certain cases. This is not possible anymore and alters model
-  output wherever it was cheaper to decommission technologies with must-run
-  capacities in favour of expanding other technologies before. (!418)
-* Upper and lower limits of converter, storage and transfer link capacities are
-  now reported correctly, also for more than one vintage year. This was not the
-  case previously. (!418)
+  output wherever it was cheaper before to decommission technologies with must-run
+  capacities in favor of expanding other technologies. (!418)
+* Upper and lower limits of converter and storage capacities are now reported
+  correctly, also for more than one vintage year. This was not the case
+  previously. (!418)
 
 ## Manually updated tests:
