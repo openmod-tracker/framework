@@ -55,3 +55,6 @@ Request on GitLab. (!421)
   previously. (!418)
 
 ## Manually updated tests:
+
+* All instances that had decommissioning in their results until now had to be
+  updated due to fixed capacity model. (!418)
