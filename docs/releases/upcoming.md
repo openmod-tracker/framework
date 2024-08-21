@@ -8,6 +8,13 @@ Small update with a few changes and a breaking change to input.
 * If you are using Gurobi as your solver, you can now specify the amount of
   non-zeros above which a column will be treated as dense via the new "bardense"
   argument. (!410)
+* Bugfix: The '_fill_ts': boolean variable in GDXEval.get_symbol can now be passed
+  down to read_gdx_symol and is not always True. This decreases the loading time
+  significantly. (!420)
+* The "barcolnz" parameter of the CPLEX solver is set to "bardense" if given
+  (previously only worked with Gurobi solver). It is overwriting the "barcolnz"
+  parameter if both are given. (!419)
+
 
 ## Technical changes:
 
@@ -15,8 +22,10 @@ Small update with a few changes and a breaking change to input.
   installation. (!408)
 * `numpy` was constrained to `<2.0` because of incompatibility issues of a couple
   of dependencies. (!411)
-* If very long filepaths and the Gurobi solver with the dense columns option are
+* If very long file paths and the Gurobi solver with the dense columns option are
   used, REMix crashed during decode("ascii"), "utf-8" is now used instead. (!412)
+* Previous template "merge_request" is now "Default" when opening up a new Merge
+Request on GitLab. (!421)
 
 ## Breaking changes to input:
 

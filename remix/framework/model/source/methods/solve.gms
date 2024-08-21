@@ -32,6 +32,7 @@ $if not set scaind          $set scaind          0
 $if not set parallel        $set parallel        1
 $if not set baralg          $set baralg          0
 $if not set barstartalg     $set barstartalg     1
+$if set bardense            $set barcolnz        %bardense%
 $if not set barcolnz        $set barcolnz        0
 $if not set rerun           $set rerun           0
 

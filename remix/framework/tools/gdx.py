@@ -52,7 +52,9 @@ symbols_without_time = [
 ]
 
 
-def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None, fill_ts=True) -> pd.DataFrame:
+def read_gdx_symbol(
+    gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None, fill_ts=True
+) -> pd.DataFrame:
     """Read in gdx files into pandas.DataFrames with GAMS Transfer.
 
     Parameters
@@ -73,7 +75,9 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None, 
     """
     cont_meta = gt.Container()
     cont_meta.read(gdx_path, records=False)
-    time_symbols = [t for t in ["timeModel", "timeModelToCalc"] if t in cont_meta.listSymbols()]
+    time_symbols = [
+        t for t in ["timeModel", "timeModelToCalc"] if t in cont_meta.listSymbols()
+    ]
 
     cont = gt.Container()
     cont.read(gdx_path, [gdx_symbol] + time_symbols)
@@ -105,17 +109,31 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None, 
     if isinstance(sel_dict, dict):
         df = select_from_dataframe(df, sel_dict)
 
-    if fill_ts and ("timeModel" in df.index.names) and isinstance(df.index, pd.MultiIndex):
+    if (
+        fill_ts
+        and ("timeModel" in df.index.names)
+        and isinstance(df.index, pd.MultiIndex)
+    ):
         if "timeModelToCalc" in cont.listSymbols():
             timetocalc_records = cont.data["timeModelToCalc"].records
-            timetocalc_records.columns = [re.sub("_\d+$", "", c) for c in timetocalc_records.columns]
-            df = fill_missing_values_in_timeseries(df, timetocalc_records.set_index("timeModel"))
+            timetocalc_records.columns = [
+                re.sub("_\d+$", "", c) for c in timetocalc_records.columns
+            ]
+            df = fill_missing_values_in_timeseries(
+                df, timetocalc_records.set_index("timeModel")
+            )
         elif "timeModel" in cont.listSymbols():
             timemodel_records = cont.data["timeModel"].records
-            timemodel_records.columns = [re.sub("_\d+$", "", c) for c in timemodel_records.columns]
-            df = fill_missing_values_in_timeseries(df, timemodel_records.set_index("timeModel"))
+            timemodel_records.columns = [
+                re.sub("_\d+$", "", c) for c in timemodel_records.columns
+            ]
+            df = fill_missing_values_in_timeseries(
+                df, timemodel_records.set_index("timeModel")
+            )
         else:
-            df = fill_missing_values_in_timeseries(df, pd.DataFrame(index=df.index.get_level_values("timeModel").unique()))
+            df = fill_missing_values_in_timeseries(
+                df, pd.DataFrame(index=df.index.get_level_values("timeModel").unique())
+            )
 
     return df
 
@@ -169,7 +187,9 @@ def write_gdx_symbol_as_csv(gdx: str, symbol: str, directory: str):
             df.to_csv(os.path.join(directory, f"{symbol}.csv"))
 
 
-def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: pd.DataFrame) -> pd.DataFrame:
+def fill_missing_values_in_timeseries(
+    df: pd.DataFrame, timemodel: pd.DataFrame
+) -> pd.DataFrame:
     """Fill missing values (0.0) in timeseries.
 
     GAMS truncates the result data where a value is equal to 0. In time series plotting, this is disadvantagous,
@@ -367,7 +387,9 @@ class GDXEval:
         """
         if self._gdx_dict:
             # Build tuple of paths and symbols to be loaded
-            arg_list = tuple((pth, key, sel_dict) for pth in list(self._gdx.values()))
+            arg_list = tuple(
+                (pth, key, sel_dict, self._fill_ts) for pth in list(self._gdx.values())
+            )
 
             # Parallel read-in of partial gdx files
             if self._parallel:
@@ -375,8 +397,8 @@ class GDXEval:
                     df_list = p.starmap(read_gdx_symbol, arg_list)
             else:
                 df_list = [
-                    read_gdx_symbol(pth, key, sel_dict)
-                    for pth, key, sel_dict in arg_list
+                    read_gdx_symbol(pth, key, sel_dict, fill_ts)
+                    for pth, key, sel_dict, fill_ts in arg_list
                 ]
 
             # Concat dataframes with additional scenario index
@@ -387,7 +409,7 @@ class GDXEval:
                 idxn[i] = j
             df.index.names = idxn
         else:
-            df = read_gdx_symbol(self._gdx, key)
+            df = read_gdx_symbol(self._gdx, key, sel_dict, self._fill_ts)
 
         return df
 
