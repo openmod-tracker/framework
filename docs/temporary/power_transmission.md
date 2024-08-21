@@ -72,7 +72,6 @@ After providing information on the technology, we specify the parameters of each
 | linksLowerLimit | Set to the NTC published by ENTSO-E to indicate the intially possible power exchange|
 | linksBuild      | Do not provide this parameter to indicate that it is equal to linksLowerLimit |
 | linksUpperLimit | Set to 15 to allow a maximal capacity expansion for each line up to 15 GW |
-| linksDelta      | Do not provide this parameter to indicate any delta |
 | noExpansion     | Set to 1, if you like to enable capacity expansion for the dedicated line |
 | circuits        | Do not provide this parameter since it is not needed for simple transport models |
 
