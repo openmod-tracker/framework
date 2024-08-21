@@ -57,4 +57,5 @@ Request on GitLab. (!421)
 ## Manually updated tests:
 
 * All instances that had decommissioning in their results until now had to be
-  updated due to fixed capacity model. (!418)
+  updated due to fixed capacity model, i.e. tests `carbonbudget`, `decom`,
+  `mga` and `pareto`. (!418)
