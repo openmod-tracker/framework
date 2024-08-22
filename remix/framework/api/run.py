@@ -66,9 +66,14 @@ def _find_gams_pythonapi():
     if os.getenv("GMSPYTHONLIB") is None:
         if os.name == "posix":
             pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
-            os.environ["GMSPYTHONLIB"] = os.path.join(
-                sysconfig.get_config_var("LIBDIR"), f"libpython{pyver}.so"
-            )
+            if sys.platform.startswith("darwin"):
+                os.environ["GMSPYTHONLIB"] = os.path.join(
+                    sysconfig.get_config_var("LIBDIR"), f"libpython{pyver}.dylib"
+                )
+            else:
+                os.environ["GMSPYTHONLIB"] = os.path.join(
+                    sysconfig.get_config_var("LIBDIR"), f"libpython{pyver}.so"
+                )
         else:
             pyver = f"{sys.version_info.major}{sys.version_info.minor}"
             os.environ["GMSPYTHONLIB"] = os.path.join(pydir, f"python{pyver}.dll")
@@ -196,11 +201,11 @@ def run_remix(**kwargs):
 
     # Poll process.stdout to show stdout live
     while True:
-        output = process.stdout.readline()
+        output = process.stdout.readline().decode("utf-8", "ignore")
         if process.poll() is not None:
             break
         if output:
-            print(output.strip().decode("ascii"))
+            print(output, end='', flush=True)
 
     # success
     return process.returncode

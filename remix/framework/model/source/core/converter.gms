@@ -1,4 +1,4 @@
-* SPDX-FileCopyrightText: Copyright (c) 2023 German Aerospace Center (DLR)
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
 * // # core_converter
@@ -178,6 +178,7 @@ set pc_converter_coefficient
     constant            "Constant Commodity Production | Constant commodity production or usage which is independent of the unit load. | | number | {none} | OEO_00030019:process attribute"
     minLoad             "Minimum Load | Minimum required total unit load to gain access to this activity. | | number | {rate} | OEO_00000339:program parameter"
     maxLoad             "Maximum Load | Maximum allowed total unit load to gain access to this activity. | | number | {rate} | OEO_00000339:program parameter"
+    delay               "Commodity delay | Delay in hours between the activity and the output of the selected commodity. | | number | {none} | OEO_00000339:process attribute"
     /;
 table converter_coefficient(converter_techs,vintage,activity,commodity,pc_converter_coefficient)
 $ondelim
@@ -191,6 +192,7 @@ $if not exist "%instancedir%/converter_coefficient.csv" $if not exist "%instance
 * //  In converter coeffiecients, negative values indicate inputs, positive values outputs.
 * // ```
 * //
+
 ** // INPUT: converter_coefficientprofile | IAO:0000100:data set
 * // ### converter_coefficientprofile
 * // Title: Converter Coefficients Profiles
@@ -355,8 +357,7 @@ converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,ye
         and converter_infiniteUnitLimit(nodesModelToCalc,yearsToCalc,converter_techs))
     = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                 and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf),
-              converter_activityProfileIn_aggTime(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile)
-              * converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit"))
+              converter_activityProfileIn_aggTime(timeModelToCalc,nodesData,yearsToCalc,converter_techs,pc_converter_activityProfile))
     / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ),
             1);
@@ -414,6 +415,11 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
         and converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity) > -1e-3)
   = 0;
 $endif.roundcoefs
+
+* reduce coefficient delay based on time resolution 
+converter_coefficient(converter_techs,vintage,activity,commodity,"delay")
+  $(converter_coefficient(converter_techs,vintage,activity,commodity,"delay"))
+  = ceil(converter_coefficient(converter_techs,vintage,activity,commodity,"delay") / %timeres%);
 
 * ==== prepare partial load behavior parameters ====
 
@@ -899,8 +905,8 @@ $endif.pips
 $iftheni.pips %method%==pips
 $else.pips
 
-* // ### Converter MIP Units Online
-* // Restrict ramping up of unit activity.
+* // ### Converter Units Online
+* // Set converter units online to total converter units for non-MIP case.
 * // {Eq_converter_unitsOnline}
 Eq_converter_unitsOnline(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage)
     $( converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)

@@ -52,6 +52,7 @@ def example_dataframes():
     converter_activityprofile = DataFrame(
         columns=build_timeseries_range(),
         index=MultiIndex.from_product([["DE_BW"], ["2050"], ["tech_a"], ["upper"]]),
+        dtype=float,
     ).fillna(0)
     timeseries = {"converter_activityprofile": converter_activityprofile}
     map_aggregatenodesmodel = DataFrame(
@@ -712,16 +713,16 @@ class TestInstance:
         assert inst.set.indicators == example_dataframes["sets"]["set_indicators"]
 
         assert (
-            inst.parameter.converter_capacityparam["unitsLowerLimit"][0]
+            inst.parameter.converter_capacityparam["unitsLowerLimit"].iloc[0]
             == example_dataframes["parameters"]["converter_capacityparam"][
                 "unitsLowerLimit"
-            ][0]
+            ].iloc[0]
         )
         assert (
-            inst.parameter.accounting_indicatorbounds["discount"][0]
+            inst.parameter.accounting_indicatorbounds["discount"].iloc[0]
             == example_dataframes["parameters"]["accounting_indicatorbounds"][
                 "discount"
-            ][0]
+            ].iloc[0]
         )
 
     def test_assign_attributes_roundtrip(self, temporary_dat_files):
@@ -772,7 +773,7 @@ class TestInstance:
         inst.parameter.add(df, "converter_capacityparam")
 
         # the written data must have the "unitsLowerLimit" column, as the value 0.0 is explicitly set in the default dataframes
-        inst.write(fileformat="dat")
+        inst.write(fileformat="dat", fill_missing_with_defaults=True)
         datcontents = read_dat(
             os.path.join(inst.datadir, "converter_capacityparam.dat")
         )
@@ -782,7 +783,7 @@ class TestInstance:
         inst.parameter.converter_capacityparam.loc[
             idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"
         ] = np.nan
-        inst.write(fileformat="dat")
+        inst.write(fileformat="dat", fill_missing_with_defaults=True)
         datcontents = read_dat(
             os.path.join(inst.datadir, "converter_capacityparam.dat")
         )
@@ -792,7 +793,7 @@ class TestInstance:
         inst.parameter.converter_capacityparam.loc[
             idx["DE_BW", "2050", "tech_a"], "unitsLowerLimit"
         ] = 0.0
-        inst.write(fileformat="dat")
+        inst.write(fileformat="dat", fill_missing_with_defaults=True)
         datcontents = read_dat(
             os.path.join(inst.datadir, "converter_capacityparam.dat")
         )
@@ -840,7 +841,7 @@ class TestInstance:
         assert model.parameter.defaults["converter_capacityparam"]["unitsBuild"] == 0.5
 
         model.datadir = tmp_path_factory.mktemp("tmp")
-        model.write(fileformat="dat")
+        model.write(fileformat="dat", fill_missing_with_defaults=True)
         datcontents = read_dat(
             os.path.join(model.datadir, "converter_capacityparam.dat")
         )
@@ -867,7 +868,7 @@ class TestInstance:
         model.parameter.converter_capacityparam.loc[:, "noExpansion"] = np.inf
         model.datadir = tmp_path_factory.mktemp("tmp")
         with pytest.raises(IntCastingNaNError):
-            model.write(fileformat="dat")
+            model.write(fileformat="dat", fill_missing_with_defaults=True)
 
     def test_sorted_sets(self):
         model = Instance()

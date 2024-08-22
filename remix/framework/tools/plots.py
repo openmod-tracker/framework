@@ -14,20 +14,21 @@ from matplotlib.collections import PatchCollection, LineCollection
 from remix.framework.tools.gdx import GDXEval
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
+import itertools
 
+from typing import Optional
 
 idx = pd.IndexSlice
+
 
 def make_geo_valid(ob):
     return ob if ob.is_valid else make_valid(ob.geoms)
 
 
-def load_polypatches(shp, shp_attr):
+def load_polypatches(shp, shp_attr, crs=3857):
     coll = {}
     with fiona.open(shp, "r") as f:
-        crs_source = pyproj.CRS(f.crs)
-        crs_target = pyproj.CRS('EPSG:3857')
-        project = pyproj.Transformer.from_crs(crs_source, crs_target, always_xy=True).transform
+        project = transform_from_latlon(crs)
         for i in f:
             geo = shape(i["geometry"])
             geo_t = transform(project, geo)
@@ -48,54 +49,79 @@ def load_polypatches(shp, shp_attr):
     return patch_coll
 
 
-def get_cmap(cmap, data, limits):
+def get_cmap(cmap, data, limits: Optional[list[int | float]] = None):
     cmap = matplotlib.cm.get_cmap(cmap)
     if limits is None:
         limits = [None, None]
     if limits[0] is None:
-        limits[0] = float(data.min())
+        limits[0] = data.min().iloc[0]
     if limits[1] is None:
-        limits[1] = float(data.max())
+        limits[1] = data.max().iloc[0]
     return cmap, limits
 
 
-def plot_lines(ax, data, patch_coll, cmap, limits):
+def build_linestrings(centroids: dict):
+    return {(i, j): LineString((i_pos, j_pos)) for i, i_pos in centroids.items() for j, j_pos in centroids.items() if i != j}
+
+
+def transform_from_latlon(crs: int = 3857):
+    crs_source = pyproj.CRS("EPSG:4326")  # lat-lon coord system
+    crs_target = pyproj.CRS(f"EPSG:{crs}")
+
+    return pyproj.Transformer.from_crs(crs_source, crs_target, always_xy=True).transform
+
+
+def plot_lines(ax, data: pd.DataFrame, patch_coll, cmap, limits: Optional[list[int | float]] = None, crs: int = 3857):
+    trans = transform_from_latlon(crs)
     for ikey in data.index.values:
         if ikey in patch_coll:
-            ax.add_collection(
-                LineCollection(
-                    patch_coll[ikey],
-                    edgecolor=cmap(float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0]))),
-                    linewidths=8 * float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0])),
+            if limits is not None:
+                edgecolor = cmap((data.loc[ikey].iloc[0] - limits[0]) / (limits[1] - limits[0]))
+                lwidth = (data.loc[ikey].iloc[0] - limits[0]) / (limits[1] - limits[0])
+            else:
+                edgecolor = "Reds"
+                lwidth = 1/8
+            seg_in_metres = transform(trans, patch_coll[ikey])
+            line_segments = LineCollection(
+                    segments=[list(seg_in_metres.coords)],
+                    edgecolor=edgecolor,
+                    linewidths=8 * lwidth,
                     zorder=2,
                 )
-            )
+
+            ax.add_collection(line_segments)
         else:
-            print(f"Dataframe index {ikey} has no corresponding shape")
+            print(f"DataFrame index {ikey} has no corresponding shape")
 
     return ax
 
 
-def plot_patches(ax, data, patch_coll, cmap, limits):
+def plot_patches(ax, data, patch_coll, cmap, limits: Optional[list[int | float]] = None):
     for ikey in data.index.values:
         if ikey in patch_coll:
+            if limits is not None:
+                facecolor = cmap((data.loc[ikey, "value"] - limits[0]) / (limits[1] - limits[0]))
+            else:
+                facecolor = "Reds"
+
             ax.add_collection(
                 PatchCollection(
                     patch_coll[ikey],
-                    facecolor=cmap(float((data.loc[ikey] - limits[0]) / (limits[1] - limits[0]))),
+                    facecolor=facecolor,
                     edgecolor="k",
                     linewidths=0.3,
                     zorder=2,
                 )
             )
         else:
-            print(f"Dataframe index {ikey} has no corresponding shape")
+            print(f"DataFrame index {ikey} has no corresponding shape")
 
     return ax
 
 
 def plot_background(ax, data, patch_coll):
-    for ikey in data.index.values:
+    nodes = set(itertools.chain.from_iterable(data.index))
+    for ikey in nodes:
         if ikey in patch_coll:
             ax.add_collection(
                 PatchCollection(
@@ -107,20 +133,35 @@ def plot_background(ax, data, patch_coll):
                 )
             )
         else:
-            print(f"Dataframe index {ikey} has no corresponding shape")
+            print(f"DataFrame index {ikey} has no corresponding shape")
+
 
 def plot_choropleth(
-    data, shp, shp_attr, ax=None, background=True, lat=None, lon=None, limits=None, cmap="viridis", cbar=True, clabel=None, patch_coll=None
+    data,
+    shp,
+    shp_attr,
+    fig=None,
+    ax=None,
+    title: Optional[str] = None,
+    background: bool = True,
+    lat=None,
+    lon=None,
+    limits: Optional[list[int | float]] = None,
+    cmap: str = "viridis",
+    cbar: bool = True,
+    clabel: Optional[str] = None,
+    patch_coll=None,
+    crs: int = 3857,
 ):
     if patch_coll is None:
-        patch_coll = load_polypatches(shp, shp_attr)
+        patch_coll = load_polypatches(shp, shp_attr, crs)
 
     idx_match = [i for i in set(data.index.get_level_values(0)) if i in list(patch_coll.keys())]
     data = data.loc[idx[idx_match]]
 
     if ax is None:
         fig = plt.figure(figsize=[6, 8])
-        ax = fig.add_axes([0.02, 0.02, 0.96, 0.96], projection=ccrs.epsg(3857))
+        ax = fig.add_axes([0.02, 0.02, 0.96, 0.96], projection=ccrs.epsg(crs))
 
     if background:
         ax.add_feature(cfeature.NaturalEarthFeature('physical', 'land', '10m', edgecolor='face', facecolor="#e0e0e0"))
@@ -128,49 +169,67 @@ def plot_choropleth(
 
     cmap, limits = get_cmap(cmap, data, limits)
 
+    if title is not None:
+        ax.set_title(title)
+
     ax = plot_patches(ax, data, patch_coll, cmap, limits)
 
     if cbar:
         cax1 = ax.inset_axes([1.03, 0.0, 0.07, 1.0])
-        norm = matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1])
+        norm = matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1]) if limits is not None else None
         scamap = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
         cbar = plt.colorbar(scamap, cax=cax1, orientation="vertical", label=clabel)
 
     ax.set_extent([*lon, *lat])
+
     return fig, ax
 
 
 def plot_network(
     data,
-    shp,
-    shp_attr,
+    shp=None,
+    shp_attr=None,
+    centroids: Optional[dict] = None,
+    fig=None,
     ax=None,
-    background=True,
+    title: Optional[str] = None,
+    background: bool = True,
     backgr_shp=None,
     backgr_attr=None,
     lat=None,
     lon=None,
-    limits=None,
-    cmap="viridis",
+    limits: Optional[list[int | float]] = None,
+    cmap: str = "viridis",
     cbar=True,
     clabel=None,
     patch_coll=None,
+    crs: int = 3857,
 ):
     # Take abs for undirected flow volumes
     data = data.abs()
 
     if patch_coll is None:
-        patch_coll = load_polypatches(shp, shp_attr)
+        if centroids is not None:
+            patch_coll = build_linestrings(centroids)
+
+        if (shp is not None) and (shp_attr is not None):
+            patch_coll = load_polypatches(shp, shp_attr, crs)
+
+            if not any("__" in s for s in patch_coll):
+                patch_coll = build_linestrings(centroids)
+
+        if centroids is None and shp is None and shp_attr is None:
+            raise "Need either shapefile or a location dictionary to generate network map."
 
     if backgr_shp is not None and backgr_attr is not None:
-        backgr_coll = load_polypatches(backgr_shp, backgr_attr)
+        backgr_coll = load_polypatches(backgr_shp, backgr_attr, crs)
 
-    idx_match = [i for i in set(data.index.get_level_values(0)) if i in list(patch_coll.keys())]
+    idx_match = [i for i in set(data.index.to_flat_index()) if i in list(patch_coll.keys())]
     data = data.loc[idx[idx_match]]
 
     if ax is None:
         fig = plt.figure(figsize=[6, 8])
-        ax = fig.add_axes([0.02, 0.02, 0.96, 0.96], projection=ccrs.epsg(3857))
+        ax = fig.add_axes([0.02, 0.02, 0.96, 0.96], projection=ccrs.epsg(crs))
 
     if background:
         ax.add_feature(cfeature.NaturalEarthFeature('physical', 'land', '10m', edgecolor='face', facecolor="#e0e0e0"))
@@ -181,19 +240,23 @@ def plot_network(
     if backgr_shp is not None and backgr_attr is not None:
         plot_background(ax, data, backgr_coll)
 
-    ax = plot_lines(ax, data, patch_coll, cmap, limits)
+    if title is not None:
+        ax.set_title(title)
+
+    ax = plot_lines(ax, data.fillna(0), patch_coll, cmap, limits, crs)
 
     if cbar:
         cax1 = ax.inset_axes([1.03, 0.0, 0.07, 1.0])
-        norm = matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1])
+        norm = matplotlib.colors.Normalize(vmin=limits[0], vmax=limits[1]) if limits is not None else None
         scamap = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
         cbar = plt.colorbar(scamap, cax=cax1, orientation="vertical", label=clabel)
 
     ax.set_extent([*lon, *lat])
+
     return fig, ax
 
 
-def filter_dataframe(df, filter):
+def filter_dataframe(df: pd.DataFrame, filter) -> pd.DataFrame:
     for idx, sel in filter.items():
         if idx in df.index.names:
             _indexer = [slice(None)] * len(df.index.levels)
@@ -204,17 +267,17 @@ def filter_dataframe(df, filter):
     return df
 
 
-def generate_choropleths(cfg_choro, gdxeval=None):
+def generate_choropleths(cfg_choro: dict, gdxeval=None, crs: int = 3857) -> None:
     assert "gdx" in cfg_choro and "shp" in cfg_choro and "shp_attr" in cfg_choro
     gdx = cfg_choro["gdx"]
     shp = cfg_choro["shp"]
     shp_attr = cfg_choro["shp_attr"]
-    patch_coll = load_polypatches(shp, shp_attr)
+    patch_coll = load_polypatches(shp, shp_attr, crs)
 
     if gdxeval is None:
         res_gdx = GDXEval(gdx)
     else:
-        res_gdx=gdxeval
+        res_gdx = gdxeval
 
     lat = cfg_choro["lat"] if "lat" in cfg_choro else None
     lon = cfg_choro["lon"] if "lon" in cfg_choro else None
@@ -253,18 +316,17 @@ def generate_choropleths(cfg_choro, gdxeval=None):
                 print(f"Saved choropleth plot {plot_dir}/{k}_{y}.png")
 
 
-
-def generate_networks(cfg_netw, gdxeval=None):
+def generate_networks(cfg_netw: dict, gdxeval=None, crs: int = 3857) -> None:
     assert "gdx" in cfg_netw and "shp" in cfg_netw and "shp_attr" in cfg_netw
     gdx = cfg_netw["gdx"]
     shp = cfg_netw["shp"]
     shp_attr = cfg_netw["shp_attr"]
-    patch_coll = load_polypatches(shp, shp_attr)
+    patch_coll = load_polypatches(shp, shp_attr, crs)
 
     if gdxeval is None:
         res_gdx = GDXEval(gdx)
     else:
-        res_gdx=gdxeval
+        res_gdx = gdxeval
 
     lat = cfg_netw["lat"] if "lat" in cfg_netw else None
     lon = cfg_netw["lon"] if "lon" in cfg_netw else None
@@ -302,7 +364,7 @@ def generate_networks(cfg_netw, gdxeval=None):
                 print(f"Saved network plot {plot_dir}/{k}_{y}.png")
 
 
-def run_plotting(yml):
+def run_plotting(yml: str) -> None:
     with open(yml, "r") as yf:
         cfg = yaml.load(yf, Loader=yaml.FullLoader)
 

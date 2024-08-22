@@ -131,8 +131,13 @@ class TestGDX:
             tmp_path / "map_linksModel.csv"
         ).exists(), "the map symbol was not exported correctly"
 
-    def test_fill_missing_values_in_timeseries(self, example_gdx):
+    def test_fill_ts_passing_through_from_read_gdx_symbol(self, example_gdx):
         commodity_balance = read_gdx_symbol(example_gdx, "commodity_balance")
+        pv_example = commodity_balance.loc[:, "CH_IT", "2020", "PV", "Elec"]
+        assert len(pv_example.index) == 8760, "The index was not filled properly"
+
+    def test_fill_missing_values_in_timeseries(self, example_gdx):
+        commodity_balance = read_gdx_symbol(example_gdx, "commodity_balance", fill_ts=False)
         timeModeltoCalc = read_gdx_symbol(example_gdx, "timeModeltoCalc")
         filled = fill_missing_values_in_timeseries(commodity_balance, timeModeltoCalc)
         pv_example = filled.loc[:, "CH_IT", "2020", "PV", "Elec"]
@@ -156,6 +161,14 @@ class TestGDX:
         assert (
             len(list(tmp_path.iterdir())) == 36
         ), "The export csv function did not work properly."
+
+    def test_gdx_eval_init_timeModel(self, example_gdx):
+        gd = GDXEval(example_gdx)
+        idx_len = len(gd["commodity_balance"].index.levels[0].unique())
+        idx_last_digit = list(set(gd["commodity_balance"].index.get_level_values("timeModel")))[-1]
+        assert (
+            idx_len == idx_last_digit
+        ), "The index is not sorted correctly."
 
     def test_gdx_eval_init_from_dict(self, example_gdx, tmp_path):
         gd = GDXEval({"A": example_gdx, "B": example_gdx})
