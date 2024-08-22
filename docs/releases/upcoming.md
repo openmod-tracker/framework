@@ -14,7 +14,10 @@ Small update with a few changes and a breaking change to input.
 * The "barcolnz" parameter of the CPLEX solver is set to "bardense" if given
   (previously only worked with Gurobi solver). It is overwriting the "barcolnz"
   parameter if both are given. (!419)
-
+* Non-Cyclic storage modeling is now possible. The cyclic constraint is removed
+  for storage reservoirs with the `reservoirparam` `nonCyclic`. On top of that,
+  it is possible to provide an initial filling level for a `nonCyclic` storage
+  using the `initialLevel` parameter. (!368)
 
 ## Technical changes:
 
