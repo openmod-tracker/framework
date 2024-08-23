@@ -163,7 +163,7 @@ $onempty
 * // {table_storage_SoCParam}
 set pc_storage_SoCParam
     /
-    SoC             "State of charge | Nominal SoC of this state | | number | {none} | MISSING_TERM:State of charge"
+    SoC             "State of charge | Nominal SoC of this state. NOTE: Does not work correctly with non-cyclic storage | | number | {none} | MISSING_TERM:State of charge"
     cRate           "Maximum charge rate | Maximum charge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
     eRate           "Maximum discharge rate | Maximum discharge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
     selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC | maximum:0 | number | {none} | MISSING_TERM:self-discharge"
@@ -814,7 +814,7 @@ Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     - storage_sizeParam(storage_techs,vintage,commodity,"size")
       * sum(soc_states$(storage_usedTechSoCState(storage_techs,vintage,soc_states)
                         and storage_validSoCRange(storage_techs,vintage)),
-            storage_unitsSoC(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
+            storage_unitsSoC(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,soc_states)
             * storage_SoCParam(storage_techs,vintage,soc_states,"SoC")
             * storage_SoCParam(storage_techs,vintage,soc_states,"selfdischarge"));
 
