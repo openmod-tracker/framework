@@ -15,7 +15,6 @@ Small update with a few changes and a breaking change to input.
   (previously only worked with Gurobi solver). It is overwriting the "barcolnz"
   parameter if both are given. (!419)
 
-
 ## Technical changes:
 
 * `pytest-xdist` is only applied in the testing of `gitlab-ci` and not for local
@@ -28,8 +27,10 @@ Small update with a few changes and a breaking change to input.
 Request on GitLab. (!421)
 * The obsolete parameter "linksDelta" is removed from the parameter list of
   "transfer_linksparam", because it is not part of the framework anymore. The
-  same functionality can be achieved by using an indicator in 
-  "accounting_indicatorbounds_links".
+  same functionality can be achieved by using an indicator in
+  "accounting_indicatorbounds_links". (!423)
+* GDXEval class now automatically casts strings to a Path object in order to deal
+  with both Linux and Windows paths. (!424)
 
 ## Breaking changes to input:
 
