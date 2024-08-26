@@ -158,7 +158,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
             * ( accounting_transferLinks(indicator,linksModel,transfer_techs,vintage,"perFlow")
                 + accounting_transferLinks(indicator,linksModel,transfer_techs,vintage,"perFlowAgainst")))
             / timefrac
-        
+
         + 0.5
         * sum ((timeModelToCalc, link_types),
             transfer_flowAlong.l(timeModelToCalc,linksModel,yearsToCalc,transfer_techs,vintage)
@@ -572,13 +572,13 @@ storage_flows_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesModel,no
     =
     storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     - storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-        $(not storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCyclic"))
+        $(not storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCircular"))
     - storage_level.l(timeModelToCalc-1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-        $(storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCyclic"))
+        $(storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCircular"))
     - (storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"initialLevel")
         * storage_sizeParam(storage_techs,vintage,commodity,"size")
         * storage_unitsTotal.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage))
-        $(storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCyclic")
+        $(storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCircular")
             and ord(timeModelToCalc)=1)
 $iftheni.pips %method%==solpoint
         - (storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
@@ -663,13 +663,13 @@ commodity_balance_ext(%selscen%timeModelToCalc,map_accNodesPostCalc(accNodesMode
         and storage_sizeParam(storage_techs,vintage,commodity,"size"))
     = commodity_balance_ext(%selscen%timeModelToCalc,accNodesModel,nodesModelToCalc,accYears,yearsToCalc,storage_techs,vintage,commodity)
         + storage_level.l(timeModelToCalc--1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-            $(not storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCyclic"))
+            $(not storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCircular"))
         + storage_level.l(timeModelToCalc-1,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
-            $(storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCyclic"))
+            $(storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCircular"))
         + (storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"initialLevel")
             * storage_sizeParam(storage_techs,vintage,commodity,"size")
             * storage_unitsTotal.l(nodesModelToCalc,yearsToCalc,storage_techs,vintage))
-            $(storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCyclic")
+            $(storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCircular")
                 and ord(timeModelToCalc)=1)
         - storage_level.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)
     - storage_losses.l(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,commodity)

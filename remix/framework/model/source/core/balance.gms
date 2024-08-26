@@ -76,13 +76,13 @@ Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,comm
             $( storage_sizeParam(storage_techs,vintage,commodity,"size") <> 0
                 and storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage) ),
         storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-            $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+            $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
         + storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-            $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic"))
+            $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
         + (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
             * storage_sizeParam(storage_techs,vintage,commodity,"size")
             * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
-            $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCyclic")
+            $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular")
                 and ord(timeModelToCalc)=1)
         - storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
 $iftheni.pips %method%==pips
