@@ -1,6 +1,7 @@
 import os
-from multiprocessing import Pool
 import re
+from multiprocessing import Pool
+from pathlib import Path
 from typing import Optional, Union
 
 import pandas as pd
@@ -52,9 +53,7 @@ symbols_without_time = [
 ]
 
 
-def read_gdx_symbol(
-    gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None, fill_ts=True
-) -> pd.DataFrame:
+def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None, fill_ts=True) -> pd.DataFrame:
     """Read in gdx files into pandas.DataFrames with GAMS Transfer.
 
     Parameters
@@ -75,9 +74,7 @@ def read_gdx_symbol(
     """
     cont_meta = gt.Container()
     cont_meta.read(gdx_path, records=False)
-    time_symbols = [
-        t for t in ["timeModel", "timeModelToCalc"] if t in cont_meta.listSymbols()
-    ]
+    time_symbols = [t for t in ["timeModel", "timeModelToCalc"] if t in cont_meta.listSymbols()]
 
     cont = gt.Container()
     cont.read(gdx_path, [gdx_symbol] + time_symbols)
@@ -109,27 +106,15 @@ def read_gdx_symbol(
     if isinstance(sel_dict, dict):
         df = select_from_dataframe(df, sel_dict)
 
-    if (
-        fill_ts
-        and ("timeModel" in df.index.names)
-        and isinstance(df.index, pd.MultiIndex)
-    ):
+    if fill_ts and ("timeModel" in df.index.names) and isinstance(df.index, pd.MultiIndex):
         if "timeModelToCalc" in cont.listSymbols():
             timetocalc_records = cont.data["timeModelToCalc"].records
-            timetocalc_records.columns = [
-                re.sub("_\d+$", "", c) for c in timetocalc_records.columns
-            ]
-            df = fill_missing_values_in_timeseries(
-                df, timetocalc_records.set_index("timeModel")
-            )
+            timetocalc_records.columns = [re.sub("_\d+$", "", c) for c in timetocalc_records.columns]
+            df = fill_missing_values_in_timeseries(df, timetocalc_records.set_index("timeModel"))
         elif "timeModel" in cont.listSymbols():
             timemodel_records = cont.data["timeModel"].records
-            timemodel_records.columns = [
-                re.sub("_\d+$", "", c) for c in timemodel_records.columns
-            ]
-            df = fill_missing_values_in_timeseries(
-                df, timemodel_records.set_index("timeModel")
-            )
+            timemodel_records.columns = [re.sub("_\d+$", "", c) for c in timemodel_records.columns]
+            df = fill_missing_values_in_timeseries(df, timemodel_records.set_index("timeModel"))
         else:
             df = fill_missing_values_in_timeseries(
                 df, pd.DataFrame(index=df.index.get_level_values("timeModel").unique())
@@ -167,16 +152,12 @@ def write_gdx_symbol_as_csv(gdx: str, symbol: str, directory: str):
         directory (str): Main directory to save gdx file
     """
     df = read_gdx_symbol(gdx, symbol)
-    gams_43 = all(
-        title in df.reset_index().columns for title in ["uni", "element_text"]
-    )
+    gams_43 = all(title in df.reset_index().columns for title in ["uni", "element_text"])
     gams_older = all(title in df.reset_index().columns for title in ["uni", "element"])
     if gams_older or gams_43:
         output = df.index.to_list()
         if len(output) > 0:
-            with open(
-                os.path.join(directory, f"set_{symbol}.csv"), "w", encoding="UTF-8"
-            ) as out_data:
+            with open(os.path.join(directory, f"set_{symbol}.csv"), "w", encoding="UTF-8") as out_data:
                 for element in output:
                     out_data.write(str(element) + "\n")
     elif "element" in df.columns:
@@ -187,9 +168,7 @@ def write_gdx_symbol_as_csv(gdx: str, symbol: str, directory: str):
             df.to_csv(os.path.join(directory, f"{symbol}.csv"))
 
 
-def fill_missing_values_in_timeseries(
-    df: pd.DataFrame, timemodel: pd.DataFrame
-) -> pd.DataFrame:
+def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: pd.DataFrame) -> pd.DataFrame:
     """Fill missing values (0.0) in timeseries.
 
     GAMS truncates the result data where a value is equal to 0. In time series plotting, this is disadvantagous,
@@ -221,15 +200,11 @@ def fill_missing_values_in_timeseries(
     lvl_post = list(range(len(df.index.names))[df.index.names.index("timeModel") :][1:])
     lvl_reorder = lvl_time + lvl_pre + lvl_post
 
-    mi = pd.MultiIndex.from_product(
-        [timemodel.index.to_list(), df.index.droplevel(lvl_time).unique().to_list()]
-    )
+    mi = pd.MultiIndex.from_product([timemodel.index.to_list(), df.index.droplevel(lvl_time).unique().to_list()])
     mi_time = mi.get_level_values(0)
     mi_sub = pd.MultiIndex.from_tuples(mi.get_level_values(1))
 
-    idx_new = pd.MultiIndex.from_arrays(
-        [mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))]
-    )
+    idx_new = pd.MultiIndex.from_arrays([mi_time] + [mi_sub.get_level_values(i) for i in range(len(mi_sub.levels))])
     idx_new = idx_new.reorder_levels(lvl_reorder)
     idx_new.names = df.index.names
     df = df.reindex(idx_new).fillna(0).sort_index()
@@ -271,7 +246,12 @@ class GDXEval:
         self._lazy = lazy
         self._parallel = parallel
         self._processes = processes
-        self._gdx_dict = isinstance(gdx, dict)
+        if isinstance(gdx, dict):
+            self._gdx_dict = True
+            gdx = {i: Path(j) for i, j in gdx.items()}
+        else:
+            self._gdx_dict = False
+            gdx = Path(gdx)
         self._gdx = self.filter_scens(gdx)
         self._symbols = self.get_metadata(self._gdx)
         self._scen_names = scen_names
@@ -290,9 +270,7 @@ class GDXEval:
         str
             message listing all available symbols
         """
-        return "Available symbols:\n" + "\n".join(
-            [f"{m}" for m in sorted(self._symbols)]
-        )
+        return "Available symbols:\n" + "\n".join([f"{m}" for m in sorted(self._symbols)])
 
     def __getitem__(self, key: str) -> pd.DataFrame:
         """Returns the cached DataFrame or loads it from the gdx file in case of
@@ -365,9 +343,7 @@ class GDXEval:
             c.read(gdx, records=False)
         return list(c.data)
 
-    def get_symbol(
-        self, key: str, scen_names: list[str], sel_dict: Optional[dict] = None
-    ) -> pd.DataFrame:
+    def get_symbol(self, key: str, scen_names: list[str], sel_dict: Optional[dict] = None) -> pd.DataFrame:
         """Provide the DataFrame based on the symbol name.
         An additional index is prepended in case of a gdx dictionary.
 
@@ -387,19 +363,14 @@ class GDXEval:
         """
         if self._gdx_dict:
             # Build tuple of paths and symbols to be loaded
-            arg_list = tuple(
-                (pth, key, sel_dict, self._fill_ts) for pth in list(self._gdx.values())
-            )
+            arg_list = tuple((pth, key, sel_dict, self._fill_ts) for pth in list(self._gdx.values()))
 
             # Parallel read-in of partial gdx files
             if self._parallel:
                 with Pool(processes=self._processes) as p:
                     df_list = p.starmap(read_gdx_symbol, arg_list)
             else:
-                df_list = [
-                    read_gdx_symbol(pth, key, sel_dict, fill_ts)
-                    for pth, key, sel_dict, fill_ts in arg_list
-                ]
+                df_list = [read_gdx_symbol(pth, key, sel_dict, fill_ts) for pth, key, sel_dict, fill_ts in arg_list]
 
             # Concat dataframes with additional scenario index
             df_list = [d for d in df_list if not d.empty]
