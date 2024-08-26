@@ -26,6 +26,8 @@ Small update with a few changes and a breaking change to input.
   used, REMix crashed during decode("ascii"), "utf-8" is now used instead. (!412)
 * Previous template "merge_request" is now "Default" when opening up a new Merge
 Request on GitLab. (!421)
+* GDXEval class now automatically casts strings to a Path object in order to deal
+  with both Linux and Windows paths.
 
 ## Breaking changes to input:
 
