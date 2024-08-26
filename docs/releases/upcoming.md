@@ -26,6 +26,10 @@ Small update with a few changes and a breaking change to input.
   used, REMix crashed during decode("ascii"), "utf-8" is now used instead. (!412)
 * Previous template "merge_request" is now "Default" when opening up a new Merge
 Request on GitLab. (!421)
+* The obsolete parameter "linksDelta" is removed from the parameter list of
+  "transfer_linksparam", because it is not part of the framework anymore. The
+  same functionality can be achieved by using an indicator in 
+  "accounting_indicatorbounds_links".
 
 ## Breaking changes to input:
 
