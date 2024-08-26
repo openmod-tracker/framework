@@ -30,6 +30,8 @@ Request on GitLab. (!421)
   "transfer_linksparam", because it is not part of the framework anymore. The
   same functionality can be achieved by using an indicator in 
   "accounting_indicatorbounds_links".
+* GDXEval class now automatically casts strings to a Path object in order to deal
+  with both Linux and Windows paths.
 
 ## Breaking changes to input:
 
