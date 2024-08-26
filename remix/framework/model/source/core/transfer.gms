@@ -3,6 +3,9 @@
 
 * // # core_transfer
 * // The equations in this file describe the commodity transfer in the model.
+
+* // ## Variables
+* // {special_table_transfer_variables}
 $onVerbatim
 $if not set opfmethod        $setglobal opfmethod         angle
 
@@ -19,10 +22,6 @@ $offVerbatim
 
 $offListing
 $onEmpty
-
-* // ## Variables
-* // {special_table_transfer_variables}
-
 
 * ==== declaration of variables ====
 integer variables
