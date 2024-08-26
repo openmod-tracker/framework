@@ -28,9 +28,9 @@ Request on GitLab. (!421)
 * The obsolete parameter "linksDelta" is removed from the parameter list of
   "transfer_linksparam", because it is not part of the framework anymore. The
   same functionality can be achieved by using an indicator in
-  "accounting_indicatorbounds_links" (!423).
+  "accounting_indicatorbounds_links". (!423)
 * GDXEval class now automatically casts strings to a Path object in order to deal
-  with both Linux and Windows paths (!424).
+  with both Linux and Windows paths. (!424)
 
 ## Breaking changes to input:
 
