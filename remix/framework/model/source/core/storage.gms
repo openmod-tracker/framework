@@ -89,8 +89,8 @@ set pc_storage_reservoirParam
     unitsLowerLimit     "Units Lower Limit | Lower limit on total number of units for all vintage classes | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'] | number | {units} | OEO_00000104:constraint",
     unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units for all vintage classes | minimum:0;moreThan:['unitsBuild'];default:'inf' | number | {units} | OEO_00000104:constraint",
     noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} | OEO_00000339:program parameter"
-    nonCyclic           "Non-cyclic storage level | Do not link storage level before first hour to last hour | | boolean | {none} | OEO_00000339:program parameter"
-    initialLevel        "Initial storage level | Relative storage level before first timestep in case of non-cyclic storage  |  minimum:0;lessThan:1 | number | {none} | MISSING_TERM:State of charge"
+    nonCircular         "Non-circular storage level | The initial storage level is independant of the last time step's storage level | | boolean | {none} | OEO_00000339:program parameter"
+    initialLevel        "Initial storage level | Storage level before first timestep for nonCircular storage |  minimum:0;lessThan:1 | number | {none} | MISSING_TERM:State of charge"
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $onDelim
@@ -163,7 +163,7 @@ $onempty
 * // {table_storage_SoCParam}
 set pc_storage_SoCParam
     /
-    SoC             "State of charge | Nominal SoC of this state. NOTE: Does not work correctly with non-cyclic storage | | number | {none} | MISSING_TERM:State of charge"
+    SoC             "State of charge | Nominal SoC of this state. NOTE: Incorrect with nonCircular storage as the selfdischarge only works in circular for this implementation | | number | {none} | MISSING_TERM:State of charge"
     cRate           "Maximum charge rate | Maximum charge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
     eRate           "Maximum discharge rate | Maximum discharge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
     selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC | maximum:0 | number | {none} | MISSING_TERM:self-discharge"
