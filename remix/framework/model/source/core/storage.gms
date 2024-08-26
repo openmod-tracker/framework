@@ -3,10 +3,6 @@
 
 * // # core_storage
 * // The equations in this file describe the storages in the model.
-$onVerbatim
-$if not set cyclicstor        $setglobal cyclicstor         1
-$offVerbatim
-
 
 * // ## Variables
 * // {special_table_storage_variables}
