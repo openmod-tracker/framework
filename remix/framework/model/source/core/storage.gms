@@ -97,8 +97,8 @@ $if not exist "%instancedir%/storage_reservoirparam.csv" $log "No bounds for sto
 
 parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam);
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam) storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam) sum
-$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")              smin
-$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"nonCircular")            storage_reservoirParamIn(nodesData,years,storage_techs,"nonCircular")                  smax
+$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")             storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")             smin
+$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"nonCircular")             storage_reservoirParamIn(nodesData,years,storage_techs,"nonCircular")             smax
 
 ** // INPUT: storage_techParam | IAO:0000100:data set
 * // ### storage_techParam
