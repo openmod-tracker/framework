@@ -60,7 +60,6 @@ set pc_transfer_linksParam
     linksBuild          "Links build | Exogenously given links to be built in a given year | minimum:0;lessThan:['linksUpperLimit'] | number | {capacity} | OEO_00010257:power capacity"
     linksLowerLimit     "Links lower limit | Lower limit on total links for all vintage classes | minimum:0;lessThan:['linksBuild','linksUpperLimit'] | number | {capacity} | OEO_00000104:constraint"
     linksUpperLimit     "Links upper limit | Upper limit on total number of links of all vintage classes | minimum:0;default:'inf' | number | {capacity} | OEO_00000104:constraint"
-    linksDelta          "Links delta | Maximum allowed delta of links per year | minimum:0 | number | {capacity} | OEO_00000104:constraint"
     limitFlows          "Limit the flows in either direction | If 1, apply flowAlongLimit or flowAgainstLimit or respective profiles |  | boolean | {none} | OEO_00000339:program parameter"
     flowAlongLimit      "Flow along limit | Upper limit for the flow along a link relative to its capacity | minimum:0 | number | {none} | OEO_00000104:constraint"
     flowAgainstLimit    "Flow against limit | Upper limit for the flow against a link relative to its capacity | minimum:0 | number | {none} | OEO_00000104:constraint"

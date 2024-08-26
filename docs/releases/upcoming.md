@@ -14,10 +14,10 @@ Small update with a few changes and a breaking change to input.
 * The "barcolnz" parameter of the CPLEX solver is set to "bardense" if given
   (previously only worked with Gurobi solver). It is overwriting the "barcolnz"
   parameter if both are given. (!419)
-* Non-balanced storage modeling is now possible. The cyclic constraint is
+* Non-balanced storage modeling is now possible. The circular constraint is
   removed for storage reservoirs that use the `reservoirparam` specification
-  `nonCyclic`. On top of that, it is possible to provide an initial filling
-  level (level before the first timestep) for a `nonCyclic` storage with the
+  `nonCircular`. On top of that, it is possible to provide an initial filling
+  level (level before the first time step) for a `nonCircular` storage with the
   `initialLevel` parameter. (!368)
 
 ## Technical changes:
@@ -30,6 +30,12 @@ Small update with a few changes and a breaking change to input.
   used, REMix crashed during decode("ascii"), "utf-8" is now used instead. (!412)
 * Previous template "merge_request" is now "Default" when opening up a new Merge
 Request on GitLab. (!421)
+* The obsolete parameter "linksDelta" is removed from the parameter list of
+  "transfer_linksparam", because it is not part of the framework anymore. The
+  same functionality can be achieved by using an indicator in
+  "accounting_indicatorbounds_links". (!423)
+* GDXEval class now automatically casts strings to a Path object in order to deal
+  with both Linux and Windows paths. (!424)
 
 ## Breaking changes to input:
 
