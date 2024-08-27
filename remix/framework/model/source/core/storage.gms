@@ -477,11 +477,10 @@ storage_unitsTotal.l(nodesModel,years,storage_techs,vintage)
 
 $iftheni.fcfgdx not %fixedcapsfromgdx%==None
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
-  = sum(vintage, storage_unitsTotal(nodesModel,years,storage_techs,vintage));
+  = sum(vintage,storage_unitsTotal.l(nodesModel,years,storage_techs,vintage));
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
   = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
 $endif.fcfgdx
-
 
 * Calculate if planned unit expansion is bounded by upper and lower limits
 set storage_unitBoundsFixed(nodesModel,years,storage_techs);

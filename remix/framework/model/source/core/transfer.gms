@@ -600,11 +600,10 @@ transfer_linksTotal.l(linksModel,years,transfer_techs,vintage)
 
 $iftheni.fcfgdx not %fixedcapsfromgdx%==None
 transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit")
-  = sum(vintage, transfer_linksTotal(linksModel,years,transfer_techs,vintage));
+  = sum(vintage,transfer_linksTotal.l(linksModel,years,transfer_techs,vintage));
 transfer_linksParam(linksModel,years,transfer_techs,"linksLowerLimit")
   = transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit");
 $endif.fcfgdx
-
 
 * Calculate if planned links expansion is bound by upper and lower limits
 set transfer_linkBoundsFixed(linksModel,years,transfer_techs);

@@ -567,7 +567,7 @@ converter_unitsTotal.l(nodesModel,years,converter_techs,vintage)
 
 $iftheni.fcfgdx not %fixedcapsfromgdx%==None
 converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit")
-  = sum(vintage, converter_unitsTotal(nodesModel,years,converter_techs,vintage));
+  = sum(vintage,converter_unitsTotal.l(nodesModel,years,converter_techs,vintage));
 converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit")
   = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 $endif.fcfgdx
