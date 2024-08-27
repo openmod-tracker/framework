@@ -14,6 +14,11 @@ Small update with a few changes and a breaking change to input.
 * The "barcolnz" parameter of the CPLEX solver is set to "bardense" if given
   (previously only worked with Gurobi solver). It is overwriting the "barcolnz"
   parameter if both are given. (!419)
+* Non-balanced storage modeling is now possible. The circular constraint is
+  removed for storage reservoirs that use the `reservoirparam` specification
+  `nonCircular`. On top of that, it is possible to provide an initial filling
+  level (level before the first time step) for a `nonCircular` storage with the
+  `initialLevel` parameter. (!368)
 
 ## Technical changes:
 
@@ -28,10 +33,12 @@ Request on GitLab. (!421)
 * The obsolete parameter "linksDelta" is removed from the parameter list of
   "transfer_linksparam", because it is not part of the framework anymore. The
   same functionality can be achieved by using an indicator in
-  "accounting_indicatorbounds_links".
+  "accounting_indicatorbounds_links". (!423)
+* GDXEval class now automatically casts strings to a Path object in order to deal
+  with both Linux and Windows paths. (!424)
 * New parameters "converter_caps_novintage_ext" and "storage_caps_novintage_ext"
   are defined to allow reporting of capacity limits correctly irrespective of
-  amount of vintage years.
+  amount of vintage years. (!418)
 
 ## Breaking changes to input:
 

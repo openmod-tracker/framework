@@ -85,6 +85,8 @@ set pc_storage_reservoirParam
     unitsLowerLimit     "Units Lower Limit | Lower limit on total number of units for all vintage classes | minimum:0;lessThan:['unitsBuild','unitsUpperLimit'] | number | {units} | OEO_00000104:constraint",
     unitsUpperLimit     "Units Upper Limit | Upper limit on total number of units for all vintage classes | minimum:0;moreThan:['unitsBuild'];default:'inf' | number | {units} | OEO_00000104:constraint",
     noExpansion         "No Expansion | Prevent expansion beyond exogenous capacity expansion | | boolean | {none} | OEO_00000339:program parameter"
+    nonCircular         "Non-circular storage level | The initial storage level is independant of the last time step's storage level | | boolean | {none} | OEO_00000339:program parameter"
+    initialLevel        "Initial storage level | Storage level before first timestep for nonCircular storage |  minimum:0;lessThan:1 | number | {none} | MISSING_TERM:State of charge"
     /;
 table storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam)
 $onDelim
@@ -95,7 +97,8 @@ $if not exist "%instancedir%/storage_reservoirparam.csv" $log "No bounds for sto
 
 parameter storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam);
 $batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,pc_storage_reservoirParam) storage_reservoirParamIn(nodesData,years,storage_techs,pc_storage_reservoirParam) sum
-$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")            storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")            smin
+$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")             storage_reservoirParamIn(nodesData,years,storage_techs,"noExpansion")             smin
+$batinclude %aggregateNodes% storage_reservoirParam(nodesModel,years,storage_techs,"nonCircular")             storage_reservoirParamIn(nodesData,years,storage_techs,"nonCircular")             smax
 
 ** // INPUT: storage_techParam | IAO:0000100:data set
 * // ### storage_techParam
@@ -156,7 +159,7 @@ $onempty
 * // {table_storage_SoCParam}
 set pc_storage_SoCParam
     /
-    SoC             "State of charge | Nominal SoC of this state | | number | {none} | MISSING_TERM:State of charge"
+    SoC             "State of charge | Nominal SoC of this state. NOTE: Incorrect with nonCircular storage as the selfdischarge only works in circular for this implementation | | number | {none} | MISSING_TERM:State of charge"
     cRate           "Maximum charge rate | Maximum charge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
     eRate           "Maximum discharge rate | Maximum discharge rate at current SoC | minimum:0 | number | {rate} | OEO_00030019:process atribute"
     selfdischarge   "Self discharge (SoC) | Self-discharge rate at current SoC | maximum:0 | number | {none} | MISSING_TERM:self-discharge"
@@ -388,6 +391,26 @@ storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,
     $storage_level_hasProfile(nodesModelToCalc,yearsToCalc,storage_techs,"fixed")
     = storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"fixed");
 
+* storage initial level
+
+storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"initialLevel")
+    $( storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCircular")
+        and storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs))
+    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+          storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"initialLevel")
+            * storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"))
+    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+            storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"));
+
+storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"initialLevel")
+    $( storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCircular")
+        and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+                    storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) = inf )
+    = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
+          storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"initialLevel"))
+    / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ), 1);
 
 * ==== parameter modifications ====
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
@@ -764,8 +787,16 @@ Eq_storage_losses(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     ..
     storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =e=
-    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-      * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
+    -(storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+      + storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+          $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+      + (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+          * storage_sizeParam(storage_techs,vintage,commodity,"size")
+          * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+          $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular")
+              and ord(timeModelToCalc)=1))
+    * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
     + storage_sizeParam(storage_techs,vintage,commodity,"selfdischargeAbs")
     + (storage_techParam(storage_techs,vintage,"chargingLoss")
         /(1 - storage_techParam(storage_techs,vintage,"chargingLoss")))
@@ -790,6 +821,14 @@ Eq_storage_cRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,stora
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    - storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    - (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular")
+            and ord(timeModelToCalc)=1)
     =l=
     storage_techParam(storage_techs,vintage,"maxCRate")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
@@ -804,6 +843,14 @@ Eq_storage_eRateLimit(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,stora
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    - storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    - (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular")
+            and ord(timeModelToCalc)=1)
     =g=
     - storage_techParam(storage_techs,vintage,"maxERate")
     * storage_sizeParam(storage_techs,vintage,commodity,"size")
@@ -819,7 +866,15 @@ Eq_storage_charge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storage_t
     storage_charge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =g=
     storage_level(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
-    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
+    - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    - storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    - (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular")
+            and ord(timeModelToCalc)=1);
 
 * // ### Storage Discharging
 * // Decreases in storage levels are accounted as discharging amounts.
@@ -831,6 +886,14 @@ Eq_storage_discharge(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,storag
     storage_discharge(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     =g=
     storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    + storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    + (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular")
+            and ord(timeModelToCalc)=1)
     - storage_level(timeModelToCalc,nodesModelSel,yearsSel,storage_techs,vintage,commodity);
 
 * // ### Storage Level Sum (degradation)
@@ -990,6 +1053,14 @@ Eq_storage_cRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,s
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    - storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    - (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular")
+            and ord(timeModelToCalc)=1)
     =l=
     storage_sizeParam(storage_techs,vintage,commodity,"size")
     * sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states),
@@ -1006,6 +1077,14 @@ Eq_storage_eRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,s
     ..
     storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
     - storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(not storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    - storage_level(timeModelToCalc-1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular"))
+    - (storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"initialLevel")
+        * storage_sizeParam(storage_techs,vintage,commodity,"size")
+        * storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage))
+        $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular")
+            and ord(timeModelToCalc)=1)
     =g=
     - storage_sizeParam(storage_techs,vintage,commodity,"size")
     * sum(soc_states$storage_usedTechSoCState(storage_techs,vintage,soc_states),

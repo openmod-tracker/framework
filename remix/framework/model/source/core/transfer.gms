@@ -23,7 +23,6 @@ $offVerbatim
 $offListing
 $onEmpty
 
-
 * ==== declaration of variables ====
 integer variables
   transfer_linksTotal_MIP(linksModel,years,transfer_techs,vintage
