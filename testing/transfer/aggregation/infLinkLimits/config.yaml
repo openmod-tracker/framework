@@ -3,7 +3,7 @@ remix_parameters:
   debug: 2
   roundts: 1
   datadir: ../data
-  scendir: ./infLineLimits
+  scendir: ./infLinkLimits
 
 metrics:
   runtime: <=23
