@@ -596,8 +596,7 @@ loop(years,
 
 * Set initial state for planned units
 transfer_linksTotal.l(linksModel,years,transfer_techs,vintage)
-  = transfer_linksPlanned(linksModel,years,transfer_techs,vintage)
-
+  = transfer_linksPlanned(linksModel,years,transfer_techs,vintage);
 
 $iftheni.fcfgdx not %fixedcapsfromgdx%==None
 transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit")

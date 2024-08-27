@@ -563,8 +563,7 @@ loop(years,
 
 * Set initial state for planned units
 converter_unitsTotal.l(nodesModel,years,converter_techs,vintage)
-  = converter_unitsPlanned(nodesModel,years,converter_techs,vintage)
-
+  = converter_unitsPlanned(nodesModel,years,converter_techs,vintage);
 
 $iftheni.fcfgdx not %fixedcapsfromgdx%==None
 converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit")

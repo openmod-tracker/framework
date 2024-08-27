@@ -473,8 +473,7 @@ loop(years,
 
 * Set initial state for planned units
 storage_unitsTotal.l(nodesModel,years,storage_techs,vintage)
-  = storage_unitsPlanned(nodesModel,years,storage_techs,vintage)
-
+  = storage_unitsPlanned(nodesModel,years,storage_techs,vintage);
 
 $iftheni.fcfgdx not %fixedcapsfromgdx%==None
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
