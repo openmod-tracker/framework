@@ -1,0 +1,2 @@
+                                obj  endyear  upperValue  useUpper  integral  discount  isVariable  useLower
+global . horizon . SystemCost  -1.0     10.0         0.0       0.0       1.0      0.01         0.0       0.0

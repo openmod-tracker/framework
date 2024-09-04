@@ -358,7 +358,7 @@ transfer_decomTech(linksModel,years,transfer_techs,vintage)
   $(sum(years_a$transfer_usedTech(linksModel,years_a,transfer_techs,vintage), 1)
     and sum(yearsToCalc
       $(sameas(years, yearsToCalc)
-        and yearsToCalc.val >= smin(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val) + transfer_techParam(transfer_techs,vintage,"lifeTime")
+        and yearsToCalc.val >= smin(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val)
         and yearsToCalc.val <= smax(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val) + transfer_techParam(transfer_techs,vintage,"lifeTime")), 1))
   = yes;
 
