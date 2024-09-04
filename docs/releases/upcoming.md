@@ -39,6 +39,8 @@ Request on GitLab. (!421)
 * New parameters "converter_caps_novintage_ext" and "storage_caps_novintage_ext"
   are defined to allow reporting of capacity limits correctly irrespective of
   amount of vintage years. (!418)
+* Capacities to be decomissioned are adjusted to prevent infeasibilites in the
+  case of myopic optimization. (!407)
 
 ## Breaking changes to input:
 
