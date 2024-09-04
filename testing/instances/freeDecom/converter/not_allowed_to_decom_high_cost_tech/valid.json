@@ -1,0 +1,14 @@
+{
+  "converter_caps": {
+    "D.2010.GT_CH4.Elec.build": 120.0,
+    "D.2010.GT_CH4.Elec.total": 120.0,
+    "D.2010.GT_CH4.Elec.upperLimit": 120.0,
+    "D.2020.GT_CH4.Elec.total": 120.0,
+    "D.2020.GT_CH4.Elec.upperLimit": 120.0,
+    "global.2010.GT_CH4.Elec.build": 120.0,
+    "global.2010.GT_CH4.Elec.total": 120.0,
+    "global.2010.GT_CH4.Elec.upperLimit": 120.0,
+    "global.2020.GT_CH4.Elec.total": 120.0,
+    "global.2020.GT_CH4.Elec.upperLimit": 120.0
+  }
+}

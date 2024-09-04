@@ -36,6 +36,9 @@ Request on GitLab. (!421)
   "accounting_indicatorbounds_links". (!423)
 * GDXEval class now automatically casts strings to a Path object in order to deal
   with both Linux and Windows paths. (!424)
+* New parameters "converter_caps_novintage_ext" and "storage_caps_novintage_ext"
+  are defined to allow reporting of capacity limits correctly irrespective of
+  amount of vintage years. (!418)
 
 ## Breaking changes to input:
 
@@ -50,4 +53,16 @@ Request on GitLab. (!421)
 
 ## Breaking changes to output:
 
+* Previously, units and links could be decommissioned before the end of their
+  lifeTime in certain cases. This is not possible anymore and alters model
+  output wherever it was cheaper before to decommission technologies with must-run
+  capacities in favor of expanding other technologies. (!418)
+* Upper and lower limits of converter and storage capacities are now reported
+  correctly, also for more than one vintage year. This was not the case
+  previously. (!418)
+
 ## Manually updated tests:
+
+* All instances that had decommissioning in their results until now had to be
+  updated due to fixed capacity model, i.e. tests `carbonbudget`, `decom`,
+  `mga` and `pareto`. (!418)

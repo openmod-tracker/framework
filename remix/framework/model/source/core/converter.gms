@@ -258,7 +258,7 @@ converter_decomTech(nodesModel,years,converter_techs,vintage)
   $(sum(years_a$converter_usedTech(nodesModel,years_a,converter_techs,vintage), 1)
     and sum(yearsToCalc
       $(sameas(years, yearsToCalc)
-        and yearsToCalc.val >= smin(years_a$converter_availTech(nodesModel,years_a,converter_techs,vintage), years_a.val) + converter_techParam(converter_techs,vintage,"lifeTime")
+        and yearsToCalc.val >= smin(years_a$converter_availTech(nodesModel,years_a,converter_techs,vintage), years_a.val)
         and yearsToCalc.val <= smax(years_a$converter_availTech(nodesModel,years_a,converter_techs,vintage), years_a.val) + converter_techParam(converter_techs,vintage,"lifeTime")), 1))
   = yes;
 

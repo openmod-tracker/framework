@@ -1,0 +1,5 @@
+                         unitsBuild  unitsUpperLimit  unitsLowerLimit
+D . 2010 . GT_CH4               0.0            115.0              0.0
+D . 2020 . GT_CH4               0.0            115.0              0.0
+D . 2010 . LiIonBattery         0.0             50.0              0.0
+D . 2020 . LiIonBattery         0.0             50.0              0.0
