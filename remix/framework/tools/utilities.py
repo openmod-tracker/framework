@@ -89,8 +89,7 @@ def merge_dicts(dict1, dict2, update_only=False):
     >>> result = merge_dicts(dict1, dict2, update_only=True)
     Traceback (most recent call last):
       ...
-    AttributeError: The key "c" of dict2 is not in the current level keys of dict1. If you call this method with 
-    update_only=True you cannot add new keys to dict1. Available keys of dict1 at this level are "b".
+    AttributeError: The key "c" of dict2 is not in the current level keys of dict1. If you call this method with update_only=True you cannot add new keys to dict1. Available keys of dict1 at this level are "b".
     """
     result = deepcopy(dict1)
 
