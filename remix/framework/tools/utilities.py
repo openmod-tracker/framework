@@ -31,10 +31,14 @@ def merge_dfs(df_list: list):
 
     # Get common index
     idx_ele = [ele for df in df_list for ele in df.index.to_list()]
+    if len(idx_ele) == 0:
+        return pd.DataFrame(columns=col)
+
     if isinstance(idx_ele[0], tuple):
         idx = pd.MultiIndex.from_tuples(list(dict.fromkeys(idx_ele)))
     else:
         idx = pd.Index(list(dict.fromkeys(idx_ele)))
+    idx.names = df_list[0].index.names
 
     # Concat and return non-empty dataframes with common index and columns
     df_list = [df for df in df_list if not df.empty]
