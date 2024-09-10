@@ -24,15 +24,8 @@ $if not set accuracy        $set accuracy        1e-6
 $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
-<<<<<<< HEAD
 $if not set barorder        $set barorder       -2
 $if not set predual         $set predual        -2
-=======
-$if not set barorder        $set barorder        -2
-$ife %predual%=0            $set dualize         -1
-$ife %predual%=-1           $set dualize         0
-$ife %predual%=1            $set dualize         1
->>>>>>> 13780d75 (correction harmonize solver predual)
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
@@ -179,15 +172,6 @@ put "presolve %presolve%" /;
 put "dualize %dualize%" /;
 put "threads %threads%" /;
 put "barGapStop %accuracy%" /;
-<<<<<<< HEAD
-<<<<<<< HEAD
-
-=======
-put "dualize %predual%" /;
->>>>>>> 49442436 (harmonize solver options for predual)
-=======
-
->>>>>>> 13780d75 (correction harmonize solver predual)
 put "mipRelStop %epgap%" /;
 putclose;
 
