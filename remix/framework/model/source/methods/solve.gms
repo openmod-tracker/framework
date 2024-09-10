@@ -24,15 +24,8 @@ $if not set accuracy        $set accuracy        1e-6
 $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
-<<<<<<< HEAD
 $if not set barorder        $set barorder       -2
 $if not set predual         $set predual        -2
-=======
-$if not set barorder        $set barorder        -2
-$ife %predual%=0            $set dualize         -1
-$ife %predual%=-1           $set dualize         0
-$ife %predual%=1            $set dualize         1
->>>>>>> 13780d75ecec3ae42d11c63eb0e1b242e75db268
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
@@ -122,13 +115,9 @@ $ife %lpmethod%=2 put 'method 1' /;
 $ife %lpmethod%=3 put 'method 5' /;
 $ife %iis%>0 put "iis %iis%" /;
 put "barorder %barorder%" /;
-put "predual %predual%" /;
 put "presolve %presolve%" /;
-<<<<<<< HEAD
 $if set predual put "predual %predual%" /;
 $if set aggfill put "aggfill %aggfill%" /;
-=======
->>>>>>> 13780d75ecec3ae42d11c63eb0e1b242e75db268
 put "scaleflag %scaling%" /;
 put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
@@ -168,12 +157,9 @@ putclose;
 
 $elseifi.solver %solver%==xpress
 $ife %barorder%=-2 $set barorder 3
-<<<<<<< HEAD
 $ife %predual%=0 $set dualize -1
 $ife %predual%=-1 $set dualize 0
 $ife %predual%=1 $set dualize 1
-=======
->>>>>>> 13780d75ecec3ae42d11c63eb0e1b242e75db268
 
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
