@@ -136,6 +136,9 @@ $endif.bardense
 
 $elseifi.solver %solver%==copt
 $ife %barorder%=-2 $set barorder 1
+$ife %predual%=0 $set dualize -1
+$ife %predual%=-1 $set dualize 0
+$ife %predual%=1 $set dualize 1
 
 file opt / "%gams.optdir%copt.opt" /;
 put opt;
@@ -148,13 +151,16 @@ put "relgap %accuracy%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
 put "scaling %scaling%" /;
-put "dualize %predual%" /;
+put "dualize %dualize%" /;
 put "barhomogeneous %barhomogeneous%" /;
 put "threads %threads%" /;
 putclose;
 
 $elseifi.solver %solver%==xpress
 $ife %barorder%=-2 $set barorder 3
+$ife %predual%=0 $set dualize -1
+$ife %predual%=-1 $set dualize 0
+$ife %predual%=1 $set dualize 1
 
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
@@ -164,9 +170,10 @@ $ife %crossover%=0  put "crossover 0" /;
 put "barorder %barorder%" /;
 put "autoscaling %scaling%" /;
 put "presolve %presolve%" /;
+put "dualize %dualize%" /;
 put "threads %threads%" /;
 put "barGapStop %accuracy%" /;
-put "dualize %predual%" /;
+
 put "mipRelStop %epgap%" /;
 putclose;
 
@@ -204,6 +211,7 @@ $ife %presolve%=1   put "MSK_IPAR_LOG_PRESOLVE 10" /;
 $ife %predual%=-1   put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_FREE"/;
 $ife %predual%=0    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_PRIMAL"/;
 $ife %predual%=1    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_DUAL"/;
+$ife %iis%<>0 put "iis %iis%" /;
 put "MSK_DPAR_MIO_TOL_REL_GAP %epgap%" /;
 put "MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%" /;
 put "MSK_IPAR_NUM_THREADS %threads%" /;
