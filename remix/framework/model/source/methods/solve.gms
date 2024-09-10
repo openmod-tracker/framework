@@ -24,8 +24,15 @@ $if not set accuracy        $set accuracy        1e-6
 $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
+<<<<<<< HEAD
 $if not set barorder        $set barorder       -2
 $if not set predual         $set predual        -2
+=======
+$if not set barorder        $set barorder        -2
+$ife %predual%=0            $set dualize         -1
+$ife %predual%=-1           $set dualize         0
+$ife %predual%=1            $set dualize         1
+>>>>>>> 13780d75ecec3ae42d11c63eb0e1b242e75db268
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
@@ -117,8 +124,11 @@ $ife %iis%>0 put "iis %iis%" /;
 put "barorder %barorder%" /;
 put "predual %predual%" /;
 put "presolve %presolve%" /;
+<<<<<<< HEAD
 $if set predual put "predual %predual%" /;
 $if set aggfill put "aggfill %aggfill%" /;
+=======
+>>>>>>> 13780d75ecec3ae42d11c63eb0e1b242e75db268
 put "scaleflag %scaling%" /;
 put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
@@ -158,9 +168,12 @@ putclose;
 
 $elseifi.solver %solver%==xpress
 $ife %barorder%=-2 $set barorder 3
+<<<<<<< HEAD
 $ife %predual%=0 $set dualize -1
 $ife %predual%=-1 $set dualize 0
 $ife %predual%=1 $set dualize 1
+=======
+>>>>>>> 13780d75ecec3ae42d11c63eb0e1b242e75db268
 
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
@@ -211,7 +224,10 @@ $ife %presolve%=1   put "MSK_IPAR_LOG_PRESOLVE 10" /;
 $ife %predual%=-1   put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_FREE"/;
 $ife %predual%=0    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_PRIMAL"/;
 $ife %predual%=1    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_DUAL"/;
+<<<<<<< HEAD
 $ife %iis%<>0       put "MSK_IPAR_INFEAS_REPORT_AUTO MSK_ON"/;
+=======
+>>>>>>> 13780d75ecec3ae42d11c63eb0e1b242e75db268
 put "MSK_DPAR_MIO_TOL_REL_GAP %epgap%" /;
 put "MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%" /;
 put "MSK_IPAR_NUM_THREADS %threads%" /;
