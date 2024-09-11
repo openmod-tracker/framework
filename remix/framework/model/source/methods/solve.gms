@@ -108,7 +108,6 @@ file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
 $ife %names%=0 put "names 0" /;
 $ife %rerun%=1 put "rerun 1" /;
-$ife %iis%>0 put "iis %iis%" /;
 $ife %barrier%=1 put "method 2" /;
 $ife %lpmethod%=1 put 'method 0' /;
 $ife %lpmethod%=2 put 'method 1' /;
@@ -195,7 +194,6 @@ $elseifi.solver %solver%==mosek
 file opt / "%gams.optdir%mosek.opt" /;
 put opt;
 $ife %barrier%=1    put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_INTPNT" /;
-$ife %lpmethod%=2   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_DUAL_SIMPLEX" /;
 $ife %lpmethod%=2   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_DUAL_SIMPLEX" /;
 $ife %lpmethod%=1   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_PRIMAL_SIMPLEX" /;
 $ife %lpmethod%=3   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_FREE_SIMPLEX" /;
