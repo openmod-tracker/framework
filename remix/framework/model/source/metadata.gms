@@ -52,7 +52,7 @@ $include "%gams.scrdir%%system.dirsep%metadata"
 
 $ifthene.full %metadatalog%=1
 $log ### Full Metadata  ###
-$call "cat %gams.scrdir%%system.dirsep%metadata | grep -v '^$' >> %gams.logFile%"
+$call "cat %gams.scrdir%%system.dirsep%metadata | grep -v '^$' >> %gams.logFile%";
 $else.full
 $log ### Metadata ###
 $offVerbatim
