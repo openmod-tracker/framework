@@ -172,12 +172,10 @@ put "presolve %presolve%" /;
 put "dualize %dualize%" /;
 put "threads %threads%" /;
 put "barGapStop %accuracy%" /;
-
 put "mipRelStop %epgap%" /;
 putclose;
 
 $elseifi.solver %solver%==highs
-
 file opt / "%gams.optdir%highs.opt" /;
 put opt;
 $ife %barrier%=1 put 'solver = ipm' /;
