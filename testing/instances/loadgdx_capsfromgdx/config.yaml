@@ -1,0 +1,7 @@
+remix_parameters:
+  capsfromgdx: ./testing/instances/loadgdx_capsfromgdx/caps.gdx
+
+check_symbols:
+  - converter_caps
+  - storage_caps
+  - transfer_caps

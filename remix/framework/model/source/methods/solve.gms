@@ -42,9 +42,9 @@ $if not set rerun           $set rerun           0
 $if set scaleflag $set scaling %scaleflag%
 
 * ==== copt options ====
-$if not set absgap          $set absgap          1e-4
 $if not set barhomogeneous  $set barhomogeneous  -1
 $if not set presolve        $set presolve        -1
+$if not set scaling         $set scaling         -1
 
 * ==== debug options ====
 $ife %debug%<>0             $set barrier         0
@@ -110,6 +110,7 @@ file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
 $ife %names%=0 put "names 0" /;
 $ife %rerun%=1 put "rerun 1" /;
+$ife %iis%>0 put "iis %iis%" /;
 $ife %barrier%=1 put "method 2" /;
 $ife %lpmethod%=1 put 'method 0' /;
 $ife %lpmethod%=2 put 'method 1' /;
@@ -146,7 +147,6 @@ $ife %iis%>0 put "iis %iis%" /;
 $ife %barrier%=1 put 'lpmethod 2' /;
 $ife %barrier%=0 put 'lpmethod %lpmethod%' /;
 $ife %crossover%=0 put "crossover 0" /;
-put "absgap %absgap%" /;
 put "relgap %accuracy%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
@@ -177,6 +177,7 @@ put "mipRelStop %epgap%" /;
 putclose;
 
 $elseifi.solver %solver%==highs
+
 file opt / "%gams.optdir%highs.opt" /;
 put opt;
 $ife %barrier%=1 put 'solver = ipm' /;
@@ -196,15 +197,15 @@ $elseifi.solver %solver%==mosek
 file opt / "%gams.optdir%mosek.opt" /;
 put opt;
 $ife %barrier%=1    put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_INTPNT" /;
-$ife %lpmethod%=2   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_DUAL_SIMPLEX" /;
 $ife %lpmethod%=1   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_PRIMAL_SIMPLEX" /;
+$ife %lpmethod%=2   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_DUAL_SIMPLEX" /;
 $ife %lpmethod%=3   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_FREE_SIMPLEX" /;
+$ife %presolve%<>0  put "MSK_IPAR_LOG_PRESOLVE 10" /;
 $ife %presolve%<>0  put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_FREE" /;
 $ife %presolve%=0   put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_OFF" /;
 $ife %scaling%=0    put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_NONE" /;
 $ife %scaling%<>0   put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_FREE" /;
 $ife %crossover%=0  put "MSK_IPAR_INTPNT_BASIS MSK_BI_NEVER" /;
-$ife %presolve%=1   put "MSK_IPAR_LOG_PRESOLVE 10" /;
 $ife %predual%=-1   put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_FREE"/;
 $ife %predual%=0    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_PRIMAL"/;
 $ife %predual%=1    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_DUAL"/;
