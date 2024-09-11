@@ -26,6 +26,7 @@ $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
 $if not set barorder        $set barorder       -2
 $if not set predual         $set predual        -2
+$if not set scaling         $set scaling         -1
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
@@ -38,6 +39,7 @@ $if not set barcolnz        $set barcolnz        0
 $if not set rerun           $set rerun           0
 
 * ==== gurobi options ====
+$if set scaleflag $set scaling %scaleflag%
 
 * ==== copt options ====
 $if not set barhomogeneous  $set barhomogeneous  -1
@@ -145,7 +147,6 @@ $ife %iis%>0 put "iis %iis%" /;
 $ife %barrier%=1 put 'lpmethod 2' /;
 $ife %barrier%=0 put 'lpmethod %lpmethod%' /;
 $ife %crossover%=0 put "crossover 0" /;
-put "absgap 1e-4" /;
 put "relgap %accuracy%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
@@ -196,15 +197,25 @@ $elseifi.solver %solver%==mosek
 file opt / "%gams.optdir%mosek.opt" /;
 put opt;
 $ife %barrier%=1    put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_INTPNT" /;
+<<<<<<< HEAD
 $ife %lpmethod%=1   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_PRIMAL_SIMPLEX" /;
 $ife %lpmethod%=2   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_DUAL_SIMPLEX" /;
 $ife %lpmethod%=3   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_FREE_SIMPLEX" /;
 $ife %presolve%<>0  put "MSK_IPAR_LOG_PRESOLVE 10" /;
+=======
+$ife %lpmethod%=2   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_DUAL_SIMPLEX" /;
+$ife %lpmethod%=1   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_PRIMAL_SIMPLEX" /;
+$ife %lpmethod%=3   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_FREE_SIMPLEX" /;
+>>>>>>> edd2bf8c111430074b8d509dbeaebddfe319bd80
 $ife %presolve%<>0  put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_FREE" /;
 $ife %presolve%=0   put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_OFF" /;
 $ife %scaling%=0    put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_NONE" /;
 $ife %scaling%<>0   put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_FREE" /;
 $ife %crossover%=0  put "MSK_IPAR_INTPNT_BASIS MSK_BI_NEVER" /;
+<<<<<<< HEAD
+=======
+$ife %presolve%=1   put "MSK_IPAR_LOG_PRESOLVE 10" /;
+>>>>>>> edd2bf8c111430074b8d509dbeaebddfe319bd80
 $ife %predual%=-1   put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_FREE"/;
 $ife %predual%=0    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_PRIMAL"/;
 $ife %predual%=1    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_DUAL"/;
@@ -229,7 +240,7 @@ put 'gams/interactive = "write prob remix.cip quit"' /;
 putclose;
 
 $else.solver
-$abort "No valid solver specified. Available solvers are CPLEX, Gurobi, XPRESS, COPT, Convert, HiGHS, or SCIP."
+$abort "No valid solver specified. Available solvers are CPLEX, Gurobi, COPT, XPRESS, HiGHS, MOSEK, Convert, or SCIP."
 
 $endif.solver
 $offVerbatim
