@@ -39,6 +39,7 @@ $if not set barcolnz        $set barcolnz        0
 $if not set rerun           $set rerun           0
 
 * ==== gurobi options ====
+$if set scaleflag $set scaling %scaleflag%
 
 * ==== copt options ====
 $if not set barhomogeneous  $set barhomogeneous  -1
