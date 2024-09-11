@@ -26,6 +26,7 @@ $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
 $if not set barorder        $set barorder       -2
 $if not set predual         $set predual        -2
+$if not set scaling         $set scaling         -1
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
@@ -42,7 +43,6 @@ $if not set rerun           $set rerun           0
 * ==== copt options ====
 $if not set barhomogeneous  $set barhomogeneous  -1
 $if not set presolve        $set presolve        -1
-$if not set scaling         $set scaling         -1
 
 * ==== debug options ====
 $ife %debug%<>0             $set barrier         0
