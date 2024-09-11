@@ -39,6 +39,7 @@ Request on GitLab. (!421)
 * New parameters "converter_caps_novintage_ext" and "storage_caps_novintage_ext"
   are defined to allow reporting of capacity limits correctly irrespective of
   amount of vintage years. (!418)
+* Refactored merge dataframes function to preserve order of columns. (!425)
 
 ## Breaking changes to input:
 

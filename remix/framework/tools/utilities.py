@@ -26,42 +26,28 @@ def merge_dfs(df_list: list):
     pandas.DataFrame
         single pandas.DataFrame.
     """
-    if len(df_list) == 1:
-        return df_list[0]
+    col_ele = [ele for df in df_list for ele in df.columns.to_list()]
+    col = list(dict.fromkeys(col_ele))
 
-    elif len(df_list) > 0:
-        all_columns = []
-        for df in df_list:
-            all_columns += df.columns.tolist()
-        all_columns = list(set(all_columns))
+    # Get common index
+    idx_ele = [ele for df in df_list for ele in df.index.to_list()]
+    if len(idx_ele) == 0:
+        return pd.DataFrame(columns=col)
 
-        df_list_out = [df for df in df_list if (not df.empty)]
-
-        if len(df_list_out) == 1:
-            df_out = df_list_out[0]
-
-        elif len(df_list_out) == 0:
-            new_index = df_list[0].index
-            for df in df_list[1:]:
-                new_index = new_index.union(df.index)
-
-            new_index.names = df_list[0].index.names
-            return pd.DataFrame(index=new_index)
-
-        else:
-            df_out = pd.concat(df_list_out, axis=0)
-
-        for missing in set(all_columns) - set(df_out.columns):
-            df[missing] = np.nan
-
-        df_out.index.names = df_list[0].index.names
-        df_out = df_out.groupby(level=list(range(df_out.index.nlevels))).agg("last")
-        df_out = df_out.sort_index()
-
+    if isinstance(idx_ele[0], tuple):
+        idx = pd.MultiIndex.from_tuples(list(dict.fromkeys(idx_ele)))
     else:
-        df_out = pd.DataFrame()
+        idx = pd.Index(list(dict.fromkeys(idx_ele)))
+    idx.names = df_list[0].index.names
 
-    return df_out
+    # Concat and return non-empty dataframes with common index and columns
+    df_list = [df for df in df_list if not df.empty]
+    if len(df_list) > 0:
+        df_out = pd.concat(df_list, axis=0)
+        df_out = df_out.groupby(level=list(range(df_out.index.nlevels))).agg("last").sort_index()
+        return pd.DataFrame(df_out, index=idx, columns=col).sort_index()
+
+    return pd.DataFrame(index=idx, columns=col).sort_index()
 
 
 def merge_dicts(dict1, dict2, update_only=False):
@@ -116,9 +102,7 @@ def merge_dicts(dict1, dict2, update_only=False):
             )
             raise AttributeError(msg)
         if isinstance(value, Mapping):
-            result[key] = merge_dicts(
-                result.get(key, {}), value, update_only=update_only
-            )
+            result[key] = merge_dicts(result.get(key, {}), value, update_only=update_only)
         else:
             result[key] = deepcopy(dict2[key])
 
@@ -173,7 +157,7 @@ def read_dat(file: str):
     if isinstance(df.index, pd.RangeIndex):
         df = pd.read_csv(file, sep=r"\s+", skiprows=skiplines, header=None, dtype=str)
         df = df.set_index(list(df.columns))
-        if type(df.index) != pd.MultiIndex:
+        if not isinstance(df.index, pd.MultiIndex):
             df.index = df.index.astype(str)
 
     if isinstance(df.index, pd.MultiIndex):
@@ -223,9 +207,7 @@ def to_dat(df: pd.DataFrame, fname: str, float_format=None):
     df_out = df.copy()
 
     if isinstance(df_out.index, pd.MultiIndex):
-        idx_gms = pd.Index(
-            [" . ".join(map(str, df_out.iloc[i].name)) for i in range(len(df_out))]
-        )
+        idx_gms = pd.Index([" . ".join(map(str, df_out.iloc[i].name)) for i in range(len(df_out))])
         df_out.set_index(idx_gms, inplace=True)
 
     contents = ""
@@ -235,9 +217,7 @@ def to_dat(df: pd.DataFrame, fname: str, float_format=None):
     # else:
     #     float_format = None
     if not df.empty:
-        contents = df_out.to_string(
-            index_names=False, sparsify=False, float_format=float_format
-        )
+        contents = df_out.to_string(index_names=False, sparsify=False, float_format=float_format)
     else:
         if len(df.index) > 0 and len(df.columns) == 0:
             setlist = df.index.tolist()
@@ -284,20 +264,14 @@ def get_limited_df(df: pd.DataFrame, file: str, _logger: FunctionType = lambda x
         else:
             df_new = df.round(digits)
             df_new.to_csv(textbuf)
-        lmax = max([len(l) for l in textbuf.getvalue().splitlines()])
+        lmax = max([len(line) for line in textbuf.getvalue().splitlines()])
         if lmax < 80e3:
             if _logger is not None:
-                _logger(
-                    "Maximum line length {} for file {} - continuing".format(lmax, file)
-                )
+                _logger("Maximum line length {} for file {} - continuing".format(lmax, file))
             return df_new
         else:
             if _logger is not None:
-                _logger(
-                    "Maximum line length {} for file {} - automatic rounding to fewer digits".format(
-                        lmax, file
-                    )
-                )
+                _logger("Maximum line length {} for file {} - automatic rounding to fewer digits".format(lmax, file))
     return df_new
 
 
@@ -325,9 +299,7 @@ def read_remix_csv(file, schema=None):
         df = df.set_index(0)
         if all(" . " in s for s in list(df.index)):
             # this seems to be a map
-            df.index = pd.MultiIndex.from_tuples(
-                [tuple(s.split(" . ")) for s in df.index]
-            )
+            df.index = pd.MultiIndex.from_tuples([tuple(s.split(" . ")) for s in df.index])
 
     else:
         if schema is None:
@@ -342,9 +314,7 @@ def read_remix_csv(file, schema=None):
             try:
                 df = df.set_index(index_columns)
             except KeyError:
-                index_columns = [
-                    ix for ix in index_columns if ix.lower() not in ["timedata"]
-                ]
+                index_columns = [ix for ix in index_columns if ix.lower() not in ["timedata"]]
                 df = df.set_index(index_columns)
 
         else:

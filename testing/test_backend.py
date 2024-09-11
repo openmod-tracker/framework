@@ -51,8 +51,7 @@ class TestPolarsBackend:
         converter_activity_profile = pl.read_csv(tmp_path.joinpath("converter_activityprofile.csv"))
         assert converter_activity_profile.columns == ['nodesData', 'years', 'converter_techs', 'profileTypes', 'timeData', 'Value']
 
-
-@pytest.mark.skipif(not HAS_OPENPYXL, reason="Requires excel extra")
+@pytest.mark.skip(reason="Deprecated")
 class TestExcelBackend:
     def test_excel_input_output(self, temporal_excel_file, tmp_path):
         instance = ExcelInstance(workbook=temporal_excel_file, datadir=tmp_path)

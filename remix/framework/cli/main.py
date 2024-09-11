@@ -1,9 +1,7 @@
 from importlib.metadata import entry_points
 from typing import Optional
 
-from typer import Exit
-from typer import Option
-from typer import Typer
+from typer import Exit, Option, Typer
 from typer.models import CommandInfo
 
 from remix.framework import __version__
