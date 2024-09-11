@@ -3,8 +3,10 @@ remix_parameters:
   debug: 2
   roundts: 1
   datadir: ../data
-  scendir: ./lineWithinAggregatedRegion
-  scaletimefrac: 0
+  scendir: ./infLinkLimits
 
 metrics:
   runtime: <=23
+
+check_symbols:
+  - transfer_caps

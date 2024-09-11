@@ -109,11 +109,11 @@ def read_gdx_symbol(gdx_path: Union[str, dict], gdx_symbol: str, sel_dict=None, 
     if fill_ts and ("timeModel" in df.index.names) and isinstance(df.index, pd.MultiIndex):
         if "timeModelToCalc" in cont.listSymbols():
             timetocalc_records = cont.data["timeModelToCalc"].records
-            timetocalc_records.columns = [re.sub("_\d+$", "", c) for c in timetocalc_records.columns]
+            timetocalc_records.columns = [re.sub(r"_\d+$", "", c) for c in timetocalc_records.columns]
             df = fill_missing_values_in_timeseries(df, timetocalc_records.set_index("timeModel"))
         elif "timeModel" in cont.listSymbols():
             timemodel_records = cont.data["timeModel"].records
-            timemodel_records.columns = [re.sub("_\d+$", "", c) for c in timemodel_records.columns]
+            timemodel_records.columns = [re.sub(r"_\d+$", "", c) for c in timemodel_records.columns]
             df = fill_missing_values_in_timeseries(df, timemodel_records.set_index("timeModel"))
         else:
             df = fill_missing_values_in_timeseries(

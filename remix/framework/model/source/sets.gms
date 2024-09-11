@@ -439,13 +439,13 @@ links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel_a)
         and map_linksModelToNodes(linksModel,nodesModel,nodesModel_a))
     = yes;
 
-set links_aggregate(linksModel,linksData)  "Associates identifiers with ther respective data links" ;
+set links_aggregate(linksModel,linksData)  "Associates identifiers with their respective data links" ;
 option links_aggregate < links_aggregateTemp;
 
 $onVerbatim
 $else.aggregateLinks
 $offVerbatim
-set links_aggregate(linksModel,linksData)  "Associates identifiers with ther respective data links" ;
+set links_aggregate(linksModel,linksData)  "Associates identifiers with their respective data links" ;
 links_aggregate(linksModel,linksData)
     $(ord(linksModel) = ord(linksData))
     = yes;

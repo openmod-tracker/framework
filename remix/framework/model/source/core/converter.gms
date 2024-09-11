@@ -218,6 +218,9 @@ converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild")
   = sum((accNodesModel,accYears,vintage)
           $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
         converter_units(accNodesModel,accYears,converter_techs,vintage,"build"));
+$endif.cfgdx
+
+$iftheni.fcfgdx not %fixedcapsfromgdx%==None
 converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit")
   = sum((accNodesModel,accYears,vintage)
           $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
@@ -226,7 +229,7 @@ converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit")
   = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 converter_capacityParam(nodesModel,years,converter_techs,"noExpansion")
   = yes;
-$endif.cfgdx
+$endif.fcfgdx
 
 * ==== calculation of mappings ====
 
@@ -560,7 +563,15 @@ loop(years,
 
 * Set initial state for planned units
 converter_unitsTotal.l(nodesModel,years,converter_techs,vintage)
-  = converter_unitsPlanned(nodesModel,years,converter_techs,vintage)
+  = converter_unitsPlanned(nodesModel,years,converter_techs,vintage);
+
+$iftheni.fcfgdx not %fixedcapsfromgdx%==None
+converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit")
+  = sum(vintage,converter_unitsTotal.l(nodesModel,years,converter_techs,vintage));
+converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit")
+  = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
+$endif.fcfgdx
+
 
 * Calculate if planned unit expansion is bounded by upper and lower limits
 set converter_unitBoundsFixed(nodesModel,years,converter_techs);
@@ -696,8 +707,8 @@ Eq_converter_unitsBalance(nodesModelSel,yearsSel,converter_techs,vintage)
     - converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)
         $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage);
 
-* // ### Converter Units Fixed Decommission
-* // Restricts the fixed decommissioning of units over the planning period.
+* // ### Converter Units Forced Decommission
+* // Restricts the forced decommissioning of units to after the end of their life time.
 * // {Eq_converter_unitsFixedDecom}
 Eq_converter_unitsFixedDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     $(converter_decomTech(nodesModelSel,yearsSel,converter_techs,vintage)

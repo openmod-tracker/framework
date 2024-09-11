@@ -19,6 +19,11 @@ Small update with a few changes and a breaking change to input.
   `nonCircular`. On top of that, it is possible to provide an initial filling
   level (level before the first time step) for a `nonCircular` storage with the
   `initialLevel` parameter. (!368)
+* With `remix run capsfromgdx=<file_name>.gdx` the capacities for converter,
+  storage, and transfer technologies will be overwritten based on the content of
+  the given *.gdx file. This influences the parameter "unitsBuild". With
+  "fixedcapsfromgdx" also "unitsUpperLimit" and "unitsLowerLimit" are set to
+  that same value. (!409)
 
 ## Technical changes:
 
@@ -54,6 +59,8 @@ Request on GitLab. (!421)
 
 ## Breaking changes to output:
 
+* The option "capsfromgdx" of `remix run` does not fix upper and lower unit
+  limits anymore, the new option "fixedcapsfromgdx" does. (!409)
 * Previously, units and links could be decommissioned before the end of their
   lifeTime in certain cases. This is not possible anymore and alters model
   output wherever it was cheaper before to decommission technologies with must-run
@@ -64,6 +71,10 @@ Request on GitLab. (!421)
 
 ## Manually updated tests:
 
+* * `storage/circularity` (NEW) (!368 & !409)
 * All instances that had decommissioning in their results until now had to be
   updated due to fixed capacity model, i.e. tests `carbonbudget`, `decom`,
   `mga` and `pareto`. (!418)
+* `instances/loadgdx_capsfromgdx` (NEW) (!409)
+* `instances/loadgdx_fixedcapsfromgdx` (NEW) (!409)
+* `transfer/aggregation/*` (renamed "line" to "link") (!409)
