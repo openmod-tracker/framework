@@ -42,6 +42,7 @@ $if not set rerun           $set rerun           0
 $if set scaleflag $set scaling %scaleflag%
 
 * ==== copt options ====
+$if not set absgap          $set absgap          1e-4
 $if not set barhomogeneous  $set barhomogeneous  -1
 $if not set presolve        $set presolve        -1
 
@@ -145,7 +146,7 @@ $ife %iis%>0 put "iis %iis%" /;
 $ife %barrier%=1 put 'lpmethod 2' /;
 $ife %barrier%=0 put 'lpmethod %lpmethod%' /;
 $ife %crossover%=0 put "crossover 0" /;
-put "absgap 1e-4" /;
+put "absgap %absgap%" /;
 put "relgap %accuracy%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
