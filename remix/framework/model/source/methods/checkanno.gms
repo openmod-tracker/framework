@@ -13,7 +13,7 @@ $onputV
 * == start of script ==
 $onVerbatim
 $if not set jacFileName $abort --jacFileName missing
-$if not set maxStages   $set maxStages 1000´
+$if not set maxStages   $set maxStages 1000
 
 $GDXIN '%jacFileName%'
 $offVerbatim
