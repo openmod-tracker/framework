@@ -1,55 +1,56 @@
+* SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
+* SPDX-License-Identifier: BSD-3-Clause
+
+* Set OS specific options
+$iftheni.os %system.FileSys%==msnt
+$setglobal devnull ">nul 2>&1"
+$setglobal pwd "cd|"
+$else.os
+$setglobal devnull "> /dev/null 2>&1"
+$setglobal pwd "pwd|"
+$endif.os
+
+* Get general REMix information
 $call 'printf "remix_version \"%remixversion%\"\n" > %gams.scrdir%%system.dirsep%metadata';
 $call 'printf "gams_version \"%system.GamsReleaseMaint%\"\n" >> %gams.scrdir%%system.dirsep%metadata';
 $call 'printf "timestamp \"%system.DATE% %system.TIME%\"\n" >> %gams.scrdir%%system.dirsep%metadata';
 
+* Path to framework
 $call 'printf "framework_path " >> %gams.scrdir%%system.dirsep%metadata';
-$iftheni.os %system.FileSys%==msnt
-$call 'cd %sourcedir% && cd| sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
-$else.os
-$call 'cd %sourcedir% && pwd| sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
-$endif.os
+$call 'cd %sourcedir% && %pwd% sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
 $call 'printf "\n" >> %gams.scrdir%%system.dirsep%metadata';
+
+* Hash of framework commit
 $call 'printf "framework_hash " >> %gams.scrdir%%system.dirsep%metadata';
-$iftheni.os %system.FileSys%==msnt
-$call 'cd %sourcedir% && git rev-parse HEAD >nul 2>&1 && git rev-parse HEAD >> %gams.scrdir%%system.dirsep%metadata';
-$else.os
-$call 'cd %sourcedir% && git rev-parse HEAD > /dev/null 2>&1 && git rev-parse HEAD >> %gams.scrdir%%system.dirsep%metadata';
-$endif.os
+$call 'cd %sourcedir% && git rev-parse HEAD %devnull% && git rev-parse HEAD >> %gams.scrdir%%system.dirsep%metadata';
 $call 'printf "\n" >> %gams.scrdir%%system.dirsep%metadata';
+
+* Branch of framework
 $call 'printf "framework_branch " >> %gams.scrdir%%system.dirsep%metadata';
-$iftheni.os %system.FileSys%==msnt
-$call 'cd %sourcedir% && git rev-parse --abbrev-ref HEAD >nul 2>&1 && git rev-parse --abbrev-ref HEAD | sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
-$else.os
-$call 'cd %sourcedir% && git rev-parse --abbrev-ref HEAD > /dev/null 2>&1 && git rev-parse --abbrev-ref HEAD | sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
-$endif.os
+$call 'cd %sourcedir% && git rev-parse --abbrev-ref HEAD %devnull% && git rev-parse --abbrev-ref HEAD | sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
 $call 'printf "\n" >> %gams.scrdir%%system.dirsep%metadata';
 
+* Path to project
 $call 'printf "project_path " >> %gams.scrdir%%system.dirsep%metadata';
-$iftheni.os %system.FileSys%==msnt
-$call 'cd %datadir%%system.dirsep%%scendir% && cd| sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
-$else.os
-$call 'cd %datadir%%system.dirsep%%scendir% && pwd| sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
-$endif.os
-$call 'printf "\n" >> %gams.scrdir%%system.dirsep%metadata';
-$call 'printf "project_hash " >> %gams.scrdir%%system.dirsep%metadata';
-$iftheni.os %system.FileSys%==msnt
-$call 'cd %datadir%%system.dirsep%%scendir% && git rev-parse HEAD >nul 2>&1 && git rev-parse HEAD | sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
-$else.os
-$call 'cd %datadir%%system.dirsep%%scendir% && git rev-parse HEAD > /dev/null 2>&1 && git rev-parse HEAD | sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
-$endif.os
-$call 'printf "\n" >> %gams.scrdir%%system.dirsep%metadata';
-$call 'printf "project_branch " >> %gams.scrdir%%system.dirsep%metadata';
-$iftheni.os %system.FileSys%==msnt
-$call 'cd %datadir%%system.dirsep%%scendir% && git rev-parse --abbrev-ref HEAD >nul 2>&1 && git rev-parse --abbrev-ref HEAD | sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
-$else.os
-$call 'cd %datadir%%system.dirsep%%scendir% && git rev-parse --abbrev-ref HEAD > /dev/null 2>&1 && git rev-parse --abbrev-ref HEAD | sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
-$endif.os
+$call 'cd %datadir%%system.dirsep%%scendir% && %pwd% sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
 $call 'printf "\n" >> %gams.scrdir%%system.dirsep%metadata';
 
+* Hash of project commit
+$call 'printf "project_hash " >> %gams.scrdir%%system.dirsep%metadata';
+$call 'cd %datadir%%system.dirsep%%scendir% && git rev-parse HEAD %devnull% && git rev-parse HEAD | sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
+$call 'printf "\n" >> %gams.scrdir%%system.dirsep%metadata';
+
+* Branch of project
+$call 'printf "project_branch " >> %gams.scrdir%%system.dirsep%metadata';
+$call 'cd %datadir%%system.dirsep%%scendir% && git rev-parse --abbrev-ref HEAD %devnull% && git rev-parse --abbrev-ref HEAD | sed "s/^/\"/;s/$/\"/" >> %gams.scrdir%%system.dirsep%metadata';
+$call 'printf "\n" >> %gams.scrdir%%system.dirsep%metadata';
+
+* Include metadata in gdx file
 set metadata(*) /
 $include "%gams.scrdir%%system.dirsep%metadata"
 /;
 
+* Include metadata in logfile
 $ifthene.full %metadatalog%=1
 $log ### Full Metadata  ###
 $call 'cat %gams.scrdir%%system.dirsep%metadata | grep -v "^$"';
