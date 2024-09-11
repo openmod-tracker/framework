@@ -6,7 +6,7 @@ parameters  acts(converter_techs) "active technologies"
             asts(storage_techs) "active storage technologies"
             atts(transfer_techs) "active transfer technologies"
 
-scalars nd "number of dispatch time steps of per year"
+scalars nd "number of dispatch time steps per year"
         nn "number of network nodes"
         nl "number of network links"
         nt "number of converter, storage and transfer technologies"
