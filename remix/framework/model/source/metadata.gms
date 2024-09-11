@@ -51,7 +51,7 @@ $include "%gams.scrdir%%system.dirsep%metadata"
 /;
 
 $ifthene.full %metadatalog%=1
-$log ### Full Metadata  ###
+$log ### Full Metadata ###
 $call 'cat %gams.scrdir%%system.dirsep%metadata | grep -v "^$"';
 $else.full
 $log ### Metadata ###
