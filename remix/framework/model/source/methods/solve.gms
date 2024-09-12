@@ -15,8 +15,8 @@ $if not set holdfixed       $set holdfixed       1
 $if not set pathopt         $set pathopt         foresight
 
 * ==== general solver options ====
-$if not set barrier         $set barrier         1
-$if not set lpmethod        $set lpmethod        6
+$if not set solvermethod    $set solvermethod    "barrier"
+$if not set lpmethod        $set lpmethod        -1
 $if not set crossover       $set crossover       0
 $if not set predual         $set predual         -1
 $if not set threads         $set threads         4
@@ -25,8 +25,19 @@ $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
 $if not set barorder        $set barorder       -2
-$if not set predual         $set predual        -2
 $if not set scaling         $set scaling         -1
+
+* ==== debug options ====
+$ife %barrier%=1            $set solvermethod "barrier"
+$ife %debug%<>0             $set solvermethod "barrier"
+$ife %debug%<>0             $set names           1
+
+* === translate solvermethod ===
+$ife %solvermethod%="automatic"  $set solvermethod 0
+$ife %solvermethod%="primal"     $set solvermethod 1
+$ife %solvermethod%="dual"       $set solvermethod 2
+$ife %solvermethod%="barrier"    $set solvermethod 3
+$ife %solvermethod%="concurrent" $set solvermethod 4
 
 * ==== cplex options ====
 $if not set preind          $set preind          1
@@ -44,13 +55,6 @@ $if set scaleflag $set scaling %scaleflag%
 * ==== copt options ====
 $if not set barhomogeneous  $set barhomogeneous  -1
 $if not set presolve        $set presolve        -1
-$if not set scaling         $set scaling         -1
-
-* ==== debug options ====
-$ife %debug%<>0             $set barrier         0
-$ife %debug%<>0             $set names           1
-$ife %barrier%=1            $set lpmethod        4
-
 
 * ==== setup optimization ====
 if ((sum(nodesModelToCalc, 1)>40 or sum(timeModelToCalc, 1)>50) and not %equlist%,
@@ -78,11 +82,17 @@ $ife %predual%=-2 $set predual -1
 
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
-$ife %names%=0 put "names no" /;
-$ife %rerun%=0 put "rerun no" /;
-$ife %iis%>0 put "iis %iis%" /;
-$ife %barrier%=1 put "lpmethod 4" /;
-$ife %barrier%=0 put "lpmethod %lpmethod%" /;
+$ife %names%=0      put "names no" /;
+$ife %rerun%=0      put "rerun no" /;
+$ife %iis%>0        put "iis %iis%" /;
+$iftheni.slvmth not set %lpmethod%
+$ife %solvermethod%=0 $set lpmethod 0 /;
+$ife %solvermethod%=1 $set lpmethod 1 /;
+$ife %solvermethod%=2 $set lpmethod 2 /;
+$ife %solvermethod%=3 $set lpmethod 4 /;
+$ife %solvermethod%=4 $set lpmethod 6 /;
+$endif.slvmth
+put "lpmethod %lpmethod%" /;
 put "barorder %barorder%" /;
 put "preind %preind%" /;
 put "scaind %scaind%" /;
@@ -91,7 +101,7 @@ put "baralg %baralg%" /;
 put "barstartalg %barstartalg%" /;
 put "barepcomp %accuracy%" /;
 $ife %crossover%=0 put "solutiontype 2" /;
-$if set datacheck put "datacheck %datacheck%" /;
+$if set datacheck  put "datacheck %datacheck%" /;
 put "startalg 4" /;
 put "epgap %epgap%" /;
 put "quality 1" /;
@@ -104,31 +114,34 @@ putclose;
 
 $elseifi.solver %solver%==gurobi
 $ife %barorder%=-2 $set barorder 1
-$ife %predual%=-2 $set predual 0
+$ife %predual%=-2  $set predual 0
 
 file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
-$ife %names%=0 put "names 0" /;
-$ife %rerun%=1 put "rerun 1" /;
-$ife %iis%>0 put "iis %iis%" /;
-$ife %barrier%=1 put "method 2" /;
-$ife %lpmethod%=1 put 'method 0' /;
-$ife %lpmethod%=2 put 'method 1' /;
-$ife %lpmethod%=3 put 'method 5' /;
-$ife %iis%>0 put "iis %iis%" /;
+$ife %names%=0     put "names 0" /;
+$ife %rerun%=1     put "rerun 1" /;
+$ife %iis%>0       put "iis %iis%" /;
+$iftheni.slvmth not set %method%
+$ife %solvermethod%=0 $set method -1 /;
+$ife %solvermethod%=1 $set method 0 /;
+$ife %solvermethod%=2 $set method 1 /;
+$ife %solvermethod%=3 $set method 2 /;
+$ife %solvermethod%=4 $set method 3 /;
+$endif.slvmth
+put "method %method%" /;
 put "barorder %barorder%" /;
 put "presolve %presolve%" /;
-$if set predual put "predual %predual%" /;
-$if set aggfill put "aggfill %aggfill%" /;
+$if set predual    put "predual %predual%" /;
+$if set aggfill    put "aggfill %aggfill%" /;
 put "scaleflag %scaling%" /;
 put "mipgap %epgap%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "threads %threads%" /;
 put "barconvtol %accuracy%" /;
-$if set bardense put "readparams %gams.optdir%gurobi.prm" /;
+$if set bardense   put "readparams %gams.optdir%gurobi.prm" /;
 putclose;
 
-$ifthen.bardense set bardense
+$ifthen.bardense   set bardense
 file prm / "%gams.optdir%gurobi.prm" /;
 put prm;
 put "GURO_PAR_BARDENSETHRESH %bardense%" /;
@@ -137,15 +150,21 @@ $endif.bardense
 
 $elseifi.solver %solver%==copt
 $ife %barorder%=-2 $set barorder 1
-$ife %predual%=0 $set dualize -1
-$ife %predual%=-1 $set dualize 0
-$ife %predual%=1 $set dualize 1
+$ife %predual%=0   $set dualize -1
+$ife %predual%=-1  $set dualize 0
+$ife %predual%=1   $set dualize 1
 
 file opt / "%gams.optdir%copt.opt" /;
 put opt;
-$ife %iis%>0 put "iis %iis%" /;
-$ife %barrier%=1 put 'lpmethod 2' /;
-$ife %barrier%=0 put 'lpmethod %lpmethod%' /;
+$ife %iis%>0       put "iis %iis%" /;
+$iftheni.slvmth not set %lpmethod%
+$ife %solvermethod%=0 $set lpmethod 5 /;
+$ife %solvermethod%=1 $set lpmethod 1 /;
+$ife %solvermethod%=2 $set lpmethod 1 /;
+$ife %solvermethod%=3 $set lpmethod 2 /;
+$ife %solvermethod%=4 $set lpmethod 4 /;
+$endif.slvmth
+put "lpmethod %lpmethod%" /;
 $ife %crossover%=0 put "crossover 0" /;
 put "relgap %accuracy%" /;
 put "barorder %barorder%" /;
@@ -158,15 +177,22 @@ putclose;
 
 $elseifi.solver %solver%==xpress
 $ife %barorder%=-2 $set barorder 3
-$ife %predual%=0 $set dualize -1
-$ife %predual%=-1 $set dualize 0
-$ife %predual%=1 $set dualize 1
+$ife %predual%=0   $set dualize -1
+$ife %predual%=-1  $set dualize 0
+$ife %predual%=1   $set dualize 1
 
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
 $ife %rerun%=1      put "rerun 1" /;
-$ife %barrier%=1    put "algorithm barrier" /;
 $ife %crossover%=0  put "crossover 0" /;
+$iftheni.slvmth not set %algorithm%
+$ife %solvermethod%=0 $set algorithm "barrier" /; 
+$ife %solvermethod%=1 $set algorithm "simplex" /;
+$ife %solvermethod%=2 $set algorithm "simplex" /;
+$ife %solvermethod%=3 $set algorithm "barrier" /;
+$ife %solvermethod%=4 $set algorithm "simplex" /;
+$endif.slvmth
+put "algorithm %algorithm%"
 put "barorder %barorder%" /;
 put "autoscaling %scaling%" /;
 put "presolve %presolve%" /;
@@ -180,15 +206,19 @@ $elseifi.solver %solver%==highs
 
 file opt / "%gams.optdir%highs.opt" /;
 put opt;
-$ife %barrier%=1 put 'solver = ipm' /;
-$ife %lpmethod%=1 put 'solver = simplex' /;
-$ife %lpmethod%=2 put 'solver = simplex' /;
-$ife %lpmethod%=3 put 'solver = simplex' /;
-put 'ipm_optimality_tolerance = %accuracy%' /;
-put 'mip_feasibility_tolerance = %epgap%' /;
-$ife %crossover%=0 put 'run_crossover = off' /;
-$ife %presolve%=0 put 'presolve = off' /;
-$ife %presolve%<>0 put 'presolve = on' /;
+$iftheni.slvmth not set %solver%
+$ife %solvermethod%=0 $set solver "choose" /;
+$ife %solvermethod%=1 $set solver "simplex" /;
+$ife %solvermethod%=2 $set solver "simplex" /;
+$ife %solvermethod%=3 $set solver "ipm" /;
+$ife %solvermethod%=4 $set solver "simplex" /;
+$endif.slvmth
+put "solver = %solver%" /;
+put "mip_feasibility_tolerance = %epgap%" /;
+$ife %crossover%=0 put "run_crossover = off" /;
+$ife %crossover%=1 put "run_crossover = on" /;
+$ife %presolve%=0  put "presolve = off" /;
+$ife %presolve%<>0 put "presolve = on" /;
 put "threads = %threads%" /;
 put "parallel = on" /;
 putclose;
@@ -196,20 +226,27 @@ putclose;
 $elseifi.solver %solver%==mosek
 file opt / "%gams.optdir%mosek.opt" /;
 put opt;
-$ife %barrier%=1    put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_INTPNT" /;
-$ife %lpmethod%=1   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_PRIMAL_SIMPLEX" /;
-$ife %lpmethod%=2   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_DUAL_SIMPLEX" /;
-$ife %lpmethod%=3   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_FREE_SIMPLEX" /;
-$ife %presolve%<>0  put "MSK_IPAR_LOG_PRESOLVE 10" /;
-$ife %presolve%<>0  put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_FREE" /;
-$ife %presolve%=0   put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_OFF" /;
-$ife %scaling%=0    put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_NONE" /;
-$ife %scaling%<>0   put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_FREE" /;
-$ife %crossover%=0  put "MSK_IPAR_INTPNT_BASIS MSK_BI_NEVER" /;
-$ife %predual%=-1   put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_FREE"/;
-$ife %predual%=0    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_PRIMAL"/;
-$ife %predual%=1    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_DUAL"/;
-$ife %iis%<>0       put "MSK_IPAR_INFEAS_REPORT_AUTO MSK_ON"/;
+$iftheni.slvmth not set %MSK_IPAR_OPTIMIZER%
+$ife %solvermethod%=0 $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_FREE" /;
+$ife %solvermethod%=1 $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_PRIMAL_SIMPLEX" /;
+$ife %solvermethod%=2 $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_DUAL_SIMPLEX" /;
+$ife %solvermethod%=3 $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_INTPNT" /;
+$ife %solvermethod%=4 $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_FREE" /;
+$endif.slvmth
+put "MSK_IPAR_OPTIMIZER %MSK_IPAR_OPTIMIZER%" /;
+$ife %presolve%<>0 put  "MSK_IPAR_LOG_PRESOLVE 10" /;
+$ife %presolve%<>0 $set presolve "MSK_PRESOLVE_MODE_FREE" /;
+$ife %presolve%=0  $set presolve "MSK_PRESOLVE_MODE_OFF" /;
+put "MSK_IPAR_PRESOLVE_USE %presolve%"
+$ife %scaling%=0   $set  "MSK_SCALING_NONE" /;
+$ife %scaling%<>0  $set  "MSK_SCALING_FREE" /;
+put "MSK_IPAR_INTPNT_SCALING %scaling%" /;
+$ife %crossover%=0 put  "MSK_IPAR_INTPNT_BASIS MSK_BI_NEVER" /;
+$ife %predual%=-1  $set predual "MSK_SOLVE_FREE" /;
+$ife %predual%=0   $set predual "MSK_SOLVE_PRIMAL" /;
+$ife %predual%=1   $set predual "MSK_SOLVE_DUAL" /;
+put "MSK_IPAR_INTPNT_SOLVE_FORM %predual%"
+$ife %iis%<>0      put "MSK_IPAR_INFEAS_REPORT_AUTO MSK_ON" /;
 put "MSK_DPAR_MIO_TOL_REL_GAP %epgap%" /;
 put "MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%" /;
 put "MSK_IPAR_NUM_THREADS %threads%" /;
