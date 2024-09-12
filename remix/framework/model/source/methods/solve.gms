@@ -15,6 +15,7 @@ $if not set holdfixed       $set holdfixed       1
 $if not set pathopt         $set pathopt         foresight
 
 * ==== general solver options ====
+$if not set barrier         $set barrier         0
 $if not set solvermethod    $set solvermethod    "barrier"
 $if not set crossover       $set crossover       0
 $if not set predual         $set predual         -1
