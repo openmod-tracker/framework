@@ -7,54 +7,54 @@ $iftheni.method %method%==solve
 $ifi not "%gams.optdir%"=="" $if not dexist "%gams.optdir%" put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== global options ====
-$if not set solver          $set solver          cplex
-$if not set equlist         $set equlist         0
-$if not set solvelink       $set solvelink       0
-$if not set optfile         $set optfile         1
-$if not set holdfixed       $set holdfixed       1
-$if not set pathopt         $set pathopt         foresight
+$if not set solver             $set solver         cplex
+$if not set equlist            $set equlist        0
+$if not set solvelink          $set solvelink      0
+$if not set optfile            $set optfile        1
+$if not set holdfixed          $set holdfixed      1
+$if not set pathopt            $set pathopt        foresight
 
 * ==== general solver options ====
-$if not set barrier         $set barrier         0
-$if not set solvermethod    $set solvermethod    barrier
-$if not set crossover       $set crossover       0
-$if not set predual         $set predual         -1
-$if not set threads         $set threads         4
-$if not set accuracy        $set accuracy        1e-6
-$if not set names           $set names           0
-$if not set iis             $set iis             0
-$if not set epgap           $set epgap           1e-3
-$if not set barorder        $set barorder        -2
-$if not set scaling         $set scaling         -1
+$if not set barrier            $set barrier        0
+$if not set solvermethod       $set solvermethod   barrier
+$if not set crossover          $set crossover      0
+$if not set predual            $set predual        -1
+$if not set threads            $set threads        4
+$if not set accuracy           $set accuracy       1e-6
+$if not set names              $set names          0
+$if not set iis                $set iis            0
+$if not set epgap              $set epgap          1e-3
+$if not set barorder           $set barorder       -2
+$if not set scaling            $set scaling        -1
 
 * ==== debug options ====
-$ife %barrier%=1            $set solvermethod    barrier
-$ife %debug%<>0             $set solvermethod    barrier
-$ife %debug%<>0             $set names           1
+$ife %barrier%=1               $set solvermethod   barrier
+$ife %debug%<>0                $set solvermethod   barrier
+$ife %debug%<>0                $set names          1
 
-* === translate solvermethod ===
-$if %solvermethod%==automatic  $set solvermethod 0
-$if %solvermethod%==primal     $set solvermethod 1
-$if %solvermethod%==dual       $set solvermethod 2
-$if %solvermethod%==barrier    $set solvermethod 3
-$if %solvermethod%==concurrent $set solvermethod 4
+* === translate solvermethod from string to numeric ===
+$if %solvermethod%==automatic  $set solvermethod   0
+$if %solvermethod%==primal     $set solvermethod   1
+$if %solvermethod%==dual       $set solvermethod   2
+$if %solvermethod%==barrier    $set solvermethod   3
+$if %solvermethod%==concurrent $set solvermethod   4
 
 * ==== cplex options ====
-$if not set preind          $set preind          1
-$if not set scaind          $set scaind          0
-$if not set parallel        $set parallel        1
-$if not set baralg          $set baralg          0
-$if not set barstartalg     $set barstartalg     1
-$if set bardense            $set barcolnz        %bardense%
-$if not set barcolnz        $set barcolnz        0
-$if not set rerun           $set rerun           0
+$if not set preind             $set preind         1
+$if not set scaind             $set scaind         0
+$if not set parallel           $set parallel       1
+$if not set baralg             $set baralg         0
+$if not set barstartalg        $set barstartalg    1
+$if set bardense               $set barcolnz       %bardense%
+$if not set barcolnz           $set barcolnz       0
+$if not set rerun              $set rerun          0
 
 * ==== gurobi options ====
-$if set scaleflag $set scaling %scaleflag%
+$if set scaleflag              $set scaling        %scaleflag%
 
 * ==== copt options ====
-$if not set barhomogeneous  $set barhomogeneous  -1
-$if not set presolve        $set presolve        -1
+$if not set barhomogeneous     $set barhomogeneous -1
+$if not set presolve           $set presolve       -1
 
 * ==== setup optimization ====
 if ((sum(nodesModelToCalc, 1)>40 or sum(timeModelToCalc, 1)>50) and not %equlist%,
@@ -79,6 +79,7 @@ remix.holdFixed = %holdfixed%;
 $iftheni.solver %solver%==cplex
 $ife %barorder%=-2 $set barorder 3
 $ife %predual%=-2 $set predual -1
+
 $iftheni.lpmth not set lpmethod
 $if %solvermethod%==0 $set lpmethod 0
 $if %solvermethod%==1 $set lpmethod 1
@@ -115,6 +116,7 @@ putclose;
 $elseifi.solver %solver%==gurobi
 $ife %barorder%=-2 $set barorder 1
 $ife %predual%=-2  $set predual 0
+
 $iftheni.slvmth not set method
 $if %solvermethod%==0 $set method -1
 $if %solvermethod%==1 $set method 0
@@ -153,6 +155,7 @@ $ife %barorder%=-2 $set barorder 1
 $ife %predual%=0   $set dualize -1
 $ife %predual%=-1  $set dualize 0
 $ife %predual%=1   $set dualize 1
+
 $iftheni.slvmth not set lpmethod
 $if %solvermethod%==0 $set lpmethod 5
 $if %solvermethod%==1 $set lpmethod 1
@@ -180,6 +183,7 @@ $ife %barorder%=-2 $set barorder 3
 $ife %predual%=0   $set dualize -1
 $ife %predual%=-1  $set dualize 0
 $ife %predual%=1   $set dualize 1
+
 $iftheni.slvmth not set algorithm
 $if %solvermethod%==0 $set algorithm "barrier"
 $if %solvermethod%==1 $set algorithm "simplex"
@@ -203,6 +207,7 @@ put "mipRelStop %epgap%" /;
 putclose;
 
 $elseifi.solver %solver%==highs
+
 $iftheni.slvmth not set solver
 $if %solvermethod%==0 $set solver "choose"
 $if %solvermethod%==1 $set solver "simplex"
@@ -224,6 +229,7 @@ put "parallel = on" /;
 putclose;
 
 $elseifi.solver %solver%==mosek
+
 $iftheni.slvmth not set MSK_IPAR_OPTIMIZER
 $if %solvermethod%==0 $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_FREE"
 $if %solvermethod%==1 $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_PRIMAL_SIMPLEX"
