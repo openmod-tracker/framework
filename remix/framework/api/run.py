@@ -169,6 +169,7 @@ def run_remix(**kwargs):
         "action",
         "docfile",
         "dumpopt",
+        "filestem",
         "gdx",
         "keep",
         "license",
@@ -179,10 +180,9 @@ def run_remix(**kwargs):
         "output",
         "profile",
         "s",
-        "r",
         "save",
+        "r",
         "restart",
-        "filestem",
     ]
 
     for key, val in remix_parameters.items():
