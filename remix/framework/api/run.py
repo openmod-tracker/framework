@@ -163,10 +163,6 @@ def run_remix(**kwargs):
     sourcedir = os.path.join(__gamscode__, "source")
     remix_parameters.update({"sourcedir": sourcedir})
 
-    if kwargs:
-        for key, val in kwargs.items():
-            remix_parameters[key] = val
-
     remix_call = ["gams", os.path.join(__gamscode__, "run_remix.gms")]
     gams_options = [
         "a",
