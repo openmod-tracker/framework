@@ -227,6 +227,8 @@ $ifi %solvermethod%==barrier   put "solver = ipm" /;
 $ifi %solvermethod%==simplex   put "solver = simplex" /;
 $ifi %solvermethod%==pdlp      put "solver = pdlp" /;
 $ifi %solvermethod%==mip       put "solver = ipm" /;
+$ifi %solvermethod%==choose    put "solver = choose" /;
+$ifi %solvermethod%==ipm       put "solver = ipm" /;
 put "mip_feasibility_tolerance = %epgap%" /;
 $ife %crossover%=0 put "run_crossover = off" /;
 $ife %crossover%=1 put "run_crossover = on" /;
