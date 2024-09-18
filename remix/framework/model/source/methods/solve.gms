@@ -96,6 +96,8 @@ $ifi %solvermethod%==sifting    $set lpmethod 5
 $ifi %solvermethod%==concurrent $set lpmethod 6
 $ifi %solvermethod%==mip        $set lpmethod 0
 $endif.lpmth
+$if not set lpmethod $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using "barrier" method instead if no other specified via solver-specific argument.'
+$if not set lpmethod $set lpmethod 4
 
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
@@ -135,6 +137,8 @@ $ifi %solvermethod%==concurrent $set method 3
 $ifi %solvermethod%==simplex    $set method 5
 $ifi %solvermethod%==mip        $set method -1
 $endif.slvmth
+$if not set method $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using "barrier" method instead if no other specified via solver-specific argument.'
+$if not set method $set method 2
 
 file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
@@ -176,6 +180,8 @@ $ifi %solvermethod%==automatic  $set lpmethod 5
 $ifi %solvermethod%==pdlp       $set lpmethod 6
 $ifi %solvermethod%==mip        $set lpmethod -1
 $endif.slvmth
+$if not set lpmethod $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using "barrier" method instead if no other specified via solver-specific argument.'
+$if not set lpmethod $set lpmethod 2
 
 file opt / "%gams.optdir%copt.opt" /;
 put opt;
@@ -198,17 +204,17 @@ $ife %predual%=-1  $set dualize 0
 $ife %predual%=1   $set dualize 1
 
 $iftheni.slvmth not set algorithm
-$ifi %solvermethod%==automatic $set algorithm "barrier"
 $ifi %solvermethod%==barrier   $set algorithm "barrier"
 $ifi %solvermethod%==simplex   $set algorithm "simplex"
-$ifi %solvermethod%==mip       $set algorithm "barrier"
 $endif.slvmth
+$if not set algorithm $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using "barrier" method instead if no other specified via solver-specific argument.'
+$if not set algorithm $set algorithm "barrier"
 
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
 $ife %rerun%=1     put "rerun 1" /;
 $ife %crossover%=0 put "crossover 0" /;
-put "algorithm %algorithm%"
+put "algorithm %algorithm%" /;
 put "barorder %barorder%" /;
 put "autoscaling %scaling%" /;
 put "presolve %presolve%" /;
@@ -226,7 +232,6 @@ $ifi %solvermethod%==automatic put "solver = choose" /;
 $ifi %solvermethod%==barrier   put "solver = ipm" /;
 $ifi %solvermethod%==simplex   put "solver = simplex" /;
 $ifi %solvermethod%==pdlp      put "solver = pdlp" /;
-$ifi %solvermethod%==mip       put "solver = ipm" /;
 $ifi %solvermethod%==choose    put "solver = choose" /;
 $ifi %solvermethod%==ipm       put "solver = ipm" /;
 put "mip_feasibility_tolerance = %epgap%" /;
@@ -248,22 +253,27 @@ $ifi %solvermethod%==primal    $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_PRIMAL_SIM
 $ifi %solvermethod%==dual      $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_DUAL_SIMPLEX"
 $ifi %solvermethod%==mip       $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_MIXED_INT"
 $endif.slvmth
+$if not set MSK_IPAR_OPTIMIZER $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using "barrier"/"interior-point" method instead if no other specified via solver-specific argument.'
+$if not set MSK_IPAR_OPTIMIZER $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_INTPNT"
+
+$ife %presolve%<>0 $set MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_FREE"
+$ife %presolve%=0  $set MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_OFF"
+
+$ife %scaling%=0   $set MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
+$ife %scaling%<>0  $set MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
+
+$ife %predual%=-1  $set MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_FREE"
+$ife %predual%=0   $set MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_PRIMAL"
+$ife %predual%=1   $set MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_DUAL"
 
 file opt / "%gams.optdir%mosek.opt" /;
 put opt;
 put "MSK_IPAR_OPTIMIZER %MSK_IPAR_OPTIMIZER%" /;
 $ife %presolve%<>0 put  "MSK_IPAR_LOG_PRESOLVE 10" /;
-$ife %presolve%<>0 $set presolve "MSK_PRESOLVE_MODE_FREE" /;
-$ife %presolve%=0  $set presolve "MSK_PRESOLVE_MODE_OFF" /;
-put "MSK_IPAR_PRESOLVE_USE %presolve%"
-$ife %scaling%=0   $set  "MSK_SCALING_NONE" /;
-$ife %scaling%<>0  $set  "MSK_SCALING_FREE" /;
-put "MSK_IPAR_INTPNT_SCALING %scaling%" /;
+put "MSK_IPAR_PRESOLVE_USE %MSK_IPAR_PRESOLVE_USE%" /;
+put "MSK_IPAR_INTPNT_SCALING %MSK_IPAR_INTPNT_SCALING%" /;
 $ife %crossover%=0 put  "MSK_IPAR_INTPNT_BASIS MSK_BI_NEVER" /;
-$ife %predual%=-1  $set predual "MSK_SOLVE_FREE" /;
-$ife %predual%=0   $set predual "MSK_SOLVE_PRIMAL" /;
-$ife %predual%=1   $set predual "MSK_SOLVE_DUAL" /;
-put "MSK_IPAR_INTPNT_SOLVE_FORM %predual%"
+put "MSK_IPAR_INTPNT_SOLVE_FORM %MSK_IPAR_INTPNT_SOLVE_FORM%" /;
 $ife %iis%<>0      put "MSK_IPAR_INFEAS_REPORT_AUTO MSK_ON" /;
 put "MSK_DPAR_MIO_TOL_REL_GAP %epgap%" /;
 put "MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%" /;
