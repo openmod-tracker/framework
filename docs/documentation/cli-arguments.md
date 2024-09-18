@@ -31,6 +31,8 @@ remix run <argument>
 | `--help` | Overview on optional keywords for CLI |
 | `--datadir=...` | Base data directory |
 | `--scendir=...` | Path to the scenario to calculate, relative to the `--datadir` path |
+| `--solver=...` | Solver to use for optimising the model; supported options are "copt", "cplex", "gurobi", "highs", "mosek", "xpress", "convert", and "scip"; default: "cplex" |
+| `--solvermethod=...` | Method of chosen solver to use for optimising the model; supported options are "automatic" (0), "barrier" (1), "simplex" (2), "primal" (3), "dual" (4), "concurrent" (5), "network" (6), "sifting" (7), pdlp (8), and mip (9); there is no solver that would support all these methods, if an unavailable solver method is specified, a hint will be given in the solve log file and the default will be used instead; default: "barrier"/"ipm" |
 | `--resultdir=...` | Directory to write the results to |
 | `--resultfile=...` | Name of the result file |
 | `--timestart=...` | First time step for the optimization, default 1 |
@@ -41,7 +43,7 @@ remix run <argument>
 | `--roundts=...` | Automatically round after-comma digits in large profile files where necessary to successfully read them |
 | `--roundcoefs=...` | Automatically round profiles for converter activities, converter coefficients and source sink profiles to 1e-3, set all values below to 0, default 0 |
 | `--equlist=...` | Write all equations with all variables in the output remix.lst file, can be helpful for model debugging, should only be used if very few time steps, otherwise GB-sized *.txt file, default 0 |
-| `--method=...` | Choose method: "solve" = run the model with commercial solvers, "pareto" = solve the REMix model once and afterwards run multiple points along the pareto front, "mga" = solve the model once and afterwards maximize the distance metric of indicators, "iternodes" = run the model by iterating through all individual nodes while all connections between nodes are ignored, "pips" = build an annotated *.gdx file for PIPS-IPM++, default "solve" |
+| `--method=...` | Choose method: "solve" = run the model with solver specified with "solver" argument; "pareto" = solve the REMix model once and afterwards run multiple points along the pareto front, "mga" = solve the model once and afterwards maximize the distance metric of indicators, "iternodes" = run the model by iterating through all individual nodes while all connections between nodes are ignored, "pips" = build an annotated *.gdx file for PIPS-IPM++, default "solve" |
 | `--gdx_mipconverter=...` | Write the MIP features for converters into the results file |
 | `--gdx_mipstorage=...` | Write the MIP features for storage technologies into the results file |
 | `--bardense=...` | Number of non-zero entries above which Gurobi solver will treat columns as dense, not set by default |
