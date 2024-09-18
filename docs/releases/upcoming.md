@@ -64,7 +64,9 @@ Request on GitLab. (!421)
 * The `remix run` "lpmethod" to specify the solver method for arbitrary solvers
   is discontinued. It only has an effect if it is the actual name of that
   parameter for the specified solver. The new general REMix argument is called
-  "solvermethod". (!428)
+  "solvermethod". For the solver "HiGHS" an additional solver argument
+  "highssolver" is defined, because its original is already occupied
+  REMix-internally. (!428)
 
 ## Breaking changes to output
 
@@ -80,7 +82,7 @@ Request on GitLab. (!421)
 
 ## Manually updated tests
 
-* * `storage/circularity` (NEW) (!368 & !409)
+* `storage/circularity` (NEW) (!368 & !409)
 * All instances that had decommissioning in their results until now had to be
   updated due to fixed capacity model, i.e. tests `carbonbudget`, `decom`,
   `mga` and `pareto`. (!418)
