@@ -220,17 +220,13 @@ putclose;
 
 $elseifi.solver %solver%==highs
 
-$iftheni.slvmth not set solver
-$ifi %solvermethod%==automatic $set solver "choose"
-$ifi %solvermethod%==barrier   $set solver "ipm"
-$ifi %solvermethod%==simplex   $set solver "simplex"
-$ifi %solvermethod%==pdlp      $set solver "pdlp"
-$ifi %solvermethod%==mip       $set solver "ipm"
-$endif.slvmth
-
 file opt / "%gams.optdir%highs.opt" /;
 put opt;
-put "solver = %solver%" /;
+$ifi %solvermethod%==automatic put "solver = choose" /;
+$ifi %solvermethod%==barrier   put "solver = ipm" /;
+$ifi %solvermethod%==simplex   put "solver = simplex" /;
+$ifi %solvermethod%==pdlp      put "solver = pdlp" /;
+$ifi %solvermethod%==mip       put "solver = ipm" /;
 put "mip_feasibility_tolerance = %epgap%" /;
 $ife %crossover%=0 put "run_crossover = off" /;
 $ife %crossover%=1 put "run_crossover = on" /;
