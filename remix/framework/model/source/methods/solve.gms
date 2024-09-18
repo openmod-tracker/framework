@@ -226,14 +226,20 @@ putclose;
 
 $elseifi.solver %solver%==highs
 
+$iftheni.slvmth not set highssolver
+$ifi %solvermethod%==automatic $set highssolver "choose"
+$ifi %solvermethod%==barrier   $set highssolver "ipm"
+$ifi %solvermethod%==simplex   $set highssolver "simplex"
+$ifi %solvermethod%==pdlp      $set highssolver "pdlp"
+$ifi %solvermethod%==choose    $set highssolver "choose"
+$ifi %solvermethod%==ipm       $set highssolver "ipm"
+$endif.slvmth
+$if not set highssolver $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using barrier/interior-point method instead if no other specified via solver-specific argument.'
+$if not set highssolver $set highssolver "ipm"
+
 file opt / "%gams.optdir%highs.opt" /;
 put opt;
-$ifi %solvermethod%==automatic put "solver = choose" /;
-$ifi %solvermethod%==barrier   put "solver = ipm" /;
-$ifi %solvermethod%==simplex   put "solver = simplex" /;
-$ifi %solvermethod%==pdlp      put "solver = pdlp" /;
-$ifi %solvermethod%==choose    put "solver = choose" /;
-$ifi %solvermethod%==ipm       put "solver = ipm" /;
+put "solver = %highssolver%" /;
 put "mip_feasibility_tolerance = %epgap%" /;
 $ife %crossover%=0 put "run_crossover = off" /;
 $ife %crossover%=1 put "run_crossover = on" /;
@@ -253,7 +259,7 @@ $ifi %solvermethod%==primal    $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_PRIMAL_SIM
 $ifi %solvermethod%==dual      $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_DUAL_SIMPLEX"
 $ifi %solvermethod%==mip       $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_MIXED_INT"
 $endif.slvmth
-$if not set MSK_IPAR_OPTIMIZER $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using "barrier"/"interior-point" method instead if no other specified via solver-specific argument.'
+$if not set MSK_IPAR_OPTIMIZER $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using barrier/interior-point method instead if no other specified via solver-specific argument.'
 $if not set MSK_IPAR_OPTIMIZER $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_INTPNT"
 
 $ife %presolve%<>0 $set MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_FREE"
