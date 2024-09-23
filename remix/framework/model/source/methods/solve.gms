@@ -25,6 +25,7 @@ $if not set names            $set names            0
 $if not set iis              $set iis              0
 $if not set epgap            $set epgap            1e-3
 $if not set barorder         $set barorder         -2
+$if not set passproblem      $set passproblem     primal
 $if not set scaling          $set scaling          -1
 
 * ==== debug options ====
@@ -83,7 +84,9 @@ remix.holdFixed = %holdfixed%;
 
 $iftheni.solver %solver%==cplex
 $ife %barorder%=-2 $set barorder 3
-$ife %predual%=-2  $set predual  -1
+$ifi %passproblem%==auto   $set predual 0
+$ifi %passproblem%==primal $set predual -1
+$ifi %passproblem%==dual   $set predual 1
 
 $iftheni.lpmth not set lpmethod
 $ifi %solvermethod%==automatic  $set lpmethod 0
@@ -126,7 +129,9 @@ putclose;
 
 $elseifi.solver %solver%==gurobi
 $ife %barorder%=-2 $set barorder 1
-$ife %predual%=-2  $set predual 0
+$ifi %passproblem%==auto    $set predual -1
+$ifi %passproblem%==primal  $set predual 0
+$ifi %passproblem%==dual    $set predual 1
 
 $iftheni.slvmth not set method
 $ifi %solvermethod%==automatic  $set method -1
@@ -167,9 +172,9 @@ $endif.bardense
 
 $elseifi.solver %solver%==copt
 $ife %barorder%=-2 $set barorder 1
-$ife %predual%=0   $set dualize -1
-$ife %predual%=-1  $set dualize 0
-$ife %predual%=1   $set dualize 1
+$ifi %passproblem%==auto   $set dualize -1
+$ifi %passproblem%==primal $set dualize 0
+$ifi %passproblem%==dual   $set dualize 1
 
 $iftheni.slvmth not set lpmethod
 $ifi %solvermethod%==simplex    $set lpmethod 1
@@ -199,9 +204,9 @@ putclose;
 
 $elseifi.solver %solver%==xpress
 $ife %barorder%=-2 $set barorder 3
-$ife %predual%=0   $set dualize -1
-$ife %predual%=-1  $set dualize 0
-$ife %predual%=1   $set dualize 1
+$ifi %passproblem%==auto   $set dualize -1
+$ifi %passproblem%==primal $set dualize 0
+$ifi %passproblem%==dual   $set dualize 1
 
 $iftheni.slvmth not set algorithm
 $ifi %solvermethod%==barrier   $set algorithm "barrier"
@@ -262,15 +267,15 @@ $endif.slvmth
 $if not set MSK_IPAR_OPTIMIZER $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using barrier/interior-point method instead if no other specified via solver-specific argument.'
 $if not set MSK_IPAR_OPTIMIZER $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_INTPNT"
 
-$ife %presolve%<>0 $set MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_FREE"
-$ife %presolve%=0  $set MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_OFF"
+$ife %presolve%<>0             $set MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_FREE"
+$ife %presolve%=0              $set MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_OFF"
 
-$ife %scaling%=0   $set MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
-$ife %scaling%<>0  $set MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
+$ife %scaling%=0               $set MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
+$ife %scaling%<>0              $set MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
 
-$ife %predual%=-1  $set MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_FREE"
-$ife %predual%=0   $set MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_PRIMAL"
-$ife %predual%=1   $set MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_DUAL"
+$ifi %passproblem%==auto       $set MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_FREE"
+$ifi %passproblem%==primal     $set MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_PRIMAL"
+$ifi %passproblem%==dual       $set MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_DUAL"
 
 file opt / "%gams.optdir%mosek.opt" /;
 put opt;
