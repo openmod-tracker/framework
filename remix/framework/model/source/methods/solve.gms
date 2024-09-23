@@ -18,14 +18,13 @@ $if not set pathopt         $set pathopt         foresight
 $if not set barrier         $set barrier         1
 $if not set lpmethod        $set lpmethod        6
 $if not set crossover       $set crossover       0
-$if not set predual         $set predual         -1
 $if not set threads         $set threads         4
 $if not set accuracy        $set accuracy        1e-6
 $if not set names           $set names           0
 $if not set iis             $set iis             0
 $if not set epgap           $set epgap           1e-3
 $if not set barorder        $set barorder       -2
-$if not set predual         $set predual        -2
+$if not set passproblem     $set passproblem     primal
 $if not set scaling         $set scaling         -1
 
 * ==== cplex options ====
@@ -73,8 +72,10 @@ remix.holdFixed = %holdfixed%;
 * ==== configure option files ====
 
 $iftheni.solver %solver%==cplex
-$ife %barorder%=-2 $set barorder 3
-$ife %predual%=-2 $set predual -1
+$ife %barorder%=-2         $set barorder 3
+$ifi %passproblem%==auto   $set predual 0
+$ifi %passproblem%==primal $set predual -1
+$ifi %passproblem%==dual   $set predual 1
 
 file opt / "%gams.optdir%cplex.opt" /;
 put opt;
@@ -103,8 +104,10 @@ $if set cpumask put "cpumask %cpumask%" /;
 putclose;
 
 $elseifi.solver %solver%==gurobi
-$ife %barorder%=-2 $set barorder 1
-$ife %predual%=-2 $set predual 0
+$ife %barorder%=-2          $set barorder 1
+$ifi %passproblem%==auto    $set predual -1
+$ifi %passproblem%==primal  $set predual 0
+$ifi %passproblem%==dual    $set predual 1
 
 file opt / "%gams.optdir%gurobi.opt" /;
 put opt;
@@ -136,10 +139,10 @@ putclose;
 $endif.bardense
 
 $elseifi.solver %solver%==copt
-$ife %barorder%=-2 $set barorder 1
-$ife %predual%=0 $set dualize -1
-$ife %predual%=-1 $set dualize 0
-$ife %predual%=1 $set dualize 1
+$ife %barorder%=-2         $set barorder 1
+$ifi %passproblem%==auto   $set dualize -1
+$ifi %passproblem%==primal $set dualize 0
+$ifi %passproblem%==dual   $set dualize 1
 
 file opt / "%gams.optdir%copt.opt" /;
 put opt;
@@ -157,10 +160,10 @@ put "threads %threads%" /;
 putclose;
 
 $elseifi.solver %solver%==xpress
-$ife %barorder%=-2 $set barorder 3
-$ife %predual%=0 $set dualize -1
-$ife %predual%=-1 $set dualize 0
-$ife %predual%=1 $set dualize 1
+$ife %barorder%=-2         $set barorder 3
+$ifi %passproblem%==auto   $set dualize -1
+$ifi %passproblem%==primal $set dualize 0
+$ifi %passproblem%==dual   $set dualize 1
 
 file opt / "%gams.optdir%xpress.opt" /;
 put opt;
@@ -196,20 +199,20 @@ putclose;
 $elseifi.solver %solver%==mosek
 file opt / "%gams.optdir%mosek.opt" /;
 put opt;
-$ife %barrier%=1    put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_INTPNT" /;
-$ife %lpmethod%=1   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_PRIMAL_SIMPLEX" /;
-$ife %lpmethod%=2   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_DUAL_SIMPLEX" /;
-$ife %lpmethod%=3   put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_FREE_SIMPLEX" /;
-$ife %presolve%<>0  put "MSK_IPAR_LOG_PRESOLVE 10" /;
-$ife %presolve%<>0  put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_FREE" /;
-$ife %presolve%=0   put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_OFF" /;
-$ife %scaling%=0    put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_NONE" /;
-$ife %scaling%<>0   put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_FREE" /;
-$ife %crossover%=0  put "MSK_IPAR_INTPNT_BASIS MSK_BI_NEVER" /;
-$ife %predual%=-1   put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_FREE"/;
-$ife %predual%=0    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_PRIMAL"/;
-$ife %predual%=1    put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_DUAL"/;
-$ife %iis%<>0       put "MSK_IPAR_INFEAS_REPORT_AUTO MSK_ON"/;
+$ife %barrier%=1           put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_INTPNT" /;
+$ife %lpmethod%=1          put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_PRIMAL_SIMPLEX" /;
+$ife %lpmethod%=2          put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_DUAL_SIMPLEX" /;
+$ife %lpmethod%=3          put "MSK_IPAR_OPTIMIZER MSK_OPTIMIZER_FREE_SIMPLEX" /;
+$ife %presolve%<>0         put "MSK_IPAR_LOG_PRESOLVE 10" /;
+$ife %presolve%<>0         put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_FREE" /;
+$ife %presolve%=0          put "MSK_IPAR_PRESOLVE_USE MSK_PRESOLVE_MODE_OFF" /;
+$ife %scaling%=0           put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_NONE" /;
+$ife %scaling%<>0          put "MSK_IPAR_INTPNT_SCALING MSK_SCALING_FREE" /;
+$ife %crossover%=0         put "MSK_IPAR_INTPNT_BASIS MSK_BI_NEVER" /;
+$ifi %passproblem%==auto   put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_FREE"/;
+$ifi %passproblem%==primal put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_PRIMAL"/;
+$ifi %passproblem%==dual   put "MSK_IPAR_INTPNT_SOLVE_FORM MSK_SOLVE_DUAL"/;
+$ife %iis%<>0              put "MSK_IPAR_INFEAS_REPORT_AUTO MSK_ON"/;
 put "MSK_DPAR_MIO_TOL_REL_GAP %epgap%" /;
 put "MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%" /;
 put "MSK_IPAR_NUM_THREADS %threads%" /;
