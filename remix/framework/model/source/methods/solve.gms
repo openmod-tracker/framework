@@ -37,13 +37,6 @@ $ife %debug%<>0              $set names            1
 $if %solvermethod%==0        $set solvermethod     automatic
 $if %solvermethod%==1        $set solvermethod     barrier
 $if %solvermethod%==2        $set solvermethod     simplex
-$if %solvermethod%==3        $set solvermethod     primal
-$if %solvermethod%==4        $set solvermethod     dual
-$if %solvermethod%==5        $set solvermethod     concurrent
-$if %solvermethod%==6        $set solvermethod     network
-$if %solvermethod%==7        $set solvermethod     sifting
-$if %solvermethod%==8        $set solvermethod     pdlp
-$if %solvermethod%==9        $set solvermethod     mip
 
 * ==== cplex options ====
 $if not set preind           $set preind           1
@@ -90,14 +83,8 @@ $ifi %passproblem%==dual   $set predual 1
 
 $iftheni.lpmth not set lpmethod
 $ifi %solvermethod%==automatic  $set lpmethod 0
-$ifi %solvermethod%==primal     $set lpmethod 1
 $ifi %solvermethod%==simplex    $set lpmethod 2
-$ifi %solvermethod%==dual       $set lpmethod 2
-$ifi %solvermethod%==network    $set lpmethod 3
 $ifi %solvermethod%==barrier    $set lpmethod 4
-$ifi %solvermethod%==sifting    $set lpmethod 5
-$ifi %solvermethod%==concurrent $set lpmethod 6
-$ifi %solvermethod%==mip        $set lpmethod 0
 $endif.lpmth
 $if not set lpmethod $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using "barrier" method instead if no other specified via solver-specific argument.'
 $if not set lpmethod $set lpmethod 4
@@ -135,12 +122,8 @@ $ifi %passproblem%==dual    $set predual 1
 
 $iftheni.slvmth not set method
 $ifi %solvermethod%==automatic  $set method -1
-$ifi %solvermethod%==primal     $set method 0
-$ifi %solvermethod%==dual       $set method 1
 $ifi %solvermethod%==barrier    $set method 2
-$ifi %solvermethod%==concurrent $set method 3
 $ifi %solvermethod%==simplex    $set method 5
-$ifi %solvermethod%==mip        $set method -1
 $endif.slvmth
 $if not set method $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using "barrier" method instead if no other specified via solver-specific argument.'
 $if not set method $set method 2
@@ -178,12 +161,8 @@ $ifi %passproblem%==dual   $set dualize 1
 
 $iftheni.slvmth not set lpmethod
 $ifi %solvermethod%==simplex    $set lpmethod 1
-$ifi %solvermethod%==dual       $set lpmethod 1
 $ifi %solvermethod%==barrier    $set lpmethod 2
-$ifi %solvermethod%==concurrent $set lpmethod 4
 $ifi %solvermethod%==automatic  $set lpmethod 5
-$ifi %solvermethod%==pdlp       $set lpmethod 6
-$ifi %solvermethod%==mip        $set lpmethod -1
 $endif.slvmth
 $if not set lpmethod $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using "barrier" method instead if no other specified via solver-specific argument.'
 $if not set lpmethod $set lpmethod 2
@@ -260,9 +239,6 @@ $iftheni.slvmth not set MSK_IPAR_OPTIMIZER
 $ifi %solvermethod%==automatic $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_FREE"
 $ifi %solvermethod%==barrier   $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_INTPNT"
 $ifi %solvermethod%==simplex   $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_FREE_SIMPLEX"
-$ifi %solvermethod%==primal    $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_PRIMAL_SIMPLEX"
-$ifi %solvermethod%==dual      $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_DUAL_SIMPLEX"
-$ifi %solvermethod%==mip       $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_MIXED_INT"
 $endif.slvmth
 $if not set MSK_IPAR_OPTIMIZER $log 'Warning: "%solvermethod%" is no valid solver method for solver "%solver%", using barrier/interior-point method instead if no other specified via solver-specific argument.'
 $if not set MSK_IPAR_OPTIMIZER $set MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_INTPNT"
