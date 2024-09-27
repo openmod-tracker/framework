@@ -221,9 +221,9 @@ putclose;
 $elseifi.solver %solver%==convert
 file opt / "%gams.optdir%convert.opt" /;
 put opt;
-put "CplexLP %gams.optdir%remix.lp" /;
-put "CplexMPS %gams.optdir%remix.mps" /;
-put "Dict %gams.optdir%dict.txt" /;
+put "CplexLP %gams.optdir%%gams.filestem%.lp" /;
+put "CplexMPS %gams.optdir%%gams.filestem%.mps" /;
+put "Dict %gams.optdir%%gams.filestem%_dict.txt" /;
 putclose;
 
 $elseifi.solver %solver%==scip
