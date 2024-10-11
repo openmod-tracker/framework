@@ -265,6 +265,8 @@ $ife %iis%<>0      put "MSK_IPAR_INFEAS_REPORT_AUTO MSK_ON" /;
 put "MSK_DPAR_MIO_TOL_REL_GAP %epgap%" /;
 put "MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%" /;
 put "MSK_IPAR_NUM_THREADS %threads%" /;
+$ifi %MSK_IPAR_OPTIMIZER%==MSK_OPTIMIZER_MIXED_INT put "MSK_DPAR_MIO_REL_GAP_CONST %accuracy%" /;
+$ifi %MSK_IPAR_OPTIMIZER%==MSK_OPTIMIZER_MIXED_INT put "MSK_IPAR_MIO_ROOT_OPTIMIZER MSK_OPTIMIZER_INTPNT" /;
 putclose;
 
 $elseifi.solver %solver%==convert
