@@ -62,13 +62,13 @@ $ifi %solvermethod%=="barrier"    $setglobal lpmethod 4
 $ifi %passproblem%=="auto"        $setglobal predual 0
 $ifi %passproblem%=="primal"      $setglobal predual -1
 $ifi %passproblem%=="dual"        $setglobal predual 1
-$ifi %ordering%="nd"              $setglobal barorder 3
-$ifi %ordering%="amd"             $setglobal barorder 1
-$ifi %ordering%="amf"             $setglobal barorder 2
+$ifi %ordering%=="nd"             $setglobal barorder 3
+$ifi %ordering%=="amd"            $setglobal barorder 1
+$ifi %ordering%=="amf"            $setglobal barorder 2
 $if set accuracy                  $setglobal barepcomp %accuracy%
 $if set mipaccuracy               $setglobal epgap %mipaccuracy%
-$ife crossover=0                  $setglobal solutiontype 2
-$ife densecol>0                   $setglobal barcolnz %densecol%
+$ife %crossover%=0                $setglobal solutiontype 2
+$ife %densecol%>0                 $setglobal barcolnz %densecol%
 $if not set rerun                 $setglobal rerun 0
 $if not set quality               $setglobal quality 1
 
@@ -84,7 +84,7 @@ $ifi %passproblem%=="dual"        $setglobal predual 1
 $ifi %ordering%="nd"              $setglobal barorder 1
 $if set accuracy                  $setglobal barconvtol %accuracy%
 $if set mipaccuracy               $setglobal mipgap %mipaccuracy%
-$ife densecol>0                   $setglobal GURO_PAR_BARDENSETHRESH %densecol%
+$ife %densecol%>0                 $setglobal GURO_PAR_BARDENSETHRESH %densecol%
 
 
 $elseifi.solver %solver%=="copt"
@@ -94,7 +94,7 @@ $ifi %solvermethod%=="simplex"    $setglobal lpmethod 1
 $ifi %passproblem%=="auto"        $setglobal dualize -1
 $ifi %passproblem%=="primal"      $setglobal dualize 0
 $ifi %passproblem%=="dual"        $setglobal dualize 1
-$ifi %barorder%="nd"              $setglobal barorder 1
+$ifi %barorder%=="nd"             $setglobal barorder 1
 $if set accuracy                  $setglobal relgap %accuracy%
 
 
@@ -104,7 +104,7 @@ $ifi %solvermethod%=="simplex"    $setglobal algorithm "simplex"
 $ifi %passproblem%=="auto"        $setglobal dualize -1
 $ifi %passproblem%=="primal"      $setglobal dualize 0
 $ifi %passproblem%=="dual"        $setglobal dualize 1
-$ifi %barorder%="nd"              $setglobal barorder 3
+$ifi %barorder%=="nd"             $setglobal barorder 3
 $if set accuracy                  $setglobal barGapStop %accuracy%
 $if set mipaccuracy               $setglobal mipRelStop %mipaccuracy%
 
