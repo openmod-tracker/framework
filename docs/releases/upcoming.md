@@ -50,6 +50,8 @@ Request on GitLab. (!421)
   are defined to allow reporting of capacity limits correctly irrespective of
   amount of vintage years. (!418)
 * Refactored merge dataframes function to preserve order of columns. (!425)
+* Solver options have been separated into different files to be included in
+  other methods. (!427)
 
 ## Breaking changes to input
 

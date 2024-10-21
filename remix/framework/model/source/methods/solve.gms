@@ -5,8 +5,8 @@ $onVerbatim
 $iftheni.method %method%==solve
 $offVerbatim
 
-$include "%sourcedir%/methods/solver_options_defaults.gms"
-$include "%sourcedir%/methods/solver_options_write.gms"
+$include "%sourcedir%/solver_options/defaults.gms"
+$include "%sourcedir%/solver_options/write.gms"
 
 
 * ==== solve the problem ====

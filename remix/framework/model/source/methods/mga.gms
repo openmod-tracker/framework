@@ -3,89 +3,10 @@
 
 $onVerbatim
 $iftheni.method %method%==mga
-
-$ifi not "%gams.optdir%"=="" $if not dexist "%gams.optdir%" put_utility 'exec' / 'mkdir -p %gams.optdir%'
-
-* ==== global options ====
-$if not set solver        $set solver            cplex
-$if not set holdfixed     $set holdfixed         1
-$if not set optfile       $set optfile           1
-$if not set crossover     $set crossover         0
-$if not set threads       $set threads           8
-$if not set accuracy      $set accuracy          1e-6
-$if not set names         $set names             0
-$if not set rerun         $set rerun             0
-$if not set pathopt       $set pathopt           foresight
-
-
-if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
-   option limrow=100000, limcol=100000;
-else
-   option limrow=0, limcol=0, solprint=off;
-);
-
-$setenv GDXCOMPRESS 1
-
-option MIP = %solver%;
-option reslim = 259200;
-option optcr = 1e-2;
-remix.optfile = %optfile%;
-
-
-* ==== configure optionfiles ====
-
-$iftheni.solver %solver%==cplex
-file opt / "%gams.optdir%cplex.opt" /;
-put opt;
-$ife %debug%=0 $ife %names%=0 put "names no" /;
-put "lpmethod 4" /;
-put "rerun no" /;
-$ife %crossover%=0 put "solutiontype 2" /;
-put "threads %THREADS%" /;
-put "barepcomp %ACCURACY%" /;
-$if set cpumask put "cpumask %cpumask%" /;
-putclose;
-
-file opt_mga / "%gams.optdir%cplex.o99" /;
-put opt_mga;
-$ife %debug%=0 $ife %names%=0 put "names no" /;
-put "advind 0" /;
-put "lpmethod 4" /;
-put "startalg 4" /;
-put "rerun no" /;
-$ife %crossover%=0 put "solutiontype 2" /;
-put "threads %THREADS%" /;
-put "barepcomp 1e-3" /;
-$if set cpumask put "cpumask %cpumask%" /;
-putclose;
-
-$elseifi.solver %solver%==gurobi
-file opt / "%gams.optdir%gurobi.opt" /;
-put opt;
-$ife %debug%=0 $ife %names%=0 put "names no" /;
-$ife %rerun%=1 put "rerun 1" /;
-put "method 2" /;
-put "mipgap 1e-3" /;
-put "nonConvex 2" /;
-put "threads %THREADS%" /;
-put "barconvtol %ACCURACY%" /;
-putclose;
-
-file opt_mga / "%gams.optdir%gurobi.o99" /;
-put opt_mga;
-$ife %debug%=0 $ife %names%=0 put "names no" /;
-$ife %rerun%=1 put "rerun 1" /;
-put "method 2" /;
-put "threads %THREADS%" /;
-put "barconvtol 1e-3" /;
-putclose;
-
-
-$else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert"
-
-$endif.solver
 $offVerbatim
+
+$include "%sourcedir%/solver_options/defaults.gms"
+$include "%sourcedir%/solver_options/write.gms"
 
 * ==== initial solution ====
 
@@ -383,7 +304,7 @@ $endif.mgamethod
 option %modeltype% = %solver%;
 
 remix_mga.holdFixed = %holdfixed%;
-remix_mga.optfile = 99;
+remix_mga.optfile = 1;
 $offVerbatim
 
 loop(mga$(ord(mga) > 1),

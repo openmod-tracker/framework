@@ -3,8 +3,8 @@
 
 * ==== global settings ====
 $onVerbatim
-$if not set method          $setglobal method            solve
-$if not set pathopt         $setglobal pathopt           foresight
+$if not set method          $setglobal method            "solve"
+$if not set pathopt         $setglobal pathopt           "foresight"
 $if not set roundcoefs      $setglobal roundcoefs        0
 $if not set debug           $setglobal debug             0
 $if not set scenidx         $setglobal scenidx
