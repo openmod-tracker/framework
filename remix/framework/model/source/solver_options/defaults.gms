@@ -63,8 +63,6 @@ $ifi %passproblem%=="auto"        $setglobal predual 0
 $ifi %passproblem%=="primal"      $setglobal predual -1
 $ifi %passproblem%=="dual"        $setglobal predual 1
 $ifi %ordering%=="nd"             $setglobal barorder 3
-$ifi %ordering%=="amd"            $setglobal barorder 1
-$ifi %ordering%=="amf"            $setglobal barorder 2
 $if set accuracy                  $setglobal barepcomp %accuracy%
 $if set mipaccuracy               $setglobal epgap %mipaccuracy%
 $ife %crossover%=0                $setglobal solutiontype 2
