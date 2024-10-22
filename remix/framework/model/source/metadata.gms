@@ -1,6 +1,19 @@
 * SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
+* Include metadata in logfile
+$ifthene.shortmetadata %metadata%=0
+$log ### Short metadata ###
+$log Using REMix version %remixversion%
+$log Using GAMS version %system.GamsReleaseMaint%
+$log Using data directory %datadir% 
+$log Using scenario directory %scendir%
+$log Using framework path %sourcedir%
+$log Using project path %datadir%%scendir%
+$log Using instance directory %instancedir%
+
+$else.shortmetadata
+
 * Set OS specific options
 $iftheni.os %system.FileSys%==msnt
 $setglobal devnull ">nul 2>&1"
@@ -50,18 +63,10 @@ set metadata(*) /
 $include "%gams.scrdir%%system.dirsep%metadata"
 /;
 
-* Include metadata in logfile
-$ifthene.full %metadatalog%=1
-$log ### Full Metadata ###
+$log ### Full metadata ###
 $call 'cat %gams.scrdir%%system.dirsep%metadata | grep -v "^$"';
-$else.full
-$log ### Metadata ###
-$offVerbatim
-$log Using REMix version %remixversion%
-$log Using GAMS version %system.GamsReleaseMaint%
-$log Using data directory %datadir% 
-$log Using scenario directory %scendir%
-$log Using framework path %sourcedir%
-$log Using project path %datadir%%scendir%
-$log Using instance directory %instancedir%
-$endif.full
+
+$endif.shortmetadata
+
+
+
