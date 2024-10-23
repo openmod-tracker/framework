@@ -79,7 +79,7 @@ $ifi %solvermethod%=="simplex"    $setglobal gurobimethod 5
 $ifi %passproblem%=="auto"        $setglobal predual -1
 $ifi %passproblem%=="primal"      $setglobal predual 0
 $ifi %passproblem%=="dual"        $setglobal predual 1
-$ifi %ordering%="nd"              $setglobal barorder 1
+$ifi %ordering%=="nd"             $setglobal barorder 1
 $if set accuracy                  $setglobal barconvtol %accuracy%
 $if set mipaccuracy               $setglobal mipgap %mipaccuracy%
 $ife %densecol%>0                 $setglobal GURO_PAR_BARDENSETHRESH %densecol%
@@ -92,7 +92,7 @@ $ifi %solvermethod%=="simplex"    $setglobal lpmethod 1
 $ifi %passproblem%=="auto"        $setglobal dualize -1
 $ifi %passproblem%=="primal"      $setglobal dualize 0
 $ifi %passproblem%=="dual"        $setglobal dualize 1
-$ifi %barorder%=="nd"             $setglobal barorder 1
+$ifi %ordering%=="nd"             $setglobal barorder 1
 $if set accuracy                  $setglobal relgap %accuracy%
 
 
@@ -102,7 +102,7 @@ $ifi %solvermethod%=="simplex"    $setglobal algorithm "simplex"
 $ifi %passproblem%=="auto"        $setglobal dualize -1
 $ifi %passproblem%=="primal"      $setglobal dualize 0
 $ifi %passproblem%=="dual"        $setglobal dualize 1
-$ifi %barorder%=="nd"             $setglobal barorder 3
+$ifi %ordering%=="nd"             $setglobal barorder 3
 $if set accuracy                  $setglobal barGapStop %accuracy%
 $if set mipaccuracy               $setglobal mipRelStop %mipaccuracy%
 
