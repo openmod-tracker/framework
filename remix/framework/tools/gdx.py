@@ -215,7 +215,7 @@ def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: pd.DataFrame)
 class GDXEval:
     def __init__(
         self,
-        gdx: Union[str, dict],
+        gdx: Union[str, dict[tuple, str]],
         fill_ts: bool = True,
         lazy: bool = True,
         parallel: bool = True,
@@ -241,6 +241,18 @@ class GDXEval:
             to None (=CPU count).
         scen_names : list, optional
             List of scenario names for multi-index keys. Defaults to ["scenario"].
+            
+        Example 1
+        ---------
+        gdx = {
+            ('H2', 'budget_066', '5', 'nolimit', 'nodelay'): '.../remix_a.gdx', 
+            ('H2', 'budget_066', '5', 'nolimit', 'nogrid35'): '.../remix_b.gdx', 
+            ('H2', 'budget_066', '5', 'RE0', 'nodelay'): '.../remix_c.gdx'
+            }
+
+        Example 2
+        ---------
+        gdx = {"scen_1": ".../remix.gdx", "scen_2": ".../remix2.gdx"}
         """
         self._fill_ts = fill_ts
         self._lazy = lazy
@@ -343,7 +355,12 @@ class GDXEval:
             c.read(gdx, records=False)
         return list(c.data)
 
-    def get_symbol(self, key: str, name_scen_col: str = "scenario", sel_dict: Optional[dict] = None) -> pd.DataFrame:
+    def get_symbol(
+        self,
+        key: str,
+        scen_names: list[str],
+        sel_dict: Optional[dict[tuple, str]] = None
+        ) -> pd.DataFrame:
         """Provide the DataFrame based on the symbol name.
         An additional index is prepended in case of a gdx dictionary.
 
@@ -351,15 +368,29 @@ class GDXEval:
         ----------
         key : str
             Symbol name from the gdx file.
-        name_scen_col : str
-            name of additional scenario column
-        sel_dict : dict
-            Key/value pairs corresponding to index names and values to select by.
+        scen_names : list[str]
+            names of scenarios
+        sel_dict : dict[tuple, str]
+            Key/value pairs corresponding to index names and values to select
+            by
 
         Returns
         -------
         pd.DataFrame
             Dataframe containing the results.
+        
+        Example
+        -------
+        from remix.framework import GDXEval
+
+        gdx = {
+            ('H2', 'budget_066', '5', 'nolimit', 'nodelay'): '.../remix_a.gdx', 
+            ('H2', 'budget_066', '5', 'nolimit', 'nogrid35'): '.../remix_b.gdx', 
+            ('H2', 'budget_066', '5', 'RE0', 'nodelay'): '.../remix_c.gdx'
+        }
+
+        scen_names = ["scenario", "allocation", "co2_budget", "buildrate", "delay"]
+        results_full = GDXEval(gdx, scen_names=scen_names)
         """
         if self._gdx_dict:
             # Build tuple of paths and symbols to be loaded
