@@ -1,6 +1,6 @@
 Small update with a few changes and a breaking change to input.
 
-## Feature changes:
+## Feature changes
 
 * If you use the `Instance.parameter.add()` method, the list of available names
   is now included in the error message, in case you specify a name, which is not
@@ -24,8 +24,13 @@ Small update with a few changes and a breaking change to input.
   the given *.gdx file. This influences the parameter "unitsBuild". With
   "fixedcapsfromgdx" also "unitsUpperLimit" and "unitsLowerLimit" are set to
   that same value. (!409)
+* The new `remix run` argument "solvermethod" can be used to specify if a model
+  is to be solved with one of the methods "barrier", "primal" (simplex), "dual"
+  (simplex), "concurrent", or "automatic". This only works if the chosen method
+  is available for the chosen solver, otherwise a simplex method is defined as
+  fallback option. The general default is "barrier". (!418)
 
-## Technical changes:
+## Technical changes
 
 * `pytest-xdist` is only applied in the testing of `gitlab-ci` and not for local
   installation. (!408)
@@ -45,8 +50,10 @@ Request on GitLab. (!421)
   are defined to allow reporting of capacity limits correctly irrespective of
   amount of vintage years. (!418)
 * Refactored merge dataframes function to preserve order of columns. (!425)
+* Solver options have been separated into different files to be included in
+  other methods. (!427)
 
-## Breaking changes to input:
+## Breaking changes to input
 
 * The `Instance` class does not fill missing values with the default ones
   anymore. Missing values are treated as 0 by GAMS. To retain the old behavior
@@ -56,8 +63,14 @@ Request on GitLab. (!421)
   ```instance.write(fill_missing_with_defaults=True)```
 
   (!416)
+* The `remix run` "lpmethod" to specify the solver method for arbitrary solvers
+  is discontinued. It only has an effect if it is the actual name of that
+  parameter for the specified solver. The new general REMix argument is called
+  "solvermethod". For the solver "HiGHS" an additional solver argument
+  "highssolver" is defined, because its original is already occupied
+  REMix-internally. (!428)
 
-## Breaking changes to output:
+## Breaking changes to output
 
 * The option "capsfromgdx" of `remix run` does not fix upper and lower unit
   limits anymore, the new option "fixedcapsfromgdx" does. (!409)
@@ -69,12 +82,15 @@ Request on GitLab. (!421)
   correctly, also for more than one vintage year. This was not the case
   previously. (!418)
 
-## Manually updated tests:
+## Manually updated tests
 
-* * `storage/circularity` (NEW) (!368 & !409)
+* `storage/circularity` (NEW) (!368 & !409)
 * All instances that had decommissioning in their results until now had to be
   updated due to fixed capacity model, i.e. tests `carbonbudget`, `decom`,
   `mga` and `pareto`. (!418)
 * `instances/loadgdx_capsfromgdx` (NEW) (!409)
 * `instances/loadgdx_fixedcapsfromgdx` (NEW) (!409)
 * `transfer/aggregation/*` (renamed "line" to "link") (!409)
+* `methods/mgs` (deviations due to code changes) (!427)
+* `instances/carbonbudget` (minor deviations due to solver options) (!427)
+* `converter/PartialLoadDtl` (minor deviations due to solver options) (!427)

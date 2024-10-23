@@ -1,6 +1,7 @@
 * SPDX-FileCopyrightText: Copyright (c) 2023-2024 German Aerospace Center (DLR)
 * SPDX-License-Identifier: BSD-3-Clause
 
+$onVerbatim
 $ifthene.run_postcalc %run_postcalc%
 
 * ==== indicator accounting ====
@@ -979,3 +980,4 @@ diagnostics("equations") = remix.numEqu;
 diagnostics("iterations") = remix.iterUsd;
 
 $endif.run_postcalc
+$offVerbatim

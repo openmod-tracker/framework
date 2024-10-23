@@ -3,8 +3,8 @@
 
 * ==== global settings ====
 $onVerbatim
-$if not set method          $setglobal method            solve
-$if not set pathopt         $setglobal pathopt           foresight
+$if not set method          $setglobal method            "solve"
+$if not set pathopt         $setglobal pathopt           "foresight"
 $if not set roundcoefs      $setglobal roundcoefs        0
 $if not set debug           $setglobal debug             0
 $if not set scenidx         $setglobal scenidx
@@ -12,12 +12,14 @@ $if not set selscen         $setglobal selscen
 
 $setglobal run_postcalc                                  1
 $if set postcalc            $setglobal run_postcalc      %postcalc%
-
 $offVerbatim
 
 $setglobal aggregateNodes          %sourcedir%/battools/aggregateNodes.gms
 $setglobal aggregateAccountingMean %sourcedir%/battools/aggregateAccountingMean.gms
 
+$onVerbatim
+$ifthene.build %buildmodel%=1
+$offVerbatim
 * ==== include modules ====
 $include "%sourcedir%/sets.gms"
 $include "%sourcedir%/accounting/input.gms"
@@ -36,6 +38,7 @@ $include "%sourcedir%/core/balance.gms"
 
 $include "%sourcedir%/accounting/equations.gms"
 $include "%sourcedir%/optiframe.gms"
+$include "%sourcedir%/model_properties.gms"
 
 Model remix /
   M_converter
@@ -46,11 +49,15 @@ Model remix /
   M_accounting
 /;
 
+$onVerbatim
+$endif.build
+$offVerbatim
 
 * ==== include methods  ====
+$onVerbatim
+$ifthene.solve %solvemodel%=1
 
 * check if the method is valid
-$onVerbatim
 $iftheni.method %method%==solve
 $log "Solving the REMix model"
 $elseifi.method %method%==pareto
@@ -89,3 +96,7 @@ $include "%sourcedir%/methods/iternodes.gms"
 * if postcalc is one write the results gdx
 $include "%sourcedir%/postcalc/definition.gms"
 $include "%sourcedir%/postcalc/writegdx.gms"
+
+$onVerbatim
+$endif.solve
+$offVerbatim

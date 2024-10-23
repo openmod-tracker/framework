@@ -3,56 +3,10 @@
 
 $onVerbatim
 $iftheni.method %method%==iternodes
-
-$ifi not "%gams.optdir%"=="" $if not dexist "%gams.optdir%" put_utility 'exec' / 'mkdir -p %gams.optdir%'
-
-* ==== global options ====
-$if not set solver     $set solver            cplex
-$if not set optfile    $set optfile           1
-$if not set crossover  $set crossover         0
-$if not set threads    $set threads           4
-$if not set submits    $set submits           8
-$if not set accuracy   $set accuracy          1e-6
-$if not set names      $set names             0
-$if not set rerun      $set rerun             0
-$if not set pathopt    $set pathopt           foresight
-$if not set epgap      $set epgap             1e-3
-
-* ==== setup optimization ====
-if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
-   option limrow=100000, limcol=100000;
-else
-   option limrow=0, limcol=0, solprint=off;
-);
-
-$setenv GDXCOMPRESS 1
-
-option LP = %solver%;
-option MIP = %solver%;
-option reslim = 259200;
-option optcr = %epgap%;
-remix.optfile = %optfile%;
-
-
-* ==== configure optionfiles ====
-
-$iftheni.solver %solver%==cplex
-file opt / "%gams.optdir%cplex.opt" /;
-put opt;
-$ife %debug%=0 $ife %names%=0 put "names no" /;
-$ife %rerun%=0 put "rerun no" /;
-put "threads %threads%" /;
-put "epgap %epgap%" /;
-put "lpmethod 4" /;
-put "barepcomp %ACCURACY%" /;
-$if set cpumask put "cpumask %cpumask%" /;
-putclose;
-
-$else.solver
-$abort "No valid solver specified. Please use the CPLEX solver for the iternodes method."
-
-$endif.solver
 $offVerbatim
+
+$include "%sourcedir%/solver_options/defaults.gms"
+$include "%sourcedir%/solver_options/write.gms"
 
 * ==== solve the problem ====
 
@@ -101,6 +55,7 @@ loop ( optiframeToCalc,
     repeat
         submit = 0;
         loop(nodesModel$(nodesModelToCalc(nodesModel) and h(nodesModel) = 0 and sol(nodesModel) = 0),
+$onVerbatim
             if ((sum(nodesModel_a$h(nodesModel_a), 1) < %submits% and submit < 2),
                 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
@@ -114,6 +69,7 @@ loop ( optiframeToCalc,
                 h(nodesModel) = remix.handle;
                 submit = submit + 1;
             );
+$offVerbatim
         );
 
         loop(nodesModel$handleCollect(h(nodesModel)),

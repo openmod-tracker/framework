@@ -85,6 +85,7 @@ Eq_balance_commodities(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,comm
             $(storage_reservoirParam(nodesModelSel,yearsSel,storage_techs,"nonCircular")
                 and ord(timeModelToCalc)=1)
         - storage_level(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
+$onVerbatim
 $iftheni.pips %method%==pips
         + (storage_level(timeModelToCalc--1,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
             * storage_sizeParam(storage_techs,vintage,commodity,"selfdischarge")
@@ -94,6 +95,7 @@ $else.pips
         - storage_losses(timeModelSel,nodesModelSel,yearsSel,storage_techs,vintage,commodity)
         * timeLength(timeModelSel)
 $endif.pips
+$offVerbatim
         )
 
 * incoming transfer
