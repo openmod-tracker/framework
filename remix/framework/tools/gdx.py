@@ -299,7 +299,7 @@ class GDXEval:
             DataFrame containing the results.
         """
         if key not in self._dfs.keys():
-            self._dfs[key] = self.get_symbol(key, scen_names=self._scen_names)
+            self._dfs[key] = self.get_symbol(key)
         if isinstance(self._dfs[key].index, pd.MultiIndex):
             if ("timeModel" in self._dfs[key].index.names) & (
                 isinstance(self._dfs[key].index.levels[0].values[0], str)
@@ -393,7 +393,7 @@ class GDXEval:
         results_full = GDXEval(gdx, scen_names=scen_names)
         """
         assert all(
-            len(scen_names) <= len(t) for t in self._gdx
+            len(self._scen_names) <= len(t) for t in self._gdx
         ), "You can give at most as many scen_names as you have subscenarios "
         "mentioned in the dict-key tuples."
 
