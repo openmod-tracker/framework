@@ -30,6 +30,9 @@ Small update with a few changes and a breaking change to input.
   is available for the chosen solver, otherwise a simplex method is defined as
   fallback option. The general default is "barrier". (!418)
 * Adds example to `GDXEval.get_symbol()` method to improve usability. (!430)
+* Removes input argument "scen_names" from `GDXEval.get_symbol()` method, taking
+  attribute "_scen_names" of `GDXEval` object instead (which should be the same
+  in any case). (!430)
 
 ## Technical changes
 
@@ -70,6 +73,8 @@ Request on GitLab. (!421)
   "solvermethod". For the solver "HiGHS" an additional solver argument
   "highssolver" is defined, because its original is already occupied
   REMix-internally. (!428)
+* The `GDXEval.get_symbol()` method does not accept an input argument
+  "scen_names" anymore. (!430)
 
 ## Breaking changes to output
 
