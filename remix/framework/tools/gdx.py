@@ -358,7 +358,6 @@ class GDXEval:
     def get_symbol(
         self,
         key: str,
-        scen_names: list[str],
         sel_dict: Optional[dict[tuple, str]] = None,
     ) -> pd.DataFrame:
         """Provide the DataFrame based on the symbol name.
@@ -368,8 +367,6 @@ class GDXEval:
         ----------
         key : str
             Symbol name from the gdx file.
-        scen_names : list[str]
-            names of scenarios
         sel_dict : dict[tuple, str]
             Key/value pairs corresponding to index names and values to select
             by
@@ -412,7 +409,7 @@ class GDXEval:
             df_list = [d for d in df_list if not d.empty]
             df = pd.concat(df_list, keys=self._gdx.keys())
             idxn = list(df.index.names)
-            for i, j in enumerate(scen_names):
+            for i, j in enumerate(self._scen_names):
                 idxn[i] = j
             df.index.names = idxn
         else:
