@@ -241,12 +241,12 @@ class GDXEval:
             to None (=CPU count).
         scen_names : list, optional
             List of scenario names for multi-index keys. Defaults to ["scenario"].
-            
+
         Example 1
         ---------
         gdx = {
-            ('H2', 'budget_066', '5', 'nolimit', 'nodelay'): '.../remix_a.gdx', 
-            ('H2', 'budget_066', '5', 'nolimit', 'nogrid35'): '.../remix_b.gdx', 
+            ('H2', 'budget_066', '5', 'nolimit', 'nodelay'): '.../remix_a.gdx',
+            ('H2', 'budget_066', '5', 'nolimit', 'nogrid35'): '.../remix_b.gdx',
             ('H2', 'budget_066', '5', 'RE0', 'nodelay'): '.../remix_c.gdx'
             }
 
@@ -355,7 +355,12 @@ class GDXEval:
             c.read(gdx, records=False)
         return list(c.data)
 
-    def get_symbol(self, key: str, scen_names: list[str], sel_dict: Optional[dict] = None) -> pd.DataFrame:
+    def get_symbol(
+        self,
+        key: str,
+        scen_names: list[str],
+        sel_dict: Optional[dict[tuple, str]] = None,
+    ) -> pd.DataFrame:
         """Provide the DataFrame based on the symbol name.
         An additional index is prepended in case of a gdx dictionary.
 
@@ -373,20 +378,25 @@ class GDXEval:
         -------
         pd.DataFrame
             Dataframe containing the results.
-        
+
         Example
         -------
         from remix.framework import GDXEval
 
         gdx = {
-            ('H2', 'budget_066', '5', 'nolimit', 'nodelay'): '.../remix_a.gdx', 
-            ('H2', 'budget_066', '5', 'nolimit', 'nogrid35'): '.../remix_b.gdx', 
+            ('H2', 'budget_066', '5', 'nolimit', 'nodelay'): '.../remix_a.gdx',
+            ('H2', 'budget_066', '5', 'nolimit', 'nogrid35'): '.../remix_b.gdx',
             ('H2', 'budget_066', '5', 'RE0', 'nodelay'): '.../remix_c.gdx'
         }
 
         scen_names = ["scenario", "allocation", "co2_budget", "buildrate", "delay"]
         results_full = GDXEval(gdx, scen_names=scen_names)
         """
+        assert all(
+            len(scen_names) <= len(t) for t in self._gdx
+        ), "You can give at most as many scen_names as you have subscenarios "
+        "mentioned in the dict-key tuples."
+
         if self._gdx_dict:
             # Build tuple of paths and symbols to be loaded
             arg_list = tuple((pth, key, sel_dict, self._fill_ts) for pth in list(self._gdx.values()))
