@@ -149,7 +149,7 @@ $setenv GDXCOMPRESS 1
 
 option mip = %solver%;
 option reslim = 1209600;
-option optcr = %epgap%;
+option optcr = %mipaccuracy%;
 remix.threads = %threads%;
 remix.optFile = %optfile%;
 remix.solveLink = %solvelink%;
