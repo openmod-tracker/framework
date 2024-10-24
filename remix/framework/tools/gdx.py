@@ -358,7 +358,7 @@ class GDXEval:
     def get_symbol(
         self,
         key: str,
-        sel_dict: Optional[dict[tuple, str]] = None,
+        sel_dict: Optional[dict[str, str]] = None,
     ) -> pd.DataFrame:
         """Provide the DataFrame based on the symbol name.
         An additional index is prepended in case of a gdx dictionary.
@@ -367,7 +367,7 @@ class GDXEval:
         ----------
         key : str
             Symbol name from the gdx file.
-        sel_dict : dict[tuple, str]
+        sel_dict : Optional[dict[str, str]]
             Key/value pairs corresponding to index names and values to select
             by
 
