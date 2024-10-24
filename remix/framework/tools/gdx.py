@@ -355,12 +355,7 @@ class GDXEval:
             c.read(gdx, records=False)
         return list(c.data)
 
-    def get_symbol(
-        self,
-        key: str,
-        scen_names: list[str],
-        sel_dict: Optional[dict[tuple, str]] = None
-        ) -> pd.DataFrame:
+    def get_symbol(self, key: str, scen_names: list[str], sel_dict: Optional[dict] = None) -> pd.DataFrame:
         """Provide the DataFrame based on the symbol name.
         An additional index is prepended in case of a gdx dictionary.
 
@@ -407,7 +402,8 @@ class GDXEval:
             df_list = [d for d in df_list if not d.empty]
             df = pd.concat(df_list, keys=self._gdx.keys())
             idxn = list(df.index.names)
-            idxn[0] = name_scen_col
+            for i, j in enumerate(scen_names):
+                idxn[i] = j
             df.index.names = idxn
         else:
             df = read_gdx_symbol(self._gdx, key, sel_dict, self._fill_ts)
