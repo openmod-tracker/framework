@@ -215,7 +215,7 @@ def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: pd.DataFrame)
 class GDXEval:
     def __init__(
         self,
-        gdx: Union[str, dict[tuple, str]],
+        gdx: Union[str, dict[str | tuple, str]],
         fill_ts: bool = True,
         lazy: bool = True,
         parallel: bool = True,
@@ -226,7 +226,7 @@ class GDXEval:
 
         Parameters
         ----------
-        gdx : str | dict
+        gdx : Union[str, dict[str | tuple, str]]
             Path to gdx file or dictionary with gdx paths as values.
         fill_ts : bool, optional
             Specify if timeseries with missing intervals should be filled in
@@ -390,7 +390,8 @@ class GDXEval:
         results_full = GDXEval(gdx, scen_names=scen_names)
         """
         assert all(
-            len(self._scen_names) <= len(t) for t in self._gdx
+            len(self._scen_names) <= len(t) if not isinstance(t, str) else 1
+            for t in self._gdx
         ), "You can give at most as many scen_names as you have subscenarios "
         "mentioned in the dict-key tuples."
 
