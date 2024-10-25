@@ -37,6 +37,7 @@ $if not set accuracy         $setglobal accuracy         1e-6
 $if not set mipaccuracy      $setglobal mipaccuracy      1e-3
 $if not set names            $setglobal names            0
 $if not set iis              $setglobal iis              0
+$if not set rerun            $setglobal rerun            0
 
 
 * ==== REMix debug options ====
@@ -67,7 +68,6 @@ $if set accuracy                  $setglobal barepcomp %accuracy%
 $if set mipaccuracy               $setglobal epgap %mipaccuracy%
 $ife %crossover%=0                $setglobal solutiontype 2
 $ife %densecol%>0                 $setglobal barcolnz %densecol%
-$if not set rerun                 $setglobal rerun 0
 $if not set quality               $setglobal quality 1
 
 
