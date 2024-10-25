@@ -1,0 +1,39 @@
+{
+  "indicator_accounting": {
+    "DE.2030.FuelCost": 200.0,
+    "DE.2030.SystemCost": 200.0,
+    "DE.horizon.FuelCost": 200.0,
+    "DE.horizon.SystemCost": 200.0,
+    "global.2030.FuelCost": 200.0,
+    "global.2030.SystemCost": 200.0,
+    "global.horizon.FuelCost": 200.0,
+    "global.horizon.SystemCost": 200.0
+  },
+  "indicator_accounting_detailed": {
+    "FuelCost.DE.2030.FuelImport": 200.0
+  },
+  "storage_caps": {
+    "DE.2030.LiIon.Elec.build": 10.0,
+    "DE.2030.LiIon.Elec.total": 10.0,
+    "DE.2030.LiIon.Elec.lowerLimit": 10.0,
+    "DE.2030.LiIon.Elec.upperLimit": 10.0,
+    "global.2030.LiIon.Elec.build": 10.0,
+    "global.2030.LiIon.Elec.total": 10.0,
+    "global.2030.LiIon.Elec.lowerLimit": 10.0,
+    "global.2030.LiIon.Elec.upperLimit": 10.0
+  },
+  "commodity_balance_annual": {
+    "DE.2030.Demand.Elec.net": -20.0,
+    "DE.2030.Demand.Elec.gross": 20.0,
+    "DE.2030.Demand.Elec.negative": -20.0,
+    "DE.2030.FuelImport.Elec.net": 20.0,
+    "DE.2030.FuelImport.Elec.gross": 20.0,
+    "DE.2030.FuelImport.Elec.positive": 20.0,
+    "global.2030.Demand.Elec.net": -20.0,
+    "global.2030.Demand.Elec.gross": 20.0,
+    "global.2030.Demand.Elec.negative": -20.0,
+    "global.2030.FuelImport.Elec.net": 20.0,
+    "global.2030.FuelImport.Elec.gross": 20.0,
+    "global.2030.FuelImport.Elec.positive": 20.0
+  }
+}

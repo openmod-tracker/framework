@@ -23,7 +23,6 @@ $offVerbatim
 $offListing
 $onEmpty
 
-
 * ==== declaration of variables ====
 integer variables
   transfer_linksTotal_MIP(linksModel,years,transfer_techs,vintage
@@ -61,7 +60,6 @@ set pc_transfer_linksParam
     linksBuild          "Links build | Exogenously given links to be built in a given year | minimum:0;lessThan:['linksUpperLimit'] | number | {capacity} | OEO_00010257:power capacity"
     linksLowerLimit     "Links lower limit | Lower limit on total links for all vintage classes | minimum:0;lessThan:['linksBuild','linksUpperLimit'] | number | {capacity} | OEO_00000104:constraint"
     linksUpperLimit     "Links upper limit | Upper limit on total number of links of all vintage classes | minimum:0;default:'inf' | number | {capacity} | OEO_00000104:constraint"
-    linksDelta          "Links delta | Maximum allowed delta of links per year | minimum:0 | number | {capacity} | OEO_00000104:constraint"
     limitFlows          "Limit the flows in either direction | If 1, apply flowAlongLimit or flowAgainstLimit or respective profiles |  | boolean | {none} | OEO_00000339:program parameter"
     flowAlongLimit      "Flow along limit | Upper limit for the flow along a link relative to its capacity | minimum:0 | number | {none} | OEO_00000104:constraint"
     flowAgainstLimit    "Flow against limit | Upper limit for the flow against a link relative to its capacity | minimum:0 | number | {none} | OEO_00000104:constraint"
@@ -227,15 +225,7 @@ $iftheni.cfgdx not %capsfromgdx%==None
 transfer_linksParam(linksModel,years,transfer_techs,"linksBuild")
   = sum(vintage,
         transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"build"));
-transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit")
-  = sum(vintage,
-        transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"total"));
-transfer_linksParam(linksModel,years,transfer_techs,"linksLowerLimit")
-  = transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit");
-transfer_linksParam(linksModel,years,transfer_techs,"noExpansion")
-  = yes;
 $endif.cfgdx
-
 
 set transfer_hasflowProfileIn(linksData,years,transfer_techs,pc_transfer_flowProfile);
 option transfer_hasflowProfileIn < transfer_flowProfileIn;
@@ -319,6 +309,7 @@ transfer_hasflowProfile(linksModelToCalc,yearsToCalc,transfer_techs,pc_transfer_
 
 * aggregate coefficient delays per line and reduce based on time resolution 
 parameter transfer_delay(linksModel,transfer_techs,vintage,commodity);
+$onVerbatim
 transfer_delay(linksModel,transfer_techs,vintage,commodity)
   $(transfer_coefficient(transfer_techs,vintage,commodity,"delay")
     or sum(link_types, 
@@ -328,6 +319,7 @@ transfer_delay(linksModel,transfer_techs,vintage,commodity)
               transfer_lengthParam(linksModel,link_types,"length")
               * transfer_coefPerLength(transfer_techs,vintage,commodity,link_types,"delayperlength")))
           / %timeres%);
+$offVerbatim
 
 * ==== parameter modifications ====
 transfer_linksParam(linksModelToCalc,yearsToCalc,transfer_techs,"linksLowerLimit")
@@ -368,7 +360,7 @@ transfer_decomTech(linksModel,years,transfer_techs,vintage)
   $(sum(years_a$transfer_usedTech(linksModel,years_a,transfer_techs,vintage), 1)
     and sum(yearsToCalc
       $(sameas(years, yearsToCalc)
-        and yearsToCalc.val >= smin(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val) + transfer_techParam(transfer_techs,vintage,"lifeTime")
+        and yearsToCalc.val >= smin(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val)
         and yearsToCalc.val <= smax(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val) + transfer_techParam(transfer_techs,vintage,"lifeTime")), 1))
   = yes;
 
@@ -495,11 +487,13 @@ transfer_linksParam(linksModelToCalc,years,transfer_techs,"flowAgainstLimit")
 set gridSegments_dcopf(linksModel,transfer_techs,gridSegments);
 gridSegments_dcopf(linksModelToCalc,transfer_techs,gridSegments)
     $transfer_gridSegments(linksModelToCalc,transfer_techs,gridSegments,"useDCopf")
+$onVerbatim
 $iftheni.opfmethod %opfmethod%==disable
     = no;
 $else.opfmethod
     = yes;
 $endif.opfmethod
+$offVerbatim
 
 * Ensure each grid segment uses exactly one commodity
 parameter checkGridSegmentCommodities(gridSegments);
@@ -606,7 +600,14 @@ loop(years,
 
 * Set initial state for planned units
 transfer_linksTotal.l(linksModel,years,transfer_techs,vintage)
-  = transfer_linksPlanned(linksModel,years,transfer_techs,vintage)
+  = transfer_linksPlanned(linksModel,years,transfer_techs,vintage);
+
+$iftheni.fcfgdx not %fixedcapsfromgdx%==None
+transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit")
+  = sum(vintage,transfer_linksTotal.l(linksModel,years,transfer_techs,vintage));
+transfer_linksParam(linksModel,years,transfer_techs,"linksLowerLimit")
+  = transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit");
+$endif.fcfgdx
 
 * Calculate if planned links expansion is bound by upper and lower limits
 set transfer_linkBoundsFixed(linksModel,years,transfer_techs);

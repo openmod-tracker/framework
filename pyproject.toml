@@ -17,13 +17,15 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering",
 ]
 requires-python = ">=3.9"
 dependencies = [
     "jsonschema",
     "networkx",
-    "numpy",
+    "numpy>=1.0.0,<2.0.0",
     "pandas",
     "pyyaml",
     "requests",
@@ -48,7 +50,6 @@ dev = [
     "py",
     "pytest",
     "pytest-cov",
-    "pytest-xdist",
     "twine",
 ]
 polars = [
@@ -115,7 +116,6 @@ skip = [
 ]
 
 [tool.pytest.ini_options]
-addopts="-n auto --basetemp=tmp_pytest"
 pythonpath = [
   "remix"
 ]

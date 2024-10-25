@@ -179,7 +179,7 @@ def diff_json(vfile, cfile, eps=1e-8, relEps=1e-5):
 
 
 class ModelRun:
-    def __init__(self, tc_path: str, mode: str, keep: int, tc_filter: str, timelimit: int):
+    def __init__(self, tc_path: str, mode: str, keep: int, tc_filter: str, timelimit: float):
         self.tc_path = tc_path
         self.mode = mode
         self.keep = keep
@@ -333,10 +333,10 @@ class ModelRun:
                 raise Exception(f'Could not find {metric}{{tc="{self.tc_path}"}} in metrics.txt. Therefore, the conditions imposed by the testcase configuration could not be checked.')
 
 
-def testcase(testcase_path, mode, keep, tc_filter, timelimit):
+def testcase(testcase_path: str, mode: str, keep: int, tc_filter: str, timelimit: float):
     try:
         timelimit = float(timelimit)
     except ValueError:
-        timelimit = 7200
+        timelimit = 7200.0
     curTC = ModelRun(testcase_path, mode, keep, tc_filter, timelimit)
     curTC.exec()

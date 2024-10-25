@@ -70,11 +70,11 @@ class PolarsDataset(DirectoryDataset):
                 df_out = df_out.pivot(values="Value", index=index_columns[:-1], columns=index_columns[-1], aggregate_function="first")
             if len(value_columns) != 0:
                 if "t0001" not in df_out.columns:
-                    df_out.group_by(by=index_columns).agg(value_columns)
+                    df_out.group_by(index_columns).agg(value_columns)
                 else:
                     index_columns = [ix for ix in index_columns if ix.lower() not in ["timedata"]]
                     value_columns = [pl.col(vc).last() for vc in build_timeseries_range()]
-                    df_out.group_by(by=index_columns).agg(value_columns)
+                    df_out.group_by(index_columns).agg(value_columns)
                 df_out = df_out.fill_nan(0)
         else:
             df_out = pl.DataFrame()

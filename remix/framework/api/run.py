@@ -163,16 +163,13 @@ def run_remix(**kwargs):
     sourcedir = os.path.join(__gamscode__, "source")
     remix_parameters.update({"sourcedir": sourcedir})
 
-    if kwargs:
-        for key, val in kwargs.items():
-            remix_parameters[key] = val
-
     remix_call = ["gams", os.path.join(__gamscode__, "run_remix.gms")]
     gams_options = [
         "a",
         "action",
         "docfile",
         "dumpopt",
+        "filestem",
         "gdx",
         "keep",
         "license",
@@ -182,6 +179,10 @@ def run_remix(**kwargs):
         "optdir",
         "output",
         "profile",
+        "s",
+        "save",
+        "r",
+        "restart",
     ]
 
     for key, val in remix_parameters.items():
@@ -201,11 +202,11 @@ def run_remix(**kwargs):
 
     # Poll process.stdout to show stdout live
     while True:
-        output = process.stdout.readline()
+        output = process.stdout.readline().decode("utf-8", "ignore")
         if process.poll() is not None:
             break
         if output:
-            print(output.strip().decode("ascii"))
+            print(output, end='', flush=True)
 
     # success
     return process.returncode

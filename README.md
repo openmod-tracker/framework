@@ -89,8 +89,14 @@ remix run --datadir=/path/to/data/folder/of/your/model/data
 All configuration options available with the command line tool are documented
 in the [technical documentation](https://dlr-ve.gitlab.io/esy/remix/framework/dev/documentation/tech-docs/index.html).
 
+## Citing REMix
+
+* [Wetzel et al. (2024): "REMix: A GAMS-based framework for optimizing energy system models"](https://doi.org/10.21105/joss.06330)
+
+
 ## Latest publications using REMix
 
+* [Nitsch et al. (2024): "The future role of Carnot batteries in Central Europe: Combining energy system and market perspective"](https://doi.org/10.1016/j.est.2024.110959)
 * [Wetzel et al. (2023): "Green energy carriers and energy sovereignty in a climate neutral European energy system"](https://doi.org/10.1016/j.renene.2023.04.015)
 * [Gils et al. (2022): "Model-related outcome differences in power system models with sector coupling - quantification and drivers"](https://doi.org/10.1016/j.rser.2022.112177)[^1]
 * [Gils et al. (2021): "Interaction of hydrogen infrastructures with other sector coupling options towards a zero-emission energy system in Germany"](https://doi.org/10.1016/j.renene.2021.08.016)[^1]
