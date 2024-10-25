@@ -67,11 +67,7 @@ preferred-citation:
     given-names: Hans Christian
     orcid: "https://orcid.org/0000-0001-6745-6609"
   date-published: 2024-07-08
-<<<<<<< HEAD
-  doi: 10.21105/joss.06330 
-=======
   doi: 10.21105/joss.06330
->>>>>>> b065424fea48c50122d831b417f8999cb33bbe7f
   issn: 2475-9066
   issue: 99
   journal: Journal of Open Source Software
@@ -81,11 +77,7 @@ preferred-citation:
   title: "REMix: A GAMS-based framework for optimizing energy system
     models"
   type: article
-<<<<<<< HEAD
-  url: "https://joss.theoj.org/papers/10.21105/joss.06330" 
-=======
   url: "https://joss.theoj.org/papers/10.21105/joss.06330"
->>>>>>> b065424fea48c50122d831b417f8999cb33bbe7f
   volume: 9
 title: "REMix: A GAMS-based framework for optimizing energy system
   models"
