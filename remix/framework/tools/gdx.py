@@ -143,10 +143,14 @@ def select_from_dataframe(df: pd.DataFrame, sel_dict: dict) -> pd.DataFrame:
                 indexer = tuple(_indexer)
                 df = df.loc[indexer, slice(None)]
         except:
+            missing_elements: list[str] = list(
+                set(sel) - set(df.index.get_level_values(idx).to_list())
+            )
             warnings.warn(
-                "Missing data encountered, due to selection not in all data.",
+                f"Missing data encountered, due to {missing_elements} not in all data.",
                 UserWarning,
             )
+            del missing_elements
             continue
     return df
 
