@@ -134,12 +134,15 @@ def select_from_dataframe(df: pd.DataFrame, sel_dict: dict) -> pd.DataFrame:
         pd.DataFrame: Filtered dataframe
     """
     for idx, sel in sel_dict.items():
-        if idx in df.index.names:
-            _indexer = [slice(None)] * len(df.index.levels)
-            idx_pos = df.index.names.index(idx)
-            _indexer[idx_pos] = sel
-            indexer = tuple(_indexer)
-            df = df.loc[indexer, slice(None)]
+        try:
+            if idx in df.index.names:
+                _indexer = [slice(None)] * len(df.index.levels)
+                idx_pos = df.index.names.index(idx)
+                _indexer[idx_pos] = sel
+                indexer = tuple(_indexer)
+                df = df.loc[indexer, slice(None)]
+        except:
+            continue
     return df
 
 
