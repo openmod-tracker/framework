@@ -1,5 +1,6 @@
 import os
 import re
+import warnings
 from multiprocessing import Pool
 from pathlib import Path
 from typing import Optional, Union
@@ -142,6 +143,10 @@ def select_from_dataframe(df: pd.DataFrame, sel_dict: dict) -> pd.DataFrame:
                 indexer = tuple(_indexer)
                 df = df.loc[indexer, slice(None)]
         except:
+            warnings.warn(
+                "Missing data encountered, due to selection not in all data.",
+                UserWarning,
+            )
             continue
     return df
 
