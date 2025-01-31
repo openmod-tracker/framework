@@ -10,6 +10,8 @@ Minor update
   and docstrings complemented. Also, the `.get_symbol()` method now takes the
   scen_names attribute from `.init()` instead of accepting it as a keyword
   argument. (!430)
+* Introduces try/except in `GDXEval.get_symbol()` to handle differing sets
+  among gdx files passed using the "sel_dict" argument. (!431)
 
 ## Breaking changes to input
 
