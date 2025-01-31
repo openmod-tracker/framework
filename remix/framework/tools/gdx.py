@@ -227,7 +227,7 @@ def fill_missing_values_in_timeseries(df: pd.DataFrame, timemodel: pd.DataFrame)
 class GDXEval:
     def __init__(
         self,
-        gdx: Union[str, dict],
+        gdx: Union[str, dict[str | tuple, str]],
         fill_ts: bool = True,
         lazy: bool = True,
         parallel: bool = True,
@@ -238,7 +238,7 @@ class GDXEval:
 
         Parameters
         ----------
-        gdx : str | dict
+        gdx : Union[str, dict[str | tuple, str]]
             Path to gdx file or dictionary with gdx paths as values.
         fill_ts : bool, optional
             Specify if timeseries with missing intervals should be filled in
@@ -253,6 +253,18 @@ class GDXEval:
             to None (=CPU count).
         scen_names : list, optional
             List of scenario names for multi-index keys. Defaults to ["scenario"].
+
+        Example 1
+        ---------
+        gdx = {
+            ('H2', 'budget_066', '5', 'nolimit', 'nodelay'): '.../remix_a.gdx',
+            ('H2', 'budget_066', '5', 'nolimit', 'nogrid35'): '.../remix_b.gdx',
+            ('H2', 'budget_066', '5', 'RE0', 'nodelay'): '.../remix_c.gdx'
+            }
+
+        Example 2
+        ---------
+        gdx = {"scen_1": ".../remix.gdx", "scen_2": ".../remix2.gdx"}
         """
         self._fill_ts = fill_ts
         self._lazy = lazy
@@ -299,7 +311,7 @@ class GDXEval:
             DataFrame containing the results.
         """
         if key not in self._dfs.keys():
-            self._dfs[key] = self.get_symbol(key, scen_names=self._scen_names)
+            self._dfs[key] = self.get_symbol(key)
         if isinstance(self._dfs[key].index, pd.MultiIndex):
             if ("timeModel" in self._dfs[key].index.names) & (
                 isinstance(self._dfs[key].index.levels[0].values[0], str)
@@ -355,7 +367,11 @@ class GDXEval:
             c.read(gdx, records=False)
         return list(c.data)
 
-    def get_symbol(self, key: str, scen_names: list[str], sel_dict: Optional[dict] = None) -> pd.DataFrame:
+    def get_symbol(
+        self,
+        key: str,
+        sel_dict: Optional[dict[str, str]] = None,
+    ) -> pd.DataFrame:
         """Provide the DataFrame based on the symbol name.
         An additional index is prepended in case of a gdx dictionary.
 
@@ -363,16 +379,34 @@ class GDXEval:
         ----------
         key : str
             Symbol name from the gdx file.
-        scen_names : list[str]
-            names of scenarios
-        sel_dict : dict
-            Key/value pairs corresponding to index names and values to select by.
+        sel_dict : Optional[dict[str, str]]
+            Key/value pairs corresponding to index names and values to select
+            by
 
         Returns
         -------
         pd.DataFrame
             Dataframe containing the results.
+
+        Example
+        -------
+        from remix.framework import GDXEval
+
+        gdx = {
+            ('H2', 'budget_066', '5', 'nolimit', 'nodelay'): '.../remix_a.gdx',
+            ('H2', 'budget_066', '5', 'nolimit', 'nogrid35'): '.../remix_b.gdx',
+            ('H2', 'budget_066', '5', 'RE0', 'nodelay'): '.../remix_c.gdx'
+        }
+
+        scen_names = ["scenario", "allocation", "co2_budget", "buildrate", "delay"]
+        results_full = GDXEval(gdx, scen_names=scen_names)
         """
+        assert all(
+            len(self._scen_names) <= len(t) if not isinstance(t, str) else 1
+            for t in self._gdx
+        ), "You can give at most as many scen_names as you have subscenarios "
+        "mentioned in the dict-key tuples."
+
         if self._gdx_dict:
             # Build tuple of paths and symbols to be loaded
             arg_list = tuple((pth, key, sel_dict, self._fill_ts) for pth in list(self._gdx.values()))
@@ -388,7 +422,7 @@ class GDXEval:
             df_list = [d for d in df_list if not d.empty]
             df = pd.concat(df_list, keys=self._gdx.keys())
             idxn = list(df.index.names)
-            for i, j in enumerate(scen_names):
+            for i, j in enumerate(self._scen_names):
                 idxn[i] = j
             df.index.names = idxn
         else:
