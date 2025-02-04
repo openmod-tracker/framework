@@ -16,6 +16,7 @@ Minor update
   `[("R4_data", "R2_data", "R3_data"), m.set.yearssel, ["Demand"], ["Elec"]]` to
   `[["R4_data", "R2_data", "R3_data"], m.set.yearssel, ["Demand"], ["Elec"]]`
   (!432)
+* Replaces `inplace=True`'s in all files. (!432)
 
 ## Breaking changes to input
 
