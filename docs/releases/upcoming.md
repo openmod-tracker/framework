@@ -12,6 +12,10 @@ Minor update
   argument. (!430)
 * Introduces try/except in `GDXEval.get_symbol()` to handle differing sets
   among gdx files passed using the "sel_dict" argument. (!431)
+* Replaces tuple indexers with lists, for example, from
+  `[("R4_data", "R2_data", "R3_data"), m.set.yearssel, ["Demand"], ["Elec"]]` to
+  `[["R4_data", "R2_data", "R3_data"], m.set.yearssel, ["Demand"], ["Elec"]]`
+  (!432)
 
 ## Breaking changes to input
 

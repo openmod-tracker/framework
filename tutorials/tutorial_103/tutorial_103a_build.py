@@ -304,22 +304,22 @@ converter_capacityParam = pd.DataFrame(
     )
 )
 converter_capacityParam.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, "CCGT"], "unitsUpperLimit"
+    idx[["R2_data", "R3_data", "R4_data"], :, "CCGT"], "unitsUpperLimit"
 ] = 50  # GW_el
 converter_capacityParam.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, "CCGT"], "unitsLowerLimit"
+    idx[["R2_data", "R3_data", "R4_data"], :, "CCGT"], "unitsLowerLimit"
 ] = 0  # GW_el
 converter_capacityParam.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, "WindOnshore"], "unitsUpperLimit"
+    idx[["R2_data", "R3_data", "R4_data"], :, "WindOnshore"], "unitsUpperLimit"
 ] = 100  # GW_el
 converter_capacityParam.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, "WindOnshore"], "unitsLowerLimit"
+    idx[["R2_data", "R3_data", "R4_data"], :, "WindOnshore"], "unitsLowerLimit"
 ] = 0  # GW_el
 converter_capacityParam.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, "PV"], "unitsUpperLimit"
+    idx[["R2_data", "R3_data", "R4_data"], :, "PV"], "unitsUpperLimit"
 ] = 100  # GW_el
 converter_capacityParam.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, "PV"], "unitsLowerLimit"
+    idx[["R2_data", "R3_data", "R4_data"], :, "PV"], "unitsLowerLimit"
 ] = 0  # GW_el
 
 converter_capacityParam = converter_capacityParam.dropna(how="all")
@@ -335,7 +335,7 @@ sourcesink_annualSum = pd.DataFrame(
     )
 )
 sourcesink_annualSum.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "upper"
+    idx[["R2_data", "R3_data", "R4_data"], :, :, :], "upper"
 ] = np.inf
 sourcesink_annualSum.dropna(inplace=True)
 
@@ -350,7 +350,7 @@ sourcesink_annualSum = pd.DataFrame(
     )
 )
 sourcesink_annualSum.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "lower"
+    idx[["R2_data", "R3_data", "R4_data"], :, :, :], "lower"
 ] = -np.inf
 sourcesink_annualSum.dropna(inplace=True)
 
@@ -364,12 +364,12 @@ sourcesink_config = pd.DataFrame(
     )
 )
 sourcesink_config.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "usesLowerSum"
+    idx[["R2_data", "R3_data", "R4_data"], :, :, :], "usesLowerSum"
 ] = 1
 sourcesink_config.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "usesUpperProfile"
+    idx[["R2_data", "R3_data", "R4_data"], :, :, :], "usesUpperProfile"
 ] = 1
-sourcesink_config.dropna(inplace=True)
+sourcesink_config = sourcesink_config.dropna()
 
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
@@ -381,12 +381,12 @@ sourcesink_config = pd.DataFrame(
     )
 )
 sourcesink_config.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "usesUpperSum"
+    idx[["R2_data", "R3_data", "R4_data"], :, :, :], "usesUpperSum"
 ] = 1
 sourcesink_config.loc[
-    idx[("R2_data", "R3_data", "R4_data"), :, :, :], "usesLowerProfile"
+    idx[["R2_data", "R3_data", "R4_data"], :, :, :], "usesLowerProfile"
 ] = 1
-sourcesink_config.dropna(inplace=True)
+sourcesink_config = sourcesink_config.dropna()
 
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
