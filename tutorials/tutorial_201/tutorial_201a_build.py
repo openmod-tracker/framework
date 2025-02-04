@@ -107,32 +107,32 @@ ev_parameters = pd.DataFrame(
 )
 
 # number of uncontrolled charged vehicles
-ev_parameters.loc[
-    idx["R3_data", :, "EVs_UC"], "EVs_Number"
-] = ev_uncontrolled_vehicle_number["R3_data"]
-ev_parameters.loc[
-    idx["R1_data", :, "EVs_UC"], "EVs_Number"
-] = ev_uncontrolled_vehicle_number["R1_data"]
-ev_parameters.loc[
-    idx["R2_data", :, "EVs_UC"], "EVs_Number"
-] = ev_uncontrolled_vehicle_number["R2_data"]
-ev_parameters.loc[
-    idx["R4_data", :, "EVs_UC"], "EVs_Number"
-] = ev_uncontrolled_vehicle_number["R4_data"]
+ev_parameters.loc[idx["R3_data", :, "EVs_UC"], "EVs_Number"] = (
+    ev_uncontrolled_vehicle_number["R3_data"]
+)
+ev_parameters.loc[idx["R1_data", :, "EVs_UC"], "EVs_Number"] = (
+    ev_uncontrolled_vehicle_number["R1_data"]
+)
+ev_parameters.loc[idx["R2_data", :, "EVs_UC"], "EVs_Number"] = (
+    ev_uncontrolled_vehicle_number["R2_data"]
+)
+ev_parameters.loc[idx["R4_data", :, "EVs_UC"], "EVs_Number"] = (
+    ev_uncontrolled_vehicle_number["R4_data"]
+)
 
 # number of controlled charged vehicles
-ev_parameters.loc[
-    idx["R3_data", :, "EVs_CC"], "EVs_Number"
-] = ev_controlled_vehicle_number["R3_data"]
-ev_parameters.loc[
-    idx["R1_data", :, "EVs_CC"], "EVs_Number"
-] = ev_controlled_vehicle_number["R1_data"]
-ev_parameters.loc[
-    idx["R2_data", :, "EVs_CC"], "EVs_Number"
-] = ev_controlled_vehicle_number["R2_data"]
-ev_parameters.loc[
-    idx["R4_data", :, "EVs_CC"], "EVs_Number"
-] = ev_controlled_vehicle_number["R4_data"]
+ev_parameters.loc[idx["R3_data", :, "EVs_CC"], "EVs_Number"] = (
+    ev_controlled_vehicle_number["R3_data"]
+)
+ev_parameters.loc[idx["R1_data", :, "EVs_CC"], "EVs_Number"] = (
+    ev_controlled_vehicle_number["R1_data"]
+)
+ev_parameters.loc[idx["R2_data", :, "EVs_CC"], "EVs_Number"] = (
+    ev_controlled_vehicle_number["R2_data"]
+)
+ev_parameters.loc[idx["R4_data", :, "EVs_CC"], "EVs_Number"] = (
+    ev_controlled_vehicle_number["R4_data"]
+)
 
 ev_parameters.index.names = ["region", "year", "tech"]
 ev_parameters
@@ -175,9 +175,9 @@ accounting_converterUnits = pd.DataFrame(
         [["Invest", "OMFix"], ["global"], ["EVs_CC"], m.set.yearssel]
     )
 ).sort_index()
-accounting_converterUnits.loc[
-    idx["Invest", :, "EVs_CC", :], "perUnitBuild"
-] = 0.0  # Mio EUR / unit
+accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "perUnitBuild"] = (
+    0.0  # Mio EUR / unit
+)
 accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "useAnnuity"] = 1
 accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "amorTime"] = 30
 accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "interest"] = 0.06
@@ -258,7 +258,9 @@ charging_avail_scaled = pd.DataFrame(
 )
 
 charging_avail_scaled_stack = pd.DataFrame(charging_avail_scaled.stack())
-max_capacity = charging_avail_scaled_stack.groupby(["region", "year", "tech"]).agg("max")
+max_capacity = charging_avail_scaled_stack.groupby(["region", "year", "tech"]).agg(
+    "max"
+)
 max_capacity = max_capacity.rename(columns={0: "unitsUpperLimit"})
 max_capacity = max_capacity / 1000
 max_capacity
@@ -303,12 +305,12 @@ storage_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["EV_Storage"], m.set.yearssel])
 )
 storage_techParam.loc[idx["EV_Storage", :], "lifeTime"] = 15
-storage_techParam.loc[
-    idx["EV_Storage", :], "levelUpperLimit"
-] = 1  # does not come into play
-storage_techParam.loc[
-    idx["EV_Storage", :], "levelLowerLimit"
-] = 0  # does not come into play
+storage_techParam.loc[idx["EV_Storage", :], "levelUpperLimit"] = (
+    1  # does not come into play
+)
+storage_techParam.loc[idx["EV_Storage", :], "levelLowerLimit"] = (
+    0  # does not come into play
+)
 
 m.parameter.add(storage_techParam, "storage_techparam")
 storage_techParam
@@ -644,9 +646,9 @@ converter_coefficient = pd.DataFrame(
     )
 )
 converter_coefficient.loc[idx["EVs_UC", :, "Charge", "Elec"], "coefficient"] = -1
-converter_coefficient.loc[
-    idx["EVs_UC", :, "Charge", "EV_Stored"], "coefficient"
-] = 0.95  # efficiency from grid to battery (eff charging station)
+converter_coefficient.loc[idx["EVs_UC", :, "Charge", "EV_Stored"], "coefficient"] = (
+    0.95  # efficiency from grid to battery (eff charging station)
+)
 converter_coefficient = converter_coefficient.dropna(how="all")
 
 m.parameter.add(converter_coefficient, "converter_coefficient")
@@ -657,9 +659,9 @@ accounting_converterUnits = pd.DataFrame(
         [["Invest", "OMFix"], ["global"], ["EVs_UC"], m.set.yearssel]
     )
 ).sort_index()
-accounting_converterUnits.loc[
-    idx["Invest", :, "EVs_UC", :], "perUnitBuild"
-] = 0.0  # Mio EUR / unit
+accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "perUnitBuild"] = (
+    0.0  # Mio EUR / unit
+)
 accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "useAnnuity"] = 1
 accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "amorTime"] = 30
 accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "interest"] = 0.06
