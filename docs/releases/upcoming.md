@@ -1,4 +1,5 @@
-Minor update
+(Breaking) Updates to the `GDXEval.get_symbol()` method, fixing tutorials and
+removing inplace=True's from codebase.
 
 ## Feature changes
 
@@ -16,12 +17,15 @@ Minor update
   `[("R4_data", "R2_data", "R3_data"), m.set.yearssel, ["Demand"], ["Elec"]]` to
   `[["R4_data", "R2_data", "R3_data"], m.set.yearssel, ["Demand"], ["Elec"]]`
   (!432)
-* Replaces `inplace=True`'s in all files. (!432)
+* Removes/Replaces `inplace=True`'s in all files. (!432)
+* Fixes assert statement in `GDXEval.get_symbol()` to only test if `_gdx`
+  attribute is iterable. (!432)
 
 ## Breaking changes to input
 
 * `GDXEval.get_symbol()` does not accept the input argument "scen_names"
-  anymore. (!430)
+  anymore, using _scen_names attribute instead that can be specified at
+  initialisation with `GDXEval(..., scen_names=[...])`. (!430)
 
 ## Breaking changes to output
 
