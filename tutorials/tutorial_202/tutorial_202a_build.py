@@ -54,7 +54,7 @@ df = pd.DataFrame(
     ]
 )
 df.columns = ["nodesData", "nodesModel", "aggregate"]
-df.set_index(["nodesData", "nodesModel"], inplace=True)
+df = df.set_index(["nodesData", "nodesModel"])
 df["aggregate"] = ""
 df.columns = [""]
 
@@ -391,7 +391,7 @@ converter_coefficient.loc[
     idx["LiIon", :, "Discharge", "Elec_LiIon"], "coefficient"
 ] = -1  # GWh_el
 
-converter_coefficient.dropna(how="all", inplace=True)
+converter_coefficient = converter_coefficient.dropna(how="all")
 
 m.parameter.add(converter_coefficient, "converter_coefficient")
 converter_coefficient
@@ -552,8 +552,7 @@ accounting_converterUnits.loc[
 accounting_converterUnits.loc[
     idx["Delta_Wind", "global", "WindOnshore", "2020"], "perUnitDecom"
 ] = -1
-accounting_converterUnits.dropna(how="all", inplace=True)
-accounting_converterUnits.fillna(0, inplace=True)
+accounting_converterUnits = accounting_converterUnits.dropna(how="all").fillna(0)
 
 m.parameter.add(accounting_converterUnits, "accounting_converterunits")
 accounting_converterUnits
@@ -615,7 +614,7 @@ sourcesink_config = pd.DataFrame(
     )
 )
 sourcesink_config.loc[idx[m.set.nodesdata, :, :, :], "usesFixedProfile"] = 1
-sourcesink_config.dropna(inplace=True)
+sourcesink_config = sourcesink_config.dropna()
 
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
@@ -641,7 +640,7 @@ sourcesink_annualSum = pd.DataFrame(
 )
 sourcesink_annualSum.loc[idx[m.set.nodesdata, :, :, :], "upper"] = np.inf
 sourcesink_annualSum.loc[idx[m.set.nodesdata, :, :, :], "lower"] = 0
-sourcesink_annualSum.dropna(inplace=True)
+sourcesink_annualSum = sourcesink_annualSum.dropna()
 
 m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")
 sourcesink_annualSum
@@ -654,7 +653,7 @@ sourcesink_config = pd.DataFrame(
 )
 sourcesink_config.loc[idx[m.set.nodesdata, :, :, :], "usesUpperSum"] = 1
 sourcesink_config.loc[idx[m.set.nodesdata, :, :, :], "usesLowerProfile"] = 1
-sourcesink_config.dropna(inplace=True)
+sourcesink_config = sourcesink_config.dropna()
 
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
@@ -872,7 +871,7 @@ storage_sizeParam = pd.DataFrame(
 )
 storage_sizeParam.loc[idx["LiIon", :, "Elec_LiIon"], "size"] = 8  # GWh_ch/unit
 storage_sizeParam.loc[idx["LiIon", :, "Elec_LiIon"], "selfdischarge"] = -0.02
-storage_sizeParam.dropna(inplace=True)
+storage_sizeParam = storage_sizeParam.dropna()
 
 m.parameter.add(storage_sizeParam, "storage_sizeparam")
 storage_sizeParam
@@ -902,7 +901,7 @@ accounting_storageUnits.loc[idx["Invest", :, :, :], "useAnnuity"] = 1
 accounting_storageUnits.loc[idx["Invest", :, :, :], "amorTime"] = 25
 accounting_storageUnits.loc[idx["Invest", :, :, :], "interest"] = 0.06
 accounting_storageUnits.loc[idx["OMFix", :, :, :], "perUnitTotal"] = 3
-accounting_storageUnits.fillna(0, inplace=True)
+accounting_storageUnits = accounting_storageUnits.fillna(0)
 
 m.parameter.add(accounting_storageUnits, "accounting_storageunits")
 accounting_storageUnits

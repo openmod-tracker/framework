@@ -30,7 +30,7 @@ One part of the model is a variable renewable energy generator.
 
 ```python
 >>> n.profile.converter_activityprofile.loc[("R1_data", "2030", "VariableGen", "upper"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0.1, 0.2, 0.9, 0.2, 0.1, 0.2]
->>> n.profile.converter_activityprofile.fillna(0, inplace=True)
+>>> n.profile.converter_activityprofile = n.profile.converter_activityprofile.fillna(0)
 >>> n.parameter.converter_capacityparam.loc[("R1_data", "2030", "VariableGen"), ("unitsLowerLimit", "unitsUpperLimit")] = (0, 10)
 >>> n.parameter.converter_coefficient.loc[("VariableGen", "2030", "Powergeneration", "Electricity"), ("coefficient")] = 1
 >>> n.parameter.accounting_converterunits.loc[("OMFix", "R1_data", "VariableGen", "2030"), "perUnitBuild"] = 5
@@ -59,7 +59,7 @@ The secured capacity always refers to the peak load of our model, in this case
 
 ```python
 >>> n.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"],] = [-n for n in [1, 2, 6, 2, 1, 1]]
->>> n.profile.sourcesink_profile.fillna(0, inplace=True)
+>>> n.profile.sourcesink_profile = n.profile.sourcesink_profile.fillna(0)
 >>> n.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Electricity"), ("usesFixedProfile")] = 1
 
 ```

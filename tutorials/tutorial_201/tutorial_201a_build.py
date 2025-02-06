@@ -107,32 +107,32 @@ ev_parameters = pd.DataFrame(
 )
 
 # number of uncontrolled charged vehicles
-ev_parameters.loc[
-    idx["R3_data", :, "EVs_UC"], "EVs_Number"
-] = ev_uncontrolled_vehicle_number["R3_data"]
-ev_parameters.loc[
-    idx["R1_data", :, "EVs_UC"], "EVs_Number"
-] = ev_uncontrolled_vehicle_number["R1_data"]
-ev_parameters.loc[
-    idx["R2_data", :, "EVs_UC"], "EVs_Number"
-] = ev_uncontrolled_vehicle_number["R2_data"]
-ev_parameters.loc[
-    idx["R4_data", :, "EVs_UC"], "EVs_Number"
-] = ev_uncontrolled_vehicle_number["R4_data"]
+ev_parameters.loc[idx["R3_data", :, "EVs_UC"], "EVs_Number"] = (
+    ev_uncontrolled_vehicle_number["R3_data"]
+)
+ev_parameters.loc[idx["R1_data", :, "EVs_UC"], "EVs_Number"] = (
+    ev_uncontrolled_vehicle_number["R1_data"]
+)
+ev_parameters.loc[idx["R2_data", :, "EVs_UC"], "EVs_Number"] = (
+    ev_uncontrolled_vehicle_number["R2_data"]
+)
+ev_parameters.loc[idx["R4_data", :, "EVs_UC"], "EVs_Number"] = (
+    ev_uncontrolled_vehicle_number["R4_data"]
+)
 
 # number of controlled charged vehicles
-ev_parameters.loc[
-    idx["R3_data", :, "EVs_CC"], "EVs_Number"
-] = ev_controlled_vehicle_number["R3_data"]
-ev_parameters.loc[
-    idx["R1_data", :, "EVs_CC"], "EVs_Number"
-] = ev_controlled_vehicle_number["R1_data"]
-ev_parameters.loc[
-    idx["R2_data", :, "EVs_CC"], "EVs_Number"
-] = ev_controlled_vehicle_number["R2_data"]
-ev_parameters.loc[
-    idx["R4_data", :, "EVs_CC"], "EVs_Number"
-] = ev_controlled_vehicle_number["R4_data"]
+ev_parameters.loc[idx["R3_data", :, "EVs_CC"], "EVs_Number"] = (
+    ev_controlled_vehicle_number["R3_data"]
+)
+ev_parameters.loc[idx["R1_data", :, "EVs_CC"], "EVs_Number"] = (
+    ev_controlled_vehicle_number["R1_data"]
+)
+ev_parameters.loc[idx["R2_data", :, "EVs_CC"], "EVs_Number"] = (
+    ev_controlled_vehicle_number["R2_data"]
+)
+ev_parameters.loc[idx["R4_data", :, "EVs_CC"], "EVs_Number"] = (
+    ev_controlled_vehicle_number["R4_data"]
+)
 
 ev_parameters.index.names = ["region", "year", "tech"]
 ev_parameters
@@ -164,7 +164,7 @@ converter_coefficient.loc[
     idx["EVs_CC", :, "Discharge", "EV_Stored"], "coefficient"
 ] = -0.99
 
-converter_coefficient.dropna(how="all", inplace=True)
+converter_coefficient = converter_coefficient.dropna(how="all")
 m.parameter.add(converter_coefficient, "converter_coefficient")
 converter_coefficient
 
@@ -175,14 +175,14 @@ accounting_converterUnits = pd.DataFrame(
         [["Invest", "OMFix"], ["global"], ["EVs_CC"], m.set.yearssel]
     )
 ).sort_index()
-accounting_converterUnits.loc[
-    idx["Invest", :, "EVs_CC", :], "perUnitBuild"
-] = 0.0  # Mio EUR / unit
+accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "perUnitBuild"] = (
+    0.0  # Mio EUR / unit
+)
 accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "useAnnuity"] = 1
 accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "amorTime"] = 30
 accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "interest"] = 0.06
 accounting_converterUnits.loc[idx["OMFix", :, "EVs_CC", :], "perUnitTotal"] = 16.0
-accounting_converterUnits.fillna(0, inplace=True)
+accounting_converterUnits = accounting_converterUnits.fillna(0)
 
 m.parameter.add(accounting_converterUnits, "accounting_converterunits")
 accounting_converterUnits
@@ -210,8 +210,8 @@ accounting_converterActivity
 # .set_index("cet_cest_timestamp")
 charging_avail = pd.read_csv("../_input/vencopy_profiles/vencopy_ChargeAvail_2050.csv")
 
-charging_avail.rename(
-    columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True
+charging_avail = charging_avail.rename(
+    columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}
 )
 charging_avail["type"] = "upper"
 charging_avail["year"] = "2030"
@@ -228,19 +228,18 @@ charging_avail = charging_avail[
         "timestamp",
     ]
 ]
-charging_avail.rename(
+charging_avail = charging_avail.rename(
     columns={
         "DE_BadenWue": "R3_data",
         "DE_Bayern": "R1_data",
         "DE_Thueringen": "R2_data",
         "DE_Hessen": "R4_data",
     },
-    inplace=True,
 )
 charging_avail = charging_avail[charging_avail["tech"] == "EVs_CC"]
 charging_avail = charging_avail.melt(id_vars=["tech", "timestamp", "year", "type"])
-charging_avail.rename(
-    columns={"value": "chargingAvailabililty", "variable": "region"}, inplace=True
+charging_avail = charging_avail.rename(
+    columns={"value": "chargingAvailabililty", "variable": "region"}
 )
 charging_avail = charging_avail.set_index(
     ["region", "tech", "year", "type", "timestamp"]
@@ -259,7 +258,9 @@ charging_avail_scaled = pd.DataFrame(
 )
 
 charging_avail_scaled_stack = pd.DataFrame(charging_avail_scaled.stack())
-max_capacity = charging_avail_scaled_stack.groupby(["region", "year", "tech"]).agg("max")
+max_capacity = charging_avail_scaled_stack.groupby(["region", "year", "tech"]).agg(
+    "max"
+)
 max_capacity = max_capacity.rename(columns={0: "unitsUpperLimit"})
 max_capacity = max_capacity / 1000
 max_capacity
@@ -304,12 +305,12 @@ storage_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["EV_Storage"], m.set.yearssel])
 )
 storage_techParam.loc[idx["EV_Storage", :], "lifeTime"] = 15
-storage_techParam.loc[
-    idx["EV_Storage", :], "levelUpperLimit"
-] = 1  # does not come into play
-storage_techParam.loc[
-    idx["EV_Storage", :], "levelLowerLimit"
-] = 0  # does not come into play
+storage_techParam.loc[idx["EV_Storage", :], "levelUpperLimit"] = (
+    1  # does not come into play
+)
+storage_techParam.loc[idx["EV_Storage", :], "levelLowerLimit"] = (
+    0  # does not come into play
+)
 
 m.parameter.add(storage_techParam, "storage_techparam")
 storage_techParam
@@ -381,7 +382,7 @@ accounting_storageUnits
 # read-in profiles for storage upper and lower bound (SoC min and max)
 SoCMin = pd.read_csv("../_input/vencopy_profiles/vencopy_BatMin_2050.csv")
 
-SoCMin.rename(columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True)
+SoCMin = SoCMin.rename(columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"})
 SoCMin["type"] = "lower"
 SoCMin["years"] = "2030"
 SoCMin["tech"] = SoCMin["tech"].str.replace("BEV", "EV_Storage")
@@ -397,23 +398,22 @@ SoCMin = SoCMin[
         "timestamp",
     ]
 ]
-SoCMin.rename(
+SoCMin = SoCMin.rename(
     columns={
         "DE_BadenWue": "R3_data",
         "DE_Bayern": "R1_data",
         "DE_Thueringen": "R2_data",
         "DE_Hessen": "R4_data",
     },
-    inplace=True,
 )
 SoCMin = SoCMin[SoCMin["tech"] == "EV_Storage"]
 SoCMin = SoCMin.melt(id_vars=["tech", "timestamp", "years", "type"])
-SoCMin.rename(columns={"value": "SoCMin", "variable": "region"}, inplace=True)
+SoCMin = SoCMin.rename(columns={"value": "SoCMin", "variable": "region"})
 SoCMin = SoCMin.set_index(["region", "years", "tech", "type", "timestamp"]).unstack(4)
 SoCMin.columns = SoCMin.columns.droplevel(0)
 
 SoCMax = pd.read_csv("../_input/vencopy_profiles/vencopy_BatMax_2050.csv")
-SoCMax.rename(columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True)
+SoCMax = SoCMax.rename(columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"})
 SoCMax["type"] = "upper"
 SoCMax["years"] = "2030"
 SoCMax["tech"] = SoCMax["tech"].str.replace("BEV", "EV_Storage")
@@ -429,18 +429,17 @@ SoCMax = SoCMax[
         "timestamp",
     ]
 ]
-SoCMax.rename(
+SoCMax = SoCMax.rename(
     columns={
         "DE_BadenWue": "R3_data",
         "DE_Bayern": "R1_data",
         "DE_Thueringen": "R2_data",
         "DE_Hessen": "R4_data",
     },
-    inplace=True,
 )
 SoCMax = SoCMax[SoCMax["tech"] == "EV_Storage"]
 SoCMax = SoCMax.melt(id_vars=["tech", "timestamp", "years", "type"])
-SoCMax.rename(columns={"value": "SoCMax", "variable": "region"}, inplace=True)
+SoCMax = SoCMax.rename(columns={"value": "SoCMax", "variable": "region"})
 SoCMax = SoCMax.set_index(["region", "years", "tech", "type", "timestamp"]).unstack(4)
 SoCMax.columns = SoCMax.columns.droplevel(0)
 # %%
@@ -525,7 +524,7 @@ converter_coefficient.loc[
 converter_coefficient.loc[
     idx["EVs", :, "Discharge_Driving", "driving_energy"], "coefficient"
 ] = 1  # Actual Demand for driving
-converter_coefficient.dropna(how="all", inplace=True)
+converter_coefficient = converter_coefficient.dropna(how="all")
 
 m.parameter.add(converter_coefficient, "converter_coefficient")
 converter_coefficient
@@ -534,8 +533,8 @@ converter_coefficient
 # .set_index("cet_cest_timestamp")
 demand_driving = pd.read_csv("../_input/vencopy_profiles/vencopy_DrivPower_2050.csv")
 
-demand_driving.rename(
-    columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True
+demand_driving = demand_driving.rename(
+    columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}
 )
 demand_driving["type"] = "fixed"
 demand_driving["years"] = "2030"
@@ -555,20 +554,19 @@ demand_driving = demand_driving[
     ]
 ]
 demand_driving = demand_driving[demand_driving["tech"] == "DemandEV"]
-demand_driving.rename(
+demand_driving = demand_driving.rename(
     columns={
         "DE_BadenWue": "R3_data",
         "DE_Bayern": "R1_data",
         "DE_Thueringen": "R2_data",
         "DE_Hessen": "R4_data",
     },
-    inplace=True,
 )
 demand_driving = demand_driving.melt(
     id_vars=["tech", "timestamp", "years", "type", "commodity"]
 )
-demand_driving.rename(
-    columns={"value": "driving_energy", "variable": "region"}, inplace=True
+demand_driving = demand_driving.rename(
+    columns={"value": "driving_energy", "variable": "region"}
 )
 demand_driving = demand_driving.set_index(
     ["region", "years", "tech", "commodity", "type", "timestamp"]
@@ -648,10 +646,10 @@ converter_coefficient = pd.DataFrame(
     )
 )
 converter_coefficient.loc[idx["EVs_UC", :, "Charge", "Elec"], "coefficient"] = -1
-converter_coefficient.loc[
-    idx["EVs_UC", :, "Charge", "EV_Stored"], "coefficient"
-] = 0.95  # efficiency from grid to battery (eff charging station)
-converter_coefficient.dropna(how="all", inplace=True)
+converter_coefficient.loc[idx["EVs_UC", :, "Charge", "EV_Stored"], "coefficient"] = (
+    0.95  # efficiency from grid to battery (eff charging station)
+)
+converter_coefficient = converter_coefficient.dropna(how="all")
 
 m.parameter.add(converter_coefficient, "converter_coefficient")
 converter_coefficient
@@ -661,14 +659,14 @@ accounting_converterUnits = pd.DataFrame(
         [["Invest", "OMFix"], ["global"], ["EVs_UC"], m.set.yearssel]
     )
 ).sort_index()
-accounting_converterUnits.loc[
-    idx["Invest", :, "EVs_UC", :], "perUnitBuild"
-] = 0.0  # Mio EUR / unit
+accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "perUnitBuild"] = (
+    0.0  # Mio EUR / unit
+)
 accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "useAnnuity"] = 1
 accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "amorTime"] = 30
 accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "interest"] = 0.06
 accounting_converterUnits.loc[idx["OMFix", :, "EVs_UC", :], "perUnitTotal"] = 16.0
-accounting_converterUnits.fillna(0, inplace=True)
+accounting_converterUnits = accounting_converterUnits.fillna(0)
 
 m.parameter.add(accounting_converterUnits, "accounting_converterunits")
 accounting_converterUnits
@@ -699,8 +697,8 @@ charging_avail_uc = pd.read_csv(
     "../_input/vencopy_profiles/vencopy_UncontrCharge_2050.csv"
 )
 
-charging_avail_uc.rename(
-    columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}, inplace=True
+charging_avail_uc = charging_avail_uc.rename(
+    columns={"Unnamed: 0": "tech", "Unnamed: 1": "timestamp"}
 )
 charging_avail_uc["type"] = "fixed"
 charging_avail_uc["years"] = "2030"
@@ -718,20 +716,19 @@ charging_avail_uc = charging_avail_uc[
         "timestamp",
     ]
 ]
-charging_avail_uc.rename(
+charging_avail_uc = charging_avail_uc.rename(
     columns={
         "DE_BadenWue": "R3_data",
         "DE_Bayern": "R1_data",
         "DE_Thueringen": "R2_data",
         "DE_Hessen": "R4_data",
     },
-    inplace=True,
 )
 charging_avail_uc = charging_avail_uc.melt(
     id_vars=["tech", "timestamp", "years", "type"]
 )
-charging_avail_uc.rename(
-    columns={"value": "chargingAvailabililty", "variable": "region"}, inplace=True
+charging_avail_uc = charging_avail_uc.rename(
+    columns={"value": "chargingAvailabililty", "variable": "region"}
 )
 charging_avail_uc = charging_avail_uc.set_index(
     ["region", "years", "tech", "type", "timestamp"]

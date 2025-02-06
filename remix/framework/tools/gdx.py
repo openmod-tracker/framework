@@ -401,13 +401,13 @@ class GDXEval:
         scen_names = ["scenario", "allocation", "co2_budget", "buildrate", "delay"]
         results_full = GDXEval(gdx, scen_names=scen_names)
         """
-        assert all(
-            len(self._scen_names) <= len(t) if not isinstance(t, str) else 1
-            for t in self._gdx
-        ), "You can give at most as many scen_names as you have subscenarios "
-        "mentioned in the dict-key tuples."
-
         if self._gdx_dict:
+            assert all(
+                len(self._scen_names) <= len(t) if not isinstance(t, str) else 1
+                for t in self._gdx
+            ), "You can give at most as many scen_names as you have subscenarios "
+            "mentioned in the dict-key tuples."
+
             # Build tuple of paths and symbols to be loaded
             arg_list = tuple((pth, key, sel_dict, self._fill_ts) for pth in list(self._gdx.values()))
 
