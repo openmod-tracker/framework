@@ -156,7 +156,7 @@ We can make the converter follow a simple ramp like so:
 
 ```python
 >>> su.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Methane", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -20, -40, -60, -80, -100] # MWh energy of methane in every hour
->>> su.profile.sourcesink_profile.fillna(0, inplace=True)
+>>> su.profile.sourcesink_profile = su.profile.sourcesink_profile.fillna(0)
 >>> su.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Methane"), "usesFixedProfile"] = 1 # using fixed profile
 
 ```{note}
@@ -264,7 +264,7 @@ We start with a new `Instance` object and the configuration of the sources and t
 
 
 >>> mu.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Methane", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -20, -40, -60, -80, -100]
->>> mu.profile.sourcesink_profile.fillna(0, inplace=True)
+>>> mu.profile.sourcesink_profile = mu.profile.sourcesink_profile.fillna(0)
 >>> mu.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Methane"), "usesFixedProfile"] = 1
 
 >>> mu.parameter.sourcesink_config.loc[("R1_data", "2030", "HeatDemand", "Heat"), "usesLowerSum"] = 1

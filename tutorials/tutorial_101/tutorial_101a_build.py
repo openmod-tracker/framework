@@ -133,7 +133,7 @@ df = pd.DataFrame(
     ]
 )
 df.columns = ["nodesData", "nodesModel", "aggregate"]
-df.set_index(["nodesData", "nodesModel"], inplace=True)
+df = df.set_index(["nodesData", "nodesModel"])
 df["aggregate"] = ""
 df.columns = [""]
 
@@ -287,7 +287,7 @@ converter_capacityParam.loc[
 converter_capacityParam.loc[
     idx["R1_data", :, "WindOnshore"], "unitsLowerLimit"
 ] = 0  # GW_el
-converter_capacityParam.dropna(how="all", inplace=True)
+converter_capacityParam = converter_capacityParam.dropna(how="all")
 
 m.parameter.add(converter_capacityParam, "converter_capacityparam")
 converter_capacityParam
@@ -322,7 +322,7 @@ converter_coefficient.loc[idx["CCGT", :, :, "CO2"], "coefficient"] = 0.320  # kt
 converter_coefficient.loc[idx["PV", :, :, "Elec"], "coefficient"] = 1  # GWh_el
 
 converter_coefficient.loc[idx["WindOnshore", :, :, "Elec"], "coefficient"] = 1  # GWh_el
-converter_coefficient.dropna(how="all", inplace=True)
+converter_coefficient = converter_coefficient.dropna(how="all")
 
 m.parameter.add(converter_coefficient, "converter_coefficient")
 converter_coefficient
@@ -419,7 +419,7 @@ accounting_converterUnits.loc[
 accounting_converterUnits.loc[
     idx["OMFix", "global", "WindOnshore", "2030"], "perUnitTotal"
 ] = 25.8
-accounting_converterUnits.fillna(0, inplace=True)
+accounting_converterUnits = accounting_converterUnits.fillna(0)
 
 m.parameter.add(accounting_converterUnits, "accounting_converterunits")
 accounting_converterUnits
@@ -473,7 +473,7 @@ sourcesink_config = pd.DataFrame(
     )
 )
 sourcesink_config.loc[idx["R1_data", :, :, :], "usesFixedProfile"] = 1
-sourcesink_config.dropna(inplace=True)
+sourcesink_config = sourcesink_config.dropna()
 
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
@@ -499,7 +499,7 @@ sourcesink_annualSum = pd.DataFrame(
 )
 sourcesink_annualSum.loc[idx["R1_data", :, :, :], "upper"] = np.inf
 sourcesink_annualSum.loc[idx["R1_data", :, :, :], "lower"] = 0
-sourcesink_annualSum.dropna(inplace=True)
+sourcesink_annualSum = sourcesink_annualSum.dropna()
 
 m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")
 sourcesink_annualSum
@@ -512,7 +512,7 @@ sourcesink_config = pd.DataFrame(
 )
 sourcesink_config.loc[idx["R1_data", :, :, :], "usesUpperSum"] = 1
 sourcesink_config.loc[idx["R1_data", :, :, :], "usesLowerProfile"] = 1
-sourcesink_config.dropna(inplace=True)
+sourcesink_config = sourcesink_config.dropna()
 
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config
@@ -548,7 +548,7 @@ sourcesink_annualSum = pd.DataFrame(
     )
 )
 sourcesink_annualSum.loc[idx["R1_data", :, :, :], "lower"] = -np.inf
-sourcesink_annualSum.dropna(inplace=True)
+sourcesink_annualSum = sourcesink_annualSum.dropna()
 
 m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")
 sourcesink_annualSum
@@ -561,7 +561,7 @@ sourcesink_config = pd.DataFrame(
 )
 sourcesink_config.loc[idx["R1_data", :, :, :], "usesLowerSum"] = 1
 sourcesink_config.loc[idx["R1_data", :, :, :], "usesUpperProfile"] = 1
-sourcesink_config.dropna(inplace=True)
+sourcesink_config = sourcesink_config.dropna()
 
 m.parameter.add(sourcesink_config, "sourcesink_config")
 sourcesink_config

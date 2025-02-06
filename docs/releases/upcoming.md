@@ -1,21 +1,21 @@
-Minor update
+Minor updates
 
 ## Feature changes
 
-* None
+None.
 
 ## Technical changes
 
-* None
+None.
 
 ## Breaking changes to input
 
-* None
+None.
 
 ## Breaking changes to output
 
-* None
+None.
 
 ## Manually updated tests
 
-* None
+None.

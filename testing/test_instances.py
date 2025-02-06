@@ -63,7 +63,7 @@ def gdx_to_json(gdxfile, check_symbols, round=1):
             df = df.set_index(df.columns.to_list()[:-1])
             if isinstance(df, pd.Series):
                 df = df.to_frame()
-            df.rename(columns={"element_text": "value"}, inplace=True)
+            df = df.rename(columns={"element_text": "value"})
             df["value"] = 1
         if isinstance(obj, gt.Parameter):
             df = df.set_index(df.columns.to_list()[:-1])

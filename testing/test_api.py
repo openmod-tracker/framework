@@ -918,8 +918,10 @@ class TestInstance:
         inst = Instance()
 
         modified_df = deepcopy(example_dataframes)
-        modified_df["parameters"]["converter_capacityparam"].rename(
-            columns={"unitsUpperLimit": "unitsUpperLmit"}, inplace=True
+        modified_df["parameters"]["converter_capacityparam"] = modified_df[
+            "parameters"
+        ]["converter_capacityparam"].rename(
+            columns={"unitsUpperLimit": "unitsUpperLmit"}
         )
         with pytest.raises(ValueError):
             inst.parameter.add(

@@ -363,7 +363,7 @@ We unset the specifications from the section before and add the respective data:
 
 ```python
 >>> for i in range(num_sections):
-...     m.parameter.converter_coefficient.drop([("CCGT", "2030", f"PowerGeneration{i}", "CH4"), ("CCGT", "2030", f"PowerGeneration{i}", "Electricity")], inplace=True)
+...     m.parameter.converter_coefficient = m.parameter.converter_coefficient.drop([("CCGT", "2030", f"PowerGeneration{i}", "CH4"), ("CCGT", "2030", f"PowerGeneration{i}", "Electricity")])
 >>> m.dataframes["sets"]["set_activities"] = []
 >>> m.set.activities = []
 

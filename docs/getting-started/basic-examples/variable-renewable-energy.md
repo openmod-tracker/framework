@@ -140,7 +140,7 @@ general) a negative sign (`-`) is needed.
 ...    ("R1_data", "2030", "Demand", "Electricity", "fixed"),
 ...    ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"],
 ... ] = [-n * 20 for n in [0.23, 0.12, 1, 0.38, 0.69, 0.72]]
->>> m1.profile.sourcesink_profile.fillna(0, inplace=True)
+>>> m1.profile.sourcesink_profile = m1.profile.sourcesink_profile.fillna(0)
 >>> m1.parameter.sourcesink_config.loc[
 ...    ("R1_data", "2030", "Demand", "Electricity"), ("usesFixedProfile")
 ... ] = 1
@@ -298,7 +298,7 @@ of both.
 ```python
 >>> m1.parameter.converter_coefficient.loc[("WindOnshore", "2030", "Curtailment", "Electricity_curtailed"), ("coefficient")] = 1.0
 >>> m1.profile.converter_activityprofile.loc[("R1_data", "2030", "WindOnshore", "fixed")] = m1.profile.converter_activityprofile.loc[("R1_data", "2030", "WindOnshore", "upper")]
->>> m1.profile.converter_activityprofile.drop(("R1_data", "2030", "WindOnshore", "upper"), inplace=True)
+>>> m1.profile.converter_activityprofile = m1.profile.converter_activityprofile.drop(("R1_data", "2030", "WindOnshore", "upper"))
 
 ```
 

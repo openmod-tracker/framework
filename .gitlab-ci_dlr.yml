@@ -230,10 +230,11 @@ pages:
     - !reference [.doc_rules, before_script]
   script:
     - git fetch --all
-    - git checkout "$CI_COMMIT_REF_NAME"
-    - git branch --set-upstream-to=origin/$CI_COMMIT_REF_NAME $CI_COMMIT_REF_NAME
-    - git rebase
-    - echo "$CI_COMMIT_REF_NAME"
+    - CHECKOUT_BRANCH=$([ $DOCS_ON_DEMAND != "0" ] && echo "$DOCS_ON_DEMAND" || echo "$CI_COMMIT_REF_NAME")
+    - git checkout "$CHECKOUT_BRANCH"
+    - ([ $DOCS_ON_DEMAND != "0" ] && echo "Building existing branch $DOCS_ON_DEMAND, skipping reset" || git branch --set-upstream-to=origin/$CI_COMMIT_REF_NAME $CI_COMMIT_REF_NAME)
+    - ([ $DOCS_ON_DEMAND != "0" ] && echo "Building existing branch $DOCS_ON_DEMAND, skipping rebase" || git rebase)
+    - echo "Building documentation for $CHECKOUT_BRANCH"
     - sphinx-multiversion docs public --dump-metadata > ./docs/scripts/smv_versions.json
     - python ./docs/scripts/parse_smv.py
     - python ./docs/scripts/remove_unused_pages.py

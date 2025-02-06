@@ -208,7 +208,7 @@ def to_dat(df: pd.DataFrame, fname: str, float_format=None):
 
     if isinstance(df_out.index, pd.MultiIndex):
         idx_gms = pd.Index([" . ".join(map(str, df_out.iloc[i].name)) for i in range(len(df_out))])
-        df_out.set_index(idx_gms, inplace=True)
+        df_out = df_out.set_index(idx_gms)
 
     contents = ""
     # if precision is not None:
