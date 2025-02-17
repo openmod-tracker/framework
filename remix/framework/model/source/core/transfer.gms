@@ -148,7 +148,7 @@ $if not exist "%instancedir%/transfer_coefperflow.csv" $log "No coefficients for
 
 ** // INPUT: transfer_coefPerLength | IAO:0000100:data set
 * // ### transfer_coefPerLength
-* // Title: Transfer Coefficients per Distance
+* // Title: Transfer Coefficients per Length
 * // Description: Transfer coefficients per length describe the effect of flow events on links as function of the length.
 * // {table_transfer_coefPerLength}
 set pc_transfer_coefPerLength
@@ -165,7 +165,7 @@ $if not exist "%instancedir%/transfer_coefperlength.csv" $log "No coefficients f
 
 ** // INPUT: transfer_reactPerLength | IAO:0000100:data set
 * // ### transfer_reactPerLength
-* // Title: Transfer Reactance per Distance
+* // Title: Transfer Reactance per Length
 * // Description: Transfer reactance per length can be given for electrical power links.
 * // {table_transfer_reactPerLength}
 set pc_transfer_reactPerLength
@@ -357,7 +357,18 @@ transfer_usedTech(linksModelToCalc,years,transfer_techs,vintage)
 * Technologies have to be decomissioned in the interval of first avail + lifetime to last avail + lifetime
 set transfer_decomTech(linksModel,years,transfer_techs,vintage);
 transfer_decomTech(linksModel,years,transfer_techs,vintage)
-  $(sum(years_a$transfer_usedTech(linksModel,years_a,transfer_techs,vintage), 1)
+  $(sum(years_a$(transfer_usedTech(linksModel,years_a,transfer_techs,vintage)
+                 and not transfer_techParam(transfer_techs,vintage,"freeDecom")), 1)
+    and sum(yearsToCalc
+      $(sameas(years, yearsToCalc)
+        and yearsToCalc.val >= smin(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val)
+        and yearsToCalc.val <= smax(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val) + transfer_techParam(transfer_techs,vintage,"lifeTime")), 1))
+  = yes;
+
+set transfer_decomTech(linksModel,years,transfer_techs,vintage);
+transfer_decomTech(linksModel,years,transfer_techs,vintage)
+  $(sum(years_a$(transfer_usedTech(linksModel,years_a,transfer_techs,vintage)
+                 and transfer_techParam(transfer_techs,vintage,"freeDecom")), 1)
     and sum(yearsToCalc
       $(sameas(years, yearsToCalc)
         and yearsToCalc.val >= smin(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val)
@@ -648,8 +659,8 @@ parameter transfer_linksDelta(linksModel,years,transfer_techs);
 equations
   Eq_transfer_linksBalance(linksModel,years,transfer_techs,vintage
     ) "Ensures the links balance over the planning period."
-  Eq_transfer_linksFixedDecom(linksModel,years,transfer_techs,vintage
-    ) "Restricts the fixed decommissioning of links over the planning period."
+  Eq_transfer_linksBalanceFreeDecom(linksModel,years,transfer_techs,vintage
+    ) "Ensures the links balance over the planning period."
   Eq_transfer_linksFreeDecom(linksModel,years,transfer_techs,vintage
     ) "Restricts the free decommissioning of links over the planning period."
   Eq_transfer_linksUpperLimit(linksModel,years,transfer_techs
@@ -675,10 +686,36 @@ equations
 * // ### Transfer Links Balance
 * // Ensures that the transfer between nodes is balanced.
 * // {Eq_transfer_linksBalance}
+
+* Equation using build only
 Eq_transfer_linksBalance(linksModelToCalc,yearsSel,transfer_techs,vintage)
     $((transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
           or sum(years$sameas(years,yearsSel), transfer_usedTech(linksModelToCalc,years-1,transfer_techs,vintage)))
-        and not transfer_linkBoundsFixed(linksModelToCalc,yearsSel,transfer_techs))
+        and not transfer_linkBoundsFixed(linksModelToCalc,yearsSel,transfer_techs)
+        and not transfer_techParam(transfer_techs,vintage,"freeDecom") = 1)
+    ..
+    transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
+    =e=
+    sum ((years_a)
+            $(transfer_availTech(linksModelToCalc,years_a,transfer_techs,vintage)
+                and years_a.val < sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
+                and years_a.val + transfer_techParam(transfer_techs,vintage,'lifeTime') > yearsSel.val
+                and years_a.val <= yearsSel.val ),
+          transfer_linksBuild(linksModelToCalc,years_a,transfer_techs,vintage))
+
+    + sum ((yearsToCalc)
+            $(transfer_availTech(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
+                and yearsToCalc.val >= sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
+                and yearsToCalc.val + transfer_techParam(transfer_techs,vintage,'lifeTime') > yearsSel.val
+                and yearsToCalc.val <= yearsSel.val ),
+          transfer_linksBuild(linksModelToCalc,yearsToCalc,transfer_techs,vintage));
+
+* Equation using build and decom
+Eq_transfer_linksBalanceFreeDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
+    $((transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
+          or sum(years$sameas(years,yearsSel), transfer_usedTech(linksModelToCalc,years-1,transfer_techs,vintage)))
+        and not transfer_linkBoundsFixed(linksModelToCalc,yearsSel,transfer_techs)
+        and transfer_techParam(transfer_techs,vintage,"freeDecom") = 1)
     ..
     transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
     =e=
@@ -693,22 +730,6 @@ Eq_transfer_linksBalance(linksModelToCalc,yearsSel,transfer_techs,vintage)
         $transfer_availTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
     - transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
         $transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage);
-
-* // ### Transfer Links Fixed Decommissioning
-* // Balances fixed link decommissioning.
-* // {Eq_transfer_linksFixedDecom}
-Eq_transfer_linksFixedDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
-    $(transfer_decomTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
-        and not transfer_techParam(transfer_techs,vintage,"freeDecom") = 1
-        and not transfer_linkBoundsFixed(linksModelToCalc,yearsSel,transfer_techs))
-    ..
-    transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
-    =e=
-    sum(years$
-        (transfer_availTech(linksModelToCalc,years,transfer_techs,vintage)
-            and years.val > sum(yearsToCalc$sameas(yearsToCalc+1, yearsSel), yearsToCalc.val) - transfer_techParam(transfer_techs,vintage,'lifeTime')
-            and years.val <= yearsSel.val - transfer_techParam(transfer_techs,vintage,'lifeTime')),
-        transfer_linksBuild(linksModelToCalc,years,transfer_techs,vintage));
 
 * // ### Transfer Links Free Decommissioning
 * // Balances free link decommissioning.
@@ -858,7 +879,7 @@ $offVerbatim
 Model M_transfer
 /
   Eq_transfer_linksBalance
-  Eq_transfer_linksFixedDecom
+  Eq_transfer_linksBalanceFreeDecom
   Eq_transfer_linksFreeDecom
   Eq_transfer_linksLowerLimit
   Eq_transfer_linksUpperLimit
