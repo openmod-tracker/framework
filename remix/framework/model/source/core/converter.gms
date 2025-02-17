@@ -1194,7 +1194,7 @@ Eq_converter_activityModeLimit(timeModelSel,nodesModelSel,yearsSel,converter_tec
 Model M_converter
 /
   Eq_converter_unitsBalance
-  Eq_converter_unitsFixedDecom
+  Eq_converter_unitsBalanceFreeDecom
   Eq_converter_unitsFreeDecom
   Eq_converter_unitsUpperLimit
   Eq_converter_unitsLowerLimit
