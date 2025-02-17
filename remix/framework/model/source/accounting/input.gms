@@ -449,7 +449,14 @@ compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_
             or sameas("horizon",accYears_aa)))
     = 0;
 
+* Remove all slack indicators except the ones declared in indicatorBounds
+compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
+    $(compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
+        and (sum((accNodesModel_aaa,accYears_aaa)$variableIndicators(accNodesModel_aaa,accYears_aaa,indicator_a), 1)
+                or sum((accNodesModel_aaa,accYears_aaa)$variableIndicators(accNodesModel_aaa,accYears_aaa,indicator_aa), 1))
+        and not variableIndicators(accNodesModel_aa,accYears_aa,indicator_aa))
     = 0;
+
 
 * Map from extended parameter to final parameter
 option compoundIndicatorsExt_r < compoundIndicatorsExt;
@@ -564,7 +571,14 @@ compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYe
             or sameas("horizon",accYears_aa)))
     = 0;
 
+* Remove all slack indicators except the ones declared in indicatorBounds
+compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
+    $(compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
+        and (sum((accNodesModel_aaa,accYears_aaa)$variableIndicators(accNodesModel_aaa,accYears_aaa,indicator_a), 1)
+                or sum((accNodesModel_aaa,accYears_aaa)$variableIndicators(accNodesModel_aaa,accYears_aaa,indicator_aa), 1))
+        and not variableIndicators(accNodesModel_aa,accYears_aa,indicator_aa))
     = 0;
+
 
 * Map from extended parameter to final parameter
 option compoundIndicatorsFullExt_r < compoundIndicatorsFullExt;
