@@ -298,10 +298,20 @@ storage_usedTech(nodesModel,years,storage_techs,vintage)
 * Technologies have to be decomissioned in the interval of first avail + lifetime to last avail + lifetime
 set storage_decomTech(nodesModel,years,storage_techs,vintage);
 storage_decomTech(nodesModel,years,storage_techs,vintage)
-  $(sum(years_a$storage_usedTech(nodesModel,years_a,storage_techs,vintage), 1)
+  $(sum(years_a$(storage_usedTech(nodesModel,years_a,storage_techs,vintage)
+                  and not storage_techParam(storage_techs,vintage,"freeDecom")), 1)
     and sum(yearsToCalc
       $(sameas(years, yearsToCalc)
         and yearsToCalc.val >= smin(years_a$storage_availTech(nodesModel,years_a,storage_techs,vintage), years_a.val)
+        and yearsToCalc.val <= smax(years_a$storage_availTech(nodesModel,years_a,storage_techs,vintage), years_a.val) + storage_techParam(storage_techs,vintage,"lifeTime")), 1))
+  = yes;
+
+storage_decomTech(nodesModel,years,storage_techs,vintage)
+  $(sum(years_a$(storage_usedTech(nodesModel,years_a,storage_techs,vintage)
+                  and storage_techParam(storage_techs,vintage,"freeDecom")), 1)
+    and sum(yearsToCalc
+      $(sameas(years, yearsToCalc)
+        and yearsToCalc.val > smin(years_a$storage_availTech(nodesModel,years_a,storage_techs,vintage), years_a.val)
         and yearsToCalc.val <= smax(years_a$storage_availTech(nodesModel,years_a,storage_techs,vintage), years_a.val) + storage_techParam(storage_techs,vintage,"lifeTime")), 1))
   = yes;
 
@@ -337,8 +347,8 @@ option storage_level_hasProfileIn < storage_levelProfileIn;
 
 set storage_level_hasProfile(nodesModel,years,storage_techs,pc_storage_levelProfile);
 storage_level_hasProfile(nodesModelToCalc,yearsToCalc,storage_techs,pc_storage_levelProfile)
-    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            storage_level_hasProfileIn(nodesData,yearsToCalc,storage_techs,pc_storage_levelProfile));
+    = sum(nodesDataToCalc$aggregateNodesModel(nodesDataToCalc,nodesModelToCalc),
+            storage_level_hasProfileIn(nodesDataToCalc,yearsToCalc,storage_techs,pc_storage_levelProfile));
 
 * weighted average for a real sum of units upper limits, plain average if one region has an upper limit of inf
 parameter storage_levelProfile(timeModel,nodesModel,years,storage_techs,vintage,pc_storage_levelProfile);
@@ -348,31 +358,31 @@ storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCa
     = storage_techParam(storage_techs,vintage,"levelLowerLimit");
 
 set storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs);
-storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs) = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) > 0
-                                                 and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc), storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) < inf;
+storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs) = sum(nodesDataToCalc$aggregateNodesModel(nodesDataToCalc,nodesModelToCalc), storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit")) > 0
+                                                 and sum(nodesDataToCalc$aggregateNodesModel(nodesDataToCalc,nodesModelToCalc), storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit")) < inf;
 
 storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),pc_storage_levelProfile)
     $( storage_level_hasProfile(nodesModelToCalc,yearsToCalc,storage_techs,pc_storage_levelProfile)
         and storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs))
-    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
+    = sum(nodesDataToCalc$aggregateNodesModel(nodesDataToCalc,nodesModelToCalc),
             sum(timeData$timeMapping(timeData,timeModelToCalc),
-                  storage_levelProfileIn(timeData,nodesData,yearsToCalc,storage_techs,pc_storage_levelProfile))
+                  storage_levelProfileIn(timeData,nodesDataToCalc,yearsToCalc,storage_techs,pc_storage_levelProfile))
               / timeLength(timeModelToCalc)
-            * storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"))
-    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"));
+            * storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit"))
+    / sum(nodesDataToCalc$aggregateNodesModel(nodesDataToCalc,nodesModelToCalc),
+            storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit"));
 
 storage_levelProfile(timeModelToCalc,storage_usedTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage),pc_storage_levelProfile)
     $( storage_level_hasProfile(nodesModelToCalc,yearsToCalc,storage_techs,pc_storage_levelProfile)
-        and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-                    storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) = inf )
-    = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
-                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
+        and sum(nodesDataToCalc$aggregateNodesModel(nodesDataToCalc,nodesModelToCalc),
+                    storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit")) = inf )
+    = sum(nodesDataToCalc$(aggregateNodesModel(nodesDataToCalc,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
             sum(timeData$timeMapping(timeData,timeModelToCalc),
-                  storage_levelProfileIn(timeData,nodesData,yearsToCalc,storage_techs,pc_storage_levelProfile))
+                  storage_levelProfileIn(timeData,nodesDataToCalc,yearsToCalc,storage_techs,pc_storage_levelProfile))
               / timeLength(timeModelToCalc))
-    / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
-                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ), 1);
+    / sum(nodesDataToCalc$(aggregateNodesModel(nodesDataToCalc,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ), 1);
 
 * for fixed profiles overwrite upper and lower profile
 storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"lower")
@@ -388,21 +398,21 @@ storage_levelProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,storage_techs,
 storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"initialLevel")
     $( storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCircular")
         and storage_finiteUnitLimit(nodesModelToCalc,yearsToCalc,storage_techs))
-    = sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-          storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"initialLevel")
-            * storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"))
-    / sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-            storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit"));
+    = sum(nodesDataToCalc$aggregateNodesModel(nodesDataToCalc,nodesModelToCalc),
+          storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"initialLevel")
+            * storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit"))
+    / sum(nodesDataToCalc$aggregateNodesModel(nodesDataToCalc,nodesModelToCalc),
+            storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit"));
 
 storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"initialLevel")
     $( storage_reservoirParam(nodesModelToCalc,yearsToCalc,storage_techs,"nonCircular")
-        and sum(nodesData$aggregateNodesModel(nodesData,nodesModelToCalc),
-                    storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit")) = inf )
-    = sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
-                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
-          storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"initialLevel"))
-    / sum(nodesData$(aggregateNodesModel(nodesData,nodesModelToCalc)
-                    and storage_reservoirParamIn(nodesData,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ), 1);
+        and sum(nodesDataToCalc$aggregateNodesModel(nodesDataToCalc,nodesModelToCalc),
+                    storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit")) = inf )
+    = sum(nodesDataToCalc$(aggregateNodesModel(nodesDataToCalc,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ),
+          storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"initialLevel"))
+    / sum(nodesDataToCalc$(aggregateNodesModel(nodesDataToCalc,nodesModelToCalc)
+                    and storage_reservoirParamIn(nodesDataToCalc,yearsToCalc,storage_techs,"unitsUpperLimit") = inf ), 1);
 
 * ==== parameter modifications ====
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
@@ -521,8 +531,8 @@ parameter storage_unitsDelta(nodesModel,years,storage_techs);
 equations
   Eq_storage_unitsBalance(nodesModel,years,storage_techs,vintage
     ) "Ensures the units balance over the planning period."
-  Eq_storage_unitsFixedDecom(nodesModel,years,storage_techs,vintage
-    ) "Restricts the fixed decommissioning of units over the planning period."
+  Eq_storage_unitsBalanceFreeDecom(nodesModel,years,storage_techs,vintage
+    ) "Ensures the units balance over the planning period."
   Eq_storage_unitsFreeDecom(nodesModel,years,storage_techs,vintage
     ) "Restricts the free decommissioning of units over the planning period."
   Eq_storage_unitsUpperLimit(nodesModel,years,storage_techs
@@ -590,10 +600,36 @@ equations
 * // ### Storage Units Balance
 * // Ensures that the total units are consistent with the built and decommissioned units.
 * // {Eq_storage_unitsBalance}
+
+* Equation using build only
 Eq_storage_unitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
     $((storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
           or sum(years$sameas(years,yearsSel), storage_usedTech(nodesModelSel,years-1,storage_techs,vintage)))
-        and not storage_unitBoundsFixed(nodesModelSel,yearsSel,storage_techs))
+        and not storage_unitBoundsFixed(nodesModelSel,yearsSel,storage_techs)
+        and not storage_techParam(storage_techs,vintage,"freeDecom") = 1)
+    ..
+    storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
+    =e=
+    sum ((years_a)
+                    $(storage_availTech(nodesModelSel,years_a,storage_techs,vintage)
+                        and years_a.val < sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
+                        and years_a.val + storage_techParam(storage_techs,vintage,'LifeTime') > yearsSel.val
+                        and years_a.val <= yearsSel.val ),
+            storage_unitsBuild(nodesModelSel,years_a,storage_techs,vintage))
+
+    + sum ((yearsToCalc)
+                    $(storage_availTech(nodesModelSel,yearsToCalc,storage_techs,vintage)
+                        and yearsToCalc.val >= sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
+                        and yearsToCalc.val + storage_techParam(storage_techs,vintage,'LifeTime') > yearsSel.val
+                        and yearsToCalc.val <= yearsSel.val ),
+            storage_unitsBuild(nodesModelSel,yearsToCalc,storage_techs,vintage));
+
+* Equation using build and decom
+Eq_storage_unitsBalanceFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)
+    $((storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
+          or sum(years$sameas(years,yearsSel), storage_usedTech(nodesModelSel,years-1,storage_techs,vintage)))
+        and not storage_unitBoundsFixed(nodesModelSel,yearsSel,storage_techs)
+        and storage_techParam(storage_techs,vintage,"freeDecom") = 1)
     ..
     storage_unitsTotal(nodesModelSel,yearsSel,storage_techs,vintage)
     =e=
@@ -609,38 +645,19 @@ Eq_storage_unitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
     - storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
         $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage);
 
-* // ### Storage Units Fixed Decommission
-* // Restricts the fixed decommissioning of storage units over the planning period.
-* // {Eq_storage_unitsFixedDecom}
-Eq_storage_unitsFixedDecom(nodesModelSel,yearsSel,storage_techs,vintage)
-    $(storage_decomTech(nodesModelSel,yearsSel,storage_techs,vintage)
-        and not storage_techParam(storage_techs,vintage,"freeDecom") = 1
-        and not storage_unitBoundsFixed(nodesModelSel,yearsSel,storage_techs))
-    ..
-    storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
-    =e=
-    sum(years$
-        (storage_availTech(nodesModelSel,years,storage_techs,vintage)
-          and years.val > sum(yearsToCalc$sameas(yearsToCalc+1, yearsSel), yearsToCalc.val) - storage_techParam(storage_techs,vintage,'lifeTime')
-          and years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'lifeTime')),
-      storage_unitsBuild(nodesModelSel,years,storage_techs,vintage));
-
 * // ### Storage Units Free Decomission
 * // Restricts the free decommissioning of storage units over the planning period.
 * // {Eq_storage_unitsFreeDecom}
 Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)
-    $((storage_decomTech(nodesModelSel,yearsSel,storage_techs,vintage)
-        or storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage))
+    $(storage_decomTech(nodesModelSel,yearsSel,storage_techs,vintage)
         and storage_techParam(storage_techs,vintage,"freeDecom") = 1)
     ..
     sum(years$
-          ((storage_decomTech(nodesModelSel,years,storage_techs,vintage)
-            or storage_usedTech(nodesModelSel,years,storage_techs,vintage))
+          (storage_decomTech(nodesModelSel,years,storage_techs,vintage)
             and years.val < sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)),
         storage_unitsDecom(nodesModelSel,years,storage_techs,vintage))
     + sum(yearsToCalc$
-          ((storage_decomTech(nodesModelSel,yearsToCalc,storage_techs,vintage)
-            or storage_usedTech(nodesModelSel,yearsToCalc,storage_techs,vintage))
+          (storage_decomTech(nodesModelSel,yearsToCalc,storage_techs,vintage)
             and yearsToCalc.val >= sum(yearsToCalc_a$(ord(yearsToCalc_a)=1), yearsToCalc_a.val)
             and yearsToCalc.val <= yearsSel.val),
         storage_unitsDecom(nodesModelSel,yearsToCalc,storage_techs,vintage))
@@ -1096,7 +1113,7 @@ Eq_storage_eRateLimit_SoC(timeModelSel(timeModelToCalc),nodesModelSel,yearsSel,s
 Model M_storage
 /
   Eq_storage_unitsBalance
-  Eq_storage_unitsFixedDecom
+  Eq_storage_unitsBalanceFreeDecom
   Eq_storage_unitsFreeDecom
   Eq_storage_unitsLowerLimit
   Eq_storage_unitsUpperLimit
