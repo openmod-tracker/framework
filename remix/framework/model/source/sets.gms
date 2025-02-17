@@ -100,6 +100,9 @@ timefrac = 1;
 $endif.timemap
 alias(timeModel, timeModel_a);
 
+set timeMapping_t(timeModel, timeData);
+option timeMapping_t < timeMapping;
+
 parameter timeLength(timeModel);
 timeLength(timeModel) = sum(timeData$timeMapping(timeData,timeModel), 1);
 
@@ -168,8 +171,14 @@ display$sum(nodesModel$validate_nodesModelToCalc(nodesModel), 1) "Not all nodesM
 display$sum(nodesModel$validate_nodesModelToCalc(nodesModel), 1) validate_nodesModelToCalc;
 abort$sum(nodesModel$validate_nodesModelToCalc(nodesModel), 1) "Error encountered during mapping of modelNodes. See the lst file for a detailed description."
 
+* select subset of required data nodes
+set nodesDataToCalc(nodesData);
+nodesDataToCalc(nodesData) = no;
+nodesDataToCalc(nodesData)$sum(nodesModelToCalc$map_nodesModel(nodesModelToCalc,nodesData), 1) = yes;
+
 * ==== model years ====
 * enforce chronological ordering of years by adding dummy years to UEL
+set dummy_horizon                / horizon /;
 set dummy_year_ordering          / 1900*2200 /;
 
 * Year dimension for technology vintage classes
@@ -403,7 +412,7 @@ transfer_incidenceData_flip(linksData)
     = -1;
 
 $onVerbatim
-$ifthene.aggregateLinks %aggregatelinks%=1
+$ifthene.aggregateLinks %aggregatelinks%
 $offVerbatim
 
 parameter transfer_incidenceData_t(linksData,nodesModel);
@@ -439,13 +448,13 @@ links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel_a)
         and map_linksModelToNodes(linksModel,nodesModel,nodesModel_a))
     = yes;
 
-set links_aggregate(linksModel,linksData)  "Associates identifiers with their respective data links" ;
+set links_aggregate(linksModel,linksData)  "Associates identifiers with ther respective data links" ;
 option links_aggregate < links_aggregateTemp;
 
 $onVerbatim
 $else.aggregateLinks
 $offVerbatim
-set links_aggregate(linksModel,linksData)  "Associates identifiers with their respective data links" ;
+set links_aggregate(linksModel,linksData)  "Associates identifiers with ther respective data links" ;
 links_aggregate(linksModel,linksData)
     $(ord(linksModel) = ord(linksData))
     = yes;
@@ -499,7 +508,7 @@ set accNodesModel "Accounting nodes model describes the nodes to be accounted fo
   #accNodesLoad
   #nodesModel
 /;
-alias(accNodesModel,accNodesModel_a,accNodesModel_aa,accNodesModel_aggregation);
+alias(accNodesModel,accNodesModel_a,accNodesModel_aa,accNodesModel_aaa,accNodesModel_aggregation);
 
 set accNodes(accNodesModel) "Accounting nodes describes the nodes to be accounted for in the model."
 /
@@ -528,7 +537,7 @@ set accYears "Accounting years are used to calculate indicators."
   horizon
   #years
 /;
-alias(accYears,accYears_a,accYears_aa);
+alias(accYears,accYears_a,accYears_aa,accYears_aaa);
 set accYearsSel(accYears) "Selected years to calculate in the model run." ;
 
 set accYearsToFix(accYears);
@@ -564,7 +573,6 @@ map_accNodes(accNodesModel,accNodesModel_aggregation)
                 and aggregateNodesModel(nodesData,nodesModelToCalc)), 1) = yes;
 
 map_accNodes(accNodesModel,"global")$sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) = yes;
-map_accNodes(accNodesModel,"global")$sum(accNodes$sameas(accNodesModel,accNodes), 1) = yes;
 map_accNodes(accNodesModel,accNodesModel) = yes;
 map_accLinks(accLinksModel,"global")$sum(linksModelToCalc$sameas(accLinksModel,linksModelToCalc), 1) = yes;
 map_accLinks(accLinksModel,accLinksModel) = yes;

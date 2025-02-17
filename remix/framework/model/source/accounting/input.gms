@@ -27,7 +27,7 @@ set pc_accounting_converterUnits
     amorTime            "Amortization Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
-table accounting_converterUnitsIn(indicator,accNodesData,converter_techs,vintage,pc_accounting_converterUnits)
+table accounting_converterUnitsIn(indicator,accNodesData,accYears,converter_techs,vintage,pc_accounting_converterUnits)
 $onDelim
 $if exist "%instancedir%/accounting_converterunits.csv" $include "%instancedir%/accounting_converterunits.csv"
 $offDelim
@@ -43,7 +43,7 @@ set pc_accounting_converterActivity
     /
     perActivity         "Indicator per Activity | Indicator coefficient per unit activity | | number | {indicator} | OEO_00000350:quantity value"
     /;
-table accounting_converterActivityIn(indicator,accNodesData,converter_techs,vintage,activity,pc_accounting_converterActivity)
+table accounting_converterActivityIn(indicator,accNodesData,accYears,converter_techs,vintage,activity,pc_accounting_converterActivity)
 $onDelim
 $if exist "%instancedir%/accounting_converteractivity.csv" $include "%instancedir%/accounting_converteractivity.csv"
 $offDelim
@@ -62,7 +62,7 @@ set pc_accounting_converterStartup
     perRampPos          "Indicator per positive ramping | Indicator coefficient per unit positive ramping | | number | {indicator} | OEO_00000350:quantity value"
     perRampNeg          "Indicator per negative ramping | Indicator coefficient per unit negative ramping | | number | {indicator} | OEO_00000350:quantity value"
     /;
-table accounting_converterStartupIn(indicator,accNodesData,converter_techs,vintage,pc_accounting_converterStartup)
+table accounting_converterStartupIn(indicator,accNodesData,accYears,converter_techs,vintage,pc_accounting_converterStartup)
 $onDelim
 $if exist "%instancedir%/accounting_converterstartup.csv" $include "%instancedir%/accounting_converterstartup.csv"
 $offDelim
@@ -83,7 +83,7 @@ set pc_accounting_storageUnits
     amorTime            "Amortisation Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
-table accounting_storageUnitsIn(indicator,accNodesData,storage_techs,vintage,pc_accounting_storageUnits)
+table accounting_storageUnitsIn(indicator,accNodesData,accYears,storage_techs,vintage,pc_accounting_storageUnits)
 $onDelim
 $if exist "%instancedir%/accounting_storageunits.csv" $include "%instancedir%/accounting_storageunits.csv"
 $offDelim
@@ -107,7 +107,7 @@ set pc_accounting_transferLinks
     amorTime            "Amortisation Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
-table accounting_transferLinksIn(indicator,accLinksData,transfer_techs,vintage,pc_accounting_transferLinks)
+table accounting_transferLinksIn(indicator,accLinksData,accYears,transfer_techs,vintage,pc_accounting_transferLinks)
 $onDelim
 $if exist "%instancedir%/accounting_transferlinks.csv" $include "%instancedir%/accounting_transferlinks.csv"
 $offDelim
@@ -131,7 +131,7 @@ set pc_accounting_transferPerLength
     amorTime            "Amortization Time | (Only required for annuity) The time used for the calculation of the annuity factors | minimum:0;needs:['useAnnuity'] | integer | {span} | MISSING_TERM:amortization time"
     interest            "Interest | (Only required for annuity) The interest rate used for the calculation of the annuity factors | needs:['useAnnuity'] | number | {none} | OEO_00240021:discount rate"
     /;
-table accounting_transferPerLengthIn(indicator,accLinksData,transfer_techs,vintage,link_types,pc_accounting_transferPerLength)
+table accounting_transferPerLengthIn(indicator,accLinksData,accYears,transfer_techs,vintage,link_types,pc_accounting_transferPerLength)
 $onDelim
 $if exist "%instancedir%/accounting_transferperlength.csv" $include "%instancedir%/accounting_transferperlength.csv"
 $offDelim
@@ -148,7 +148,7 @@ set pc_accounting_sourcesinkFlow
     perFlow             "Indicator per commodity flow | Indicator coefficient per commodity flow across system boundaries | | number | {indicator} | OEO_00000350:quantity value"
     perPeak             "Indicator per commodity peak | Indicator coefficient per peak (only applied to rescalable profiles) | | number | {indicator} | OEO_00000350:quantity value"
     /;
-table accounting_sourcesinkFlowIn(indicator,accNodesData,years,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
+table accounting_sourcesinkFlowIn(indicator,accNodesData,accYears,sourcesink_techs,commodity,pc_accounting_sourcesinkFlow)
 $onDelim
 $if exist "%instancedir%/accounting_sourcesinkflow.csv" $include "%instancedir%/accounting_sourcesinkflow.csv"
 $offDelim
@@ -229,7 +229,7 @@ $batinclude %aggregateAccountingMean% accounting_converterStartup indicator node
 $batinclude %aggregateAccountingMean% accounting_storageUnits indicator nodes storage_techs,vintage 1
 $batinclude %aggregateAccountingMean% accounting_transferLinks indicator links transfer_techs,vintage 1
 $batinclude %aggregateAccountingMean% accounting_transferPerLength indicator links transfer_techs,vintage,link_types 1
-$batinclude %aggregateAccountingMean% accounting_sourcesinkFlow indicator nodes years,sourcesink_techs,commodity 0
+$batinclude %aggregateAccountingMean% accounting_sourcesinkFlow indicator nodes sourcesink_techs,commodity 0
 
 parameter accounting_indicatorBounds_links(linksModel,years,indicator,pc_accounting_indicatorBounds_links);
 accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,pc_accounting_indicatorBounds_links)
@@ -246,9 +246,9 @@ accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indica
         accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 
 accounting_indicatorBounds(accNodesModel,accYears,indicator,pc_accounting_indicatorBounds)
-    $(sum (nodesModel$sameas(accNodesModel,nodesModel), 1) > 0)
-    = sum ((accNodesData,nodesData,nodesModel)
-            $(aggregateNodesModel(nodesData,nodesModel) and sameas(accNodesModel,nodesModel) and sameas(accNodesData,nodesData)),
+    $(sum (nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc), 1) > 0)
+    = sum ((accNodesData,nodesDataToCalc,nodesModelToCalc)
+            $(aggregateNodesModel(nodesDataToCalc,nodesModelToCalc) and sameas(accNodesModel,nodesModelToCalc) and sameas(accNodesData,nodesDataToCalc)),
         accounting_indicatorBoundsIn(accNodesData,accYears,indicator,pc_accounting_indicatorBounds));
 
 set accounting_perIndicatorNonzero(indicator,indicator_a,accNodesData,accYears);
@@ -257,16 +257,16 @@ accounting_perIndicatorNonzero(indicator,indicator_a,accNodesData,accYears)
     = yes;
 
 parameter accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounting_perIndicator);
-accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounting_perIndicator)
-    $sum((nodesData,accnodesData)
-            $(aggregatenodesModel(nodesData,nodesModel) and sameas(nodesData,accnodesData)
+accounting_perIndicatorAgg(indicator,indicator_a,nodesModelToCalc,accYears,pc_accounting_perIndicator)
+    $sum((nodesDataToCalc,accnodesData)
+            $(aggregatenodesModel(nodesDataToCalc,nodesModelToCalc) and sameas(nodesDataToCalc,accnodesData)
                 and accounting_perIndicatorNonzero(indicator,indicator_a,accnodesData,accYears)), 1)
-    = sum((nodesData,accnodesData)
-            $(aggregatenodesModel(nodesData,nodesModel) and sameas(nodesData,accnodesData)
+    = sum((nodesDataToCalc,accnodesData)
+            $(aggregatenodesModel(nodesDataToCalc,nodesModelToCalc) and sameas(nodesDataToCalc,accnodesData)
                 and accounting_perIndicatorNonzero(indicator,indicator_a,accnodesData,accYears)),
         accounting_perIndicatorIn(indicator,indicator_a,accnodesData,accYears,pc_accounting_perIndicator))
-    / sum((nodesData,accnodesData)
-            $(aggregatenodesModel(nodesData,nodesModel) and sameas(nodesData,accnodesData)
+    / sum((nodesDataToCalc,accnodesData)
+            $(aggregatenodesModel(nodesDataToCalc,nodesModelToCalc) and sameas(nodesDataToCalc,accnodesData)
                 and accounting_perIndicatorNonzero(indicator,indicator_a,accnodesData,accYears)),
         1);
 
@@ -291,19 +291,25 @@ accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounti
 );
 
 accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
-    $sum(nodesModel$(accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,"horizon",pc_accounting_perIndicator)
-        and sameas(accNodesModel,nodesModel)), 1)
-    = sum(nodesModel$sameas(accNodesModel,nodesModel),
-        accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,"horizon",pc_accounting_perIndicator));
+    $sum(nodesModelToCalc$(accounting_perIndicatorAgg(indicator,indicator_a,nodesModelToCalc,"horizon",pc_accounting_perIndicator)
+        and sameas(accNodesModel,nodesModelToCalc)), 1)
+    = sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc),
+        accounting_perIndicatorAgg(indicator,indicator_a,nodesModelToCalc,"horizon",pc_accounting_perIndicator));
 
 accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounting_perIndicator)
-    $sum(nodesModel$(accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounting_perIndicator)
-        and sameas(accNodesModel,nodesModel) and not sameas(accYears, "horizon")), 1)
-    = sum(nodesModel$sameas(accNodesModel,nodesModel),
-        accounting_perIndicatorAgg(indicator,indicator_a,nodesModel,accYears,pc_accounting_perIndicator));
+    $sum(nodesModelToCalc$(accounting_perIndicatorAgg(indicator,indicator_a,nodesModelToCalc,accYears,pc_accounting_perIndicator)
+        and sameas(accNodesModel,nodesModelToCalc) and not sameas(accYears, "horizon")), 1)
+    = sum(nodesModelToCalc$sameas(accNodesModel,nodesModelToCalc),
+        accounting_perIndicatorAgg(indicator,indicator_a,nodesModelToCalc,accYears,pc_accounting_perIndicator));
 
 
 * Make sure all required indicators end up in the model
+set variableIndicators(accNodesModel,accYears,indicator);
+variableIndicators(accNodesModel,accYears,indicator)
+   $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") = 0
+      and accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))
+   = yes;
+
 set activeIndicators(accNodesModel,accYears,indicator);
 activeIndicators(accNodesModel,accYears,indicator)
    $((accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0
@@ -328,11 +334,10 @@ activeIndicators_links(linksModelToCalc,yearsToCalc,indicator)
       or accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useUpper") <> 0 )
    = yes;
 
-set variableIndicators(accNodesModel,accYears,indicator);
-variableIndicators(accNodesModel,accYears,indicator)
-   $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") = 0
-      and accounting_indicatorBounds(accNodesModel,accYears,indicator,"isVariable"))
-   = yes;
+* Add self mapping for variable and qp indicators
+accounting_perIndicator(indicator,indicator,accNodesModel,accYears,"perIndicator")
+    $(variableIndicators(accNodesModel,accYears,indicator))
+    = 1;
 
 * Calculate length of years and discount rates per indicator
 parameter yearFactor(accNodesModel,accYears,indicator,accYears);
@@ -371,7 +376,8 @@ scalar compIndicators_post;
 
 parameter compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a);
 compoundIndicators(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
-    $activeIndicators(accNodesModel,accYears,indicator) = 1;
+    $(activeIndicators(accNodesModel,accYears,indicator))
+    = 1;
 
 set compoundIndicators_act(accNodesModel,accYears,indicator);
 option compoundIndicators_act < compoundIndicators;
@@ -392,7 +398,7 @@ while(compIndicators_pre < compIndicators_post,
     compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
         $(compoundIndicators_act(accNodesModel,accYears,indicator)
             and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-            and not accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable")
+            and not variableIndicators(accNodesModel_a,accYears_a,indicator_a)
             and map_accNodes(accNodesModel_aa,accNodesModel_a)
             and map_accYears(accYears_aa,accYears_a))
         = compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -438,9 +444,11 @@ compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_
 * Remove all accounting regions and accounting years
 compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
     $(compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
-        and not accounting_indicatorBounds(accNodesModel_aa,accYears_aa,indicator_aa,"isVariable")
-        and sum(accNodes$(sameas(accNodes,accNodesModel_aa)), 1)
-            or sameas("horizon",accYears_aa))
+        and not variableIndicators(accNodesModel_aa,accYears_aa,indicator_aa)
+        and (sum(accNodes$(sameas(accNodes,accNodesModel_aa)), 1)
+            or sameas("horizon",accYears_aa)))
+    = 0;
+
     = 0;
 
 * Map from extended parameter to final parameter
@@ -466,19 +474,20 @@ compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa
                 and not (sameas(accNodesModel, accNodesModel_a) and sameas(accYears, accYears_a) and sameas(indicator, indicator_a))), 1);
 
 * Remove all accounting regions and accounting years
-compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-    $(compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-        and not accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable")
-        and (sum(accNodes$(sameas(accNodes,accNodesModel_a)), 1)
-            or sameas("horizon",accYears_a)))
+compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+    $(compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+        and not variableIndicators(accNodesModel_aa,accYears_aa,indicator_aa)
+        and (sum(accNodes$(sameas(accNodes,accNodesModel_aa)), 1)
+            or sameas("horizon",accYears_aa)))
     = 0;
 
 * Remove all slack indicators except the ones declared in indicatorBounds
-compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-    $(compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-        and sum((accNodesModel_aa,accYears_aa)$accounting_indicatorBounds(accNodesModel_aa,accYears_aa,indicator_a,"isVariable"), 1)
-        and not accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable"))
+compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+    $(compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+        and sum((accNodesModel_aaa,accYears_aaa)$variableIndicators(accNodesModel_aaa,accYears_aaa,indicator_aa), 1)
+        and not variableIndicators(accNodesModel_aa,accYears_aa,indicator_aa))
     = 0;
+
 
 * ==== compound indicators for the post calculation ====
 parameter compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a);
@@ -504,7 +513,7 @@ while(compIndicators_pre < compIndicators_post,
     compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
         $(compoundIndicatorsFull_act(accNodesModel,accYears,indicator)
             and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-            and not accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable")
+            and not variableIndicators(accNodesModel_a,accYears_a,indicator_a)
             and map_accNodes(accNodesModel_aa,accNodesModel_a)
             and map_accYears(accYears_aa,accYears_a))
         = compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -550,9 +559,11 @@ compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYe
 * Remove all accounting regions and accounting years
 compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
     $(compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
-        and not accounting_indicatorBounds(accNodesModel_aa,accYears_aa,indicator_aa,"isVariable")
-        and sum(accNodes$(sameas(accNodes,accNodesModel_aa)), 1)
-            or sameas("horizon",accYears_aa))
+        and not variableIndicators(accNodesModel_aa,accYears_aa,indicator_aa)
+        and (sum(accNodes$(sameas(accNodes,accNodesModel_aa)), 1)
+            or sameas("horizon",accYears_aa)))
+    = 0;
+
     = 0;
 
 * Map from extended parameter to final parameter
@@ -578,19 +589,21 @@ compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYear
                 and not (sameas(accNodesModel, accNodesModel_a) and sameas(accYears, accYears_a) and sameas(indicator, indicator_a))), 1);
 
 * Remove all accounting regions and accounting years
-compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-    $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-        and not accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable")
-        and (sum(accNodes$(sameas(accNodes,accNodesModel_a)), 1)
-            or sameas("horizon",accYears_a)))
+compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+    $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+        and not variableIndicators(accNodesModel_aa,accYears_aa,indicator_aa)
+
+        and (sum(accNodes$(sameas(accNodes,accNodesModel_aa)), 1)
+            or sameas("horizon",accYears_aa)))
     = 0;
 
 * Remove all slack indicators except the ones declared in indicatorBounds
-compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-    $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-        and sum((accNodesModel_aa,accYears_aa)$accounting_indicatorBounds(accNodesModel_aa,accYears_aa,indicator_a,"isVariable"), 1)
-        and not accounting_indicatorBounds(accNodesModel_a,accYears_a,indicator_a,"isVariable"))
+compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+    $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_aa,accYears_aa,indicator_aa)
+        and sum((accNodesModel_aaa,accYears_aaa)$variableIndicators(accNodesModel_aaa,accYears_aaa,indicator_aa), 1)
+        and not variableIndicators(accNodesModel_aa,accYears_aa,indicator_aa))
     = 0;
+
 
 * Check if the objective value and optimization sense is set correctly
 scalar opti_values, opti_sense;
