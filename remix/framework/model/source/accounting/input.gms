@@ -507,6 +507,11 @@ compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,i
     $(sum(nodesModelToCalc$map_accNodesToCalc(accNodesModel,nodesModelToCalc), 1)
         and sum(yearsToCalc$map_accYearsToCalc(accYears,yearsToCalc), 1)) = 1;
 
+compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel,accYears,indicator)
+    $(activeIndicators(accNodesModel,accYears,indicator)
+        or variableIndicators(accNodesModel,accYears,indicator))
+    = 1;
+
 set compoundIndicatorsFull_act(accNodesModel,accYears,indicator);
 option compoundIndicatorsFull_act < compoundIndicatorsFull;
 
