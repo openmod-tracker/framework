@@ -369,6 +369,11 @@ yearFactor(accNodesModel,accYears,indicator,accYears_a)
         * (1 - accounting_indicatorBounds(accNodesModel,accYears,indicator,"discount"))
                 ** (accYears_a.val - smin(yearsToCalc, yearsToCalc.val));
 
+* Add self mapping for variable and qp indicators
+yearFactor(accNodesModel,accYears,indicator,accYears)
+    $(variableIndicators(accNodesModel,accYears,indicator))
+    = 1;
+
 
 * ==== calculate compound indicators for the optimization ====
 scalar compIndicators_pre;
