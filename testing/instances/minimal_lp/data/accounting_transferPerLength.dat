@@ -1,5 +1,5 @@
-                                             perLengthBuild  interest  amorTime  useAnnuity  perLengthTotal
-Invest . global . 2020 . HVDC . 2020 . land             0.2      0.06      40.0         1.0           0.000
-Invest . global . 2020 . HVDC . 2020 . sea              0.4      0.06      40.0         1.0           0.000
-OMFix . global . 2020 . HVDC . 2020 . land              0.0      0.00       0.0         0.0           0.004
-OMFix . global . 2020 . HVDC . 2020 . sea               0.0      0.00       0.0         0.0           0.005
+                                               level_5  perLengthBuild  interest  amorTime  useAnnuity  perLengthTotal
+Invest . global . horizon . 2020 . HVDC . 2020    land             0.2      0.06      40.0         1.0           0.000
+Invest . global . horizon . 2020 . HVDC . 2020     sea             0.4      0.06      40.0         1.0           0.000
+OMFix . global . horizon . 2020 . HVDC . 2020     land             0.0      0.00       0.0         0.0           0.004
+OMFix . global . horizon . 2020 . HVDC . 2020      sea             0.0      0.00       0.0         0.0           0.005

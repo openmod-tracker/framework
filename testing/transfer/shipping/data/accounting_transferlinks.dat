@@ -1,3 +1,3 @@
-                                perLinkBuild  perFlow
-Invest . global . Port . 2030            1.0      0.0
-OMVar . global . Truck . 2030            0.0      1.0
+                                         perLinkBuild  perFlow
+Invest . global . horizon . Port . 2030           1.0      0.0
+OMVar . global . horizon . Truck . 2030           0.0      1.0
