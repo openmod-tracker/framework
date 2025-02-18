@@ -1,4 +1,4 @@
-                                              perUnitBuild  useAnnuity  amorTime  interest  perUnitTotal
+                                                 perUnitBuild  useAnnuity  amorTime  interest  perUnitTotal
 Invest . global . horizon . CCGT_CH4 . 2020             700.0         1.0      30.0      0.06          0.00
 Invest . global . horizon . GT_CH4 . 2020               400.0         1.0      30.0      0.06          0.00
 Invest . global . horizon . LiIon . 2020                 50.0         1.0      25.0      0.06          0.00

@@ -1,24 +1,24 @@
-                                                               level_5  perActivity
-OMVar . global . horizon . horizon . BioPower . 2030          Powergen        0.002
-OMVar . global . horizon . horizon . CCGT . 2030              Powergen        0.002
-OMVar . global . horizon . horizon . ExportToGermany . 2030   Powergen        0.000
-OMVar . global . horizon . horizon . GT_NGas . 2030           Powergen        0.001
-OMVar . global . horizon . horizon . HydroRunOfRiver . 2030   Powergen        0.000
-OMVar . global . horizon . horizon . LiIonBattery . 2030        Charge        0.000
-OMVar . global . horizon . horizon . LiIonBattery . 2030     Discharge        0.000
-OMVar . global . horizon . horizon . LiIonBattery . 2040        Charge        0.000
-OMVar . global . horizon . horizon . LiIonBattery . 2040     Discharge        0.000
-OMVar . global . horizon . horizon . LiIonBattery . 2050        Charge        0.000
-OMVar . global . horizon . horizon . LiIonBattery . 2050     Discharge        0.000
-OMVar . global . horizon . horizon . Photovoltaic . 2030      Powergen        0.000
-OMVar . global . horizon . horizon . PumpedStorage . 2030       Charge        0.002
-OMVar . global . horizon . horizon . PumpedStorage . 2030    Discharge        0.002
-OMVar . global . horizon . horizon . PumpedStorage . 2040       Charge        0.002
-OMVar . global . horizon . horizon . PumpedStorage . 2040    Discharge        0.002
-OMVar . global . horizon . horizon . PumpedStorage . 2050       Charge        0.002
-OMVar . global . horizon . horizon . PumpedStorage . 2050    Discharge        0.002
-OMVar . global . horizon . horizon . ST_Coal . 2030           Powergen        0.002
-OMVar . global . horizon . horizon . ST_Lignite . 2030        Powergen        0.002
-OMVar . global . horizon . horizon . ST_Nuclear . 2030        Powergen        0.004
-OMVar . global . horizon . horizon . WindOffshore . 2030      Powergen        0.008
-OMVar . global . horizon . horizon . WindOnshore . 2030       Powergen        0.016
+                                                              perActivity
+OMVar . global . horizon . BioPower . 2030 . Powergen               0.002
+OMVar . global . horizon . CCGT . 2030 . Powergen                   0.002
+OMVar . global . horizon . ExportToGermany . 2030 . Powergen        0.000
+OMVar . global . horizon . GT_NGas . 2030 . Powergen                0.001
+OMVar . global . horizon . HydroRunOfRiver . 2030 . Powergen        0.000
+OMVar . global . horizon . LiIonBattery . 2030 . Charge             0.000
+OMVar . global . horizon . LiIonBattery . 2030 . Discharge          0.000
+OMVar . global . horizon . LiIonBattery . 2040 . Charge             0.000
+OMVar . global . horizon . LiIonBattery . 2040 . Discharge          0.000
+OMVar . global . horizon . LiIonBattery . 2050 . Charge             0.000
+OMVar . global . horizon . LiIonBattery . 2050 . Discharge          0.000
+OMVar . global . horizon . Photovoltaic . 2030 . Powergen           0.000
+OMVar . global . horizon . PumpedStorage . 2030 . Charge            0.002
+OMVar . global . horizon . PumpedStorage . 2030 . Discharge         0.002
+OMVar . global . horizon . PumpedStorage . 2040 . Charge            0.002
+OMVar . global . horizon . PumpedStorage . 2040 . Discharge         0.002
+OMVar . global . horizon . PumpedStorage . 2050 . Charge            0.002
+OMVar . global . horizon . PumpedStorage . 2050 . Discharge         0.002
+OMVar . global . horizon . ST_Coal . 2030 . Powergen                0.002
+OMVar . global . horizon . ST_Lignite . 2030 . Powergen             0.002
+OMVar . global . horizon . ST_Nuclear . 2030 . Powergen             0.004
+OMVar . global . horizon . WindOffshore . 2030 . Powergen           0.008
+OMVar . global . horizon . WindOnshore . 2030 . Powergen            0.016
