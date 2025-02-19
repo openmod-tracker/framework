@@ -111,7 +111,8 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             )
 
         + sum ((converter_techs,vintage)
-                    $converter_decomTech(nodesModelSel,yearsSel,converter_techs,vintage),
+                    $(converter_decomTech(nodesModelSel,yearsSel,converter_techs,vintage)
+                        and converter_techParam(converter_techs,vintage,"freeDecom")),
             converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)
             * accounting_converterUnits(indicator_a,nodesModelSel,yearsSel,converter_techs,vintage,"perUnitDecom"))
 
@@ -182,7 +183,8 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             )
 
         + sum ((storage_techs,vintage)
-                    $storage_decomTech(nodesModelSel,yearsSel,storage_techs,vintage),
+                    $(storage_decomTech(nodesModelSel,yearsSel,storage_techs,vintage)
+                        and storage_techParam(storage_techs,vintage,"freeDecom")),
             storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
             * accounting_storageUnits(indicator_a,nodesModelSel,yearsSel,storage_techs,vintage,"perUnitDecom"))
 
@@ -268,23 +270,30 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
             * accounting_annuityFactor_transferPerLength(indicator_a,linksModelToCalc,yearsToCalc,transfer_techs,vintage,link_types) )
 
         + sum ((linksModelToCalc,transfer_techs,vintage)
-                    $(transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
-                        and transfer_incidenceModel(nodesModelSel,linksModelToCalc) <> 0 ),
+                    $(transfer_decomTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
+                        and transfer_incidenceModel(nodesModelSel,linksModelToCalc) <> 0 
+                        and transfer_techParam(transfer_techs,vintage,'freeDecom')),
             0.5
             * transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
             * accounting_transferLinks(indicator_a,linksModelToCalc,yearsSel,transfer_techs,vintage,"perLinkDecom")
-
-            + 0.5
-            * transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
-            * accounting_transferLinks(indicator_a,linksModelToCalc,yearsSel,transfer_techs,vintage,"perLinkTotal")
 
             + 0.5
             * sum (link_types,
                 transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
                 * transfer_lengthParam(linksModelToCalc,link_types,"length")
                 * accounting_transferPerLength(indicator_a,linksModelToCalc,yearsSel,transfer_techs,vintage,link_types,"perLengthDecom")
+            ) )
 
-                + transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
+        + sum ((linksModelToCalc,transfer_techs,vintage)
+                    $(transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
+                        and transfer_incidenceModel(nodesModelSel,linksModelToCalc) <> 0 ),
+            0.5
+            * transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
+            * accounting_transferLinks(indicator_a,linksModelToCalc,yearsSel,transfer_techs,vintage,"perLinkTotal")
+
+            + 0.5
+            * sum (link_types,
+                transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
                 * transfer_lengthParam(linksModelToCalc,link_types,"length")
                 * accounting_transferPerLength(indicator_a,linksModelToCalc,yearsSel,transfer_techs,vintage,link_types,"perLengthTotal"))
 
@@ -299,6 +308,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
                 * timeLength(timeModelSel)
                 * ( accounting_transferLinks(indicator_a,linksModelToCalc,yearsSel,transfer_techs,vintage,"perFlow")
                     + accounting_transferLinks(indicator_a,linksModelToCalc,yearsSel,transfer_techs,vintage,"perFlowAgainst")))
+                / timefrac
 
             + 0.5
             * sum ((timeModelSel, link_types),
@@ -313,6 +323,7 @@ Eq_accounting_indicatorCalc(accNodesModel,accYearsSel(accYears),indicator)
                 * transfer_lengthParam(linksModelToCalc,link_types,"length")
                 * (accounting_transferPerLength(indicator_a,linksModelToCalc,yearsSel,transfer_techs,vintage,link_types,"perFlow")
                     + accounting_transferPerLength(indicator_a,linksModelToCalc,yearsSel,transfer_techs,vintage,link_types,"perFlowAgainst")))
+                / timefrac
             )
         )
     )
@@ -373,18 +384,23 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
         * accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,years_a,transfer_techs,vintage,link_types) )
 
     + sum ((transfer_techs,vintage)
-                $(transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)),
+                $(transfer_decomTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
+                    and transfer_techParam(transfer_techs,vintage,'freeDecom')),
         transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
         * accounting_transferLinks(indicator,linksModelToCalc,yearsSel,transfer_techs,vintage,"perLinkDecom")
-
-        + transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
-        * accounting_transferLinks(indicator,linksModelToCalc,yearsSel,transfer_techs,vintage,"perLinkTotal")
 
         + sum (link_types,
             transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
             * transfer_lengthParam(linksModelToCalc,link_types,"length")
             * accounting_transferPerLength(indicator,linksModelToCalc,yearsSel,transfer_techs,vintage,link_types,"perLengthDecom")
+        ) )
+        
+        + sum ((transfer_techs,vintage)
+                $(transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)),
+        + transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
+        * accounting_transferLinks(indicator,linksModelToCalc,yearsSel,transfer_techs,vintage,"perLinkTotal")
 
+        + sum (link_types,
             + transfer_linksTotal(linksModelToCalc,yearsSel,transfer_techs,vintage)
             * transfer_lengthParam(linksModelToCalc,link_types,"length")
             * accounting_transferPerLength(indicator,linksModelToCalc,yearsSel,transfer_techs,vintage,link_types,"perLengthTotal"))
@@ -399,6 +415,7 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
             * timeLength(timeModelSel)
             * ( accounting_transferLinks(indicator,linksModelToCalc,yearsSel,transfer_techs,vintage,"perFlow")
                 + accounting_transferLinks(indicator,linksModelToCalc,yearsSel,transfer_techs,vintage,"perFlowAgainst")))
+            / timefrac
 
         + sum ((timeModelSel, link_types),
             transfer_flowAlong(timeModelSel,linksModelToCalc,yearsSel,transfer_techs,vintage)
@@ -412,7 +429,9 @@ Eq_accounting_indicatorCalc_links(linksModelToCalc,yearsSel,indicator)
             * transfer_lengthParam(linksModelToCalc,link_types,"length")
             * (accounting_transferPerLength(indicator,linksModelToCalc,yearsSel,transfer_techs,vintage,link_types,"perFlow")
                 + accounting_transferPerLength(indicator,linksModelToCalc,yearsSel,transfer_techs,vintage,link_types,"perFlowAgainst")))
+            / timefrac
         );
+
 
 * // ### Accounting Objective
 * // Calculates the indicators for the objective.
