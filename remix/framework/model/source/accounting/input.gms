@@ -334,7 +334,10 @@ activeIndicators_links(linksModelToCalc,yearsToCalc,indicator)
       or accounting_indicatorBounds_links(linksModelToCalc,yearsToCalc,indicator,"useUpper") <> 0 )
    = yes;
 
-* Add self mapping for variable and qp indicators
+* Clear other dependencies and only add self mapping for variable and qp indicators
+accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,"perIndicator")
+    $(variableIndicators(accNodesModel,accYears,indicator))
+    = 0;
 accounting_perIndicator(indicator,indicator,accNodesModel,accYears,"perIndicator")
     $(variableIndicators(accNodesModel,accYears,indicator))
     = 1;
@@ -403,7 +406,6 @@ while(compIndicators_pre < compIndicators_post,
     compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
         $(compoundIndicators_act(accNodesModel,accYears,indicator)
             and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-            and not variableIndicators(accNodesModel_a,accYears_a,indicator_a)
             and map_accNodes(accNodesModel_aa,accNodesModel_a)
             and map_accYears(accYears_aa,accYears_a))
         = compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -441,6 +443,7 @@ option sparseval = 0;
 compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_a)
     $(compoundIndicators_act(accNodesModel,accYears,indicator)
         and compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        and not variableIndicators(accNodesModel_a,accYears_a,indicator_a)
         and map_accYears(accYears_aa,accYears_a)
         and map_accNodes(accNodesModel_aa,accNodesModel_a))
     = compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -530,7 +533,6 @@ while(compIndicators_pre < compIndicators_post,
     compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_aa)
         $(compoundIndicatorsFull_act(accNodesModel,accYears,indicator)
             and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
-            and not variableIndicators(accNodesModel_a,accYears_a,indicator_a)
             and map_accNodes(accNodesModel_aa,accNodesModel_a)
             and map_accYears(accYears_aa,accYears_a))
         = compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
@@ -568,6 +570,7 @@ option sparseval = 0;
 compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_aa,accYears_aa,indicator_a)
     $(compoundIndicatorsFull_act(accNodesModel,accYears,indicator)
         and compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        and not variableIndicators(accNodesModel_a,accYears_a,indicator_a)
         and map_accYears(accYears_aa,accYears_a)
         and map_accNodes(accNodesModel_aa,accNodesModel_a))
     = compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
