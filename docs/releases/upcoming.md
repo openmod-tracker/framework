@@ -7,12 +7,13 @@ Removes remix run argument "roundcoefs", introduces "roundcoefsdigits" instead
 
 ## Technical changes
 
-None.
+* Annuity factors are now also rounded to the indicated number of digits in
+  "roundcoefsdigits", not to five decimal places anymore. (!436)
 
 ## Breaking changes to input
 
 * The `remix run` argument "roundcoefs" ceases to exist, which rounded profiles
-  to 3 decimal places if activated. Instead, the new "roundcoefsdigits" is
+  to three decimal places if activated. Instead, the new "roundcoefsdigits" is
   introduced, which makes it possible to adjust to how many decimal digits the
   profiles are rounded REMix/GAMS-internally. The default remains, which is no
   rounding. (!436)
