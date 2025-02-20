@@ -346,6 +346,16 @@ converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc
 converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"decom")
     = converter_unitsDecom.l(nodesModelToCalc,years,converter_techs,vintage);
 
+* // Update decommissioned units for units build during yearsToCalc (=after initialising converter_unitsDecom)
+converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"decom")
+    $(converter_decomTech(nodesModelToCalc,years,converter_techs,vintage)
+     and not converter_techParam(converter_techs,vintage,"freeDecom") = 1)
+    = sum(years_a$
+          (converter_availTech(nodesModelToCalc,years_a,converter_techs,vintage)
+           and years_a.val > sum(yearsToCalc$sameas(yearsToCalc+1, years), yearsToCalc.val) - converter_techParam(converter_techs,vintage,'lifeTime')
+           and years_a.val <= years.val - converter_techParam(converter_techs,vintage,'lifeTime')),
+      converter_unitsBuild.l(nodesModelToCalc,years_a,converter_techs,vintage));
+
 converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"total")
     = converter_unitsTotal.l(nodesModelToCalc,years,converter_techs,vintage);
 
@@ -411,6 +421,16 @@ transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"build")
 
 transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"decom")
     = transfer_linksDecom.l(linksModel,years,transfer_techs,vintage);
+
+* // Update decommissioned links for links build during yearsToCalc (=after initialising transfer_linksDecom)
+transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"decom")
+    $(transfer_decomTech(linksModel,years,transfer_techs,vintage)
+     and not transfer_techParam(transfer_techs,vintage,"freeDecom") = 1)
+    = sum(years_a$
+          (transfer_availTech(linksModel,years_a,transfer_techs,vintage)
+           and years_a.val > sum(yearsToCalc$sameas(yearsToCalc+1, years), yearsToCalc.val) - transfer_techParam(transfer_techs,vintage,'lifeTime')
+           and years_a.val <= years.val - transfer_techParam(transfer_techs,vintage,'lifeTime')),
+      transfer_linksBuild.l(linksModel,years_a,transfer_techs,vintage));
 
 transfer_links(%selscen%linksModel,years,transfer_techs,vintage,"total")
     = transfer_linksTotal.l(linksModel,years,transfer_techs,vintage);
@@ -527,6 +547,16 @@ storage_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),
 storage_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,"decom")
     $storage_usedTech(nodesModelToCalc,years,storage_techs,vintage)
     = storage_unitsDecom.l(nodesModelToCalc,years,storage_techs,vintage);
+
+* // Update decommissioned units for units build during yearsToCalc (=after initialising storage_unitsDecom)
+storage_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,"decom")
+    $(storage_decomTech(nodesModelToCalc,years,storage_techs,vintage)
+     and not storage_techParam(storage_techs,vintage,"freeDecom") = 1)
+    = sum(years_a$
+          (storage_availTech(nodesModelToCalc,years_a,storage_techs,vintage)
+           and years_a.val > sum(yearsToCalc$sameas(yearsToCalc+1, years), yearsToCalc.val) - storage_techParam(storage_techs,vintage,'lifeTime')
+           and years_a.val <= years.val - storage_techParam(storage_techs,vintage,'lifeTime')),
+      storage_unitsBuild.l(nodesModelToCalc,years_a,storage_techs,vintage));
 
 storage_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,"total")
     $storage_usedTech(nodesModelToCalc,years,storage_techs,vintage)
