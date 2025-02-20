@@ -173,13 +173,13 @@ set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
 
 $onVerbatim
-$ifthene.roundcoefs %roundcoefs%==1
+$ifthene.roundcoefs %%roundcoefsdigits%%<>-1
 sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
-  = round(sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile), 3);
+  = round(sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile), %roundcoefsdigits%);
 
 sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
-  $(sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile) < 1e-3
-        and sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile) > -1e-3)
+  $(sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile) < 1e-%roundcoefsdigits%
+        and sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile) > -1e-%roundcoefsdigits%)
   = 0;
 $endif.roundcoefs
 $offVerbatim

@@ -70,14 +70,14 @@ accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,transfer_t
         ** accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"amorTime") - 1);
 
 $onVerbatim
-$ifthene.roundcoefs %roundcoefs%=1
+$ifthene.roundcoefs %roundcoefsdigits%<>-1
 accounting_annuityFactor_converter(indicator,nodesModelToCalc,converter_techs,vintage)
-    = round(accounting_annuityFactor_converter(indicator,nodesModelToCalc,converter_techs,vintage), 5);
+    = round(accounting_annuityFactor_converter(indicator,nodesModelToCalc,converter_techs,vintage), %roundcoefsdigits%);
 accounting_annuityFactor_storage(indicator,nodesModelToCalc,storage_techs,vintage)
-    = round(accounting_annuityFactor_storage(indicator,nodesModelToCalc,storage_techs,vintage), 5);
+    = round(accounting_annuityFactor_storage(indicator,nodesModelToCalc,storage_techs,vintage), %roundcoefsdigits%);
 accounting_annuityFactor_transferLink(indicator,linksModelToCalc,transfer_techs,vintage)
-    = round(accounting_annuityFactor_transferLink(indicator,linksModelToCalc,transfer_techs,vintage), 5);
+    = round(accounting_annuityFactor_transferLink(indicator,linksModelToCalc,transfer_techs,vintage), %roundcoefsdigits%);
 accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types)
-    = round(accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types), 5);
+    = round(accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types), %roundcoefsdigits%);
 $endif.roundcoefs
 $offVerbatim

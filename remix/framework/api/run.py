@@ -38,7 +38,7 @@ default_run_remix_help = {
     "postcalc": "Run a post calculation.",
     "roundts": "Automatically round after-comma digits in large profile files where "
     "necessary to successfully read them.",
-    "roundcoefs": "Automatically round profiles and remove values smaller 1e-3.",
+    "roundcoefsdigits": "Round profiles to the indicated number of decimal digits.",
     "keep": "Instruct GAMS to keep the scratch directory (225a) after the run is "
     "finished.",
 }

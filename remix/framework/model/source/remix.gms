@@ -3,12 +3,12 @@
 
 * ==== global settings ====
 $onVerbatim
-$if not set method          $setglobal method            "solve"
-$if not set pathopt         $setglobal pathopt           "foresight"
-$if not set roundcoefs      $setglobal roundcoefs        0
-$if not set debug           $setglobal debug             0
-$if not set scenidx         $setglobal scenidx
-$if not set selscen         $setglobal selscen
+$if not set method            $setglobal method            "solve"
+$if not set pathopt           $setglobal pathopt           "foresight"
+$if not set roundcoefsdigits  $setglobal roundcoefsdigits  -1
+$if not set debug             $setglobal debug             0
+$if not set scenidx           $setglobal scenidx
+$if not set selscen           $setglobal selscen
 
 $setglobal run_postcalc                                  1
 $if set postcalc            $setglobal run_postcalc      %postcalc%
