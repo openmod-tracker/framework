@@ -11,8 +11,8 @@ $if not set debug             $setglobal debug             0
 $if not set scenidx           $setglobal scenidx
 $if not set selscen           $setglobal selscen
 
-$setglobal run_postcalc                                  1
-$if set postcalc            $setglobal run_postcalc      %postcalc%
+$setglobal run_postcalc                                    1
+$if set postcalc            $setglobal run_postcalc        %postcalc%
 $offVerbatim
 
 $setglobal aggregateNodes          %sourcedir%/battools/aggregateNodes.gms
