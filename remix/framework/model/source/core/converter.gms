@@ -246,7 +246,7 @@ converter_usedTech(nodesModel,years,converter_techs,vintage)
                                 years_a.val + converter_techParam(converter_techs,vintage,"lifeTime"))
         ) = yes;
 
-* Technologies have to be decomissioned in the interval of first avail + lifetime to last avail + lifetime
+* Technologies have to be decommissioned in the interval of first avail + lifetime to last avail + lifetime
 set converter_decomTech(nodesModel,years,converter_techs,vintage);
 converter_decomTech(nodesModel,years,converter_techs,vintage)
   $(sum(years_a$(converter_usedTech(nodesModel,years_a,converter_techs,vintage)

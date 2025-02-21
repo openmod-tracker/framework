@@ -22,7 +22,7 @@ positive variables
     ) "Number of storage units built"
 ** // OUTPUT: storage_unitsDecom | OEO_00000350:quantity value
 * // ### storage_unitsDecom
-* // Title: Storage units decomissioned
+* // Title: Storage units decommissioned
   storage_unitsDecom(nodesModel,years,storage_techs,vintage
     ) "Number of storage units decommissioned"
   storage_unitsTotal(nodesModel,years,storage_techs,vintage
@@ -41,7 +41,7 @@ positive variables
     ) "Degradation state tracking based on unit age and usage"
 ** // OUTPUT: storage_unitsStateTrackerDecom | OEO_00000350:quantity value
 * // ### storage_unitsStateTrackerDecom
-* // Title: Storage units decomissioning tracker
+* // Title: Storage units decommissioning tracker
   storage_unitsStateTrackerDecom(nodesModel,years,yearsCom,storage_techs,vintage,degradation_states
     ) "Number of decommissioned units having been used up to a certain number of cycles."
 ** // OUTPUT: storage_levelPerAge | OEO_00000350:quantity value
@@ -295,7 +295,7 @@ storage_usedTech(nodesModel,years,storage_techs,vintage)
                               years_a.val + storage_techParam(storage_techs,vintage,"lifeTime"))
         ) = yes;
 
-* Technologies have to be decomissioned in the interval of first avail + lifetime to last avail + lifetime
+* Technologies have to be decommissioned in the interval of first avail + lifetime to last avail + lifetime
 set storage_decomTech(nodesModel,years,storage_techs,vintage);
 storage_decomTech(nodesModel,years,storage_techs,vintage)
   $(sum(years_a$(storage_usedTech(nodesModel,years_a,storage_techs,vintage)
@@ -663,7 +663,7 @@ Eq_storage_unitsBalanceFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     - storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
         $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage);
 
-* // ### Storage Units Free Decomission
+* // ### Storage Units Free Decommission
 * // Restricts the free decommissioning of storage units over the planning period.
 * // {Eq_storage_unitsFreeDecom}
 Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)

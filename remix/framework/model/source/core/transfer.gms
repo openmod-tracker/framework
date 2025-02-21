@@ -229,11 +229,11 @@ transfer_availTech(linksModel,years,transfer_techs,vintage)
     $(vintage.val = smax(vintage_a$(vintage_a.val <= years.val
         and transfer_techParam(transfer_techs,vintage_a,"lifeTime") > 0), vintage_a.val)) = yes;
 
-* Technologies to optimize become unavailable if they have an linksUpperLimit of 0
+* Technologies to optimize become unavailable if they have a linksUpperLimit of 0
 transfer_availTech(linksModelToCalc,years,transfer_techs,vintage)
     $(yearsToCalc(years) and transfer_linksParam(linksModelToCalc,years,transfer_techs,"linksUpperLimit") = 0 ) = no;
 
-* Technologies already built become unavailable if they have an linksBuild of 0
+* Technologies already built become unavailable if they have a linksBuild of 0
 transfer_availTech(linksModelToCalc,years,transfer_techs,vintage)
     $( ( not yearsToCalc(years)) and transfer_linksParam(linksModelToCalc,years,transfer_techs,"linksBuild") = 0 ) = no;
 
@@ -242,10 +242,10 @@ set transfer_usedTech(linksModel,years,transfer_techs,vintage);
 transfer_usedTech(linksModelToCalc,years,transfer_techs,vintage)
     $(vintage.val <= years.val
         and years.val < smax(years_a$transfer_availTech(linksModelToCalc,years_a,transfer_techs,vintage),
-                                years_a.val + transfer_techParam(transfer_techs,vintage,"lifeTime"))
+                             years_a.val + transfer_techParam(transfer_techs,vintage,"lifeTime"))
         ) = yes;
 
-* Technologies have to be decomissioned in the interval of first avail + lifetime to last avail + lifetime
+* Technologies have to be decommissioned in the interval of first avail + lifetime to last avail + lifetime
 set transfer_decomTech(linksModel,years,transfer_techs,vintage);
 transfer_decomTech(linksModel,years,transfer_techs,vintage)
   $(sum(years_a$(transfer_usedTech(linksModel,years_a,transfer_techs,vintage)
