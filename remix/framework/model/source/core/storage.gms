@@ -292,7 +292,7 @@ set storage_usedTech(nodesModel,years,storage_techs,vintage);
 storage_usedTech(nodesModel,years,storage_techs,vintage)
     $(vintage.val <= years.val
         and years.val < smax(years_a$storage_availTech(nodesModel,years_a,storage_techs,vintage),
-                                            years_a.val + storage_techParam(storage_techs,vintage,"lifeTime"))
+                              years_a.val + storage_techParam(storage_techs,vintage,"lifeTime"))
         ) = yes;
 
 * Technologies have to be decomissioned in the interval of first avail + lifetime to last avail + lifetime
@@ -335,10 +335,14 @@ storage_usedTechCom(nodesModel,years,storage_techs,vintage,commodity)
 * // ## Load units from gdx file
 $iftheni.cfgdx not %capsfromgdx%==None
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild")
+$iftheni.fcfgdx %fixedcapsfromgdx%==None
+  $(years.val < smin(yearsToCalc,yearsToCalc.val))
+$endif.fcfgdx
   = sum((accNodesModel,accYears,vintage)
           $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
         storage_units(accNodesModel,accYears,storage_techs,vintage,"build"));
 $endif.cfgdx
+
 
 * ==== aggregation of profiles ====
 * derive upper and lower profiles then aggregate
@@ -465,7 +469,19 @@ storage_unitsDecom.l(nodesModel,yearsToCalc,storage_techs,vintage)
 storage_unitsDecom.lo(nodesModel,yearsToCalc,storage_techs,vintage)
     $(storage_usedTech(nodesModel,yearsToCalc,storage_techs,vintage)
       and not storage_techParam(storage_techs,vintage,"freeDecom"))
-    = storage_unitsDecom.l(nodesModel,yearsToCalc,storage_techs,vintage)
+    = storage_unitsDecom.l(nodesModel,yearsToCalc,storage_techs,vintage);
+
+
+$iftheni.cfgdx not %capsfromgdx%==None
+storage_unitsDecom.l(nodesModel,years,storage_techs,vintage)
+$iftheni.fcfgdx %fixedcapsfromgdx%==None
+  $(years.val < smin(yearsToCalc,yearsToCalc.val))
+$endif.fcfgdx
+  = sum((accNodesModel,accYears)
+         $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
+        storage_units(accNodesModel,accYears,storage_techs,vintage,"decom"));
+$endif.cfgdx
+
 
 * Calculate planned unit expansion
 parameter storage_unitsPlanned(nodesModel,years,storage_techs,vintage);
@@ -478,16 +494,18 @@ loop(years,
     + storage_unitsBuild.l(nodesModel,years,storage_techs,vintage)
         $storage_availTech(nodesModel,years,storage_techs,vintage)
     - storage_unitsDecom.l(nodesModel,years,storage_techs,vintage)
-        $storage_usedTech(nodesModel,years,storage_techs,vintage);
+        $storage_decomTech(nodesModel,years,storage_techs,vintage);
 );
 
 * Set initial state for planned units
 storage_unitsTotal.l(nodesModel,years,storage_techs,vintage)
   = storage_unitsPlanned(nodesModel,years,storage_techs,vintage);
 
+* // ## Load units from gdx file
 $iftheni.fcfgdx not %fixedcapsfromgdx%==None
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
-  = sum(vintage,storage_unitsTotal.l(nodesModel,years,storage_techs,vintage));
+  = sum(vintage,
+        storage_unitsTotal.l(nodesModel,years,storage_techs,vintage));
 storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
   = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
 $endif.fcfgdx

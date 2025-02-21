@@ -210,26 +210,17 @@ option converter_coefficientProfileIn < converter_coefficientProfileLoad;
 $offEmpty
 $onListing
 
-* ==== loading units from gdx file ====
-
-* Load units from gdx file
+* // ## Load units from gdx file
 $iftheni.cfgdx not %capsfromgdx%==None
 converter_capacityParam(nodesModel,years,converter_techs,"unitsBuild")
+$iftheni.fcfgdx %fixedcapsfromgdx%==None
+  $(years.val < smin(yearsToCalc,yearsToCalc.val))
+$endif.fcfgdx
   = sum((accNodesModel,accYears,vintage)
           $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
         converter_units(accNodesModel,accYears,converter_techs,vintage,"build"));
 $endif.cfgdx
 
-$iftheni.fcfgdx not %fixedcapsfromgdx%==None
-converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit")
-  = sum((accNodesModel,accYears,vintage)
-          $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
-        converter_units(accNodesModel,accYears,converter_techs,vintage,"total"));
-converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit")
-  = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
-converter_capacityParam(nodesModel,years,converter_techs,"noExpansion")
-  = yes;
-$endif.fcfgdx
 
 * ==== calculation of mappings ====
 
@@ -574,7 +565,19 @@ converter_unitsDecom.l(nodesModel,yearsToCalc,converter_techs,vintage)
 converter_unitsDecom.lo(nodesModel,yearsToCalc,converter_techs,vintage)
     $(converter_usedTech(nodesModel,yearsToCalc,converter_techs,vintage)
         and not converter_techParam(converter_techs,vintage,"freeDecom"))
-    = converter_unitsDecom.l(nodesModel,yearsToCalc,converter_techs,vintage)
+    = converter_unitsDecom.l(nodesModel,yearsToCalc,converter_techs,vintage);
+
+
+$iftheni.cfgdx not %capsfromgdx%==None
+converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
+$iftheni.fcfgdx %fixedcapsfromgdx%==None
+  $(years.val < smin(yearsToCalc,yearsToCalc.val))
+$endif.fcfgdx
+  = sum((accNodesModel,accYears)
+         $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
+        converter_units(accNodesModel,accYears,converter_techs,vintage,"decom"));
+$endif.cfgdx
+
 
 * Calculate planned unit expansion
 parameter converter_unitsPlanned(nodesModel,years,converter_techs,vintage);
@@ -587,20 +590,22 @@ loop(years,
     + converter_unitsBuild.l(nodesModel,years,converter_techs,vintage)
         $converter_availTech(nodesModel,years,converter_techs,vintage)
     - converter_unitsDecom.l(nodesModel,years,converter_techs,vintage)
-        $converter_usedTech(nodesModel,years,converter_techs,vintage);
+        $converter_decomTech(nodesModel,years,converter_techs,vintage);
 );
 
 * Set initial state for planned units
 converter_unitsTotal.l(nodesModel,years,converter_techs,vintage)
   = converter_unitsPlanned(nodesModel,years,converter_techs,vintage);
 
+
+* // ## Load units from gdx file
 $iftheni.fcfgdx not %fixedcapsfromgdx%==None
 converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit")
-  = sum(vintage,converter_unitsTotal.l(nodesModel,years,converter_techs,vintage));
+  = sum(vintage,
+        converter_unitsTotal.l(nodesModel,years,converter_techs,vintage));
 converter_capacityParam(nodesModel,years,converter_techs,"unitsLowerLimit")
   = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit");
 $endif.fcfgdx
-
 
 * Calculate if planned unit expansion is bounded by upper and lower limits
 set converter_unitBoundsFixed(nodesModel,years,converter_techs);
