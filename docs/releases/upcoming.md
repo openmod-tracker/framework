@@ -4,7 +4,8 @@ Introduces remix run argument "roundcoefsdigits"
 
 * A new `remix run` argument "roundcoefsdigits" is introduced. It facilitates
   the specification of the amount of decimal places to which profile and
-  annuities are rounded REMix/GAMS-internally (by default 5). (!436)
+  annuities are rounded REMix-internally (by default 5) if "roundcoefs" is
+  activated. (!436)
 
 ## Technical changes
 
