@@ -1,6 +1,6 @@
 # -*- coding: utf-8
 """REMix energy system optimization framework"""
-__version__ = "0.12.0"
+__version__ = " 0.13.0.dev"
 
 
 import importlib.resources
