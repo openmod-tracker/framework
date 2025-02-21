@@ -376,7 +376,7 @@ converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter
     = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"fixed");
 
 $onVerbatim
-$ifthene.roundcoefs %roundcoefsdigits%<>-1
+$ifthene.roundcoefs %roundcoefs%=1
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
   = round(converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile), %roundcoefsdigits%);
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
@@ -413,7 +413,7 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
                     and converter_capacityParamIn(nodesData,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ), 1);
 
 $onVerbatim
-$ifthene.roundcoefs %roundcoefsdigits%<>-1
+$ifthene.roundcoefs %roundcoefs%=1
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
   = round(converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity), %roundcoefsdigits%);
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)

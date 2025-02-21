@@ -41,7 +41,8 @@ remix run <argument>
 | `--scaletimefrac=...` | Scaling of time-dependent accounting indicators and source/sink annual sums according the timeslice calculated based on timestart and timeend, default 1 |
 | `--postcalc=...` | Run post-processing of the results, default 1 |
 | `--roundts=...` | Automatically round after-comma digits in large profile files where necessary to successfully read them |
-| `--roundcoefsdigits=...` | Rounds profiles for converter activities, converter coefficients, sourcesink profiles and annuities to as many digits as indicated, default -1 (no rounding) |
+| `--roundcoefs=...` | Activates REMix-internal rounding of profiles for converter activities, converter coefficients, sourcesink profiles and annuities to five decimal places (can be customised via "roundcoefsdigits" argument), default 0 |
+| `--roundcoefsdigits=...` | Specifies number of decimal places profiles for converter activities, converter coefficients, sourcesink profiles and annuities are rounded to, default 5 |
 | `--equlist=...` | Write all equations with all variables in the output remix.lst file, can be helpful for model debugging, should only be used if very few time steps, otherwise GB-sized *.txt file, default 0 |
 | `--method=...` | Choose method: "solve" = run the model with solver specified with "solver" argument; "pareto" = solve the REMix model once and afterwards run multiple points along the pareto front, "mga" = solve the model once and afterwards maximize the distance metric of indicators, "iternodes" = run the model by iterating through all individual nodes while all connections between nodes are ignored, "pips" = build an annotated *.gdx file for PIPS-IPM++, default "solve" |
 | `--gdx_mipconverter=...` | Write the MIP features for converters into the results file |

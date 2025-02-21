@@ -173,7 +173,7 @@ set sourcesink_enabled(nodesModel,years,sourcesink_techs,commodity);
 option sourcesink_enabled < sourcesink_config;
 
 $onVerbatim
-$ifthene.roundcoefs %roundcoefsdigits%<>-1
+$ifthene.roundcoefs %roundcoefs%=1
 sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile)
   = round(sourcesink_profile(timeModelToCalc,nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity,pc_sourcesink_profile), %roundcoefsdigits%);
 

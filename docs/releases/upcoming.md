@@ -1,26 +1,24 @@
-Removes remix run argument "roundcoefs", introduces "roundcoefsdigits" instead
+Introduces remix run argument "roundcoefsdigits"
 
 ## Feature changes
 
-* "roundcoefsdigits" can now be given as argument to `remix run` to decide to
-  how many digits profiles should be rounded REMix/GAMS-internally. (!436)
+* A new `remix run` argument "roundcoefsdigits" is introduced. It facilitates
+  the specification of the amount of decimal places to which profile and
+  annuities are rounded REMix/GAMS-internally (by default 5). (!436)
 
 ## Technical changes
 
-* Annuity factors are now also rounded to the indicated number of digits in
-  "roundcoefsdigits", not to five decimal places anymore. (!436)
+None.
 
 ## Breaking changes to input
 
-* The `remix run` argument "roundcoefs" ceases to exist, which rounded profiles
-  to three decimal places if activated. Instead, the new "roundcoefsdigits" is
-  introduced, which makes it possible to adjust to how many decimal digits the
-  profiles are rounded REMix/GAMS-internally. The default remains, which is no
-  rounding. (!436)
+None.
 
 ## Breaking changes to output
 
-None.
+* If "roundcoefs=1" is given to `remix run`, profiles will now be rounded to
+  five decimal places by default, not three like previously. This can be
+  customised via the newly introduced "roundcoefsdigits" argument. (!436)
 
 ## Manually updated tests
 

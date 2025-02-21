@@ -38,7 +38,13 @@ default_run_remix_help = {
     "postcalc": "Run a post calculation.",
     "roundts": "Automatically round after-comma digits in large profile files where "
     "necessary to successfully read them.",
-    "roundcoefsdigits": "Round profiles to the indicated number of decimal digits.",
+    "roundcoefs": "Activates REMix-internal rounding of profiles for converter "
+    "activities, converter coefficients, sourcesink profiles and annuities to "
+    "five decimal places (can be customised via 'roundcoefsdigits' argument), "
+    "default 0.",
+    "roundcoefsdigits": "Specifies number of decimal places profiles for "
+    "converter activities, converter coefficients, sourcesink profiles and "
+    "annuities are rounded to, default 5.",
     "keep": "Instruct GAMS to keep the scratch directory (225a) after the run is "
     "finished.",
 }
