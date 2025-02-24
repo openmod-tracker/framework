@@ -377,11 +377,11 @@ converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter
     = converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"fixed");
 
 $onVerbatim
-$ifthene.roundcoefs %roundcoefs%==1
+$ifthene.roundcoefs %roundcoefs%=1
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
-  = round(converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile), 3);
+  = round(converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile), %roundcoefsdigits%);
 converter_activityProfile(timeModelToCalc,converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),pc_converter_activityProfile)
-  $(converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile) < 1e-3)
+  $(converter_activityProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,pc_converter_activityProfile) < 1e-%roundcoefsdigits%)
   = 0;
 $endif.roundcoefs
 $offVerbatim
@@ -414,12 +414,12 @@ converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToC
                     and converter_capacityParamIn(nodesDataToCalc,yearsToCalc,converter_techs,"unitsUpperLimit") = inf ), 1);
 
 $onVerbatim
-$ifthene.roundcoefs %roundcoefs%==1
+$ifthene.roundcoefs %roundcoefs%=1
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
-  = round(converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity), 3);
+  = round(converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity), %roundcoefsdigits%);
 converter_coefficientProfile(timeModelToCalc,converter_usedTechAct(nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity),commodity)
-  $(converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity) < 1e-3
-        and converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity) > -1e-3)
+  $(converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity) < 1e-%roundcoefsdigits%
+        and converter_coefficientProfile(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity,commodity) > -1e-%roundcoefsdigits%)
   = 0;
 $endif.roundcoefs
 

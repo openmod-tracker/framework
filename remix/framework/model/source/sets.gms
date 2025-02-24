@@ -202,7 +202,7 @@ $if not exist "%instancedir%/set_years.csv" $log "No set elements for years incl
 /;
 * Developer note: Missing concept for study year.
 ** // SET: yearsToCalc | Years to calculate | OEO_00020097:scenario year | set_yearssel.csv
-set yearsToCalc(years) "Years to calculate describes the subset of years the model calculates." /
+set yearsToCalc(years) "Years to calculate, describes the subset of years the model calculates." /
 $onDelim
 $if exist "%instancedir%/set_yearssel.csv" $include "%instancedir%/set_yearssel.csv"
 $offDelim
@@ -213,7 +213,7 @@ alias (years,years_a,years_aa);
 alias(years, yearsCom);
 alias (yearsToCalc,yearsToCalc_a,yearsToCalc_aa);
 set yearsToFix(years);
-set yearsSel(years) "Years sel is used to determine years to calc" ;
+set yearsSel(years) "Years selected, used to determine the years to calculate." ;
 
 parameter yearsLen(yearsToCalc);
 yearsLen(yearsToCalc)
