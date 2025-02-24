@@ -70,7 +70,7 @@ accounting_annuityFactor_transferPerLength(indicator,linksModelToCalc,transfer_t
         ** accounting_transferPerLength(indicator,linksModelToCalc,transfer_techs,vintage,link_types,"amorTime") - 1);
 
 $onVerbatim
-$ifthene.roundcoefs %roundcoefsdigits%<>-1
+$ifthene.roundcoefs %roundcoefs%=1
 accounting_annuityFactor_converter(indicator,nodesModelToCalc,converter_techs,vintage)
     = round(accounting_annuityFactor_converter(indicator,nodesModelToCalc,converter_techs,vintage), %roundcoefsdigits%);
 accounting_annuityFactor_storage(indicator,nodesModelToCalc,storage_techs,vintage)
