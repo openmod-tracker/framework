@@ -19,8 +19,15 @@ None.
 
 * Parameter tables for accounting files all include an additional "accYears"
   index column now; previous REMix models need to be adapted. (!434)
-* Accounting for slack indicators changed and therefore slack costs need to be
-  updated in input data. (!434)
+* Accounting for slack indicators changed: only variable slack indicators are
+  affected (isVariable=1 in accounting_indicatorBounds). If the indicator,
+  that the slack indicator is refering to, is defined as integral, the
+  accounting is not only done for the calculated years but also years
+  inbetween and a certain number of years after the last calculated year (as
+  defined by endyear in accounting_indicatorBounds). If this indictor is not
+  defined as integral (integral=0 in accounting_indicatorBounds), only the
+  calculated years are considered. This needs to be taken into account when
+  assigning costs to the slack indicators. (!434)
 
 ## Breaking changes to output
 
