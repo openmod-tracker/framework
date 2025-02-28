@@ -1,5 +1,5 @@
-                                          perUnitBuild  useAnnuity  amorTime  interest  perUnitTotal
-Invest . global . CONV_generic . 2030            700.0         1.0      30.0      0.06          0.00
-OMFix . global . CONV_generic . 2030               0.0         0.0       0.0      0.00         28.00
-Invest . global . CONV_generic2 . 2030           700.0         1.0      30.0      0.06          0.00
-OMFix . global . CONV_generic2 . 2030              0.0         0.0       0.0      0.00         28.00
+                                                  perUnitBuild  useAnnuity  amorTime  interest  perUnitTotal
+Invest . global . horizon . CONV_generic . 2030          700.0         1.0      30.0      0.06           0.0
+OMFix . global . horizon . CONV_generic . 2030             0.0         0.0       0.0      0.00          28.0
+Invest . global . horizon . CONV_generic2 . 2030         700.0         1.0      30.0      0.06           0.0
+OMFix . global . horizon . CONV_generic2 . 2030            0.0         0.0       0.0      0.00          28.0

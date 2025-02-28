@@ -3,3 +3,5 @@ remix_parameters:
 
 metrics:
   runtime: <=70
+
+check_symbols:

@@ -3,9 +3,13 @@ SystemCost . FuelCost . global . horizon                   1.0
 SystemCost . Invest . global . horizon                     1.0
 SystemCost . OMFix . global . horizon                      1.0
 SystemCost . OMVar . global . horizon                      1.0
-SystemCost . Slack_Carbon . global . horizon               0.6
+SystemCost . Slack_Carbon . global . horizon            0.2445
 SystemCost . Slack_Delta_PV . global . horizon          1500.0
 SystemCost . Slack_Delta_Wind . global . horizon        1500.0
 Carbon . Slack_Carbon . global . horizon                  -1.0
-Delta_PV . Slack_Delta_PV . global . horizon              -1.0
-Delta_Wind . Slack_Delta_Wind . global . horizon          -1.0
+Delta_PV_2030 . Slack_Delta_PV . global . 2030            -1.0
+Delta_PV_2040 . Slack_Delta_PV . global . 2040            -1.0
+Delta_PV_2050 . Slack_Delta_PV . global . 2050            -1.0
+Delta_Wind_2030 . Slack_Delta_Wind . global . 2030        -1.0
+Delta_Wind_2040 . Slack_Delta_Wind . global . 2040        -1.0
+Delta_Wind_2050 . Slack_Delta_Wind . global . 2050        -1.0
