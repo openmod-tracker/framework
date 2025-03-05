@@ -823,10 +823,22 @@ marginals_sourcesink_sum(%selscen%nodesModelToCalc,yearsToCalc,sourcesink_techs(
     + Eq_sourcesink_useUpperSum.m(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity)
     + Eq_sourcesink_useFixedSum.m(nodesModelToCalc,yearsToCalc,sourcesink_techs,commodity) );
 
+marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator) = 0;
 marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
-    $( accounting_indicator.m(accNodesModel,accYears,indicator) <> 0 )
-    =
-    accounting_indicator.m(accNodesModel,accYears,indicator);
+    $Eq_accounting_indicatorCalc_fixed.m(accNodesModel,accYears,indicator)
+    = 
+    marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
+        + Eq_accounting_indicatorCalc_fixed.m(accNodesModel,accYears,indicator);
+marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
+    $Eq_accounting_indicatorCalc_upper.m(accNodesModel,accYears,indicator)
+    = 
+    marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
+        + Eq_accounting_indicatorCalc_upper.m(accNodesModel,accYears,indicator);
+marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
+    $Eq_accounting_indicatorCalc_lower.m(accNodesModel,accYears,indicator)
+    = 
+    marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
+        + Eq_accounting_indicatorCalc_lower.m(accNodesModel,accYears,indicator);
 
 
 * ==== R2A postcalc information ====
