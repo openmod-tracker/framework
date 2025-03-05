@@ -922,18 +922,6 @@
     "global.2050.FuelImport.CH4.positive": 18298.2
   },
   "marginals_indicator_bounds": {
-    "DE.2040.Slack_Delta_PV": 1500.0,
-    "DE.2040.Slack_Delta_Wind": 1500.0,
-    "DE.2050.Slack_Delta_PV": 1500.0,
-    "DE.2050.Slack_Delta_Wind": 1500.0,
-    "FR.2040.Slack_Delta_PV": 1500.0,
-    "FR.2040.Slack_Delta_Wind": 1500.0,
-    "FR.2050.Slack_Delta_PV": 1500.0,
-    "FR.2050.Slack_Delta_Wind": 1500.0,
-    "IT_CH.2040.Slack_Delta_PV": 1500.0,
-    "IT_CH.2040.Slack_Delta_Wind": 1500.0,
-    "IT_CH.2050.Slack_Delta_PV": 1500.0,
-    "IT_CH.2050.Slack_Delta_Wind": 1500.0,
     "global.horizon.Carbon": -0.2445
   }
 }

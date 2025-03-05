@@ -1358,22 +1358,10 @@
   "marginals_indicator_bounds": {
     "DE.horizon.Delta_PV_2030": -1500.0,
     "DE.horizon.Delta_Wind_2030": -1500.0,
-    "DE.2040.Slack_Delta_PV": 1500.0,
-    "DE.2040.Slack_Delta_Wind": 1500.0,
-    "DE.2050.Slack_Delta_PV": 1500.0,
-    "DE.2050.Slack_Delta_Wind": 1500.0,
     "FR.horizon.Delta_PV_2030": -1500.0,
     "FR.horizon.Delta_Wind_2030": -1500.0,
-    "FR.2040.Slack_Delta_PV": 1500.0,
-    "FR.2040.Slack_Delta_Wind": 1500.0,
-    "FR.2050.Slack_Delta_PV": 1500.0,
-    "FR.2050.Slack_Delta_Wind": 1500.0,
     "IT_CH.horizon.Delta_PV_2030": -1500.0,
     "IT_CH.horizon.Delta_Wind_2030": -1500.0,
-    "IT_CH.2040.Slack_Delta_PV": 1500.0,
-    "IT_CH.2040.Slack_Delta_Wind": 1500.0,
-    "IT_CH.2050.Slack_Delta_PV": 1500.0,
-    "IT_CH.2050.Slack_Delta_Wind": 1500.0,
     "global.horizon.Carbon": -0.2
   }
 }

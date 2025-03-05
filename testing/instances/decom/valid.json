@@ -848,12 +848,8 @@
   },
   "marginals_indicator_bounds": {
     "A.horizon.Carbon": -0.104264,
-    "A.horizon.CarbonSlack": 999.896,
     "B.horizon.Carbon": -0.108759,
-    "B.horizon.CarbonSlack": 999.891,
     "C.horizon.Carbon": -743.848,
-    "C.horizon.CarbonSlack": 256.152,
-    "D.horizon.Carbon": -0.116971,
-    "D.horizon.CarbonSlack": 999.883
+    "D.horizon.Carbon": -0.116971
   }
 }
