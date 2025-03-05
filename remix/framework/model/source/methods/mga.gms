@@ -8,6 +8,19 @@ $offVerbatim
 $include "%sourcedir%/solver_options/defaults.gms"
 $include "%sourcedir%/solver_options/write.gms"
 
+variable mga_objective;
+
+positive variable mga_dist(mga,accNodesModel,accYears,indicator);
+positive variable mga_dist_pos(mga,accNodesModel,accYears,indicator);
+positive variable mga_dist_neg(mga,accNodesModel,accYears,indicator);
+equation Eq_mga_obj;
+equation Eq_mga_hyperray(accNodesModel,accYears,indicator);
+equation Eq_mga_limitObjective(accNodesModel,accYears,indicator);
+Eq_mga_limitObjective.m(accNodesModel,accYears,indicator)
+    $accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj")
+    = 0;
+
+
 * ==== initial solution ====
 
 loop ( optiframeToCalc,
@@ -63,23 +76,23 @@ mga_act(mga) = no;
 
 
 * ==== modify the model and solve for alternatives ====
-variable mga_objective;
-
-positive variable mga_dist(mga,accNodesModel,accYears,indicator);
-positive variable mga_dist_pos(mga,accNodesModel,accYears,indicator);
-positive variable mga_dist_neg(mga,accNodesModel,accYears,indicator);
 
 parameter mga_indicatorPoints(mga,accNodesModel,accYears,indicator);
 mga_indicatorPoints(mga,accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
         and ord(mga) = 1)
-    = accounting_indicator.l(accNodesModel,accYears,indicator);
+    = 
+$onDotL
+$include "%sourcedir%/accounting/inc_accnodes.gms"
+$offDotL
+    ;
 
-equation Eq_mga_limitObjective(accNodesModel,accYears,indicator);
 Eq_mga_limitObjective(accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0 )
     ..
-    accounting_indicator(accNodesModel,accYears,indicator)
+    (-1 * accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj"))
+        *
+$include "%sourcedir%/accounting/inc_accnodes.gms"
     =l=
 $onVerbatim
     accounting_objective.l * %mgafactor%;
@@ -88,7 +101,6 @@ $iftheni.mgamethod %mgamethod%==linear
 * LINEAR FORMULATION, PUSHES TOWARDS HIGHER INDICATORS
 $offVerbatim
 
-equation Eq_mga_obj;
 Eq_mga_obj
     ..
     mga_objective
@@ -106,7 +118,9 @@ Eq_mga_distance(mga_comp,accNodesModel,accYears,indicator)
     ..
     mga_dist(mga_comp,accNodesModel,accYears,indicator)
     =e=
-    ( accounting_indicator(accNodesModel,accYears,indicator))
+    ( 
+$include "%sourcedir%/accounting/inc_accnodes.gms"
+    )
     / mga_indicatorPoints(mga_comp,accNodesModel,accYears,indicator)
 
 model remix_mga
@@ -126,7 +140,6 @@ $offVerbatim
 * BINARY FORMULATION, DISTANCE AS ABSOLUTE VALUE
 binary variable mga_dist_bool(mga,accNodesModel,accYears,indicator);
 
-equation Eq_mga_obj;
 Eq_mga_obj
     ..
     mga_objective
@@ -188,7 +201,6 @@ mga_indicatorPoints(mga,accNodesModel,accYears,indicator)
         and ord(mga) = 1)
     = accounting_indicator.l(accNodesModel,accYears,indicator);
 
-equation Eq_mga_obj;
 Eq_mga_obj
     ..
     mga_objective
@@ -271,11 +283,10 @@ embeddedCode Python:
     gams.set("mga_weights", weights)
 endEmbeddedCode mga_weights
 
-equation Eq_mga_hyperray(accNodesModel,accYears,indicator);
 Eq_mga_hyperray(accNodesModel,accYears,indicator)
     $accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga")
     ..
-    accounting_indicator(accNodesModel,accYears,indicator)
+$include "%sourcedir%/accounting/inc_accnodes.gms"
     =e=
     mga_indicatorPoints("mga0",accNodesModel,accYears,indicator)
     + sum(mga_act, mga_objective * mga_weights(mga_act,indicator))

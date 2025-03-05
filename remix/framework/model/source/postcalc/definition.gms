@@ -846,7 +846,13 @@ marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
     marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
         + Eq_pareto_limitObjective.m(accNodesModel,accYears,indicator);
 $endif.method
-
+$iftheni.method %method%==mga
+marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
+    $Eq_mga_limitObjective.m(accNodesModel,accYears,indicator)
+    = 
+    marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
+        + Eq_mga_limitObjective.m(accNodesModel,accYears,indicator);
+$endif.method
 
 * ==== R2A postcalc information ====
 
