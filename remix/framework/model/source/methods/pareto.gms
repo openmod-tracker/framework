@@ -51,12 +51,7 @@ $offVerbatim
 
 put_utility 'log' / 'Running base optimization ';
 
-    if (opti_sense < 0,
     solve remix minimizing accounting_objective using MIP;
-    else
-    solve remix maximizing accounting_objective using MIP;
-    );
-
     put_utility 'log' / 'Model status ' remix.modelstat:0:0;
     put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
 
