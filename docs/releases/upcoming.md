@@ -1,40 +1,22 @@
-Change to new capacity model for REMix fixing problems like random
-decommissioning of units. Makes different accounting possible for different
-model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
-
 ## Feature changes
 
-* introduction of a new capacity model (!434)
-* extends accounting to also include accounting years (!434)
-* A new `remix run` argument "roundcoefsdigits" is introduced. It facilitates
-  the specification of the amount of decimal places to which profile and
-  annuities are rounded REMix-internally (by default 5) if "roundcoefs" is
-  activated. (!436)
+None
 
 ## Technical changes
 
-None.
+* Removed defining variables in the indicator accounting model to obtain better 
+  numerical properties and proper detection of the objective range by solvers 
+  such as Gurobi. (!437)
 
 ## Breaking changes to input
 
-* Parameter tables for accounting files all include an additional "accYears"
-  index column now; previous REMix models need to be adapted. (!434)
-* Accounting for slack indicators changed: only variable slack indicators are
-  affected (isVariable=1 in accounting_indicatorBounds). If the indicator,
-  that the slack indicator is refering to, is defined as integral, the
-  accounting is not only done for the calculated years but also years
-  inbetween and a certain number of years after the last calculated year (as
-  defined by endyear in accounting_indicatorBounds). If this indictor is not
-  defined as integral (integral=0 in accounting_indicatorBounds), only the
-  calculated years are considered. This needs to be taken into account when
-  assigning costs to the slack indicators. (!434)
+None
 
 ## Breaking changes to output
 
-* If "roundcoefs=1" is given to `remix run`, profiles will now be rounded to
-  five decimal places by default, not three like previously. This can be
-  customised via the newly introduced "roundcoefsdigits" argument. (!436)
+* Some output elements in the symbols accounting_indicators_ref and 
+  marginals_indicator_bounds are no longer available. (!437)
 
 ## Manually updated tests
 
-* all accounting files updated to include year index (!434)
+None
