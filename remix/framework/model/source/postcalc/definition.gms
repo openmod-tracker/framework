@@ -839,6 +839,13 @@ marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
     = 
     marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
         + Eq_accounting_indicatorCalc_lower.m(accNodesModel,accYears,indicator);
+$iftheni.method %method%==pareto
+marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
+    $Eq_pareto_limitObjective.m(accNodesModel,accYears,indicator)
+    = 
+    marginals_indicator_bounds(%selscen%accNodesModel,accYears,indicator)
+        + Eq_pareto_limitObjective.m(accNodesModel,accYears,indicator);
+$endif.method
 
 
 * ==== R2A postcalc information ====
