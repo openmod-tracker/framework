@@ -58,7 +58,7 @@
         + sum ((timeModelSel,converter_techs,vintage,activity)
                     $converter_usedTechAct(nodesModelSel,yearsSel,converter_techs,vintage,activity),
             converter_activity(timeModelSel,nodesModelSel,yearsSel,converter_techs,vintage,activity)
-            * timeLength(timeModelSel) * timeWeight(timeModelSel)
+            * timeLength(timeModelSel)
             * accounting_converterActivity(indicator_a,nodesModelSel,yearsSel,converter_techs,vintage,activity,"perActivity") )
         / timefrac
 
@@ -272,7 +272,7 @@
         sum ((timeModelSel,sourcesink_techs,commodity)
                 $sourcesink_enabled(nodesModelSel,yearsSel,sourcesink_techs,commodity),
             sourcesink_flow(timeModelSel,nodesModelSel,yearsSel,sourcesink_techs,commodity)
-            * timeLength(timeModelSel) * timeWeight(timeModelSel)
+            * timeLength(timeModelSel)
             * accounting_sourcesinkFlow(indicator_a,nodesModelSel,yearsSel,sourcesink_techs,commodity,"perFlow") )
         / timefrac
     )
