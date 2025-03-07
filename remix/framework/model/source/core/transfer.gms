@@ -642,7 +642,7 @@ transfer_linksTotal_MIP.up(linksModel,years,transfer_techs,vintage)
 * Add parameter for fixing capacities during myopic runs
 parameter transfer_linksDelta_upper(linksModel,years,transfer_techs);
 parameter transfer_linksDelta_lower(linksModel,years,transfer_techs);
-
+parameter transfer_linksDelta_decom(linksModel,years,transfer_techs);
 
 * ==== declaration of equations ====
 
@@ -693,7 +693,9 @@ Eq_transfer_linksBalance(linksModelToCalc,yearsSel,transfer_techs,vintage)
     + transfer_linksBuild(linksModelToCalc,yearsSel,transfer_techs,vintage)
         $transfer_availTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
     - transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
-        $transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage);
+        $transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
+    + transfer_linksDelta_decom(linksModelToCalc,yearsSel,transfer_techs,vintage)
+        $transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage);  
 
 * // ### Transfer Links Fixed Decommissioning
 * // Balances fixed link decommissioning.

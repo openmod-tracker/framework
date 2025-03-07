@@ -515,7 +515,7 @@ storage_unitsTotal_MIP.up(nodesModel,years,storage_techs,vintage)
 * Add parameter for fixing capacities during myopic runs
 parameter storage_unitsDelta_upper(nodesModel,years,storage_techs);
 parameter storage_unitsDelta_lower(nodesModel,years,storage_techs);
-
+parameter storage_unitsDelta_decom(nodesModel,years,storage_techs,vintage);
 
 * ==== declaration of equations ====
 
@@ -608,6 +608,8 @@ Eq_storage_unitsBalance(nodesModelSel,yearsSel,storage_techs,vintage)
     + storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
         $storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
     - storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
+        $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
+    + storage_unitsDelta_decom(nodesModelSel,yearsSel,storage_techs,vintage)
         $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage);
 
 * // ### Storage Units Fixed Decommission

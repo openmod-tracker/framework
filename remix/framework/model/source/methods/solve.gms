@@ -89,6 +89,18 @@ loop ( optiframeToCalc,
     storage_unitsDelta_lower(nodesModelToCalc,yearsToFix,storage_techs)
         $(storage_unitsDelta_lower(nodesModelToCalc,yearsToFix,storage_techs) < 0) = 0;
 
+    storage_unitsDelta_decom(nodesModelToCalc,yearsSel,storage_techs,vintage)
+        = storage_unitsDecom.lo(nodesModelToCalc,yearsSel,storage_techs,vintage)
+            - sum(yearsToCalc$(ord(yearsToCalc) = 1 and sameas(yearsToCalc, yearsSel)),
+                sum(years$sameas(years, yearsToCalc),
+                    storage_unitsTotal.l(nodesModelToCalc,years-1,storage_techs,vintage)
+                    $storage_usedTech(nodesModelToCalc,years-1,storage_techs,vintage)))
+            - sum((yearsToCalc)$(ord(yearsToCalc) > 1 and sameas(yearsToCalc, yearsSel)),
+                storage_unitsTotal.l(nodesModelToCalc,yearsToCalc-1,storage_techs,vintage)
+                    $storage_usedTech(nodesModelToCalc,yearsToCalc-1,storage_techs,vintage));
+    storage_unitsDelta_decom(nodesModelToCalc,yearsSel,storage_techs,vintage)
+        $(storage_unitsDelta_decom(nodesModelToCalc,yearsSel,storage_techs,vintage) < 0) = 0;
+
     storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         $storage_availTech(nodesModelToCalc,yearsToFix,storage_techs,vintage)
         = storage_unitsBuild.l(nodesModelToCalc,yearsToFix,storage_techs,vintage)
@@ -124,6 +136,18 @@ loop ( optiframeToCalc,
             - sum(vintage, transfer_linksTotal.l(linksModelToCalc,yearsToFix,transfer_techs,vintage));
     transfer_linksDelta_lower(linksModelToCalc,yearsToFix,transfer_techs)
         $(transfer_linksDelta_lower(linksModelToCalc,yearsToFix,transfer_techs) < 0) = 0;
+
+    transfer_linksDelta_decom(linksModelToCalc,yearsSel,transfer_techs,vintage)
+        = transfer_linksDecom.lo(linksModelToCalc,yearsSel,transfer_techs,vintage)
+            - sum(yearsToCalc$(ord(yearsToCalc) = 1 and sameas(yearsToCalc, yearsSel)),
+                sum(years$sameas(years, yearsToCalc),
+                    transfer_linksTotal.l(linksModelToCalc,years-1,transfer_techs,vintage)
+                    $transfer_usedTech(linksModelToCalc,years-1,transfer_techs,vintage)))
+            - sum((yearsToCalc)$(ord(yearsToCalc) > 1 and sameas(yearsToCalc, yearsSel)),
+                transfer_linksTotal.l(linksModelToCalc,yearsToCalc-1,transfer_techs,vintage)
+                    $transfer_usedTech(linksModelToCalc,yearsToCalc-1,transfer_techs,vintage));
+    transfer_linksDelta_decom(linksModelToCalc,yearsSel,transfer_techs,vintage)
+        $(transfer_linksDelta_decom(linksModelToCalc,yearsSel,transfer_techs,vintage) < 0) = 0;
 
     transfer_linksBuild.l(linksModelToCalc,yearsToFix,transfer_techs,vintage)
         $transfer_availTech(linksModelToCalc,yearsToFix,transfer_techs,vintage)
