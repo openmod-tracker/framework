@@ -38,7 +38,7 @@ activity step.
 
 ```python
 >>> m.profile.converter_activityprofile.loc[("R1_data", "2030", "WindOnshore", "upper"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
->>> m.profile.converter_activityprofile.fillna(0, inplace=True)
+>>> m.profile.converter_activityprofile = m.profile.converter_activityprofile.fillna(0)
 >>> m.parameter.converter_capacityparam.loc[("R1_data", "2030", "WindOnshore"), ("unitsLowerLimit", "unitsUpperLimit")] = (1, 1)
 >>> m.parameter.converter_coefficient.loc[("WindOnshore", "2030", "Powergeneration", "Electricity"), ("coefficient")] = 1
 >>> m.parameter.converter_techparam.loc[("WindOnshore", "2030"), "lifeTime"] = 10
@@ -52,7 +52,7 @@ This means that the solver will not try to solve the problem.
 
 ```python
 >>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"],] = [-n for n in [0.1, 0.2, 0.1, 0.1, 0.1, 0.1]]
->>> m.profile.sourcesink_profile.fillna(0, inplace=True)
+>>> m.profile.sourcesink_profile = m.profile.sourcesink_profile.fillna(0)
 >>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Electricity"), ("usesFixedProfile")] = 1
 
 ```

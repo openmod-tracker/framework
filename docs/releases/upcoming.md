@@ -1,70 +1,21 @@
-Small update with a few changes and a breaking change to input.
+Minor updates
 
-## Feature changes:
+## Feature changes
 
-* If you use the `Instance.parameter.add()` method, the list of available names
-  is now included in the error message, in case you specify a name, which is not
-  available (useful if you had a typo). (!415)
-* If you are using Gurobi as your solver, you can now specify the amount of
-  non-zeros above which a column will be treated as dense via the new "bardense"
-  argument. (!410)
-* Bugfix: The '_fill_ts': boolean variable in GDXEval.get_symbol can now be passed
-  down to read_gdx_symol and is not always True. This decreases the loading time
-  significantly. (!420)
-* The "barcolnz" parameter of the CPLEX solver is set to "bardense" if given
-  (previously only worked with Gurobi solver). It is overwriting the "barcolnz"
-  parameter if both are given. (!419)
-* Non-balanced storage modeling is now possible. The circular constraint is
-  removed for storage reservoirs that use the `reservoirparam` specification
-  `nonCircular`. On top of that, it is possible to provide an initial filling
-  level (level before the first time step) for a `nonCircular` storage with the
-  `initialLevel` parameter. (!368)
+None.
 
-## Technical changes:
+## Technical changes
 
-* `pytest-xdist` is only applied in the testing of `gitlab-ci` and not for local
-  installation. (!408)
-* `numpy` was constrained to `<2.0` because of incompatibility issues of a couple
-  of dependencies. (!411)
-* If very long file paths and the Gurobi solver with the dense columns option are
-  used, REMix crashed during decode("ascii"), "utf-8" is now used instead. (!412)
-* Previous template "merge_request" is now "Default" when opening up a new Merge
-Request on GitLab. (!421)
-* The obsolete parameter "linksDelta" is removed from the parameter list of
-  "transfer_linksparam", because it is not part of the framework anymore. The
-  same functionality can be achieved by using an indicator in
-  "accounting_indicatorbounds_links". (!423)
-* GDXEval class now automatically casts strings to a Path object in order to deal
-  with both Linux and Windows paths. (!424)
-* New parameters "converter_caps_novintage_ext" and "storage_caps_novintage_ext"
-  are defined to allow reporting of capacity limits correctly irrespective of
-  amount of vintage years. (!418)
-* Capacities to be decomissioned are adjusted to prevent infeasibilites in the
-  case of myopic optimization. (!407)
+None.
 
-## Breaking changes to input:
+## Breaking changes to input
 
-* The `Instance` class does not fill missing values with the default ones
-  anymore. Missing values are treated as 0 by GAMS. To retain the old behavior
-  of the `Instance` class, pass `fill_missing_with_defaults` to the `write`
-  method:
+None.
 
-  ```instance.write(fill_missing_with_defaults=True)```
+## Breaking changes to output
 
-  (!416)
+None.
 
-## Breaking changes to output:
+## Manually updated tests
 
-* Previously, units and links could be decommissioned before the end of their
-  lifeTime in certain cases. This is not possible anymore and alters model
-  output wherever it was cheaper before to decommission technologies with must-run
-  capacities in favor of expanding other technologies. (!418)
-* Upper and lower limits of converter and storage capacities are now reported
-  correctly, also for more than one vintage year. This was not the case
-  previously. (!418)
-
-## Manually updated tests:
-
-* All instances that had decommissioning in their results until now had to be
-  updated due to fixed capacity model, i.e. tests `carbonbudget`, `decom`,
-  `mga` and `pareto`. (!418)
+None.

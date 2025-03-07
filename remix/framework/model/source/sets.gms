@@ -17,11 +17,13 @@ $offListing
 ** // SET: timeData | Time data | OEO_00140043:time stamp | set_timedata.csv
 set timeData   "Time data describes the time steps of the input data." / t0001*t8760 /;
 
-
+$onVerbatim
 $if not set timeres        $setglobal timeres              1
+$offVerbatim
 
 $ifthen.timemap not exist "%instancedir%/map_aggregatetimemodel.csv"
 
+$onVerbatim
 $eval timeModelSteps ceil(card(timeData)/%timeres%)
 
 ** // SET: timeModel | Time model | OEO_00140043:time stamp | set_timemodel.csv
@@ -59,8 +61,6 @@ timefrac = (%timeendreal% - %timestart% + 1) / card(timeData) ;
 $else 
 timefrac = 1;
 $endif
-
-$onVerbatim
 
 set timeMappingHelper(timeData, timeModel, timeHelper) / #timeData : (#timeModel . #timeHelper) /;
 
@@ -105,9 +105,9 @@ timeLength(timeModel) = sum(timeData$timeMapping(timeData,timeModel), 1);
 
 set timeModelSel(timeModel) "Selected timesteps"
 
-
+$onVerbatim
 $if not set aggregatelinks   $setglobal aggregatelinks    1
-
+$offVerbatim
 
 * ==== model regions ====
 * Developer note: Nodes model comprises of OEO_00020035 (considered region i.e. Europe) OEO_00020032 (study region i.e. Germany)  OEO_00020036 (interacting region i.e. France) and OEO_00020034:study subregion (study subregion i.e. Baden-Württemberg)
@@ -439,13 +439,13 @@ links_aggregateTemp(linksModel,linksData,nodesModel,nodesModel_a)
         and map_linksModelToNodes(linksModel,nodesModel,nodesModel_a))
     = yes;
 
-set links_aggregate(linksModel,linksData)  "Associates identifiers with ther respective data links" ;
+set links_aggregate(linksModel,linksData)  "Associates identifiers with their respective data links" ;
 option links_aggregate < links_aggregateTemp;
 
 $onVerbatim
 $else.aggregateLinks
 $offVerbatim
-set links_aggregate(linksModel,linksData)  "Associates identifiers with ther respective data links" ;
+set links_aggregate(linksModel,linksData)  "Associates identifiers with their respective data links" ;
 links_aggregate(linksModel,linksData)
     $(ord(linksModel) = ord(linksData))
     = yes;

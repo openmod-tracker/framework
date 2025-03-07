@@ -14,3 +14,4 @@ set pareto / pareto0 * pareto%paretopoints% /;
 set pareto_act(pareto);
 pareto_act(pareto)$(ord(pareto) = 1) = yes;
 $endif.method
+$offVerbatim

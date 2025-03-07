@@ -3,87 +3,10 @@
 
 $onVerbatim
 $iftheni.method %method%==pareto
+$offVerbatim
 
-$ifi not "%gams.optdir%"=="" $if not dexist "%gams.optdir%" put_utility 'exec' / 'mkdir -p %gams.optdir%'
-
-* ==== global options ====
-$if not set solver        $set solver            cplex
-$if not set holdfixed     $set holdfixed         1
-$if not set optfile       $set optfile           1
-$if not set crossover     $set crossover         0
-$if not set threads       $set threads           8
-$if not set accuracy      $set accuracy          1e-6
-$if not set names         $set names             0
-$if not set rerun         $set rerun             0
-$if not set pathopt       $set pathopt           foresight
-
-if ((sum(nodesModelToCalc, 1)<40 and sum(timeModelToCalc, 1)<25),
-   option limrow=100000, limcol=100000;
-else
-   option limrow=0, limcol=0, solprint=off;
-);
-
-$setenv GDXCOMPRESS 1
-
-option MIP = %solver%;
-option reslim = 259200;
-option optcr = 1e-2;
-remix.optfile = %optfile%;
-
-
-* ==== configure optionfiles ====
-
-$iftheni.solver %solver%==cplex
-file opt / "%gams.optdir%cplex.opt" /;
-put opt;
-$ife %debug%=0 $ife %names%=0 put "names no" /;
-put "lpmethod 4" /;
-put "rerun no" /;
-$ife %crossover%=0 put "solutiontype 2" /;
-put "threads %threads%" /;
-put "barepcomp %accuracy%" /;
-$if set cpumask put "cpumask %cpumask%" /;
-putclose;
-
-file opt_pareto / "%gams.optdir%cplex.o99" /;
-put opt_pareto;
-$ife %debug%=0 $ife %names%=0 put "names no" /;
-* put "advind 0" /;
-put "lpmethod 4" /;
-put "rerun no" /;
-$ife %crossover%=0 put "solutiontype 2" /;
-put "threads %threads%" /;
-put "barepcomp %accuracy%" /;
-$if set cpumask put "cpumask %cpumask%" /;
-putclose;
-
-$elseifi.solver %solver%==gurobi
-file opt / "%gams.optdir%gurobi.opt" /;
-put opt;
-$ife %debug%=0 $ife %names%=0 put "names no" /;
-$ife %rerun%=1 put "rerun 1" /;
-put "method 2" /;
-put "mipgap 1e-3" /;
-put "nonConvex 2" /;
-put "threads %threads%" /;
-put "barconvtol %accuracy%" /;
-putclose;
-
-file opt_pareto / "%gams.optdir%gurobi.o99" /;
-put opt_pareto;
-$ife %debug%=0 $ife %names%=0 put "names no" /;
-$ife %rerun%=1 put "rerun 1" /;
-put "method 2" /;
-put "threads %threads%" /;
-put "barconvtol %accuracy%" /;
-putclose;
-
-
-$else.solver
-$abort "No valid solver specified. Used solvers are CPLEX, Gurobi, XPRESS, or Convert"
-
-$endif.solver
-
+$include "%sourcedir%/solver_options/defaults.gms"
+$include "%sourcedir%/solver_options/write.gms"
 
 * ==== initial solution ====
 
@@ -122,7 +45,9 @@ loop ( optiframeToCalc,
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 * Optimize and log values
+$onVerbatim
     remix.holdFixed = %holdfixed%;
+$offVerbatim
 
 put_utility 'log' / 'Running base optimization ';
 
@@ -148,7 +73,9 @@ pareto_act(pareto) = no;
 variable pareto_objective;
 
 parameter pareto_points(pareto);
+$onVerbatim
 pareto_points(pareto) = (%paretofactor% - 1) / %paretopoints% * (ord(pareto) - 1);
+$offVerbatim
 
 equation Eq_pareto_limitObjective(accNodesModel,accYears,indicator);
 Eq_pareto_limitObjective(accNodesModel,accYears,indicator)
@@ -178,17 +105,21 @@ model remix_pareto
 
 $set modeltype MIP
 
+$onVerbatim
 option %modeltype% = %solver%;
 
 remix_pareto.holdFixed = %holdfixed%;
-remix_pareto.optfile = 99;
+$offVerbatim
+remix_pareto.optfile = 1;
 
 loop(pareto$(ord(pareto) > 1),
     pareto_act(pareto) = yes;
 
 put_utility 'log' / 'Running pareto point ' (ord(pareto)-1):0:0 ;
 
+$onVerbatim
     solve remix_pareto maximizing pareto_objective using %modeltype%;
+$offVerbatim
 
 $include "%sourcedir%/postcalc/definition.gms"
     pareto_act(pareto) = no;

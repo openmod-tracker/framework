@@ -152,7 +152,7 @@ interest for this introduction.
 
 ```python
 >>> m.profile.sourcesink_profile.loc[("R1_data", "2030", "Demand", "Electricity", "fixed"), ["t0001", "t0002", "t0003", "t0004", "t0005", "t0006"]] = [0, -1, -2, -3, -4, -5]
->>> m.profile.sourcesink_profile.fillna(0, inplace=True)
+>>> m.profile.sourcesink_profile = m.profile.sourcesink_profile.fillna(0)
 >>> m.parameter.sourcesink_config.loc[("R1_data", "2030", "Demand", "Electricity"), "usesFixedProfile"] = 1
 
 ```
@@ -281,11 +281,11 @@ CO<sub>2</sub> emission sink and the associated CO<sub>2</sub> cost with the
 flow of CO<sub>2</sub> emissions to the sink.
 
 ```python
->>> m.parameter.converter_coefficient.drop(("CoalPowerPlant", "2030", "Powergeneration", "CO2"), inplace=True)
+>>> m.parameter.converter_coefficient = m.parameter.converter_coefficient.drop(("CoalPowerPlant", "2030", "Powergeneration", "CO2"))
 
->>> m.parameter.sourcesink_annualsum.drop(("R1_data", "2030", "Emissions", "CO2"), inplace=True)
->>> m.parameter.sourcesink_config.drop(("R1_data", "2030", "Emissions", "CO2"), inplace=True)
->>> m.parameter.accounting_sourcesinkflow.drop(("CO2Cost", "global", "2030", "Emissions", "CO2"), inplace=True)
+>>> m.parameter.sourcesink_annualsum = m.parameter.sourcesink_annualsum.drop(("R1_data", "2030", "Emissions", "CO2"))
+>>> m.parameter.sourcesink_config = m.parameter.sourcesink_config.drop(("R1_data", "2030", "Emissions", "CO2"))
+>>> m.parameter.accounting_sourcesinkflow = m.parameter.accounting_sourcesinkflow.drop(("CO2Cost", "global", "2030", "Emissions", "CO2"))
 
 ```
 

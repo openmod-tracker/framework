@@ -328,14 +328,6 @@ storage_reservoirParam(nodesModel,years,storage_techs,"unitsBuild")
   = sum((accNodesModel,accYears,vintage)
           $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
         storage_units(accNodesModel,accYears,storage_techs,vintage,"build"));
-storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
-  = sum((accNodesModel,accYears,vintage)
-          $(sameas(accNodesModel,nodesModel) and sameas(accYears,years)),
-        storage_units(accNodesModel,accYears,storage_techs,vintage,"total"));
-storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
-  = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
-storage_reservoirParam(nodesModel,years,storage_techs,"noExpansion")
-  = yes;
 $endif.cfgdx
 
 * ==== aggregation of profiles ====
@@ -481,7 +473,14 @@ loop(years,
 
 * Set initial state for planned units
 storage_unitsTotal.l(nodesModel,years,storage_techs,vintage)
-  = storage_unitsPlanned(nodesModel,years,storage_techs,vintage)
+  = storage_unitsPlanned(nodesModel,years,storage_techs,vintage);
+
+$iftheni.fcfgdx not %fixedcapsfromgdx%==None
+storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
+  = sum(vintage,storage_unitsTotal.l(nodesModel,years,storage_techs,vintage));
+storage_reservoirParam(nodesModel,years,storage_techs,"unitsLowerLimit")
+  = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit");
+$endif.fcfgdx
 
 * Calculate if planned unit expansion is bounded by upper and lower limits
 set storage_unitBoundsFixed(nodesModel,years,storage_techs);
@@ -1106,10 +1105,12 @@ Model M_storage
   Eq_storage_unitsTotalMIP
   Eq_storage_levelLowerLimit
   Eq_storage_levelUpperLimit
+$onVerbatim
 $iftheni.pips %method%==pips
 $else.pips
   Eq_storage_losses
 $endif.pips
+$offVerbatim
   Eq_storage_unitsBalanceStates
   Eq_storage_unitsUpperLimitPerState
   Eq_storage_unitsStatesNoRecovery

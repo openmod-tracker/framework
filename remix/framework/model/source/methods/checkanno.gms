@@ -11,11 +11,12 @@ File checkfile / '%gams.scrDir%checkanno.gms' /; put checkfile;
 $offVerbatim
 $onputV
 * == start of script ==
-
+$onVerbatim
 $if not set jacFileName $abort --jacFileName missing
 $if not set maxStages   $set maxStages 1000
 
 $GDXIN '%jacFileName%'
+$offVerbatim
 $onempty
 
 Set i(*) Equation names ;
@@ -41,14 +42,18 @@ $LOADDC A
 
 Set ANl(i,j) Non-linear Jacobian indicator / /;
 
+$onVerbatim
 Set s stages /0*%maxStages%/;
+$offVerbatim
 Scalar maxVarStage; maxVarStage = smax(j, x.stage(j));
 Scalar blocks; blocks = maxVarStage-1;
 
+$onVerbatim
 if (maxVarStage+1>%maxStages%,
   put_utility 'log' / 'Increase --maxStages to at least ' (maxVarStage+2):0:0 ' for a proper report';
 );
 Abort$(maxVarStage+1>%maxStages%)   'More stages found than given by --maxStages'
+$offVerbatim
 
 Set A_ji_nz(j,i); Option A_ji_nz < A;
 $if set skipFix Option clear=A;
@@ -117,6 +122,7 @@ $endif.skipCheck
 
 
 * Fix the annotation if problems have been found
+$onVerbatim
 $setnames '%jacFileName%' fp fn fe
 $ifthen.skipFix not set skipFix
   parameter repSize(s,*) / /; option repSize:0:1:1;
@@ -134,9 +140,9 @@ $ifthen.skipFix not set skipFix
   );
 $endif.skipFix
 
-
 * Report the annotation statistics
 $ifthen.skipStats not set skipStats
+$offVerbatim
 
 * Calculate the annotation key indicators based on A
 Scalar vars; vars = card(j);
@@ -197,12 +203,14 @@ if (nb_link_equs_local_pb > 2000,
 );
 
 * Write the annotation key indicators to csv, use the jacFileName
+$onVerbatim
 File results / '%fp%%fn%_stats.csv' /;
 results.pc = 5;
 put results;
 put 'Instance', '%jacFileName%' /;
 put 'Datetime', '%system.date% %system.time%'  /;
 put 'Version', '0.10' /;
+$offVerbatim
 
 $ifthen.skipCheck not set skipCheck
   if (badAnnotation,

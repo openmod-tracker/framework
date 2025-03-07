@@ -307,12 +307,14 @@ accounting_perIndicator(indicator,indicator_a,accNodesModel,accYears,pc_accounti
 set activeIndicators(accNodesModel,accYears,indicator);
 activeIndicators(accNodesModel,accYears,indicator)
    $((accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0
+$onVerbatim
 $iftheni.mga %method%==mga
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"mga") <> 0
 $endif.mga
 $iftheni.pareto %method%==pareto
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"pareto") <> 0
 $endif.pareto
+$offVerbatim
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useFixed") <> 0
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useLower") <> 0
       or accounting_indicatorBounds(accNodesModel,accYears,indicator,"useUpper") <> 0 )
