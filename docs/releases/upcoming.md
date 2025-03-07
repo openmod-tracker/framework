@@ -13,7 +13,7 @@ model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
 
 ## Technical changes
 
-None.
+* update tutorials by including new accYears index (!438)
 
 ## Breaking changes to input
 
