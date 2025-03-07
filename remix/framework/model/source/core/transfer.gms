@@ -642,7 +642,7 @@ transfer_linksTotal_MIP.up(linksModel,years,transfer_techs,vintage)
 * Add parameter for fixing capacities during myopic runs
 parameter transfer_linksDelta_upper(linksModel,years,transfer_techs);
 parameter transfer_linksDelta_lower(linksModel,years,transfer_techs);
-parameter transfer_linksDelta_decom(linksModel,years,transfer_techs);
+parameter transfer_linksDelta_decom(linksModel,years,transfer_techs,vintage);
 
 * ==== declaration of equations ====
 
