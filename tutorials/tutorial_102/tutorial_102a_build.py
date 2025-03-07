@@ -88,9 +88,9 @@ converter_techParam
 converter_capacityParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.set.nodesdata, m.set.yearssel, ["Battery"]])
 )
-converter_capacityParam.loc[
-    idx["R1_data", :, "Battery"], "unitsUpperLimit"
-] = 30  # GW_el
+converter_capacityParam.loc[idx["R1_data", :, "Battery"], "unitsUpperLimit"] = (
+    30  # GW_el
+)
 converter_capacityParam = converter_capacityParam.dropna()
 
 m.parameter.add(converter_capacityParam, "converter_capacityparam")
@@ -122,12 +122,12 @@ converter_coefficient = pd.DataFrame(
 converter_coefficient.loc[
     idx["Battery", :, "Charge", "Elec"], "coefficient"
 ] = -1  # GW_el
-converter_coefficient.loc[
-    idx["Battery", :, "Charge", "Elec_LiIon"], "coefficient"
-] = 0.95  # GW_el in LiIon
-converter_coefficient.loc[
-    idx["Battery", :, "Discharge", "Elec"], "coefficient"
-] = 1  # GW_el
+converter_coefficient.loc[idx["Battery", :, "Charge", "Elec_LiIon"], "coefficient"] = (
+    0.95  # GW_el in LiIon
+)
+converter_coefficient.loc[idx["Battery", :, "Discharge", "Elec"], "coefficient"] = (
+    1  # GW_el
+)
 converter_coefficient.loc[
     idx["Battery", :, "Discharge", "Elec_LiIon"], "coefficient"
 ] = -1.05  # GW_el in LiIon
@@ -139,24 +139,24 @@ converter_coefficient
 # "accounting_converterUnits"
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["Battery"], m.set.yearssel]
+        [["Invest", "OMFix"], ["global"], ["horizon"], ["Battery"], m.set.yearssel]
     )
 )
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Battery", "2030"], "perUnitBuild"
+    idx["Invest", "global", "horizon", "Battery", "2030"], "perUnitBuild"
 ] = 50  # million EUR / unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Battery", "2030"], "useAnnuity"
+    idx["Invest", "global", "horizon", "Battery", "2030"], "useAnnuity"
 ] = 1  # binary yes/no
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Battery", "2030"], "amorTime"
+    idx["Invest", "global", "horizon", "Battery", "2030"], "amorTime"
 ] = 25  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "Battery", "2030"], "interest"
+    idx["Invest", "global", "horizon", "Battery", "2030"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "Battery", "2030"], "perUnitTotal"
+    idx["OMFix", "global", "horizon", "Battery", "2030"], "perUnitTotal"
 ] = 0.75  # million EUR per unit and year
 accounting_converterUnits = accounting_converterUnits.fillna(0)
 
@@ -209,9 +209,9 @@ storage_sizeParam
 storage_reservoirParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.set.nodesdata, m.set.yearssel, ["Battery"]])
 )
-storage_reservoirParam.loc[
-    idx["R1_data", :, "Battery"], "unitsUpperLimit"
-] = 30  # units
+storage_reservoirParam.loc[idx["R1_data", :, "Battery"], "unitsUpperLimit"] = (
+    30  # units
+)
 storage_reservoirParam = storage_reservoirParam.dropna()
 
 m.parameter.add(storage_reservoirParam, "storage_reservoirparam")
@@ -221,17 +221,19 @@ storage_reservoirParam
 # accounting for costs of storage
 accounting_storageUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["Battery"], m.set.yearssel]
+        [["Invest", "OMFix"], ["global"], ["horizon"], ["Battery"], m.set.yearssel]
     )
 )
 
-accounting_storageUnits.loc[idx["Invest", :, :, :], "perUnitBuild"] = (
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "perUnitBuild"] = (
     105.5 * 8
 )  # Since our storage unit can store 8 GWh we need to scale the million EUR/GWh value with 8
-accounting_storageUnits.loc[idx["Invest", :, :, :], "useAnnuity"] = 1
-accounting_storageUnits.loc[idx["Invest", :, :, :], "amorTime"] = 25
-accounting_storageUnits.loc[idx["Invest", :, :, :], "interest"] = 0.06
-accounting_storageUnits.loc[idx["OMFix", :, :, :], "perUnitTotal"] = 105.5 * 8 * 0.015
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "useAnnuity"] = 1
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "amorTime"] = 25
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "interest"] = 0.06
+accounting_storageUnits.loc[idx["OMFix", :, :, :, :], "perUnitTotal"] = (
+    105.5 * 8 * 0.015
+)
 accounting_storageUnits = accounting_storageUnits.fillna(0)
 
 m.parameter.add(accounting_storageUnits, "accounting_storageunits")
