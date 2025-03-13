@@ -279,10 +279,10 @@ converter_capacityParam = pd.DataFrame(
 )
 converter_capacityParam.loc[idx["R1_data", :, "CCGT"], "unitsUpperLimit"] = 100  # GW_el
 converter_capacityParam.loc[idx["R1_data", :, "CCGT"], "unitsLowerLimit"] = 0  # GW_el
-converter_capacityParam.loc[idx["R1_data", :, "PV"], "unitsUpperLimit"] = 40  # GW_el
+converter_capacityParam.loc[idx["R1_data", :, "PV"], "unitsUpperLimit"] = 80  # GW_el
 converter_capacityParam.loc[idx["R1_data", :, "PV"], "unitsLowerLimit"] = 0  # GW_el
 converter_capacityParam.loc[idx["R1_data", :, "WindOnshore"], "unitsUpperLimit"] = (
-    60  # GW_el
+    120  # GW_el
 )
 converter_capacityParam.loc[idx["R1_data", :, "WindOnshore"], "unitsLowerLimit"] = (
     0  # GW_el
