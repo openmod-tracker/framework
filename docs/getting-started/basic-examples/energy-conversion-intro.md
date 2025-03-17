@@ -143,10 +143,10 @@ Since the variable cost given from the table is relative to the generation of a 
 
 In a first setup we only want to look at the operation of the methanation and do not investigate investment.
 Therefore, we only need a few more settings to finalize our model.
-We have to add a `lifeTime` value other than zero, otherwise the converter is not available in the model. We also have to add `noExpansion` to define that the model has not the degree of freedom to build new `Methanation` units or decomission the existing one:
+We have to add a `lifeTime` value other than zero, otherwise the converter is not available in the model. We also have to add `noExpansion` to define that the model has not the degree of freedom to build new `Methanation` units or decommission the existing one:
 
 ```python
->>> su.parameter.converter_capacityparam.loc[("R1_data", "2030", "Methanation"), "noExpansion"] = 1 # using no expansion/decomissioning
+>>> su.parameter.converter_capacityparam.loc[("R1_data", "2030", "Methanation"), "noExpansion"] = 1 # using no expansion/decommissioning
 >>> su.parameter.converter_techparam.loc[("Methanation", "2030"), "lifeTime"] = 40 # years
 
 ```

@@ -6,7 +6,11 @@ OMVar
 SystemCost
 Carbon
 Slack_Carbon
-Delta_PV
-Delta_Wind
+Delta_PV_2030
+Delta_PV_2040
+Delta_PV_2050
+Delta_Wind_2030
+Delta_Wind_2040
+Delta_Wind_2050
 Slack_Delta_PV
 Slack_Delta_Wind
