@@ -23,6 +23,7 @@ $endif.gdx_metadata
     map_nodesAccounting
 
     indicator_accounting
+    indicator_accounting_var
     indicator_accounting_ref
     indicator_accounting_comp
     indicator_accounting_detailed

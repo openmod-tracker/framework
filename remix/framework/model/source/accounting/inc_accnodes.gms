@@ -3,9 +3,9 @@
 
 * == variable indicators ==
     sum((accNodesModel_a,accYears_a,indicator_a)
-        $(compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_a,accYears_a,indicator_a)
-            and (variableIndicators(accNodesModel_a,accYears_a,indicator_a))),
-        compoundIndicatorsExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_a,accYears_a,indicator_a)
+        $(compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+            and variableIndicators(accNodesModel_a,accYears_a,indicator_a)),
+        compoundIndicators(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
         * accounting_indicator(accNodesModel_a,accYears_a,indicator_a)
         )
 
