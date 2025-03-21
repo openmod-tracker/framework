@@ -28,8 +28,10 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
                 $(converter_decomTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
                     and converter_techParam(converter_techs,vintage,"freeDecom")),
         converter_unitsDecom.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
-        * accounting_converterUnits(indicator,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"perUnitDecom")
+        * accounting_converterUnits(indicator,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"perUnitDecom") )
 
+    + sum ((converter_techs(techs),vintage)
+                $converter_usedTech(nodesModelToCalc,yearsToCalc,converter_techs,vintage),
         + converter_unitsTotal.l(nodesModelToCalc,yearsToCalc,converter_techs,vintage)
         * accounting_converterUnits(indicator,nodesModelToCalc,yearsToCalc,converter_techs,vintage,"perUnitTotal") )
 
@@ -201,9 +203,9 @@ indicator_accounting(%selscen%accNodesModel,accYears,indicator)
             $compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a), 1)
     =
     + sum((accNodesModel_a,accYears_a,indicator_a)
-            $(compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+            $(compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_a,accYears_a,indicator_a)
                 and variableIndicators(accNodesModel_a,accYears_a,indicator_a)),
-        compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_a,accYears_a,indicator_a)
         * accounting_indicator.l(accNodesModel_a,accYears_a,indicator_a))
 
     + sum((accNodesModel_a,accYears_a,indicator_a)
@@ -218,7 +220,7 @@ indicator_accounting(%selscen%accNodesModel,accYears,indicator)
 indicator_accounting_comp(%selscen%accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
     $compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
     =
-        compoundIndicatorsFull(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a)
+        compoundIndicatorsFullExt(accNodesModel,accYears,indicator,accNodesModel_a,accYears_a,indicator_a,accNodesModel_a,accYears_a,indicator_a)
         * accounting_indicator.l(accNodesModel_a,accYears_a,indicator_a)
             $variableIndicators(accNodesModel_a,accYears_a,indicator_a)
 
