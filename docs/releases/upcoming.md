@@ -13,7 +13,8 @@ model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
 
 ## Technical changes
 
-None.
+* Fixed a bug in the postcalc reporting which omitted still-to-pay investments
+  from previous periods (!440)
 
 ## Breaking changes to input
 
