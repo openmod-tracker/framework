@@ -172,16 +172,16 @@ converter_coefficient
 # accounting converter units
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["EVs_CC"], m.set.yearssel]
+        [["Invest", "OMFix"], ["global"], ["horizon"], ["EVs_CC"], m.set.yearssel]
     )
 ).sort_index()
-accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "perUnitBuild"] = (
+accounting_converterUnits.loc[idx["Invest", :, :, "EVs_CC", :], "perUnitBuild"] = (
     0.0  # Mio EUR / unit
 )
-accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "amorTime"] = 30
-accounting_converterUnits.loc[idx["Invest", :, "EVs_CC", :], "interest"] = 0.06
-accounting_converterUnits.loc[idx["OMFix", :, "EVs_CC", :], "perUnitTotal"] = 16.0
+accounting_converterUnits.loc[idx["Invest", :, :, "EVs_CC", :], "useAnnuity"] = 1
+accounting_converterUnits.loc[idx["Invest", :, :, "EVs_CC", :], "amorTime"] = 30
+accounting_converterUnits.loc[idx["Invest", :, :, "EVs_CC", :], "interest"] = 0.06
+accounting_converterUnits.loc[idx["OMFix", :, :, "EVs_CC", :], "perUnitTotal"] = 16.0
 accounting_converterUnits = accounting_converterUnits.fillna(0)
 
 m.parameter.add(accounting_converterUnits, "accounting_converterunits")
@@ -191,16 +191,23 @@ accounting_converterUnits
 # (charging infrastructure activities towards energy system)
 accounting_converterActivity = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["OMVar"], ["global"], ["EVs_CC"], m.set.yearssel, ["Charge", "Discharge"]]
+        [
+            ["OMVar"],
+            ["global"],
+            ["horizon"],
+            ["EVs_CC"],
+            m.set.yearssel,
+            ["Charge", "Discharge"],
+        ]
     )
 )
 accounting_converterActivity["perActivity"] = 0.0
 # Add values (KEur/MWh)
 accounting_converterActivity.loc[
-    idx["OMVar", :, "EVs_CC", :, "Charge"], "perActivity"
+    idx["OMVar", :, :, "EVs_CC", :, "Charge"], "perActivity"
 ] = 0.001
 accounting_converterActivity.loc[
-    idx["OMVar", :, "EVs_CC", :, "Discharge"], "perActivity"
+    idx["OMVar", :, :, "EVs_CC", :, "Discharge"], "perActivity"
 ] = 0.001
 
 m.parameter.add(accounting_converterActivity, "accounting_converteractivity")
@@ -359,15 +366,15 @@ storage_sizeParam
 # accounting for the storage unit
 accounting_storageUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["EV_Storage"], m.set.yearssel]
+        [["Invest", "OMFix"], ["global"], ["horizon"], ["EV_Storage"], m.set.yearssel]
     )
 )
 # Since our storage unit can store 1 GWh we need to scale the Mio  EUR / GWh value
-accounting_storageUnits.loc[idx["Invest", :, :, :], "perUnitBuild"] = 0 * 1
-accounting_storageUnits.loc[idx["Invest", :, :, :], "useAnnuity"] = 1
-accounting_storageUnits.loc[idx["Invest", :, :, :], "amorTime"] = 15
-accounting_storageUnits.loc[idx["Invest", :, :, :], "interest"] = 0.06
-accounting_storageUnits.loc[idx["OMFix", :, :, :], "perUnitTotal"] = 0 * 1 * 0.015
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "perUnitBuild"] = 0 * 1
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "useAnnuity"] = 1
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "amorTime"] = 15
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "interest"] = 0.06
+accounting_storageUnits.loc[idx["OMFix", :, :, :, :], "perUnitTotal"] = 0 * 1 * 0.015
 accounting_storageUnits = accounting_storageUnits.dropna(how="all").fillna(0)
 
 m.parameter.add(accounting_storageUnits, "accounting_storageunits")
@@ -656,16 +663,16 @@ converter_coefficient
 # %%
 accounting_converterUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["EVs_UC"], m.set.yearssel]
+        [["Invest", "OMFix"], ["global"], ["horizon"], ["EVs_UC"], m.set.yearssel]
     )
 ).sort_index()
-accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "perUnitBuild"] = (
+accounting_converterUnits.loc[idx["Invest", :, :, "EVs_UC", :], "perUnitBuild"] = (
     0.0  # Mio EUR / unit
 )
-accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "amorTime"] = 30
-accounting_converterUnits.loc[idx["Invest", :, "EVs_UC", :], "interest"] = 0.06
-accounting_converterUnits.loc[idx["OMFix", :, "EVs_UC", :], "perUnitTotal"] = 16.0
+accounting_converterUnits.loc[idx["Invest", :, :, "EVs_UC", :], "useAnnuity"] = 1
+accounting_converterUnits.loc[idx["Invest", :, :, "EVs_UC", :], "amorTime"] = 30
+accounting_converterUnits.loc[idx["Invest", :, :, "EVs_UC", :], "interest"] = 0.06
+accounting_converterUnits.loc[idx["OMFix", :, :, "EVs_UC", :], "perUnitTotal"] = 16.0
 accounting_converterUnits = accounting_converterUnits.fillna(0)
 
 m.parameter.add(accounting_converterUnits, "accounting_converterunits")
@@ -676,17 +683,17 @@ accounting_converterUnits
 # system)
 accounting_converterActivity = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["OMVar"], ["global"], ["EVs_UC"], m.set.yearssel, ["Charge", "Discharge"]]
+        [["OMVar"], ["global"], ["horizon"], ["EVs_UC"], m.set.yearssel, ["Charge", "Discharge"]]
     )
 )
 accounting_converterActivity["perActivity"] = 0.0
 
 # Add values (KEur/MWh)
 accounting_converterActivity.loc[
-    idx["OMVar", :, "EVs_UC", :, "Charge"], "perActivity"
+    idx["OMVar", :, :, "EVs_UC", :, "Charge"], "perActivity"
 ] = 0.001  # kEur/MWh
 accounting_converterActivity.loc[
-    idx["OMVar", :, "EVs_UC", :, "Discharge"], "perActivity"
+    idx["OMVar", :, :, "EVs_UC", :, "Discharge"], "perActivity"
 ] = 0.001  # kEur/MWh
 
 m.parameter.add(accounting_converterActivity, "accounting_converteractivity")

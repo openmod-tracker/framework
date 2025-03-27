@@ -129,40 +129,40 @@ slack_indexes = ["Slack_Delta_PV", "Slack_Delta_Wind"]
 accounting_indicatorBounds_global.loc[
     idx[:, :, "SystemCost"], "obj"
 ] = -1  # minimization of system costs
-accounting_indicatorBounds_global.loc[
-    idx[:, :, "SystemCost"], "endyear"
-] = 10  # duration of the last period (used for discounting cost)
-accounting_indicatorBounds_global.loc[
-    idx[:, :, "SystemCost"], "integral"
-] = 1  # if enabled, indicator will also be accounted for years between yearssel
-accounting_indicatorBounds_global.loc[
-    idx[:, :, "SystemCost"], "discount"
-] = 0.01  # social discount rate
+accounting_indicatorBounds_global.loc[idx[:, :, "SystemCost"], "endyear"] = (
+    10  # duration of the last period (used for discounting cost)
+)
+accounting_indicatorBounds_global.loc[idx[:, :, "SystemCost"], "integral"] = (
+    1  # if enabled, indicator will also be accounted for years between yearssel
+)
+accounting_indicatorBounds_global.loc[idx[:, :, "SystemCost"], "discount"] = (
+    0.01  # social discount rate
+)
 
 # Emissions of Germany, Italy, Switzerland and France in 2019:
 # 1388270.0 kilotonnes/a
 # Calculated from: https://edgar.jrc.ec.europa.eu/report_2020
 # From which 80% of these emissions across 2020, 2030, 2040 and 2050:
 # 4442464.0 kilotonnes
-accounting_indicatorBounds_global.loc[
-    idx[:, :, "Carbon"], "upperValue"
-] = 8000000.0  # rounded value
-accounting_indicatorBounds_global.loc[
-    idx[:, :, "Carbon"], "endyear"
-] = 10  # duration of the last period (used for discounting emissions)
-accounting_indicatorBounds_global.loc[
-    idx[:, :, "Carbon"], "integral"
-] = 1  # if enabled, indicator will also be accounted for years between yearssel
-accounting_indicatorBounds_global.loc[
-    idx[:, :, "Carbon"], "useUpper"
-] = 1  # parameter to indicate the model to use the `upperValue` field
+accounting_indicatorBounds_global.loc[idx[:, :, "Carbon"], "upperValue"] = (
+    8000000.0  # rounded value
+)
+accounting_indicatorBounds_global.loc[idx[:, :, "Carbon"], "endyear"] = (
+    10  # duration of the last period (used for discounting emissions)
+)
+accounting_indicatorBounds_global.loc[idx[:, :, "Carbon"], "integral"] = (
+    1  # if enabled, indicator will also be accounted for years between yearssel
+)
+accounting_indicatorBounds_global.loc[idx[:, :, "Carbon"], "useUpper"] = (
+    1  # parameter to indicate the model to use the `upperValue` field
+)
 
-accounting_indicatorBounds_global.loc[
-    idx[:, :, "Slack_Carbon"], "isVariable"
-] = 1  # parameter to indicate that this is a free variable
-accounting_indicatorBounds_global.loc[
-    idx[:, :, "Slack_Carbon"], "useLower"
-] = 1  # use the lower level of this variable
+accounting_indicatorBounds_global.loc[idx[:, :, "Slack_Carbon"], "isVariable"] = (
+    1  # parameter to indicate that this is a free variable
+)
+accounting_indicatorBounds_global.loc[idx[:, :, "Slack_Carbon"], "useLower"] = (
+    1  # use the lower level of this variable
+)
 
 accounting_indicatorBounds_deltas = pd.DataFrame(
     index=pd.MultiIndex.from_product(
@@ -304,22 +304,22 @@ m.set.add(
 converter_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([m.set.converter_techs, ["2020"]])
 )
-converter_techParam.loc[
-    idx[["CCGT", "OCGT", "GreenImport"], :], "lifeTime"
-] = 30  # years
+converter_techParam.loc[idx[["CCGT", "OCGT", "GreenImport"], :], "lifeTime"] = (
+    30  # years
+)
 converter_techParam.loc[
     idx[["CCGT", "OCGT", "GreenImport", "LiIon"], :], "activityUpperLimit"
 ] = 1  # availability of technology
 
 converter_techParam.loc[idx["PV"], "lifeTime"] = 20  # years
-converter_techParam.loc[
-    idx["PV"], "activityUpperLimit"
-] = 0  # this value will be replaced later on with the normalized feed-in profile
+converter_techParam.loc[idx["PV"], "activityUpperLimit"] = (
+    0  # this value will be replaced later on with the normalized feed-in profile
+)
 
 converter_techParam.loc[idx[["WindOnshore", "LiIon"], :], "lifeTime"] = 25
-converter_techParam.loc[
-    idx["WindOnshore"], "activityUpperLimit"
-] = 0  # this value will be replaced later on with the normalized feed-in profile
+converter_techParam.loc[idx["WindOnshore"], "activityUpperLimit"] = (
+    0  # this value will be replaced later on with the normalized feed-in profile
+)
 
 m.parameter.add(converter_techParam, "converter_techparam")
 converter_techParam
@@ -355,38 +355,38 @@ converter_coefficient = pd.DataFrame(
         ]
     )
 )
-converter_coefficient.loc[
-    idx["CCGT", :, "Powergen", "Elec"], "coefficient"
-] = 1  # GWh_el
+converter_coefficient.loc[idx["CCGT", :, "Powergen", "Elec"], "coefficient"] = (
+    1  # GWh_el
+)
 converter_coefficient.loc[
     idx["CCGT", :, "Powergen", "CH4"], "coefficient"
 ] = -1.59  # GWh_ch
 
-converter_coefficient.loc[
-    idx["OCGT", :, "Powergen", "Elec"], "coefficient"
-] = 1  # GWh_el
+converter_coefficient.loc[idx["OCGT", :, "Powergen", "Elec"], "coefficient"] = (
+    1  # GWh_el
+)
 converter_coefficient.loc[
     idx["OCGT", :, "Powergen", "CH4"], "coefficient"
 ] = -2.13  # GWh_ch
 
 converter_coefficient.loc[idx["PV", :, "Powergen", "Elec"], "coefficient"] = 1  # GWh_el
-converter_coefficient.loc[
-    idx["WindOnshore", :, "Powergen", "Elec"], "coefficient"
-] = 1  # GWh_el
-converter_coefficient.loc[
-    idx["GreenImport", :, "Import", "CH4"], "coefficient"
-] = 1  # GWh_ch
+converter_coefficient.loc[idx["WindOnshore", :, "Powergen", "Elec"], "coefficient"] = (
+    1  # GWh_el
+)
+converter_coefficient.loc[idx["GreenImport", :, "Import", "CH4"], "coefficient"] = (
+    1  # GWh_ch
+)
 
 converter_coefficient.loc[
     idx["LiIon", :, "Charge", "Elec"], "coefficient"
 ] = -1  # GWh_el
-converter_coefficient.loc[
-    idx["LiIon", :, "Charge", "Elec_LiIon"], "coefficient"
-] = 0.95  # GWh_el
+converter_coefficient.loc[idx["LiIon", :, "Charge", "Elec_LiIon"], "coefficient"] = (
+    0.95  # GWh_el
+)
 
-converter_coefficient.loc[
-    idx["LiIon", :, "Discharge", "Elec"], "coefficient"
-] = 0.95  # GWh_el
+converter_coefficient.loc[idx["LiIon", :, "Discharge", "Elec"], "coefficient"] = (
+    0.95  # GWh_el
+)
 converter_coefficient.loc[
     idx["LiIon", :, "Discharge", "Elec_LiIon"], "coefficient"
 ] = -1  # GWh_el
@@ -445,6 +445,7 @@ accounting_converterUnits = pd.DataFrame(
         [
             ["Invest", "OMFix", "Delta_PV", "Delta_Wind"],
             ["global"],
+            ["horizon"],
             m.set.converter_techs,
             m.set.yearssel,
         ]
@@ -452,105 +453,111 @@ accounting_converterUnits = pd.DataFrame(
 ).sort_index()
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2020"], "perUnitBuild"
+    idx["Invest", "global", "horizon", "CCGT", "2020"], "perUnitBuild"
 ] = 700.0  # Mio EUR per unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2020"], "useAnnuity"
+    idx["Invest", "global", "horizon", "CCGT", "2020"], "useAnnuity"
 ] = 1  # binary yes/no
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2020"], "amorTime"
+    idx["Invest", "global", "horizon", "CCGT", "2020"], "amorTime"
 ] = 30  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2020"], "interest"
+    idx["Invest", "global", "horizon", "CCGT", "2020"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "CCGT", "2020"], "perUnitTotal"
+    idx["OMFix", "global", "horizon", "CCGT", "2020"], "perUnitTotal"
 ] = 28.0  # Mio EUR per unit
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "OCGT", "2020"], "perUnitBuild"
+    idx["Invest", "global", "horizon", "OCGT", "2020"], "perUnitBuild"
 ] = 400.0  # Mio EUR per unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "OCGT", "2020"], "useAnnuity"
+    idx["Invest", "global", "horizon", "OCGT", "2020"], "useAnnuity"
 ] = 1  # binary yes/no
 accounting_converterUnits.loc[
-    idx["Invest", "global", "OCGT", "2020"], "amorTime"
+    idx["Invest", "global", "horizon", "OCGT", "2020"], "amorTime"
 ] = 30  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "OCGT", "2020"], "interest"
+    idx["Invest", "global", "horizon", "OCGT", "2020"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "OCGT", "2020"], "perUnitTotal"
+    idx["OMFix", "global", "horizon", "OCGT", "2020"], "perUnitTotal"
 ] = 16.0  # Mio EUR per unit
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "LiIon", "2020"], "perUnitBuild"
+    idx["Invest", "global", "horizon", "LiIon", "2020"], "perUnitBuild"
 ] = 50.0  # Mio EUR per unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "LiIon", "2020"], "useAnnuity"
+    idx["Invest", "global", "horizon", "LiIon", "2020"], "useAnnuity"
 ] = 1  # binary yes/no
 accounting_converterUnits.loc[
-    idx["Invest", "global", "LiIon", "2020"], "amorTime"
+    idx["Invest", "global", "horizon", "LiIon", "2020"], "amorTime"
 ] = 25  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "LiIon", "2020"], "interest"
+    idx["Invest", "global", "horizon", "LiIon", "2020"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "LiIon", "2020"], "perUnitTotal"
+    idx["OMFix", "global", "horizon", "LiIon", "2020"], "perUnitTotal"
 ] = 0.75  # Mio EUR per unit
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "PV", "2020"], "perUnitBuild"
+    idx["Invest", "global", "horizon", "PV", "2020"], "perUnitBuild"
 ] = 518.0
-accounting_converterUnits.loc[idx["Invest", "global", "PV", "2020"], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", "global", "PV", "2020"], "amorTime"] = 20
-accounting_converterUnits.loc[idx["Invest", "global", "PV", "2020"], "interest"] = 0.06
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "PV", "2020"], "perUnitTotal"
-] = 7.7
-accounting_converterUnits.loc[
-    idx["Delta_PV", "global", "PV", "2020"], "perUnitBuild"
+    idx["Invest", "global", "horizon", "PV", "2020"], "useAnnuity"
 ] = 1
 accounting_converterUnits.loc[
-    idx["Delta_PV", "global", "PV", "2020"], "perUnitDecom"
+    idx["Invest", "global", "horizon", "PV", "2020"], "amorTime"
+] = 20
+accounting_converterUnits.loc[
+    idx["Invest", "global", "horizon", "PV", "2020"], "interest"
+] = 0.06
+accounting_converterUnits.loc[
+    idx["OMFix", "global", "horizon", "PV", "2020"], "perUnitTotal"
+] = 7.7
+accounting_converterUnits.loc[
+    idx["Delta_PV", "global", "horizon", "PV", "2020"], "perUnitBuild"
+] = 1
+accounting_converterUnits.loc[
+    idx["Delta_PV", "global", "horizon", "PV", "2020"], "perUnitDecom"
 ] = -1
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "GreenImport", "2040"], "perUnitBuild"
+    idx["Invest", "global", "horizon", "GreenImport", "2040"], "perUnitBuild"
 ] = 500.0
 accounting_converterUnits.loc[
-    idx["Invest", "global", "GreenImport", "2040"], "useAnnuity"
+    idx["Invest", "global", "horizon", "GreenImport", "2040"], "useAnnuity"
 ] = 1
 accounting_converterUnits.loc[
-    idx["Invest", "global", "GreenImport", "2040"], "amorTime"
+    idx["Invest", "global", "horizon", "GreenImport", "2040"], "amorTime"
 ] = 30
 accounting_converterUnits.loc[
-    idx["Invest", "global", "GreenImport", "2040"], "interest"
+    idx["Invest", "global", "horizon", "GreenImport", "2040"], "interest"
 ] = 0.06
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "GreenImport", "2040"], "perUnitTotal"
+    idx["OMFix", "global", "horizon", "GreenImport", "2040"], "perUnitTotal"
 ] = 25
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "WindOnshore", "2020"], "perUnitBuild"
+    idx["Invest", "global", "horizon", "WindOnshore", "2020"], "perUnitBuild"
 ] = 1173.0
 accounting_converterUnits.loc[
-    idx["Invest", "global", "WindOnshore", "2020"], "useAnnuity"
+    idx["Invest", "global", "horizon", "WindOnshore", "2020"], "useAnnuity"
 ] = 1
 accounting_converterUnits.loc[
-    idx["Invest", "global", "WindOnshore", "2020"], "amorTime"
+    idx["Invest", "global", "horizon", "WindOnshore", "2020"], "amorTime"
 ] = 25
 accounting_converterUnits.loc[
-    idx["Invest", "global", "WindOnshore", "2020"], "interest"
+    idx["Invest", "global", "horizon", "WindOnshore", "2020"], "interest"
 ] = 0.06
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "WindOnshore", "2020"], "perUnitTotal"
+    idx["OMFix", "global", "horizon", "WindOnshore", "2020"], "perUnitTotal"
 ] = 25.8
 accounting_converterUnits.loc[
-    idx["Delta_Wind", "global", "WindOnshore", "2020"], "perUnitBuild"
+    idx["Delta_Wind", "global", "horizon", "WindOnshore", "2020"], "perUnitBuild"
 ] = 1
 accounting_converterUnits.loc[
-    idx["Delta_Wind", "global", "WindOnshore", "2020"], "perUnitDecom"
+    idx["Delta_Wind", "global", "horizon", "WindOnshore", "2020"], "perUnitDecom"
 ] = -1
 accounting_converterUnits = accounting_converterUnits.dropna(how="all").fillna(0)
 
@@ -666,18 +673,18 @@ accounting_sourcesinkFlow = pd.DataFrame(
     )
 )
 accounting_sourcesinkFlow["perFlow"] = 0.0
-accounting_sourcesinkFlow.loc[
-    idx["FuelCost", :, "2020", :], "perFlow"
-] = 0.0306  # Mio EUR per GWh_ch CH4
-accounting_sourcesinkFlow.loc[
-    idx["FuelCost", :, "2030", :], "perFlow"
-] = 0.0350  # Mio EUR per GWh_ch CH4
-accounting_sourcesinkFlow.loc[
-    idx["FuelCost", :, "2040", :], "perFlow"
-] = 0.0400  # Mio EUR per GWh_ch CH4
-accounting_sourcesinkFlow.loc[
-    idx["FuelCost", :, "2050", :], "perFlow"
-] = 0.0450  # Mio EUR per GWh_ch CH4
+accounting_sourcesinkFlow.loc[idx["FuelCost", :, "2020", :], "perFlow"] = (
+    0.0306  # Mio EUR per GWh_ch CH4
+)
+accounting_sourcesinkFlow.loc[idx["FuelCost", :, "2030", :], "perFlow"] = (
+    0.0350  # Mio EUR per GWh_ch CH4
+)
+accounting_sourcesinkFlow.loc[idx["FuelCost", :, "2040", :], "perFlow"] = (
+    0.0400  # Mio EUR per GWh_ch CH4
+)
+accounting_sourcesinkFlow.loc[idx["FuelCost", :, "2050", :], "perFlow"] = (
+    0.0450  # Mio EUR per GWh_ch CH4
+)
 
 # Emission factor of Natural Gas: 0.2016 kton/GWh
 # Calculated from: https://www.umweltbundesamt.de/sites/default/files/medien/479/publikationen/cc_28-2022_emissionsfaktoren-brennstoffe_bf.pdf
@@ -784,9 +791,7 @@ coef_per_len = pd.DataFrame(
 )
 coef_per_len.loc[
     idx[:, :, :, "land"], idx["coefPerLength"]
-] = (
-    -0.00004
-)  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km length
+] = -0.00004  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km line length ~ 24 MWh / h for 600 km length
 coef_per_len.loc[idx[:, :, :, "sea"], idx["coefPerLength"]] = -0.00003
 
 m.parameter.add(coef_per_len, "transfer_coefperlength")
@@ -798,17 +803,18 @@ coef_per_len
 # %%
 # "accounting_transferLinks"
 area = ["global"]
+horizon = ["horizon"]
 
 transfer_indicators = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], area, transfer_techs, ["2020"]]
+        [["Invest", "OMFix"], area, horizon, transfer_techs, ["2020"]]
     )
 )
-transfer_indicators.loc[idx["Invest", "global"], "perLinkBuild"] = 180
-transfer_indicators.loc[idx["Invest", "global"], "interest"] = 0.06
-transfer_indicators.loc[idx["Invest", "global"], "amorTime"] = 40
-transfer_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
-transfer_indicators.loc[idx["OMFix", "global"], "perLinkTotal"] = 1.8
+transfer_indicators.loc[idx["Invest", "global", "horizon"], "perLinkBuild"] = 180
+transfer_indicators.loc[idx["Invest", "global", "horizon"], "interest"] = 0.06
+transfer_indicators.loc[idx["Invest", "global", "horizon"], "amorTime"] = 40
+transfer_indicators.loc[idx["Invest", "global", "horizon"], "useAnnuity"] = 1
+transfer_indicators.loc[idx["OMFix", "global", "horizon"], "perLinkTotal"] = 1.8
 transfer_indicators = transfer_indicators.fillna(0)
 
 m.parameter.add(transfer_indicators, "accounting_transferlinks")
@@ -820,22 +826,47 @@ transfer_indicators
 # "accounting_transferPerLength"
 indicators_length = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix", "OMVar"], area, transfer_techs, ["2020"], link_types]
+        [
+            ["Invest", "OMFix", "OMVar"],
+            area,
+            horizon,
+            transfer_techs,
+            ["2020"],
+            link_types,
+        ]
     )
 )
-indicators_length.loc[idx["Invest", "global", :, :, "land"], "perLengthBuild"] = 0.2
-indicators_length.loc[idx["Invest", "global", :, :, "land"], "interest"] = 0.06
-indicators_length.loc[idx["Invest", "global", :, :, "land"], "amorTime"] = 40
-indicators_length.loc[idx["Invest", "global", :, :, "land"], "useAnnuity"] = 1
-indicators_length.loc[idx["OMFix", "global", :, :, "land"], "perLengthTotal"] = 0.004
-indicators_length.loc[idx["OMVar", "global", :, :, "land"], "perFlow"] = 0.00002
+indicators_length.loc[
+    idx["Invest", "global", "horizon", :, :, "land"], "perLengthBuild"
+] = 0.2
+indicators_length.loc[idx["Invest", "global", "horizon", :, :, "land"], "interest"] = (
+    0.06
+)
+indicators_length.loc[idx["Invest", "global", "horizon", :, :, "land"], "amorTime"] = 40
+indicators_length.loc[
+    idx["Invest", "global", "horizon", :, :, "land"], "useAnnuity"
+] = 1
+indicators_length.loc[
+    idx["OMFix", "global", "horizon", :, :, "land"], "perLengthTotal"
+] = 0.004
+indicators_length.loc[idx["OMVar", "global", "horizon", :, :, "land"], "perFlow"] = (
+    0.00002
+)
 
-indicators_length.loc[idx["Invest", "global", :, :, "sea"], "perLengthBuild"] = 0.4
-indicators_length.loc[idx["Invest", "global", :, :, "sea"], "interest"] = 0.06
-indicators_length.loc[idx["Invest", "global", :, :, "sea"], "amorTime"] = 40
-indicators_length.loc[idx["Invest", "global", :, :, "sea"], "useAnnuity"] = 1
-indicators_length.loc[idx["OMFix", "global", :, :, "sea"], "perLengthTotal"] = 0.005
-indicators_length.loc[idx["OMVar", "global", :, :, "sea"], "perFlow"] = 0.00002
+indicators_length.loc[
+    idx["Invest", "global", "horizon", :, :, "sea"], "perLengthBuild"
+] = 0.4
+indicators_length.loc[idx["Invest", "global", "horizon", :, :, "sea"], "interest"] = (
+    0.06
+)
+indicators_length.loc[idx["Invest", "global", "horizon", :, :, "sea"], "amorTime"] = 40
+indicators_length.loc[idx["Invest", "global", "horizon", :, :, "sea"], "useAnnuity"] = 1
+indicators_length.loc[
+    idx["OMFix", "global", "horizon", :, :, "sea"], "perLengthTotal"
+] = 0.005
+indicators_length.loc[idx["OMVar", "global", "horizon", :, :, "sea"], "perFlow"] = (
+    0.00002
+)
 indicators_length = indicators_length.fillna(0)
 
 m.parameter.add(indicators_length, "accounting_transferperlength")
@@ -892,15 +923,15 @@ storage_reservoirParam
 # accounting for costs of storage
 accounting_storageUnits = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [["Invest", "OMFix"], ["global"], ["LiIon"], ["2020"]]
+        [["Invest", "OMFix"], ["global"], ["horizon"], ["LiIon"], ["2020"]]
     )
 )
 
-accounting_storageUnits.loc[idx["Invest", :, :, :], "perUnitBuild"] = 200.0
-accounting_storageUnits.loc[idx["Invest", :, :, :], "useAnnuity"] = 1
-accounting_storageUnits.loc[idx["Invest", :, :, :], "amorTime"] = 25
-accounting_storageUnits.loc[idx["Invest", :, :, :], "interest"] = 0.06
-accounting_storageUnits.loc[idx["OMFix", :, :, :], "perUnitTotal"] = 3
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "perUnitBuild"] = 200.0
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "useAnnuity"] = 1
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "amorTime"] = 25
+accounting_storageUnits.loc[idx["Invest", :, :, :, :], "interest"] = 0.06
+accounting_storageUnits.loc[idx["OMFix", :, :, :, :], "perUnitTotal"] = 3
 accounting_storageUnits = accounting_storageUnits.fillna(0)
 
 m.parameter.add(accounting_storageUnits, "accounting_storageunits")

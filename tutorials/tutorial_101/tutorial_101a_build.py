@@ -253,19 +253,19 @@ converter_techParam = pd.DataFrame(
     index=pd.MultiIndex.from_product([["CCGT", "PV", "WindOnshore"], m.set.yearssel])
 )
 converter_techParam.loc[idx["CCGT"], "lifeTime"] = 30  # years
-converter_techParam.loc[
-    idx["CCGT"], "activityUpperLimit"
-] = 1  # availability of technology
+converter_techParam.loc[idx["CCGT"], "activityUpperLimit"] = (
+    1  # availability of technology
+)
 
 converter_techParam.loc[idx["PV"], "lifeTime"] = 20  # years
-converter_techParam.loc[
-    idx["PV"], "activityUpperLimit"
-] = 0  # this value will be replaced later on with the normalized feed-in profile
+converter_techParam.loc[idx["PV"], "activityUpperLimit"] = (
+    0  # this value will be replaced later on with the normalized feed-in profile
+)
 
 converter_techParam.loc[idx["WindOnshore"], "lifeTime"] = 25
-converter_techParam.loc[
-    idx["WindOnshore"], "activityUpperLimit"
-] = 0  # this value will be replaced later on with the normalized feed-in profile
+converter_techParam.loc[idx["WindOnshore"], "activityUpperLimit"] = (
+    0  # this value will be replaced later on with the normalized feed-in profile
+)
 
 m.parameter.add(converter_techParam, "converter_techparam")
 converter_techParam
@@ -279,14 +279,14 @@ converter_capacityParam = pd.DataFrame(
 )
 converter_capacityParam.loc[idx["R1_data", :, "CCGT"], "unitsUpperLimit"] = 100  # GW_el
 converter_capacityParam.loc[idx["R1_data", :, "CCGT"], "unitsLowerLimit"] = 0  # GW_el
-converter_capacityParam.loc[idx["R1_data", :, "PV"], "unitsUpperLimit"] = 40  # GW_el
+converter_capacityParam.loc[idx["R1_data", :, "PV"], "unitsUpperLimit"] = 80  # GW_el
 converter_capacityParam.loc[idx["R1_data", :, "PV"], "unitsLowerLimit"] = 0  # GW_el
-converter_capacityParam.loc[
-    idx["R1_data", :, "WindOnshore"], "unitsUpperLimit"
-] = 60  # GW_el
-converter_capacityParam.loc[
-    idx["R1_data", :, "WindOnshore"], "unitsLowerLimit"
-] = 0  # GW_el
+converter_capacityParam.loc[idx["R1_data", :, "WindOnshore"], "unitsUpperLimit"] = (
+    120  # GW_el
+)
+converter_capacityParam.loc[idx["R1_data", :, "WindOnshore"], "unitsLowerLimit"] = (
+    0  # GW_el
+)
 converter_capacityParam = converter_capacityParam.dropna(how="all")
 
 m.parameter.add(converter_capacityParam, "converter_capacityparam")
@@ -372,6 +372,7 @@ accounting_converterUnits = pd.DataFrame(
         [
             ["Invest", "OMFix"],
             ["global"],
+            ["horizon"],
             ["CCGT", "PV", "WindOnshore"],
             m.set.yearssel,
         ]
@@ -379,45 +380,51 @@ accounting_converterUnits = pd.DataFrame(
 ).sort_index()
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2030"], "perUnitBuild"
+    idx["Invest", "global", "horizon", "CCGT", "2030"], "perUnitBuild"
 ] = 700.0  # Mio EUR per unit
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2030"], "useAnnuity"
+    idx["Invest", "global", "horizon", "CCGT", "2030"], "useAnnuity"
 ] = 1  # binary yes/no
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2030"], "amorTime"
+    idx["Invest", "global", "horizon", "CCGT", "2030"], "amorTime"
 ] = 30  # years
 accounting_converterUnits.loc[
-    idx["Invest", "global", "CCGT", "2030"], "interest"
+    idx["Invest", "global", "horizon", "CCGT", "2030"], "interest"
 ] = 0.06  # percent/100
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "CCGT", "2030"], "perUnitTotal"
+    idx["OMFix", "global", "horizon", "CCGT", "2030"], "perUnitTotal"
 ] = 28.0  # Mio EUR per unit
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "PV", "2030"], "perUnitBuild"
+    idx["Invest", "global", "horizon", "PV", "2030"], "perUnitBuild"
 ] = 518.0
-accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "useAnnuity"] = 1
-accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "amorTime"] = 20
-accounting_converterUnits.loc[idx["Invest", "global", "PV", "2030"], "interest"] = 0.06
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "PV", "2030"], "perUnitTotal"
+    idx["Invest", "global", "horizon", "PV", "2030"], "useAnnuity"
+] = 1
+accounting_converterUnits.loc[
+    idx["Invest", "global", "horizon", "PV", "2030"], "amorTime"
+] = 20
+accounting_converterUnits.loc[
+    idx["Invest", "global", "horizon", "PV", "2030"], "interest"
+] = 0.06
+accounting_converterUnits.loc[
+    idx["OMFix", "global", "horizon", "PV", "2030"], "perUnitTotal"
 ] = 7.7
 
 accounting_converterUnits.loc[
-    idx["Invest", "global", "WindOnshore", "2030"], "perUnitBuild"
+    idx["Invest", "global", "horizon", "WindOnshore", "2030"], "perUnitBuild"
 ] = 1368.0
 accounting_converterUnits.loc[
-    idx["Invest", "global", "WindOnshore", "2030"], "useAnnuity"
+    idx["Invest", "global", "horizon", "WindOnshore", "2030"], "useAnnuity"
 ] = 1
 accounting_converterUnits.loc[
-    idx["Invest", "global", "WindOnshore", "2030"], "amorTime"
+    idx["Invest", "global", "horizon", "WindOnshore", "2030"], "amorTime"
 ] = 25
 accounting_converterUnits.loc[
-    idx["Invest", "global", "WindOnshore", "2030"], "interest"
+    idx["Invest", "global", "horizon", "WindOnshore", "2030"], "interest"
 ] = 0.025
 accounting_converterUnits.loc[
-    idx["OMFix", "global", "WindOnshore", "2030"], "perUnitTotal"
+    idx["OMFix", "global", "horizon", "WindOnshore", "2030"], "perUnitTotal"
 ] = 25.8
 accounting_converterUnits = accounting_converterUnits.fillna(0)
 
