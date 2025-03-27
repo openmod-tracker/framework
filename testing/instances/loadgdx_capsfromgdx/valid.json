@@ -114,6 +114,10 @@
     "global.2050.Delta_PV_2050": 308.4,
     "global.2050.Delta_Wind_2050": 465.808
   },
+  "indicator_accounting_ref": {
+    "global.horizon.SystemCost": 1483900.0,
+    "global.horizon.Carbon": 241630.0
+  },
   "indicator_accounting_detailed": {
     "FuelCost.DE.2040.FuelImport": 5140.71,
     "FuelCost.DE.2050.GreenImport": 9244.44,
