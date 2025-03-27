@@ -67,7 +67,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         * accounting_storageUnits(indicator,nodesModelToCalc,yearsToCalc,storage_techs,vintage,"perUnitBuild") )
 
     + sum ((years_a,storage_techs(techs),vintage)
-                $(storage_availTech(nodesModelToCalc,yearsToCalc,storage_techs,vintage)
+                $(storage_availTech(nodesModelToCalc,years_a,storage_techs,vintage)
                     and accounting_storageUnits(indicator,nodesModelToCalc,years_a,storage_techs,vintage,"useAnnuity") = 1
                     and years_a.val + accounting_storageUnits(indicator,nodesModelToCalc,years_a,storage_techs,vintage,"amorTime") > yearsToCalc.val
                     and years_a.val <= yearsToCalc.val ),
@@ -96,7 +96,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         * accounting_transferLinks(indicator,linksModel,yearsToCalc,transfer_techs,vintage,"perLinkBuild") )
 
     + sum ((linksModelToCalc(linksModel),years_a,transfer_techs(techs),vintage)
-                $(transfer_availTech(linksModel,yearsToCalc,transfer_techs,vintage)
+                $(transfer_availTech(linksModel,years_a,transfer_techs,vintage)
                     and transfer_incidenceModel(nodesModelToCalc,linksModel) <> 0
                     and accounting_transferLinks(indicator,linksModel,years_a,transfer_techs,vintage,"useAnnuity") = 1
                     and years_a.val + accounting_transferLinks(indicator,linksModel,years_a,transfer_techs,vintage,"amorTime") > yearsToCalc.val
@@ -116,7 +116,7 @@ indicator_accounting_detailed(%selscen%indicator,nodesModelToCalc,yearsToCalc,te
         * accounting_transferPerLength(indicator,linksModel,yearsToCalc,transfer_techs,vintage,link_types,"perLengthBuild") )
 
     + sum ((linksModelToCalc(linksModel),years_a,transfer_techs(techs),vintage,link_types)
-                $(transfer_availTech(linksModel,yearsToCalc,transfer_techs,vintage)
+                $(transfer_availTech(linksModel,years_a,transfer_techs,vintage)
                     and transfer_incidenceModel(nodesModelToCalc,linksModel) <> 0
                     and accounting_transferPerLength(indicator,linksModel,years_a,transfer_techs,vintage,link_types,"useAnnuity") = 1
                     and years_a.val + accounting_transferPerLength(indicator,linksModel,years_a,transfer_techs,vintage,link_types,"amorTime") > yearsToCalc.val
@@ -256,7 +256,7 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
         * accounting_transferLinks(indicator,linksModelToCalc,yearsToCalc,transfer_techs,vintage,"perLinkBuild") )
 
     + sum ((years_a,transfer_techs(techs),vintage)
-                $(transfer_availTech(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
+                $(transfer_availTech(linksModelToCalc,years_a,transfer_techs,vintage)
                     and accounting_transferLinks(indicator,linksModelToCalc,years_a,transfer_techs,vintage,"useAnnuity") = 1
                     and years_a.val + accounting_transferLinks(indicator,linksModelToCalc,years_a,transfer_techs,vintage,"amorTime") > yearsToCalc.val
                     and years_a.val <= yearsToCalc.val ),
@@ -272,7 +272,7 @@ indicator_accounting_links(%selscen%indicator,nodesModelToCalc,nodesModelToCalc_
         * accounting_transferPerLength(indicator,linksModelToCalc,yearsToCalc,transfer_techs,vintage,link_types,"perLengthBuild") )
 
     + sum ((years_a,transfer_techs(techs),vintage,link_types)
-                $(transfer_availTech(linksModelToCalc,yearsToCalc,transfer_techs,vintage)
+                $(transfer_availTech(linksModelToCalc,years_a,transfer_techs,vintage)
                     and accounting_transferPerLength(indicator,linksModelToCalc,years_a,transfer_techs,vintage,link_types,"useAnnuity") = 1
                     and years_a.val + accounting_transferPerLength(indicator,linksModelToCalc,years_a,transfer_techs,vintage,link_types,"amorTime") > yearsToCalc.val
                     and years_a.val <= yearsToCalc.val ),

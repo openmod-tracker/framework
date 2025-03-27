@@ -16,6 +16,8 @@ model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
 * Removed defining variables in the indicator accounting model to obtain better
   numerical properties and proper detection of the objective range by solvers
   such as Gurobi. (!437)
+* Fixed a bug in the postcalc reporting which omitted still-to-pay investments
+  from previous periods (!440)
 
 ## Breaking changes to input
 
