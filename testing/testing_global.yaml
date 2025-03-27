@@ -2,6 +2,7 @@ check_symbols:
   - converter_caps
   - commodity_balance_annual
   - indicator_accounting
+  - indicator_accounting_ref
   - indicator_accounting_detailed
   - transfer_caps
   - transfer_flows_annual
