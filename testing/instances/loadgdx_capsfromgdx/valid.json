@@ -114,6 +114,10 @@
     "global.2050.Delta_PV_2050": 308.4,
     "global.2050.Delta_Wind_2050": 465.808
   },
+  "indicator_accounting_ref": {
+    "global.horizon.SystemCost": 1483900.0,
+    "global.horizon.Carbon": 241630.0
+  },
   "indicator_accounting_detailed": {
     "FuelCost.DE.2040.FuelImport": 5140.71,
     "FuelCost.DE.2050.GreenImport": 9244.44,
@@ -922,18 +926,6 @@
     "global.2050.FuelImport.CH4.positive": 18298.2
   },
   "marginals_indicator_bounds": {
-    "DE.2040.Slack_Delta_PV": 1500.0,
-    "DE.2040.Slack_Delta_Wind": 1500.0,
-    "DE.2050.Slack_Delta_PV": 1500.0,
-    "DE.2050.Slack_Delta_Wind": 1500.0,
-    "FR.2040.Slack_Delta_PV": 1500.0,
-    "FR.2040.Slack_Delta_Wind": 1500.0,
-    "FR.2050.Slack_Delta_PV": 1500.0,
-    "FR.2050.Slack_Delta_Wind": 1500.0,
-    "IT_CH.2040.Slack_Delta_PV": 1500.0,
-    "IT_CH.2040.Slack_Delta_Wind": 1500.0,
-    "IT_CH.2050.Slack_Delta_PV": 1500.0,
-    "IT_CH.2050.Slack_Delta_Wind": 1500.0,
     "global.horizon.Carbon": -0.2445
   }
 }

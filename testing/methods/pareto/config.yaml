@@ -1,5 +1,5 @@
 remix_parameters:
   method: pareto
   paretopoints: 2
-  paretofactor: 1.01
+  paretofactor: 1.02
   roundts: 1

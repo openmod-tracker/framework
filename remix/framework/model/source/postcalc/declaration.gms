@@ -29,7 +29,12 @@ parameter indicator_accounting(%scenidx%accNodesModel,accYears,indicator) "Post-
 ** // OUTPUT: indicator_accounting_ref | OEO_00000350:quantity value
 * // ### indicator_accounting_ref
 * // Title: Accounting indicators reference
-parameter indicator_accounting_ref(%scenidx%accNodesModel,accYears,indicator) "Indicator accounting optimization levels" ;
+parameter indicator_accounting_ref(%scenidx%accNodesModel,accYears,indicator) "Indicator accounting reference" ;
+* //
+** // OUTPUT: indicator_accounting_var | OEO_00000350:quantity value
+* // ### indicator_accounting_var
+* // Title: Accounting indicators variable states
+parameter indicator_accounting_var(%scenidx%accNodesModel,accYears,indicator) "Indicator accounting variable levels" ;
 * //
 ** // OUTPUT: indicator_accounting_comp | OEO_00000350:quantity value
 * // ### indicator_accounting_comp

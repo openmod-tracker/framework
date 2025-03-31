@@ -8,6 +8,13 @@ $offVerbatim
 $include "%sourcedir%/solver_options/defaults.gms"
 $include "%sourcedir%/solver_options/write.gms"
 
+variable pareto_objective;
+equation Eq_pareto_obj;
+equation Eq_pareto_limitObjective(accNodesModel,accYears,indicator);
+Eq_pareto_limitObjective.m(accNodesModel,accYears,indicator)
+    $accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj")
+    = 0;
+
 * ==== initial solution ====
 
 loop ( optiframeToCalc,
@@ -51,12 +58,7 @@ $offVerbatim
 
 put_utility 'log' / 'Running base optimization ';
 
-    if (opti_sense < 0,
     solve remix minimizing accounting_objective using MIP;
-    else
-    solve remix maximizing accounting_objective using MIP;
-    );
-
     put_utility 'log' / 'Model status ' remix.modelstat:0:0;
     put_utility 'log' / 'Objectiv value ' accounting_objective.l:0:3;
 
@@ -70,30 +72,31 @@ $include "%sourcedir%/postcalc/definition.gms"
 * After writing the initial solution to pareto0 reset the active set and run the pareto loop
 pareto_act(pareto) = no;
 
-variable pareto_objective;
 
 parameter pareto_points(pareto);
 $onVerbatim
 pareto_points(pareto) = (%paretofactor% - 1) / %paretopoints% * (ord(pareto) - 1);
 $offVerbatim
 
-equation Eq_pareto_limitObjective(accNodesModel,accYears,indicator);
 Eq_pareto_limitObjective(accNodesModel,accYears,indicator)
     $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj") <> 0 )
     ..
-    accounting_indicator(accNodesModel,accYears,indicator)
+    (-1 * accounting_indicatorBounds(accNodesModel,accYears,indicator,"obj"))
+        *
+$include "%sourcedir%/accounting/inc_accnodes.gms"
     =l=
     accounting_objective.l * sum(pareto_act, 1 + pareto_points(pareto_act));
 
-equation Eq_pareto_obj;
 Eq_pareto_obj
     ..
     pareto_objective
     =e=
-    sum((accNodesModel,accYears,indicator)
-            $accounting_indicatorBounds(accNodesModel,accYears,indicator,"pareto"),
-        accounting_indicatorBounds(accNodesModel,accYears,indicator,"pareto")
-        * accounting_indicator(accNodesModel,accYears,indicator));
+    sum ((accNodesModel,accYears,indicator)
+            $(accounting_indicatorBounds(accNodesModel,accYears,indicator,"pareto") <> 0 ),
+        (-1 * accounting_indicatorBounds(accNodesModel,accYears,indicator,"pareto"))
+        *
+$include "%sourcedir%/accounting/inc_accnodes.gms"
+    );
 
 model remix_pareto
     /
@@ -118,7 +121,7 @@ loop(pareto$(ord(pareto) > 1),
 put_utility 'log' / 'Running pareto point ' (ord(pareto)-1):0:0 ;
 
 $onVerbatim
-    solve remix_pareto maximizing pareto_objective using %modeltype%;
+    solve remix_pareto minimizing pareto_objective using %modeltype%;
 $offVerbatim
 
 $include "%sourcedir%/postcalc/definition.gms"

@@ -1,39 +1,42 @@
 {
   "indicator_accounting": {
-    "R1.2030.FuelCost": 1832540.0,
-    "R1.2030.Invest": 99.2603,
-    "R1.2030.OMVar": 380997000.0,
-    "R1.2030.SystemCost": 382829000.0,
     "R1.horizon.FuelCost": 1832540.0,
     "R1.horizon.Invest": 99.2603,
-    "R1.horizon.OMVar": 380997000.0,
-    "R1.horizon.SystemCost": 382829000.0,
-    "R2.2030.Invest": 98.8637,
-    "R2.2030.OMVar": 380997000.0,
-    "R2.2030.SystemCost": 380997000.0,
+    "R1.horizon.OMVar": 521913.0,
+    "R1.horizon.SystemCost": 2354560.0,
+    "R1.2030.FuelCost": 1832540.0,
+    "R1.2030.Invest": 99.2603,
+    "R1.2030.OMVar": 521913.0,
+    "R1.2030.SystemCost": 2354560.0,
     "R2.horizon.Invest": 98.8637,
-    "R2.horizon.OMVar": 380997000.0,
-    "R2.horizon.SystemCost": 380997000.0,
-    "Ship_R12.2030.Invest": 198.124,
-    "Ship_R12.2030.SystemCost": 198.124,
+    "R2.horizon.OMVar": 521913.0,
+    "R2.horizon.SystemCost": 522012.0,
+    "R2.2030.Invest": 98.8637,
+    "R2.2030.OMVar": 521913.0,
+    "R2.2030.SystemCost": 522012.0,
     "Ship_R12.horizon.Invest": 198.124,
     "Ship_R12.horizon.SystemCost": 198.124,
-    "global.2030.FuelCost": 1832540.0,
-    "global.2030.Invest": 396.248,
-    "global.2030.OMVar": 761993000.0,
-    "global.2030.SystemCost": 763826000.0,
+    "Ship_R12.2030.Invest": 198.124,
+    "Ship_R12.2030.SystemCost": 198.124,
     "global.horizon.FuelCost": 1832540.0,
     "global.horizon.Invest": 396.248,
-    "global.horizon.OMVar": 761993000.0,
-    "global.horizon.SystemCost": 763826000.0
+    "global.horizon.OMVar": 1043830.0,
+    "global.horizon.SystemCost": 2876770.0,
+    "global.2030.FuelCost": 1832540.0,
+    "global.2030.Invest": 396.248,
+    "global.2030.OMVar": 1043830.0,
+    "global.2030.SystemCost": 2876770.0
+  },
+  "indicator_accounting_ref": {
+    "global.horizon.SystemCost": 2876770.0
   },
   "indicator_accounting_detailed": {
     "FuelCost.R1.2030.FuelImport": 1832540.0,
     "Invest.R1.2030.Port": 99.2603,
     "Invest.R2.2030.Port": 98.8637,
     "Invest.Ship_R12.2030.Port": 198.124,
-    "OMVar.R1.2030.Truck": 380997000.0,
-    "OMVar.R2.2030.Truck": 380997000.0
+    "OMVar.R1.2030.Truck": 521913.0,
+    "OMVar.R2.2030.Truck": 521913.0
   },
   "transfer_caps": {
     "R1.R2.link1.2030.Truck.SynFuel.build": 1000.0,
@@ -139,6 +142,20 @@
       164.227,
       14.2127
     ],
+    "R2.2030.Buffer.SynFuel": [
+      149.7,
+      0.0,
+      -150.0,
+      -0.3,
+      149.7,
+      0.0,
+      -150.0,
+      -0.3,
+      149.7,
+      0.0,
+      -150.0,
+      -0.3
+    ],
     "R2.2030.Port.SynFuel": [
       0.0,
       0.0,
@@ -167,20 +184,6 @@
       -3.61379,
       160.3
     ],
-    "R2.2030.Buffer.SynFuel": [
-      149.7,
-      0.0,
-      -150.0,
-      -0.3,
-      149.7,
-      0.0,
-      -150.0,
-      -0.3,
-      149.7,
-      0.0,
-      -150.0,
-      -0.3
-    ],
     "R2.2030.Demand.SynFuel": [
       -160.0,
       -160.0,
@@ -194,20 +197,6 @@
       -200.0,
       -160.0,
       -160.0
-    ],
-    "Ship_R12.2030.Port.SynFuel": [
-      336.349,
-      0.0,
-      -335.005,
-      0.0,
-      397.041,
-      0.0,
-      -395.455,
-      0.0,
-      314.872,
-      0.0,
-      -313.614,
-      0.0
     ],
     "Ship_R12.2030.Ship_Freight.SynFuel": [
       -336.349,
@@ -223,33 +212,33 @@
       313.614,
       0.0
     ],
-    "global.2030.Truck.SynFuel": [
-      -153.3,
-      160.0,
-      -232.464,
-      122.447,
-      -155.1,
-      240.0,
-      -253.342,
-      143.367,
-      -114.2,
-      200.0,
-      -167.84,
-      146.087
+    "Ship_R12.2030.Port.SynFuel": [
+      336.349,
+      0.0,
+      -335.005,
+      0.0,
+      397.041,
+      0.0,
+      -395.455,
+      0.0,
+      314.872,
+      0.0,
+      -313.614,
+      0.0
     ],
-    "global.2030.FuelImport.SynFuel": [
-      499.949,
+    "global.2030.Ship_Freight.SynFuel": [
+      -336.349,
       0.0,
-      227.458,
-      97.8533,
-      642.441,
+      335.005,
       0.0,
-      247.888,
-      96.933,
-      519.372,
+      -397.041,
       0.0,
-      164.227,
-      14.2127
+      395.455,
+      0.0,
+      -314.872,
+      0.0,
+      313.614,
+      0.0
     ],
     "global.2030.Buffer.SynFuel": [
       149.7,
@@ -265,6 +254,20 @@
       -150.0,
       -0.3
     ],
+    "global.2030.Truck.SynFuel": [
+      -153.3,
+      160.0,
+      -232.464,
+      122.447,
+      -155.1,
+      240.0,
+      -253.342,
+      143.367,
+      -114.2,
+      200.0,
+      -167.84,
+      146.087
+    ],
     "global.2030.Demand.SynFuel": [
       -160.0,
       -160.0,
@@ -279,19 +282,19 @@
       -160.0,
       -160.0
     ],
-    "global.2030.Ship_Freight.SynFuel": [
-      -336.349,
+    "global.2030.FuelImport.SynFuel": [
+      499.949,
       0.0,
-      335.005,
+      227.458,
+      97.8533,
+      642.441,
       0.0,
-      -397.041,
+      247.888,
+      96.933,
+      519.372,
       0.0,
-      395.455,
-      0.0,
-      -314.872,
-      0.0,
-      313.614,
-      0.0
+      164.227,
+      14.2127
     ]
   },
   "commodity_balance_annual": {
