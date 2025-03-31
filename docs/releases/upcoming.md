@@ -10,6 +10,8 @@ model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
   the specification of the amount of decimal places to which profile and
   annuities are rounded REMix-internally (by default 5) if "roundcoefs" is
   activated. (!436)
+* Better numerical properties and proper detection of the objective range 
+  by solvers such as Gurobi. (!437)
 * doubles potentials for wind and PV installations in tutorial 101 (which
   affects tutorials 102 and 103) (!438)
 
@@ -18,6 +20,11 @@ model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
 * Removed defining variables in the indicator accounting model to obtain better
   numerical properties and proper detection of the objective range by solvers
   such as Gurobi. (!437)
+* Changed indicator_accounting_ref as a reference symbol to inicator_accounting, 
+  which contains the same calculation as the accounint equation model. (!437)
+* Added indicator_accouting_var which replaces the old indicator_accounting_ref.
+  This symbol now contains only the values for indicators which have been declared
+  as variables. (!437)
 * update tutorials by including new accYears index (!438)
 * Fixed a bug in the postcalc reporting which omitted still-to-pay investments
   from previous periods (!440)
@@ -50,6 +57,12 @@ model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
 ## Manually updated tests
 
 * All accounting files updated to include year index (!434)
-* Updated mga and pareto datasets to have more meaningfull testcases in terms
-  of different results for different solutions. (!437)
+* Adds indicator_accounting_ref to global testing symbols (!437)
 * Updated carbonbudget, capsfromgdx, fixedcaps from gdx, and shipping (!437)
+    * Several TCs have been updated to account for the missing output elements 
+      (carbonbudget, decom, etc.)
+    * Datasets for MGA and Pareto have lower gas prices and removed carbon pricing
+      to obtain actually differences in results in their respective TCs.
+    * Some TCs have large deviations (shipping, fixedcapsfromgdx) most likely due
+      to the move of the timefrac division in definition.gms
+
