@@ -174,12 +174,7 @@ loop ( optiframeToCalc,
         = accounting_indicator.l(accNodesModel,accYearsToFix,indicator);
 
 * Optimize and log values
-    if (opti_sense < 0,
     solve remix minimizing accounting_objective using mip;
-    else
-    solve remix maximizing accounting_objective using mip;
-    );
-
     put_utility 'log' / 'Model status ' remix.modelstat:0:0;
     put_utility 'log' / 'Objective value ' accounting_objective.l:0:3;
 
