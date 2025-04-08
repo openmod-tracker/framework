@@ -146,6 +146,13 @@
     "global.2060.SystemCost": 79065400.0,
     "global.2060.SlackCost": 78840000.0
   },
+  "indicator_accounting_ref": {
+    "A.horizon.Carbon": 1200.0,
+    "B.horizon.Carbon": 1000.0,
+    "C.horizon.Carbon": 900.0,
+    "D.horizon.Carbon": 800.0,
+    "global.horizon.SystemCost": 4280780000.0
+  },
   "indicator_accounting_detailed": {
     "FuelCost.A.2020.Import": 77895.2,
     "FuelCost.A.2025.Import": 82477.7,
@@ -290,6 +297,7 @@
     "B.2035.GT_H2.Elec.decom": 84.9468,
     "B.2035.GT_H2.Elec.total": 110.0,
     "B.2035.GT_H2.Elec.upperLimit": 120.0,
+    "B.2035.GT_CH4.Elec.decom": 7.0,
     "B.2035.GT_CH4.Elec.upperLimit": 120.0,
     "B.2045.GT_H2.Elec.build": 5.05324,
     "B.2045.GT_H2.Elec.decom": 5.05324,
@@ -387,7 +395,7 @@
     "global.2035.GT_H2.Elec.total": 390.0,
     "global.2035.GT_H2.Elec.upperLimit": 420.0,
     "global.2035.GT_CH4.Elec.build": 59.9849,
-    "global.2035.GT_CH4.Elec.decom": 0.0226499,
+    "global.2035.GT_CH4.Elec.decom": 7.02265,
     "global.2035.GT_CH4.Elec.total": 60.0,
     "global.2035.GT_CH4.Elec.lowerLimit": 60.0,
     "global.2035.GT_CH4.Elec.upperLimit": 420.0,
