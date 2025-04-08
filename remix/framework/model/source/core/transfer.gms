@@ -256,7 +256,6 @@ transfer_decomTech(linksModel,years,transfer_techs,vintage)
         and yearsToCalc.val <= smax(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val) + transfer_techParam(transfer_techs,vintage,"lifeTime")), 1))
   = yes;
 
-set transfer_decomTech(linksModel,years,transfer_techs,vintage);
 transfer_decomTech(linksModel,years,transfer_techs,vintage)
   $(sum(years_a$(transfer_usedTech(linksModel,years_a,transfer_techs,vintage)
                  and transfer_techParam(transfer_techs,vintage,"freeDecom")), 1)
