@@ -3,7 +3,7 @@ remix_parameters:
   debug: 2
   roundts: 1
   datadir: ../data
-  scendir: end_of_lifeTime
+  scendir: ./end_of_lifeTime
 
 metrics:
   runtime: <=23
