@@ -374,12 +374,7 @@ converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc
            and years_a.val <= years.val - converter_techParam(converter_techs,vintage,'lifeTime')),
       converter_unitsBuild.l(nodesModelToCalc,years_a,converter_techs,vintage));
 
-* // Update decommissioned units for when decommissioning happens before first yearToCalc
-converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"decom")
-    $((vintage.val + converter_techParam(converter_techs,vintage,'lifeTime')) < smin(yearsToCalc_a, yearsToCalc_a.val))
-    = sum(years_a,
-        converter_unitsTotal.l(nodesModelToCalc,years_a,converter_techs,vintage) 
-          - converter_unitsTotal.l(nodesModelToCalc,years_a-1,converter_techs,vintage));
+
 
 converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"total")
     = converter_unitsTotal.l(nodesModelToCalc,years,converter_techs,vintage);

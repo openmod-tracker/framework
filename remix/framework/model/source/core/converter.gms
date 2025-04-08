@@ -266,7 +266,15 @@ converter_decomTech(nodesModel,years,converter_techs,vintage)
         and yearsToCalc.val <= smax(years_a$converter_availTech(nodesModel,years_a,converter_techs,vintage), years_a.val) + converter_techParam(converter_techs,vintage,"lifeTime")), 1))
   = yes;
 
-* Extend the decom frame to the year after the last year of usedTech
+* decommission also when the first of yearsToCalc is further away than the end of the tech's lifeTime
+converter_decomTech(nodesModel,years,converter_techs,vintage)
+  $(sum(years_a$(converter_usedTech(nodesModel,years_a,converter_techs,vintage)), 1)
+    and sum(yearsToCalc
+      $(sameas(years, yearsToCalc)
+        and (vintage.val + converter_techParam(converter_techs,vintage,"lifeTime")) < smin(yearsToCalc_a, yearsToCalc_a.val)), 1))
+  = yes;
+
+* Extend the decom frame to the model year after the last model year of usedTech
 converter_decomTech(nodesModel,yearsToCalc,converter_techs,vintage)
   $(converter_usedTech(nodesModel,yearsToCalc-1,converter_techs,vintage)
     and converter_decomTech(nodesModel,yearsToCalc-1,converter_techs,vintage))
