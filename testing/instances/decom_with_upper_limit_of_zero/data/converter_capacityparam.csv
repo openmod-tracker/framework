@@ -1,0 +1,6 @@
+nodesData,years,converter_techs,unitsBuild,unitsLowerLimit,unitsUpperLimit
+DE_BAY,2020,ST_Nuclear,2.5,2.5,2.5
+DE_BAY,2050,LiIonBattery,0,0,inf
+DE_BAY,2050,PV_ground_fix,0,0,inf
+DE_BAY,2050,ST_Nuclear,0,0,0
+DE_BAY,2050,WindOnshore_weak,0,0,37

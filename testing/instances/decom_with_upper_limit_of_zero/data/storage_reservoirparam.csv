@@ -1,0 +1,3 @@
+nodesData,years,storage_techs,unitsBuild,unitsLowerLimit,unitsUpperLimit
+DE_BAY,2020,LiIonBattery,0,0,inf
+DE_BAY,2050,LiIonBattery,0,0,inf

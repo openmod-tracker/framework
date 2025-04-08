@@ -1,0 +1,18 @@
+{
+  "converter_caps": {
+    "DE_BAY.2020.ST_Nuclear.Elec.build": 2.5,
+    "DE_BAY.2020.ST_Nuclear.Elec.total": 2.5,
+    "DE_BAY.2020.ST_Nuclear.Elec.lowerLimit": 2.5,
+    "DE_BAY.2020.ST_Nuclear.Elec.upperLimit": 2.5,
+    "DE_BAY.2050.ST_Nuclear.Elec.total": 0,
+    "DE_BAY.2050.ST_Nuclear.Elec.upperLimit": 0,
+    "DE_BAY.2050.ST_Nuclear.Elec.decom": 2.5,
+    "global.2020.ST_Nuclear.Elec.build": 2.5,
+    "global.2020.ST_Nuclear.Elec.total": 2.5,
+    "global.2020.ST_Nuclear.Elec.lowerLimit": 2.5,
+    "global.2020.ST_Nuclear.Elec.upperLimit": 2.5,
+    "global.2050.ST_Nuclear.Elec.total": 0,
+    "global.2050.ST_Nuclear.Elec.upperLimit": 0,
+    "global.2050.ST_Nuclear.Elec.decom": 2.5
+  }
+}
