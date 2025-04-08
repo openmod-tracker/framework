@@ -386,8 +386,7 @@ converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
 
 
 converter_caps_novintage_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),commodity,capType)
-    $(sum(vintage$converter_usedTech(nodesModelToCalc,years,converter_techs,vintage),1))
-    = sum(vintage$(converter_usedTech(nodesModelToCalc,years,converter_techs,vintage)),
+    = sum(vintage,
         converter_caps_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,converter_techs,vintage,commodity,capType));
 option clear = converter_caps_ext;
 
