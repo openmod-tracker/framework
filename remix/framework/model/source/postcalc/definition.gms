@@ -374,8 +374,6 @@ converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc
            and years_a.val <= years.val - converter_techParam(converter_techs,vintage,'lifeTime')),
       converter_unitsBuild.l(nodesModelToCalc,years_a,converter_techs,vintage));
 
-
-
 converter_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),vintage,"total")
     = converter_unitsTotal.l(nodesModelToCalc,years,converter_techs,vintage);
 
@@ -383,7 +381,6 @@ converter_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc)
     $(converter_ratedOutput(converter_techs,vintage,commodity))
     = converter_units_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,techs,vintage,capType)
         * converter_ratedOutput(converter_techs,vintage,commodity);
-
 
 converter_caps_novintage_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),converter_techs(techs),commodity,capType)
     = sum(vintage,
@@ -417,7 +414,6 @@ converter_units(%selscen%accNodesModel,accYears,converter_techs(techs),vintage,c
                 and map_accYearsPostCalc(accYears,years)),
         converter_units_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,converter_techs,vintage,capType));
 option clear = converter_units_ext;
-
 
 * ==== transfer capacities ====
 
@@ -578,7 +574,6 @@ storage_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),
       storage_unitsBuild.l(nodesModelToCalc,years_a,storage_techs,vintage));
 
 storage_units_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,"total")
-    $storage_usedTech(nodesModelToCalc,years,storage_techs,vintage)
     = storage_unitsTotal.l(nodesModelToCalc,years,storage_techs,vintage);
 
 storage_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,commodity,capType)
@@ -587,8 +582,7 @@ storage_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),m
         * storage_sizeParam(storage_techs,vintage,commodity,"size");
 
 storage_caps_novintage_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),commodity,capType)
-    $(sum(vintage$storage_usedTech(nodesModelToCalc,years,storage_techs,vintage),1))
-    = sum(vintage$(storage_usedTech(nodesModelToCalc,years,storage_techs,vintage)),
+    = sum(vintage,
         storage_caps_ext(%selscen%accNodesModel,nodesModelToCalc,accYears,years,storage_techs,vintage,commodity,capType));
 
 storage_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),vintage,commodity,"total_degraded")
@@ -602,15 +596,13 @@ storage_caps_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),m
 option clear = storage_caps_ext;
 
 storage_caps_novintage_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),commodity,"lowerLimit")
-    $(sum(vintage$storage_usedTech(nodesModelToCalc,years,storage_techs,vintage),1)
-        and storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsLowerLimit") > 0
+    $(storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsLowerLimit") > 0
         and storage_size_min(nodesModelToCalc,years,storage_techs,commodity))
     = storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsLowerLimit")
         * storage_size_min(nodesModelToCalc,years,storage_techs,commodity);
 
 storage_caps_novintage_ext(%selscen%map_accNodesPostCalc(accNodesModel,nodesModelToCalc),map_accYearsPostCalc(accYears,years),storage_techs(techs),commodity,"upperLimit")
-    $(sum(vintage$storage_usedTech(nodesModelToCalc,years,storage_techs,vintage),1)
-        and storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsUpperLimit") < inf
+    $(storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsUpperLimit") < inf
         and storage_size_max(nodesModelToCalc,years,storage_techs,commodity))
     = storage_reservoirParam(nodesModelToCalc,years,storage_techs,"unitsUpperLimit")
         * storage_size_max(nodesModelToCalc,years,storage_techs,commodity);
