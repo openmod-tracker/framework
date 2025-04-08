@@ -2,7 +2,8 @@ remix_parameters:
   crossover: 1
   debug: 2
   roundts: 1
-  datadir: data
+  datadir: ../data
+  scendir: freeDecom
 
 metrics:
   runtime: <=23
