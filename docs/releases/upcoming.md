@@ -14,6 +14,7 @@ model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
   by solvers such as Gurobi. (!437)
 * doubles potentials for wind and PV installations in tutorial 101 (which
   affects tutorials 102 and 103) (!438)
+* fixes `remix run` argument `fixedcapsfromgdx` for when units are decommissioned at the end of their lifeTime if this is before the first of yearsToCalc (=yearsSel) (!441)
 
 ## Technical changes
 
@@ -28,6 +29,9 @@ model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
 * update tutorials by including new accYears index (!438)
 * Fixed a bug in the postcalc reporting which omitted still-to-pay investments
   from previous periods (!440)
+* adapts converter_decomTech, storage_decomTech, and transfer_decomTech for cases when lifeTime is too small to reach first of yearsToCalc (!441)
+* removes condition to filter out technologies that are not in converter_usedTechs or storage_usedTechs when deriving converter_caps_novintage_ext storage_caps_novintage_ext respectively (!441)
+* fixes bug of set transfer_decomTech being overwritten after first instantiation (!441)
 
 ## Breaking changes to input
 
@@ -53,6 +57,7 @@ model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
 * Tutorials will solve again after changes introduced in !434 (!438)
 * Tutorials 101, 102, 103 will show different results because of doubled wind
   and PV potentials. (!438)
+* reports decommissioned units and links now also when they are decommissioned before the first of yearsToCalc (!441)
 
 ## Manually updated tests
 
@@ -65,4 +70,6 @@ model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
       to obtain actually differences in results in their respective TCs.
     * Some TCs have large deviations (shipping, fixedcapsfromgdx) most likely due
       to the move of the timefrac division in definition.gms
-
+* new test cases to check that units decommissioned at end of lifeTime are reported similarly to units decommissioned before that (only possible with `freeDecom=1`) (!441)
+* updates `test/instances/decom` (!441)
+* fixes `test_gdx_eval_init()` which got broken with !437 through adding new symbol "indicator_accounting_var" (!441)
