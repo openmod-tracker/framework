@@ -256,7 +256,6 @@ transfer_decomTech(linksModel,years,transfer_techs,vintage)
         and yearsToCalc.val <= smax(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val) + transfer_techParam(transfer_techs,vintage,"lifeTime")), 1))
   = yes;
 
-set transfer_decomTech(linksModel,years,transfer_techs,vintage);
 transfer_decomTech(linksModel,years,transfer_techs,vintage)
   $(sum(years_a$(transfer_usedTech(linksModel,years_a,transfer_techs,vintage)
                  and transfer_techParam(transfer_techs,vintage,"freeDecom")), 1)
@@ -264,6 +263,14 @@ transfer_decomTech(linksModel,years,transfer_techs,vintage)
       $(sameas(years, yearsToCalc)
         and yearsToCalc.val >= smin(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val)
         and yearsToCalc.val <= smax(years_a$transfer_availTech(linksModel,years_a,transfer_techs,vintage), years_a.val) + transfer_techParam(transfer_techs,vintage,"lifeTime")), 1))
+  = yes;
+
+* decommission also when the first of yearsToCalc is further away than the end of the tech's lifeTime
+transfer_decomTech(linksModel,years,transfer_techs,vintage)
+  $(sum(years_a$(transfer_usedTech(linksModel,years_a,transfer_techs,vintage)), 1)
+    and sum(yearsToCalc
+      $(sameas(years, yearsToCalc)
+        and (vintage.val + transfer_techParam(transfer_techs,vintage,"lifeTime")) < smin(yearsToCalc_a, yearsToCalc_a.val)), 1))
   = yes;
 
 * Extend the decom frame to the year after the last year of usedTech

@@ -1,0 +1,9 @@
+nodesData,years,sourcesink_techs,commodity,usesFixedProfile,usesLowerProfile,usesUpperSum,scaleFixProfileWithFixSum
+DE_BAY,2020,Curtailment,Elec_curtailed,0,0,1,0
+DE_BAY,2020,Demand,Elec,1,0,0,1
+DE_BAY,2020,Import,Nuclear,0,1,1,0
+DE_BAY,2020,Slack,Elec,0,1,1,0
+DE_BAY,2050,Curtailment,Elec_curtailed,0,0,1,0
+DE_BAY,2050,Demand,Elec,1,0,0,1
+DE_BAY,2050,Import,Nuclear,0,1,1,0
+DE_BAY,2050,Slack,Elec,0,1,1,0

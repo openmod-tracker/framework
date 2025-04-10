@@ -1,0 +1,3 @@
+indicator,accNodesData,accYears,sourcesink_techs,commodity,perFlow
+FuelCost,global,2050,Import,Nuclear,0.0023
+SlackPenalty,global,2050,Slack,Elec,10

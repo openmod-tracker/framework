@@ -315,6 +315,14 @@ storage_decomTech(nodesModel,years,storage_techs,vintage)
         and yearsToCalc.val <= smax(years_a$storage_availTech(nodesModel,years_a,storage_techs,vintage), years_a.val) + storage_techParam(storage_techs,vintage,"lifeTime")), 1))
   = yes;
 
+* decommission also when the first of yearsToCalc is further away than the end of the tech's lifeTime
+storage_decomTech(nodesModel,years,storage_techs,vintage)
+  $(sum(years_a$(storage_usedTech(nodesModel,years_a,storage_techs,vintage)), 1)
+    and sum(yearsToCalc
+      $(sameas(years, yearsToCalc)
+        and (vintage.val + storage_techParam(storage_techs,vintage,"lifeTime")) < smin(yearsToCalc_a, yearsToCalc_a.val)), 1))
+  = yes;
+
 * Extend the decom frame to the year after the last year of usedTech
 storage_decomTech(nodesModel,yearsToCalc,storage_techs,vintage)
   $(storage_usedTech(nodesModel,yearsToCalc-1,storage_techs,vintage)

@@ -1,0 +1,7 @@
+converter_techs,vintage,lifeTime,freeDecom,activityLowerLimit,activityUpperLimit
+LiIonBattery,2020,20,0,0,0.9924
+LiIonBattery,2050,30,0,0,0.9956
+PV_ground_fix,2020,35,0,0,0
+PV_ground_fix,2050,40,0,0,0
+WindOnshore_weak,2020,27,0,0,0
+WindOnshore_weak,2050,30,0,0,0
