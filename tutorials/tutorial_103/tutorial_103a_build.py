@@ -116,9 +116,9 @@ transfer_techs = ["HVDC"]
 transfer_caps = pd.DataFrame(
     index=pd.MultiIndex.from_product([link_names, m.set.yearssel, transfer_techs])
 )
-transfer_caps.loc[
-    :, ["linksUpperLimit"]
-] = 100  # Allow to build 100 GW for all links as the upper limit
+transfer_caps.loc[:, ["linksUpperLimit"]] = (
+    100  # Allow to build 100 GW for all links as the upper limit
+)
 
 m.parameter.add(transfer_caps, "transfer_linksparam")
 transfer_caps
@@ -172,9 +172,7 @@ coef_per_len = pd.DataFrame(
 )
 coef_per_len.loc[
     idx[:, :, :, "land"], idx["coefPerLength"]
-] = (
-    -0.00004
-)  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km  length ~ 24 MWh / h for 600 km length
+] = -0.00004  # electrical losses of 40 kWh / h for each flow of 1 GWh / h and 1 km  length ~ 24 MWh / h for 600 km length
 coef_per_len.loc[idx[:, :, :, "sea"], idx["coefPerLength"]] = -0.00003
 
 m.parameter.add(coef_per_len, "transfer_coefperlength")
@@ -187,17 +185,18 @@ coef_per_len
 # "accounting_transferLinks"
 cost_indicators = ["Invest", "OMFix"]
 area = ["global"]
+horizon = ["horizon"]
 
 transfer_indicators = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, transfer_techs, m.set.yearssel]
+        [cost_indicators, area, horizon, transfer_techs, m.set.yearssel]
     )
 )
-transfer_indicators.loc[idx["Invest", "global"], "perLinkBuild"] = 180
-transfer_indicators.loc[idx["Invest", "global"], "interest"] = 0.06
-transfer_indicators.loc[idx["Invest", "global"], "amorTime"] = 40
-transfer_indicators.loc[idx["Invest", "global"], "useAnnuity"] = 1
-transfer_indicators.loc[idx["OMFix", "global"], "perLinkTotal"] = 1.8
+transfer_indicators.loc[idx["Invest", "global", "horizon"], "perLinkBuild"] = 180
+transfer_indicators.loc[idx["Invest", "global", "horizon"], "interest"] = 0.06
+transfer_indicators.loc[idx["Invest", "global", "horizon"], "amorTime"] = 40
+transfer_indicators.loc[idx["Invest", "global", "horizon"], "useAnnuity"] = 1
+transfer_indicators.loc[idx["OMFix", "global", "horizon"], "perLinkTotal"] = 1.8
 transfer_indicators = transfer_indicators.fillna(0)
 
 m.parameter.add(transfer_indicators, "accounting_transferlinks")
@@ -209,20 +208,34 @@ transfer_indicators
 # "accounting_transferPerLength"
 indicators_length = pd.DataFrame(
     index=pd.MultiIndex.from_product(
-        [cost_indicators, area, transfer_techs, m.set.yearssel, link_types]
+        [cost_indicators, area, horizon, transfer_techs, m.set.yearssel, link_types]
     )
 )
-indicators_length.loc[idx["Invest", "global", :, :, "land"], "perLengthBuild"] = 0.544
-indicators_length.loc[idx["Invest", "global", :, :, "land"], "interest"] = 0.06
-indicators_length.loc[idx["Invest", "global", :, :, "land"], "amorTime"] = 40
-indicators_length.loc[idx["Invest", "global", :, :, "land"], "useAnnuity"] = 1
-indicators_length.loc[idx["OMFix", "global", :, :, "land"], "perLengthTotal"] = 0.00544
+indicators_length.loc[
+    idx["Invest", "global", "horizon", :, :, "land"], "perLengthBuild"
+] = 0.544
+indicators_length.loc[idx["Invest", "global", "horizon", :, :, "land"], "interest"] = (
+    0.06
+)
+indicators_length.loc[idx["Invest", "global", "horizon", :, :, "land"], "amorTime"] = 40
+indicators_length.loc[
+    idx["Invest", "global", "horizon", :, :, "land"], "useAnnuity"
+] = 1
+indicators_length.loc[
+    idx["OMFix", "global", "horizon", :, :, "land"], "perLengthTotal"
+] = 0.00544
 
-indicators_length.loc[idx["Invest", "global", :, :, "sea"], "perLengthBuild"] = 0.975
-indicators_length.loc[idx["Invest", "global", :, :, "sea"], "interest"] = 0.06
-indicators_length.loc[idx["Invest", "global", :, :, "sea"], "amorTime"] = 40
-indicators_length.loc[idx["Invest", "global", :, :, "sea"], "useAnnuity"] = 1
-indicators_length.loc[idx["OMFix", "global", :, :, "sea"], "perLengthTotal"] = 0.00975
+indicators_length.loc[
+    idx["Invest", "global", "horizon", :, :, "sea"], "perLengthBuild"
+] = 0.975
+indicators_length.loc[idx["Invest", "global", "horizon", :, :, "sea"], "interest"] = (
+    0.06
+)
+indicators_length.loc[idx["Invest", "global", "horizon", :, :, "sea"], "amorTime"] = 40
+indicators_length.loc[idx["Invest", "global", "horizon", :, :, "sea"], "useAnnuity"] = 1
+indicators_length.loc[
+    idx["OMFix", "global", "horizon", :, :, "sea"], "perLengthTotal"
+] = 0.00975
 indicators_length = indicators_length.fillna(0)
 
 m.parameter.add(indicators_length, "accounting_transferperlength")
@@ -236,7 +249,6 @@ indicators_length
 profiles = pd.read_csv("../_input/profiles.csv", index_col=0)
 
 for data_node in ["R3_data", "R2_data", "R4_data"]:
-
     converter_activityProfile = profiles[["PV", "WindOnshore"]]
 
     # convert from MW to GW
@@ -334,9 +346,9 @@ sourcesink_annualSum = pd.DataFrame(
         [m.set.nodesdata, m.set.yearssel, ["FuelImport"], ["CH4"]]
     )
 )
-sourcesink_annualSum.loc[
-    idx[["R2_data", "R3_data", "R4_data"], :, :, :], "upper"
-] = np.inf
+sourcesink_annualSum.loc[idx[["R2_data", "R3_data", "R4_data"], :, :, :], "upper"] = (
+    np.inf
+)
 sourcesink_annualSum = sourcesink_annualSum.dropna()
 
 m.parameter.add(sourcesink_annualSum, "sourcesink_annualsum")

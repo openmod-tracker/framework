@@ -1,17 +1,17 @@
 {
   "indicator_accounting": {
-    "DE.2020.Invest": 32304.3,
-    "DE.2020.OMFix": 7946.72,
-    "DE.2020.SystemCost": 40251.0,
     "DE.horizon.Invest": 32304.3,
     "DE.horizon.OMFix": 7946.72,
     "DE.horizon.SystemCost": 40251.0,
-    "global.2020.Invest": 32304.3,
-    "global.2020.OMFix": 7946.72,
-    "global.2020.SystemCost": 40251.0,
+    "DE.2020.Invest": 32304.3,
+    "DE.2020.OMFix": 7946.72,
+    "DE.2020.SystemCost": 40251.0,
     "global.horizon.Invest": 32304.3,
     "global.horizon.OMFix": 7946.72,
-    "global.horizon.SystemCost": 40251.0
+    "global.horizon.SystemCost": 40251.0,
+    "global.2020.Invest": 32304.3,
+    "global.2020.OMFix": 7946.72,
+    "global.2020.SystemCost": 40251.0
   },
   "indicator_accounting_detailed": {
     "Invest.DE.2020.LiIon": 78.9139,
@@ -142,6 +142,26 @@
     "global.2020.Reservoir_C.Hydro_C.negative": -550.365
   },
   "commodity_balance": {
+    "DE.2020.LiIon.Elec": [
+      0.0,
+      0.0,
+      0.0,
+      -0.740551,
+      -24.527,
+      22.6632,
+      0.0,
+      0.0
+    ],
+    "DE.2020.PV.Elec": [
+      0.0,
+      0.0,
+      2.57143,
+      134.328,
+      193.826,
+      18.2296,
+      0.0,
+      0.0
+    ],
     "DE.2020.Wind_onshore.Elec": [
       103.546,
       96.2537,
@@ -292,6 +312,16 @@
       0.0,
       0.0
     ],
+    "DE.2020.Reservoir_C.Hydro_C": [
+      0.0,
+      250.365,
+      -250.365,
+      300.0,
+      0.0,
+      -240.0,
+      -60.0,
+      0.0
+    ],
     "DE.2020.Demand.Elec": [
       -300.0,
       -300.0,
@@ -332,33 +362,23 @@
       -213.37,
       -90.0
     ],
-    "DE.2020.Reservoir_C.Hydro_C": [
-      0.0,
-      250.365,
-      -250.365,
-      300.0,
-      0.0,
-      -240.0,
-      -60.0,
-      0.0
-    ],
-    "DE.2020.PV.Elec": [
-      0.0,
-      0.0,
-      2.57143,
-      134.328,
-      193.826,
-      18.2296,
-      0.0,
-      0.0
-    ],
-    "DE.2020.LiIon.Elec": [
+    "global.2020.LiIon.Elec": [
       0.0,
       0.0,
       0.0,
       -0.740551,
       -24.527,
       22.6632,
+      0.0,
+      0.0
+    ],
+    "global.2020.PV.Elec": [
+      0.0,
+      0.0,
+      2.57143,
+      134.328,
+      193.826,
+      18.2296,
       0.0,
       0.0
     ],
@@ -512,6 +532,16 @@
       0.0,
       0.0
     ],
+    "global.2020.Reservoir_C.Hydro_C": [
+      0.0,
+      250.365,
+      -250.365,
+      300.0,
+      0.0,
+      -240.0,
+      -60.0,
+      0.0
+    ],
     "global.2020.Demand.Elec": [
       -300.0,
       -300.0,
@@ -551,36 +581,6 @@
       -1800.0,
       -213.37,
       -90.0
-    ],
-    "global.2020.Reservoir_C.Hydro_C": [
-      0.0,
-      250.365,
-      -250.365,
-      300.0,
-      0.0,
-      -240.0,
-      -60.0,
-      0.0
-    ],
-    "global.2020.PV.Elec": [
-      0.0,
-      0.0,
-      2.57143,
-      134.328,
-      193.826,
-      18.2296,
-      0.0,
-      0.0
-    ],
-    "global.2020.LiIon.Elec": [
-      0.0,
-      0.0,
-      0.0,
-      -0.740551,
-      -24.527,
-      22.6632,
-      0.0,
-      0.0
     ]
   },
   "commodity_balance_annual": {
@@ -589,11 +589,10 @@
     "DE.2020.LiIon.Elec.positive": 22.6632,
     "DE.2020.LiIon.Elec.negative": -25.2676,
     "DE.2020.LiIon.Elec.flh": 6.17116,
-    "DE.2020.LiIon.Elec_LiIon.net": -5.38632e-15,
-    "DE.2020.LiIon.Elec_LiIon.gross": 5.60836e-15,
-    "DE.2020.LiIon.Elec_LiIon.positive": 1.11022e-16,
-    "DE.2020.LiIon.Elec_LiIon.negative": -5.49734e-15,
-    "DE.2020.LiIon.Elec_LiIon.flh": 7.22085e-16,
+    "DE.2020.LiIon.Elec_LiIon.net": -5.37678e-15,
+    "DE.2020.LiIon.Elec_LiIon.gross": 5.37678e-15,
+    "DE.2020.LiIon.Elec_LiIon.negative": -5.37678e-15,
+    "DE.2020.LiIon.Elec_LiIon.flh": 6.92268e-16,
     "DE.2020.PV.Elec.net": 348.956,
     "DE.2020.PV.Elec.gross": 348.956,
     "DE.2020.PV.Elec.positive": 348.956,
@@ -672,11 +671,10 @@
     "global.2020.LiIon.Elec.positive": 22.6632,
     "global.2020.LiIon.Elec.negative": -25.2676,
     "global.2020.LiIon.Elec.flh": 6.17116,
-    "global.2020.LiIon.Elec_LiIon.net": -5.38632e-15,
-    "global.2020.LiIon.Elec_LiIon.gross": 5.60836e-15,
-    "global.2020.LiIon.Elec_LiIon.positive": 1.11022e-16,
-    "global.2020.LiIon.Elec_LiIon.negative": -5.49734e-15,
-    "global.2020.LiIon.Elec_LiIon.flh": 7.22085e-16,
+    "global.2020.LiIon.Elec_LiIon.net": -5.37678e-15,
+    "global.2020.LiIon.Elec_LiIon.gross": 5.37678e-15,
+    "global.2020.LiIon.Elec_LiIon.negative": -5.37678e-15,
+    "global.2020.LiIon.Elec_LiIon.flh": 6.92268e-16,
     "global.2020.PV.Elec.net": 348.956,
     "global.2020.PV.Elec.gross": 348.956,
     "global.2020.PV.Elec.positive": 348.956,

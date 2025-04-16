@@ -59,11 +59,7 @@ $onVerbatim
             if ((sum(nodesModel_a$h(nodesModel_a), 1) < %submits% and submit < 2),
                 nodesModelSel(nodesModel)$nodesModelToCalc(nodesModel) = yes;
 
-                if (opti_sense < 0,
                 solve remix minimizing accounting_objective using mip;
-                else
-                solve remix maximizing accounting_objective using mip;
-                );
 
                 nodesModelSel(nodesModel) = no;
                 h(nodesModel) = remix.handle;
