@@ -618,7 +618,9 @@ $endif.fcfgdx
 * Calculate if planned unit expansion is bounded by upper and lower limits
 set converter_unitBoundsFixed(nodesModel,years,converter_techs);
 converter_unitBoundsFixed(nodesModel,years,converter_techs)
-  $(sum(vintage$converter_usedTech(nodesModel,years,converter_techs,vintage),
+  $(not sum(vintage$converter_usedTech(nodesModel,years,converter_techs,vintage),
+        converter_techParam(converter_techs,vintage,"freeDecom"))
+  and sum(vintage$converter_usedTech(nodesModel,years,converter_techs,vintage),
         converter_unitsPlanned(nodesModel,years,converter_techs,vintage))
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit")
   and sum(vintage$converter_usedTech(nodesModel,years,converter_techs,vintage),

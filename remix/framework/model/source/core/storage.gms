@@ -521,7 +521,9 @@ $endif.fcfgdx
 * Calculate if planned unit expansion is bounded by upper and lower limits
 set storage_unitBoundsFixed(nodesModel,years,storage_techs);
 storage_unitBoundsFixed(nodesModel,years,storage_techs)
-  $(sum(vintage$storage_usedTech(nodesModel,years,storage_techs,vintage),
+  $(not sum(vintage$storage_usedTech(nodesModel,years,storage_techs,vintage),
+        storage_techParam(storage_techs,vintage,"freeDecom"))
+  and sum(vintage$storage_usedTech(nodesModel,years,storage_techs,vintage),
         storage_unitsPlanned(nodesModel,years,storage_techs,vintage))
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
   and sum(vintage$storage_usedTech(nodesModel,years,storage_techs,vintage),
@@ -551,7 +553,7 @@ storage_unitsTotal_MIP.up(nodesModel,years,storage_techs,vintage)
 * Add parameter for fixing capacities during myopic runs
 parameter storage_unitsDelta_upper(nodesModel,years,storage_techs);
 parameter storage_unitsDelta_lower(nodesModel,years,storage_techs);
-
+parameter storage_unitsDelta_decom(nodesModel,years,storage_techs,vintage);
 
 * ==== declaration of equations ====
 
@@ -670,6 +672,8 @@ Eq_storage_unitsBalanceFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     + storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
         $storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
     - storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
+        $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage)
+    + storage_unitsDelta_decom(nodesModelSel,yearsSel,storage_techs,vintage)
         $storage_usedTech(nodesModelSel,yearsSel,storage_techs,vintage);
 
 * // ### Storage Units Free Decommission
