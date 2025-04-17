@@ -513,7 +513,8 @@ $endif.fcfgdx
 * Calculate if planned unit expansion is bounded by upper and lower limits
 set storage_unitBoundsFixed(nodesModel,years,storage_techs);
 storage_unitBoundsFixed(nodesModel,years,storage_techs)
-  $(not storage_techParam(storage_techs,vintage,"freeDecom")
+  $(not sum(vintage$storage_usedTech(nodesModel,years,storage_techs,vintage),
+        storage_techParam(storage_techs,vintage,"freeDecom"))
   and sum(vintage$storage_usedTech(nodesModel,years,storage_techs,vintage),
         storage_unitsPlanned(nodesModel,years,storage_techs,vintage))
     = storage_reservoirParam(nodesModel,years,storage_techs,"unitsUpperLimit")
