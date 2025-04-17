@@ -640,7 +640,8 @@ $endif.fcfgdx
 * Calculate if planned links expansion is bound by upper and lower limits
 set transfer_linkBoundsFixed(linksModel,years,transfer_techs);
 transfer_linkBoundsFixed(linksModel,years,transfer_techs)
-  $(sum(vintage$transfer_usedTech(linksModel,years,transfer_techs,vintage),
+  $(not transfer_techParam(transfer_techs,vintage,"freeDecom")
+  and sum(vintage$transfer_usedTech(linksModel,years,transfer_techs,vintage),
         transfer_linksPlanned(linksModel,years,transfer_techs,vintage))
     = transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit")
   and sum(vintage$transfer_usedTech(linksModel,years,transfer_techs,vintage),
