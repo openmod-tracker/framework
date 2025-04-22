@@ -29,7 +29,7 @@ $if %ordering%==1            $setglobal ordering         "nd"
 $if %ordering%==2            $setglobal ordering         "amd"
 $if %ordering%==3            $setglobal ordering         "amf"
 
-$if not set scaling          $setglobal scaling          "auto"
+$if not set scaling          $setglobal scaling          1
 $if not set densecol         $setglobal densecol         0
 $if not set crossover        $setglobal crossover        0
 $if not set threads          $setglobal threads          8
@@ -137,7 +137,6 @@ $ifi %passproblem%=="dual"        $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOL
 $if not set presolve              $setglobal presolve -1
 $ife %presolve%<>0                $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_FREE"
 $ife %presolve%=0                 $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_OFF"
-$if not set scaling               $setglobal scaling 1
 $ife %scaling%=0                  $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
 $ife %scaling%<>0                 $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
 $if set threads                   $setglobal MSK_IPAR_NUM_THREADS %threads%
