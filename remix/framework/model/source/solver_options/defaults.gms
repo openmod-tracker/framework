@@ -124,8 +124,10 @@ $ifi %solvermethod%=="simplex"    $setglobal MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_F
 $ifi %passproblem%=="auto"        $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_FREE"
 $ifi %passproblem%=="primal"      $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_PRIMAL"
 $ifi %passproblem%=="dual"        $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_DUAL"
+$if not set presolve              $setglobal presolve -1
 $ife %presolve%<>0                $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_FREE"
 $ife %presolve%=0                 $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_OFF"
+$if not set scaling               $setglobal scaling 1
 $ife %scaling%=0                  $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
 $ife %scaling%<>0                 $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
 $if set threads                   $setglobal MSK_IPAR_NUM_THREADS %threads%
