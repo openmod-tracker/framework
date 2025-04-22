@@ -618,7 +618,9 @@ $endif.fcfgdx
 * Calculate if planned unit expansion is bounded by upper and lower limits
 set converter_unitBoundsFixed(nodesModel,years,converter_techs);
 converter_unitBoundsFixed(nodesModel,years,converter_techs)
-  $(sum(vintage$converter_usedTech(nodesModel,years,converter_techs,vintage),
+  $(not sum(vintage$converter_usedTech(nodesModel,years,converter_techs,vintage),
+        converter_techParam(converter_techs,vintage,"freeDecom"))
+  and sum(vintage$converter_usedTech(nodesModel,years,converter_techs,vintage),
         converter_unitsPlanned(nodesModel,years,converter_techs,vintage))
     = converter_capacityParam(nodesModel,years,converter_techs,"unitsUpperLimit")
   and sum(vintage$converter_usedTech(nodesModel,years,converter_techs,vintage),
@@ -642,7 +644,9 @@ converter_unitsTotal.fx(nodesModel,years,converter_techs,vintage)
 
 
 * Add parameter for fixing capacities during myopic runs
-parameter converter_unitsDelta(nodesModelToCalc,years,converter_techs);
+parameter converter_unitsDelta_upper(nodesModel,years,converter_techs);
+parameter converter_unitsDelta_lower(nodesModel,years,converter_techs);
+parameter converter_unitsDelta_decom(nodesModel,years,converter_techs,vintage);
 
 * Fix activities of upper limit if upper limit is zero
 converter_activity.fx(timeModelToCalc,nodesModelToCalc,yearsToCalc,converter_techs,vintage,activity)
@@ -765,7 +769,10 @@ Eq_converter_unitsBalanceFreeDecom(nodesModelSel,yearsSel,converter_techs,vintag
     + converter_unitsBuild(nodesModelSel,yearsSel,converter_techs,vintage)
         $converter_availTech(nodesModelSel,yearsSel,converter_techs,vintage)
     - converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)
-        $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage);
+        $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+    + converter_unitsDelta_decom(nodesModelSel,yearsSel,converter_techs,vintage)
+        $converter_usedTech(nodesModelSel,yearsSel,converter_techs,vintage)
+        ;
 
 * // ### Converter Units Free Decommission
 * // Restricts the free decommissioning of units over the planning period.

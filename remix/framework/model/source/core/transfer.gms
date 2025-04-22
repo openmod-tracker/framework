@@ -647,7 +647,9 @@ $endif.fcfgdx
 * Calculate if planned links expansion is bound by upper and lower limits
 set transfer_linkBoundsFixed(linksModel,years,transfer_techs);
 transfer_linkBoundsFixed(linksModel,years,transfer_techs)
-  $(sum(vintage$transfer_usedTech(linksModel,years,transfer_techs,vintage),
+  $(not sum(vintage$transfer_usedTech(linksModel,years,transfer_techs,vintage),
+        transfer_techParam(transfer_techs,vintage,"freeDecom"))
+  and sum(vintage$transfer_usedTech(linksModel,years,transfer_techs,vintage),
         transfer_linksPlanned(linksModel,years,transfer_techs,vintage))
     = transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit")
   and sum(vintage$transfer_usedTech(linksModel,years,transfer_techs,vintage),
@@ -675,8 +677,9 @@ transfer_linksTotal_MIP.up(linksModel,years,transfer_techs,vintage)
     = transfer_linksParam(linksModel,years,transfer_techs,"linksUpperLimit");
 
 * Add parameter for fixing capacities during myopic runs
-parameter transfer_linksDelta(linksModel,years,transfer_techs);
-
+parameter transfer_linksDelta_upper(linksModel,years,transfer_techs);
+parameter transfer_linksDelta_lower(linksModel,years,transfer_techs);
+parameter transfer_linksDelta_decom(linksModel,years,transfer_techs,vintage);
 
 * ==== declaration of equations ====
 
@@ -753,7 +756,9 @@ Eq_transfer_linksBalanceFreeDecom(linksModelToCalc,yearsSel,transfer_techs,vinta
     + transfer_linksBuild(linksModelToCalc,yearsSel,transfer_techs,vintage)
         $transfer_availTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
     - transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
-        $transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage);
+        $transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
+    + transfer_linksDelta_decom(linksModelToCalc,yearsSel,transfer_techs,vintage)
+        $transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage);  
 
 * // ### Transfer Links Free Decommissioning
 * // Balances free link decommissioning.
