@@ -36,7 +36,8 @@ Fixes MOSEK default solver options and complements "ordering" option defaults.
 * Fixes bug of set transfer_decomTech being overwritten after first instantiation. (!441)
 * Fixes lower and upper unit and link bounds to avoid infeasibilities in myopic calculations where tolerance bounds are violated (e.g. if accuracy is set rather low). (!407)
 * Fixes bug in default MOSEK solver options that lead to failing runs with this solver. (!442)
-* Complements "ordering" option for case when "Nested Dissection" is NOT the chosen option. (!442)
+* Complements "ordering" option for solvers for case when "Nested Dissection" is NOT the chosen option. (!442)
+* Updates documentation on "densecol" CLI argument to `remix run` (used to be "bardense" once, but changed in previous release). (!442)
 
 ## Breaking changes to input
 

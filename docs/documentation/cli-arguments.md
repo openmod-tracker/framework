@@ -47,7 +47,7 @@ remix run <argument>
 | `--method=...` | Choose method: "solve" = run the model with solver specified with "solver" argument; "pareto" = solve the REMix model once and afterwards run multiple points along the pareto front, "mga" = solve the model once and afterwards maximize the distance metric of indicators, "iternodes" = run the model by iterating through all individual nodes while all connections between nodes are ignored, "pips" = build an annotated *.gdx file for PIPS-IPM++, default "solve" |
 | `--gdx_mipconverter=...` | Write the MIP features for converters into the results file |
 | `--gdx_mipstorage=...` | Write the MIP features for storage technologies into the results file |
-| `--bardense=...` | Number of non-zero entries above which Gurobi solver will treat columns as dense, not set by default |
+| `--densecol=...` | Number of non-zero entries above which solver will treat columns as dense, not set by default |
 
 ## Important GAMS arguments
 
