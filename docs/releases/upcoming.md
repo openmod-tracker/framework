@@ -1,7 +1,8 @@
 Change to new capacity model for REMix fixing problems like random
 decommissioning of units. Makes different accounting possible for different
-model years (breaking). Introduces `remix run` argument "roundcoefsdigits".
-Fixes potential numerical issues in myopic runs.
+model years (breaking). Introduces `remix run` argument "roundcoefsdigits". 
+Fixes potential issues with upper and lower boundaries in myopic runs. 
+Fixes MOSEK default solver options and complements "ordering" option defaults. 
 
 ## Feature changes
 
@@ -34,6 +35,9 @@ Fixes potential numerical issues in myopic runs.
 * Removes condition to filter out technologies that are not in converter_usedTechs or storage_usedTechs when deriving converter_caps_novintage_ext storage_caps_novintage_ext respectively. (!441)
 * Fixes bug of set transfer_decomTech being overwritten after first instantiation. (!441)
 * Fixes lower and upper unit and link bounds to avoid infeasibilities in myopic calculations where tolerance bounds are violated (e.g. if accuracy is set rather low). (!407)
+* Fixes bug in default MOSEK solver options that lead to failing runs with this solver. (!442)
+* Complements "ordering" option for solvers for case when "Nested Dissection" is NOT the chosen option. (!442)
+* Updates documentation on "densecol" CLI argument to `remix run` (used to be "bardense" once, but changed in previous release). (!442)
 
 ## Breaking changes to input
 

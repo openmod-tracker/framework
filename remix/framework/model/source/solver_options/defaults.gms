@@ -29,7 +29,7 @@ $if %ordering%==1            $setglobal ordering         "nd"
 $if %ordering%==2            $setglobal ordering         "amd"
 $if %ordering%==3            $setglobal ordering         "amf"
 
-$if not set scaling          $setglobal scaling          "auto"
+$if not set scaling          $setglobal scaling          1
 $if not set densecol         $setglobal densecol         0
 $if not set crossover        $setglobal crossover        0
 $if not set threads          $setglobal threads          8
@@ -63,7 +63,10 @@ $ifi %solvermethod%=="barrier"    $setglobal lpmethod 4
 $ifi %passproblem%=="auto"        $setglobal predual 0
 $ifi %passproblem%=="primal"      $setglobal predual -1
 $ifi %passproblem%=="dual"        $setglobal predual 1
+$ifi %ordering%=="auto"           $setglobal barorder 0
 $ifi %ordering%=="nd"             $setglobal barorder 3
+$ifi %ordering%=="amd"            $setglobal barorder 1
+$ifi %ordering%=="amf"            $setglobal barorder 2
 $if set accuracy                  $setglobal barepcomp %accuracy%
 $if set mipaccuracy               $setglobal epgap %mipaccuracy%
 $ife %crossover%=0                $setglobal solutiontype 2
@@ -80,6 +83,8 @@ $ifi %passproblem%=="auto"        $setglobal predual -1
 $ifi %passproblem%=="primal"      $setglobal predual 0
 $ifi %passproblem%=="dual"        $setglobal predual 1
 $ifi %ordering%=="nd"             $setglobal barorder 1
+$ifi %ordering%=="auto"           $setglobal barorder -1
+$ifi %ordering%=="amd"            $setglobal barorder 0
 $if set accuracy                  $setglobal barconvtol %accuracy%
 $if set mipaccuracy               $setglobal mipgap %mipaccuracy%
 $ife %densecol%>0                 $setglobal GURO_PAR_BARDENSETHRESH %densecol%
@@ -92,6 +97,8 @@ $ifi %solvermethod%=="simplex"    $setglobal lpmethod 1
 $ifi %passproblem%=="auto"        $setglobal dualize -1
 $ifi %passproblem%=="primal"      $setglobal dualize 0
 $ifi %passproblem%=="dual"        $setglobal dualize 1
+$ifi %ordering%=="auto"           $setglobal barorder -1
+$ifi %ordering%=="amd"            $setglobal barorder 0
 $ifi %ordering%=="nd"             $setglobal barorder 1
 $if set accuracy                  $setglobal relgap %accuracy%
 
@@ -102,7 +109,10 @@ $ifi %solvermethod%=="simplex"    $setglobal algorithm "simplex"
 $ifi %passproblem%=="auto"        $setglobal dualize -1
 $ifi %passproblem%=="primal"      $setglobal dualize 0
 $ifi %passproblem%=="dual"        $setglobal dualize 1
-$ifi %ordering%=="nd"             $setglobal barorder 3
+$ifi %ordering%=="auto"           $setglobal barOrder 0
+$ifi %ordering%=="amd"            $setglobal barOrder 1
+$ifi %ordering%=="amf"            $setglobal barOrder 2
+$ifi %ordering%=="nd"             $setglobal barOrder 3
 $if set accuracy                  $setglobal barGapStop %accuracy%
 $if set mipaccuracy               $setglobal mipRelStop %mipaccuracy%
 
@@ -119,15 +129,19 @@ $ifi %solvermethod%=="ipm"        $setglobal highssolver "ipm"
 $elseifi.solver %solver%=="mosek"
 $ifi %solvermethod%=="auto"       $setglobal MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_FREE"
 $ifi %solvermethod%=="barrier"    $setglobal MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_INTPNT"
-$ifi %solvermethod%=="barrier"    $setglobal MSK_IPAR_OPTIMIZER "MSK_IPAR_MIO_ROOT_OPTIMIZER"
+$ifi %solvermethod%=="barrier"    $setglobal MSK_IPAR_MIO_ROOT_OPTIMIZER "MSK_OPTIMIZER_INTPNT"
 $ifi %solvermethod%=="simplex"    $setglobal MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_FREE_SIMPLEX"
 $ifi %passproblem%=="auto"        $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_FREE"
 $ifi %passproblem%=="primal"      $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_PRIMAL"
 $ifi %passproblem%=="dual"        $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_DUAL"
+$if not set presolve              $setglobal presolve -1
 $ife %presolve%<>0                $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_FREE"
 $ife %presolve%=0                 $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_OFF"
 $ife %scaling%=0                  $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
 $ife %scaling%<>0                 $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
+$ifi %ordering%=="auto"           $setglobal MSK_IPAR_INTPNT_ORDER_METHOD "MSK_ORDER_METHOD_FREE"
+$ifi %ordering%=="amf"            $setglobal MSK_IPAR_INTPNT_ORDER_METHOD "MSK_ORDER_METHOD_APPMINLOC"
+$ife %densecol%>0                 $setglobal MSK_IPAR_INTPNT_OFF_COL_TRH %densecol%
 $if set threads                   $setglobal MSK_IPAR_NUM_THREADS %threads%
 $if set accuracy                  $setglobal MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%
 $if set accuracy                  $setglobal MSK_DPAR_MIO_REL_GAP_CONST %accuracy%
