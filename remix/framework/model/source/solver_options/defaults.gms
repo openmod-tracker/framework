@@ -29,7 +29,10 @@ $if %ordering%==1            $setglobal ordering         "nd"
 $if %ordering%==2            $setglobal ordering         "amd"
 $if %ordering%==3            $setglobal ordering         "amf"
 
-$if not set scaling          $setglobal scaling          1
+$if not set scaling          $setglobal scaling          "standard"
+$if %scaling%==0             $setglobal scaling          "none"
+$if %scaling%==1             $setglobal scaling          "standard"
+$if %scaling%==2             $setglobal scaling          "aggressive"
 $if not set densecol         $setglobal densecol         0
 $if not set crossover        $setglobal crossover        0
 $if not set threads          $setglobal threads          8
@@ -67,6 +70,9 @@ $ifi %ordering%=="auto"           $setglobal barorder 0
 $ifi %ordering%=="nd"             $setglobal barorder 3
 $ifi %ordering%=="amd"            $setglobal barorder 1
 $ifi %ordering%=="amf"            $setglobal barorder 2
+$ifi %scaling%=="standard"        $setglobal scaind 0
+$ifi %scaling%=="none"            $setglobal scaind -1
+$ifi %scaling%=="aggressive"      $setglobal scaind 1
 $if set accuracy                  $setglobal barepcomp %accuracy%
 $if set mipaccuracy               $setglobal epgap %mipaccuracy%
 $ife %crossover%=0                $setglobal solutiontype 2
@@ -85,6 +91,9 @@ $ifi %passproblem%=="dual"        $setglobal predual 1
 $ifi %ordering%=="nd"             $setglobal barorder 1
 $ifi %ordering%=="auto"           $setglobal barorder -1
 $ifi %ordering%=="amd"            $setglobal barorder 0
+$ifi %scaling%=="standard"        $setglobal scaleflag -1
+$ifi %scaling%=="none"            $setglobal scaleflag 0
+$ifi %scaling%=="aggressive"      $setglobal scaleflag 2
 $if set accuracy                  $setglobal barconvtol %accuracy%
 $if set mipaccuracy               $setglobal mipgap %mipaccuracy%
 $ife %densecol%>0                 $setglobal GURO_PAR_BARDENSETHRESH %densecol%
@@ -100,6 +109,8 @@ $ifi %passproblem%=="dual"        $setglobal dualize 1
 $ifi %ordering%=="auto"           $setglobal barorder -1
 $ifi %ordering%=="amd"            $setglobal barorder 0
 $ifi %ordering%=="nd"             $setglobal barorder 1
+$ifi %scaling%=="standard"        $setglobal scaling 1
+$ifi %scaling%=="none"            $setglobal scaling 0
 $if set accuracy                  $setglobal relgap %accuracy%
 
 
@@ -113,6 +124,9 @@ $ifi %ordering%=="auto"           $setglobal barOrder 0
 $ifi %ordering%=="amd"            $setglobal barOrder 1
 $ifi %ordering%=="amf"            $setglobal barOrder 2
 $ifi %ordering%=="nd"             $setglobal barOrder 3
+$ifi %scaling%=="standard"        $setglobal autoScaling -1
+$ifi %scaling%=="none"            $setglobal autoScaling 0
+$ifi %scaling%=="aggressive"      $setglobal autoScaling 3
 $if set accuracy                  $setglobal barGapStop %accuracy%
 $if set mipaccuracy               $setglobal mipRelStop %mipaccuracy%
 
@@ -124,6 +138,9 @@ $ifi %solvermethod%=="simplex"    $setglobal highssolver "simplex"
 $ifi %solvermethod%=="pdlp"       $setglobal highssolver "pdlp"
 $ifi %solvermethod%=="choose"     $setglobal highssolver "choose"
 $ifi %solvermethod%=="ipm"        $setglobal highssolver "ipm"
+$ifi %scaling%=="standard"        $setglobal pdlp_scaling 1
+$ifi %scaling%=="none"            $setglobal pdlp_scaling 0
+$ifi %scaling%=="aggressive"      $setglobal pdlp_scaling 1
 
 
 $elseifi.solver %solver%=="mosek"
@@ -137,8 +154,8 @@ $ifi %passproblem%=="dual"        $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOL
 $if not set presolve              $setglobal presolve -1
 $ife %presolve%<>0                $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_FREE"
 $ife %presolve%=0                 $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_OFF"
-$ife %scaling%=0                  $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
-$ife %scaling%<>0                 $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
+$ifi %scaling%=="standard"        $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
+$ifi %scaling%=="none"            $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
 $ifi %ordering%=="auto"           $setglobal MSK_IPAR_INTPNT_ORDER_METHOD "MSK_ORDER_METHOD_FREE"
 $ifi %ordering%=="amf"            $setglobal MSK_IPAR_INTPNT_ORDER_METHOD "MSK_ORDER_METHOD_APPMINLOC"
 $ife %densecol%>0                 $setglobal MSK_IPAR_INTPNT_OFF_COL_TRH %densecol%

@@ -89,12 +89,12 @@ file opt / "%gams.optdir%xpress.opt" /;
 put opt;
 $if set algorithm      put "algorithm %algorithm%" /;
 $if set threads        put "threads %threads%" /;
-$if set barorder       put "barorder %barorder%" /;
+$if set barOrder       put "barOrder %barOrder%" /;
 $ife %crossover%=0     put "crossover 0" /;
 $if set barGapStop     put "barGapStop %barGapStop%" /;
 
 $if set presolve       put "presolve %presolve%" /;
-$if set autoscaling    put "autoscaling %autoscaling%" /;
+$if set autoScaling    put "autoScaling %autoScaling%" /;
 $if set dualize        put "dualize %dualize%" /;
 $if set mipRelStop     put "mipRelStop %mipRelStop%" /;
 $ife %rerun%=1         put "rerun 1" /;
@@ -107,6 +107,7 @@ file opt / "%gams.optdir%highs.opt" /;
 put opt;
 $if set highssolver    put "solver = %highssolver%" /;
 $if set threads        put "threads %threads%" /;
+$if set pdlp_scaling   put "pdlp_scaling %pdlp_scaling%" /;
 $ife %crossover%=0     put "run_crossover = off" /;
 put "parallel = on" /;
 
