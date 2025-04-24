@@ -50,6 +50,7 @@ $if set presolve       put "presolve %presolve%" /;
 $if set predual        put "predual %predual%" /;
 $if set aggfill        put "aggfill %aggfill%" /;
 $if set scaleflag      put "scaleflag %scaleflag%" /;
+$if set numericfocus   put "numericfocus %numericfocus%" /;
 $if set barhomogeneous put "barhomogeneous %barhomogeneous%" /;
 $if set GURO_PAR_BARDENSETHRESH put "readparams %gams.optdir%gurobi.prm" /;
 $if set mipgap         put "mipgap %mipgap%" /;

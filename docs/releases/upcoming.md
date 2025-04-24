@@ -3,6 +3,7 @@ decommissioning of units. Makes different accounting possible for different
 model years (breaking). Introduces `remix run` argument "roundcoefsdigits". 
 Fixes potential issues with upper and lower boundaries in myopic runs. 
 Fixes MOSEK default solver options and complements "ordering" option defaults. 
+Implements solver option "scaling" for all solvers, adds "numericfocus" as Gurobi option.
 
 ## Feature changes
 
@@ -17,6 +18,8 @@ Fixes MOSEK default solver options and complements "ordering" option defaults.
 * Doubles potentials for wind and PV installations in tutorial 101 (which
   affects tutorials 102 and 103). (!438)
 * Fixes `remix run` argument `fixedcapsfromgdx` for when units are decommissioned at the end of their lifeTime if this is before the first of yearsToCalc (=yearsSel). (!441)
+* Implements solver option "scaling" for all solvers, renames "auto" to "standard" and adds "aggressive" option. (!443)
+* Implements "numericfocus" as solver option for Gurobi. (!443)
 
 ## Technical changes
 
