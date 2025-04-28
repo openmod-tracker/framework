@@ -14,25 +14,25 @@ $if not set equlist          $setglobal equlist          0
 
 * ==== REMix solver defaults ====
 $if not set solvermethod     $setglobal solvermethod     1
-$if %solvermethod%==0        $setglobal solvermethod     "auto"
-$if %solvermethod%==1        $setglobal solvermethod     "barrier"
-$if %solvermethod%==2        $setglobal solvermethod     "simplex"
+$if %solvermethod%=="0"      $setglobal solvermethod     "auto"
+$if %solvermethod%=="1"      $setglobal solvermethod     "barrier"
+$if %solvermethod%=="2"      $setglobal solvermethod     "simplex"
 
 $if not set passproblem      $setglobal passproblem      1
-$if %passproblem%==0         $setglobal passproblem      "auto"
-$if %passproblem%==1         $setglobal passproblem      "primal"
-$if %passproblem%==2         $setglobal passproblem      "dual"
+$if %passproblem%=="0"       $setglobal passproblem      "auto"
+$if %passproblem%=="1"       $setglobal passproblem      "primal"
+$if %passproblem%=="2"       $setglobal passproblem      "dual"
 
 $if not set ordering         $setglobal ordering         1
-$if %ordering%==0            $setglobal ordering         "auto"
-$if %ordering%==1            $setglobal ordering         "nd"
-$if %ordering%==2            $setglobal ordering         "amd"
-$if %ordering%==3            $setglobal ordering         "amf"
+$if %ordering%=="0"          $setglobal ordering         "auto"
+$if %ordering%=="1"          $setglobal ordering         "nd"
+$if %ordering%=="2"          $setglobal ordering         "amd"
+$if %ordering%=="3"          $setglobal ordering         "amf"
 
 $if not set scaling          $setglobal scaling          "standard"
-$if %scaling%==0             $setglobal scaling          "none"
-$if %scaling%==1             $setglobal scaling          "standard"
-$if %scaling%==2             $setglobal scaling          "aggressive"
+$if %scaling%=="0"           $setglobal scaling          "none"
+$if %scaling%=="1"           $setglobal scaling          "standard"
+$if %scaling%=="2"           $setglobal scaling          "aggressive"
 $if not set densecol         $setglobal densecol         0
 $if not set crossover        $setglobal crossover        0
 $if not set threads          $setglobal threads          8
