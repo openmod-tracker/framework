@@ -29,7 +29,7 @@ $if %ordering%=="1"          $setglobal ordering         "nd"
 $if %ordering%=="2"          $setglobal ordering         "amd"
 $if %ordering%=="3"          $setglobal ordering         "amf"
 
-$if not set scaling          $setglobal scaling          "standard"
+$if not set scaling          $setglobal scaling          1
 $if %scaling%=="0"           $setglobal scaling          "none"
 $if %scaling%=="1"           $setglobal scaling          "standard"
 $if %scaling%=="2"           $setglobal scaling          "aggressive"
