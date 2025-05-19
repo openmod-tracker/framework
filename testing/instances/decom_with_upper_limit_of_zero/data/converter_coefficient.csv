@@ -13,8 +13,6 @@ PV_ground_fix,2050,Curtail,Elec_curtailed,1
 PV_ground_fix,2050,Powergen,Elec,1
 ST_Nuclear,2020,Powergen,Elec,1
 ST_Nuclear,2020,Powergen,Nuclear,-3.0675
-ST_Nuclear,2050,Powergen,Elec,1
-ST_Nuclear,2050,Powergen,Nuclear,-3.0675
 WindOnshore_weak,2020,Curtail,Elec_curtailed,1
 WindOnshore_weak,2020,Powergen,Elec,1
 WindOnshore_weak,2050,Curtail,Elec_curtailed,1
