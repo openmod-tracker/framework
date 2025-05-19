@@ -1,0 +1,9 @@
+nodesData,years,converter_techs,unitsBuild,unitsLowerLimit,unitsUpperLimit
+A,2020,LiIonBattery,0,0,inf
+A,2030,LiIonBattery,0,0,inf
+A,2040,LiIonBattery,0,0,inf
+A,2050,LiIonBattery,0,0,inf
+A,2020,ST_Nuclear,15,15,15
+A,2030,ST_Nuclear,0,0,inf
+A,2040,ST_Nuclear,0,0,inf
+A,2050,ST_Nuclear,0,0,inf

@@ -1,0 +1,12 @@
+remix_parameters:
+  pathopt: myopic
+  crossover: 1
+  accuracy: 1e-8
+  roundts: 1
+  timeend: 1
+
+metrics:
+  runtime: <=350
+
+check_symbols:
+  - converter_caps
