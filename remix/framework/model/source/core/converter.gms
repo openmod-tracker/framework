@@ -793,7 +793,8 @@ Eq_converter_unitsFreeDecom(nodesModelSel,yearsSel,converter_techs,vintage)
     =g=
     sum(years$
           (converter_availTech(nodesModelSel,years,converter_techs,vintage)
-            and years.val < sum(yearsToCalc$(ord(yearsToCalc)=1), yearsToCalc.val) - converter_techParam(converter_techs,vintage,'lifeTime')),
+            and years.val < sum(yearsToCalc$(ord(yearsToCalc)=1), yearsToCalc.val)
+            and years.val < yearsSel.val - converter_techParam(converter_techs,vintage,'lifeTime')),
         converter_unitsBuild(nodesModelSel,years,converter_techs,vintage))
     + sum(yearsToCalc$
           (converter_availTech(nodesModelSel,yearsToCalc,converter_techs,vintage)

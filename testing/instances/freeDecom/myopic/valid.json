@@ -1,6 +1,6 @@
 {
   "indicator_accounting": {
-    "A.horizon.DecomCost": 11233.4,
+    "A.horizon.DecomCost": 26010.0,
     "A.horizon.FuelCost": 1678.43,
     "A.horizon.OMFix": 2975.75,
     "A.horizon.OMVar": 808.853,
@@ -14,11 +14,12 @@
     "A.2040.OMFix": 1003.13,
     "A.2040.OMVar": 272.665,
     "A.2040.SystemCost": 1841.59,
+    "A.2050.DecomCost": 14776.6,
     "A.2050.FuelCost": 617.556,
     "A.2050.OMFix": 1094.89,
     "A.2050.OMVar": 297.607,
     "A.2050.SystemCost": 2010.05,
-    "global.horizon.DecomCost": 11233.4,
+    "global.horizon.DecomCost": 26010.0,
     "global.horizon.FuelCost": 1678.43,
     "global.horizon.OMFix": 2975.75,
     "global.horizon.OMVar": 808.853,
@@ -32,6 +33,7 @@
     "global.2040.OMFix": 1003.13,
     "global.2040.OMVar": 272.665,
     "global.2040.SystemCost": 1841.59,
+    "global.2050.DecomCost": 14776.6,
     "global.2050.FuelCost": 617.556,
     "global.2050.OMFix": 1094.89,
     "global.2050.OMVar": 297.607,
@@ -42,6 +44,7 @@
   },
   "indicator_accounting_detailed": {
     "DecomCost.A.2030.ST_Nuclear": 11233.4,
+    "DecomCost.A.2050.ST_Nuclear": 14776.6,
     "FuelCost.A.2030.Import": 495.075,
     "FuelCost.A.2040.Import": 565.799,
     "FuelCost.A.2050.Import": 617.556,
@@ -62,7 +65,7 @@
     "A.2040.ST_Nuclear.Elec.decom": 8.5217,
     "A.2040.ST_Nuclear.Elec.build": 9.73909,
     "A.2040.ST_Nuclear.Elec.total": 9.73909,
-    "A.2050.ST_Nuclear.Elec.build": 0.890883,
+    "A.2050.ST_Nuclear.Elec.build": 0.89091,
     "A.2050.ST_Nuclear.Elec.total": 10.63,
     "global.2020.ST_Nuclear.Elec.build": 15.0,
     "global.2020.ST_Nuclear.Elec.total": 15.0,
@@ -73,7 +76,7 @@
     "global.2040.ST_Nuclear.Elec.decom": 8.5217,
     "global.2040.ST_Nuclear.Elec.build": 9.73909,
     "global.2040.ST_Nuclear.Elec.total": 9.73909,
-    "global.2050.ST_Nuclear.Elec.build": 0.890883,
+    "global.2050.ST_Nuclear.Elec.build": 0.89091,
     "global.2050.ST_Nuclear.Elec.total": 10.63
   },
   "commodity_balance_annual": {
