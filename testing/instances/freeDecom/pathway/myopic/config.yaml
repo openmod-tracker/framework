@@ -2,6 +2,7 @@ remix_parameters:
   pathopt: myopic
   crossover: 1
   accuracy: 1e-8
+  datadir: ../data
   roundts: 1
   timeend: 1
 
