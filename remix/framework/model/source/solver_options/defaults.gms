@@ -12,6 +12,11 @@ $if not set optfile          $setglobal optfile          1
 $if not set holdfixed        $setglobal holdfixed        1
 $if not set equlist          $setglobal equlist          0
 
+* ==== REMix debug options ====
+$ife %debug%<>0              $setglobal solvermethodi    "simplex"
+$ife %debug%<>0              $setglobal names            1
+$ife %debug%<>0              $setglobal iis              1
+
 * ==== REMix solver defaults ====
 $if not set solvermethod     $setglobal solvermethod     1
 $if %solvermethod%=="0"      $setglobal solvermethodi    "auto"
@@ -41,12 +46,6 @@ $if not set mipaccuracy      $setglobal mipaccuracy      1e-3
 $if not set names            $setglobal names            0
 $if not set iis              $setglobal iis              0
 $if not set rerun            $setglobal rerun            0
-
-
-* ==== REMix debug options ====
-$ife %debug%<>0              $setglobal solvermethodi    "simplex"
-$ife %debug%<>0              $setglobal names            1
-$ife %debug%<>0              $setglobal iis              1
 
 
 * ==== setup optimization ====
