@@ -14,25 +14,25 @@ $if not set equlist          $setglobal equlist          0
 
 * ==== REMix solver defaults ====
 $if not set solvermethod     $setglobal solvermethod     1
-$if %solvermethod%=="0"      $setglobal solvermethod     "auto"
-$if %solvermethod%=="1"      $setglobal solvermethod     "barrier"
-$if %solvermethod%=="2"      $setglobal solvermethod     "simplex"
+$if %solvermethod%=="0"      $setglobal solvermethodi    "auto"
+$if %solvermethod%=="1"      $setglobal solvermethodi    "barrier"
+$if %solvermethod%=="2"      $setglobal solvermethodi    "simplex"
 
 $if not set passproblem      $setglobal passproblem      1
-$if %passproblem%=="0"       $setglobal passproblem      "auto"
-$if %passproblem%=="1"       $setglobal passproblem      "primal"
-$if %passproblem%=="2"       $setglobal passproblem      "dual"
+$if %passproblem%=="0"       $setglobal passproblemi     "auto"
+$if %passproblem%=="1"       $setglobal passproblemi     "primal"
+$if %passproblem%=="2"       $setglobal passproblemi     "dual"
 
 $if not set ordering         $setglobal ordering         1
-$if %ordering%=="0"          $setglobal ordering         "auto"
-$if %ordering%=="1"          $setglobal ordering         "nd"
-$if %ordering%=="2"          $setglobal ordering         "amd"
-$if %ordering%=="3"          $setglobal ordering         "amf"
+$if %ordering%=="0"          $setglobal orderingi        "auto"
+$if %ordering%=="1"          $setglobal orderingi        "nd"
+$if %ordering%=="2"          $setglobal orderingi        "amd"
+$if %ordering%=="3"          $setglobal orderingi        "amf"
 
 $if not set scaling          $setglobal scaling          1
-$if %scaling%=="0"           $setglobal scaling          "none"
-$if %scaling%=="1"           $setglobal scaling          "standard"
-$if %scaling%=="2"           $setglobal scaling          "aggressive"
+$if %scaling%=="0"           $setglobal scalingi         "none"
+$if %scaling%=="1"           $setglobal scalingi         "standard"
+$if %scaling%=="2"           $setglobal scalingi         "aggressive"
 $if not set densecol         $setglobal densecol         0
 $if not set crossover        $setglobal crossover        0
 $if not set threads          $setglobal threads          8
@@ -44,7 +44,7 @@ $if not set rerun            $setglobal rerun            0
 
 
 * ==== REMix debug options ====
-$ife %debug%<>0              $setglobal solvermethod     "simplex"
+$ife %debug%<>0              $setglobal solvermethodi    "simplex"
 $ife %debug%<>0              $setglobal names            1
 $ife %debug%<>0              $setglobal iis              1
 
@@ -60,19 +60,19 @@ else
 * ==== Solver specific default values ====
 
 $iftheni.solver %solver%=="cplex"
-$ifi %solvermethod%=="auto"       $setglobal lpmethod 0
-$ifi %solvermethod%=="simplex"    $setglobal lpmethod 2
-$ifi %solvermethod%=="barrier"    $setglobal lpmethod 4
-$ifi %passproblem%=="auto"        $setglobal predual 0
-$ifi %passproblem%=="primal"      $setglobal predual -1
-$ifi %passproblem%=="dual"        $setglobal predual 1
-$ifi %ordering%=="auto"           $setglobal barorder 0
-$ifi %ordering%=="nd"             $setglobal barorder 3
-$ifi %ordering%=="amd"            $setglobal barorder 1
-$ifi %ordering%=="amf"            $setglobal barorder 2
-$ifi %scaling%=="standard"        $setglobal scaind 0
-$ifi %scaling%=="none"            $setglobal scaind -1
-$ifi %scaling%=="aggressive"      $setglobal scaind 1
+$ifi %solvermethodi%=="auto"      $setglobal lpmethod 0
+$ifi %solvermethodi%=="simplex"   $setglobal lpmethod 2
+$ifi %solvermethodi%=="barrier"   $setglobal lpmethod 4
+$ifi %passproblemi%=="auto"       $setglobal predual 0
+$ifi %passproblemi%=="primal"     $setglobal predual -1
+$ifi %passproblemi%=="dual"       $setglobal predual 1
+$ifi %orderingi%=="auto"          $setglobal barorder 0
+$ifi %orderingi%=="nd"            $setglobal barorder 3
+$ifi %orderingi%=="amd"           $setglobal barorder 1
+$ifi %orderingi%=="amf"           $setglobal barorder 2
+$ifi %scalingi%=="standard"       $setglobal scaind 0
+$ifi %scalingi%=="none"           $setglobal scaind -1
+$ifi %scalingi%=="aggressive"     $setglobal scaind 1
 $if set accuracy                  $setglobal barepcomp %accuracy%
 $if set mipaccuracy               $setglobal epgap %mipaccuracy%
 $ife %crossover%=0                $setglobal solutiontype 2
@@ -82,82 +82,82 @@ $if not set quality               $setglobal quality 1
 
 $elseifi.solver %solver%=="gurobi"
 * Gurobi "method" collides with REMix "method"
-$ifi %solvermethod%=="auto"       $setglobal gurobimethod -1
-$ifi %solvermethod%=="barrier"    $setglobal gurobimethod 2
-$ifi %solvermethod%=="simplex"    $setglobal gurobimethod 5
-$ifi %passproblem%=="auto"        $setglobal predual -1
-$ifi %passproblem%=="primal"      $setglobal predual 0
-$ifi %passproblem%=="dual"        $setglobal predual 1
-$ifi %ordering%=="nd"             $setglobal barorder 1
-$ifi %ordering%=="auto"           $setglobal barorder -1
-$ifi %ordering%=="amd"            $setglobal barorder 0
-$ifi %scaling%=="standard"        $setglobal scaleflag -1
-$ifi %scaling%=="none"            $setglobal scaleflag 0
-$ifi %scaling%=="aggressive"      $setglobal scaleflag 2
+$ifi %solvermethodi%=="auto"      $setglobal gurobimethod -1
+$ifi %solvermethodi%=="barrier"   $setglobal gurobimethod 2
+$ifi %solvermethodi%=="simplex"   $setglobal gurobimethod 5
+$ifi %passproblemi%=="auto"       $setglobal predual -1
+$ifi %passproblemi%=="primal"     $setglobal predual 0
+$ifi %passproblemi%=="dual"       $setglobal predual 1
+$ifi %orderingi%=="nd"            $setglobal barorder 1
+$ifi %orderingi%=="auto"          $setglobal barorder -1
+$ifi %orderingi%=="amd"           $setglobal barorder 0
+$ifi %scalingi%=="standard"       $setglobal scaleflag -1
+$ifi %scalingi%=="none"           $setglobal scaleflag 0
+$ifi %scalingi%=="aggressive"     $setglobal scaleflag 2
 $if set accuracy                  $setglobal barconvtol %accuracy%
 $if set mipaccuracy               $setglobal mipgap %mipaccuracy%
 $ife %densecol%>0                 $setglobal GURO_PAR_BARDENSETHRESH %densecol%
 
 
 $elseifi.solver %solver%=="copt"
-$ifi %solvermethod%=="auto"       $setglobal lpmethod 5
-$ifi %solvermethod%=="barrier"    $setglobal lpmethod 2
-$ifi %solvermethod%=="simplex"    $setglobal lpmethod 1
-$ifi %passproblem%=="auto"        $setglobal dualize -1
-$ifi %passproblem%=="primal"      $setglobal dualize 0
-$ifi %passproblem%=="dual"        $setglobal dualize 1
-$ifi %ordering%=="auto"           $setglobal barorder -1
-$ifi %ordering%=="amd"            $setglobal barorder 0
-$ifi %ordering%=="nd"             $setglobal barorder 1
-$ifi %scaling%=="standard"        $setglobal scaling 1
-$ifi %scaling%=="none"            $setglobal scaling 0
+$ifi %solvermethodi%=="auto"      $setglobal lpmethod 5
+$ifi %solvermethodi%=="barrier"   $setglobal lpmethod 2
+$ifi %solvermethodi%=="simplex"   $setglobal lpmethod 1
+$ifi %passproblemi%=="auto"       $setglobal dualize -1
+$ifi %passproblemi%=="primal"     $setglobal dualize 0
+$ifi %passproblemi%=="dual"       $setglobal dualize 1
+$ifi %orderingi%=="auto"          $setglobal barorder -1
+$ifi %orderingi%=="amd"           $setglobal barorder 0
+$ifi %orderingi%=="nd"            $setglobal barorder 1
+$ifi %scalingi%=="standard"       $setglobal scaling 1
+$ifi %scalingi%=="none"           $setglobal scaling 0
 $if set accuracy                  $setglobal relgap %accuracy%
 
 
 $elseifi.solver %solver%=="xpress"
-$ifi %solvermethod%=="barrier"    $setglobal algorithm "barrier"
-$ifi %solvermethod%=="simplex"    $setglobal algorithm "simplex"
-$ifi %passproblem%=="auto"        $setglobal dualize -1
-$ifi %passproblem%=="primal"      $setglobal dualize 0
-$ifi %passproblem%=="dual"        $setglobal dualize 1
-$ifi %ordering%=="auto"           $setglobal barOrder 0
-$ifi %ordering%=="amd"            $setglobal barOrder 1
-$ifi %ordering%=="amf"            $setglobal barOrder 2
-$ifi %ordering%=="nd"             $setglobal barOrder 3
-$ifi %scaling%=="standard"        $setglobal autoScaling -1
-$ifi %scaling%=="none"            $setglobal autoScaling 0
-$ifi %scaling%=="aggressive"      $setglobal autoScaling 3
+$ifi %solvermethodi%=="barrier"   $setglobal algorithm "barrier"
+$ifi %solvermethodi%=="simplex"   $setglobal algorithm "simplex"
+$ifi %passproblemi%=="auto"       $setglobal dualize -1
+$ifi %passproblemi%=="primal"     $setglobal dualize 0
+$ifi %passproblemi%=="dual"       $setglobal dualize 1
+$ifi %orderingi%=="auto"          $setglobal barOrder 0
+$ifi %orderingi%=="amd"           $setglobal barOrder 1
+$ifi %orderingi%=="amf"           $setglobal barOrder 2
+$ifi %orderingi%=="nd"            $setglobal barOrder 3
+$ifi %scalingi%=="standard"       $setglobal autoScaling -1
+$ifi %scalingi%=="none"           $setglobal autoScaling 0
+$ifi %scalingi%=="aggressive"     $setglobal autoScaling 3
 $if set accuracy                  $setglobal barGapStop %accuracy%
 $if set mipaccuracy               $setglobal mipRelStop %mipaccuracy%
 
 
 $elseifi.solver %solver%=="highs"
-$ifi %solvermethod%=="auto"       $setglobal highssolver "choose"
-$ifi %solvermethod%=="barrier"    $setglobal highssolver "ipm"
-$ifi %solvermethod%=="simplex"    $setglobal highssolver "simplex"
-$ifi %solvermethod%=="pdlp"       $setglobal highssolver "pdlp"
-$ifi %solvermethod%=="choose"     $setglobal highssolver "choose"
-$ifi %solvermethod%=="ipm"        $setglobal highssolver "ipm"
-$ifi %scaling%=="standard"        $setglobal pdlp_scaling 1
-$ifi %scaling%=="none"            $setglobal pdlp_scaling 0
-$ifi %scaling%=="aggressive"      $setglobal pdlp_scaling 1
+$ifi %solvermethodi%=="auto"      $setglobal highssolver "choose"
+$ifi %solvermethodi%=="barrier"   $setglobal highssolver "ipm"
+$ifi %solvermethodi%=="simplex"   $setglobal highssolver "simplex"
+$ifi %solvermethodi%=="pdlp"      $setglobal highssolver "pdlp"
+$ifi %solvermethodi%=="choose"    $setglobal highssolver "choose"
+$ifi %solvermethodi%=="ipm"       $setglobal highssolver "ipm"
+$ifi %scalingi%=="standard"       $setglobal pdlp_scaling 1
+$ifi %scalingi%=="none"           $setglobal pdlp_scaling 0
+$ifi %scalingi%=="aggressive"     $setglobal pdlp_scaling 1
 
 
 $elseifi.solver %solver%=="mosek"
-$ifi %solvermethod%=="auto"       $setglobal MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_FREE"
-$ifi %solvermethod%=="barrier"    $setglobal MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_INTPNT"
-$ifi %solvermethod%=="barrier"    $setglobal MSK_IPAR_MIO_ROOT_OPTIMIZER "MSK_OPTIMIZER_INTPNT"
-$ifi %solvermethod%=="simplex"    $setglobal MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_FREE_SIMPLEX"
-$ifi %passproblem%=="auto"        $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_FREE"
-$ifi %passproblem%=="primal"      $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_PRIMAL"
-$ifi %passproblem%=="dual"        $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_DUAL"
+$ifi %solvermethodi%=="auto"      $setglobal MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_FREE"
+$ifi %solvermethodi%=="barrier"   $setglobal MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_INTPNT"
+$ifi %solvermethodi%=="barrier"   $setglobal MSK_IPAR_MIO_ROOT_OPTIMIZER "MSK_OPTIMIZER_INTPNT"
+$ifi %solvermethodi%=="simplex"   $setglobal MSK_IPAR_OPTIMIZER "MSK_OPTIMIZER_FREE_SIMPLEX"
+$ifi %passproblemi%=="auto"       $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_FREE"
+$ifi %passproblemi%=="primal"     $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_PRIMAL"
+$ifi %passproblemi%=="dual"       $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOLVE_DUAL"
 $if not set presolve              $setglobal presolve -1
 $ife %presolve%<>0                $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_FREE"
 $ife %presolve%=0                 $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_OFF"
-$ifi %scaling%=="standard"        $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
-$ifi %scaling%=="none"            $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
-$ifi %ordering%=="auto"           $setglobal MSK_IPAR_INTPNT_ORDER_METHOD "MSK_ORDER_METHOD_FREE"
-$ifi %ordering%=="amf"            $setglobal MSK_IPAR_INTPNT_ORDER_METHOD "MSK_ORDER_METHOD_APPMINLOC"
+$ifi %scalingi%=="standard"       $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
+$ifi %scalingi%=="none"           $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
+$ifi %orderingi%=="auto"          $setglobal MSK_IPAR_INTPNT_ORDER_METHOD "MSK_ORDER_METHOD_FREE"
+$ifi %orderingi%=="amf"           $setglobal MSK_IPAR_INTPNT_ORDER_METHOD "MSK_ORDER_METHOD_APPMINLOC"
 $ife %densecol%>0                 $setglobal MSK_IPAR_INTPNT_OFF_COL_TRH %densecol%
 $if set threads                   $setglobal MSK_IPAR_NUM_THREADS %threads%
 $if set accuracy                  $setglobal MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%
