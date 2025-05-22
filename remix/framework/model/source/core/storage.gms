@@ -696,7 +696,7 @@ Eq_storage_unitsFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     sum(years$
           (storage_availTech(nodesModelSel,years,storage_techs,vintage)
             and years.val < sum(yearsToCalc$(ord(yearsToCalc)=1), yearsToCalc.val)
-            and years.val < yearsSel.val - storage_techParam(storage_techs,vintage,'lifeTime')),
+            and years.val <= yearsSel.val - storage_techParam(storage_techs,vintage,'lifeTime')),
         storage_unitsBuild(nodesModelSel,years,storage_techs,vintage))
     + sum(yearsToCalc$
           (storage_availTech(nodesModelSel,yearsToCalc,storage_techs,vintage)
