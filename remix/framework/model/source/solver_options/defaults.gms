@@ -154,10 +154,10 @@ $ifi %passproblemi%=="dual"       $setglobal MSK_IPAR_INTPNT_SOLVE_FORM "MSK_SOL
 $if not set presolve              $setglobal presolve -1
 $ife %presolve%<>0                $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_FREE"
 $ife %presolve%=0                 $setglobal MSK_IPAR_PRESOLVE_USE "MSK_PRESOLVE_MODE_OFF"
-$ifi %scalingi%=="standard"       $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
-$ifi %scalingi%=="none"           $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
 $ifi %orderingi%=="auto"          $setglobal MSK_IPAR_INTPNT_ORDER_METHOD "MSK_ORDER_METHOD_FREE"
 $ifi %orderingi%=="amf"           $setglobal MSK_IPAR_INTPNT_ORDER_METHOD "MSK_ORDER_METHOD_APPMINLOC"
+$ifi %scalingi%=="standard"       $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_FREE"
+$ifi %scalingi%=="none"           $setglobal MSK_IPAR_INTPNT_SCALING "MSK_SCALING_NONE"
 $ife %densecol%>0                 $setglobal MSK_IPAR_INTPNT_OFF_COL_TRH %densecol%
 $if set threads                   $setglobal MSK_IPAR_NUM_THREADS %threads%
 $if set accuracy                  $setglobal MSK_DPAR_INTPNT_TOL_REL_GAP %accuracy%
