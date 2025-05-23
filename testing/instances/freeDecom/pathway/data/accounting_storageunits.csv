@@ -1,0 +1,5 @@
+indicator,accNodesData,accYears,storage_techs,vintage,perUnitBuild,useAnnuity,amorTime,interest
+Invest,global,horizon,LiIonBattery,2020,246.7088,1,20,0.08
+Invest,global,horizon,LiIonBattery,2030,151.0028,1,25,0.08
+Invest,global,horizon,LiIonBattery,2040,99.9596,1,30,0.08
+Invest,global,horizon,LiIonBattery,2050,79.755,1,30,0.08

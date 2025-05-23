@@ -1,0 +1,8 @@
+indicator,indicator_a,accNodesData,accYears,perIndicator
+SystemCost,FuelCost,global,horizon,1
+SystemCost,Invest,global,horizon,1
+SystemCost,OMFix,global,horizon,1
+SystemCost,OMVar,global,horizon,1
+SystemCost,SlackPenalty,global,horizon,1
+SystemCost,StartupCost,global,horizon,1
+SystemCost,WaT,global,horizon,1

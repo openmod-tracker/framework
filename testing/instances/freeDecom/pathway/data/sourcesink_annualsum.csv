@@ -1,0 +1,13 @@
+nodesData,years,sourcesink_techs,commodity,fixed,upper
+A,2020,Demand,Elec,-66235,0
+A,2020,Import,Nuclear,0,inf
+A,2020,Slack,Elec,0,inf
+A,2030,Demand,Elec,-70000,0
+A,2030,Import,Nuclear,0,inf
+A,2030,Slack,Elec,0,inf
+A,2040,Demand,Elec,-80000,0
+A,2040,Import,Nuclear,0,inf
+A,2040,Slack,Elec,0,inf
+A,2050,Demand,Elec,-87318,0
+A,2050,Import,Nuclear,0,inf
+A,2050,Slack,Elec,0,inf

@@ -782,7 +782,8 @@ Eq_transfer_linksFreeDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
     =g=
     sum(years$
           (transfer_availTech(linksModelToCalc,years,transfer_techs,vintage)
-            and years.val < sum(yearsToCalc$(ord(yearsToCalc)=1), yearsToCalc.val) - transfer_techParam(transfer_techs,vintage,'lifeTime')),
+            and years.val < sum(yearsToCalc$(ord(yearsToCalc)=1), yearsToCalc.val)
+            and years.val <= yearsSel.val - transfer_techParam(transfer_techs,vintage,'lifeTime')),
         transfer_linksBuild(linksModelToCalc,years,transfer_techs,vintage))
     + sum(yearsToCalc$
           (transfer_availTech(linksModelToCalc,yearsToCalc,transfer_techs,vintage)

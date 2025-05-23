@@ -1,0 +1,6 @@
+converter_techs,vintage,lifeTime,freeDecom,activityLowerLimit,activityUpperLimit
+LiIonBattery,2020,20,0,0,0.9924
+LiIonBattery,2030,25,0,0,0.9946
+LiIonBattery,2040,30,0,0,0.9951
+LiIonBattery,2050,30,0,0,0.9956
+ST_Nuclear,2020,20,1,0,0.94
