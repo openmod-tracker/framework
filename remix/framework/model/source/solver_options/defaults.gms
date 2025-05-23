@@ -6,46 +6,60 @@ $onVerbatim
 $ifi not "%gams.optdir%"=="" $if not dexist "%gams.optdir%" put_utility 'exec' / 'mkdir -p %gams.optdir%'
 
 * ==== GAMS solver options ====
-$if not set solver           $setglobal solver           "cplex"
-$if not set solvelink        $setglobal solvelink        0
-$if not set optfile          $setglobal optfile          1
-$if not set holdfixed        $setglobal holdfixed        1
-$if not set equlist          $setglobal equlist          0
+$if not set solver            $setglobal solver           "cplex"
+$if not set solvelink         $setglobal solvelink        0
+$if not set optfile           $setglobal optfile          1
+$if not set holdfixed         $setglobal holdfixed        1
+$if not set equlist           $setglobal equlist          0
 
 * ==== REMix debug options ====
-$ife %debug%<>0              $setglobal solvermethodi    "simplex"
-$ife %debug%<>0              $setglobal names            1
-$ife %debug%<>0              $setglobal iis              1
+$ife %debug%<>0               $setglobal solvermethodi    "simplex"
+$ife %debug%<>0               $setglobal names            1
+$ife %debug%<>0               $setglobal iis              1
 
 * ==== REMix solver defaults ====
-$if not set solvermethod     $setglobal solvermethod     1
-$if %solvermethod%=="0"      $setglobal solvermethodi    "auto"
-$if %solvermethod%=="1"      $setglobal solvermethodi    "barrier"
-$if %solvermethod%=="2"      $setglobal solvermethodi    "simplex"
+$if not set solvermethod      $setglobal solvermethod     1
+$if %solvermethod%=="0"       $setglobal solvermethodi    "auto"
+$if %solvermethod%=="1"       $setglobal solvermethodi    "barrier"
+$if %solvermethod%=="2"       $setglobal solvermethodi    "simplex"
+$if %solvermethod%=="auto"    $setglobal solvermethodi    "auto"
+$if %solvermethod%=="barrier" $setglobal solvermethodi    "barrier"
+$if %solvermethod%=="simplex" $setglobal solvermethodi    "simplex"
 
-$if not set passproblem      $setglobal passproblem      1
-$if %passproblem%=="0"       $setglobal passproblemi     "auto"
-$if %passproblem%=="1"       $setglobal passproblemi     "primal"
-$if %passproblem%=="2"       $setglobal passproblemi     "dual"
+$if not set passproblem       $setglobal passproblem      1
+$if %passproblem%=="0"        $setglobal passproblemi     "auto"
+$if %passproblem%=="1"        $setglobal passproblemi     "primal"
+$if %passproblem%=="2"        $setglobal passproblemi     "dual"
+$if %passproblem%=="auto"     $setglobal passproblemi     "auto"
+$if %passproblem%=="primal"   $setglobal passproblemi     "primal"
+$if %passproblem%=="dual"     $setglobal passproblemi     "dual"
 
-$if not set ordering         $setglobal ordering         1
-$if %ordering%=="0"          $setglobal orderingi        "auto"
-$if %ordering%=="1"          $setglobal orderingi        "nd"
-$if %ordering%=="2"          $setglobal orderingi        "amd"
-$if %ordering%=="3"          $setglobal orderingi        "amf"
+$if not set ordering          $setglobal ordering         1
+$if %ordering%=="0"           $setglobal orderingi        "auto"
+$if %ordering%=="1"           $setglobal orderingi        "nd"
+$if %ordering%=="2"           $setglobal orderingi        "amd"
+$if %ordering%=="3"           $setglobal orderingi        "amf"
+$if %ordering%=="auto"        $setglobal orderingi        "auto"
+$if %ordering%=="nd"          $setglobal orderingi        "nd"
+$if %ordering%=="amd"         $setglobal orderingi        "amd"
+$if %ordering%=="amf"         $setglobal orderingi        "amf"
 
-$if not set scaling          $setglobal scaling          1
-$if %scaling%=="0"           $setglobal scalingi         "none"
-$if %scaling%=="1"           $setglobal scalingi         "standard"
-$if %scaling%=="2"           $setglobal scalingi         "aggressive"
-$if not set densecol         $setglobal densecol         0
-$if not set crossover        $setglobal crossover        0
-$if not set threads          $setglobal threads          8
-$if not set accuracy         $setglobal accuracy         1e-6
-$if not set mipaccuracy      $setglobal mipaccuracy      1e-3
-$if not set names            $setglobal names            0
-$if not set iis              $setglobal iis              0
-$if not set rerun            $setglobal rerun            0
+$if not set scaling           $setglobal scaling          1
+$if %scaling%=="0"            $setglobal scalingi         "none"
+$if %scaling%=="1"            $setglobal scalingi         "standard"
+$if %scaling%=="2"            $setglobal scalingi         "aggressive"
+$if %scaling%=="none"         $setglobal scalingi         "none"
+$if %scaling%=="standard"     $setglobal scalingi         "standard"
+$if %scaling%=="aggressive"   $setglobal scalingi         "aggressive"
+
+$if not set densecol          $setglobal densecol         0
+$if not set crossover         $setglobal crossover        0
+$if not set threads           $setglobal threads          8
+$if not set accuracy          $setglobal accuracy         1e-6
+$if not set mipaccuracy       $setglobal mipaccuracy      1e-3
+$if not set names             $setglobal names            0
+$if not set iis               $setglobal iis              0
+$if not set rerun             $setglobal rerun            0
 
 
 * ==== setup optimization ====
