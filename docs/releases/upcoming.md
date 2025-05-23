@@ -2,7 +2,7 @@ Change to new capacity model for REMix fixing problems like random
 decommissioning of units. Makes different accounting possible for different
 model years (breaking). Introduces `remix run` argument "roundcoefsdigits". 
 Fixes potential issues with upper and lower boundaries in myopic runs. 
-Fixes MOSEK default solver options and complements "ordering" option defaults.
+Implements and fixes various solver options, fixes MOSEK default solver options and complements "ordering" option defaults.
 Fixes decommissioning of units and links in pathway optimisation for when `freeDecom=1`.
 
 ## Feature changes
@@ -18,6 +18,9 @@ Fixes decommissioning of units and links in pathway optimisation for when `freeD
 * Doubles potentials for wind and PV installations in tutorial 101 (which
   affects tutorials 102 and 103). (!438)
 * Fixes `remix run` argument `fixedcapsfromgdx` for when units are decommissioned at the end of their lifeTime if this is before the first of yearsToCalc (=yearsSel). (!441)
+* Implements solver option "scaling" for all solvers, renames "auto" to "standard" and adds "aggressive" option. (!443)
+* Implements "numericfocus" as solver option for Gurobi. (!443)
+* Fixes bug in implementation of solver options "solvermethod", "passproblem", and "ordering". (!443)
 * Fixes bug in pathway optimisations with `pathopt=foresight` or `pathopt=myopic` for when there are technologies with the technology parameter `freeDecom=1`. (!444)
 
 ## Technical changes
