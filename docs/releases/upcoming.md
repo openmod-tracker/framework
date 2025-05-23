@@ -2,7 +2,8 @@ Change to new capacity model for REMix fixing problems like random
 decommissioning of units. Makes different accounting possible for different
 model years (breaking). Introduces `remix run` argument "roundcoefsdigits". 
 Fixes potential issues with upper and lower boundaries in myopic runs. 
-Fixes MOSEK default solver options and complements "ordering" option defaults. 
+Fixes MOSEK default solver options and complements "ordering" option defaults.
+Fixes decommissioning of units and links in pathway optimisation for when `freeDecom=1`.
 
 ## Feature changes
 
@@ -17,6 +18,7 @@ Fixes MOSEK default solver options and complements "ordering" option defaults.
 * Doubles potentials for wind and PV installations in tutorial 101 (which
   affects tutorials 102 and 103). (!438)
 * Fixes `remix run` argument `fixedcapsfromgdx` for when units are decommissioned at the end of their lifeTime if this is before the first of yearsToCalc (=yearsSel). (!441)
+* Fixes bug in pathway optimisations with `pathopt=foresight` or `pathopt=myopic` for when there are technologies with the technology parameter `freeDecom=1`. (!444)
 
 ## Technical changes
 
@@ -64,6 +66,7 @@ Fixes MOSEK default solver options and complements "ordering" option defaults.
   and PV potentials. (!438)
 * Reports decommissioned units and links now also when they are decommissioned before the first of yearsToCalc. (!441)
 * Results will not wrongly report decommissioned units or links when freeDecom feature got them out of the model already in earlier model years. (!407)
+* Unit and link capacities might change for technologies with `freeDecom=1` for pathway optimisations. Up until the introduced fixed they were incorrectly not decommissioned at the end of their lifetime if they were built in a year outside of yearsToCalc. (!444)
 
 ## Manually updated tests
 
@@ -79,3 +82,5 @@ Fixes MOSEK default solver options and complements "ordering" option defaults.
 * Introduces new test cases to check that units decommissioned at end of lifeTime are reported similarly to units decommissioned before that (only possible with `freeDecom=1`). (!441)
 * Updates `test/instances/decom`. (!441)
 * Fixes `test_gdx_eval_init()` which got broken with !437 through adding new symbol "indicator_accounting_var". (!441)
+* Corrects/Improves DecomCost/vintage in `test/decom_with_upper_limit_of_zero`. (!444)
+* Introduces `test/freeDecom/foresight` and `test/freeDecom/myopic`. (!444)
