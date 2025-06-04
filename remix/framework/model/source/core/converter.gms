@@ -769,6 +769,7 @@ Eq_converter_unitsBalanceFreeDecom(nodesModelSel,yearsSel,converter_techs,vintag
     + converter_unitsBuild(nodesModelSel,yearsSel,converter_techs,vintage)
         $converter_availTech(nodesModelSel,yearsSel,converter_techs,vintage)
     - converter_unitsDecom(nodesModelSel,yearsSel,converter_techs,vintage)
+        $converter_decomTech(nodesModelSel,yearsSel,converter_techs,vintage)
     + converter_unitsDelta_decom(nodesModelSel,yearsSel,converter_techs,vintage)
         ;
 

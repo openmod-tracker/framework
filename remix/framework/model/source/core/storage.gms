@@ -672,6 +672,7 @@ Eq_storage_unitsBalanceFreeDecom(nodesModelSel,yearsSel,storage_techs,vintage)
     + storage_unitsBuild(nodesModelSel,yearsSel,storage_techs,vintage)
         $storage_availTech(nodesModelSel,yearsSel,storage_techs,vintage)
     - storage_unitsDecom(nodesModelSel,yearsSel,storage_techs,vintage)
+        $storage_decomTech(nodesModelSel,yearsSel,storage_techs,vintage)
     + storage_unitsDelta_decom(nodesModelSel,yearsSel,storage_techs,vintage)
         ;
 
