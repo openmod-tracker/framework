@@ -756,9 +756,8 @@ Eq_transfer_linksBalanceFreeDecom(linksModelToCalc,yearsSel,transfer_techs,vinta
     + transfer_linksBuild(linksModelToCalc,yearsSel,transfer_techs,vintage)
         $transfer_availTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
     - transfer_linksDecom(linksModelToCalc,yearsSel,transfer_techs,vintage)
-        $transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage)
     + transfer_linksDelta_decom(linksModelToCalc,yearsSel,transfer_techs,vintage)
-        $transfer_usedTech(linksModelToCalc,yearsSel,transfer_techs,vintage);  
+        ;  
 
 * // ### Transfer Links Free Decommissioning
 * // Balances free link decommissioning.
