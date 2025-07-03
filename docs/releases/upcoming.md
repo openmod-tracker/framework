@@ -3,7 +3,7 @@ decommissioning of units. Makes different accounting possible for different
 model years (breaking). Introduces `remix run` argument "roundcoefsdigits". 
 Fixes potential issues with upper and lower boundaries in myopic runs. 
 Implements and fixes various solver options, fixes MOSEK default solver options and complements "ordering" option defaults.
-Fixes decommissioning of units and links in pathway optimisation for when `freeDecom=1`.
+Fixes decommissioning of units and links in pathway optimisation for when `freeDecom=1` and more than one vintage for tech.
 
 ## Feature changes
 
@@ -43,6 +43,7 @@ Fixes decommissioning of units and links in pathway optimisation for when `freeD
 * Fixes bug in default MOSEK solver options that lead to failing runs with this solver. (!442)
 * Complements "ordering" option for solvers for case when "Nested Dissection" is NOT the chosen option. (!442)
 * Updates documentation on "densecol" CLI argument to `remix run` (used to be "bardense" once, but changed in previous release). (!442)
+* Fixes total units (and links) that derive from faulty accounting of decommissioned units (and links) for technologies with more than one vintage and `freeDecom=1` (in target optimisation runs). (!446)
 
 ## Breaking changes to input
 
@@ -69,7 +70,8 @@ Fixes decommissioning of units and links in pathway optimisation for when `freeD
   and PV potentials. (!438)
 * Reports decommissioned units and links now also when they are decommissioned before the first of yearsToCalc. (!441)
 * Results will not wrongly report decommissioned units or links when freeDecom feature got them out of the model already in earlier model years. (!407)
-* Unit and link capacities might change for technologies with `freeDecom=1` for pathway optimisations. Up until the introduced fixed they were incorrectly not decommissioned at the end of their lifetime if they were built in a year outside of yearsToCalc. (!444)
+* Unit and link capacities might change for technologies with `freeDecom=1` for pathway optimisations. Up until the introduced fixed they were incorrectly not decommissioned at the end of their life time if they were built in a year outside of yearsToCalc. (!444)
+* Decommissioned units (and links) will correctly be subtracted from total units (and links) and not still appear after the end of their life time. (!446)
 
 ## Manually updated tests
 
@@ -87,3 +89,4 @@ Fixes decommissioning of units and links in pathway optimisation for when `freeD
 * Fixes `test_gdx_eval_init()` which got broken with !437 through adding new symbol "indicator_accounting_var". (!441)
 * Corrects/Improves DecomCost/vintage in `test/decom_with_upper_limit_of_zero`. (!444)
 * Introduces `test/freeDecom/foresight` and `test/freeDecom/myopic`. (!444)
+* Introduces `test/freeDecom/target` and `test/freeDecom/target/2nd-vintage`. (!446)

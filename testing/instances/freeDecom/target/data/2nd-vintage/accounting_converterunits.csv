@@ -1,0 +1,4 @@
+indicator,accNodesData,accYears,converter_techs,vintage,perUnitBuild,perUnitDecom,perUnitTotal,useAnnuity,amorTime,interest
+DecomCost,global,horizon,ST_Nuclear,2050,0,1734,0,0,0,0
+Invest,global,horizon,ST_Nuclear,2050,0,0,0,1,1,0.08
+OMFix,global,horizon,ST_Nuclear,2050,0,0,103,0,0,0

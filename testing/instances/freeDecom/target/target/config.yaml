@@ -1,0 +1,13 @@
+remix_parameters:
+  pathopt: target
+  crossover: 1
+  accuracy: 1e-8
+  datadir: ../data
+  roundts: 1
+  timeend: 1
+
+metrics:
+  runtime: <=350
+
+check_symbols:
+  - converter_caps

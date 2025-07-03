@@ -1,0 +1,3 @@
+converter_techs,vintage,activity,commodity,coefficient
+ST_Nuclear,2050,Powergen,Elec,1
+ST_Nuclear,2050,Powergen,Nuclear,-3.0675
