@@ -4,14 +4,14 @@ import shutil
 import site
 import sys
 import sysconfig
-from subprocess import PIPE
-from subprocess import Popen
+import warnings
+from subprocess import PIPE, Popen
 
 from remix.framework import __gamscode__
 
 
 class GAMSPathError(Exception):
-    """Exeption for missing GAMS installation."""
+    """Exception for missing GAMS installation."""
     pass
 
 
@@ -60,7 +60,15 @@ def _find_gams_pythonapi():
             "environment variables are configured appropriately."
         )
         raise GAMSPathError(msg)
+
     version = _get_gams_version(gams_exe)
+    if int(version) < 45:
+        msg = (
+            "Support for GAMS versions below 45 will be dropped with REMix "
+            "version 0.14.0."
+        )
+        warnings.warn(FutureWarning(msg))
+    
     sitepkg = site.getsitepackages()
     pydir = sys.base_prefix
     syspath = sys.path
@@ -92,8 +100,8 @@ def _find_gams_pythonapi():
     if int(version) < 42:
         if not os.path.isdir(gamspy_api):
             msg = (
-                "Could not find the GAMS python API for your Python version. "
-                f"The following folder could not be found: {gamspy_api}"
+                "Could not find the GAMS Python API for your Python version. "
+                f"The following directory could not be found: {gamspy_api}"
             )
             raise GAMSPathError(msg)
 
