@@ -12,7 +12,7 @@ from pathlib import Path
 
 if sys.version_info[1] < 11:
     msg = (
-        "Support for Python versions below 3.11 will be dropped with REMix "
+        "Support for Python versions below 3.10 will be dropped with REMix "
         "version 0.14.0."
     )
     warnings.warn(FutureWarning(msg))

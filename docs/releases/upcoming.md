@@ -44,7 +44,7 @@ Fixes decommissioning of units and links in pathway optimisation for when `freeD
 * Complements "ordering" option for solvers for case when "Nested Dissection" is NOT the chosen option. (!442)
 * Updates documentation on "densecol" CLI argument to `remix run` (used to be "bardense" once, but changed in previous release). (!442)
 * Fixes total units (and links) that derive from faulty accounting of decommissioned units (and links) for technologies with more than one vintage and `freeDecom=1` (in target optimisation runs). (!446)
-* Adds future warnings that GAMS <48 and Python <3.11 will be deprecated with REMix 0.14.0. (!448)
+* Adds FutureWarnings that GAMS <45 and Python <3.10 will be deprecated with REMix 0.14.0. (!448)
 
 ## Breaking changes to input
 

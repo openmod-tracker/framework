@@ -62,9 +62,9 @@ def _find_gams_pythonapi():
         raise GAMSPathError(msg)
 
     version = _get_gams_version(gams_exe)
-    if int(version) < 48:
+    if int(version) < 45:
         msg = (
-            "Support for GAMS versions below 48 will be dropped with REMix "
+            "Support for GAMS versions below 45 will be dropped with REMix "
             "version 0.14.0."
         )
         warnings.warn(FutureWarning(msg))
